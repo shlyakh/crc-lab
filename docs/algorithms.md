@@ -436,6 +436,87 @@ completion, so it differs.
 
 **Code:** `src/flood_lab/risk/metrics.py` (`building_impact`, `complete`, `evaluated`).
 
+## 20. Flood measures as curve modifications
+
+**For:** the loss with a resilience measure (FM1, FM2, FM8; CH-32), evaluated by CRC like the baseline.
+
+**Rule.** A measure changes the damage table, never the depth. The modified table keeps the baseline's
+first and last depth, goes to CRC by the same route (`crc_adapter.impact` → `Impact.tabulated`, linear
+between points) and is evaluated inside the same event-loss tables as F6 (`event_loss.substation_tables`
+and `building_table`, given the modified impacts). A step is two knots 1 mm apart.
+
+    FM1 raise by h (substations):   r*(d) = r(d − h), 0 where d < h
+    FM2 wall of height H:           r*(d) = 0 for d ≤ H; r(d) once overtopped (step H → H + 1 mm)
+    FM8 floodproofing to H (buildings, x = depth above first floor):
+        x < 0 unchanged;  0 ≤ x ≤ H: 0 ("zero", main, as CH-32 is written) or r(0) ("hold", sensitivity);
+        x > H + 1 mm: r(x).  Steps at −1 mm → 0 ("zero") and H → H + 1 mm.
+
+A zero height returns the baseline (FM1, FM8 exactly; FM2 adds a knot on the baseline line).
+
+**Parameters:** FM1 0.3 and 0.9 m, FM2 1.2 m, FM8 0.9 m swept 0.3–0.9 m, step 1 mm (all **placeholders**).
+FM8's non-residential scope: Hazus classes outside RES1–RES6 (**placeholder** reading of NFIP TB 3).
+
+**Weakness.** A raise moves the whole site's equipment; a wall is perfect until overtopped (no seepage,
+no failure); FM8 "zero" drops the curve at the first floor (not monotone), "hold" keeps the floor-level
+damage: the two differ by a factor of about 4 in avoided loss.
+
+**Code:** `src/flood_lab/risk/measures.py`, `src/flood_lab/risk/f7_run.py` (`impacts_for`).
+
+## 21. Avoided loss, break-even cost and the benefit-cost ratio
+
+**For:** the benefit of a measure and the most it could cost (FM4, FM7), with no cost assumed.
+
+**Rule.** Avoided EAL = CRC's mean of the annual losses without the measure − with it (per asset from the
+component's annual losses; for FM8 per building as the weighted mean, checked against CRC's portfolio
+means to 1e-6). Over a life of L years at rate r, benefits at each year's end:
+
+    PV factor        A(r, L) = (1 − (1 + r)^−L) / r
+    break-even cost  C* = avoided EAL × A(r, L)          (the cost at which BCR = 1)
+    BCR at cost C    = C* / C
+    FM8 per metre    = C* / Σ footprint perimeter (boundary length of the cached footprints, EPSG:32618)
+
+For a substation the avoided EAL is proportional to the value, so BCR against value is a straight line
+on log axes (FM7), drawn for cost levels that are axis values, not estimates.
+
+**Parameters:** 7% (FEMA, **[S]**), 3.1% (not a FEMA rate, sensitivity); lives FM1 30 y (15–50), FM2
+50 y (30–50), FM8 20 y (15–30), all **placeholders** (`docs/flood/f7-assumptions.md`).
+
+**Weakness.** A constant expected benefit each year, no maintenance, no residual value, no benefit from
+avoided outage (no customer count), no measure cost.
+
+**Code:** `src/flood_lab/risk/benefit_cost.py`.
+
+## 22. The ratio across synthetic years
+
+**For:** how much a project's return depends on which years happen (FM4).
+
+**Rule.** A life of L years is drawn from the synthetic years with replacement by their masses; the PV of
+the drawn years' avoided losses divided by the break-even cost is the ratio at that cost (mean 1). Its
+quantiles come from CRC (`Distribution.empirical`); the tornado's catalogue bar is the bootstrap of entry
+17 applied to the avoided annual losses.
+
+**Parameters:** 20,000 lives, seed 20261128 (**placeholders**).
+
+**Weakness.** Years drawn independently (no clustering of wet years); the catalogue's tail rests on the
+30 runs of T1.
+
+**Code:** `src/flood_lab/risk/benefit_cost.py` (`life_draws`, `ratio_distribution`).
+
+## 23. Substation outage frequency
+
+**For:** how often a substation is out of service, with and without a measure (FM5).
+
+**Rule.** Out when the lead depth exceeds the Hazus functional depth by 0.1 ft: 4.1 ft = 1.25 m (Hazus 7
+Inventory TM Table 9-13, Flood TM §9.4.2, **[S]**, caveated: Hazus 7 does not analyse substations in
+flood). Raised equipment: 1.25 m + h; behind a wall: max(1.25 m, H). Annual probability = CRC's
+exceedance of the year's lead depth (`Distribution.discrete` with the year masses); one storm a year, so
+it is also the expected outage events a year. No customer-hours or cost: no customer count exists (FD7).
+
+**Weakness.** One threshold for every class, equipment height 0; the catalogue resolves annual
+probabilities down to 1/1,000 only.
+
+**Code:** `src/flood_lab/risk/f7_run.py` (`outage`), `benefit_cost.outage_depth`.
+
 ## What is averaged over what: a summary
 
 | Quantity | Space | Time |

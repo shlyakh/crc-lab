@@ -301,14 +301,17 @@ def building_table(
     *,
     value_column: str,
     label: str,
+    impacts: dict[str, Any] | None = None,
 ) -> tuple[EventLossTable, list[str]]:
     """The buildings' event-loss table: READ cases go to CRC, the rest are absent (no loss).
     Buildings with any failure, and buildings without a value in ``value_column``, are left out
-    of the table; returned with the table as the list of their LocNumbers."""
+    of the table; returned with the table as the list of their LocNumbers. ``impacts`` (by
+    ``curve_id``) replaces the curves of ``curves.yaml``, as a measure (F7) does; their domain
+    must be the same, since the cases were read on the baseline's ends."""
     value = buildings[value_column].to_numpy(dtype=float)
     failed = np.array([bool(r) for r in cases.reason])
     keep = ~failed & np.isfinite(value)
-    impacts = crc_adapter.building_impacts()
+    impacts = crc_adapter.building_impacts() if impacts is None else impacts
     exposures = tuple(
         Exposure(loc, float(v), cid)
         for loc, v, cid, k in zip(cases.locs, value, buildings["curve_id"], keep, strict=True)
@@ -377,12 +380,15 @@ def substation_tables(
     dry_below_m: float,
     value_column: str = "value_mid_usd_2026",
     basis: str = "role",
+    impacts: dict[str, Any] | None = None,
+    label_suffix: str = "",
 ) -> dict[str, EventLossTable]:
     """One event-loss table per family; every run at every valued site with depth > 0 (after the
-    dry threshold) is a row."""
+    dry threshold) is a row. ``impacts`` (by curve id of ``curves.yaml``) replaces the curves,
+    as a measure (F7) does."""
     choice = substation_choice(exposures, basis)
     values = exposures.set_index("LocNumber")[value_column]
-    impacts = crc_adapter.substation_impacts()
+    impacts = crc_adapter.substation_impacts() if impacts is None else impacts
     d = np.where(lead < dry_below_m, 0.0, lead)
     tables = {}
     for fam in FAMILIES:
@@ -414,7 +420,7 @@ def substation_tables(
             impacts={i: impacts[i] for i in {e.impact for e in exp}},
             currency=CURRENCY,
             valuation_basis=VALUATION,
-            label=f"substations, {fam} ({basis})",
+            label=f"substations, {fam} ({basis}){label_suffix}",
         )
     return tables
 
