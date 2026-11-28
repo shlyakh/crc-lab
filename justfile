@@ -214,6 +214,12 @@ flood-f6:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.f6_risk
     uv run python -m flood_lab.gallery
 
+# Flood lab F7: measures, outage, break-even benefit-cost (writes site/flood/data/f7/)
+flood-f7:
+    uv run --extra flood python -m flood_lab.risk.f7_run
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f7_measures
+    uv run python -m flood_lab.gallery
+
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:
     uv run python -m flood_lab.gallery
