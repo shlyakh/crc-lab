@@ -220,6 +220,12 @@ flood-f7:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.f7_measures
     uv run python -m flood_lab.gallery
 
+# Flood lab FA: component prototype, Hudson Avenue as three components (writes site/flood/data/fa/)
+flood-fa:
+    uv run --extra flood python -m flood_lab.risk.fa_run
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.fa_components
+    uv run python -m flood_lab.gallery
+
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:
     uv run python -m flood_lab.gallery
