@@ -2,7 +2,7 @@
 
 # Data card: Nirandjan et al. 2024 physical vulnerability database, Table D2 version 1.1.0
 
-Level of check (FS7): **facts checked: 5 confirmed, 2 read with no claim, 1 not checked**. Facts read from the primary source on 2026-11-25 in stage F0: 7 confirmed, 0 differs, 1 not checked, 2 not applicable. Of the confirmed, 2 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
+Level of check (FS7): **facts checked: 6 confirmed, 2 read with no claim, 1 not checked**. Facts read from the primary source on 2026-11-25 in stage F0: 8 confirmed, 0 differs, 1 not checked, 2 not applicable. Of the confirmed, 2 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
 
 | | |
 | --- | --- |
@@ -36,6 +36,7 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 | Address | – | https://zenodo.org/api/records/13889558/files/Table\_D2\_Hazard\_Fragility\_and\_Vulnerability\_Curves\_V1.1.0.xlsx/content | read, no claim | <https://zenodo.org/api/records/13889558> | – |
 | Licence | CC BY 4.0 | cc-by-4.0 (Zenodo metadata). The paper is also CC BY 4.0 (Crossref licence field). | confirmed | <https://zenodo.org/api/records/13889558> | – |
 | paper | NHESS 24:4341 | Doi 10.5194/nhess-24-4341-2024 resolves (Crossref) to &\#x27;Review article: Physical vulnerability database for critical infrastructure hazard risk assessments - a systematic review and data collection&\#x27;, Nat. Hazards Earth Syst. Sci. 24, pages 4341-4368 (Crossref licence start date 2024-12-05); the Zenodo description cites it. The statements attributed to section 3.1.1 (onset at 0 m, control-room damage greatest at 2.13 m, switchgear 0.91 m) were not read. | confirmed | <https://api.crossref.org/works/10.5194/nhess-24-4341-2024> | Section 3.1.1 statements: not checked. |
+| section 3 1 1 | Section 3.1.1: substation damage begins at 0 m; control-room damage greatest at 2.13 m; switchgear at 0.91 m | Section 3.1.1 (Energy, under 3.1 Flooding) attributes the substation curves F2.1-F2.3 to FEMA (2013), the Hazus flood model technical manual 2.1, and states the assumptions they rest on: switchgear located 0.91 m above ground level; control-room damage starting at the onset of the flood and greatest at a water level of 2.13 m; cabling, transformers and switchgear also damaged. No depth or height is given for transformers, and no value or cost share of any substation component. The FEMA 2013 manual itself was not read. Read 2026-11-28 (FA, component prototype) from the HTML full text, which carries no page numbers. | confirmed | <https://nhess.copernicus.org/articles/24/4341/2024/nhess-24-4341-2024.html> | Used in FA for the switchgear height (0.91 m) and for a control house at grade. A secondary report of FEMA 2013; the primary manual and a second reader (FS4) are still to do. Article licence CC BY 4.0 (page statement). |
 | Fields | sheet F\_Vuln\_Depth | Sheets: General\_Info, F\_Vuln\_Depth, F\_Frag\_WIM, F\_Vuln\_WIM, F\_Frag\_Overtopping, E\_Frag\_PGA, &\#x27;E\_Vuln\_PGA &\#x27; (trailing space), E\_Frag\_PGV, E\_Vuln\_PGV, E\_Frag\_Sa, E\_Vuln\_Sa, E\_Frag\_Sd, E\_Vuln\_Sd, E\_Frag\_PSA, E\_Frag\_MGV, E\_Vuln\_MMI, E\_Vuln\_PGV2PGA, W\_Frag\_V10m, W\_Vuln\_V10m, W\_Frag\_NWL, L\_Frag\_PGD, L\_Vuln\_PGD, L\_Frag\_Vslope, L\_Vuln\_Vslope, L\_Frag\_Volume, L\_Frag\_Height, L\_Frag\_Precipitation, L\_Vuln\_Area, L\_Frag\_Prec\_Dur, L\_Categorical. F\_Vuln\_Depth: 136 rows, 110 columns; row 1 curve ids, row 2 infrastructure, row 3 characteristics, row 5 &\#x27;Depth (m)&\#x27; / &\#x27;Damage factor&\#x27;, data from row 6. | confirmed | file Table\_D2\_Hazard\_Fragility\_and\_Vulnerability\_Curves\_V1.1.0.xlsx | – |
 | f2 curves | curves F2.1-F2.3 (same shape for the three substation size classes); damage begins at flood onset, 0 m; about 7% at 1.2 m and 15% at about 3 m | F2.1 (Low Voltage), F2.2 (Medium Voltage), F2.3 (High Voltage) are identical at every depth. Defined from 0 to 3.05 m at 0.05 m steps (62 points); damage factor 0 at 0 m, 0.00328 at 0.05 m (damage begins at once), 0.0694 at 1.2 m, 0.1569 at 3.0 m, 0.16 at 3.05 m, the last point. Cells above 3.05 m are empty. The tables in FR1 would therefore end at 3.05 m, and the 15% anchor corresponds to 0.157 at 3 m. | confirmed | file Table\_D2\_Hazard\_Fragility\_and\_Vulnerability\_Curves\_V1.1.0.xlsx sheet F\_Vuln\_Depth | Values read with f0/scripts/read\_f\_vuln\_depth.py and dump\_f2.py (uv run --no-project --python 3.12 --with openpyxl). |
 | Release | version 1.1.0; last row of F2.1-3 corrected in 1.1.0 | Version V1.1.0 confirmed. The correction of the last row of F2.1-3 was not verified (the V1.0.0 file was not downloaded to compare); in V1.1.0 the last populated row is depth 3.05, damage 0.16. | not checked | <https://zenodo.org/api/records/13889558> | – |
@@ -66,6 +67,12 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 <details><summary>Passage: paper</summary>
 
 <pre>container-title=[&#x27;Natural Hazards and Earth System Sciences&#x27;]; volume=24; page=4341-4368</pre>
+
+</details>
+
+<details><summary>Passage: section 3 1 1</summary>
+
+<pre>FEMA (2013) considers transmission (138–765 kV) and subtransmission (34.5–161 kV) substations, categorized as small (low voltage: 34.5–150 kV), medium (medium voltage: 150–350 kV), and large (high voltage: &gt;350 kV). The shapes of the vulnerability curves for the three categories of substations are identical [F2.1–3]. The general assumptions on which the curves are developed are as follows: electrical switch gear is located at a height of 0.91 m a.g.l. (above ground level), damage to the control room starts at the onset of the flood and is maximized when it reaches a water level of 2.13 m, and electrical components (e.g. cabling, transformers, and switchgear) are also damaged.</pre>
 
 </details>
 

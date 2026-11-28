@@ -517,6 +517,51 @@ probabilities down to 1/1,000 only.
 
 **Code:** `src/flood_lab/risk/f7_run.py` (`outage`), `benefit_cost.outage_depth`.
 
+## 24. A substation as components (composite asset)
+
+**For:** the whole-asset damage of one substation built from three components (FA1, FA2; CH-11).
+
+**Rule.** Component k (control house, switchgear, transformers) has a height h_k, a value share s_k
+(Σ s_k = 1) and its own curve r_k. Each component is one exposure of a CRC event-loss table (value
+s_k · V, impact `Impact.tabulated(r_k)`), read at the site's lead depth d of each run (the F6 depth,
+dry threshold 0.05 m). CRC gives each component's loss s_k · V · r_k(d); the extension's annual sum over
+the components is the whole asset's loss:
+
+    L(d) = V · Σ_k s_k · r_k(d)          whole-asset damage ratio = Σ_k s_k · r_k(d)
+
+The component curves come from the site's single curve r of each family (FR2) by a stated rule:
+
+    FA-R1 shared (main):              r_k(d) = r(d)              (heights already inside r)
+    FA-R2 Hazus Eq. 9-1 (sensitivity): r_k(d) = r(d − h_k), 0 where d < h_k
+
+FA-R1 gives back r exactly (Σ s_k = 1); FA-R2 gives less wherever d < max h_k.
+
+**Parameters:** switchgear 0.91 m (FEMA 2013 via Nirandjan et al. 2024 §3.1.1, **[S]**); control house
+and transformers 0 m, shares 1/3 each, both rules (**placeholders**). Value V = the site's mid value
+(**placeholder**, FD4).
+
+**Weakness.** No source read gives per-component curves or value shares, so under FA-R1 a component is
+only a share of the site; FA-R2 counts the switchgear height a second time on a curve that already
+contains it. The three components see one depth (no spread over the site).
+
+**Code:** `src/flood_lab/risk/components.py`, `src/flood_lab/risk/fa_run.py` (`composite_table`).
+
+## 25. Recombination test and a measure on one component
+
+**For:** FA3 and FA4.
+
+**Rule.** Recombination: per synthetic year and family, |L_components − L_single| / max(L_single, 1 USD),
+with L_single the F6 table's loss of the site; tolerance 1e-12 (**placeholder**: rounding of three
+products against one). Under FA-R2 the ratio of EALs is reported with its cause (1 − s_switchgear when no
+depth reaches 0.91 m). Measure on one component: FM1 (entry 20) on r_j only, r_j*(d) = r_j(d − Δ); the
+avoided EAL is CRC's mean without minus with, break-even = avoided EAL × annuity factor (entry 21). Raising
+all three is F7's FM1 for the site and is checked against F7's output. Under FA-R1 a one-component raise
+avoids exactly s_j times the site raise; it is also run over s_j from 0 to 1 (the other two share 1 − s_j).
+
+**Weakness.** With one shared curve the recombination test checks the route through CRC, not physics.
+
+**Code:** `src/flood_lab/risk/fa_run.py`, `src/flood_lab/checks/fa_components.py`.
+
 ## What is averaged over what: a summary
 
 | Quantity | Space | Time |

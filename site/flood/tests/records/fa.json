@@ -1,0 +1,851 @@
+{
+ "checks": [
+  {
+   "name": "three components, each with a height, a share and its own CRC impact (FA1)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "control house, switchgear, transformers; shares sum to 1; one tabulated impact per component in every table",
+   "threshold": "3 components, shares sum to 1",
+   "value": {
+    "components": [
+     "control_house",
+     "switchgear",
+     "transformers"
+    ],
+    "share_sum": 0.9999999999990001
+   }
+  },
+  {
+   "name": "whole-asset loss is the value-weighted sum of component losses from CRC (FA2)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "CRC's mean of the site's annual totals equals the sum of CRC's means per component",
+   "threshold": 1e-12,
+   "value": {
+    "max_rel_difference": 0.0
+   }
+  },
+  {
+   "name": "FA3 recombination, rule FA-R1: components reproduce the single-curve result",
+   "note": "exact by construction: one shared curve, shares summing to 1",
+   "passed": true,
+   "proposed": true,
+   "rule": "per synthetic year and curve family, |whole - single| / max(single, 1 USD)",
+   "threshold": 1e-12,
+   "value": {
+    "bor|shared": 2.13669517162025e-16,
+    "high|shared": 2.1086438357513063e-16,
+    "low|shared": 1.9217532279750706e-16,
+    "williams_min|shared": 1.6112929564802756e-16
+   }
+  },
+  {
+   "name": "FA3 recombination, rule FA-R2 (Hazus Eq. 9-1): the difference and its cause",
+   "note": "the difference is not a failure of the prototype: the single curve already assumes switchgear at 0.91 m and damages from 0 m, and FA-R2 counts that height a second time",
+   "passed": true,
+   "proposed": false,
+   "rule": "whole-asset EAL / single-curve EAL per family; the cause holds when no catalogue depth at the site reaches the switchgear height, so the ratio is 1 - switchgear share (within 1e-12)",
+   "threshold": "1 - share of switchgear",
+   "value": {
+    "explained_ratio": 0.6666666666666667,
+    "max_depth_m": 0.5040000081062317,
+    "ratios": {
+     "bor|eq9_1": 0.6666666666666666,
+     "high|eq9_1": 0.6666666666666666,
+     "low|eq9_1": 0.6666666666666666,
+     "williams_min|eq9_1": 0.6666666666666667
+    }
+   }
+  },
+  {
+   "name": "raising all three components equals F7's FM1 for the site (FA4)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "rule FA-R1, raise 0.3 and 0.9 m, four families, mid value: avoided EAL against F7's substation_measures.csv",
+   "threshold": 1e-10,
+   "value": {
+    "bor|0.3": {
+     "f7": 10263.9014307,
+     "fa": 10263.901430705471
+    },
+    "bor|0.9": {
+     "f7": 10355.3315816,
+     "fa": 10355.33158159611
+    },
+    "high|0.3": {
+     "f7": 191465.326529,
+     "fa": 191465.32652918898
+    },
+    "high|0.9": {
+     "f7": 234382.219647,
+     "fa": 234382.2196469044
+    },
+    "low|0.3": {
+     "f7": 18823.5756838,
+     "fa": 18823.575683751562
+    },
+    "low|0.9": {
+     "f7": 23039.311501,
+     "fa": 23039.311500962118
+    },
+    "williams_min|0.3": {
+     "f7": 82012.0325059,
+     "fa": 82012.03250586987
+    },
+    "williams_min|0.9": {
+     "f7": 100386.630457,
+     "fa": 100386.63045746658
+    }
+   }
+  },
+  {
+   "name": "no one-component measure avoids more than raising the whole site",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "avoided EAL of each component raise <= that of the site raise, same height, family and rule (allowance 1e-6 USD)",
+   "threshold": "none above",
+   "value": {
+    "cases_above": []
+   }
+  }
+ ],
+ "created_at": "2026-11-28T23:35:37Z",
+ "figures": [
+  "docs/flood/figures/fa/fa_curves.png",
+  "docs/flood/figures/fa/fa_recombination.png",
+  "docs/flood/figures/fa/fa_measures.png",
+  "docs/flood/figures/fa/fa_share_sweep.png"
+ ],
+ "id": "fa",
+ "inputs": [
+  {
+   "bytes": 7308548,
+   "path": "site/flood/data/exposures.csv",
+   "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  },
+  {
+   "bytes": 70724,
+   "path": "src/flood_lab/curves/curves.yaml",
+   "sha256": "153eb5588480a836cc5278d0e07931c46e6855eb188ad2c712c2b2ba4af87c92",
+   "url": ""
+  },
+  {
+   "bytes": 39189,
+   "path": "site/flood/data/f7/substation_measures.csv",
+   "sha256": "0aeb17ce44be6664b42c0440910cd61356cb52decfaa313900023aef022d945b",
+   "url": ""
+  },
+  {
+   "bytes": 814,
+   "path": "site/flood/data/fa/components.csv",
+   "sha256": "7b8dc5abc550b0996e515811894768f13f6e432abf9b7e4b376cd2ea4be7b9be",
+   "url": ""
+  },
+  {
+   "bytes": 15681,
+   "path": "site/flood/data/fa/results.csv",
+   "sha256": "94cea6f3224008ca6c30f57cdeb7596a7e42fece34d608079871917d6174aef4",
+   "url": ""
+  },
+  {
+   "bytes": 10215,
+   "path": "site/flood/data/fa/annual.csv",
+   "sha256": "7bb811e2ebd45c535956f359d250b5daba87e2925e5235496c98b41205d8f28c",
+   "url": ""
+  },
+  {
+   "bytes": 78478,
+   "path": "site/flood/data/fa/metrics.json",
+   "sha256": "c4eec56cb3b2a9cb0fb46c10ca2f5f5bf27faa33a88992fcb9f2e558db8087ab",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Every component share and component curve is a placeholder [P]: no source read gives per-component substation curves or value shares. The switchgear height (0.91 m) is FEMA 2013's assumption as Nirandjan et al. 2024 s. 3.1.1 report it.",
+  "Under FA-R1 a one-component measure avoids its share times what the same raise of the whole site avoids: the prototype shows the route through CRC, not new physics.",
+  "Components are exposures of one CRC event-loss table (one Impact.tabulated each); CRC has no composite asset, so the grouping is by component id (site#component).",
+  "3.1% is not a FEMA rate (revoked OMB A-94, 2023); 7% is FEMA's rate since 2025-04-08."
+ ],
+ "numbers": {
+  "M_synthetic_years": 1000,
+  "N_catalogue_runs": 150,
+  "avoided_eal_mid_usd": {
+   "bor|eq9_1|raise_control_house_0.3": 3421.3004769,
+   "bor|eq9_1|raise_control_house_0.9": 3451.77719387,
+   "bor|eq9_1|raise_site_0.3": 6842.6009538,
+   "bor|eq9_1|raise_site_0.9": 6903.55438773,
+   "bor|eq9_1|raise_switchgear_0.3": 0.0,
+   "bor|eq9_1|raise_switchgear_0.9": 0.0,
+   "bor|eq9_1|raise_transformers_0.3": 3421.3004769,
+   "bor|eq9_1|raise_transformers_0.9": 3451.77719387,
+   "bor|shared|raise_control_house_0.3": 3421.3004769,
+   "bor|shared|raise_control_house_0.9": 3451.77719387,
+   "bor|shared|raise_site_0.3": 10263.9014307,
+   "bor|shared|raise_site_0.9": 10355.3315816,
+   "bor|shared|raise_switchgear_0.3": 3421.3004769,
+   "bor|shared|raise_switchgear_0.9": 3451.77719387,
+   "bor|shared|raise_transformers_0.3": 3421.3004769,
+   "bor|shared|raise_transformers_0.9": 3451.77719387,
+   "high|eq9_1|raise_control_house_0.3": 63821.7755097,
+   "high|eq9_1|raise_control_house_0.9": 78127.406549,
+   "high|eq9_1|raise_site_0.3": 127643.551019,
+   "high|eq9_1|raise_site_0.9": 156254.813098,
+   "high|eq9_1|raise_switchgear_0.3": 0.0,
+   "high|eq9_1|raise_switchgear_0.9": 0.0,
+   "high|eq9_1|raise_transformers_0.3": 63821.7755097,
+   "high|eq9_1|raise_transformers_0.9": 78127.406549,
+   "high|shared|raise_control_house_0.3": 63821.7755097,
+   "high|shared|raise_control_house_0.9": 78127.406549,
+   "high|shared|raise_site_0.3": 191465.326529,
+   "high|shared|raise_site_0.9": 234382.219647,
+   "high|shared|raise_switchgear_0.3": 63821.7755097,
+   "high|shared|raise_switchgear_0.9": 78127.406549,
+   "high|shared|raise_transformers_0.3": 63821.7755097,
+   "high|shared|raise_transformers_0.9": 78127.406549,
+   "low|eq9_1|raise_control_house_0.3": 6274.52522792,
+   "low|eq9_1|raise_control_house_0.9": 7679.77050032,
+   "low|eq9_1|raise_site_0.3": 12549.0504558,
+   "low|eq9_1|raise_site_0.9": 15359.5410006,
+   "low|eq9_1|raise_switchgear_0.3": 0.0,
+   "low|eq9_1|raise_switchgear_0.9": 0.0,
+   "low|eq9_1|raise_transformers_0.3": 6274.52522792,
+   "low|eq9_1|raise_transformers_0.9": 7679.77050032,
+   "low|shared|raise_control_house_0.3": 6274.52522792,
+   "low|shared|raise_control_house_0.9": 7679.77050032,
+   "low|shared|raise_site_0.3": 18823.5756838,
+   "low|shared|raise_site_0.9": 23039.311501,
+   "low|shared|raise_switchgear_0.3": 6274.52522792,
+   "low|shared|raise_switchgear_0.9": 7679.77050032,
+   "low|shared|raise_transformers_0.3": 6274.52522792,
+   "low|shared|raise_transformers_0.9": 7679.77050032,
+   "williams_min|eq9_1|raise_control_house_0.3": 27337.3441686,
+   "williams_min|eq9_1|raise_control_house_0.9": 33462.2101525,
+   "williams_min|eq9_1|raise_site_0.3": 54674.6883372,
+   "williams_min|eq9_1|raise_site_0.9": 66924.420305,
+   "williams_min|eq9_1|raise_switchgear_0.3": 0.0,
+   "williams_min|eq9_1|raise_switchgear_0.9": 0.0,
+   "williams_min|eq9_1|raise_transformers_0.3": 27337.3441686,
+   "williams_min|eq9_1|raise_transformers_0.9": 33462.2101525,
+   "williams_min|shared|raise_control_house_0.3": 27337.3441686,
+   "williams_min|shared|raise_control_house_0.9": 33462.2101525,
+   "williams_min|shared|raise_site_0.3": 82012.0325059,
+   "williams_min|shared|raise_site_0.9": 100386.630457,
+   "williams_min|shared|raise_switchgear_0.3": 27337.3441686,
+   "williams_min|shared|raise_switchgear_0.9": 33462.2101525,
+   "williams_min|shared|raise_transformers_0.3": 27337.3441686,
+   "williams_min|shared|raise_transformers_0.9": 33462.2101525
+  },
+  "break_even_7pct_30y_nirandjan": {
+   "eq9_1|raise_control_house_0.3": 77860.8419602,
+   "eq9_1|raise_control_house_0.9": 95298.5884184,
+   "eq9_1|raise_site_0.3": 155721.68392,
+   "eq9_1|raise_site_0.9": 190597.176837,
+   "eq9_1|raise_switchgear_0.3": 0.0,
+   "eq9_1|raise_switchgear_0.9": 0.0,
+   "eq9_1|raise_transformers_0.3": 77860.8419602,
+   "eq9_1|raise_transformers_0.9": 95298.5884184,
+   "shared|raise_control_house_0.3": 77860.8419602,
+   "shared|raise_control_house_0.9": 95298.5884184,
+   "shared|raise_site_0.3": 233582.525881,
+   "shared|raise_site_0.9": 285895.765255,
+   "shared|raise_switchgear_0.3": 77860.8419602,
+   "shared|raise_switchgear_0.9": 95298.5884184,
+   "shared|raise_transformers_0.3": 77860.8419602,
+   "shared|raise_transformers_0.9": 95298.5884184
+  },
+  "lead": {
+   "id": "S-383102724",
+   "max_depth_m": 0.5040000081062317,
+   "value_mid_usd_2026": 62375577.10980271,
+   "value_tag": "P",
+   "wet_years_share": 0.033
+  },
+  "recombination": {
+   "bor|eq9_1": {
+    "eal_single": 10355.33158159611,
+    "eal_sum_of_components": 6903.55438773074,
+    "eal_whole": 6903.55438773074,
+    "max_abs_difference_usd": 683391.0119123089,
+    "max_rel_difference": 0.3333333333333334,
+    "whole_over_single_total": 0.6666666666666667
+   },
+   "bor|shared": {
+    "eal_single": 10355.33158159611,
+    "eal_sum_of_components": 10355.33158159611,
+    "eal_whole": 10355.33158159611,
+    "max_abs_difference_usd": 2.3283064365386963e-10,
+    "max_rel_difference": 2.13669517162025e-16,
+    "whole_over_single_total": 0.9999999999999998
+   },
+   "high|eq9_1": {
+    "eal_single": 234382.2196469044,
+    "eal_sum_of_components": 156254.81309793628,
+    "eal_whole": 156254.81309793628,
+    "max_abs_difference_usd": 6969431.19963171,
+    "max_rel_difference": 0.3333333333333334,
+    "whole_over_single_total": 0.6666666666666665
+   },
+   "high|shared": {
+    "eal_single": 234382.2196469044,
+    "eal_sum_of_components": 234382.2196469044,
+    "eal_whole": 234382.2196469044,
+    "max_abs_difference_usd": 1.862645149230957e-09,
+    "max_rel_difference": 2.1086438357513063e-16,
+    "whole_over_single_total": 0.9999999999999999
+   },
+   "low|eq9_1": {
+    "eal_single": 23039.311500962118,
+    "eal_sum_of_components": 15359.541000641411,
+    "eal_whole": 15359.541000641411,
+    "max_abs_difference_usd": 687596.7694925622,
+    "max_rel_difference": 0.3333333333333334,
+    "whole_over_single_total": 0.6666666666666665
+   },
+   "low|shared": {
+    "eal_single": 23039.311500962118,
+    "eal_sum_of_components": 23039.311500962118,
+    "eal_whole": 23039.311500962118,
+    "max_abs_difference_usd": 2.3283064365386963e-10,
+    "max_rel_difference": 1.9217532279750706e-16,
+    "whole_over_single_total": 1.0
+   },
+   "williams_min|eq9_1": {
+    "eal_single": 100386.63045746658,
+    "eal_sum_of_components": 66924.42030497773,
+    "eal_whole": 66924.42030497773,
+    "max_abs_difference_usd": 2991033.7096375953,
+    "max_rel_difference": 0.3333333333333334,
+    "whole_over_single_total": 0.6666666666666666
+   },
+   "williams_min|shared": {
+    "eal_single": 100386.63045746658,
+    "eal_sum_of_components": 100386.63045746658,
+    "eal_whole": 100386.63045746658,
+    "max_abs_difference_usd": 9.313225746154785e-10,
+    "max_rel_difference": 1.6112929564802756e-16,
+    "whole_over_single_total": 1.0
+   }
+  }
+ },
+ "parameters": [
+  {
+   "name": "lead_asset",
+   "source": "demo-plan \u00a74 rule (F3, CH-21), as F7",
+   "tag": "I",
+   "value": "S-383102724"
+  },
+  {
+   "name": "value_mid_usd_2026",
+   "source": "FD4",
+   "tag": "P",
+   "value": 62375577.10980271
+  },
+  {
+   "name": "height_control_house_m",
+   "source": "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: control-room damage starts at flood onset [S]; read as a floor at grade [P]",
+   "tag": "P",
+   "value": 0.0
+  },
+  {
+   "name": "height_switchgear_m",
+   "source": "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: 'electrical switch gear is located at a height of 0.91 m a.g.l.' (Hazus manual not read; no second reader)",
+   "tag": "S",
+   "value": 0.91
+  },
+  {
+   "name": "height_transformers_m",
+   "source": "no source; Hazus 7 Inventory TM Table 9-13 gives 0 ft equipment height for the whole substation classes",
+   "tag": "P",
+   "value": 0.0
+  },
+  {
+   "name": "share_control_house",
+   "source": "no source read gives a split; equal shares [P]",
+   "tag": "P",
+   "value": 0.3333333333333333
+  },
+  {
+   "name": "share_switchgear",
+   "source": "no source read gives a split; equal shares [P]",
+   "tag": "P",
+   "value": 0.3333333333333333
+  },
+  {
+   "name": "share_transformers",
+   "source": "no source read gives a split; equal shares [P]",
+   "tag": "P",
+   "value": 0.3333333333333333
+  },
+  {
+   "name": "rule_main",
+   "source": "components.py",
+   "tag": "P",
+   "value": "FA-R1 shared curve"
+  },
+  {
+   "name": "rule_sensitivity",
+   "source": "Hazus 7.0 Flood TM Eq. 9-1 (utility components Hazus analyses), by analogy",
+   "tag": "P",
+   "value": "FA-R2 depth minus height"
+  },
+  {
+   "name": "raise_m",
+   "source": "requirement FM1, as F7",
+   "tag": "P",
+   "value": [
+    0.3,
+    0.9
+   ]
+  },
+  {
+   "name": "recombine_rtol",
+   "source": "rounding allowance",
+   "tag": "P",
+   "value": 1e-12
+  },
+  {
+   "name": "discount_rate_fema",
+   "source": "fema-bca discount_rate",
+   "tag": "S",
+   "value": 0.07
+  },
+  {
+   "name": "discount_rate_sensitivity_not_a_fema_rate",
+   "source": "revoked OMB A-94 (2023), fema-bca alternative_rate",
+   "tag": "P",
+   "value": 0.031
+  },
+  {
+   "name": "life_FM1_y",
+   "source": "assumption pending Yuri's reading of the BCA Reference Guide Appendix D and P-1037",
+   "tag": "P",
+   "value": [
+    30,
+    15,
+    50
+   ]
+  },
+  {
+   "name": "measure_cost",
+   "source": "FM3, f7-assumptions.md",
+   "tag": "P",
+   "value": "none assumed"
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "FA",
+ "tables": {
+  "components": [
+   {
+    "component": "control_house",
+    "height_m": 0.0,
+    "height_source": "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: control-room damage starts at flood onset [S]; read as a floor at grade [P]",
+    "height_tag": "P",
+    "label": "control house",
+    "share": 0.333333333333,
+    "share_source": "no source read gives a split; equal shares [P]",
+    "share_tag": "P",
+    "value_tag": "P",
+    "value_usd_2026": 20791859.0366
+   },
+   {
+    "component": "switchgear",
+    "height_m": 0.91,
+    "height_source": "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: 'electrical switch gear is located at a height of 0.91 m a.g.l.' (Hazus manual not read; no second reader)",
+    "height_tag": "S",
+    "label": "switchgear",
+    "share": 0.333333333333,
+    "share_source": "no source read gives a split; equal shares [P]",
+    "share_tag": "P",
+    "value_tag": "P",
+    "value_usd_2026": 20791859.0366
+   },
+   {
+    "component": "transformers",
+    "height_m": 0.0,
+    "height_source": "no source; Hazus 7 Inventory TM Table 9-13 gives 0 ft equipment height for the whole substation classes",
+    "height_tag": "P",
+    "label": "transformers",
+    "share": 0.333333333333,
+    "share_source": "no source read gives a split; equal shares [P]",
+    "share_tag": "P",
+    "value_tag": "P",
+    "value_usd_2026": 20791859.0366
+   }
+  ],
+  "results_nirandjan": [
+   {
+    "avoided_eal": 0.0,
+    "break_even_0.031_high": 0.0,
+    "break_even_0.031_low": 0.0,
+    "break_even_0.031_main": 0.0,
+    "break_even_0.07_high": 0.0,
+    "break_even_0.07_low": 0.0,
+    "break_even_0.07_main": 0.0,
+    "eal": 23039.311501,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 7679.77050032,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "baseline",
+    "raise_m": 0.0,
+    "rule": "shared",
+    "target": "none",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 18823.5756838,
+    "break_even_0.031_high": 475262.795767,
+    "break_even_0.031_low": 223097.840202,
+    "break_even_0.031_main": 364226.555021,
+    "break_even_0.07_high": 259779.392358,
+    "break_even_0.07_low": 171443.508596,
+    "break_even_0.07_main": 233582.525881,
+    "eal": 4215.73581721,
+    "eal_control_house": 1405.2452724,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 1405.2452724,
+    "eal_transformers": 1405.2452724,
+    "family": "low",
+    "measure": "raise_site_0.3",
+    "raise_m": 0.3,
+    "rule": "shared",
+    "target": "site",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 6274.52522792,
+    "break_even_0.031_high": 158420.931922,
+    "break_even_0.031_low": 74365.9467341,
+    "break_even_0.031_main": 121408.851674,
+    "break_even_0.07_high": 86593.130786,
+    "break_even_0.07_low": 57147.8361988,
+    "break_even_0.07_main": 77860.8419602,
+    "eal": 16764.786273,
+    "eal_control_house": 1405.2452724,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 7679.77050032,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_control_house_0.3",
+    "raise_m": 0.3,
+    "rule": "shared",
+    "target": "control_house",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 6274.52522792,
+    "break_even_0.031_high": 158420.931922,
+    "break_even_0.031_low": 74365.9467341,
+    "break_even_0.031_main": 121408.851674,
+    "break_even_0.07_high": 86593.130786,
+    "break_even_0.07_low": 57147.8361988,
+    "break_even_0.07_main": 77860.8419602,
+    "eal": 16764.786273,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 1405.2452724,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_switchgear_0.3",
+    "raise_m": 0.3,
+    "rule": "shared",
+    "target": "switchgear",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 6274.52522792,
+    "break_even_0.031_high": 158420.931922,
+    "break_even_0.031_low": 74365.9467341,
+    "break_even_0.031_main": 121408.851674,
+    "break_even_0.07_high": 86593.130786,
+    "break_even_0.07_low": 57147.8361988,
+    "break_even_0.07_main": 77860.8419602,
+    "eal": 16764.786273,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 7679.77050032,
+    "eal_transformers": 1405.2452724,
+    "family": "low",
+    "measure": "raise_transformers_0.3",
+    "raise_m": 0.3,
+    "rule": "shared",
+    "target": "transformers",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 23039.311501,
+    "break_even_0.031_high": 581702.848622,
+    "break_even_0.031_low": 273062.925024,
+    "break_even_0.031_main": 445798.885346,
+    "break_even_0.07_high": 317959.692814,
+    "break_even_0.07_low": 209840.067888,
+    "break_even_0.07_main": 285895.765255,
+    "eal": 0.0,
+    "eal_control_house": 0.0,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 0.0,
+    "family": "low",
+    "measure": "raise_site_0.9",
+    "raise_m": 0.9,
+    "rule": "shared",
+    "target": "site",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 7679.77050032,
+    "break_even_0.031_high": 193900.949541,
+    "break_even_0.031_low": 91020.9750079,
+    "break_even_0.031_main": 148599.628449,
+    "break_even_0.07_high": 105986.564271,
+    "break_even_0.07_low": 69946.6892959,
+    "break_even_0.07_main": 95298.5884184,
+    "eal": 15359.5410006,
+    "eal_control_house": 0.0,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 7679.77050032,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_control_house_0.9",
+    "raise_m": 0.9,
+    "rule": "shared",
+    "target": "control_house",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 7679.77050032,
+    "break_even_0.031_high": 193900.949541,
+    "break_even_0.031_low": 91020.9750079,
+    "break_even_0.031_main": 148599.628449,
+    "break_even_0.07_high": 105986.564271,
+    "break_even_0.07_low": 69946.6892959,
+    "break_even_0.07_main": 95298.5884184,
+    "eal": 15359.5410006,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_switchgear_0.9",
+    "raise_m": 0.9,
+    "rule": "shared",
+    "target": "switchgear",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 7679.77050032,
+    "break_even_0.031_high": 193900.949541,
+    "break_even_0.031_low": 91020.9750079,
+    "break_even_0.031_main": 148599.628449,
+    "break_even_0.07_high": 105986.564271,
+    "break_even_0.07_low": 69946.6892959,
+    "break_even_0.07_main": 95298.5884184,
+    "eal": 15359.5410006,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 7679.77050032,
+    "eal_transformers": 0.0,
+    "family": "low",
+    "measure": "raise_transformers_0.9",
+    "raise_m": 0.9,
+    "rule": "shared",
+    "target": "transformers",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 0.0,
+    "break_even_0.031_high": 0.0,
+    "break_even_0.031_low": 0.0,
+    "break_even_0.031_main": 0.0,
+    "break_even_0.07_high": 0.0,
+    "break_even_0.07_low": 0.0,
+    "break_even_0.07_main": 0.0,
+    "eal": 15359.5410006,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "baseline",
+    "raise_m": 0.0,
+    "rule": "eq9_1",
+    "target": "none",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 12549.0504558,
+    "break_even_0.031_high": 316841.863844,
+    "break_even_0.031_low": 148731.893468,
+    "break_even_0.031_main": 242817.703347,
+    "break_even_0.07_high": 173186.261572,
+    "break_even_0.07_low": 114295.672398,
+    "break_even_0.07_main": 155721.68392,
+    "eal": 2810.49054481,
+    "eal_control_house": 1405.2452724,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 1405.2452724,
+    "family": "low",
+    "measure": "raise_site_0.3",
+    "raise_m": 0.3,
+    "rule": "eq9_1",
+    "target": "site",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 6274.52522792,
+    "break_even_0.031_high": 158420.931922,
+    "break_even_0.031_low": 74365.9467341,
+    "break_even_0.031_main": 121408.851674,
+    "break_even_0.07_high": 86593.130786,
+    "break_even_0.07_low": 57147.8361988,
+    "break_even_0.07_main": 77860.8419602,
+    "eal": 9085.01577272,
+    "eal_control_house": 1405.2452724,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_control_house_0.3",
+    "raise_m": 0.3,
+    "rule": "eq9_1",
+    "target": "control_house",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 0.0,
+    "break_even_0.031_high": 0.0,
+    "break_even_0.031_low": 0.0,
+    "break_even_0.031_main": 0.0,
+    "break_even_0.07_high": 0.0,
+    "break_even_0.07_low": 0.0,
+    "break_even_0.07_main": 0.0,
+    "eal": 15359.5410006,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_switchgear_0.3",
+    "raise_m": 0.3,
+    "rule": "eq9_1",
+    "target": "switchgear",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 6274.52522792,
+    "break_even_0.031_high": 158420.931922,
+    "break_even_0.031_low": 74365.9467341,
+    "break_even_0.031_main": 121408.851674,
+    "break_even_0.07_high": 86593.130786,
+    "break_even_0.07_low": 57147.8361988,
+    "break_even_0.07_main": 77860.8419602,
+    "eal": 9085.01577272,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 1405.2452724,
+    "family": "low",
+    "measure": "raise_transformers_0.3",
+    "raise_m": 0.3,
+    "rule": "eq9_1",
+    "target": "transformers",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 15359.5410006,
+    "break_even_0.031_high": 387801.899081,
+    "break_even_0.031_low": 182041.950016,
+    "break_even_0.031_main": 297199.256897,
+    "break_even_0.07_high": 211973.128543,
+    "break_even_0.07_low": 139893.378592,
+    "break_even_0.07_main": 190597.176837,
+    "eal": 0.0,
+    "eal_control_house": 0.0,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 0.0,
+    "family": "low",
+    "measure": "raise_site_0.9",
+    "raise_m": 0.9,
+    "rule": "eq9_1",
+    "target": "site",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 7679.77050032,
+    "break_even_0.031_high": 193900.949541,
+    "break_even_0.031_low": 91020.9750079,
+    "break_even_0.031_main": 148599.628449,
+    "break_even_0.07_high": 105986.564271,
+    "break_even_0.07_low": 69946.6892959,
+    "break_even_0.07_main": 95298.5884184,
+    "eal": 7679.77050032,
+    "eal_control_house": 0.0,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_control_house_0.9",
+    "raise_m": 0.9,
+    "rule": "eq9_1",
+    "target": "control_house",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 0.0,
+    "break_even_0.031_high": 0.0,
+    "break_even_0.031_low": 0.0,
+    "break_even_0.031_main": 0.0,
+    "break_even_0.07_high": 0.0,
+    "break_even_0.07_low": 0.0,
+    "break_even_0.07_main": 0.0,
+    "eal": 15359.5410006,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 7679.77050032,
+    "family": "low",
+    "measure": "raise_switchgear_0.9",
+    "raise_m": 0.9,
+    "rule": "eq9_1",
+    "target": "switchgear",
+    "value_usd_2026": 62375577.1098
+   },
+   {
+    "avoided_eal": 7679.77050032,
+    "break_even_0.031_high": 193900.949541,
+    "break_even_0.031_low": 91020.9750079,
+    "break_even_0.031_main": 148599.628449,
+    "break_even_0.07_high": 105986.564271,
+    "break_even_0.07_low": 69946.6892959,
+    "break_even_0.07_main": 95298.5884184,
+    "eal": 7679.77050032,
+    "eal_control_house": 7679.77050032,
+    "eal_single_curve": 23039.311501,
+    "eal_switchgear": 0.0,
+    "eal_transformers": 0.0,
+    "family": "low",
+    "measure": "raise_transformers_0.9",
+    "raise_m": 0.9,
+    "rule": "eq9_1",
+    "target": "transformers",
+    "value_usd_2026": 62375577.1098
+   }
+  ]
+ },
+ "title": "Component prototype: Hudson Avenue as three components through CRC"
+}

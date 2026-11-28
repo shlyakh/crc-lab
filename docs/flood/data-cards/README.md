@@ -34,7 +34,7 @@ One card per source whose facts were read from the primary source (FS6). Require
 | [Deltares SFINCS v2.5.0, Docker images and hydromt-sfincs](sfincs-release.md) | facts checked: 2 confirmed, 4 read with no claim, 4 differ, 1 not checked | 6 | 4 | 1 | 3 | F0 |
 | [SPHERE&\#x27;s copy of the Hazus flood depth-damage tables (flBldgDmgFn, flContDmgFn, flInvDmgFn, flDmgXRef)](sphere-hazus-data.md) | facts confirmed (10 read with no claim) | 10 | 0 | 0 | 2 | F6 |
 | [Public figures for the replacement or construction cost of electrical substations, by voltage class](substation-cost-sources.md) | facts checked: 4 confirmed, 2 not checked | 4 | 0 | 2 | 8 | F1 |
-| [Nirandjan et al. 2024 physical vulnerability database, Table D2 version 1.1.0](substation-curves-nirandjan.md) | facts checked: 5 confirmed, 2 read with no claim, 1 not checked | 7 | 0 | 1 | 2 | F0 |
+| [Nirandjan et al. 2024 physical vulnerability database, Table D2 version 1.1.0](substation-curves-nirandjan.md) | facts checked: 6 confirmed, 2 read with no claim, 1 not checked | 8 | 0 | 1 | 2 | F0 |
 | [Williams et al. 2025; Bor et al. 2026; Karagiannakis et al. 2025](substation-curves-other.md) | facts confirmed (10 read with no claim) | 19 | 0 | 0 | 4 | F0 |
 | [USACE Civil Works Construction Cost Index System (CWCCIS), EM 1110-2-1304: cost indices by feature code, tables revised 31 March 2026](usace-cwccis.md) | facts confirmed (7 read with no claim) | 15 | 0 | 0 | 0 | F6 |
 | [National Structure Inventory (NSI) 2026 Base](usace-national-structure-inventory.md) | facts checked: 4 confirmed, 7 read with no claim, 1 not checked | 11 | 0 | 1 | 1 | F0 |

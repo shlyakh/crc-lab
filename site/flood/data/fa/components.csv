@@ -1,0 +1,4 @@
+component,label,height_m,height_tag,height_source,share,share_tag,share_source,value_usd_2026,value_tag
+control_house,control house,0,P,FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: control-room damage starts at flood onset [S]; read as a floor at grade [P],0.333333333333,P,no source read gives a split; equal shares [P],20791859.0366,P
+switchgear,switchgear,0.91,S,FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: 'electrical switch gear is located at a height of 0.91 m a.g.l.' (Hazus manual not read; no second reader),0.333333333333,P,no source read gives a split; equal shares [P],20791859.0366,P
+transformers,transformers,0,P,no source; Hazus 7 Inventory TM Table 9-13 gives 0 ft equipment height for the whole substation classes,0.333333333333,P,no source read gives a split; equal shares [P],20791859.0366,P

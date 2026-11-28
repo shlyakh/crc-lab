@@ -49,6 +49,16 @@ note = "Section 3.1.1 statements: not checked."
 verdict_note = ""
 
 [[fact]]
+name = "section_3_1_1"
+claimed = "Section 3.1.1: substation damage begins at 0 m; control-room damage greatest at 2.13 m; switchgear at 0.91 m"
+observed = "Section 3.1.1 (Energy, under 3.1 Flooding) attributes the substation curves F2.1-F2.3 to FEMA (2013), the Hazus flood model technical manual 2.1, and states the assumptions they rest on: switchgear located 0.91 m above ground level; control-room damage starting at the onset of the flood and greatest at a water level of 2.13 m; cabling, transformers and switchgear also damaged. No depth or height is given for transformers, and no value or cost share of any substation component. The FEMA 2013 manual itself was not read. Read 2026-11-28 (FA, component prototype) from the HTML full text, which carries no page numbers."
+outcome = "confirmed"
+source_url = "https://nhess.copernicus.org/articles/24/4341/2024/nhess-24-4341-2024.html"
+passage = "FEMA (2013) considers transmission (138–765 kV) and subtransmission (34.5–161 kV) substations, categorized as small (low voltage: 34.5–150 kV), medium (medium voltage: 150–350 kV), and large (high voltage: >350 kV). The shapes of the vulnerability curves for the three categories of substations are identical [F2.1–3]. The general assumptions on which the curves are developed are as follows: electrical switch gear is located at a height of 0.91 m a.g.l. (above ground level), damage to the control room starts at the onset of the flood and is maximized when it reaches a water level of 2.13 m, and electrical components (e.g. cabling, transformers, and switchgear) are also damaged."
+note = "Used in FA for the switchgear height (0.91 m) and for a control house at grade. A secondary report of FEMA 2013; the primary manual and a second reader (FS4) are still to do. Article licence CC BY 4.0 (page statement)."
+verdict_note = ""
+
+[[fact]]
 name = "fields"
 claimed = "sheet F_Vuln_Depth"
 observed = "Sheets: General_Info, F_Vuln_Depth, F_Frag_WIM, F_Vuln_WIM, F_Frag_Overtopping, E_Frag_PGA, 'E_Vuln_PGA ' (trailing space), E_Frag_PGV, E_Vuln_PGV, E_Frag_Sa, E_Vuln_Sa, E_Frag_Sd, E_Vuln_Sd, E_Frag_PSA, E_Frag_MGV, E_Vuln_MMI, E_Vuln_PGV2PGA, W_Frag_V10m, W_Vuln_V10m, W_Frag_NWL, L_Frag_PGD, L_Vuln_PGD, L_Frag_Vslope, L_Vuln_Vslope, L_Frag_Volume, L_Frag_Height, L_Frag_Precipitation, L_Vuln_Area, L_Frag_Prec_Dur, L_Categorical. F_Vuln_Depth: 136 rows, 110 columns; row 1 curve ids, row 2 infrastructure, row 3 characteristics, row 5 'Depth (m)' / 'Damage factor', data from row 6."
