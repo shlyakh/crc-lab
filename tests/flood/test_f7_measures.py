@@ -223,3 +223,9 @@ def test_committed_outputs_reconcile():
             abs_tol=1e-9,
         )
     assert m["lead"]["id"] == run.LEAD
+
+
+def test_raise_below_step_width_is_refused():
+    """A raise of 1 mm or less would put a knot below 0 m on a curve wet at 0 (review, 2026-11-28)."""
+    with pytest.raises(ValueError):
+        measures.raise_equipment([(0.0, 0.2), (1.0, 0.5), (6.0, 1.0)], 0.0005)

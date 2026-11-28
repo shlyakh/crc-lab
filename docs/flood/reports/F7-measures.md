@@ -82,6 +82,10 @@ non-residential; perimeter 1,027 km all, 222 km non-residential; buildings' EAL 
 | 0.3 m, zero | $35.40 M / $4.43 M | $375.0 M / $46.9 M | all $365/m; non-res. $212/m |
 | 0.9 m, hold | $14.35 M / $8.05 M | $152.0 M / $85.2 M | all $148/m; non-res. $384/m |
 
+The "all" per-metre figures divide by the perimeter of every building in the sums, the CH-32 "what if"
+scope; only 3,776 buildings gain anything, so they are the price per metre for sealing everything, not
+the break-even of the buildings that benefit (the supply curve gives that).
+
 Life 15–30 y moves the 0.9 m main figure to $503.0–685.3 M (all) at 7%. Of the buildings, 3,776 gain
 anything at 0.9 m; the supply curve (`fm8_breakeven.png`, right) shows how much perimeter pays at a
 given cost per metre.
@@ -118,7 +122,7 @@ not an estimate"), `tornado.png`, `ratio_histogram.png`, `fm8_breakeven.png`, `o
 
 | Item | Result |
 | --- | --- |
-| Zero-height measure equals baseline to machine precision (FM6) | **pass**: 25 cases (FM1 h = 0 and FM2 H = 0 × 4 families × 3 value levels; FM8 H = 0 on 16,827 buildings); FM1 and FM8 bit-identical; FM2 largest relative difference 3.3e-16 |
+| Zero-height measure equals baseline to machine precision (FM6) | **pass**: 25 cases (FM1 h = 0 and FM2 H = 0 × 4 families × 3 value levels; FM8 H = 0 on 16,827 buildings); FM1 and FM8 bit-identical by construction (a zero height returns the baseline points unchanged, so this case does not exercise the modification code; the shift test at 0.3/0.9 m, the step reads and the no-rise check do); FM2 largest relative difference 3.3e-16 |
 | No asset's loss rises under any measure (FM6) | **pass**: largest rise $3.0e-8 (rounding where a knot sits on the baseline line), allowance $1e-6 |
 | Step at H read on both sides (FM2 1.2 m, FM8 0.9 m) | **pass**: 44 curves (8 substation, 36 building) through CRC: 0 at H − 0.5 mm and at H, baseline at H + 1 mm and H + 2 mm |
 | Every placeholder on the one-pager is marked | **pass**: 8 placeholders each found with its tag |

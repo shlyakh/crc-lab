@@ -10,7 +10,7 @@ surge. Every figure rests on N = 150 catalogue storms (one per synthetic year, M
 loss, but the loss is small: the deepest water on the site in 150 catalogue storms is
 0.50 m (lead depth over 25 m² of open ground [P]), and the site is wet (0.05 m or more,
 dry threshold 0.05 m [P]) in 3.3% of synthetic years. At the mid replacement value
-$62.38 M (replacement value [P], FD4) the expected annual loss is $23.0k
+$62.38 M (replacement value [P], FD4) the expected annual loss is $10.4k
 to $234.4k depending on the curve family [P] — at most
 0.38% of the value a year. The raise pays (BCR ≥ 1 at 7%) only if it costs less than
 **$94.3k to $3.23 M** over a project life [P] of 15–50 y and the four

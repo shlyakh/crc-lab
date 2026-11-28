@@ -577,7 +577,7 @@ def one_pager(metrics: dict, subs: pd.DataFrame, figure_rel: str) -> str:
     n, m = metrics["catalogue"]["runs"], metrics["catalogue"]["M"]
     bars = metrics["tornado"][lead]["bars"]
     ranked = sorted(bars.items(), key=lambda kv: -abs(np.log(max(kv[1]) / min(kv[1]))))
-    eal_lo = money(fams[0].eal_baseline)
+    eal_lo = money(min(r["eal_baseline"] for r in fams))
     lives = f"{life.low}–{life.high} y"
     p_before = out[lead]["baseline"]["annual_probability"]
     p_after = out[lead]["FM1_h0.9"]["annual_probability"]
