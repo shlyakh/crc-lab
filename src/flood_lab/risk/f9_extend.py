@@ -54,7 +54,7 @@ def make_catalogue(labels: list[str], weights: np.ndarray, strata: list[str], m:
         description=note,
         provenance={"M": str(m), "years": str(len(labels))},
     )
-    ranks = tuple(int(x[5:]) for x in labels)
+    ranks = tuple(int(x.rsplit("_r", 1)[1]) for x in labels)
     return el.Catalogue(
         tuple(labels), np.asarray(weights, float), m, tuple(strata), ranks, events, ()
     )
@@ -144,6 +144,24 @@ def main(argv: list[str] | None = None) -> int:
     )
     idx = [pos[x] for x in cat.labels]
     sets["emulator_on_runs"] = (cat, e_walls[idx], e_lead[idx])
+    extra = root / PREDICT / args.tag / "assets_extra.npz"
+    if extra.exists():
+        with np.load(extra) as z:
+            x_labels = [str(s) for s in z["labels"]]
+            x_walls, x_lead = z["walls"].astype("float64"), z["lead"].astype("float64")
+        labels_all = e_labels + x_labels
+        m_all = len(labels_all)
+        sets["extended_more_years"] = (
+            make_catalogue(
+                labels_all,
+                np.ones(m_all),
+                strata + ["more"] * len(x_labels),
+                m_all,
+                f"F9: 150 solver runs and {m_all - 150:,} emulated years",
+            ),
+            np.vstack([ext_walls, x_walls]),
+            np.vstack([ext_lead, x_lead]),
+        )
 
     results: dict[str, Any] = {}
     for name, (c, w, lead) in sets.items():
@@ -159,13 +177,16 @@ def main(argv: list[str] | None = None) -> int:
         for fam in el.FAMILIES
     }
     boot = {"solver": {fam: f6["bootstrap"][fam]["interval"] for fam in el.FAMILIES}}
-    c_ext = sets["extended"][0]
-    boot["extended"] = {
-        fam: mx.bootstrap(
-            results["extended"]["totals"][fam], c_ext.weights, c_ext.strata, n=args.bootstrap
-        )["interval"]
-        for fam in el.FAMILIES
-    }
+    for name in ("extended", "extended_more_years"):
+        if name not in sets:
+            continue
+        c_ext = sets[name][0]
+        boot[name] = {
+            fam: mx.bootstrap(
+                results[name]["totals"][fam], c_ext.weights, c_ext.strata, n=args.bootstrap
+            )["interval"]
+            for fam in el.FAMILIES
+        }
     # emulator on the held-out storms only: the run years of the test split, solver against emulator
     meta = json.loads((root / "f9" / "dataset" / "meta.json").read_text())
     test = {f"cat_r{r:04d}" for r in meta["splits"]["test"]}

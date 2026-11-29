@@ -29,6 +29,7 @@ import numpy as np
 
 from flood_lab import cache, paths
 from flood_lab.domain import WET_M
+from flood_lab.emulator import dataset as ds
 from flood_lab.emulator import train as tr
 
 OUT = "f9/predict"
@@ -84,7 +85,11 @@ def _save(path: Path, **arrays) -> None:
     os.replace(tmp, path)
 
 
-def run(tag: str = "eval", dropout_samples: int = 0, root: Path | None = None) -> dict:
+def run(
+    tag: str = "eval", dropout_samples: int = 0, root: Path | None = None, extra: bool = False
+) -> dict:
+    """Predict every year of realization 1 (or, with ``extra``, of the further realizations of
+    ``dataset.build_extra``, into ``extra/`` and ``assets_extra.npz``)."""
     from flood_lab.emulator.assets import Geometry
     from flood_lab.risk import event_loss as el
 
@@ -97,7 +102,15 @@ def run(tag: str = "eval", dropout_samples: int = 0, root: Path | None = None) -
     geo = Geometry.build(
         root, paths.SITE / "data" / "substations.geojson", el.study_footprints(root)
     )
-    years = data.meta["years"]
+    years = [dict(y, index=y["rank"]) for y in data.meta["years"]]
+    if extra:
+        z = np.load(root / ds.OUT / "storms_extra.npz")
+        data.forcing, data.scalars = z["forcing"], z["scalars"].astype("float32")
+        data._fields.clear()
+        meta_x = json.loads((root / ds.OUT / "meta_extra.json").read_text())
+        years = [dict(y, index=k + 1) for k, y in enumerate(meta_x["years"])]
+        out = out / "extra"
+        out.mkdir(parents=True, exist_ok=True)
     walls = np.full((len(years), len(geo.starts)), np.nan, dtype="float32")
     lead = np.zeros((len(years), len(geo.site_ids)), dtype="float32")
     zb = data.zb.astype("float64")
@@ -108,7 +121,7 @@ def run(tag: str = "eval", dropout_samples: int = 0, root: Path | None = None) -
             with np.load(path) as z:
                 h = z["h"].astype("float64")
         else:
-            res = ensemble(nets, data.inputs(y["rank"]), device, dropout_samples)
+            res = ensemble(nets, data.inputs(y["index"]), device, dropout_samples)
             h = res["h"]
             _save(
                 path,
@@ -118,16 +131,17 @@ def run(tag: str = "eval", dropout_samples: int = 0, root: Path | None = None) -
             )
         level = np.where(h > 0, zb + h, np.nan)
         walls[k], lead[k] = geo.depths(level)
-        data._fields.pop(y["rank"], None)
+        data._fields.pop(y["index"], None)
     seconds = round(time.perf_counter() - t0, 1)
     _save(
-        out / "assets.npz",
+        (out.parent / "assets_extra.npz") if extra else (out / "assets.npz"),
         labels=np.array([y["label"] for y in years]),
         walls=walls,
         lead=lead,
         site_ids=np.array(geo.site_ids),
     )
     info = {"tag": tag, "years": len(years), "members": len(nets), "seconds": seconds}
+    info["extra"] = extra
     info["dropout_samples"] = dropout_samples
     (out / "info.json").write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
     return info
@@ -137,8 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tag", default="eval")
     ap.add_argument("--dropout-samples", type=int, default=0)
+    ap.add_argument("--extra", action="store_true")
     a = ap.parse_args(argv)
-    print(json.dumps(run(a.tag, a.dropout_samples)))
+    print(json.dumps(run(a.tag, a.dropout_samples, extra=a.extra)))
     return 0
 
 

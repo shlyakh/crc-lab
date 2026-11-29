@@ -580,6 +580,80 @@ avoids exactly s_j times the site raise; it is also run over s_j from 0 to 1 (th
 
 **Code:** `src/flood_lab/risk/fa_run.py`, `src/flood_lab/checks/fa_components.py`.
 
+## 26. Flood emulator inputs and target
+
+**For:** the training data of the solver emulator (F9, FE1).
+
+**Rule.** Target per 5 m cell and catalogue run: `h = zsmax - zb`, the peak water level above the cell's
+lowest sub-grid level (0 where the solver never wets the cell); both the cell-centre depth
+(`max(zb + h - ground, 0)`) and the depth at every 1 m pixel near an asset follow from it with F3's and F4's
+rules. Static channels on `zb`: elevation, slope, depression depth (priority-flood fill from the square's
+edge), flow accumulation (on the flow tree of the priority flood), height above nearest drainage
+(accumulation of 1,000 cells or more), roof share, sub-grid relief at the cell centre, and the flag of water
+standing from the start. Storm inputs: the solver's own forcing pixels for every RainyDay year (the parent
+storm cut with the year's shift, as CH-26 rebuilt it, then HydroMT's nearest-pixel rule; equal to the 150
+runs' forcing files), interpolated bilinearly to the cells (total and peak hour per cell), and six scalars
+(square-mean total, peak 1 h and 3 h, wet hours, storm-centre offset east and north).
+
+**Parameters:** wet at `h >= 0.05` m; drainage 1,000 cells; storm core at half the parent's peak total;
+wet hour 1 mm (all **placeholders**).
+
+**Weakness.** No peak 15-minute intensity (hourly rain); no imperviousness (no land-cover source); the
+constant loss rate is the same in every run and so is no input. The bilinear interpolation of the forcing
+between pixel centres is an assumption about SFINCS (**to verify**).
+
+**Code:** `src/flood_lab/emulator/dataset.py`.
+
+## 27. Flood emulator network, training and ensemble
+
+**For:** the emulator itself (F9, FE1, FE3, FE6).
+
+**Rule.** A U-Net (five resolution levels, 24 filters at the top doubling per level, dropout 0.1 before each
+decoder level) with two heads: the logit of "wet" and `log h` given wet. Loss: binary cross-entropy on every
+valid cell plus the squared error of `log h` on the cells the solver wets; no class weights. Training draws
+crops of 128 x 128 cells from the training storms, uniformly in storm and position, never touching the
+held-out block; AdamW with a one-cycle learning rate; the checkpoint with the lowest loss on the validation
+storms is kept. Five members differ by seed. Combination: wet probability = mean of the members'; a cell is
+wet when it is 0.5 or more, its `h` the exponential of the mean `log h`.
+
+**Parameters:** steps, batch, learning rate and seeds in the F9 record (all **placeholders**).
+
+**Weakness.** Trained on 105 storms of one neighbourhood; most catalogue storms leave the square dry, so
+the wet cells come from a few dozen storms. The ensemble's spread measures disagreement between members,
+not the solver's own error.
+
+**Code:** `src/flood_lab/emulator/train.py`, `predict.py`.
+
+## 28. Flood emulator scores
+
+**For:** FE2 and FE3.
+
+**Rule.** On the cell-centre depth of the compared cells: critical success index of "depth >= t" at 0.1 m
+and 0.3 m, hits, misses and false alarms pooled over every storm and cell of a split; root-mean-square
+error over the cells the solver wets (0.05 m). Splits: held-out storms (30, every fifth by rank) outside the
+held-out block; the block on the held-out storms; the block on all storms; validation and training storms.
+Reliability: the wet probability in tenths against the share of cells the solver wets; expected
+calibration error = cell-weighted mean gap.
+
+**Weakness.** Pooled CSI is dominated by the few largest storms; per-storm values are reported beside it.
+
+**Code:** `src/flood_lab/emulator/evaluate.py`.
+
+## 29. Event-loss table extended by the emulator
+
+**For:** FE4: F6's figures with and without the emulator.
+
+**Rule.** Of RainyDay's 1,000 synthetic years the 150 solver runs keep their depths and the other 850 take
+the emulator's; each year then has weight 1/1,000 instead of its block weight. Wall and lead depths of an
+emulated year are read from its emulated grid with F4's rules (`emulator/assets.py`, equal to F4's reader
+on the solver runs). Losses and figures are F6's (main case). The bootstrap resamples the run years and the
+emulated years as two strata.
+
+**Weakness.** The emulated years carry the emulator's error, which the bootstrap does not hold; the
+like-for-like comparison is the emulator on the 150 run years against the solver.
+
+**Code:** `src/flood_lab/risk/f9_extend.py`.
+
 ## What is averaged over what: a summary
 
 | Quantity | Space | Time |

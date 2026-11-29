@@ -210,12 +210,17 @@ def statics(root: Path) -> dict[str, np.ndarray]:
 # --- storms ------------------------------------------------------------------------------------
 
 
-def scenario_rows(root: Path) -> list[dict]:
-    """The M synthetic years of realization 1, by rank (1 = largest), as ``f4_select`` ranks
-    them (``rank = M - year_index + 1``)."""
-    with (root / CATALOGUE / "scenarios.csv").open(encoding="utf-8") as f:
+def scenario_rows(
+    root: Path, table: Path | None = None, realization: int = 1, prefix: str = "cat_r"
+) -> list[dict]:
+    """The M synthetic years of one realization, by rank (1 = largest), as ``f4_select`` ranks
+    them (``rank = M - year_index + 1``); labels ``<prefix><rank>``."""
+    table = table or root / CATALOGUE / "scenarios.csv"
+    with table.open(encoding="utf-8") as f:
         rows = [
-            r for r in csv.DictReader(f) if r["storm_in_year"] == "1" and r["realization"] == "1"
+            r
+            for r in csv.DictReader(f)
+            if r["storm_in_year"] == "1" and r["realization"] == str(realization)
         ]
     m = len(rows)
     out = []
@@ -223,7 +228,7 @@ def scenario_rows(root: Path) -> list[dict]:
         rank = m - int(r["year_index"]) + 1
         out.append(
             {
-                "label": f"cat_r{rank:04d}",
+                "label": f"{prefix}{rank:04d}",
                 "rank": rank,
                 "year_index": int(r["year_index"]),
                 "parent_storm": int(r["parent_storm"]),
@@ -498,10 +503,66 @@ def build(root: Path | None = None) -> dict:
     return meta
 
 
+EXTRA = "f9/rainyday_x/f4_B_d3_n960"
+
+
+def build_extra(root: Path | None = None) -> dict:
+    """Storm inputs of the further RainyDay realizations (``EXTRA``: the F4 storm catalogue,
+    read again with ``CREATECATALOG`` false and more realizations; same parameters and seed).
+    Realization 1 is compared with F4's, year by year; every realization that is not F4's is new
+    years, labelled ``x<r>_r<rank>``. Writes ``storms_extra.npz`` and ``meta_extra.json``."""
+    root = root or cache.root()
+    table = root / EXTRA / "scenarios.csv"
+    with table.open(encoding="utf-8") as f:
+        realizations = sorted({int(r["realization"]) for r in csv.DictReader(f)})
+    first = scenario_rows(root, table, 1)
+    original = scenario_rows(root)
+    same = sum(
+        (a["parent_storm"], a["shift_x_cells"], a["shift_y_cells"])
+        == (b["parent_storm"], b["shift_x_cells"], b["shift_y_cells"])
+        for a, b in zip(first, original, strict=True)
+    )
+    # realization 1 of this run is new years too when it differs from F4's (RainyDay draws
+    # without a fixed seed): then every realization is taken
+    start = 2 if same == len(first) else 1
+    rows = [y for r in realizations if r >= start for y in scenario_rows(root, table, r, f"x{r}_r")]
+    rain = storms(root, rows)
+    out = root / OUT
+    tmp = out / "storms_extra.tmp.npz"
+    np.savez_compressed(tmp, **rain)
+    os.replace(tmp, out / "storms_extra.npz")
+    meta = {
+        "realizations": realizations,
+        "realization_1_years_equal_to_f4": same,
+        "realization_1_years": len(first),
+        "years": rows,
+    }
+    tmp = out / "meta_extra.json.tmp"
+    tmp.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    os.replace(tmp, out / "meta_extra.json")
+    return meta
+
+
 def main() -> int:
+    import sys
     import time
 
     t0 = time.perf_counter()
+    if "--extra" in sys.argv:
+        meta = build_extra()
+        print(
+            json.dumps(
+                {
+                    "years": len(meta["years"]),
+                    "realization_1_equal": [
+                        meta["realization_1_years_equal_to_f4"],
+                        meta["realization_1_years"],
+                    ],
+                    "seconds": round(time.perf_counter() - t0, 1),
+                }
+            )
+        )
+        return 0
     meta = build()
     print(
         json.dumps(

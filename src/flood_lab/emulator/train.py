@@ -242,6 +242,10 @@ def evaluate(net, data: Data, idx: list[int], device: str, region: np.ndarray) -
         miss += int((~p & o).sum())
         fa += int((p & ~o).sum())
     net.train()
+    if device == "mps":
+        # full-grid passes leave large buffers in MPS's cache; on a 16 GB machine under memory
+        # pressure they slowed training threefold
+        torch.mps.empty_cache()
     denom = hits + miss + fa
     return {
         "bce": float(np.mean(bces)),
@@ -289,7 +293,7 @@ def train(member: int, steps: int = STEPS, root: Path | None = None, tag: str = 
         sched.load_state_dict(state["scheduler"])
         step, best = state["step"], state["best"]
         rng.bit_generator.state = state["rng"]
-        torch.set_rng_state(state["torch_rng"])
+        torch.set_rng_state(state["torch_rng"].cpu())
     config = {
         "member": member,
         "tag": tag,
