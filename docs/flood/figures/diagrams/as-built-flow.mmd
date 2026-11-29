@@ -1,0 +1,119 @@
+flowchart TD
+  subgraph KEY["Key"]
+    K1["solid border: built, in main"]
+    K2["dashed border: built, on a branch awaiting merge"]
+    K3["grey dotted: not built yet"]
+  end
+
+  subgraph SRC["Sources (facts confirmed, F0 and F2)"]
+    S1["Lidar terrain 1 m, building footprints (F1)"]
+    S2["MRMS radar rain: Ida 2021 and 2023-09-29 replays"]
+    S2b["NOAA AORC hourly rain 2002–2025<br/>record for the storm catalogue"]
+    S3["NYC stormwater flood maps<br/>(drainage calibration)"]
+    S4["USGS high-water marks, FloodNet sensors"]
+    S4b["Groundsource, 311, Storm Events,<br/>NFIP claims (labels for Demo 2)"]
+    S5["Assets: OSM substations, NSI,<br/>PLUTO, building elevations"]
+    S6["Curves and costs: Hazus 6/7 and 2.1, Nirandjan,<br/>Williams, Bor; MISO MTEP24, USACE CWCCIS, FEMA 7%"]
+  end
+
+  subgraph HAZ["Hazard: depth on the 5 m grid of the 4 km square"]
+    H1["HydroMT-SFINCS model build (F3)"]
+    H2["Drainage allowance calibrated, 30 mm/h (F3)"]
+    H3["RainyDay: 1,000 synthetic years (F4)"]
+    H4["SFINCS: 150 catalogue runs<br/>and the two replays (F3, F4)"]
+    H5["Depth at each asset:<br/>point route (main), grid route (comparison)"]
+    H6["Emulator v3, PyTorch (F9):<br/>corrects the nearest solver run,<br/>fills the 850 unrun years"]
+  end
+
+  subgraph CHK["Checks on depth (F5)"]
+    V1["Model against marks and sensors<br/>(reported, not judged)"]
+    V2["Who saw the flood (FV5)"]
+  end
+
+  subgraph CRC["CRC 1.1.0 (crc-sdk, crc-framework)"]
+    C1["Impact.tabulated:<br/>damage curves and the measures"]
+    C2["evaluate: damage ratio<br/>per storm and asset"]
+    C3["Depth-frequency curves per cell<br/>(from_quantiles)"]
+    C4["Distribution: exceedance, VaR, CVaR,<br/>expected annual loss"]
+  end
+
+  subgraph EXT["crc_event_loss: extension of CRC (F6)"]
+    L1["Event set with year weights,<br/>event-loss table"]
+    L2["Sums per year, shares per asset,<br/>dependence brackets"]
+  end
+
+  subgraph OWN["flood_lab"]
+    A1["Asset table and curves.yaml;<br/>PLUTO and Hazus substitute values (F6)"]
+    R1["Risk figures, bootstrap (F6)"]
+    M1["Measures: raise, wall, dry floodproofing;<br/>break-even cost at 7% and 3.1% (F7)"]
+    M2["Component prototype:<br/>substation as three parts (FA)"]
+    T1["Trigger indices, thresholds, payout (F8)"]
+    T2["Label fusion and scoring (F8)"]
+  end
+
+  OUT1["Demo 1 page (draft), gallery of checks,<br/>one-pager, live re-run in ~1.5 s"]
+  OUT2["Demo 2 page"]
+
+  S1 --> H1
+  S3 --> H2
+  H2 --> H1
+  S2b --> H3
+  H1 --> H4
+  S2 --> H4
+  H3 --> H4
+  H4 --> H5
+  H4 --> V1
+  S4 --> V1
+  S4b -.-> V2
+  H4 --> H6
+  H3 --> H6
+  H6 --> L1
+  H4 --> C3
+  S5 --> A1
+  S6 --> A1
+  A1 --> C1
+  H5 --> C2
+  C1 --> C2
+  C2 --> L1
+  L1 --> L2
+  L2 --> C4
+  C4 --> R1
+  C4 --> M1
+  C1 --> M2
+  R1 --> OUT1
+  M1 --> OUT1
+  M2 --> OUT1
+  V1 --> OUT1
+  L1 -.-> T1
+  H4 -.-> T1
+  S4b -.-> T2
+  T1 -.-> T2
+  T2 -.-> OUT2
+  H6 --> OUT2
+
+  classDef src fill:#dbeafe,stroke:#1d4ed8,color:#111,stroke-width:2px
+  classDef own fill:#e5e7eb,stroke:#4b5563,color:#111,stroke-width:2px
+  classDef solver fill:#ffedd5,stroke:#c2410c,color:#111,stroke-width:2px
+  classDef crc fill:#dcfce7,stroke:#15803d,color:#111,stroke-width:2px
+  classDef ext fill:#ccfbf1,stroke:#0f766e,color:#111,stroke-width:2px
+  classDef emu fill:#ede9fe,stroke:#6d28d9,color:#111,stroke-width:2px
+  classDef todo fill:#f9fafb,stroke:#9ca3af,color:#6b7280,stroke-width:1px,stroke-dasharray:2 3
+  classDef key fill:#ffffff,stroke:#4b5563,color:#111,stroke-width:2px
+
+  class S1,S2,S2b,S3,S4,S4b,S5,S6 src
+  class H1,H2,H3,H4,H5 solver
+  class H6 emu
+  class C1,C2,C3,C4 crc
+  class L1,L2 ext
+  class A1,R1,M1,M2,V1,OUT1 own
+  class V2,T1,T2,OUT2 todo
+  class K1,K2 key
+  class K3 todo
+
+  style K2 stroke-dasharray:6 4
+  style A1 stroke-dasharray:6 4
+  style R1 stroke-dasharray:6 4
+  style M1 stroke-dasharray:6 4
+  style M2 stroke-dasharray:6 4
+  style H6 stroke-dasharray:6 4
+  style OUT1 stroke-dasharray:6 4

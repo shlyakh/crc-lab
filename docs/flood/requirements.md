@@ -83,6 +83,15 @@ depth solver and its tools, green is CRC 1.0.0, teal is the extension of CRC bui
 
 *Diagram source: [`figures/diagrams/requirements-flow.mmd`](figures/diagrams/requirements-flow.mmd) (Mermaid; `just flood-diagrams` redraws the image).*
 
+**As built (2026-11-29, added at Yuri's request).** The diagram above is the plan. This one shows what
+was built and where it stands: a solid border means in `main`, a dashed border means on a branch
+awaiting merge, grey dotted means not built. Its walk-through and the state of each demo exhibit are in
+[`demo-status.md`](demo-status.md).
+
+![As built, 2026-11-29](figures/diagrams/as-built-flow.png)
+
+*Diagram source: [`figures/diagrams/as-built-flow.mmd`](figures/diagrams/as-built-flow.mmd).*
+
 **How the other engines check the result (F10, Tier 2; not part of the Tier 1 target).** Every engine is
 given the same four inputs as files and runs in its own environment (FG4). Only CRC's result is
 published; the others are compared with it (FX1, FX5).

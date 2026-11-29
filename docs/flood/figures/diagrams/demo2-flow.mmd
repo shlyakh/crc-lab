@@ -1,0 +1,52 @@
+flowchart LR
+  subgraph TRAIN["Emulator (F9, built)"]
+    R["150 SFINCS runs<br/>of the catalogue"]
+    D["Dataset: 20 inputs per cell<br/>105 training, 15 tuning, 30 test storms;<br/>one 800 m square held out"]
+    N["U-Net v3, 4.4 M parameters<br/>input includes the nearest solver run;<br/>18 min on the laptop"]
+    S["Scores: CSI 0.614 held-out storms<br/>(nearest-run copy 0.609);<br/>0.347 in the held-out square"]
+    E5["Five-model ensemble<br/>(Monday night)"]
+  end
+
+  subgraph YEARS["Synthetic years"]
+    Y1["1,000 years: 150 solver<br/>+ 850 emulated (main)"]
+    Y2["+5,000 new years: 6,000 in all<br/>(sensitivity, fixed buildings;<br/>28 beyond the training range)"]
+  end
+
+  subgraph TRIG["Triggers (F8, not built)"]
+    I["Four indices per year (FT1):<br/>share of area flooded, largest patch, ..."]
+    TH["Thresholds at about 1 in 10 years (FT2):<br/>from solver runs (main),<br/>from the extended years (comparison)"]
+    P["Payout schedule (FT3) and<br/>how often each index pays"]
+    Q["2023-09-29 solver replay:<br/>would each index have paid? (FT4)"]
+  end
+
+  subgraph LAB["Labels (F8, not built)"]
+    LB["Groundsource, 311, FloodNet,<br/>Storm Events, NFIP claims"]
+    F["Fusion into a flood-day probability<br/>(Dawid–Skene; fallback two-of-N vote)"]
+    SC["Precision and recall per index,<br/>with bootstrap intervals (FT7)"]
+  end
+
+  PG["Demo 2 page: the storm, the emulator,<br/>pricing a trigger, one real storm,<br/>noisy labels, how it was checked"]
+
+  R --> D --> N --> S
+  N -.-> E5
+  N --> Y1
+  N --> Y2
+  R --> Y1
+  Y1 --> I
+  Y2 -.-> I
+  I --> TH --> P
+  R --> TH
+  TH --> Q
+  LB --> F --> SC
+  P --> SC
+  S --> PG
+  P --> PG
+  Q --> PG
+  SC --> PG
+
+  classDef built fill:#ede9fe,stroke:#6d28d9,color:#111,stroke-width:2px,stroke-dasharray:6 4
+  classDef solver fill:#ffedd5,stroke:#c2410c,color:#111,stroke-width:2px
+  classDef todo fill:#f9fafb,stroke:#9ca3af,color:#6b7280,stroke-width:1px,stroke-dasharray:2 3
+  class R solver
+  class D,N,S,Y1,Y2 built
+  class E5,I,TH,P,Q,LB,F,SC,PG todo
