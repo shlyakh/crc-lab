@@ -8,7 +8,9 @@ holds a file no record names (an orphan copy), a facts file does not load, or th
 gallery or data cards differ from what the generators would write now; and, for the flood page
 (F11), when a page file is missing, ``site/flood/data/page.json`` differs from what
 ``python -m flood_lab.page`` writes now, or the FP10 card ``site/flood/data/f11/rerun.json`` and its
-record ``f11-rerun`` disagree.
+record ``f11-rerun`` disagree; and, for the Demo 2 page (F11b, ``site/flood/triggers/``), when one
+of its files is missing, ``site/flood/data/page2.json`` differs from what ``python -m
+flood_lab.page2`` writes now, or a figure it shows is not a current gallery copy.
 Stands alone like the other projects' ``check_site`` modules; offline, from committed files only.
 """
 
@@ -18,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import data_cards, page, paths
+from . import data_cards, page, page2, paths
 from .facts import load
 from .gallery import Layout, figure_copy, record_faults, render
 
@@ -94,7 +96,14 @@ def faults(root: Path = paths.ROOT) -> list[str]:
 
 
 #: the flood page's own files (F11)
-PAGE_FILES = ("index.html", "flood.js", "flood.css", "data/page.json")
+PAGE_FILES = ("index.html", "flood.js", "flood.css", "charts.js", "data/page.json")
+#: the Demo 2 page's own files (F11b)
+PAGE2_FILES = (
+    "triggers/index.html",
+    "triggers/triggers.js",
+    "triggers/triggers.css",
+    "data/page2.json",
+)
 
 
 def page_faults(root: Path = paths.ROOT) -> list[str]:
@@ -128,9 +137,30 @@ def page_faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
+def page2_faults(root: Path = paths.ROOT) -> list[str]:
+    """The Demo 2 page: its files exist and its data is current. Its figures are the gallery's
+    copies, which ``faults`` holds equal to their originals; ``page2.build`` fails if one is not
+    named by its record or the copy is missing."""
+    site = root / paths.SITE.relative_to(paths.ROOT)
+    found = [f"missing: site/flood/{name}" for name in PAGE2_FILES if not (site / name).is_file()]
+    if found:
+        return found
+    try:
+        text = page2.render(root)
+    except (KeyError, ValueError) as error:
+        return [f"page2: cannot be generated from the committed files ({error})"]
+    if (site / "data" / "page2.json").read_text(encoding="utf-8") != text:
+        found.append(
+            "stale: site/flood/data/page2.json differs from what `python -m flood_lab.page2` "
+            "writes now"
+        )
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
+    found += page2_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -141,6 +171,7 @@ def main(root: Path = paths.ROOT) -> int:
     sources = len(list(layout.facts.glob("*.toml"))) if layout.facts.is_dir() else 0
     print(f"Flood lab: gallery complete and current, {records} record(s), {sources} source(s)")
     print("Flood lab: page data current, FP10 card and record agree")
+    print("Flood lab: Demo 2 page data current (site/flood/triggers/)")
     return 0
 
 

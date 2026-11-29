@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood triggers: a neural flood model tied to a payout (draft)</title>
+<meta name="description" content="Draft. Geospatial machine learning for parametric flood insurance on one Brooklyn neighbourhood: a solver checked against observations, a neural emulator, four trigger indices priced and scored against noisy flood labels.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../flood.css">
+<link rel="stylesheet" href="triggers.css">
+</head>
+<body>
+<!-- Every number on this page comes from ../data/page2.json (python -m flood_lab.page2); none is typed here. -->
+<header class="top">
+  <div class="brand"><b>Flood Loss &amp; Trigger Lab</b><small>pluvial flood, Brooklyn, on Climate Risk Commons</small></div>
+  <span class="draft-badge" id="draft-badge">Draft</span>
+  <nav><a href="../../">crc-lab</a><a href="../">Loss page</a><a href="../tests/">Test gallery</a></nav>
+</header>
+<p class="draft-note" id="draft-note">Draft, not reviewed: a working page. Figures are screening-grade, rain only, for one neighbourhood; values that rest on a placeholder scale say so in words.</p>
+<main class="read">
+  <section id="opening" class="intro">
+    <h1>A neural flood model, tested, and tied to a payout</h1>
+    <div id="opening-text"></div>
+    <p id="opening-result" class="result"></p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#storm">1 The storm</a><a href="#emulator">2 The emulator</a><a href="#pricing">3 Pricing a trigger</a><a href="#storm-day">4 One real storm</a><a href="#labels">5 Noisy labels</a><a href="#checks">6 How it was checked</a><a href="#limits">Limits</a>
+    </nav>
+  </section>
+
+  <section id="storm" class="part" data-section="1">
+    <div class="sec-head"><h2>1 · The storm: is the solver right where it was measured?</h2></div>
+    <div class="lede2"></div>
+    <figure class="fig" id="fig-storm"><figcaption></figcaption></figure>
+    <div class="tiles" id="storm-tiles"></div>
+  </section>
+
+  <section id="emulator" class="part" data-section="2">
+    <div class="sec-head"><h2>2 · The emulator: a U-Net that fills the unrun years</h2></div>
+    <div class="lede2"></div>
+    <div class="emu-grid">
+      <figure class="fig img" id="fig-emulator"><a class="imglink" title="Open the figure at full size"><img alt="" loading="lazy"></a><figcaption></figcaption></figure>
+      <div class="emu-side">
+        <div class="tiles" id="emulator-tiles"></div>
+        <figure class="fig" id="fig-reliability"><figcaption></figcaption></figure>
+      </div>
+    </div>
+    <div class="scroll"><table class="data" id="emulator-table"></table></div>
+    <p class="caption" id="emulator-sensitivity"></p>
+  </section>
+
+  <section id="pricing" class="part" data-section="3">
+    <div class="sec-head"><h2>3 · Pricing a trigger: how often would each index pay?</h2></div>
+    <div class="lede2"></div>
+    <figure class="fig" id="fig-pricing"><figcaption></figcaption></figure>
+    <div class="scroll"><table class="data" id="trigger-table"></table></div>
+    <h3 class="sub">Basis risk, in money</h3>
+    <div class="scroll"><table class="data" id="money-table"></table></div>
+    <p class="caption" id="money-caption"></p>
+    <h3 class="sub">Fixed schedule against a fitted cover</h3>
+    <div class="scroll"><table class="data" id="covers-table"></table></div>
+    <p class="caption" id="covers-caption"></p>
+    <h3 class="sub">Placeholder scales (not contract terms)</h3>
+    <ul class="ph-list" id="placeholders"></ul>
+  </section>
+
+  <section id="storm-day" class="part" data-section="4">
+    <div class="sec-head"><h2>4 · One real storm: would each index have paid?</h2></div>
+    <div class="lede2"></div>
+    <figure class="fig" id="fig-day"><figcaption></figcaption></figure>
+    <div class="scroll"><table class="data" id="day-table"></table></div>
+    <h3 class="sub">The New York pilot of 2023, as its sponsors and the press reported it</h3>
+    <ul class="quotes" id="pilot"></ul>
+  </section>
+
+  <section id="labels" class="part" data-section="5">
+    <div class="sec-head"><h2>5 · Noisy labels: which days flooded, and did the triggers see them?</h2></div>
+    <div class="lede2"></div>
+    <figure class="fig img" id="fig-labels"><a class="imglink" title="Open the figure at full size"><img alt="" loading="lazy"></a><figcaption></figcaption></figure>
+    <div class="scroll"><table class="data" id="sources-table"></table></div>
+    <div class="scroll"><table class="data" id="scores-table"></table></div>
+    <div class="note" id="ft8"></div>
+  </section>
+
+  <section id="checks" class="part" data-section="6">
+    <div class="sec-head"><h2>6 · How it was checked</h2><a href="../tests/">Open the test gallery</a></div>
+    <div class="lede2"></div>
+    <figure class="fig" id="fig-checks"><div id="check-cards"></div><figcaption></figcaption></figure>
+  </section>
+
+  <footer class="foot" id="limits"></footer>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="module" src="triggers.js"></script>
+</body>
+</html>

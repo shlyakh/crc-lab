@@ -1,0 +1,2452 @@
+{
+ "checks": {
+  "caption": "The check records behind this page, with their verdicts. Limit: a pass means the stage's own rules held (planted faults caught, second readers agreeing, sample sizes printed); model against observation is reported, not judged, and nothing here was reviewed outside the lab.",
+  "cards": [
+   {
+    "checks": 6,
+    "id": "f5",
+    "stage": "F5",
+    "title": "Validation against observations: Ida high-water marks and FloodNet sensors",
+    "verdict": "not judged"
+   },
+   {
+    "checks": 3,
+    "id": "f8",
+    "stage": "F8",
+    "title": "Trigger indices, payout structure, fused labels and basis risk",
+    "verdict": "pass"
+   },
+   {
+    "checks": 5,
+    "id": "f9",
+    "stage": "F9",
+    "title": "Solver emulator: scores on held-out storms and block, and the extended event-loss table",
+    "verdict": "pass"
+   }
+  ],
+  "checks": {
+   "f5": [
+    {
+     "name": "second reader: USGS high-water marks",
+     "passed": true
+    },
+    {
+     "name": "second reader: MRMS rain of the Ida replay window",
+     "passed": true
+    },
+    {
+     "name": "deliberate faults are caught",
+     "passed": true
+    },
+    {
+     "name": "FV1: model against the high-water marks (reported, not judged)",
+     "passed": null
+    },
+    {
+     "name": "FV4: depth RMSE at the marks against 0.5 m",
+     "passed": null
+    },
+    {
+     "name": "FV2: model against the FloodNet sensors (reported, not judged)",
+     "passed": null
+    }
+   ],
+   "f8": [
+    {
+     "name": "planted floods",
+     "passed": true
+    },
+    {
+     "name": "both storms fused positives",
+     "passed": true
+    },
+    {
+     "name": "sample size on every figure",
+     "passed": true
+    }
+   ],
+   "f9": [
+    {
+     "name": "CSI at 0.1 m on held-out storms",
+     "passed": true
+    },
+    {
+     "name": "extended EAL inside the solver's bootstrap interval",
+     "passed": true
+    },
+    {
+     "name": "held-out block reported with FE5's statement",
+     "passed": true
+    },
+    {
+     "name": "solver-only figures equal F6",
+     "passed": true
+    },
+    {
+     "name": "hardware and time recorded (FE6)",
+     "passed": true
+    }
+   ]
+  },
+  "lede": [
+   "Every stage writes a check record with its rules, its numbers and a verdict, and every source a facts file read from its publisher: 22 records and 38 sources are in the test gallery.",
+   "The three records behind this page are listed below; the gallery shows each with its figures and the rules it was judged by."
+  ],
+  "records": 22,
+  "sources": 38
+ },
+ "depth_scale": {
+  "below_first": "dry (below 0.05 m): not coloured",
+  "breaks_m": [
+   0.05,
+   0.1016,
+   0.3048,
+   0.6096
+  ],
+  "colours": [
+   "#c6dbef",
+   "#6baed6",
+   "#2171b5",
+   "#08306b"
+  ],
+  "labels": [
+   "0.05 to 0.1016 m (wet to 4 in)",
+   "0.1016 to 0.3048 m (4 in to 1 ft)",
+   "0.3048 to 0.6096 m (1 ft to 2 ft)",
+   "0.6096 m or more (2 ft or more)"
+  ],
+  "tags": [
+   "P",
+   "S",
+   "S",
+   "P"
+  ]
+ },
+ "draft": true,
+ "emulator": {
+  "caption": "6 held-out storms, from small to large: solver depth, emulator depth and their difference (red: emulator shallower), the held-out block dashed, in the lab's depth classes. Limit: The emulator is trained and tested in one neighbourhood (the 4 km square of Williamsburg and Greenpoint) on one solver set-up; no claim is made that it transfers to another city or another model. The held-out block tests new terrain inside the same square only.",
+  "csi_pass": 0.6,
+  "eal": {
+   "extended": 85916680.12,
+   "extended_interval": [
+    67920006.93,
+    106272943.1
+   ],
+   "like_for_like": 75444356.82,
+   "solver": 88902633.16,
+   "solver_interval": [
+    72637101.21,
+    104915717.5
+   ]
+  },
+  "ece": 0.00567,
+  "fe5": "The emulator is trained and tested in one neighbourhood (the 4 km square of Williamsburg and Greenpoint) on one solver set-up; no claim is made that it transfers to another city or another model. The held-out block tests new terrain inside the same square only.",
+  "figure": {
+   "original": "docs/flood/figures/f9/storms.png",
+   "record": "f9",
+   "src": "../tests/figures/f9/storms.png"
+  },
+  "hardware": {
+   "chip": "Apple M3",
+   "machine": "arm64",
+   "memory_gb": 16.0,
+   "os": "macOS-14.5-arm64-arm-64bit"
+  },
+  "lede": [
+   "A U-Net was trained on the solver's maximum-depth maps of 105 synthetic storms to give each storm year the solver did not run its own depth map; it corrects the depth map of the nearest solver run (the training storm closest in total and peak-hour rain), so it fills the gaps of the catalogue and does not replace the solver.",
+   "On 30 held-out storms it scores a critical success index of 0.614 at 0.1 m, level with copying the nearest solver run (0.609); on a held-out block of new terrain it scores 0.347, which is weak."
+  ],
+  "members": 1,
+  "more_years_fixed": false,
+  "prediction_seconds": 610.7,
+  "reliability": [
+   {
+    "bin": [
+     0.0,
+     0.1
+    ],
+    "cells": 15118751,
+    "mean_p": 0.0045,
+    "solver_wet_share": 0.0015
+   },
+   {
+    "bin": [
+     0.1,
+     0.2
+    ],
+    "cells": 214552,
+    "mean_p": 0.1405,
+    "solver_wet_share": 0.0809
+   },
+   {
+    "bin": [
+     0.2,
+     0.3
+    ],
+    "cells": 118409,
+    "mean_p": 0.2462,
+    "solver_wet_share": 0.1612
+   },
+   {
+    "bin": [
+     0.3,
+     0.4
+    ],
+    "cells": 78955,
+    "mean_p": 0.3481,
+    "solver_wet_share": 0.2582
+   },
+   {
+    "bin": [
+     0.4,
+     0.5
+    ],
+    "cells": 69889,
+    "mean_p": 0.4471,
+    "solver_wet_share": 0.3604
+   },
+   {
+    "bin": [
+     0.5,
+     0.6
+    ],
+    "cells": 69131,
+    "mean_p": 0.55,
+    "solver_wet_share": 0.4789
+   },
+   {
+    "bin": [
+     0.6,
+     0.7
+    ],
+    "cells": 68327,
+    "mean_p": 0.6528,
+    "solver_wet_share": 0.6214
+   },
+   {
+    "bin": [
+     0.7,
+     0.8
+    ],
+    "cells": 74766,
+    "mean_p": 0.7517,
+    "solver_wet_share": 0.7573
+   },
+   {
+    "bin": [
+     0.8,
+     0.9
+    ],
+    "cells": 100244,
+    "mean_p": 0.851,
+    "solver_wet_share": 0.8757
+   },
+   {
+    "bin": [
+     0.9,
+     1.0
+    ],
+    "cells": 248126,
+    "mean_p": 0.9637,
+    "solver_wet_share": 0.9627
+   }
+  ],
+  "reliability_caption": "Calibration on the held-out storms: the emulator's probability that a cell is wet at 0.1 m, binned, against the share of those cells the solver wets; on the diagonal the probability means what it says (expected calibration error 0.0057). Limit: the probability comes from 5 dropout passes of one model, not an ensemble; it is not a calibrated error of depth, and most cells sit in the lowest bin.",
+  "rows": [
+   {
+    "copy": {
+     "bias_wet_m": -0.0069,
+     "csi_0.1": 0.6085,
+     "csi_0.3": 0.4995,
+     "rmse_wet_m": 0.1403
+    },
+    "copy_label": "copy the nearest solver run",
+    "emulator": {
+     "bias_wet_m": -0.0346,
+     "csi_0.1": 0.6141,
+     "csi_0.3": 0.4974,
+     "rmse_wet_m": 0.129
+    },
+    "split": "Held-out storms (outside the block)",
+    "storms": 30
+   },
+   {
+    "copy": {
+     "bias_wet_m": 0.0074,
+     "csi_0.1": 0.6818,
+     "csi_0.3": 0.4941,
+     "rmse_wet_m": 0.0826
+    },
+    "copy_label": "nearest solver run, read inside the block (not a fair reference: the emulator sees no solver output there)",
+    "emulator": {
+     "bias_wet_m": -0.0888,
+     "csi_0.1": 0.347,
+     "csi_0.3": 0.1822,
+     "rmse_wet_m": 0.1381
+    },
+    "split": "Held-out block (new terrain), held-out storms",
+    "storms": 30
+   },
+   {
+    "copy": null,
+    "copy_label": "",
+    "emulator": {
+     "bias_wet_m": -0.0418,
+     "csi_0.1": 0.5843,
+     "csi_0.3": 0.543,
+     "rmse_wet_m": 0.1205
+    },
+    "split": "Validation storms (model choice)",
+    "storms": 15
+   }
+  ],
+  "runs": 150,
+  "sensitivity": "Sensitivity with 5,000 further synthetic years: being recomputed. A defect in the analogue input of those extra years was found in F8; no figure from that set is shown until F9 reruns it.",
+  "splits": {
+   "test": 30,
+   "train": 105,
+   "val": 15
+  },
+  "steps": 6000,
+  "torch": "2.5.1",
+  "training_seconds": 1106.6,
+  "unrun_years": 850,
+  "years": 1000
+ },
+ "generated_by": "python -m flood_lab.page2",
+ "labels": {
+  "caption": "Candidate days 2016–2025: each source's reports, the fused probability of a flood day and the days each index would have paid. Limit: the fused label is an estimate under the model's assumption that sources are independent given the day, not truth; with only 9 fused flood days the intervals are wide; counting a missing news report as 'no flood' instead of unlabelled gives 13 flood days. Candidate-day screen and 311 threshold are placeholder scales.",
+  "days": 129,
+  "figure": {
+   "original": "docs/flood/figures/f8/strip_2016_2025.png",
+   "record": "f8",
+   "src": "../tests/figures/f8/strip_2016_2025.png"
+  },
+  "flood_days": 9,
+  "flood_days_groundsource_as_negative": 13,
+  "flood_days_vote": 18,
+  "ft8": "this scoring method (fused labels from noisy sources, then precision, recall and PR-AUC of each index against them) is assembled from adjacent literature; it is not an established practice for flood triggers.",
+  "lede": [
+   "There is no clean record of which days flooded, so 129 candidate rain days (2016–2025) are labelled from five noisy sources (flood insurance claims, 311 calls, FloodNet sensors, NOAA Storm Events and news) by a latent-class model (Dawid–Skene) that estimates each source's error rates, giving 9 fused flood days.",
+   "Each index is then scored against that label: every index that paid, paid on a fused flood day (precision 1.00), but none found more than 33% of them (recall), so a trigger set for rare years misses most of the days people report as floods."
+  ],
+  "no_precedent": {
+   "caveat": "A search that found nothing is not proof of absence; each line says what was opened.",
+   "items": [
+    "Scoring a flood trigger against a label fused from noisy and crowdsourced sources by a latent-class model",
+    "A share-of-sensors index as a trigger",
+    "A peak one-hour rainfall index for an urban cover",
+    "Carrying emulator error into basis risk"
+   ],
+   "source": "docs/research/parametric-insurance-prior-art.md"
+  },
+  "prior": 0.08964358419,
+  "prior_interval": [
+   0.05370478932,
+   0.2676910874
+  ],
+  "scores": [
+   {
+    "column": "a_share",
+    "days": 129,
+    "days_paid": 2,
+    "flood_days": 9,
+    "how": "nearest solver run (main)",
+    "index": "a_share",
+    "name": "(a) share of the area flooded",
+    "pr_auc": 0.2764857881,
+    "pr_auc_interval": [
+     0.05426356589,
+     0.5155187835
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.2222222222,
+    "recall_interval": [
+     0.0,
+     0.4683333333
+    ]
+   },
+   {
+    "column": "a_share_emulated",
+    "days": 129,
+    "days_paid": 2,
+    "flood_days": 9,
+    "how": "emulator on the day's rain",
+    "index": "a_share",
+    "name": "(a) share of the area flooded",
+    "pr_auc": 0.3798449612,
+    "pr_auc_interval": [
+     0.1697674419,
+     0.6156256921
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.2222222222,
+    "recall_interval": [
+     0.0,
+     0.4683333333
+    ]
+   },
+   {
+    "column": "b_largest_m2",
+    "days": 129,
+    "days_paid": 2,
+    "flood_days": 9,
+    "how": "nearest solver run (main)",
+    "index": "b_largest_m2",
+    "name": "(b) largest connected flooded area",
+    "pr_auc": 0.2764857881,
+    "pr_auc_interval": [
+     0.05426356589,
+     0.5155187835
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.2222222222,
+    "recall_interval": [
+     0.0,
+     0.4683333333
+    ]
+   },
+   {
+    "column": "b_largest_m2_emulated",
+    "days": 129,
+    "days_paid": 2,
+    "flood_days": 9,
+    "how": "emulator on the day's rain",
+    "index": "b_largest_m2",
+    "name": "(b) largest connected flooded area",
+    "pr_auc": 0.3798449612,
+    "pr_auc_interval": [
+     0.1697674419,
+     0.6156256921
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.2222222222,
+    "recall_interval": [
+     0.0,
+     0.4683333333
+    ]
+   },
+   {
+    "column": "c_sensors",
+    "days": 65,
+    "days_paid": 2,
+    "flood_days": 6,
+    "how": "recorded",
+    "index": "c_sensors",
+    "name": "(c) share of FloodNet sensors above the depth",
+    "pr_auc": 0.3948717949,
+    "pr_auc_interval": [
+     0.04615384615,
+     0.6974358974
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.3333333333,
+    "recall_interval": [
+     0.0,
+     0.6666666667
+    ]
+   },
+   {
+    "column": "d_peak_1h_mm",
+    "days": 129,
+    "days_paid": 1,
+    "flood_days": 9,
+    "how": "AORC",
+    "index": "d_peak_1h_mm",
+    "name": "(d) peak one-hour rainfall",
+    "pr_auc": 0.5558398871,
+    "pr_auc_interval": [
+     0.310334862,
+     0.7910261214
+    ],
+    "precision": 1.0,
+    "precision_interval": [
+     1.0,
+     1.0
+    ],
+    "recall": 0.1111111111,
+    "recall_interval": [
+     0.0,
+     0.3333333333
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "id": "nfip",
+    "name": "NFIP claims (date rule)",
+    "observed_days": 129,
+    "reports": 6,
+    "sensitivity": 0.4489778615,
+    "sensitivity_interval": [
+     0.104854449,
+     0.7217655754
+    ],
+    "specificity": 0.9810527287,
+    "specificity_interval": [
+     0.9642017148,
+     0.9917130015
+    ]
+   },
+   {
+    "id": "s311",
+    "name": "311 requests",
+    "observed_days": 129,
+    "reports": 39,
+    "sensitivity": 0.8390638989,
+    "sensitivity_interval": [
+     0.698375416,
+     0.9216380404
+    ],
+    "specificity": 0.7479761924,
+    "specificity_interval": [
+     0.6855279739,
+     0.9002402481
+    ]
+   },
+   {
+    "id": "floodnet",
+    "name": "FloodNet sensors",
+    "observed_days": 65,
+    "reports": 16,
+    "sensitivity": 0.4667695292,
+    "sensitivity_interval": [
+     0.2084293305,
+     0.7623041805
+    ],
+    "specificity": 0.7690086815,
+    "specificity_interval": [
+     0.6807788226,
+     0.9001612686
+    ]
+   },
+   {
+    "id": "storm_events",
+    "name": "NOAA Storm Events",
+    "observed_days": 129,
+    "reports": 10,
+    "sensitivity": 0.6966085368,
+    "sensitivity_interval": [
+     0.2256738046,
+     0.8611568724
+    ],
+    "specificity": 0.9740313675,
+    "specificity_interval": [
+     0.9541096068,
+     0.9894211381
+    ]
+   },
+   {
+    "id": "groundsource",
+    "name": "Groundsource news",
+    "observed_days": 12,
+    "reports": 12,
+    "sensitivity": 0.8945803959,
+    "sensitivity_interval": [
+     0.8229871392,
+     0.9359528713
+    ],
+    "specificity": null,
+    "specificity_interval": null
+   }
+  ]
+ },
+ "limits": [
+  {
+   "from": "The emulator (F9)",
+   "items": [
+    "One neighbourhood, one solver set-up. The block score (0.35) is the measure of transfer to new terrain, and it is weak.",
+    "The emulator corrects the nearest solver run; outside the block it is level with copying that run at 0.1 m and 0.3 m, and its depths are lower (bias −0.035 m).",
+    "105 training storms, of which 31 wet more than 1% of the square.",
+    "No ensemble (overrun rule); the dropout spread is not a calibrated error of depth.",
+    "The emulated years carry the emulator's error, which no interval here holds.",
+    "Like for like it under-predicts loss by 15%, which the 6,000-year sensitivity shows in full. (That sensitivity is being recomputed.)",
+    "Rain is hourly: no 15-minute intensity."
+   ]
+  },
+  {
+   "from": "Triggers and labels (F8)",
+   "items": [
+    "Indices (a) and (b) on real days other than the two replays come from the nearest solver run (main) or the emulator (beside it). Neither column has a paid day outside the two storms, so their scores rest on two storms.",
+    "Only nine fused flood days and 129 candidate days, hence wide intervals. The fused label assumes sources independent given the class, but a storm drives calls, claims and news together.",
+    "Claims are few in the study area (8 days). Policies cluster in mapped floodplains, and the date rule comes from a preprint.",
+    "Index (c) rests on 12 sensors in the synthetic years and 1–12 in service on real days. Sensor positions are approximate (F5). It cannot be set at the common frequency.",
+    "Placeholder scales. The money metrics depend on the limit and the loss-year level.",
+    "The 100-year exhaustion point rests on 10 weighted years.",
+    "The emulated years and days carry the emulator's error, which no interval here holds.",
+    "AORC is the rain record of the candidate days, of index (d) and of the emulator column. FT6 names a radar screen, and the replays use MRMS radar."
+   ]
+  }
+ ],
+ "opening": {
+  "result": "Result: on held-out storms the emulator is level with copying the nearest solver run (critical success index 0.614 against 0.609); triggers set on the solver runs pay in 3.9% to 4.0% of years; on 2023-09-29, 3 of 4 indices would have paid, and the rain index (unpaid) turns on which rain record the contract names.",
+  "sentences": [
+   "This draft shows a neural flood model built and tested for one Brooklyn neighbourhood (Williamsburg and Greenpoint) and tied to the payout of a parametric flood cover.",
+   "A hydrodynamic solver ran 150 synthetic storm years and two real storms; a U-Net trained on those runs gives the other 850 years of a 1,000-year set their own depth maps; four trigger indices are priced on both and scored against flood days labelled from five noisy sources.",
+   "Each section has one figure and two sentences; every number is read from the lab's committed check records and data files, and each figure states its limit."
+  ]
+ },
+ "pricing": {
+  "attach_return_period_y": 25.0,
+  "caption": "Share of years in which each index pays, with 5–95% bootstrap intervals, triggers set on the solver runs (25-year level) and applied unchanged to each set. Limit: 150 solver runs carry the main case; the exhaustion point rests on the 10 largest weighted years; the emulated years carry the emulator's error (depths 3.5 cm shallow on average on held-out storms), which no interval holds. The 6,000-year set is a sensitivity being recomputed and is not drawn.",
+  "covers": {
+   "a_share": {
+    "fitted": {
+     "correlation_payout_loss": 0.9618445418,
+     "coverage_ratio": 0.7006970583,
+     "expected_overpayment": 2236344.199,
+     "expected_shortfall": 24736306.38,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.004166666667,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.946289938,
+       0.9754472445
+      ],
+      "coverage_ratio": [
+       0.6255808066,
+       0.7650313295
+      ],
+      "expected_overpayment": [
+       436967.2101,
+       3980350.168
+      ],
+      "expected_shortfall": [
+       18217175.69,
+       31942842.2
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2085549645
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.008351166986
+      ],
+      "p_pay": [
+       0.03,
+       0.049
+      ],
+      "p_underpayment_in_loss_years": [
+       0.7692307692,
+       0.972972973
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.008
+      ],
+      "pure_premium": [
+       52788431.91,
+       80038496.63
+      ],
+      "rmse_payout_vs_loss": [
+       96245722.72,
+       149084237.0
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0081
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.875,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.004,
+     "pure_premium": 66402670.97,
+     "rmse_payout_vs_loss": 124091022.1,
+     "unpaid_loss": 0.004
+    },
+    "fixed": {
+     "correlation_payout_loss": 0.9588199943,
+     "coverage_ratio": 0.5568598333,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 38213592.8,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.004166666667,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9431064969,
+       0.9712717206
+      ],
+      "coverage_ratio": [
+       0.4970174267,
+       0.6081385338
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       30621365.35,
+       46382733.04
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2085549645
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.008351166986
+      ],
+      "p_pay": [
+       0.03,
+       0.049
+      ],
+      "p_underpayment_in_loss_years": [
+       0.925,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.008
+      ],
+      "pure_premium": [
+       39669628.3,
+       61357275.14
+      ],
+      "rmse_payout_vs_loss": [
+       129978832.0,
+       177217576.4
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0081
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.975,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.004,
+     "pure_premium": 50689040.36,
+     "rmse_payout_vs_loss": 154026373.8,
+     "unpaid_loss": 0.004
+    }
+   },
+   "b_largest_m2": {
+    "fitted": {
+     "correlation_payout_loss": 0.9000553134,
+     "coverage_ratio": 0.6083885016,
+     "expected_overpayment": 10375579.06,
+     "expected_shortfall": 32852243.93,
+     "false_negative_rate": 0.2,
+     "false_positive_rate": 0.008333333333,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8575457775,
+       0.9357742286
+      ],
+      "coverage_ratio": [
+       0.5172160867,
+       0.6917292443
+      ],
+      "expected_overpayment": [
+       4441716.094,
+       16766454.04
+      ],
+      "expected_shortfall": [
+       25277850.73,
+       42501634.34
+      ],
+      "false_negative_rate": [
+       0.06666666667,
+       0.3414634146
+      ],
+      "false_positive_rate": [
+       0.003012379913,
+       0.01561118485
+      ],
+      "p_pay": [
+       0.03,
+       0.05
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6443650794,
+       0.9166666667
+      ],
+      "paid_and_loss": [
+       0.024,
+       0.04
+      ],
+      "paid_no_loss": [
+       0.00295,
+       0.015
+      ],
+      "pure_premium": [
+       50724448.02,
+       82109115.73
+      ],
+      "rmse_payout_vs_loss": [
+       151996768.3,
+       208980781.7
+      ],
+      "unpaid_loss": [
+       0.002,
+       0.014
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.775,
+     "paid_and_loss": 0.032,
+     "paid_no_loss": 0.008,
+     "pure_premium": 66425968.29,
+     "rmse_payout_vs_loss": 182317731.6,
+     "unpaid_loss": 0.008
+    },
+    "fixed": {
+     "correlation_payout_loss": 0.9273147739,
+     "coverage_ratio": 0.4613168999,
+     "expected_overpayment": 285770.2318,
+     "expected_shortfall": 45269015.76,
+     "false_negative_rate": 0.2,
+     "false_positive_rate": 0.008333333333,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8965492488,
+       0.9522997093
+      ],
+      "coverage_ratio": [
+       0.3940742269,
+       0.5296436005
+      ],
+      "expected_overpayment": [
+       0.0,
+       622118.9179
+      ],
+      "expected_shortfall": [
+       35644048.21,
+       55026965.57
+      ],
+      "false_negative_rate": [
+       0.06666666667,
+       0.3414634146
+      ],
+      "false_positive_rate": [
+       0.003012379913,
+       0.01561118485
+      ],
+      "p_pay": [
+       0.03,
+       0.05
+      ],
+      "p_underpayment_in_loss_years": [
+       0.8845022624,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.024,
+       0.04
+      ],
+      "paid_no_loss": [
+       0.00295,
+       0.015
+      ],
+      "pure_premium": [
+       34597735.85,
+       53471626.48
+      ],
+      "rmse_payout_vs_loss": [
+       161062369.7,
+       218666421.5
+      ],
+      "unpaid_loss": [
+       0.002,
+       0.014
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.95,
+     "paid_and_loss": 0.032,
+     "paid_no_loss": 0.008,
+     "pure_premium": 43919387.62,
+     "rmse_payout_vs_loss": 190795924.3,
+     "unpaid_loss": 0.008
+    }
+   },
+   "c_sensors": {
+    "fitted": {
+     "correlation_payout_loss": 0.9508169588,
+     "coverage_ratio": 0.7391404597,
+     "expected_overpayment": 5063881.793,
+     "expected_shortfall": 25287011.32,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9372489671,
+       0.9648497634
+      ],
+      "coverage_ratio": [
+       0.6535804578,
+       0.8155075602
+      ],
+      "expected_overpayment": [
+       2540492.471,
+       7695625.688
+      ],
+      "expected_shortfall": [
+       18176337.62,
+       32997638.66
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2085549645
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.007269707589
+      ],
+      "p_pay": [
+       0.029,
+       0.04805
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5121409214,
+       0.796122449
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.007
+      ],
+      "pure_premium": [
+       53409315.1,
+       82647725.23
+      ],
+      "rmse_payout_vs_loss": [
+       104424058.8,
+       152947971.4
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0081
+      ]
+     },
+     "p_pay": 0.039,
+     "p_underpayment_in_loss_years": 0.65,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.003,
+     "pure_premium": 68679503.63,
+     "rmse_payout_vs_loss": 129905208.9,
+     "unpaid_loss": 0.004
+    },
+    "fixed": {
+     "correlation_payout_loss": 0.927850266,
+     "coverage_ratio": 0.608112092,
+     "expected_overpayment": 1920613.851,
+     "expected_shortfall": 36046780.89,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9046763054,
+       0.9494168746
+      ],
+      "coverage_ratio": [
+       0.5213540192,
+       0.6839568479
+      ],
+      "expected_overpayment": [
+       861473.3388,
+       3131150.825
+      ],
+      "expected_shortfall": [
+       26482641.7,
+       45633584.35
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2085549645
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.007269707589
+      ],
+      "p_pay": [
+       0.029,
+       0.04805
+      ],
+      "p_underpayment_in_loss_years": [
+       0.628538206,
+       0.8695652174
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.007
+      ],
+      "pure_premium": [
+       41686020.74,
+       67373269.07
+      ],
+      "rmse_payout_vs_loss": [
+       130538273.7,
+       190139855.0
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0081
+      ]
+     },
+     "p_pay": 0.039,
+     "p_underpayment_in_loss_years": 0.75,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.003,
+     "pure_premium": 54776466.12,
+     "rmse_payout_vs_loss": 162190852.9,
+     "unpaid_loss": 0.004
+    }
+   },
+   "d_peak_1h_mm": {
+    "fitted": {
+     "correlation_payout_loss": 0.9229275366,
+     "coverage_ratio": 0.729477137,
+     "expected_overpayment": 8126890.534,
+     "expected_shortfall": 28329082.79,
+     "false_negative_rate": 0.075,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8950573474,
+       0.947529722
+      ],
+      "coverage_ratio": [
+       0.6369707091,
+       0.8236656143
+      ],
+      "expected_overpayment": [
+       3842657.154,
+       13926082.63
+      ],
+      "expected_shortfall": [
+       21428456.3,
+       34965106.84
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1668699187
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.008239353626
+      ],
+      "p_pay": [
+       0.03,
+       0.051
+      ],
+      "p_underpayment_in_loss_years": [
+       0.3094322344,
+       0.6
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.047
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.008
+      ],
+      "pure_premium": [
+       52672020.01,
+       86535202.05
+      ],
+      "rmse_payout_vs_loss": [
+       134052296.4,
+       184923343.0
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.007
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.45,
+     "paid_and_loss": 0.037,
+     "paid_no_loss": 0.003,
+     "pure_premium": 68700440.9,
+     "rmse_payout_vs_loss": 160760808.0,
+     "unpaid_loss": 0.003
+    },
+    "fixed": {
+     "correlation_payout_loss": 0.9065425651,
+     "coverage_ratio": 0.5831332025,
+     "expected_overpayment": 3042150.365,
+     "expected_shortfall": 38663183.11,
+     "false_negative_rate": 0.075,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8770521766,
+       0.9370323694
+      ],
+      "coverage_ratio": [
+       0.4985870999,
+       0.6674405269
+      ],
+      "expected_overpayment": [
+       1180186.73,
+       5238201.697
+      ],
+      "expected_shortfall": [
+       29857777.88,
+       46738057.34
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1668699187
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.008239353626
+      ],
+      "p_pay": [
+       0.03,
+       0.051
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6485691574,
+       0.9047619048
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.047
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.008
+      ],
+      "pure_premium": [
+       40704610.23,
+       66585076.77
+      ],
+      "rmse_payout_vs_loss": [
+       154235708.8,
+       215976767.0
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.007
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.775,
+     "paid_and_loss": 0.037,
+     "paid_no_loss": 0.003,
+     "pure_premium": 53281600.41,
+     "rmse_payout_vs_loss": 188568786.6,
+     "unpaid_loss": 0.003
+    }
+   }
+  },
+  "covers_caption": "The fixed schedule against a fitted cover: the conditional expectile (level 0.5, the conditional mean) of loss given the index, fitted by asymmetric least squares on the triggered solver runs and scored out of sample on two folds. Limit: a labelled comparison on 30 to 31 triggered runs per index; the fixed schedule stays the main case; capped at the same limit (placeholder scale).",
+  "exhaust_return_period_y": 100.0,
+  "frequency": {
+   "emulator_on_runs": {
+    "a_share": {
+     "correlation_payout_loss": 0.9552884848,
+     "coverage_ratio": 0.5743931029,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 31572108.72,
+     "false_negative_rate": 0.06060606061,
+     "false_positive_rate": 0.002068252327,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9387855759,
+       0.968876533
+      ],
+      "coverage_ratio": [
+       0.4997427907,
+       0.642192359
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       24911810.29,
+       38106354.6
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1714285714
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.005102562497
+      ],
+      "p_pay": [
+       0.025,
+       0.042
+      ],
+      "p_underpayment_in_loss_years": [
+       1.0,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.023,
+       0.04
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.005
+      ],
+      "pure_premium": [
+       33777242.29,
+       54162837.83
+      ],
+      "rmse_payout_vs_loss": [
+       104577174.1,
+       148711125.8
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.006
+      ]
+     },
+     "p_pay": 0.033,
+     "p_underpayment_in_loss_years": 1.0,
+     "paid_and_loss": 0.031,
+     "paid_no_loss": 0.002,
+     "pure_premium": 43872248.1,
+     "rmse_payout_vs_loss": 126966778.1,
+     "unpaid_loss": 0.002
+    },
+    "b_largest_m2": {
+     "correlation_payout_loss": 0.9113054174,
+     "coverage_ratio": 0.4589118939,
+     "expected_overpayment": 28399.8866,
+     "expected_shortfall": 40266339.46,
+     "false_negative_rate": 0.303030303,
+     "false_positive_rate": 0.002068252327,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8748092504,
+       0.9431850635
+      ],
+      "coverage_ratio": [
+       0.3709173514,
+       0.5434827652
+      ],
+      "expected_overpayment": [
+       0.0,
+       85199.65979
+      ],
+      "expected_shortfall": [
+       31335142.63,
+       48542737.26
+      ],
+      "false_negative_rate": [
+       0.1331182796,
+       0.457202381
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.005102562497
+      ],
+      "p_pay": [
+       0.019,
+       0.031
+      ],
+      "p_underpayment_in_loss_years": [
+       0.9046850998,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.017,
+       0.029
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.005
+      ],
+      "pure_premium": [
+       26355103.88,
+       44514368.95
+      ],
+      "rmse_payout_vs_loss": [
+       139383687.1,
+       193553116.7
+      ],
+      "unpaid_loss": [
+       0.004,
+       0.018
+      ]
+     },
+     "p_pay": 0.025,
+     "p_underpayment_in_loss_years": 0.9696969697,
+     "paid_and_loss": 0.023,
+     "paid_no_loss": 0.002,
+     "pure_premium": 35206417.25,
+     "rmse_payout_vs_loss": 168941815.8,
+     "unpaid_loss": 0.01
+    },
+    "c_sensors": {
+     "correlation_payout_loss": 0.922778813,
+     "coverage_ratio": 0.6279042173,
+     "expected_overpayment": 3079033.584,
+     "expected_shortfall": 31151560.59,
+     "false_negative_rate": 0.1818181818,
+     "false_positive_rate": 0.0,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8992624968,
+       0.946836481
+      ],
+      "coverage_ratio": [
+       0.5246914048,
+       0.728908273
+      ],
+      "expected_overpayment": [
+       780991.6047,
+       6214112.389
+      ],
+      "expected_shortfall": [
+       23688633.22,
+       38869039.6
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.3333333333
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.0
+      ],
+      "p_pay": [
+       0.02,
+       0.035
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5665942029,
+       0.8571428571
+      ],
+      "paid_and_loss": [
+       0.02,
+       0.035
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.0
+      ],
+      "pure_premium": [
+       35381671.76,
+       59506214.72
+      ],
+      "rmse_payout_vs_loss": [
+       116282010.6,
+       164482405.4
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.012
+      ]
+     },
+     "p_pay": 0.027,
+     "p_underpayment_in_loss_years": 0.7272727273,
+     "paid_and_loss": 0.027,
+     "paid_no_loss": 0.0,
+     "pure_premium": 47371829.82,
+     "rmse_payout_vs_loss": 141396451.0,
+     "unpaid_loss": 0.006
+    },
+    "d_peak_1h_mm": {
+     "correlation_payout_loss": 0.9105205344,
+     "coverage_ratio": 0.6173284125,
+     "expected_overpayment": 5339443.759,
+     "expected_shortfall": 27502200.17,
+     "false_negative_rate": 0.06060606061,
+     "false_positive_rate": 0.009307135471,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8802429766,
+       0.9410209626
+      ],
+      "coverage_ratio": [
+       0.5163054765,
+       0.7119366409
+      ],
+      "expected_overpayment": [
+       1894735.824,
+       9184574.484
+      ],
+      "expected_shortfall": [
+       21168731.17,
+       34074419.92
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1623873874
+      ],
+      "false_positive_rate": [
+       0.00310237849,
+       0.01649484536
+      ],
+      "p_pay": [
+       0.03,
+       0.051
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6052325581,
+       0.9166666667
+      ],
+      "paid_and_loss": [
+       0.023,
+       0.04
+      ],
+      "paid_no_loss": [
+       0.003,
+       0.016
+      ],
+      "pure_premium": [
+       40251172.75,
+       66551250.67
+      ],
+      "rmse_payout_vs_loss": [
+       122682717.6,
+       177148421.8
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.006
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.7575757576,
+     "paid_and_loss": 0.031,
+     "paid_no_loss": 0.009,
+     "pure_premium": 53281600.41,
+     "rmse_payout_vs_loss": 151432341.5,
+     "unpaid_loss": 0.002
+    }
+   },
+   "extended": {
+    "a_share": {
+     "correlation_payout_loss": 0.9636938756,
+     "coverage_ratio": 0.5785603542,
+     "expected_overpayment": 3.959178925e-06,
+     "expected_shortfall": 35303604.27,
+     "false_negative_rate": 0.07894736842,
+     "false_positive_rate": 0.003118503119,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9492763809,
+       0.9736498225
+      ],
+      "coverage_ratio": [
+       0.5127258138,
+       0.6324502826
+      ],
+      "expected_overpayment": [
+       0.0,
+       1.187753677e-05
+      ],
+      "expected_shortfall": [
+       29041380.16,
+       42088743.0
+      ],
+      "false_negative_rate": [
+       0.02322938689,
+       0.1621935889
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.006269920384
+      ],
+      "p_pay": [
+       0.029,
+       0.047
+      ],
+      "p_underpayment_in_loss_years": [
+       0.925,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.026,
+       0.044
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.006
+      ],
+      "pure_premium": [
+       37165216.79,
+       65191847.63
+      ],
+      "rmse_payout_vs_loss": [
+       123399404.1,
+       165266171.1
+      ],
+      "unpaid_loss": [
+       0.001,
+       0.006
+      ]
+     },
+     "p_pay": 0.038,
+     "p_underpayment_in_loss_years": 0.9736842105,
+     "paid_and_loss": 0.035,
+     "paid_no_loss": 0.003,
+     "pure_premium": 50613075.85,
+     "rmse_payout_vs_loss": 144945379.1,
+     "unpaid_loss": 0.003
+    },
+    "b_largest_m2": {
+     "correlation_payout_loss": 0.9252312721,
+     "coverage_ratio": 0.4912105006,
+     "expected_overpayment": 907414.8888,
+     "expected_shortfall": 42327082.58,
+     "false_negative_rate": 0.1842105263,
+     "false_positive_rate": 0.006237006237,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8919676977,
+       0.9495522382
+      ],
+      "coverage_ratio": [
+       0.4083757164,
+       0.5610409767
+      ],
+      "expected_overpayment": [
+       117595.8887,
+       1963394.359
+      ],
+      "expected_shortfall": [
+       34246581.29,
+       50971071.61
+      ],
+      "false_negative_rate": [
+       0.08568389058,
+       0.294184492
+      ],
+      "false_positive_rate": [
+       0.002083333333,
+       0.01041720977
+      ],
+      "p_pay": [
+       0.02895,
+       0.046
+      ],
+      "p_underpayment_in_loss_years": [
+       0.8461538462,
+       0.9806122449
+      ],
+      "paid_and_loss": [
+       0.023,
+       0.04
+      ],
+      "paid_no_loss": [
+       0.002,
+       0.01
+      ],
+      "pure_premium": [
+       31561456.59,
+       59061095.33
+      ],
+      "rmse_payout_vs_loss": [
+       158776319.8,
+       207900039.2
+      ],
+      "unpaid_loss": [
+       0.003,
+       0.011
+      ]
+     },
+     "p_pay": 0.037,
+     "p_underpayment_in_loss_years": 0.9210526316,
+     "paid_and_loss": 0.031,
+     "paid_no_loss": 0.006,
+     "pure_premium": 44497012.43,
+     "rmse_payout_vs_loss": 183665932.1,
+     "unpaid_loss": 0.007
+    },
+    "c_sensors": {
+     "correlation_payout_loss": 0.9350001081,
+     "coverage_ratio": 0.6392839378,
+     "expected_overpayment": 2410749.502,
+     "expected_shortfall": 32926476.11,
+     "false_negative_rate": 0.1052631579,
+     "false_positive_rate": 0.002079002079,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9119644237,
+       0.952448908
+      ],
+      "coverage_ratio": [
+       0.5547824509,
+       0.7167808616
+      ],
+      "expected_overpayment": [
+       1034688.919,
+       4186929.461
+      ],
+      "expected_shortfall": [
+       26332933.93,
+       40131340.7
+      ],
+      "false_negative_rate": [
+       0.02941176471,
+       0.2002564103
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.005139275368
+      ],
+      "p_pay": [
+       0.027,
+       0.045
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6097030753,
+       0.8511576971
+      ],
+      "paid_and_loss": [
+       0.026,
+       0.043
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.005
+      ],
+      "pure_premium": [
+       39757544.18,
+       72559488.23
+      ],
+      "rmse_payout_vs_loss": [
+       128564218.9,
+       174933131.9
+      ],
+      "unpaid_loss": [
+       0.001,
+       0.008
+      ]
+     },
+     "p_pay": 0.036,
+     "p_underpayment_in_loss_years": 0.7368421053,
+     "paid_and_loss": 0.034,
+     "paid_no_loss": 0.002,
+     "pure_premium": 55400953.52,
+     "rmse_payout_vs_loss": 151542455.8,
+     "unpaid_loss": 0.004
+    },
+    "d_peak_1h_mm": {
+     "correlation_payout_loss": 0.9014421412,
+     "coverage_ratio": 0.633352271,
+     "expected_overpayment": 6002618.725,
+     "expected_shortfall": 32835775.78,
+     "false_negative_rate": 0.05263157895,
+     "false_positive_rate": 0.008316008316,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8668218311,
+       0.9302636789
+      ],
+      "coverage_ratio": [
+       0.5452443165,
+       0.7145252902
+      ],
+      "expected_overpayment": [
+       3534817.597,
+       8747247.134
+      ],
+      "expected_shortfall": [
+       24836805.47,
+       41966826.94
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1219512195
+      ],
+      "false_positive_rate": [
+       0.004136290991,
+       0.01349948079
+      ],
+      "p_pay": [
+       0.035,
+       0.055
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5625,
+       0.8049119241
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.004,
+       0.013
+      ],
+      "pure_premium": [
+       44202603.9,
+       75050441.2
+      ],
+      "rmse_payout_vs_loss": [
+       145817231.8,
+       217247385.0
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.005
+      ]
+     },
+     "p_pay": 0.044,
+     "p_underpayment_in_loss_years": 0.6842105263,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.008,
+     "pure_premium": 59083523.07,
+     "rmse_payout_vs_loss": 182340623.7,
+     "unpaid_loss": 0.002
+    }
+   },
+   "solver": {
+    "a_share": {
+     "correlation_payout_loss": 0.9588199943,
+     "coverage_ratio": 0.5568598333,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 38213592.8,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.004166666667,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9432130529,
+       0.9719585954
+      ],
+      "coverage_ratio": [
+       0.4945965496,
+       0.6119503183
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       30497557.3,
+       46323813.38
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2127659574
+      ],
+      "false_positive_rate": [
+       0.001024329055,
+       0.008368200837
+      ],
+      "p_pay": [
+       0.03,
+       0.05
+      ],
+      "p_underpayment_in_loss_years": [
+       0.9285714286,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.001,
+       0.008
+      ],
+      "pure_premium": [
+       39728003.99,
+       61354921.51
+      ],
+      "rmse_payout_vs_loss": [
+       130964646.5,
+       176364590.9
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.008
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.975,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.004,
+     "pure_premium": 50689040.36,
+     "rmse_payout_vs_loss": 154026373.8,
+     "unpaid_loss": 0.004
+    },
+    "b_largest_m2": {
+     "correlation_payout_loss": 0.9273147739,
+     "coverage_ratio": 0.4613168999,
+     "expected_overpayment": 285770.2318,
+     "expected_shortfall": 45269015.76,
+     "false_negative_rate": 0.2,
+     "false_positive_rate": 0.008333333333,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8958017029,
+       0.9518654652
+      ],
+      "coverage_ratio": [
+       0.3921134993,
+       0.5287343184
+      ],
+      "expected_overpayment": [
+       0.0,
+       622118.9179
+      ],
+      "expected_shortfall": [
+       35785482.43,
+       55005752.38
+      ],
+      "false_negative_rate": [
+       0.05882352941,
+       0.3336477987
+      ],
+      "false_positive_rate": [
+       0.00310880829,
+       0.01466045419
+      ],
+      "p_pay": [
+       0.03,
+       0.05
+      ],
+      "p_underpayment_in_loss_years": [
+       0.8888888889,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.024,
+       0.041
+      ],
+      "paid_no_loss": [
+       0.003,
+       0.014
+      ],
+      "pure_premium": [
+       34368699.28,
+       53402246.71
+      ],
+      "rmse_payout_vs_loss": [
+       162075798.7,
+       217254341.6
+      ],
+      "unpaid_loss": [
+       0.002,
+       0.014
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.95,
+     "paid_and_loss": 0.032,
+     "paid_no_loss": 0.008,
+     "pure_premium": 43919387.62,
+     "rmse_payout_vs_loss": 190795924.3,
+     "unpaid_loss": 0.008
+    },
+    "c_sensors": {
+     "correlation_payout_loss": 0.927850266,
+     "coverage_ratio": 0.608112092,
+     "expected_overpayment": 1920613.851,
+     "expected_shortfall": 36046780.89,
+     "false_negative_rate": 0.1,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9044526971,
+       0.9497637725
+      ],
+      "coverage_ratio": [
+       0.5210269756,
+       0.6886331415
+      ],
+      "expected_overpayment": [
+       837249.7446,
+       3108922.892
+      ],
+      "expected_shortfall": [
+       26545767.04,
+       45430283.11
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2127659574
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.007268951194
+      ],
+      "p_pay": [
+       0.029,
+       0.049
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6215750233,
+       0.8695652174
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.045
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.007
+      ],
+      "pure_premium": [
+       41538820.14,
+       67359887.2
+      ],
+      "rmse_payout_vs_loss": [
+       132630001.6,
+       188920521.6
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.008
+      ]
+     },
+     "p_pay": 0.039,
+     "p_underpayment_in_loss_years": 0.75,
+     "paid_and_loss": 0.036,
+     "paid_no_loss": 0.003,
+     "pure_premium": 54776466.12,
+     "rmse_payout_vs_loss": 162190852.9,
+     "unpaid_loss": 0.004
+    },
+    "d_peak_1h_mm": {
+     "correlation_payout_loss": 0.9065425651,
+     "coverage_ratio": 0.5831332025,
+     "expected_overpayment": 3042150.365,
+     "expected_shortfall": 38663183.11,
+     "false_negative_rate": 0.075,
+     "false_positive_rate": 0.003125,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8741383229,
+       0.9364476688
+      ],
+      "coverage_ratio": [
+       0.4931494425,
+       0.6668660045
+      ],
+      "expected_overpayment": [
+       1170234.108,
+       5334008.178
+      ],
+      "expected_shortfall": [
+       30020176.83,
+       46818390.89
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1714285714
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.007322175732
+      ],
+      "p_pay": [
+       0.03,
+       0.051
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6470588235,
+       0.9021008403
+      ],
+      "paid_and_loss": [
+       0.027,
+       0.047
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.007
+      ],
+      "pure_premium": [
+       40251172.75,
+       66551250.67
+      ],
+      "rmse_payout_vs_loss": [
+       155390720.1,
+       216809544.4
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.007
+      ]
+     },
+     "p_pay": 0.04,
+     "p_underpayment_in_loss_years": 0.775,
+     "paid_and_loss": 0.037,
+     "paid_no_loss": 0.003,
+     "pure_premium": 53281600.41,
+     "rmse_payout_vs_loss": 188568786.6,
+     "unpaid_loss": 0.003
+    }
+   }
+  },
+  "indices": [
+   {
+    "id": "a_share",
+    "name": "(a) share of the area flooded",
+    "short": "(a) share flooded",
+    "unit": "share"
+   },
+   {
+    "id": "b_largest_m2",
+    "name": "(b) largest connected flooded area",
+    "short": "(b) largest flooded area",
+    "unit": "m²"
+   },
+   {
+    "id": "c_sensors",
+    "name": "(c) share of FloodNet sensors above the depth",
+    "short": "(c) sensors above the depth",
+    "unit": "share"
+   },
+   {
+    "id": "d_peak_1h_mm",
+    "name": "(d) peak one-hour rainfall",
+    "short": "(d) peak-hour rain",
+    "unit": "mm"
+   }
+  ],
+  "lede": [
+   "Four candidate indices are each given a trigger at their 25-year level on the 150 solver runs, and one payout schedule: 10% of the limit at the trigger, rising to the full limit at the 100-year level.",
+   "From the solver runs alone each pays in 3.9% to 4.0% of years; the 1,000-year set, where the emulator fills the unrun years, keeps the same triggers and narrows the intervals, and like for like the emulator's shallow depths make fewer years reach a depth trigger."
+  ],
+  "limit_usd": 2378999614.0,
+  "loss_year_usd": 698043603.0,
+  "min_share": 0.1,
+  "money_caption": "Money-weighted basis risk on the solver runs. A loss year is one whose modelled portfolio loss reaches the loss-year level (placeholder scale); coverage ratio = expected payout in loss years / expected loss; shortfall and overpayment are a year's expected payout below and above the loss. Limit: every dollar figure scales with the limit (placeholder scale) and the loss-year level (placeholder scale); loss and index come from the same modelled depths for (a) to (c), so they agree partly by construction.",
+  "placeholders": [
+   {
+    "name": "limit",
+    "value": "$2,379.0 M, the solver runs' 1-in-100 modelled portfolio loss, not a contract term"
+   },
+   {
+    "name": "payment at the trigger",
+    "value": "10% of the limit, rising linearly to the full limit at the exhaustion point"
+   },
+   {
+    "name": "exhaustion point",
+    "value": "the 100-year level of each index"
+   },
+   {
+    "name": "index depth",
+    "value": "0.1016 m (one of the city's flood-map depth classes) for indices (a), (b) and (c)"
+   },
+   {
+    "name": "4-connectivity",
+    "value": "flooded cells joined by their edges for index (b)"
+   },
+   {
+    "name": "loss-year level",
+    "value": "$698.0 M, the 25-year modelled portfolio loss, used to judge basis risk"
+   },
+   {
+    "name": "candidate-day screen",
+    "value": "an AORC hour of 10 mm at a study-area pixel"
+   },
+   {
+    "name": "311 threshold",
+    "value": "more than 6 requests in a day, the 99th percentile of 1,373 dry days"
+   }
+  ],
+  "sensors": 12,
+  "sets": {
+   "emulator_on_runs": "emulator on the 150 run years (like for like)",
+   "extended": "1,000 years: 150 solver + 850 emulated",
+   "solver": "150 solver runs (main case)"
+  },
+  "triggers": {
+   "extended": {
+    "a_share": {
+     "attachment": 0.005262919105,
+     "attachment_interval": [
+      0.003184973459,
+      0.01054398621
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 0.05151611391,
+     "share_of_years_positive": 0.124
+    },
+    "b_largest_m2": {
+     "attachment": 1575.0,
+     "attachment_interval": [
+      500.0,
+      2500.0
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 14650.0,
+     "share_of_years_positive": 0.124
+    },
+    "c_sensors": {
+     "attachment": 0.1666666667,
+     "attachment_interval": [
+      0.1666666667,
+      0.1666666667
+     ],
+     "attachment_rule": "2 of 12 sensors; its 25-year level is 0.08333",
+     "exhaustion_100y": 0.8333333333,
+     "share_of_years_positive": 0.047
+    },
+    "d_peak_1h_mm": {
+     "attachment": 41.05306409,
+     "attachment_interval": [
+      39.02546026,
+      41.88782801
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 52.40505254,
+     "share_of_years_positive": 1.0
+    }
+   },
+   "solver": {
+    "a_share": {
+     "attachment": 0.005565385721,
+     "attachment_interval": [
+      0.003381576758,
+      0.0111882401
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 0.05151611391,
+     "share_of_years_positive": 0.115
+    },
+    "b_largest_m2": {
+     "attachment": 1800.0,
+     "attachment_interval": [
+      1075.0,
+      2525.0
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 14650.0,
+     "share_of_years_positive": 0.115
+    },
+    "c_sensors": {
+     "attachment": 0.1666666667,
+     "attachment_interval": [
+      0.1666666667,
+      0.1666666667
+     ],
+     "attachment_rule": "2 of 12 sensors; its 25-year level is 0.08333",
+     "exhaustion_100y": 0.8333333333,
+     "share_of_years_positive": 0.053
+    },
+    "d_peak_1h_mm": {
+     "attachment": 39.51683021,
+     "attachment_interval": [
+      37.96180687,
+      41.91252014
+     ],
+     "attachment_rule": "25-year level",
+     "exhaustion_100y": 52.177517,
+     "share_of_years_positive": 1.0
+    }
+   }
+  }
+ },
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "sources": {
+  "f5": "site/flood/tests/records/f5.json",
+  "f8": "site/flood/data/f8/results.json, site/flood/tests/records/f8.json",
+  "f9": "site/flood/data/f9/scores.json, extended.json, site/flood/tests/records/f9.json"
+ },
+ "storm": {
+  "caption": "Modelled against observed depth. Circles: Ida's 11 high-water marks at 6 sites (grey: 5 flagged, e.g. inside a building footprint); squares: the 5 sensors that recorded 2023-09-29 (7 were in service, 2 recorded nothing). A published model of Ida reports 0.20 m after calibrating on 8 marks (0.40 m before; Kasaei et al. 2025, Hydrology and Earth System Sciences 29:2043). Limit: a small sample clustered in two neighbourhoods; marks are phone fixes surveyed weeks later; sensor positions are approximate, and the deepest depth within 10 m gives a bias of 0.20 m instead of −0.08 m. During Ida, FloodNet sensors in service: 1; recording: 0.",
+  "lede": [
+   "A hydrodynamic solver (SFINCS on a 5 m grid of the lab's study area) replayed Hurricane Ida (2021-09-01) and the storm of 2023-09-29 from radar rain; its drainage allowance was calibrated once on the city's flood maps and was not tuned on the observations below.",
+   "At Ida's 11 surveyed high-water marks the depth error is 0.21 m RMSE (bias −0.11 m), and at the 5 FloodNet sensors that recorded 2023-09-29 it is 0.19 m (bias −0.08 m)."
+  ],
+  "marks": [
+   {
+    "error_m": -0.002,
+    "flagged": false,
+    "id": "41017",
+    "model_m": 0.282,
+    "observed_m": 0.2835,
+    "site": "NYKIN31308"
+   },
+   {
+    "error_m": -0.396,
+    "flagged": true,
+    "id": "41023",
+    "model_m": 0.0,
+    "observed_m": 0.3962,
+    "site": "NYKIN31314"
+   },
+   {
+    "error_m": 0.129,
+    "flagged": false,
+    "id": "41028",
+    "model_m": 0.714,
+    "observed_m": 0.5852,
+    "site": "NYKIN31319"
+   },
+   {
+    "error_m": -0.001,
+    "flagged": true,
+    "id": "41030",
+    "model_m": 0.197,
+    "observed_m": 0.1981,
+    "site": "NYKIN31321"
+   },
+   {
+    "error_m": -0.013,
+    "flagged": true,
+    "id": "41433",
+    "model_m": 0.347,
+    "observed_m": 0.3597,
+    "site": "NYKIN31762"
+   },
+   {
+    "error_m": 0.029,
+    "flagged": false,
+    "id": "41447",
+    "model_m": 0.154,
+    "observed_m": 0.125,
+    "site": "NYKIN31764"
+   },
+   {
+    "error_m": -0.086,
+    "flagged": false,
+    "id": "41615",
+    "model_m": 0.252,
+    "observed_m": 0.3383,
+    "site": "NYKIN31308"
+   },
+   {
+    "error_m": -0.341,
+    "flagged": true,
+    "id": "41617",
+    "model_m": 0.0,
+    "observed_m": 0.3414,
+    "site": "NYKIN31314"
+   },
+   {
+    "error_m": -0.033,
+    "flagged": false,
+    "id": "41619",
+    "model_m": 0.394,
+    "observed_m": 0.4267,
+    "site": "NYKIN31319"
+   },
+   {
+    "error_m": -0.419,
+    "flagged": false,
+    "id": "41620",
+    "model_m": 0.038,
+    "observed_m": 0.4572,
+    "site": "NYKIN31321"
+   },
+   {
+    "error_m": -0.126,
+    "flagged": true,
+    "id": "41678",
+    "model_m": 0.307,
+    "observed_m": 0.4328,
+    "site": "NYKIN31762"
+   }
+  ],
+  "sensors": [
+   {
+    "error_m": -0.134,
+    "id": "BK-kent-ave-wallabout-st-19r2g0",
+    "model_m": 0.164,
+    "near_error_m": 0.161,
+    "observed_m": 0.298
+   },
+   {
+    "error_m": 0.094,
+    "id": "BK-lee-ave-middleton-st-19qok0",
+    "model_m": 0.692,
+    "near_error_m": 0.314,
+    "observed_m": 0.598
+   },
+   {
+    "error_m": 0.136,
+    "id": "BK-marcy-ave-flushing-ave-19qzo0",
+    "model_m": 0.445,
+    "near_error_m": 0.293,
+    "observed_m": 0.309
+   },
+   {
+    "error_m": -0.175,
+    "id": "BK-wallabout-st-throop-ave-19qu40",
+    "model_m": 0.462,
+    "near_error_m": 0.206,
+    "observed_m": 0.637
+   },
+   {
+    "error_m": -0.313,
+    "id": "BK-walton-st-marcy-ave-19qww0",
+    "model_m": 0.236,
+    "near_error_m": 0.007,
+    "observed_m": 0.549
+   }
+  ],
+  "stats": {
+   "ida_sensors_in_service": 1,
+   "ida_sensors_recorded": 0,
+   "marks": {
+    "bias_m": -0.114,
+    "mae_m": 0.143,
+    "n": 11,
+    "rmse_m": 0.211
+   },
+   "marks_flagged": 5,
+   "marks_sites": 6,
+   "marks_unflagged": {
+    "bias_m": -0.064,
+    "mae_m": 0.116,
+    "n": 6,
+    "rmse_m": 0.183
+   },
+   "published": {
+    "citation": "Kasaei et al. 2025, Hydrology and Earth System Sciences 29:2043",
+    "marks": 8,
+    "reading": "The 0.20 m is the error of a model calibrated on those 8 marks: a fitted figure, not an independent test. 0.40 m is the same model before calibration.",
+    "rmse_before_calibration_m": 0.4,
+    "rmse_calibrated_m": 0.2
+   },
+   "sensors": {
+    "bias_m": -0.078,
+    "mae_m": 0.17,
+    "n": 5,
+    "rmse_m": 0.186
+   },
+   "sensors_in_service": 7,
+   "sensors_near": {
+    "bias_m": 0.196,
+    "mae_m": 0.196,
+    "n": 5,
+    "rmse_m": 0.225
+   },
+   "sensors_recorded": 5
+  }
+ },
+ "storm_day": {
+  "caption": "Each index on 2023-09-29 as a multiple of its trigger (1 = the trigger; log scale). Black: the main case (indices (a), (b) on the solver's replay of the storm with radar rain; (c) the sensors that recorded; (d) AORC rain). Coloured: the nearest solver run, the emulator on AORC rain and on MRMS rain, and (d) read on MRMS. Limit: the lab's own study area, indices and triggers (placeholder scales: index depth, 4-connectivity, payment at the trigger), not the pilot's contract and not a verdict on it; one storm.",
+  "day": "2023-09-29",
+  "lede": [
+   "On 2023-09-29, 3 of the 4 indices would have paid at their 25-year triggers in the lab's study area; the rain index would not, because its peak hour was 36.6 mm in AORC, the rain record the trigger was set on, against a 39.5 mm trigger.",
+   "The radar record (MRMS) has 50.2 mm in the same hour, so the index pays on one rain product and not on the other; and of the gap between the solver replay and the emulator on AORC rain that day, about 89% is the rain data and 11% the emulator."
+  ],
+  "pilot": [
+   {
+    "text": "“the percentage of each insured neighbourhood inundated by floodwaters is determined based on satellite data from partner data provider ICEYE. If the proportion exceeds a predetermined threshold, Swiss Re will issue a payment”.",
+    "url": "https://web.archive.org/web/2023/https://reports.swissre.com/2023/corporate-solutions/a-historic-first-for-new-york-city",
+    "who": "Swiss Re, Annual Report 2023 (the risk taker)"
+   },
+   {
+    "text": "“we ultimately executed this product as a derivative”, with “a 10-step trigger that increases in increments of $100,000 up to a maximum payout of $1.1 million”.",
+    "url": "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf",
+    "who": "Environmental Defense Fund, report of October 2023 (a sponsor)"
+   },
+   {
+    "text": "“no rainfall event — including the Sept. 29 deluge that soaked the city with 8.65 inches of rain at Kennedy Airport and floods throughout the boroughs — reached the level needed to trigger a payout”.",
+    "url": "https://www.thecityreporter.nyc/2024/01/26/rainfall-floods-insurance-pilot-payouts/",
+    "who": "THE CITY, Samantha Maldonado, 2024-01-26 (press)"
+   },
+   {
+    "text": "“The policy was active in both 2023 and 2024, and so far it has not paid out”.",
+    "url": "",
+    "who": "Claims Journal, 2025-03-13 (press)"
+   },
+   {
+    "text": "the four neighbourhoods, the threshold and the depth that counts as inundated (sponsor's report and the press; facts file nyc-parametric-pilot).",
+    "url": "",
+    "who": "Not public"
+   }
+  ],
+  "rain": {
+   "aorc_peak_mm": 36.60045391,
+   "aorc_total_mm": 131.7354927,
+   "emulator_share": 0.1103890323,
+   "mrms_peak_mm": 50.20448642,
+   "mrms_total_mm": 149.3560702,
+   "rain_share": 0.8896109677,
+   "separable": true
+  },
+  "rows": [
+   {
+    "attachment": 0.005565385721,
+    "emulator_aorc": 0.00249232491,
+    "emulator_mrms": 0.03271781377,
+    "exhaustion": 0.05151611391,
+    "id": "a_share",
+    "name": "(a) share of the area flooded",
+    "nearest_run": 0.003184973459,
+    "paid": true,
+    "share_of_limit": 0.7052725118,
+    "short": "(a) share flooded",
+    "value": 0.0364683998
+   },
+   {
+    "attachment": 1800.0,
+    "emulator_aorc": 125.0,
+    "emulator_mrms": 5350.0,
+    "exhaustion": 14650.0,
+    "id": "b_largest_m2",
+    "name": "(b) largest connected flooded area",
+    "nearest_run": 1775.0,
+    "paid": true,
+    "share_of_limit": 1.0,
+    "short": "(b) largest flooded area",
+    "value": 27900.0
+   },
+   {
+    "attachment": 0.1666666667,
+    "exhaustion": 0.8333333333,
+    "id": "c_sensors",
+    "modelled": 0.75,
+    "name": "(c) share of FloodNet sensors above the depth",
+    "paid": true,
+    "sensors_above_depth": 5,
+    "sensors_in_service": 7,
+    "share_of_limit": 0.8392857143,
+    "short": "(c) sensors above the depth",
+    "value": 0.7142857143
+   },
+   {
+    "attachment": 39.51683021,
+    "exhaustion": 52.177517,
+    "id": "d_peak_1h_mm",
+    "mrms": 50.20448642,
+    "name": "(d) peak one-hour rainfall",
+    "paid": false,
+    "share_of_limit": 0.0,
+    "short": "(d) peak-hour rain",
+    "value": 36.60045391
+   }
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+/* Demo 2 page: only what the shared flood.css does not already give (a reading column, images, quotes). */
+main.read { max-width: 980px; }
+.intro h1 { font-size: 26px; margin-top: var(--s3); }
+#opening-text p { font-size: var(--f-l); max-width: 78ch; margin: 0 0 var(--s2); }
+.result { font-size: var(--f-l); font-weight: 600; max-width: 78ch; border-left: 3px solid var(--accent); padding: var(--s1) 0 var(--s1) var(--s3); margin: var(--s3) 0; }
+.part { margin-top: 48px; }
+.part .sec-head h2 { font-size: var(--f-l); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.lede2 p { font-size: var(--f-l); max-width: 78ch; margin: 0 0 var(--s2); }
+.fig.img img { display: block; width: 100%; height: auto; margin: 0 auto; }
+.emu-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.emu-side .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#fig-emulator img { max-width: 480px; }
+.part .fig svg.chart { max-width: 640px; margin: 0 auto; }
+.table-note { margin-top: var(--s3); }
+.fig { margin-bottom: var(--s3); }
+h3.sub { font-size: var(--f-m); margin: var(--s4) 0 0; }
+.ph-list, .quotes { padding-left: 18px; margin: var(--s2) 0; max-width: 90ch; font-size: var(--f-s); }
+.ph-list li, .quotes li { margin-bottom: 4px; }
+.ph { color: var(--warn); font-weight: 600; white-space: nowrap; }
+.quotes .who { font-weight: 600; }
+.note { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: var(--s2) var(--s3); margin-top: var(--s3); font-size: var(--f-s); max-width: 100ch; }
+.note ul { padding-left: 18px; margin: var(--s1) 0; }
+.paid-yes { color: var(--ok); font-weight: 650; } .paid-no { color: var(--bad); font-weight: 650; }
+table.data td.wrap { white-space: normal; text-align: left; min-width: 180px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s2); }
+.card { border: 1px solid var(--rule); border-radius: 4px; padding: var(--s2) var(--s3); background: var(--page); font-size: var(--f-s); }
+.card ul { list-style: none; padding: 0; margin: var(--s1) 0 0; }
+.card li { display: flex; gap: var(--s2); align-items: baseline; padding: 2px 0; }
+.sens { font-size: var(--f-s); color: var(--ink-2); border-left: 3px solid var(--warn); padding-left: var(--s2); }
+@media (max-width: 900px) {
+  .emu-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .intro h1 { font-size: 21px; }
+  .lede2 p, #opening-text p, .result { font-size: var(--f-m); }
+}
