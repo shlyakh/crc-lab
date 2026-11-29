@@ -1,0 +1,516 @@
+"""The flood page's data (F11, first part): ``site/flood/data/page.json``.
+
+    python -m flood_lab.page
+
+Everything the page at ``site/flood/`` shows comes from this file or from the FP10 card
+(``site/flood/data/f11/rerun.json``), and this file is generated from committed files only: the
+F6, F7 and FA outputs under ``site/flood/data/``, the records under ``site/flood/tests/records/``,
+the facts files, ``curves.yaml`` through F7's modified tables, and the requirements' flow diagram
+(``docs/flood/figures/diagrams/requirements-flow.mmd``). No number is typed here; captions are
+assembled from the numbers they describe and each states its limit (FP8). Statistics are CRC's
+(``crc_framework.Distribution``), as in F6 and F7; the benefit-cost arithmetic is
+``benefit_cost``'s. ``flood_lab.check_site`` fails when the committed file differs from what this
+module writes now.
+
+The page is a draft: ``draft`` is true and the page says so.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from lab_common.io import write_text_atomic
+
+from . import depth_scale, paths
+from .facts import load_all, summary
+from .gallery import load_records
+from .risk import benefit_cost as bc
+from .risk.measures import FM8_HEIGHT_M
+
+DATA = paths.SITE / "data"
+OUT = DATA / "page.json"
+FLOW = paths.DOCS / "figures" / "diagrams" / "requirements-flow.mmd"
+REQUIREMENTS = paths.DOCS / "requirements.md"
+LIMITS_HEADING = "## 10. Limits to state on the page"
+#: the measures of F7 shown as toggles on the lead-asset card (name, label)
+MEASURES = (
+    ("FM1_h0.3", "raise 0.3 m"),
+    ("FM1_h0.9", "raise 0.9 m"),
+    ("FM2_H1.2", "wall 1.2 m"),
+)
+#: the measure of the demo's question (demo plan §3, "raised by 0.9 m")
+QUESTION = "FM1_h0.9"
+FT = 0.3048
+FAMILIES = ("low", "high", "williams_min", "bor")
+#: flow-diagram nodes not built yet (plan "Until 4 December": F8 triggers, F9 emulator)
+NOT_BUILT = {"H6": "F9", "T1": "F8", "T2": "F8"}
+#: the gallery cards Demo 1 points at (demo plan E4): the calibration (F3) and the marks (F5)
+STAGE_CARDS = ("f3-model", "f5")
+#: the FP10 record changes with every live re-run; the page shows it from its own card instead
+RERUN_RECORD = "f11-rerun"
+
+
+def _usd(v: float) -> str:
+    a = abs(v)
+    if a >= 1e9:
+        return f"${v / 1e9:.2f} B"
+    if a >= 1e6:
+        return f"${v / 1e6:.2f} M"
+    if a >= 1e3:
+        return f"${v / 1e3:.1f}k"
+    return f"${v:.0f}"
+
+
+def _range(values: list[float]) -> str:
+    lo, hi = min(values), max(values)
+    return _usd(lo) if lo == hi else f"{_usd(lo)} to {_usd(hi)}"
+
+
+def _pct(v: float, d: int = 1) -> str:
+    return f"{100 * v:.{d}f}%"
+
+
+def _round(x: Any, digits: int = 10) -> Any:
+    """Floats to ``digits`` significant digits, so the file is stable across platforms."""
+    if isinstance(x, float):
+        return float(f"{x:.{digits}g}")
+    if isinstance(x, dict):
+        return {k: _round(v, digits) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [_round(v, digits) for v in x]
+    return x
+
+
+# --- inputs -------------------------------------------------------------------------------------
+
+
+def _read(root: Path) -> dict[str, Any]:
+    data = root / DATA.relative_to(paths.ROOT)
+    return {
+        "f6_sub": pd.read_csv(data / "f6" / "substations.csv"),
+        "f6_events": pd.read_csv(data / "f6" / "substation_event_losses.csv"),
+        "f6": json.loads((data / "f6" / "metrics.json").read_text()),
+        "f7_sub": pd.read_csv(data / "f7" / "substation_measures.csv"),
+        "f7": json.loads((data / "f7" / "metrics.json").read_text()),
+        "f7_curves": json.loads((data / "f7" / "curves_modified.json").read_text()),
+        "mass": pd.read_csv(data / "f7" / "annual_avoided.csv", usecols=["event_id", "mass"]),
+        "assets": pd.read_csv(data / "assets_oed.csv", low_memory=False).set_index("LocNumber"),
+        "exposures": pd.read_csv(data / "exposures.csv", low_memory=False).set_index("LocNumber"),
+    }
+
+
+def _exceed(values: list[float], mass: list[float]) -> list[list[float]]:
+    """CRC's exceedance P(X > x) (its default, not inclusive) at each distinct value, through the
+    re-run's helper (only ``risk/`` and ``sources/`` call CRC, FG1)."""
+    import numpy as np
+
+    from .risk.single_asset import exceed
+
+    return exceed(np.asarray(values, float), np.asarray(mass, float))
+
+
+# --- sections -----------------------------------------------------------------------------------
+
+
+def site_block(loc: str, d: dict[str, Any]) -> dict[str, Any]:
+    f6s = d["f6_sub"][d["f6_sub"].LocNumber == loc].set_index("family")
+    f7s = d["f7_sub"][d["f7_sub"].LocNumber == loc]
+    f7 = d["f7"]
+    ev = d["f6_events"][(d["f6_events"].LocNumber == loc) & (d["f6_events"].family == "low")]
+    mass = d["mass"].set_index("event_id")["mass"]
+    depth = ev.set_index("event_id")["depth_used_m"].reindex(mass.index)
+    if depth.isna().any():
+        raise ValueError(f"{loc}: a catalogue run has no depth in substation_event_losses.csv")
+    expo = d["exposures"].loc[loc]
+    asset = d["assets"].loc[loc]
+    values = {lv: float(expo[f"value_{lv}_usd_2026"]) for lv in ("low", "mid", "high")}
+    rps = d["f6"]["return_periods"]
+    families = {}
+    for fam in FAMILIES:
+        r6 = f6s.loc[fam]
+        cid = str(r6["curve_id"])
+        curves = d["f7_curves"]["substations"][cid]
+        measures = {}
+        for name, _ in MEASURES:
+            rows = f7s[(f7s.family == fam) & (f7s.measure == name)].set_index("value_level")
+            mid = rows.loc["mid"]
+            measures[name] = {
+                "avoided_eal": float(mid["avoided_eal"]),
+                "eal_measure": float(mid["eal_measure"]),
+                "avoided_eal_per_value": float(mid["avoided_eal_per_value"]),
+                "break_even": {
+                    f"{r:g}|{t}": float(mid[f"break_even_{r:g}_{t}"])
+                    for r in bc.RATES
+                    for t in ("main", "low", "high")
+                },
+                "break_even_7_main_by_value": {
+                    lv: float(rows.loc[lv]["break_even_0.07_main"]) for lv in ("low", "high")
+                },
+                "exceedance": f7["exceedance"].get(f"{loc}|{fam}|{name}"),
+            }
+        families[fam] = {
+            "name": _family_name(fam),
+            "curve_id": cid,
+            "curve": curves["baseline"],
+            "curve_measures": {name: curves[name] for name, _ in MEASURES},
+            "eal": float(r6["eal_event_table"]),
+            "ead_ratio": float(r6["ead_point"]),
+            "loss_rp": {str(t): float(r6[f"loss_{t}y_point"]) for t in rps},
+            "ratio_rp": {str(t): float(r6[f"ratio_{t}y_point"]) for t in rps},
+            "exceedance": f7["exceedance"].get(f"{loc}|{fam}|baseline"),
+            "measures": measures,
+        }
+    grid = f7["fm7_grid"].get(loc)
+    return {
+        "id": loc,
+        "name": f7["site_names"][loc],
+        "kv": float(asset["lab_voltage_kv"]) if pd.notna(asset.get("lab_voltage_kv")) else None,
+        "kind": str(asset.get("lab_substation_kind", "")),
+        "ida_lead_depth_m": f7["lead"]["ida_lead_depth_m"].get(loc),
+        "max_lead_depth_m": f7["lead"]["catalogue_max_lead_depth_m"][loc],
+        "wet_share_of_years": f7["lead"]["wet_share_of_years"][loc],
+        "depth_rp": {str(t): float(f6s.loc["low"][f"depth_{t}y_point"]) for t in rps},
+        "depth_exceedance": _exceed(depth.tolist(), mass.tolist()),
+        "values": values,
+        "value_note": str(expo["value_source"]).split(";")[0],
+        "families": families,
+        "outage": f7["outage"][loc],
+        "fm7": grid,
+    }
+
+
+def _family_name(fam: str) -> str:
+    from .risk.event_loss import FAMILY_NAMES
+
+    return FAMILY_NAMES[fam]
+
+
+def breakeven_block(site: dict[str, Any]) -> dict[str, Any]:
+    """FM7: what the page needs to draw BCR against replacement value, and reference points
+    computed here (``benefit_cost``) that the smoke test compares with what the page draws."""
+    grid = site["fm7"]
+    life = bc.LIVES["FM1"]
+    cost_axis = grid["cost_axis"]
+    default_cost = cost_axis[len(cost_axis) // 2]
+    reference = {}
+    for fam, f in site["families"].items():
+        for name, _ in MEASURES:
+            rho = f["measures"][name]["avoided_eal_per_value"]
+            kind = name.split("_")[0]
+            years = bc.LIVES[kind].main
+            for r in bc.RATES:
+                pv1 = bc.annuity_factor(r, years) * rho  # break-even cost per dollar of value
+                reference[f"{fam}|{name}|{r:g}"] = {
+                    "value_at_bcr_1": default_cost / pv1 if pv1 > 0 else None,
+                    "bcr_at_mid_value": float(
+                        bc.bcr(rho * site["values"]["mid"], default_cost, r, years)
+                    )
+                    if rho > 0
+                    else 0.0,
+                }
+    lives = {k: {"main": v.main, "low": v.low, "high": v.high} for k, v in bc.LIVES.items()}
+    return {
+        "value_axis": [grid["value_axis"][0], grid["value_axis"][-1]],
+        "cost_axis": [cost_axis[0], cost_axis[-1]],
+        "default_cost": default_cost,
+        "default_cost_note": "axis value, not an estimate: no measure cost is assumed (FM3)",
+        "annuity": {
+            f"{r:g}|{y}": bc.annuity_factor(r, y)
+            for r in bc.RATES
+            for y in sorted({x for v in bc.LIVES.values() for x in (v.main, v.low, v.high)})
+        },
+        "lives": lives,
+        # the public page names no person: "Yuri's reading" becomes "a reading"
+        "life_note": bc.LIFE_NOTE.replace("Yuri's reading", "a reading"),
+        "fm1_life": {"main": life.main, "low": life.low, "high": life.high},
+        "reference": reference,
+    }
+
+
+def portfolio_block(f7: dict[str, Any]) -> dict[str, Any]:
+    key = f"FM8_H{FM8_HEIGHT_M:g}_zero"
+    p = f7["fm8"]["portfolio"][key]
+    return {
+        "baseline": f7["exceedance"]["buildings|baseline"],
+        "fm8_all": f7["exceedance"][f"buildings|{key}|all"],
+        "fm8_nonres": f7["exceedance"][f"buildings|{key}|nonres"],
+        "eal_baseline": p["eal_baseline"],
+        "avoided_all": p["avoided_eal_all"],
+        "avoided_nonres": p["avoided_eal_nonres"],
+        "buildings": p["buildings_all"],
+        "buildings_nonres": p["buildings_nonres"],
+        "left_out": f7["fm8_buildings_left_out"],
+        "height_m": FM8_HEIGHT_M,
+    }
+
+
+def flow_block(path: Path = FLOW) -> dict[str, Any]:
+    """The requirements' first flow diagram as groups, nodes, edges and classes (Mermaid read
+    for its subgraphs, nodes, edges and ``class`` lines only)."""
+    text = path.read_text(encoding="utf-8")
+    groups: list[dict[str, Any]] = []
+    nodes: dict[str, dict[str, Any]] = {}
+    edges: list[list[Any]] = []
+    classes: dict[str, str] = {}
+    styles: dict[str, dict[str, str]] = {}
+    current = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if m := re.match(r'subgraph (\w+)\["(.*)"\]', line):
+            current = {"id": m[1], "title": m[2], "nodes": []}
+            groups.append(current)
+        elif line == "end":
+            current = None
+        elif m := re.match(r"(\w+) (-->|-\.->) (\w+)$", line):
+            edges.append([m[1], m[3], m[2] == "-.->"])
+        elif m := re.match(r'(\w+)\["(.*)"\]$', line):
+            label = [s for s in m[2].split("<br/>")]
+            nodes[m[1]] = {"id": m[1], "label": label}
+            if current is None:
+                current = {"id": m[1], "title": "", "nodes": []}
+                groups.append(current)
+                current["nodes"].append(m[1])
+                current = None
+            else:
+                current["nodes"].append(m[1])
+        elif m := re.match(r"classDef (\w+) (.*)$", line):
+            styles[m[1]] = dict(kv.split(":", 1) for kv in m[2].split(","))
+        elif m := re.match(r"class ([\w,]+) (\w+)$", line):
+            for n in m[1].split(","):
+                classes[n] = m[2]
+    for n, node in nodes.items():
+        node["class"] = classes.get(n, "")
+        if n in NOT_BUILT:
+            node["not_built"] = NOT_BUILT[n]
+    legend = {
+        "src": "source",
+        "own": "flood_lab's own code",
+        "solver": "depth solver and its tools",
+        "crc": "CRC 1.0.0 (crc-sdk, crc-framework)",
+        "ext": "crc_event_loss: extension of CRC built here (D17)",
+        "emu": "emulator (Tier 2)",
+    }
+    return {
+        "source": str(path.relative_to(paths.ROOT)),
+        "groups": groups,
+        "nodes": nodes,
+        "edges": edges,
+        "styles": styles,
+        "legend": legend,
+    }
+
+
+def limits(path: Path = REQUIREMENTS) -> list[str]:
+    """The bullets of requirements §10, "Limits to state on the page", as written there."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = lines.index(LIMITS_HEADING) + 1
+    out: list[str] = []
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        if line.startswith("- "):
+            out.append(line[2:].strip())
+        elif line.startswith("  ") and out:
+            out[-1] += " " + line.strip()
+    if not out:
+        raise ValueError(f"no bullets under {LIMITS_HEADING!r} in {path}")
+    return [re.sub(r"`([^`]*)`", r"\1", x) for x in out]
+
+
+def gallery_block(root: Path) -> dict[str, Any]:
+    records = load_records(root / paths.RECORDS.relative_to(paths.ROOT))
+    sources = load_all(root / paths.FACTS.relative_to(paths.ROOT))
+    prefix = "second-reader-"
+    second = {r["id"].removeprefix(prefix): r for r in records if r["id"].startswith(prefix)}
+    verdict = {True: "pass", False: "fail", None: "not judged"}
+    cards = [
+        {
+            "id": r["id"],
+            "stage": r["stage"],
+            "title": r["title"],
+            "verdict": verdict[r["passed"]] if r["checks"] else "not judged",
+            "checks": len(r["checks"]),
+        }
+        for r in records
+        if r["id"] != RERUN_RECORD
+    ]
+    rows = []
+    for s in sources:
+        counts = summary(s)
+        sr = second.get(s.id)
+        rows.append(
+            {
+                "id": s.id,
+                "title": s.title,
+                "stage": s.stage,
+                "facts": counts,
+                "level": "values recomputed by an independent reader"
+                if sr is not None
+                else "facts confirmed"
+                if counts["differs"] == 0 and counts["not checked"] == 0
+                else "facts checked",
+                "second_reader": verdict[sr["passed"]] if sr is not None else None,
+            }
+        )
+    return {"records": cards, "sources": rows, "stage_cards": list(STAGE_CARDS)}
+
+
+# --- captions (FP8: each states its limit) ------------------------------------------------------
+
+
+def captions(page: dict[str, Any]) -> dict[str, str]:
+    n, m = page["catalogue"]["runs"], page["catalogue"]["M"]
+    lead = page["sites"][page["lead"]]
+    q = {f: lead["families"][f]["measures"][QUESTION] for f in FAMILIES}
+    eal = [lead["families"][f]["eal"] for f in FAMILIES]
+    be7 = [q[f]["break_even"]["0.07|main"] for f in FAMILIES]
+    be7_all = [q[f]["break_even"][f"0.07|{t}"] for f in FAMILIES for t in ("low", "high")]
+    be_values = [q[f]["break_even_7_main_by_value"][lv] for f in FAMILIES for lv in ("low", "high")]
+    life = page["breakeven"]["fm1_life"]
+    qh = dict(MEASURES)[QUESTION].removeprefix("raise ")
+    r7, r3 = (page["rate_labels"][f"{r:g}"] for r in bc.RATES)
+    storms = f"N = {n} catalogue storms, one per synthetic year, M = {m:,} years"
+    dry = page["dry_threshold_m"]
+    return {
+        "answer": (
+            f"Against rain alone, raising {lead['name']} by {qh} [P] removes "
+            f"{'all' if all(abs(q[f]['eal_measure']) < 1e-9 for f in FAMILIES) else 'part'} of the "
+            f"modelled loss, and that loss is small: expected annual loss {_range(eal)} at the mid "
+            f"replacement value [P] across the four curve families. The raise pays (benefit-cost "
+            f"ratio 1 or more at {r7}) only if it costs less than {_range(be7)} over "
+            f"{life['main']} years [P], {_range(be7_all)} over {life['low']} to {life['high']} "
+            f"years, and {_range(be_values)} across the placeholder range of replacement values."
+        ),
+        "answer_limit": (
+            f"Screening-grade: rain only, no river or coastal surge. {storms}. Replacement "
+            "value, raise height, project life and curve family are placeholders [P]; no "
+            "measure cost is assumed (the reader brings one)."
+        ),
+        "depth": (
+            f"Lead depth (the depth exceeded on 25 m² of the site's open ground [P]) in each "
+            "catalogue year: CRC's probability that a year's depth exceeds x. Deepest "
+            f"{lead['max_lead_depth_m']:.2f} m; "
+            f"wet (≥ {dry} m [P]) in {_pct(lead['wet_share_of_years'])} of synthetic years. "
+            f"Limit: {storms}; anything rarer than about 1 in 100 years is extrapolation; "
+            "a reduced-physics model with sewers as a calibrated constant loss rate."
+        ),
+        "curves": (
+            "Damage ratio against depth above ground for the site's four curve families (C-3, "
+            "chosen by the site's role, C-5), and the same curve under the selected measure. "
+            "Limit (requirements §10): substation curves disagree by a factor of three to five at "
+            "3 m; the families "
+            "are our construction from published points [P]."
+        ),
+        "loss_rp": (
+            "Loss in the year at 1 in 10, 100 and 500 years, tools' convention (the largest loss "
+            "with P(L ≥ x) ≥ 1/T), at the mid replacement value [P], dollars shown as the range "
+            f"over the four families. Limit: {storms}; 1 in 500 rests on a handful of runs."
+        ),
+        "exceedance": (
+            "Probability that a year's loss exceeds x (CRC's exceedance), before and after the "
+            "selected measure, from CRC's distribution of the yearly sums. Limit: mid "
+            f"replacement value [P]; one family at a time; {storms}."
+        ),
+        "no_value": (
+            "Results that need no replacement value: damage as a share of value. Limit: they "
+            "still rest on the curve family [P] and the lead depth [P]."
+        ),
+        "outage": (
+            f"Out of service above {page['outage_threshold_m']:.2f} m (Hazus functional depth "
+            f"{bc.FUNCTIONAL_DEPTH_M / FT:g} ft plus {bc.OUT_MARGIN_M / FT:g} ft [S, caveated]). "
+            "Limit: Hazus 7 does not analyse substations in flood; customer-hours and outage cost "
+            "are not computed, since no customer count exists (FD7)."
+        ),
+        "loss_curves": (
+            "Exceedance of a year's loss, before and after: the lead substation and the second "
+            "site under the selected raise, and the study area's buildings under dry floodproofing "
+            f"{page['portfolio']['height_m']:g} m [P] (FM8, reading 'zero', an open question). "
+            "Limit: mid values [P]; buildings "
+            f"left out of the sums are named in F6 ({page['portfolio']['left_out']}); {storms}."
+        ),
+        "breakeven": (
+            "Benefit-cost ratio against replacement value for one measure cost. The shaded band "
+            "is the placeholder range of replacement values (FD4) [P]; the dot marks where the "
+            f"ratio is 1. Rates: {r7} [S, fema-bca] and {r3}. The pale band around the "
+            f"{r7} line is project life "
+            f"{life['low']} to {life['high']} years [P]. Limit: the cost is an axis value you set, "
+            "not an estimate; the ratio scales by 1/k for a cost k times larger."
+        ),
+        "flow": (
+            "The chain of requirements §3: blue sources, orange the depth solver, green CRC "
+            "1.0.0, teal the extension written here, grey flood_lab. Limit: the extension "
+            "(crc_event_loss) is not part of CRC and has not been reviewed by CRC's authors; "
+            "dashed boxes are not built yet."
+        ),
+        "gallery": (
+            "One card per check record, generated from the records. Limit: a source marked "
+            "'facts confirmed' has had its identity, licence, fields and coverage read from the "
+            "publisher; only one marked 'values recomputed' has been read a second time by "
+            "independent code."
+        ),
+        "rerun": (
+            "One substation and one raise height through the F6 and F7 route in one command "
+            "(FP10); the card and its test record are rewritten. Limit: as the card above; the "
+            "re-run checks itself against F6 and F7."
+        ),
+    }
+
+
+# --- the whole file -----------------------------------------------------------------------------
+
+
+def build(root: Path = paths.ROOT) -> dict[str, Any]:
+    d = _read(root)
+    f7 = d["f7"]
+    lead, second = f7["lead"]["id"], f7["lead"]["second"]
+    sites = {loc: site_block(loc, d) for loc in (lead, second)}
+    for s in sites.values():
+        s["breakeven"] = breakeven_block(s)
+    records = {r["id"]: r for r in load_records(root / paths.RECORDS.relative_to(paths.ROOT))}
+    page: dict[str, Any] = {
+        "generated_by": "python -m flood_lab.page",
+        "draft": True,
+        "software": records["f7"]["software"],
+        "catalogue": {"runs": f7["catalogue"]["runs"], "M": f7["catalogue"]["M"]},
+        "dry_threshold_m": d["f6"]["dry_threshold_m"],
+        "currency": d["f6"]["valuation_basis"],
+        "rates": list(bc.RATES),
+        "rate_labels": {f"{r:g}": bc.RATE_LABEL[r] for r in bc.RATES},
+        "return_periods": d["f6"]["return_periods"],
+        "lead": lead,
+        "second": second,
+        "lead_rule": f7["lead"]["rule"],
+        "question": QUESTION,
+        "measures": [{"id": k, "label": v} for k, v in MEASURES],
+        "families": [{"id": f, "name": _family_name(f)} for f in FAMILIES],
+        "sites": sites,
+        "outage_threshold_m": f7["outage_threshold"]["outage_depth_m"],
+        "portfolio": portfolio_block(f7),
+        "depth_scale": depth_scale.as_json(),
+        "flow": flow_block(root / FLOW.relative_to(paths.ROOT)),
+        "gallery": gallery_block(root),
+        "limits": limits(root / REQUIREMENTS.relative_to(paths.ROOT)),
+    }
+    page["breakeven"] = sites[lead]["breakeven"]
+    page["captions"] = captions(page)
+    return _round(page)
+
+
+def render(root: Path = paths.ROOT) -> str:
+    return json.dumps(build(root), indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    write_text_atomic(OUT, render())
+    print(f"Flood page: wrote {OUT.relative_to(paths.ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

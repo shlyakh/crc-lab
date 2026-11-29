@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood loss: one substation (draft)</title>
+<meta name="description" content="Draft. Should a Brooklyn substation be raised against rain flooding? Loss, the break-even view and how each step was checked, built on Climate Risk Commons 1.0.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="flood.css">
+</head>
+<body>
+<!-- Every number on this page comes from data/page.json (python -m flood_lab.page) or from the
+     FP10 card data/f11/rerun.json (python -m flood_lab.risk.single_asset); none is typed here. -->
+<header class="top">
+  <div class="brand"><b>Flood Loss &amp; Trigger Lab</b><small>pluvial flood, Brooklyn waterfront, on Climate Risk Commons</small></div>
+  <span class="draft-badge" id="draft-badge">Draft</span>
+  <nav><a href="../">crc-lab</a><a href="tests/">Test gallery</a><a href="https://github.com/shlyakh/crc-lab/blob/main/docs/flood/requirements.md">Requirements</a></nav>
+</header>
+<p class="draft-note" id="draft-note">Draft, not reviewed: a working page for the first demo. Figures are screening-grade, rain only; several inputs are placeholders and are marked [P].</p>
+<main>
+  <nav class="jump" aria-label="On this page">
+    <a href="#answer">The question</a><a href="#card">Lead asset</a><a href="#loss-curves">Loss curves</a><a href="#breakeven">Break-even</a><a href="#flow">What CRC did</a><a href="#rerun">Live re-run</a><a href="#checks">How it was checked</a>
+  </nav>
+
+  <section id="answer" class="intro">
+    <h1 id="question">Should the lead substation be raised?</h1>
+    <p id="answer-text" class="lead"></p>
+    <p id="answer-limit" class="limit"></p>
+  </section>
+
+  <section id="card" aria-labelledby="card-title">
+    <div class="sec-head"><h2 id="card-title">Lead-asset card</h2>
+      <div class="controls" role="group" aria-label="Asset, measure and curve family">
+        <div class="seg" id="site-pick" role="radiogroup" aria-label="Asset"></div>
+        <div class="seg" id="measure-pick" role="radiogroup" aria-label="Measure"></div>
+        <label>Curve family <select id="family-pick"></select></label>
+      </div>
+    </div>
+    <p class="site-line" id="site-line"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <figure class="fig" id="fig-depth"><figcaption></figcaption></figure>
+      <figure class="fig" id="fig-curves"><figcaption></figcaption></figure>
+      <figure class="fig" id="fig-exceed"><figcaption></figcaption></figure>
+      <div class="fig" id="no-value"></div>
+    </div>
+    <div class="scroll"><table class="data" id="family-table"></table></div>
+    <p class="caption" id="cap-table"></p>
+    <p class="caption" id="cap-outage"></p>
+  </section>
+
+  <section id="loss-curves">
+    <div class="sec-head"><h2>Loss curves before and after</h2></div>
+    <div class="grid3" id="loss-grid"></div>
+    <p class="caption" id="cap-loss-curves"></p>
+  </section>
+
+  <section id="breakeven">
+    <div class="sec-head"><h2>Break-even: at what replacement value does the measure pay?</h2>
+      <div class="controls"><label>Measure cost <input type="range" id="cost" min="0" max="1000" step="1" aria-describedby="cost-out"></label><output id="cost-out"></output></div>
+    </div>
+    <figure class="fig wide" id="fig-breakeven"><figcaption></figcaption></figure>
+    <div class="scroll"><table class="data" id="breakeven-table"></table></div>
+  </section>
+
+  <section id="flow">
+    <div class="sec-head"><h2>What CRC did and what was added</h2></div>
+    <div class="legend" id="flow-legend"></div>
+    <div class="flow" id="flow-diagram"><svg class="flow-edges" id="flow-edges" aria-hidden="true"></svg></div>
+    <p class="caption" id="cap-flow"></p>
+  </section>
+
+  <section id="rerun">
+    <div class="sec-head"><h2>Live re-run: one substation, one raise height</h2></div>
+    <div id="rerun-card" class="rerun"></div>
+    <p class="caption" id="cap-rerun"></p>
+  </section>
+
+  <section id="checks">
+    <div class="sec-head"><h2>How it was checked</h2><a href="tests/">Open the test gallery</a></div>
+    <div class="tiles" id="gallery-tiles"></div>
+    <p id="stage-cards"></p>
+    <div class="scroll"><table class="data" id="sources-table"></table></div>
+    <p class="caption" id="cap-gallery"></p>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<div class="tour" id="tour" hidden><p id="tour-text"></p></div>
+<script type="module" src="flood.js"></script>
+</body>
+</html>

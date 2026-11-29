@@ -5,7 +5,10 @@
 Fails when the gallery is missing, a record lacks a required key, a record names a figure that does
 not exist (or whose copy under ``site/flood/tests/figures/`` is missing or differs), that folder
 holds a file no record names (an orphan copy), a facts file does not load, or the committed
-gallery or data cards differ from what the generators would write now.
+gallery or data cards differ from what the generators would write now; and, for the flood page
+(F11), when a page file is missing, ``site/flood/data/page.json`` differs from what
+``python -m flood_lab.page`` writes now, or the FP10 card ``site/flood/data/f11/rerun.json`` and its
+record ``f11-rerun`` disagree.
 Stands alone like the other projects' ``check_site`` modules; offline, from committed files only.
 """
 
@@ -15,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import data_cards, paths
+from . import data_cards, page, paths
 from .facts import load
 from .gallery import Layout, figure_copy, record_faults, render
 
@@ -90,8 +93,44 @@ def faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
+#: the flood page's own files (F11)
+PAGE_FILES = ("index.html", "flood.js", "flood.css", "data/page.json")
+
+
+def page_faults(root: Path = paths.ROOT) -> list[str]:
+    """The flood page: its files exist, its data is current, the FP10 card matches its record."""
+    site = root / paths.SITE.relative_to(paths.ROOT)
+    found = [f"missing: site/flood/{name}" for name in PAGE_FILES if not (site / name).is_file()]
+    if found:
+        return found
+    if (site / "data" / "page.json").read_text(encoding="utf-8") != page.render(root):
+        found.append(
+            "stale: site/flood/data/page.json differs from what `python -m flood_lab.page` "
+            "writes now"
+        )
+    card_path = site / "data" / "f11" / "rerun.json"
+    record_path = site / "tests" / "records" / f"{page.RERUN_RECORD}.json"
+    if card_path.is_file() != record_path.is_file():
+        found.append("FP10: the re-run card and its record must be committed together")
+    elif card_path.is_file():
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+        numbers = json.loads(record_path.read_text(encoding="utf-8"))["numbers"]
+        mid = {f: v["levels"]["mid"] for f, v in card["families"].items()}
+        pairs = (
+            ("site", card["site"]),
+            ("height_m", card["height_m"]),
+            ("eal_baseline_mid_usd", {f: v["eal_baseline"] for f, v in mid.items()}),
+            ("avoided_eal_mid_usd", {f: v["avoided_eal"] for f, v in mid.items()}),
+        )
+        for key, value in pairs:
+            if numbers.get(key) != value:
+                found.append(f"FP10: record {page.RERUN_RECORD} {key} differs from rerun.json")
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
+    found += page_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -101,6 +140,7 @@ def main(root: Path = paths.ROOT) -> int:
     records = len(list(layout.records.glob("*.json"))) if layout.records.is_dir() else 0
     sources = len(list(layout.facts.glob("*.toml"))) if layout.facts.is_dir() else 0
     print(f"Flood lab: gallery complete and current, {records} record(s), {sources} source(s)")
+    print("Flood lab: page data current, FP10 card and record agree")
     return 0
 
 

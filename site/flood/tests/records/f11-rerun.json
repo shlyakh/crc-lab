@@ -1,0 +1,203 @@
+{
+ "checks": [
+  {
+   "name": "baseline reproduces F6 (FR4, FR5)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "expected annual loss of the site without a measure, mid value, each of the four curve families, equals site/flood/data/f6/substations.csv eal_event_table",
+   "threshold": 1e-09,
+   "value": {
+    "differences_usd": {
+     "bor": -3.888999344781041e-09,
+     "high": -9.557697921991348e-08,
+     "low": -3.788227331824601e-08,
+     "williams_min": 4.6657805796712637e-07
+    },
+    "families": 4
+   }
+  },
+  {
+   "name": "baseline reproduces F7",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "expected annual loss without a measure, every family and value level, equals site/flood/data/f7/substation_measures.csv eal_baseline",
+   "threshold": 1e-09,
+   "value": {
+    "cases": 12
+   }
+  },
+  {
+   "name": "avoided loss agrees with F7 (FM1)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "at an F7 height: equal to F7's avoided EAL; at another height: between F7's avoided EAL at the neighbouring heights (raising further never avoids less)",
+   "threshold": "F7 neighbours",
+   "value": {
+    "cases": 12,
+    "f7_heights_m": [
+     0.0,
+     0.3,
+     0.9
+    ],
+    "height_m": 0.6,
+    "mode": "between neighbours"
+   }
+  },
+  {
+   "name": "no year's loss rises (FM6)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "loss with the measure minus loss without it, every synthetic year, family and value level, at most the rounding allowance of F7",
+   "threshold": 1e-06,
+   "value": 0.0
+  },
+  {
+   "name": "re-run under a minute (FP10)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "wall-clock seconds from the module's first line (before its imports) to the card written (imports, reading the catalogue, CRC tables for 4 families x 3 value levels x 2 cases, the card)",
+   "threshold": 60.0,
+   "value": 1.98
+  }
+ ],
+ "created_at": "2026-11-28T23:54:10Z",
+ "figures": [],
+ "id": "f11-rerun",
+ "inputs": [
+  {
+   "bytes": 85422,
+   "path": "f4/selection.json",
+   "sha256": "a1fbeede2cd01b3f2915243e46731e9966538a33c540258ca7d09b02c39a03f6",
+   "url": ""
+  },
+  {
+   "bytes": 7308548,
+   "path": "site/flood/data/exposures.csv",
+   "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  },
+  {
+   "bytes": 70724,
+   "path": "src/flood_lab/curves/curves.yaml",
+   "sha256": "153eb5588480a836cc5278d0e07931c46e6855eb188ad2c712c2b2ba4af87c92",
+   "url": ""
+  },
+  {
+   "bytes": 5695,
+   "path": "site/flood/data/f6/substations.csv",
+   "sha256": "78cf39b723af2d356c21b53cd85616bcdd4738ce877ed402115aecc32602e4bb",
+   "url": ""
+  },
+  {
+   "bytes": 39189,
+   "path": "site/flood/data/f7/substation_measures.csv",
+   "sha256": "0aeb17ce44be6664b42c0440910cd61356cb52decfaa313900023aef022d945b",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "One site and one raise height through the F6 and F7 route (CRC tables, the extension's yearly sums, CRC's mean); N = 150 catalogue storms, one per synthetic year, M = 1,000. Replacement value, raise height and project life are placeholders [P]; no measure cost is assumed; 3.1% is not a FEMA rate. Rain only: no river or coastal surge.",
+  "Command: uv run --extra flood python -m flood_lab.risk.single_asset --site S-383102724 --height 0.6. The card is site/flood/data/f11/rerun.json, shown on the flood page under 'Live re-run'."
+ ],
+ "numbers": {
+  "M_synthetic_years": 1000,
+  "N_catalogue_runs": 150,
+  "avoided_eal_mid_usd": {
+   "bor": 10355.33158159611,
+   "high": 234382.2196469044,
+   "low": 23039.311500962118,
+   "williams_min": 100386.63045746658
+  },
+  "break_even_mid_7pct_30y_usd": {
+   "bor": 128499.73606488502,
+   "high": 2908458.6162799536,
+   "low": 285895.7652550592,
+   "williams_min": 1245701.8316200867
+  },
+  "eal_baseline_mid_usd": {
+   "bor": 10355.33158159611,
+   "high": 234382.2196469044,
+   "low": 23039.311500962118,
+   "williams_min": 100386.63045746658
+  },
+  "height_m": 0.6,
+  "max_lead_depth_m": 0.5040000081062317,
+  "outage_annual_probability": {
+   "baseline": 0.0,
+   "measure": 0.0
+  },
+  "seconds": 1.98,
+  "site": "S-383102724",
+  "wet_share_of_years": 0.033
+ },
+ "parameters": [
+  {
+   "name": "site",
+   "source": "command line",
+   "tag": "I",
+   "value": "S-383102724"
+  },
+  {
+   "name": "raise_height_m",
+   "source": "command line (FM1)",
+   "tag": "P",
+   "value": 0.6
+  },
+  {
+   "name": "dry_threshold_m",
+   "source": "catalogue.WET_M, F6",
+   "tag": "P",
+   "value": 0.05
+  },
+  {
+   "name": "synthetic_years_M",
+   "source": "RainyDay NYEARS, CH-19",
+   "tag": "P",
+   "value": 1000
+  },
+  {
+   "name": "discount_rate_fema",
+   "source": "fema-bca discount_rate",
+   "tag": "S",
+   "value": 0.07
+  },
+  {
+   "name": "discount_rate_sensitivity_not_a_fema_rate",
+   "source": "revoked OMB A-94 (2023), fema-bca alternative_rate",
+   "tag": "P",
+   "value": 0.031
+  },
+  {
+   "name": "life_FM1_y",
+   "source": "assumption pending Yuri's reading of the BCA Reference Guide Appendix D and P-1037",
+   "tag": "P",
+   "value": [
+    30,
+    15,
+    50
+   ]
+  },
+  {
+   "name": "replacement_value",
+   "source": "exposures.csv value_tag P",
+   "tag": "P",
+   "value": "FD4 low/mid/high"
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "pyarrow": "26.0.1",
+  "python": "3.12.11"
+ },
+ "stage": "F11",
+ "tables": {},
+ "title": "FP10 single-asset re-run: Hudson Avenue, raise 0.6 m"
+}
