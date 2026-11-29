@@ -360,7 +360,3 @@ flood-page:
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":
     uv run --extra flood python -m flood_lab.risk.single_asset --site {{SITE}} --height {{H}}
-
-# Flood lab: check the flood page and gallery
-site-flood:
-    uv run --extra flood python -m flood_lab.check_site
