@@ -292,6 +292,78 @@ function breakeven(s) {
   document.querySelectorAll("#breakeven-table tbody tr").forEach((tr) => tr.addEventListener("click", () => set({ family: tr.dataset.family })));
 }
 
+// ------------------------------------------------------------------------------- asset classes
+const N = (x) => x.toLocaleString("en-US");
+const tagged = (t) => esc(t).replaceAll("[P]", P);
+function assets() {
+  const A = D.assets, S = A.substations, B = A.buildings, X = A.example, C = A.components, F = A.schematics;
+  $("cap-assets").innerHTML = tagged(D.captions.assets);
+  const vc = S.value_classes.map((c) => `<li><b>${esc(c.class)}</b> (${c.sites.map(esc).join(", ")}): ${usd(c.low)} to ${usd(c.high)}, mid ${usd(c.mid)} ${P}<br><span class="mute">low: ${esc(c.low_source)}; high: ${esc(c.high_source)}; mid: ${esc(c.mid_rule)}</span></li>`).join("");
+  const out = [...S.removed.map((r) => `<li>${esc(r.name)} (<code>${esc(r.id)}</code>), removed: ${esc(r.reason)}</li>`), ...S.left_out.map((r) => `<li>${esc(r.name)}: ${esc(r.reason)}</li>`)].join("");
+  $("class-substations").innerHTML = `<h3>Substations</h3>
+    <div><span class="count" data-n="${S.in_sums}">${S.in_sums}</span> in the loss sums, of ${S.kept} kept and ${S.count} records</div>
+    <dl><dt>Value</dt><dd>placeholder range by class (FD4):<ul>${vc}</ul></dd>
+    <dt>Curves</dt><dd>${S.families.length} families, never one (C-3), by the site's role (C-5): ${S.families.map((f) => esc(f.name)).join("; ")}</dd>
+    <dt>Depth</dt><dd>${esc(S.depth).replace("[P]", P)}, in every catalogue run (point route, ${S.depth_point_compared} sites). The grid cell is a comparison only (${S.depth_grid_compared} site centroids in a read cell).</dd>
+    <dt>Left out</dt><dd><ul>${out}</ul></dd></dl>
+    <p class="caption">${tagged(D.captions.assets_substations)}</p>`;
+  const routes = B.routes.map((r) => `<tr><td class="l">${esc(r.route)}</td><td>${N(r.count)}</td><td class="l wrap">${esc(r.basis)} <span class="tag">[${esc(r.tag)}]</span></td><td>${usd(r.value_median)}</td><td>${usd(r.value_total)}</td></tr>`).join("");
+  const reasons = Object.entries(B.left_out_by_reason).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li>${N(v)}: ${esc(k)}</li>`).join("");
+  $("class-buildings").innerHTML = `<h3>Buildings</h3>
+    <div><span class="count" data-n="${B.in_sums}">${N(B.in_sums)}</span> in the loss sums, of ${N(B.count)}; value in the sums ${usd(B.value_in_sums)}</div>
+    <dl><dt>Value</dt><dd>one route per building (mid value, 2026 USD):
+      <div class="scroll"><table class="data" id="route-table"><thead><tr><th class="l">Route</th><th>Buildings</th><th class="l">Value basis</th><th>Median</th><th>Total</th></tr></thead><tbody>${routes}</tbody></table></div></dd>
+    <dt>Curves</dt><dd>${N(B.curves_used)} Hazus structure curves for ${N(B.with_curve)} buildings: ${esc(B.curve_source)}</dd>
+    <dt>Depth</dt><dd>${esc(B.depth)}, read at the depth above first floor (BD-2); ${N(B.depth_point_compared)} buildings. The grid cell is a comparison only (${N(B.depth_grid_compared)} buildings in a read cell).</dd>
+    <dt>Left out</dt><dd>${N(B.left_out)} buildings, ${usd(B.left_out_value)} of value, never counted as zero:<ul id="left-out">${reasons}</ul></dd></dl>
+    <p class="caption">${tagged(D.captions.assets_buildings)}</p>`;
+  // the two schematics: SVG on the page, PNG one click away; captions and sources from the data
+  const fig = (id, key, alt) => {
+    const f = $(id), file = F.files[key];
+    f.insertAdjacentHTML("afterbegin", `<img src="${esc(file.svg)}" alt="${esc(alt)}" width="1100" height="640" loading="lazy">`);
+    f.querySelector("figcaption").innerHTML = `${tagged(F.captions[key])} <a href="${esc(file.png)}">PNG</a><div class="src">Numbers from: ${Object.entries(F.sources[key]).map(([k, v]) => `${esc(k)}: <code>${esc(v)}</code>`).join("; ")}</div>`;
+  };
+  fig("fig-sub-schematic", "substation", `Side view of ${F.substation.name}: control house, switchgear on its base, transformers, water lines (${F.stamp})`);
+  fig("fig-bld-schematic", "building", `Side view of building ${X.id}: basement, first floor, water at the wall (${F.stamp})`);
+  // the component split (FA)
+  const comp = Object.fromEntries(C.components.map((c) => [c.name, c]));
+  const h = Math.max(...C.raises.map((r) => r.height_m));
+  const rows = C.raises.filter((r) => r.height_m === h).map((r) => { const c = comp[r.target]; return `<tr data-target="${r.target}"><td class="l">${r.target === "site" ? "whole site" : esc(c.label)}</td><td>${c ? `${pct(c.share)} ${P}` : "–"}</td><td>${c ? metres(c.height_m, c.height_m ? 4 : 0) + ` [${esc(c.height_tag)}]` : "–"}</td><td>${usd(r.avoided_eal)}</td><td data-share="${r.share_of_site}">${pct(r.share_of_site)}</td><td>${usd(r.break_even_7)}</td><td>${usd(r.break_even_31)}</td></tr>`; }).join("");
+  const rec = C.recombination.map((r) => `<tr><td class="l">${esc(r.name)}</td><td>${usd(r.eal_single)}</td><td>${usd(r.eal_whole)}</td><td>${r.max_rel_difference.toExponential(1)}</td><td>${r.eq9_1_ratio.toFixed(3)}</td></tr>`).join("");
+  $("components").innerHTML = `<h3>The substation as three subsystems (FA)</h3>
+    <p class="small" style="margin:0">${esc(F.substation.name)}, ${esc(C.family_name)}, mid value ${usd(C.value_mid)} ${P}. Raise by ${h} m ${P}, one subsystem or the whole site:</p>
+    <div class="scroll"><table class="data" id="component-table"><thead><tr><th class="l">Raised</th><th>Value share</th><th>Height above ground</th><th>Avoided a year</th><th>Of the whole-site raise</th><th>Break-even 7%, ${C.life_y} y ${P}</th><th>3.1% (not a FEMA rate)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small" style="margin:8px 0 0">Recombination: the three subsystems, each on the site's curve (FA-R1, main), give back the single-curve expected annual loss; reading each at depth minus its height (FA-R2, sensitivity) does not.</p>
+    <div class="scroll"><table class="data" id="recombination-table"><thead><tr><th class="l">Curve family</th><th>Single curve (F6)</th><th>Three subsystems, FA-R1</th><th>Largest difference per year (relative)</th><th>FA-R2 / single</th></tr></thead><tbody>${rec}</tbody></table></div>
+    <p class="caption" id="cap-components">${tagged(D.captions.components)}</p>`;
+  // the worked example building
+  $("example").innerHTML = `<h3>One worked example: building ${esc(X.id)}</h3>
+    <div class="scroll"><table class="data kv" id="example-table"><tbody>
+      <tr><td class="l">Occupancy, storeys, basement</td><td>${esc(X.occupancy)}, ${X.storeys}, ${esc(X.basement)}</td></tr>
+      <tr><td class="l">Value (mid, ${esc(X.route)} route)</td><td data-v="${X.value_mid_usd_2026}">${usd(X.value_mid_usd_2026)} <span class="tag">[${esc(X.value_tag)}]</span>${X.value_substitute ? " substitute" : ""}</td></tr>
+      <tr><td class="l">First-floor height (${esc(X.ffh_source)})</td><td data-v="${X.ffh_m}">${metres(X.ffh_m, 3)}</td></tr>
+      <tr><td class="l">Curve</td><td class="wrap"><code>${esc(X.curve_id)}</code>, ${esc(X.curve_note)}</td></tr>
+      <tr><td class="l">Expected annual loss</td><td data-v="${X.eal_usd}">${usd(X.eal_usd)}</td></tr>
+      <tr><td class="l">1-in-100 loss (water ${metres(X.depth_100y_m, 3)})</td><td data-v="${X.loss_100y_usd}">${usd(X.loss_100y_usd)}</td></tr>
+      <tr><td class="l">Wet in</td><td>${X.runs_read} of ${X.runs} catalogue runs</td></tr>
+    </tbody></table></div>
+    <p class="small mute" style="margin:6px 0 0">Value basis: ${esc(X.value_source)}.</p>
+    <p class="caption" id="cap-example">${tagged(D.captions.example)}</p>`;
+  comparison(A.comparison);
+}
+
+// HOOK: "CRC and other frameworks" table. Renders data/comparison.json (copied into page.json by
+// flood_lab.page) when it is committed, nothing otherwise. Shape: {"columns": [{"key", "label"}],
+// "rows": [{key: text}], "source": "docs/research/framework-comparison.md"}.
+function comparison(T) {
+  const host = $("comparison");
+  if (!T || !T.columns || !T.rows) { host.hidden = true; host.innerHTML = ""; return; }
+  const head = T.columns.map((c, i) => `<th class="l">${esc(c.label)}</th>`).join("");
+  const body = T.rows.map((r) => `<tr>${T.columns.map((c) => `<td class="l wrap">${esc(r[c.key] ?? "–")}</td>`).join("")}</tr>`).join("");
+  host.innerHTML = `<h3>CRC and other frameworks</h3><div class="scroll"><table class="data" id="comparison-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${T.source ? `<p class="caption">Source: <a href="https://github.com/shlyakh/crc-lab/blob/main/${esc(T.source)}"><code>${esc(T.source)}</code></a>. Limit: a summary; the source states what each framework was checked against.</p>` : ""}`;
+  host.hidden = false;
+}
+
 // ------------------------------------------------------------------------------------- flow
 const FLOW_COLUMNS = [["SRC"], ["HAZ", "CHK"], ["CRC", "EXT"], ["OWN", "OUT", "OUT2"]];
 function flow() {
@@ -415,7 +487,7 @@ async function main() {
     $("answer-text").innerHTML = esc(D.captions.answer).replaceAll("[P]", P);
     $("answer-limit").innerHTML = `<b>Limit.</b> ${esc(D.captions.answer_limit)}`;
     if (!D.draft) { $("draft-badge").hidden = true; $("draft-note").hidden = true; }
-    controls(); render(); flow(); rerun(); checksSection(); foot();
+    controls(); render(); assets(); flow(); rerun(); checksSection(); foot();
     document.body.dataset.ready = "1";
     if (new URLSearchParams(location.search).get("demo") === "1") tour();
   } catch (e) {

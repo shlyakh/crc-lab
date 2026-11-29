@@ -130,3 +130,24 @@ svg.flow-edges path.on { stroke: var(--ink); opacity: 1; stroke-width: 2; }
   .top nav { margin-left: 0; }
 }
 @media print { .jump, .controls, .tour, .tip { display: none !important; } }
+
+/* Two asset classes (Demo 1 opening): class cards, the two schematics, the component split */
+.classes { margin-bottom: var(--s4); }
+.class-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: var(--s3) var(--s4); min-width: 0; }
+.class-card h3 { font-size: var(--f-l); margin: 0 0 var(--s2); font-weight: 650; }
+.class-card .count { font-size: var(--f-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
+.class-card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s1) var(--s3); margin: var(--s2) 0 0; font-size: var(--f-s); }
+.class-card dt { color: var(--ink-2); font-weight: 600; }
+.class-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.class-card ul { margin: 0; padding-left: 18px; }
+.schematics { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--s4); }
+.schematic img { display: block; width: 100%; max-width: 1080px; height: auto; margin: 0 auto; }
+.schematic .src { font-size: var(--f-xs); color: var(--mute); margin-top: var(--s1); }
+#components h3, #example h3, #comparison h3 { font-size: var(--f-m); margin: 0 0 var(--s1); font-weight: 600; }
+#comparison { margin-top: var(--s4); }
+@media (max-width: 640px) { .class-card dl { grid-template-columns: minmax(0, 1fr); } .class-card dt { margin-top: var(--s1); } }
+#route-table thead th { white-space: nowrap; }
+#route-table td.wrap { min-width: 160px; }
+#example-table td { white-space: normal; vertical-align: top; }
+#example-table td:last-child { text-align: left; }
+#component-table thead th, #recombination-table thead th { min-width: 64px; }

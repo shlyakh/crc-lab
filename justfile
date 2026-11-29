@@ -25,6 +25,7 @@ ci:
 # Rebuild every generated file that is committed and checked by `just ci`, offline
 regen:
     uv run python -m flood_lab.data_cards
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
     uv run python -m flood_lab.gallery
     uv run --extra flood python -m flood_lab.page
     uv run python -m data_source_check.build
@@ -356,6 +357,10 @@ flood-f5-who-saw *args:
 # Flood lab F11: the draft page's data (site/flood/data/page.json) from committed outputs
 flood-page:
     uv run --extra flood python -m flood_lab.page
+
+# Flood lab Demo 1: side views of the two asset classes (substation, worked example building), docs and page copies
+flood-assets-figures:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
 
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":

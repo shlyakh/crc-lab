@@ -164,3 +164,147 @@ def test_page_check_passes_and_catches_a_stale_file(tmp_path, monkeypatch) -> No
     real = PAGE.read_text()
     monkeypatch.setattr(page, "render", lambda root=paths.ROOT: real + " ")
     assert any("page.json differs" in f for f in check_site.page_faults())
+
+
+# --- Demo 1: two asset classes ------------------------------------------------------------------
+
+
+def test_asset_classes_equal_the_data_files(built: dict) -> None:
+    a = built["assets"]
+    x = pd.read_csv(paths.SITE / "data" / "exposures.csv", low_memory=False)
+    summary = json.loads((paths.SITE / "data" / "exposures_summary.json").read_text())
+    f6 = json.loads((paths.SITE / "data" / "f6" / "metrics.json").read_text())
+    b = x[x.asset_type == "building"]
+    assert a["buildings"]["count"] == len(b) == summary["buildings"]
+    for r in a["buildings"]["routes"]:
+        rows = b[b.route == r["route"]]
+        assert r["count"] == len(rows) == summary["by_route"][r["route"]]
+        assert r["value_total"] == pytest.approx(rows.value_mid_usd_2026.sum(), rel=1e-9)
+        assert r["value_total"] == pytest.approx(
+            summary["value_mid_total_usd_2026_by_route"][r["route"]], rel=1e-8
+        )
+    assert sum(r["count"] for r in a["buildings"]["routes"]) == len(b)
+    main = f6["results"]["main"]
+    assert a["buildings"]["in_sums"] == main["buildings_in_sums"]
+    assert a["buildings"]["left_out"] == main["buildings_left_out"]
+    assert sum(a["buildings"]["left_out_by_reason"].values()) == main["buildings_left_out"]
+    assert a["buildings"]["with_curve"] == summary["buildings_with_curve"]
+    s = x[x.asset_type == "substation"]
+    assert a["substations"]["count"] == len(s) == summary["substations"]
+    assert a["substations"]["in_sums"] == f6["failures"]["substations"]["with_value_and_curve"]
+    assert a["substations"]["kept"] == a["substations"]["count"] - len(a["substations"]["removed"])
+    left = {r["id"] for r in a["substations"]["left_out"]} | {
+        r["id"] for r in a["substations"]["removed"]
+    }
+    assert left == set(f6["failures"]["substations"]["without"])
+    idx = x.set_index("LocNumber")
+    for c in a["substations"]["value_classes"]:
+        assert c["tag"] == "P"
+        for level in ("low", "mid", "high"):
+            vals = {
+                float(idx.loc[loc, f"value_{level}_usd_2026"])
+                for loc, name in json.loads(
+                    (paths.SITE / "data" / "f7" / "metrics.json").read_text()
+                )["site_names"].items()
+                if name in c["sites"]
+            }
+            assert len(vals) == 1 and vals.pop() == pytest.approx(c[level], rel=1e-9)
+
+
+def test_example_building_equals_f6_and_is_hand_checked(built: dict) -> None:
+    ex = built["assets"]["example"]
+    f6 = json.loads((paths.SITE / "data" / "f6" / "metrics.json").read_text())
+    assert ex["id"] in f6["hand_check"].values()
+    assert ex["id"] in set(
+        pd.read_csv(paths.SITE / "data" / "f6" / "hand_check_inputs.csv").LocNumber
+    )
+    row = (
+        pd.read_csv(paths.SITE / "data" / "f6" / "buildings.csv")
+        .set_index("LocNumber")
+        .loc[ex["id"]]
+    )
+    assert ex["eal_usd"] == pytest.approx(row["eal_event_table"], rel=1e-9)
+    assert ex["loss_100y_usd"] == pytest.approx(row["loss_100y_point"], rel=1e-9)
+    assert ex["ffh_m"] == pytest.approx(row["ffh_m"]) and ex["basement"] == row["basement"]
+    assert ex["value_mid_usd_2026"] == pytest.approx(row["value_mid_usd_2026"], rel=1e-9)
+    assert ex["curve_id"] == row["curve_id"]
+    # the loss is the value times the curve where BD-3 reads it
+    if ex["read_at_m"] == ex["curve_lowest_m"]:
+        assert ex["loss_100y_usd"] == pytest.approx(
+            ex["value_mid_usd_2026"] * ex["ratio_at_lowest"], rel=1e-9
+        )
+    assert ex["dry_threshold_m"] == f6["dry_threshold_m"]
+
+
+def test_component_split_equals_fa_and_one_component_is_its_share(built: dict) -> None:
+    c = built["assets"]["components"]
+    fa = json.loads((paths.SITE / "data" / "fa" / "metrics.json").read_text())
+    shares = fa["share_sets"][fa["main_shares"]]
+    assert {x["name"]: x["share"] for x in c["components"]} == pytest.approx(shares, rel=1e-9)
+    assert sum(shares.values()) == pytest.approx(1.0)
+    for x in c["components"]:
+        assert x["share_equal"] == pytest.approx(1 / 3)
+    for r in c["recombination"]:
+        assert r["eal_whole"] == pytest.approx(r["eal_single"], rel=c["tolerance"])
+        assert r["max_rel_difference"] <= c["tolerance"]
+    for r in c["raises"]:
+        if r["target"] != "site":
+            assert r["share_of_site"] == pytest.approx(shares[r["target"]], rel=1e-9)
+    assert "by construction" in built["captions"]["components"]
+    assert "one depth per site" in built["captions"]["components"]
+
+
+def test_schematics_use_the_data_and_their_copies_are_current(built: dict) -> None:
+    from flood_lab.checks import asset_schematics as sch
+    from flood_lab.risk import benefit_cost as bc2
+    from flood_lab.risk import components as comp
+
+    s = built["assets"]["schematics"]
+    f7 = json.loads((paths.SITE / "data" / "f7" / "metrics.json").read_text())
+    sub = s["substation"]
+    assert sub["site"] == built["lead"]
+    assert sub["ida_depth_m"] == built["sites"][built["lead"]]["ida_lead_depth_m"]
+    assert sub["max_depth_m"] == pytest.approx(
+        f7["lead"]["catalogue_max_lead_depth_m"][built["lead"]]
+    )
+    assert sub["outage_depth_m"] == pytest.approx(bc2.OUTAGE_DEPTH_M)
+    assert sub["raise_m"] == float(built["question"].split("_h")[1])
+    heights = {c["name"]: c["height_m"] for c in sub["components"]}
+    assert heights["switchgear"] == pytest.approx(comp.SWITCHGEAR_HEIGHT_M, abs=1e-9)
+    for key in ("substation", "building"):
+        assert sch.STAMP in s["stamp"]
+        assert "not to scale" in s["captions"][key] and "Limit" in s["captions"][key]
+        for f in s["files"][key].values():
+            assert (paths.SITE / f).is_file(), f
+    assert sch.copies_faults() == []
+    # no number typed in the drawing code: every float literal there is drawing geometry
+    src = (paths.ROOT / "src" / "flood_lab" / "checks" / "asset_schematics.py").read_text()
+    for bad in ("0.9144", "0.415", "0.504", "1.2496", "3.844", "0.05,", "0.3729", "0.2089"):
+        assert bad not in src, bad
+
+
+def test_assets_captions_name_no_person_and_label_the_rate(built: dict) -> None:
+    text = json.dumps(built["assets"], ensure_ascii=False) + json.dumps(built["captions"])
+    assert "Yuri" not in text
+    for hit in re.finditer(r"3\.1%", text):
+        assert "not a FEMA rate" in text[hit.start() : hit.start() + 40]
+
+
+def test_comparison_hook_reads_the_file_when_present(tmp_path) -> None:
+    assert page.comparison_block(tmp_path / "comparison.json") is None
+    doc = {
+        "columns": ["framework", {"key": "loss", "label": "Event loss"}],
+        "rows": [{"framework": "CRC", "loss": "extension"}],
+        "source": "docs/research/framework-comparison.md",
+    }
+    path = tmp_path / "comparison.json"
+    path.write_text(json.dumps(doc))
+    got = page.comparison_block(path)
+    assert got["columns"] == [
+        {"key": "framework", "label": "framework"},
+        {"key": "loss", "label": "Event loss"},
+    ]
+    assert got["rows"] == doc["rows"] and got["source"] == doc["source"]
+    path.write_text(json.dumps({"rows": []}))
+    with pytest.raises(ValueError):
+        page.comparison_block(path)

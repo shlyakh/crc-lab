@@ -56,6 +56,24 @@ const v31 = await ev("+document.querySelector('#fig-breakeven circle.be-dot[data
 check("break-even value at BCR = 1 (3.1%) equals the one computed in Python", ref31.value_at_bcr_1 && close(v31, ref31.value_at_bcr_1), [v31, ref31.value_at_bcr_1]);
 check("the placeholder value range is shaded on the break-even view", await ev("[...document.querySelectorAll('#fig-breakeven svg.chart rect')].some((r) => r.getAttribute('fill') === 'var(--fd4)')"));
 await shot("flood-1440");
+// Demo 1 opening: two asset classes, both schematics loaded, numbers equal to page.json
+const A = data.assets;
+check("the asset-classes section comes before the lead-asset card, with a nav link", await ev("(() => { const a = document.getElementById('assets'), c = document.getElementById('card'); return !!a && !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('nav.jump a[href=\"#assets\"]'); })()"));
+const imgs = await ev("[...document.querySelectorAll('#assets figure.schematic img')].map((i) => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])");
+check("both schematics are on the page and load", imgs.length === 2 && imgs.every(([, ok]) => ok) && imgs[0][0] === A.schematics.files.substation.svg && imgs[1][0] === A.schematics.files.building.svg, imgs);
+check("each schematic caption is the generated one, marked not to scale", await ev(`['fig-sub-schematic','fig-bld-schematic'].every((id, i) => { const t = document.querySelector('#' + id + ' figcaption').textContent; return t.includes(${JSON.stringify(A.schematics.captions.substation.slice(0, 60))}) || t.includes(${JSON.stringify(A.schematics.captions.building.slice(0, 60))}); }) && [...document.querySelectorAll('#assets figure.schematic figcaption')].every((f) => /not to scale/.test(f.textContent))`));
+check("class counts equal page.json", (await ev("+document.querySelector('#class-substations .count').dataset.n")) === A.substations.in_sums && (await ev("+document.querySelector('#class-buildings .count').dataset.n")) === A.buildings.in_sums);
+check("one row per building route, counts as in page.json", (await ev("[...document.querySelectorAll('#route-table tbody tr td:nth-child(2)')].map((t) => t.textContent).join('|')")) === A.buildings.routes.map((r) => r.count.toLocaleString("en-US")).join("|"));
+check("the left-out buildings are listed by reason", (await ev("document.querySelectorAll('#left-out li').length")) === Object.keys(A.buildings.left_out_by_reason).length);
+const ex = await ev("Object.fromEntries([...document.querySelectorAll('#example-table td[data-v]')].map((t, i) => [i, +t.dataset.v]))");
+check("the worked example shows its value, first floor, EAL and 1-in-100 loss from F6", close(ex[0], A.example.value_mid_usd_2026) && close(ex[1], A.example.ffh_m) && close(ex[2], A.example.eal_usd) && close(ex[3], A.example.loss_100y_usd), ex);
+const shares = await ev("[...document.querySelectorAll('#component-table tbody tr')].filter((r) => r.dataset.target !== 'site').map((r) => [r.dataset.target, +r.querySelector('td[data-share]').dataset.share])");
+check("a one-component raise is its value share of the whole-site raise", shares.length === 3 && shares.every(([t, v]) => close(v, A.components.components.find((c) => c.name === t).share)), shares);
+check("the component caption says 'by construction'", /by construction/.test(await ev("document.getElementById('cap-components').textContent")));
+check("the comparison hook renders only when its data exists", A.comparison ? (await ev("!document.getElementById('comparison').hidden && document.querySelectorAll('#comparison-table tbody tr').length")) === A.comparison.rows.length : await ev("document.getElementById('comparison').hidden && document.getElementById('comparison').innerHTML === ''"));
+check("no person is named on the page", !(await ev("/Yuri/.test(document.body.innerText)")));
+await ev("document.getElementById('assets').scrollIntoView()"); await sleep(300); await shot("flood-assets");
+
 // click one asset: the second site
 await ev(`document.querySelector('#site-pick button[data-site="${data.second}"]').click()`); await sleep(300);
 check("clicking the second asset shows it", (await ev("document.body.dataset.site")) === data.second && (await ev("document.getElementById('site-line').textContent")).includes(data.sites[data.second].name));
@@ -94,6 +112,9 @@ await size(390, 844); await open();
 const overflow = await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth");
 check("no sideways scroll of the page at phone width", overflow <= 0, overflow);
 await shot("flood-390");
+check("the asset-classes section and its schematics fit at phone width", await ev("[...document.querySelectorAll('#assets, #assets img, #assets .class-card')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
+await ev("document.getElementById('assets').scrollIntoView()"); await sleep(300);
+{ const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-assets.png`, Buffer.from(s.result.data, "base64")); }
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);
 check("the test gallery opens and shows the FP10 record", await ev("!!document.getElementById('record-f11-rerun')"));

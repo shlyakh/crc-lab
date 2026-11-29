@@ -8,7 +8,8 @@ holds a file no record names (an orphan copy), a facts file does not load, or th
 gallery or data cards differ from what the generators would write now; and, for the flood page
 (F11), when a page file is missing, ``site/flood/data/page.json`` differs from what
 ``python -m flood_lab.page`` writes now, or the FP10 card ``site/flood/data/f11/rerun.json`` and its
-record ``f11-rerun`` disagree.
+record ``f11-rerun`` disagree, or a schematic of the asset classes is missing from
+``docs/flood/figures/assets/`` or its page copy under ``site/flood/figures/assets/`` differs.
 Stands alone like the other projects' ``check_site`` modules; offline, from committed files only.
 """
 
@@ -19,6 +20,7 @@ import sys
 from pathlib import Path
 
 from . import data_cards, page, paths
+from .checks import asset_schematics as schematics
 from .facts import load
 from .gallery import Layout, figure_copy, record_faults, render
 
@@ -103,6 +105,7 @@ def page_faults(root: Path = paths.ROOT) -> list[str]:
     found = [f"missing: site/flood/{name}" for name in PAGE_FILES if not (site / name).is_file()]
     if found:
         return found
+    found += schematics.copies_faults(root)
     if (site / "data" / "page.json").read_text(encoding="utf-8") != page.render(root):
         found.append(
             "stale: site/flood/data/page.json differs from what `python -m flood_lab.page` "
