@@ -41,7 +41,7 @@ Read from the top:
 | E3 source table | One row per source, "facts confirmed" and "values recomputed" named apart | Built | page and gallery |
 | E4 stage card | The plan names F3 or F5. F3's card shows **fail**: CSI against the city maps is 0.18 and 0.26 raw, and three monotonicity cases fail. F5's card is "reported, not judged" | Yuri's choice | gallery |
 | E5 one finding | Chosen by Yuri. Candidate: CRC's lower quantile is one rank below the 1-in-T convention of Oasis and OpenQuake: $2,299.7 M against $2,379.0 M at 1 in 100. An independent hand recomputation also caught that the report had labelled the second as CRC's | Yuri's choice | F6 report |
-| E6 flow diagram | The diagram above, CRC's steps in green | Built; the page still shows the plan-time diagram until it is switched | this file |
+| E6 flow diagram | The diagram above, CRC's steps in green | Built; the page draws it (93885bc) | page, this file |
 | E7 `crc_event_loss` | Design note, interface, portfolio loss curve | Built (in `main` since F6, first part; the risk figures are on the branch) | `docs/crc-event-loss-for-reviewers.md`, F6 report |
 | E8 component prototype | Three components with MISO-based value shares (an assumption: MISO is not a New York provider); a raise of one component; the recombination test | Built; not on the page, so it is shown from the report figures | `FA-components.md`, `figures/fa/` |
 | E9 live re-run | `just flood-rerun 0.6` re-runs F6 and F7 for one substation in about 1.5 s and updates its card and record | Built | page, card "Live re-run" |
