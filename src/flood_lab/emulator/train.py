@@ -18,9 +18,14 @@ scalars broadcast over the grid; each standardised by its mean and deviation on 
 squared error of ``log h`` on the valid cells that are wet in the solver. No class weights, so the
 probabilities stay those of the training sample.
 
-**Sampling.** Each step draws ``BATCH`` crops of ``CROP`` x ``CROP`` cells: a training storm
-uniformly, then a crop position uniformly among those that do not touch the held-out block. A
-crop near the square's edge is as likely as one inside it.
+**Sampling.** Each step draws ``BATCH`` crops of ``CROP`` x ``CROP`` cells, half from the training
+storms that wet at least ``WET_STORM_SHARE`` of the valid cells and half from the others, each
+crop's loss weighted by its group's share of the training storms over its share of the batch (so
+the weighted loss estimates that of uniform sampling and the probabilities are not biased); the
+crop position is uniform among those that do not touch the held-out block. (A first version drew
+storms uniformly; after 2,500 steps its critical success index at 0.1 m on the validation storms
+was 0.20 and flat, since four crops in five came from storms that leave the square dry. It is kept
+in ``eval_v1/`` and reported.)
 
 **Selection and checkpoints.** Every ``EVAL_EVERY`` steps the model is scored on the validation
 storms over the whole square outside the block (inference runs on the full 800 x 800 grid) and a
@@ -54,8 +59,10 @@ DROPOUT = 0.1
 CROP = 128
 BATCH = 12
 LR = 1e-3
-STEPS = 4000
+STEPS = 6000
 EVAL_EVERY = 500
+#: a training storm is "wet" for the stratified sampler at this share of valid cells wet [P]
+WET_STORM_SHARE = 0.01
 #: floor of h for the log head, m (below WET_M, so never reached on a wet cell)
 LOG_FLOOR = 1e-3
 
@@ -183,18 +190,26 @@ def build_net(channels: int, base: int = BASE, dropout: float = DROPOUT):
     return UNet()
 
 
-def losses(out, h, valid):
-    """(wet BCE, log-h MSE, wet cells) on one batch; ``h`` m, ``valid`` bool."""
+def losses(out, h, valid, weight=None):
+    """(wet BCE, log-h MSE, wet cells) on one batch; ``h`` m, ``valid`` bool; ``weight`` one
+    importance weight per sample (None: all 1). Both terms are means over cells with each
+    sample's cells weighted by its weight, so that a stratified batch estimates the loss of
+    uniform sampling."""
     import torch
     import torch.nn.functional as F
 
     logit, logh = out[:, 0], out[:, 1]
     wet = (h >= WET_M) & valid
-    bce = F.binary_cross_entropy_with_logits(logit[valid], wet[valid].float())
+    w = torch.ones(h.shape[0], device=h.device) if weight is None else weight
+    wc = w[:, None, None].expand_as(h)
+    cell = F.binary_cross_entropy_with_logits(logit, wet.float(), reduction="none")
+    bce = (cell * wc)[valid].sum() / wc[valid].sum()
     n = int(wet.sum())
-    mse = (
-        ((logh[wet] - torch.log(h[wet].clamp_min(LOG_FLOOR))) ** 2).mean() if n else logh.sum() * 0
-    )
+    if n:
+        se = (logh - torch.log(h.clamp_min(LOG_FLOOR))) ** 2
+        mse = (se * wc)[wet].sum() / wc[wet].sum()
+    else:
+        mse = logh.sum() * 0
     return bce, mse, n
 
 
@@ -317,14 +332,31 @@ def train(member: int, steps: int = STEPS, root: Path | None = None, tag: str = 
     }
     (out / "config.json").write_text(json.dumps(config, indent=1) + "\n", encoding="utf-8")
     origins = data.crop_origins(CROP)
+    # stratified storms (v2): half of each batch from the training storms that wet at least
+    # WET_STORM_SHARE of the valid cells, half from the others, each sample weighted by its
+    # group's share of storms over its share of the batch (an unbiased estimate of the uniform
+    # loss, so the probabilities stay calibrated)
+    train_idx = data.splits["train"]
+    share = {
+        i: float(((data.h[i] >= WET_M) & data.valid).sum() / data.valid.sum()) for i in train_idx
+    }
+    wet_storms = [i for i in train_idx if share[i] >= WET_STORM_SHARE]
+    dry_storms = [i for i in train_idx if share[i] < WET_STORM_SHARE]
+    groups = [g for g in (wet_storms, dry_storms) if g]
+    group_weight = {id(g): (len(g) / len(train_idx)) * len(groups) for g in groups}
+    config["wet_storms"] = len(wet_storms)
+    config["dry_storms"] = len(dry_storms)
+    (out / "config.json").write_text(json.dumps(config, indent=1) + "\n", encoding="utf-8")
     region = ~data.block_mask
     log = (out / "log.jsonl").open("a", encoding="utf-8")
     net.train()
     t0 = time.perf_counter()
     while step < steps:
-        xs, hs, vs = [], [], []
-        for _ in range(BATCH):
-            i = data.splits["train"][int(rng.integers(len(data.splits["train"])))]
+        xs, hs, vs, ws = [], [], [], []
+        for k in range(BATCH):
+            group = groups[k % len(groups)]
+            i = group[int(rng.integers(len(group)))]
+            ws.append(group_weight[id(group)])
             r, c = origins[int(rng.integers(len(origins)))]
             xs.append(data.inputs(data.run_ranks[i], (slice(r, r + CROP), slice(c, c + CROP))))
             hs.append(data.h[i, r : r + CROP, c : c + CROP].astype("float32"))
@@ -332,7 +364,7 @@ def train(member: int, steps: int = STEPS, root: Path | None = None, tag: str = 
         x = torch.from_numpy(np.stack(xs)).to(device)
         h = torch.from_numpy(np.stack(hs)).to(device)
         v = torch.from_numpy(np.stack(vs)).to(device)
-        bce, mse, _ = losses(net(x), h, v)
+        bce, mse, _ = losses(net(x), h, v, torch.tensor(ws, dtype=torch.float32, device=device))
         loss = bce + mse
         opt.zero_grad(set_to_none=True)
         loss.backward()

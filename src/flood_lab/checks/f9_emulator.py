@@ -25,7 +25,7 @@ import numpy as np
 
 from flood_lab import cache, depth_scale, domain, paths
 from flood_lab.checks import f3_model
-from flood_lab.checks.f6_risk import BLUE, GRID_GREY, INK, INK2, ORANGE, PURPLE, _png
+from flood_lab.checks.f6_risk import BLUE, GRID_GREY, INK, INK2, ORANGE, PURPLE
 from flood_lab.emulator import dataset as ds
 from flood_lab.emulator import evaluate as ev
 from flood_lab.emulator import train as tr
@@ -42,6 +42,23 @@ FE5 = (
     "Greenpoint) on one solver set-up; no claim is made that it transfers to another city or "
     "another model (FE5). The held-out block tests new terrain inside the same square only."
 )
+
+
+def _png(figure, name: str, out: Path) -> str:
+    import io
+
+    plt = f3_model._plt()
+    buffer = io.BytesIO()
+    figure.savefig(
+        buffer, format="png", dpi=f3_model.DPI, metadata={"Software": None}, facecolor="white"
+    )
+    path = out / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".png.part")
+    part.write_bytes(buffer.getvalue())
+    part.replace(path)
+    plt.close(figure)
+    return f"{REL}/{name}"
 
 
 def _depth_axis(axis, depth, title: str, block) -> None:
@@ -197,18 +214,23 @@ def figure_scores(scores: dict, out: Path) -> str:
         fontsize=7.5,
         color=INK2,
     )
-    ax.set_xticks(x, [titles[n] for n in names], fontsize=8)
+    ax.set_xticks(
+        x,
+        [
+            f"{titles[n]}\n{scores[n]['storms']} storms, RMSE {scores[n]['rmse_wet_m']} m"
+            for n in names
+        ],
+        fontsize=7.5,
+    )
     ax.set_ylim(0, 1)
     ax.set_ylabel("critical success index")
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.grid(axis="y", color=GRID_GREY, lw=0.6)
-    rm = ", ".join(
-        f"{titles[n].split(',')[0].replace(chr(10), ' ')} {scores[n]['rmse_wet_m']} m"
-        for n in names
-    )
     ax.set_title(
-        f"Scores by split, cell-centre depth on compared cells. RMSE on solver-wet cells: {rm}",
-        fontsize=7.5,
+        "Scores by split: cell-centre depth on compared cells; RMSE over the cells the solver "
+        "wets (0.05 m).\nLimit: one neighbourhood; the block is new terrain in the same "
+        "square (FE5)",
+        fontsize=8,
     )
     fig.tight_layout()
     return _png(fig, "scores.png", out)
@@ -249,25 +271,35 @@ def figure_reliability(scores: dict, out: Path) -> str:
 def figure_exceedance(ext: dict, out: Path) -> str:
     plt = f3_model._plt()
     fig, ax = plt.subplots(figsize=(7.4, 4.4))
+    # drawn widest first: the 30 rarest years are solver runs in both the solver and the extended
+    # set, so their curves coincide there
     styles = {
-        "solver": ("solver runs only (150 storms, block weights)", BLUE, "-"),
-        "extended": ("extended: 150 solver + 850 emulated years", ORANGE, "-"),
-        "emulator_all": ("emulator only, 1,000 years", PURPLE, "--"),
+        "extended": ("extended: 150 solver + 850 emulated years", ORANGE, "-", 3.5),
+        "solver": ("solver runs only (150 storms, block weights)", BLUE, "-", 1.6),
+        "emulator_all": ("emulator only, 1,000 years", PURPLE, "--", 1.6),
+        "extended_more_years": (
+            "150 solver + 5,850 emulated years (M = 6,000)",
+            "#1baf7a",
+            ":",
+            2.0,
+        ),
     }
-    for name, (lab, col, ls) in styles.items():
+    for name, (lab, col, ls, lw) in styles.items():
+        if name not in ext["results"]:
+            continue
         pts = np.array(ext["results"][name]["exceedance_low"])
         if not len(pts):
             continue
         loss, p = pts[:, 0], pts[:, 2]
         ok = (loss > 0) & (p > 0)
-        ax.step(1 / p[ok], loss[ok] / 1e6, where="post", color=col, ls=ls, lw=2, label=lab)
+        ax.step(1 / p[ok], loss[ok] / 1e6, where="post", color=col, ls=ls, lw=lw, label=lab)
     ax.set_xscale("log")
     ax.set_xlabel("return period, years (1 / P(L >= x))")
     ax.set_ylabel("portfolio annual loss, $ million (2026)")
     ax.grid(color=GRID_GREY, lw=0.6)
     ax.legend(frameon=False, fontsize=8)
     ax.set_title(
-        "Loss exceedance, Nirandjan substation family, main case (F6). M = 1,000 synthetic years.\n"
+        "Loss exceedance, Nirandjan substation family, main case (F6).\n"
         "Limit: emulated years carry the emulator's error; values rest on placeholder "
         "substation values [P]",
         fontsize=8,
@@ -424,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
 
     eal = {
         k: {f: ext["results"][k]["families"][f]["eal"] for f in ext["families"]}
-        for k in ("solver", "extended", "emulator_all", "emulator_on_runs")
+        for k in ext["results"]
     }
     within = {
         f: ext["bootstrap"]["solver"][f]["eal"][0]
@@ -494,7 +526,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "tails_low": {
             k: {t: ext["results"][k]["families"]["low"]["levels"][t] for t in ("100", "500")}
-            for k in ("solver", "extended", "emulator_all", "emulator_on_runs")
+            for k in ext["results"]
         },
         "test_storms_losses": ext["test_storms"],
         "hardware": _hardware(),

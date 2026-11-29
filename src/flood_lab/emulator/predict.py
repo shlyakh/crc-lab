@@ -8,7 +8,8 @@ For each of the M = 1,000 RainyDay years it writes ``f9/predict/<tag>/<label>.np
 * ``p``: the ensemble's probability that the cell is wet, in 1/250 steps (uint8, 0..250);
 * ``spread``: the standard deviation of the members' wet probabilities (uint8, 1/250 steps).
 
-**Combination.** ``p`` is the mean of the members' sigmoid; a cell is wet when ``p >= 0.5``, and
+**Combination.** ``p`` is the mean of the members' sigmoid; a cell is wet when ``p`` reaches the
+threshold chosen on the validation storms (``choose_threshold``; ``threshold.json``), and
 its ``h`` is then ``exp`` of the mean of the members' ``log h`` (floored at 0; below ``WET_M`` it
 is 0, as in the training target). With one member and ``--dropout-samples n`` the members are
 ``n`` passes with dropout on (the overrun rule of the plan).
@@ -53,8 +54,10 @@ def load_members(root: Path, tag: str, device: str) -> list:
     return nets
 
 
-def ensemble(nets, x: np.ndarray, device: str, dropout_samples: int = 0) -> dict:
-    """Combined output of the members on one input grid."""
+def ensemble(
+    nets, x: np.ndarray, device: str, dropout_samples: int = 0, threshold: float = 0.5
+) -> dict:
+    """Combined output of the members on one input grid; wet where ``p >= threshold``."""
     import torch
 
     probs, logs = [], []
@@ -75,8 +78,33 @@ def ensemble(nets, x: np.ndarray, device: str, dropout_samples: int = 0) -> dict
             logs.append(out[1])
     p = np.mean(probs, axis=0)
     h = np.exp(np.mean(logs, axis=0))
-    h = np.where((p >= 0.5) & (h >= WET_M), h, 0.0)
-    return {"p": p, "h": h, "spread": np.std(probs, axis=0), "members": len(passes)}
+    raw = h
+    h = np.where((p >= threshold) & (h >= WET_M), h, 0.0)
+    return {"p": p, "h": h, "raw_h": raw, "spread": np.std(probs, axis=0), "members": len(passes)}
+
+
+#: wet thresholds tried on the validation storms
+THRESHOLDS = tuple(round(t, 2) for t in np.arange(0.2, 0.81, 0.05))
+
+
+def choose_threshold(nets, data, device: str, dropout_samples: int = 0) -> dict:
+    """The wet threshold on ``p`` with the highest critical success index at 0.1 m (cell-centre
+    depth, compared cells outside the block) pooled over the validation storms. Test storms are
+    not read."""
+    counts = {t: [0, 0, 0] for t in THRESHOLDS}
+    cells = data.compared & ~data.block_mask
+    for i in data.splits["val"]:
+        res = ensemble(nets, data.inputs(data.run_ranks[i]), device, dropout_samples)
+        obs = ds.centre_depth(data.h[i].astype("float64"), data.zb, data.ground)[cells] >= 0.1
+        for t in THRESHOLDS:
+            h = np.where((res["p"] >= t) & (res["raw_h"] >= WET_M), res["raw_h"], 0.0)
+            f = ds.centre_depth(h, data.zb, data.ground)[cells] >= 0.1
+            counts[t][0] += int((obs & f).sum())
+            counts[t][1] += int((obs & ~f).sum())
+            counts[t][2] += int((~obs & f).sum())
+    csi = {t: (c[0] / sum(c) if sum(c) else 0.0) for t, c in counts.items()}
+    best = max(THRESHOLDS, key=lambda t: (csi[t], -abs(t - 0.5)))
+    return {"threshold": best, "val_csi_0.1": {str(t): round(v, 4) for t, v in csi.items()}}
 
 
 def _save(path: Path, **arrays) -> None:
@@ -102,6 +130,12 @@ def run(
     geo = Geometry.build(
         root, paths.SITE / "data" / "substations.geojson", el.study_footprints(root)
     )
+    chosen_path = root / OUT / tag / "threshold.json"
+    if chosen_path.exists():
+        chosen = json.loads(chosen_path.read_text())
+    else:
+        chosen = choose_threshold(nets, data, device, dropout_samples)
+        chosen_path.write_text(json.dumps(chosen, indent=1) + "\n", encoding="utf-8")
     years = [dict(y, index=y["rank"]) for y in data.meta["years"]]
     if extra:
         z = np.load(root / ds.OUT / "storms_extra.npz")
@@ -121,7 +155,9 @@ def run(
             with np.load(path) as z:
                 h = z["h"].astype("float64")
         else:
-            res = ensemble(nets, data.inputs(y["index"]), device, dropout_samples)
+            res = ensemble(
+                nets, data.inputs(y["index"]), device, dropout_samples, chosen["threshold"]
+            )
             h = res["h"]
             _save(
                 path,
@@ -142,6 +178,7 @@ def run(
     )
     info = {"tag": tag, "years": len(years), "members": len(nets), "seconds": seconds}
     info["extra"] = extra
+    info["threshold"] = chosen
     info["dropout_samples"] = dropout_samples
     (out / "info.json").write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
     return info
