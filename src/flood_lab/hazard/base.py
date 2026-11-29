@@ -7,7 +7,10 @@ methods.
   is the **lower bound** of each cell's class (0.1016 m or 0.3048 m, else 0) and the record says so.
 * ``solver``: a SFINCS run of F3 (``f3/runs/<label>/``): peak depth at each cell's centre pixel, as
   ``calibration.run_depth`` defines it.
-* ``emulator``: the neural-network emulator of F9. Not built yet; asking it for a depth raises.
+* ``emulator``: the neural-network emulator of F9 (``flood_lab.emulator``): the ensemble's
+  prediction for a RainyDay synthetic year (``f9/predict/<tag>/<label>.npz``, written by
+  ``emulator.predict``), turned into the cell-centre depth exactly as the solver's is. Reading
+  needs numpy only; making the predictions needs PyTorch.
 
 Each ``depth`` returns ``(raster, record)``: rows from the north on ``domain.GRID``, and a dict
 naming the implementation, the scenario, the inputs and what the values mean.
@@ -82,11 +85,36 @@ class SolverHazard:
 class EmulatorHazard:
     name = "emulator"
 
+    def __init__(self, tag: str = "eval", cache: Path | None = None) -> None:
+        self.cache = cache or paths.CACHE
+        self.folder = self.cache / "f9" / "predict" / tag
+        self._frame: calibration.Frame | None = None
+
     def scenarios(self) -> list[str]:
-        return []
+        return sorted(p.stem for p in self.folder.glob("cat_r*.npz"))
 
     def depth(self, scenario: str) -> tuple[np.ndarray, dict]:
-        raise NotImplementedError("the emulator is built in F9")
+        import rasterio
+
+        path = self.folder / f"{scenario}.npz"
+        if not path.exists():
+            raise FileNotFoundError(f"no emulated year {scenario!r} in {self.folder}")
+        if self._frame is None:
+            self._frame = calibration.Frame.load(
+                self.cache, paths.SITE / "data" / "study_area.geojson"
+            )
+        with rasterio.open(self.cache / "f3" / "model" / "zb_5m.tif") as src:
+            zb = src.read(1).astype("float64")
+        with np.load(path) as z:
+            h = z["h"].astype("float64")
+        level = np.where(h > 0, zb + h, np.nan)
+        return calibration.depth_at_centres(level, self._frame.ground), {
+            "implementation": self.name,
+            "scenario": scenario,
+            "input": str(path),
+            "values": "emulated peak depth at the cell's centre pixel above the model terrain, m "
+            "(F9 ensemble; trained and tested in this neighbourhood only, FE5)",
+        }
 
 
 REGISTRY: dict[str, type] = {

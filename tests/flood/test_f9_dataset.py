@@ -113,3 +113,22 @@ def test_storm_forcing_equals_the_solver_runs_forcing() -> None:
         k = mine.shape[0]
         assert np.array_equal(v[:k], mine)
         assert not v[k:].any()
+
+
+def test_scores_count_hits_misses_and_calibration() -> None:
+    from flood_lab.emulator.evaluate import Scores
+
+    sol = np.array([0.0, 0.2, 0.4, 0.05, 0.0])
+    emu = np.array([0.15, 0.2, 0.0, 0.1, 0.0])
+    cells = np.ones(5, dtype=bool)
+    p = np.array([0.95, 0.95, 0.05, 0.55, 0.05])
+    s = Scores()
+    s.add(sol, emu, cells, p, sol >= 0.05, cells, "x")
+    r = s.result()
+    # at 0.1 m: solver wet {1, 2}, emulator wet {0, 1, 3}: 1 hit, 1 miss, 2 false alarms
+    assert r["counts_0.1"] == {"hits": 1, "misses": 1, "false_alarms": 2}
+    assert r["csi_0.1"] == 0.25
+    # RMSE over the solver-wet cells (>= 0.05 m): errors 0, -0.4, 0.05
+    assert np.isclose(r["rmse_wet_m"], round(float(np.sqrt((0.16 + 0.0025) / 3)), 4))
+    rel = {tuple(b["bin"]): b for b in r["reliability"] if b["cells"]}
+    assert rel[(0.9, 1.0)]["cells"] == 2 and rel[(0.9, 1.0)]["solver_wet_share"] == 0.5
