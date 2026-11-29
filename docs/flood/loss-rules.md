@@ -61,6 +61,7 @@ cases: the curve is read, no loss, or failed (reported, never counted as zero).
 | BD-3 | Below the curve's lowest point (−4 ft): with a basement, the curve is read at −4 ft; without, no loss; basement unknown, failed. | **[P]** |
 | BD-4 | Above the curve's highest point (24 ft): failed. A curve is never extrapolated. | **[P]** |
 | BD-5 | No first-floor height: failed. | **[P]** |
+| BD-6 | Dry threshold: a depth at the building under 0.05 m counts as dry, no loss (`WET_M`). Without it, model noise wets about 10,900 buildings every year. BD-1 read literally (only 0 or less is dry) stays a sensitivity. | **[P]**; accepted by Yuri 2026-11-29 (CH-34) |
 
 ## Damage curves (C)
 
@@ -70,7 +71,7 @@ Code: `src/flood_lab/curves/envelope.py`, `src/flood_lab/curves/build.py`; outpu
 |---|---|---|---|
 | C-1 | Building curves: the Hazus structure curves, as SPHERE (Niyam IT, MIT licence) ships them. FEMA's FAST tool (GPL-3.0) is the cross-check; the two are identical for every curve used. | **[S]** values | Yuri 2026-11-27 (CH-29) |
 | C-2 | A building's curve follows FAST's default assignment from occupancy, storeys and basement (riverine). SPHERE's own cross-reference gives the same curve for every building but one (B-3000349, 1,900 storeys in the inventory). | **[S]** | CH-25, CH-29 |
-| C-3 | Substations get four curve families, never one: Nirandjan F2 (low), Williams's max for the voltage tier (high), Williams's min, and Bor 2026. | **[S]** points, **[P]** construction | CH-27 |
+| C-3 | Substations get four curve families, never one: Nirandjan F2 (low), Williams's max for the voltage tier (high), Williams's min, and Bor 2026. Bor gives only a row for sites above 345 kV; that row is applied to the 138 kV sites as well, an assumption **[P]** (Yuri, 2026-11-29, CH-34). | **[S]** points, **[P]** construction | CH-27 |
 | C-4 | Every substation table runs from 0 m to 6 m; a curve whose source stops short holds its last value; Williams is 0 at 0 m. | **[P]** | CH-27 |
 | C-5 | Williams's curve for a substation follows its role, as OpenStreetMap tags it: `substation=transmission` takes "grid exit point" (Farragut, 345 kV), `substation=distribution` takes "substation" (Water Street, Hudson Avenue, Plymouth, 138 kV). Williams's "distribution substation" ("low-voltage substation", p. 6) is used for none. No stated role, no curve (Building 390 and one unnamed site, which have no value either). Sensitivity: Hazus's voltage classes instead (below). | **[S]** roles (OSM), **[P]** mapping | Yuri 2026-11-28 (CH-30) |
 | C-6 | A depth above 6 m at a substation is an error that the test against the catalogue must catch. | **[P]** | CH-27 |
