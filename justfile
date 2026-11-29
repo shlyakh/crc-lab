@@ -26,6 +26,7 @@ ci:
 regen:
     uv run python -m flood_lab.data_cards
     uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.page
     uv run python -m data_source_check.build
 
 # Run tools/ci.sh before every push of main from this clone (.githooks/pre-push); undo: git config --unset core.hooksPath
@@ -351,3 +352,15 @@ flood-f5:
 flood-f5-who-saw *args:
     uv run --with matplotlib python -m flood_lab.checks.f5_who_saw {{args}}
     uv run python -m flood_lab.gallery
+
+# Flood lab F11: the draft page's data (site/flood/data/page.json) from committed outputs
+flood-page:
+    uv run --extra flood python -m flood_lab.page
+
+# Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
+flood-rerun H SITE="S-383102724":
+    uv run --extra flood python -m flood_lab.risk.single_asset --site {{SITE}} --height {{H}}
+
+# Flood lab: check the flood page and gallery
+site-flood:
+    uv run --extra flood python -m flood_lab.check_site

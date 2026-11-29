@@ -106,6 +106,8 @@ def compare(base, other) -> dict[str, float]:
         worst_rel = max(worst_rel, float(np.max(np.abs(d) / scale)))
         worst_rise = max(worst_rise, float(np.max(d)))
     extra = set(other.components) - set(base.components)
+    for c in extra:  # a component only the measure has: its whole loss is a rise
+        worst_rise = max(worst_rise, float(np.max(np.asarray(other.components[c]))))
     return {
         "max_abs_difference": worst_abs,
         "max_rel_difference": worst_rel,

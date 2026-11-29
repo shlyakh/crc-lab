@@ -70,8 +70,9 @@ import crc_framework as cf
 from crc_sdk import Assets, CompositeAssets, Component
 
 # crc_framework: arithmetic that keeps input/output declarations and stays exact where it can
-switchgear = cf.Impact.tabulated(site_curve, input=depth, output=cf.Ratio()).shifted(0.91)
-whole = cf.Impact.weighted_sum([(1/3, control), (1/3, switchgear), (1/3, transformers)])
+switchgear = cf.Impact.tabulated(site_curve, input=depth, output=cf.Ratio()).shifted(0.9144)  # 3 ft
+whole = cf.Impact.weighted_sum([(0.373, control), (0.376, switchgear), (0.251, transformers)])
+# shares as in FA (from MISO MTEP24 unit costs: an assumption, not a New York provider)
 # both check that input and output measurements agree; a weighted sum of tabulated impacts is a
 # tabulated impact on the union of knots; sigmoid or binned give an exact composite or say they cannot
 

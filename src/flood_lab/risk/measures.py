@@ -86,6 +86,8 @@ def raise_equipment(points: Sequence[Sequence[float]], h: float) -> Points:
         return [(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]
     if xs[0] != 0.0:
         raise ValueError("FM1 is for curves on depth above ground starting at 0 m")
+    if 0 < h <= STEP_M and ys[0] > 0:
+        raise ValueError(f"a raise height must exceed the step width {STEP_M} m on this curve")
     lo, hi = xs[0], xs[-1]
     if h >= hi - lo:
         return [(float(lo), 0.0), (float(hi), 0.0)]

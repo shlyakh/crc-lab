@@ -897,7 +897,7 @@
     "verdict": "pass"
    },
    {
-    "checks": 6,
+    "checks": 7,
     "id": "fa",
     "stage": "FA",
     "title": "Component prototype: Hudson Avenue as three components through CRC",
@@ -985,7 +985,7 @@
    },
    {
     "facts": {
-     "confirmed": 11,
+     "confirmed": 13,
      "differs": 3,
      "not applicable": 2,
      "not checked": 2
@@ -994,7 +994,7 @@
     "level": "facts checked",
     "second_reader": null,
     "stage": "F6",
-    "title": "FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus 4.0 depth-damage tables in FEMA's FAST tool"
+    "title": "FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus-MH 2.1 Flood Technical Manual (substation table); Hazus 4.0 depth-damage tables in FEMA's FAST tool"
    },
    {
     "facts": {
@@ -1258,7 +1258,7 @@
    },
    {
     "facts": {
-     "confirmed": 4,
+     "confirmed": 9,
      "differs": 0,
      "not applicable": 8,
      "not checked": 2
