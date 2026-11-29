@@ -344,8 +344,10 @@ function assets() {
       <tr><td class="l">First-floor height (${esc(X.ffh_source)})</td><td data-v="${X.ffh_m}">${metres(X.ffh_m, 3)}</td></tr>
       <tr><td class="l">Curve</td><td class="wrap"><code>${esc(X.curve_id)}</code>, ${esc(X.curve_note)}</td></tr>
       <tr><td class="l">Expected annual loss</td><td data-v="${X.eal_usd}">${usd(X.eal_usd)}</td></tr>
-      <tr><td class="l">1-in-100 loss (water ${metres(X.depth_100y_m, 3)})</td><td data-v="${X.loss_100y_usd}">${usd(X.loss_100y_usd)}</td></tr>
+      <tr><td class="l">1-in-100 year: water at the wall</td><td>${metres(X.depth_100y_m, 3)}; above first floor ${metres(X.depth_above_floor_m)} (BD-2)${X.ratio_100y !== null ? `; curve read: damage ratio ${X.ratio_100y.toFixed(4)}` : ""}</td></tr>
+      <tr><td class="l">1-in-100 loss</td><td data-v="${X.loss_100y_usd}">${usd(X.loss_100y_usd)}</td></tr>
       <tr><td class="l">Wet in</td><td>${X.runs_read} of ${X.runs} catalogue runs</td></tr>
+      <tr><td class="l">Chosen from</td><td>${X.selection.candidates} candidates among ${N(X.selection.class_buildings)} ${esc(X.selection.class_occupancy)} buildings on <code>${esc(X.selection.class_curve)}</code></td></tr>
     </tbody></table></div>
     <p class="small mute" style="margin:6px 0 0">Value basis: ${esc(X.value_source)}.</p>
     <p class="caption" id="cap-example">${tagged(D.captions.example)}</p>`;
@@ -455,7 +457,11 @@ async function tour() {
   const flash = (id) => { const n = $(id); n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); };
   const lead = D.sites[D.lead];
   document.body.dataset.demo = "running";
+  const A = D.assets;
   const steps = [
+    ...(A.comparison ? [[() => { go("comparison"); say(`CRC beside ${A.comparison.rows.length - 1} other open frameworks. Green cells were tested here; the others were read at each project's own documentation, and no ranking is intended.`); flash("comparison"); }, 11000]] : []),
+    [() => { go("assets"); say(`Two asset classes: ${A.substations.in_sums} substations and ${A.buildings.in_sums.toLocaleString("en-US")} buildings carry a loss; what is left out is named with its reason.`); flash("class-substations"); flash("class-buildings"); }, 10000],
+    [() => { $("fig-sub-schematic").scrollIntoView({ behavior: "smooth", block: "start" }); say(`${esc(A.schematics.substation.name)} as three subsystems, and one ordinary building beside it. Schematic, not to scale.`); flash("fig-sub-schematic"); }, 10000],
     [() => { go("answer"); say(`The question: should ${esc(lead.name)} be raised? The answer is generated from the F6 and F7 results.`); }, 9000],
     [() => { go("card"); say("The lead-asset card: how deep the water gets, how often, and what it costs a year."); flash("tiles"); }, 9000],
     [() => { $("fig-depth").scrollIntoView({ behavior: "smooth", block: "center" }); say(`Depth frequency from ${D.catalogue.runs} catalogue storms, in the one depth colour scale of the lab.`); flash("fig-depth"); }, 9000],

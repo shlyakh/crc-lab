@@ -66,6 +66,7 @@ check("class counts equal page.json", (await ev("+document.querySelector('#class
 check("one row per building route, counts as in page.json", (await ev("[...document.querySelectorAll('#route-table tbody tr td:nth-child(2)')].map((t) => t.textContent).join('|')")) === A.buildings.routes.map((r) => r.count.toLocaleString("en-US")).join("|"));
 check("the left-out buildings are listed by reason", (await ev("document.querySelectorAll('#left-out li').length")) === Object.keys(A.buildings.left_out_by_reason).length);
 const ex = await ev("Object.fromEntries([...document.querySelectorAll('#example-table td[data-v]')].map((t, i) => [i, +t.dataset.v]))");
+check("the worked example is the one the rule chose, with its candidate count", (await ev("document.getElementById('example').textContent")).includes(A.example.id) && (await ev("document.getElementById('example-table').textContent")).includes(`${A.example.selection.candidates} candidates`));
 check("the worked example shows its value, first floor, EAL and 1-in-100 loss from F6", close(ex[0], A.example.value_mid_usd_2026) && close(ex[1], A.example.ffh_m) && close(ex[2], A.example.eal_usd) && close(ex[3], A.example.loss_100y_usd), ex);
 const shares = await ev("[...document.querySelectorAll('#component-table tbody tr')].filter((r) => r.dataset.target !== 'site').map((r) => [r.dataset.target, +r.querySelector('td[data-share]').dataset.share])");
 check("a one-component raise is its value share of the whole-site raise", shares.length === 3 && shares.every(([t, v]) => close(v, A.components.components.find((c) => c.name === t).share)), shares);
@@ -119,6 +120,10 @@ check("the limits of requirements §10 are listed", (await ev("document.querySel
 await ev("document.getElementById('flow').scrollIntoView()"); await sleep(200); await shot("flood-flow");
 await ev("document.getElementById('checks').scrollIntoView()"); await sleep(200); await shot("flood-checks");
 await ev("scrollTo(0, 0)");
+await send("Page.navigate", { url: URL + "?demo=1" }); await sleep(2500);
+check("the tour opens on the comparison and then the two asset classes", /other open frameworks/.test(await ev("document.getElementById('tour-text').textContent")) || !data.assets.comparison);
+await sleep(11500);
+check("the tour's second step shows the two asset classes", /Two asset classes/.test(await ev("document.getElementById('tour-text').textContent")));
 await size(390, 844); await open();
 const overflow = await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth");
 check("no sideways scroll of the page at phone width", overflow <= 0, overflow);

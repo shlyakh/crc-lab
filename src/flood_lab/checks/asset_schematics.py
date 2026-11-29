@@ -49,9 +49,24 @@ SITE_REL = "figures/assets"
 SITE_OUT = paths.SITE / SITE_REL
 NAMES = {"substation": "substation_schematic", "building": "building_schematic"}
 FORMATS = ("png", "svg")
-#: the worked example building: one of the three assets the blind hand recomputation verified
-#: (F6 ``metrics.json`` ``hand_check``), the one with a basement and a substitute value
-EXAMPLE_KEY = "substitute_value_and_minus_4ft_building"
+#: the worked example building is an ordinary one, chosen by a stated rule (Yuri, 2026-11-29):
+#: value route ``nsi``; the most common NSI occupancy in the loss sums and its most common curve;
+#: a first-floor height within ``EXAMPLE_FFH_BAND`` of that class's median; in the loss sums; a
+#: 1-in-100 loss above zero read on the curve itself (depth above first floor at or above the
+#: curve's lowest point, not BD-3's floor); wet in at least ``EXAMPLE_MIN_WET_RUNS`` catalogue
+#: runs. Among the candidates, the one nearest the median expected annual loss of the wet
+#: buildings in the sums.
+EXAMPLE_ROUTE = "nsi"
+EXAMPLE_FFH_BAND = 0.2  # [P] relative to the class median
+EXAMPLE_MIN_WET_RUNS = 5  # [P]
+EXAMPLE_RULE = (
+    f"value route {EXAMPLE_ROUTE} (a sourced value); the most common NSI occupancy in the loss "
+    "sums and its most common curve; first-floor height within "
+    f"{100 * EXAMPLE_FFH_BAND:.0f}% of that class's median; in the loss sums; 1-in-100 loss "
+    "above zero read on the curve itself, not at BD-3's floor; wet in at least "
+    f"{EXAMPLE_MIN_WET_RUNS} catalogue runs; of these, the one nearest the median expected "
+    "annual loss of wet buildings in the sums"
+)
 STAMP = "schematic, not to scale; not the real site's layout"
 FT = 0.3048
 CURVES = Path("src") / "flood_lab" / "curves" / "curves.yaml"
@@ -72,10 +87,10 @@ SOURCES = {
         "raise": "flood_lab.risk.measures.FM1_HEIGHTS_M, the largest (the demo's question)",
     },
     "building": {
-        "building": "site/flood/data/f6/metrics.json: hand_check (" + EXAMPLE_KEY + ")",
+        "building": "chosen by the rule in asset_schematics.EXAMPLE_RULE from "
+        "site/flood/data/f6/buildings.csv and exposures.csv",
         "first-floor height, basement, value, curve": "site/flood/data/exposures.csv",
         "water at the wall, 1 in 100": "site/flood/data/f6/buildings.csv: depth_100y_point",
-        "deepest catalogue depth at the wall": "site/flood/data/f6/hand_check_inputs.csv",
         "dry threshold (BD-6)": "flood_lab.hazard.catalogue.WET_M (= f6 metrics dry_threshold_m)",
         "curve's lowest point (BD-3)": "src/flood_lab/curves/curves.yaml, the curve's first point",
         "where the curve is read": "flood_lab.risk.building_depth.curve_depth (BD-1 to BD-5)",
@@ -135,24 +150,68 @@ def substation_spec(root: Path = paths.ROOT) -> dict[str, Any]:
     }
 
 
+def select_example(root: Path = paths.ROOT) -> dict[str, Any]:
+    """The worked example building by ``EXAMPLE_RULE``; its id, the candidates and the class."""
+    data = root / "site" / "flood" / "data"
+    b = pd.read_csv(data / "f6" / "buildings.csv")
+    x = pd.read_csv(data / "exposures.csv", low_memory=False).set_index("LocNumber")
+    b = b.join(x[["route", "occupancy"]], on="LocNumber")
+    in_sums = b[b.failure.isna() & b.curve_id.notna()]
+    wet = in_sums[in_sums.eal_event_table > 0]
+    median_eal = float(wet.eal_event_table.median())
+    nsi = in_sums[in_sums.route == EXAMPLE_ROUTE]
+    occupancy = nsi.occupancy.value_counts().index[0]
+    curve_id = nsi[nsi.occupancy == occupancy].curve_id.value_counts().index[0]
+    cls = nsi[(nsi.occupancy == occupancy) & (nsi.curve_id == curve_id)]
+    ffh_median = float(cls.ffh_m.median())
+    lowest = float(_curve(root, curve_id)["points"][0][0])
+    c = cls[
+        ((cls.ffh_m - ffh_median).abs() <= EXAMPLE_FFH_BAND * ffh_median)
+        & (cls.loss_100y_point > 0)
+        & (cls.depth_100y_point - cls.ffh_m >= lowest)
+        & (cls.runs_read >= EXAMPLE_MIN_WET_RUNS)
+    ]
+    if c.empty:
+        raise ValueError("no building meets the example rule")
+    pick = c.assign(gap=(c.eal_event_table - median_eal).abs()).sort_values(["gap", "LocNumber"])
+    return {
+        "id": str(pick.LocNumber.iloc[0]),
+        "candidates": len(c),
+        "class_occupancy": str(occupancy),
+        "class_curve": str(curve_id),
+        "class_buildings": len(cls),
+        "class_ffh_median_m": ffh_median,
+        "wet_buildings": len(wet),
+        "median_wet_eal_usd": median_eal,
+        "rule": EXAMPLE_RULE,
+    }
+
+
 def building_spec(root: Path = paths.ROOT) -> dict[str, Any]:
     data = root / "site" / "flood" / "data"
     f6 = json.loads((data / "f6" / "metrics.json").read_text())
-    loc = f6["hand_check"][EXAMPLE_KEY]
+    selection = select_example(root)
+    loc = selection["id"]
     b = pd.read_csv(data / "f6" / "buildings.csv").set_index("LocNumber").loc[loc]
     x = pd.read_csv(data / "exposures.csv", low_memory=False).set_index("LocNumber").loc[loc]
-    raw = pd.read_csv(data / "f6" / "hand_check_inputs.csv")
-    raw = raw[raw.LocNumber == loc]
     if abs(f6["dry_threshold_m"] - catalogue.WET_M) > 1e-12:
         raise ValueError("F6's dry threshold is not catalogue.WET_M")
     curve = _curve(root, str(x["curve_id"]))
-    lowest, highest = float(curve["points"][0][0]), float(curve["points"][-1][0])
+    points = [(float(d), float(r)) for d, r in curve["points"]]
+    lowest, highest = points[0][0], points[-1][0]
     depth = float(b["depth_100y_point"])
     at, case = building_depth.curve_depth(
         [depth], [float(x["ffh_m"])], [str(x["basement"])], lowest, highest
     )
+    read_at = None if pd.isna(at[0]) else float(at[0])
+    ratio = None
+    if read_at is not None:
+        import numpy as np
+
+        ratio = float(np.interp(read_at, [p[0] for p in points], [p[1] for p in points]))
     return {
         "id": loc,
+        "selection": selection,
         "route": str(x["route"]),
         "occupancy": str(x["occupancy"]),
         "storeys": int(x["storeys"]),
@@ -168,17 +227,17 @@ def building_spec(root: Path = paths.ROOT) -> dict[str, Any]:
         "curve_note": str(curve["note"]).split("(")[-1].rstrip(")"),
         "curve_lowest_m": lowest,
         "curve_lowest_ft": lowest / FT,
-        "ratio_at_lowest": float(curve["points"][0][1]),
+        "ratio_at_lowest": points[0][1],
         "eal_usd": float(b["eal_event_table"]),
         "depth_100y_m": depth,
         "loss_100y_usd": float(b["loss_100y_point"]),
         "depth_500y_m": float(b["depth_500y_point"]),
         "loss_500y_usd": float(b["loss_500y_point"]),
-        "max_depth_m": float(raw["depth_raw_m"].max()),
         "runs_read": int(b["runs_read"]),
         "runs": int(b["runs_read"] + b["runs_no_loss"] + b["runs_failed"]),
         "depth_above_floor_m": depth - float(x["ffh_m"]),
-        "read_at_m": None if pd.isna(at[0]) else float(at[0]),
+        "read_at_m": read_at,
+        "ratio_100y": ratio,
         "case": building_depth.Case(int(case[0])).name,
         "dry_threshold_m": catalogue.WET_M,
         "floodproof_m": measures.FM8_HEIGHT_M,
@@ -211,14 +270,16 @@ def captions(sub: dict[str, Any], bld: dict[str, Any]) -> dict[str, str]:
             "for the whole site, and no sourced curve for any subsystem."
         ),
         "building": (
-            f"Building {bld['id']} ({bld['occupancy']}, {bld['storeys']} storeys, basement "
-            f"{bld['basement']}), one of the buildings the blind hand recomputation verified. "
-            f"First floor {_m(bld['ffh_m'])} above ground ({bld['ffh_source']}). Water at the wall "
-            f"in the 1-in-100 year: {_m(bld['depth_100y_m'], 3)}, so the depth above first "
-            "floor is "
-            f"{_m(bld['depth_above_floor_m'])} (BD-2), below the curve's lowest point "
-            f"({_ft(bld['curve_lowest_ft'])}, {_m(bld['curve_lowest_m'], 3)}); with a basement the "
-            f"curve is read there (BD-3), damage ratio {bld['ratio_at_lowest']:g}. Dry below "
+            f"Building {bld['id']} ({bld['occupancy']}, {bld['storeys']} "
+            f"storey{'s' if bld['storeys'] != 1 else ''}, basement "
+            f"{bld['basement']}), an ordinary building chosen by a stated rule "
+            f"({bld['selection']['candidates']} candidates). First floor {_m(bld['ffh_m'])} "
+            f"above ground ({bld['ffh_source']}). Water at the wall in the 1-in-100 year: "
+            f"{_m(bld['depth_100y_m'], 3)}, so the depth above first floor is "
+            f"{_m(bld['depth_above_floor_m'])} (BD-2), above the curve's lowest point "
+            f"({_ft(bld['curve_lowest_ft'])}): the curve is read there, damage ratio "
+            f"{bld['ratio_100y']:.4f}. A basement whose water stays below the curve's start is "
+            "read at its lowest point instead (BD-3). Dry below "
             f"{bld['dry_threshold_m']:g} m (BD-6) [P]. Ghost line: dry floodproofing to "
             f"{bld['floodproof_m']:g} m [P] (FM8). Limit: schematic, not to scale; not the real "
             "site's layout; the basement depth is not in the data and is drawn only to show it "
@@ -498,7 +559,7 @@ def draw_building(b: dict[str, Any]):
         )
     )
     # water outside the wall
-    ax.add_patch(Rectangle((x1, 0), right - x1, d, color=_water(d), alpha=0.55, lw=0, zorder=1))
+    ax.add_patch(Rectangle((x1, 0), right - x1, d, color=_water(d), alpha=0.3, lw=0, zorder=1))
     ax.plot([x1, right], [d, d], color=depth_scale.COLOURS[2], lw=2.2, zorder=4)
     ax.plot([left, right], [0, 0], color=GROUND, lw=3, zorder=5)
     ax.text(left, -0.08, "ground", va="top", fontsize=SMALL, color=GROUND)
@@ -595,13 +656,17 @@ def draw_building(b: dict[str, Any]):
         va="bottom",
         fontsize=SMALL,
         color=INK2,
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8, "pad": 1.5},
+        zorder=6,
     )
     ax.text(
         x1 + 0.35,
-        d + 0.06,
+        d - 0.06 if d > fp + 0.4 else d + 0.06,
         f"water at the wall, 1 in 100: {_m(d, 3)}",
         ha="left",
-        va="bottom",
+        va="top" if d > fp + 0.4 else "bottom",
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8, "pad": 1.5},
+        zorder=6,
         fontsize=FONT,
         color=INK,
         fontweight="bold",
@@ -611,8 +676,9 @@ def draw_building(b: dict[str, Any]):
     ax.annotate(
         "",
         xy=(xa, ffh),
-        xytext=(xa, fp + 0.45),
-        arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1.6},
+        xytext=(xa, d),
+        arrowprops={"arrowstyle": "<->", "color": INK, "lw": 1.6, "shrinkA": 0, "shrinkB": 0},
+        zorder=7,
     )
     ax.plot([x1, xa + 0.15], [ffh, ffh], color=INK, lw=0.8, ls=":")
     if b["case"] == "READ" and b["read_at_m"] == b["curve_lowest_m"]:
@@ -621,13 +687,19 @@ def draw_building(b: dict[str, Any]):
             f"{_m(b['depth_above_floor_m'])}\nbelow {lo_ft}, basement {b['basement']}: read at "
             f"{lo_ft}\n(BD-3), damage {100 * b['ratio_at_lowest']:g}% of value"
         )
+    elif b["case"] == "READ":
+        read = (
+            f"depth above first floor (BD-2):\n{_m(d)} − {_m(ffh)} = "
+            f"{_m(b['depth_above_floor_m'])}\nread on the curve:\n"
+            f"damage {100 * b['ratio_100y']:.1f}% of value"
+        )
     else:
         read = f"depth above first floor (BD-2):\n{_m(b['depth_above_floor_m'])}, {b['case']}"
     ax.text(
         xa + 0.2,
-        (ffh + fp) / 2 + 0.4,
+        max(ffh, d) + 0.2 if d > fp + 0.4 else (ffh + fp) / 2 + 0.4,
         read,
-        va="center",
+        va="bottom" if d > fp + 0.4 else "center",
         fontsize=SMALL,
         color=INK,
         linespacing=1.4,

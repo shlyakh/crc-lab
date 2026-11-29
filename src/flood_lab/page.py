@@ -399,7 +399,7 @@ def assets_block(root: Path, d: dict[str, Any]) -> dict[str, Any]:
     return {
         "substations": substations,
         "buildings": buildings,
-        "example": {**spec["building"], "hand_checked": sorted(f6["hand_check"].values())},
+        "example": spec["building"],
         "schematics": {
             "files": spec["files"],
             "captions": spec["captions"],
@@ -753,16 +753,13 @@ def asset_captions(page: dict[str, Any]) -> dict[str, str]:
             f"Below {bld['dry_threshold_m']:g} m at the wall a building counts as dry (BD-6) [P]."
         ),
         "example": (
-            f"Building {ex['id']}, one of the {len(ex['hand_checked'])} assets an independent "
-            "reader recomputed by hand from the per-run depths (F6, FR7). Limit: one building"
-            + (", its value a substitute (A-8) [I]" if ex["value_substitute"] else "")
-            + (
-                "; even its deepest catalogue depth stays below the curve's lowest point, so "
-                "every wet year is read there (BD-3) and its 1-in-100 and 1-in-500 losses are "
-                "equal."
-                if ex["max_depth_m"] - ex["ffh_m"] < ex["curve_lowest_m"]
-                else "."
-            )
+            f"Building {ex['id']}, an ordinary building chosen by a stated rule: "
+            f"{ex['selection']['rule']} ({ex['selection']['candidates']} candidates; median "
+            f"expected annual loss of the {ex['selection']['wet_buildings']:,} wet buildings "
+            f"{_usd(ex['selection']['median_wet_eal_usd'])}). Limit: one building; its loss "
+            "rests on one Hazus curve and the depth at its wall in each of the "
+            f"{page['catalogue']['runs']} catalogue runs; "
+            "a test recomputes its 1-in-100 loss by hand from the committed figures."
         ),
         "comparison": (
             "Limit: cells not tested here were read at each project's own documentation on "

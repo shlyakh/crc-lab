@@ -15,7 +15,7 @@ placeholder until something better is known).
 
 | ID | Term | Definition |
 |---|---|---|
-| D-1 | Depth at the building | Inundation depth above ground at the building's footprint centre, in metres, from the flood model (FR1). |
+| D-1 | Depth at the building | Inundation depth above ground at the building's walls, in metres, from the flood model (FR1), in each catalogue run: the deepest 1 m pixel in a band 2 m wide around the footprint, outside every footprint (`hazard/at_assets.py`, `BAND_M`). A pixel's depth is the peak water level of the 5 m model cell that holds it less the 1 m model ground there (never below the cell's lowest sub-grid level, CH-21), floored at 0. Pixels in cells at least half under footprints, or in cells holding water from the start, are not read; a building whose band has no readable pixel is not read and is left out (F6 failure `buildings_not_read`). This is the point route, the loss route; CRC holds the resulting depth curve at the footprint centroid. The grid route, a comparison only, reads the 5 m frequency grid at the footprint centroid. Text corrected to match the code, CH-37. |
 | D-2 | First-floor height | Height of the top of the finished first floor above the ground beside the building, in metres. Hazus's datum for building curves (CH-25). It can be negative (floor below grade). |
 | D-3 | Depth above first floor | D-1 less D-2: the depth a Hazus building curve is read at. Hazus curves run from −4 ft to 24 ft (−1.22 m to 7.32 m) **[S]**. |
 | D-4 | Basement | Y or N: whether the building has a floor below grade. It picks the curve (Hazus has separate basement curves) and decides rule BD-3. |

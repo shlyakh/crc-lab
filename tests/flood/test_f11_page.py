@@ -211,29 +211,111 @@ def test_asset_classes_equal_the_data_files(built: dict) -> None:
             assert len(vals) == 1 and vals.pop() == pytest.approx(c[level], rel=1e-9)
 
 
-def test_example_building_equals_f6_and_is_hand_checked(built: dict) -> None:
+def test_example_building_meets_its_rule_and_equals_f6(built: dict) -> None:
+    from flood_lab.checks import asset_schematics as sch
+
     ex = built["assets"]["example"]
-    f6 = json.loads((paths.SITE / "data" / "f6" / "metrics.json").read_text())
-    assert ex["id"] in f6["hand_check"].values()
-    assert ex["id"] in set(
-        pd.read_csv(paths.SITE / "data" / "f6" / "hand_check_inputs.csv").LocNumber
+    sel = ex["selection"]
+    data = paths.SITE / "data"
+    b = pd.read_csv(data / "f6" / "buildings.csv").set_index("LocNumber")
+    x = pd.read_csv(data / "exposures.csv", low_memory=False).set_index("LocNumber")
+    row, xr = b.loc[ex["id"]], x.loc[ex["id"]]
+    # the rule, item by item
+    assert (
+        xr["route"] == sch.EXAMPLE_ROUTE and not xr["value_substitute"] and xr["value_tag"] == "S"
     )
-    row = (
-        pd.read_csv(paths.SITE / "data" / "f6" / "buildings.csv")
+    assert xr["occupancy"] == sel["class_occupancy"] and row["curve_id"] == sel["class_curve"]
+    assert abs(row["ffh_m"] - sel["class_ffh_median_m"]) <= (
+        sch.EXAMPLE_FFH_BAND * sel["class_ffh_median_m"]
+    )
+    assert pd.isna(row["failure"]) and row["loss_100y_point"] > 0
+    assert row["depth_100y_point"] - row["ffh_m"] >= ex["curve_lowest_m"]
+    assert row["runs_read"] >= sch.EXAMPLE_MIN_WET_RUNS and sel["candidates"] >= 1
+    # the page's figures are F6's and exposures.csv's
+    assert ex["eal_usd"] == pytest.approx(row["eal_event_table"], rel=1e-9)
+    assert ex["loss_100y_usd"] == pytest.approx(row["loss_100y_point"], rel=1e-9)
+    assert ex["ffh_m"] == pytest.approx(xr["ffh_m"]) and ex["basement"] == xr["basement"]
+    assert ex["value_mid_usd_2026"] == pytest.approx(xr["value_mid_usd_2026"], rel=1e-9)
+    assert (
+        ex["dry_threshold_m"]
+        == json.loads((data / "f6" / "metrics.json").read_text())["dry_threshold_m"]
+    )
+
+
+def _hand_ratio(depth: float, ffh: float, basement: str, pts: list) -> float:
+    """BD-1 to BD-6 by hand, as the blind F6 notebook does: dry below 0.05 m; depth above first
+    floor; below the curve's first point a basement reads that point; linear between points."""
+    if depth < 0.05:
+        return 0.0
+    at = depth - ffh
+    if at < pts[0][0]:
+        if basement != "Y":
+            return 0.0
+        at = pts[0][0]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
+        if x0 <= at <= x1:
+            return y0 + (at - x0) * (y1 - y0) / (x1 - x0)
+    raise ValueError("above the curve")
+
+
+def test_example_building_by_hand(built: dict) -> None:
+    """Depth at the wall -> depth above first floor -> curve read -> ratio x value, from the
+    committed files only, equals F6's 1-in-100 and 1-in-500 losses."""
+    import yaml
+
+    ex = built["assets"]["example"]
+    x = pd.read_csv(paths.SITE / "data" / "exposures.csv", low_memory=False).set_index("LocNumber")
+    xr = x.loc[ex["id"]]
+    row = pd.read_csv(paths.SITE / "data" / "f6" / "buildings.csv").set_index("LocNumber")
+    row = row.loc[ex["id"]]
+    curves = yaml.safe_load((paths.ROOT / "src/flood_lab/curves/curves.yaml").read_text())
+    pts = next(c["points"] for c in curves["building_curves"] if c["id"] == xr["curve_id"])
+    for t in (100, 500):
+        ratio = _hand_ratio(row[f"depth_{t}y_point"], xr["ffh_m"], xr["basement"], pts)
+        loss = ratio * xr["value_mid_usd_2026"]
+        assert loss == pytest.approx(row[f"loss_{t}y_point"], rel=1e-9, abs=1e-6), t
+    assert ex["ratio_100y"] == pytest.approx(
+        _hand_ratio(row["depth_100y_point"], xr["ffh_m"], xr["basement"], pts), rel=1e-12
+    )
+
+
+def test_example_building_eal_by_hand_from_the_runs(built: dict) -> None:
+    """EAL by hand from the per-run wall depths in the cache (as the blind notebook reads them);
+    skipped where the cache is absent (CI on GitHub)."""
+    import numpy as np
+    import yaml
+
+    f4 = paths.CACHE / "f4"
+    detail = paths.CACHE / "assets" / "buildings_detail.csv"
+    if not (f4 / "selection.json").is_file() or not detail.is_file():
+        pytest.skip("F4 per-run cache not present")
+    import geopandas as gpd
+
+    footprints = paths.CACHE / "nyc-building-footprints" / "footprints-box.geojson"
+    if not footprints.is_file():
+        pytest.skip("footprints not in the cache")
+    ex = built["assets"]["example"]
+    xr = (
+        pd.read_csv(paths.SITE / "data" / "exposures.csv", low_memory=False)
         .set_index("LocNumber")
         .loc[ex["id"]]
     )
-    assert ex["eal_usd"] == pytest.approx(row["eal_event_table"], rel=1e-9)
-    assert ex["loss_100y_usd"] == pytest.approx(row["loss_100y_point"], rel=1e-9)
-    assert ex["ffh_m"] == pytest.approx(row["ffh_m"]) and ex["basement"] == row["basement"]
-    assert ex["value_mid_usd_2026"] == pytest.approx(row["value_mid_usd_2026"], rel=1e-9)
-    assert ex["curve_id"] == row["curve_id"]
-    # the loss is the value times the curve where BD-3 reads it
-    if ex["read_at_m"] == ex["curve_lowest_m"]:
-        assert ex["loss_100y_usd"] == pytest.approx(
-            ex["value_mid_usd_2026"] * ex["ratio_at_lowest"], rel=1e-9
-        )
-    assert ex["dry_threshold_m"] == f6["dry_threshold_m"]
+    doitt = int(pd.read_csv(detail).set_index("LocNumber").loc[ex["id"], "detail_doitt_id"])
+    fp = gpd.read_file(footprints).to_crs("EPSG:32618")
+    fp = fp[fp.geometry.notna() & ~fp.geometry.is_empty]
+    study = gpd.read_file(paths.SITE / "data" / "study_area.geojson").to_crs("EPSG:32618")
+    inside = fp.geometry.representative_point().within(study.geometry.union_all())
+    ids = fp[inside.to_numpy()].doitt_id.astype(int).to_numpy()
+    (col,) = np.flatnonzero(ids == doitt)
+    curves = yaml.safe_load((paths.ROOT / "src/flood_lab/curves/curves.yaml").read_text())
+    pts = next(c["points"] for c in curves["building_curves"] if c["id"] == xr["curve_id"])
+    runs = json.loads((f4 / "selection.json").read_text())
+    total = 0.0
+    for r in runs:
+        d = float(np.load(f4 / "frequency_cover" / "per_run" / f"{r['label']}.npz")["walls"][col])
+        total += r["weight"] * _hand_ratio(d, xr["ffh_m"], xr["basement"], pts)
+    eal = total * xr["value_mid_usd_2026"] / sum(r["weight"] for r in runs)
+    assert eal == pytest.approx(ex["eal_usd"], rel=1e-6)
 
 
 def test_component_split_equals_fa_and_one_component_is_its_share(built: dict) -> None:
