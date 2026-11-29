@@ -13,18 +13,21 @@ basis risk**, a loss year without payment **negative basis risk**.
 F4 and F6: sort the years by index, largest first, and take the first whose cumulative weight
 reaches ``M / T``).
 
-**Trigger at about once in ten years** (FT2): attachment ``A`` = the 10-year level. When fewer
-than ``M / 10`` years have a positive index, the 10-year level is 0, a trigger at 0 would pay in
-every year, and ``A`` becomes the smallest positive index value instead; the index then pays less
-often than once in ten years, and the table says so (``attachment_rule``).
+**Trigger at a common frequency** (FT2). Main case (Yuri, 2026-11-29, CH-36): attachment ``A`` =
+the **25-year** level for all four indices, so that they are compared at one frequency; the
+10-year level of FT2's text is the reported sensitivity (``SENSITIVITY_T``), because at 10 years
+the two depth indices trigger on the first wet cells. When fewer than ``M / T`` years have a
+positive index, the T-year level is 0, a trigger at 0 would pay in every year, and ``A`` becomes
+the smallest positive index value instead; the index then pays less often than once in T years,
+and the table says so (``attachment_rule``).
 
 **Payout structure** (FT3) **[P]**, the same for every index, set in return-period terms:
-attachment at the 10-year level, exhaustion ``E`` at the 100-year level **[P]**, minimum payment
-``MIN_SHARE`` of the limit at the attachment **[P]**, linear in the index to the full limit at the
-exhaustion point, flat above. Below ``A`` nothing is paid. When ``E <= A`` the payment is the full
-limit at ``A`` (a binary payout). The **limit** is a placeholder scale **[P]** (``limit`` in the
-functions; the check sets it to the solver set's modelled 1-in-100 portfolio loss so that payout
-and loss are on one scale).
+attachment at the 25-year level, exhaustion ``E`` at the 100-year level **[P]**, minimum payment
+``MIN_SHARE`` of the limit at the attachment (a placeholder scale **[P]**), linear in the index
+to the full limit at the exhaustion point, flat above. Below ``A`` nothing is paid. When
+``E <= A`` the payment is the full limit at ``A`` (a binary payout). The **limit** is a
+placeholder scale **[P]** (``limit`` in the functions; the check sets it to the solver set's
+modelled 1-in-100 portfolio loss so that payout and loss are on one scale).
 
 Nothing here reads a file.
 """
@@ -39,7 +42,9 @@ import numpy as np
 #: payment at the attachment point as a share of the limit [P]
 MIN_SHARE = 0.1
 #: attachment and exhaustion as return periods, years [P] (FT2 fixes the first at about 10)
-ATTACH_T = 10.0
+ATTACH_T = 25.0
+#: the 10-year level of FT2's text, kept as a sensitivity (CH-36)
+SENSITIVITY_T = 10.0
 EXHAUST_T = 100.0
 BOOTSTRAP_N = 1000
 BOOTSTRAP_SEED = 20261128
@@ -70,22 +75,22 @@ def level(values: np.ndarray, weights: np.ndarray, t: float) -> float:
 class Trigger:
     attachment: float
     exhaustion: float
-    attachment_rule: str  # "10-year level" or "smallest positive value (10-year level is 0)"
-    level_10y: float
+    attachment_rule: str  # "25-year level" or "smallest positive value (25-year level is 0)"
+    level_attach: float  # the index's level at the attachment return period
     level_100y: float
 
 
-def trigger(values: np.ndarray, weights: np.ndarray) -> Trigger:
-    a10 = level(values, weights, ATTACH_T)
+def trigger(values: np.ndarray, weights: np.ndarray, attach_t: float = ATTACH_T) -> Trigger:
+    la = level(values, weights, attach_t)
     e100 = level(values, weights, EXHAUST_T)
-    rule = "10-year level"
-    a = a10
-    if a10 <= 0:
+    rule = f"{attach_t:g}-year level"
+    a = la
+    if la <= 0:
         pos = np.asarray(values, float)
         pos = pos[pos > 0]
         a = float(pos.min()) if pos.size else math.inf
-        rule = "smallest positive value (10-year level is 0)"
-    return Trigger(a, max(e100, a), rule, a10, e100)
+        rule = f"smallest positive value ({attach_t:g}-year level is 0)"
+    return Trigger(a, max(e100, a), rule, la, e100)
 
 
 def payout(values: np.ndarray, trig: Trigger, limit: float = 1.0) -> np.ndarray:

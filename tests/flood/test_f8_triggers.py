@@ -97,7 +97,7 @@ def test_payout_flips_at_the_attachment_point():
         attachment=0.01,
         exhaustion=0.05,
         attachment_rule="10-year level",
-        level_10y=0.01,
+        level_attach=0.01,
         level_100y=0.05,
     )
     under, at, over = np.nextafter(0.01, 0), 0.01, np.nextafter(0.01, 1)
@@ -135,8 +135,8 @@ def test_level_follows_the_weights():
 def test_trigger_at_zero_moves_to_the_smallest_positive_value():
     v = np.array([0.5, 0.0, 0.0, 0.0])
     w = np.array([0.5, 3.0, 3.0, 3.5])  # 5% of years positive
-    t = pr.trigger(v, w)
-    assert t.level_10y == 0.0
+    t = pr.trigger(v, w, attach_t=10)
+    assert t.level_attach == 0.0
     assert t.attachment == 0.5
     assert "smallest positive" in t.attachment_rule
 
@@ -265,3 +265,19 @@ def test_committed_year_tables_hold_the_weights():
     assert len(df) == 150
     assert df["weight_years"].sum() == pytest.approx(1000.0)
     assert set(ix.INDICES) <= set(df.columns)
+
+
+# --- the emulator on real days: the 3-hour window -------------------------------------------------
+
+
+def test_emulated_day_window_is_the_wettest_three_hours_of_the_new_york_day():
+    pytest.importorskip("torch")
+    from flood_lab.triggers import emulated_days as ed
+
+    stamps = pd.date_range("2023-09-29T05:00", periods=24, freq="h")  # hour ends, UTC
+    rain_mm = np.zeros((24, 2))
+    rain_mm[10:13] = [[5.0, 5.0], [20.0, 20.0], [5.0, 5.0]]  # 15-17 UTC
+    rain_mm[2, :] = 25.0  # one wet hour alone: a smaller 3-hour total (25 < 30)
+    hourly = pd.DataFrame(rain_mm, index=stamps)
+    got = ed.window(hourly, "2023-09-29", np.array([0.5, 0.5]))
+    assert list(got) == list(stamps[10:13])

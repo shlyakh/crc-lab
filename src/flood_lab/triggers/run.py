@@ -14,8 +14,9 @@ solver set ``site/flood/data/f6/annual_losses.csv`` (``main__low``), for the ext
 years, ``extended_more_years_fixed_buildings``, the fixed building set of CH-33).
 
 **Placeholders [P].** The limit is the solver set's 1-in-100 portfolio loss (tools' convention);
-a **loss year** is a year whose portfolio loss reaches the solver set's 10-year loss level (the
-same frequency as the trigger). Both are scales chosen here, not terms of any contract.
+a **loss year** is a year whose portfolio loss reaches the solver set's 25-year loss level (the
+same return period as the main trigger; the 10-year sensitivity uses the 10-year loss level).
+Both are placeholder scales chosen here, not terms of any contract.
 """
 
 from __future__ import annotations
@@ -48,7 +49,6 @@ SET_NAMES = {
     "emulator_on_runs": "emulator on the 150 run years (like for like)",
 }
 #: attachment at a rarer level, a sensitivity [P]
-SENSITIVITY_T = 25.0
 BOOT_N = pr.BOOTSTRAP_N
 
 
@@ -95,29 +95,39 @@ def attach_losses(sets: dict[str, pd.DataFrame], root: Path) -> dict[str, str]:
     return where
 
 
-def trigger_table(df: pd.DataFrame, n: int = BOOT_N) -> dict:
+def tail_years(df: pd.DataFrame, k: str, t: float) -> float:
+    """How many weighted years lie at or above the index's T-year level (what it rests on)."""
+    w = df["weight_years"].to_numpy()
+    v = df[k].to_numpy()
+    x = pr.level(v, w, t)
+    return float(w[v >= x].sum()) if x > 0 else float("nan")
+
+
+def trigger_table(df: pd.DataFrame, attach_t: float = pr.ATTACH_T, n: int = BOOT_N) -> dict:
     w = df["weight_years"].to_numpy()
     strata = df["stratum"].to_numpy()
     out = {}
     for k in ix.INDICES:
         v = df[k].to_numpy()
-        t = pr.trigger(v, w)
-        a10, a25, e100 = [], [], []
+        t = pr.trigger(v, w, attach_t)
+        a, e100 = [], []
         for i, ww in pr.resamples(w, strata, n):
-            a10.append(pr.trigger(v[i], ww).attachment)
-            a25.append(pr.level(v[i], ww, SENSITIVITY_T))
+            a.append(pr.trigger(v[i], ww, attach_t).attachment)
             e100.append(pr.level(v[i], ww, pr.EXHAUST_T))
         out[k] = {
+            "attach_return_period_y": attach_t,
             "attachment": t.attachment,
             "attachment_rule": t.attachment_rule,
-            "level_10y": t.level_10y,
+            "level_attach": t.level_attach,
             "exhaustion_100y": t.exhaustion,
             "level_100y": t.level_100y,
-            "level_25y": pr.level(v, w, SENSITIVITY_T),
             "share_of_years_positive": pr.exceedance(v, w, np.nextafter(0, 1)),
-            "attachment_interval": pr.interval(a10),
-            "level_25y_interval": pr.interval(a25),
+            "attachment_interval": pr.interval(a),
             "exhaustion_interval": pr.interval(e100),
+            "years_at_or_above_exhaustion": tail_years(df, k, pr.EXHAUST_T),
+            "runs_at_or_above_exhaustion": int(
+                (v >= t.level_100y).sum() if t.level_100y > 0 else 0
+            ),
         }
     return out
 
@@ -153,20 +163,7 @@ def frequency(df: pd.DataFrame, trig: dict, limit: float, loss_level: float, n: 
                 }
             for key, val in m.items():
                 boots[key].append(val)
-        # 25-year attachment, same structure otherwise [P]
-        t25 = pr.Trigger(
-            max(trig[k]["level_25y"], np.nextafter(0, 1)),
-            max(trig[k]["exhaustion_100y"], trig[k]["level_25y"]),
-            "25-year level",
-            0,
-            0,
-        )
-        pay25 = pr.payout(v, t25, limit)
-        out[k] = {
-            **main,
-            "intervals": {key: pr.interval(val) for key, val in boots.items()},
-            "p_pay_attachment_25y": float(w[pay25 > 0].sum() / w.sum()),
-        }
+        out[k] = {**main, "intervals": {key: pr.interval(val) for key, val in boots.items()}}
     return out
 
 
@@ -244,10 +241,17 @@ def scores(di: pd.DataFrame, fused: pd.DataFrame, trig: dict) -> dict:
         "c_sensors": "c_sensors_observed",
         "d_peak_1h_mm": "d_peak_1h_mm",
         "c_sensors_modelled": "c_sensors",
+        "a_share_emulated": "a_share_emulated",
+        "b_largest_m2_emulated": "b_largest_m2_emulated",
     }
+    cols = {k: c for k, c in cols.items() if c in di and di[c].notna().any()}
     out = {}
+
+    def key_of(name: str) -> str:
+        return {"c_sensors_modelled": "c_sensors"}.get(name, name.removesuffix("_emulated"))
+
     for name, col in cols.items():
-        key = "c_sensors" if name == "c_sensors_modelled" else name
+        key = key_of(name)
         out[name] = sc.score(di[col].to_numpy(float), trig[key]["attachment"], flood)
         out[name]["column"] = col
     # the same with the label of the sensitivity (Groundsource no-report as 0)
@@ -255,7 +259,7 @@ def scores(di: pd.DataFrame, fused: pd.DataFrame, trig: dict) -> dict:
     out["groundsource_as_negative"] = {
         name: sc.score(
             di[col].to_numpy(float),
-            trig["c_sensors" if name == "c_sensors_modelled" else name]["attachment"],
+            trig[key_of(name)]["attachment"],
             flood_n,
             n=200,
         )
@@ -291,9 +295,22 @@ def storm_panel(di: pd.DataFrame, trig: dict, limit: float) -> dict:
         row["indices"]["c_sensors"]["sensors_above_depth"] = int(r["sensors_above_depth"])
         for k in ("a_share", "b_largest_m2"):
             row["indices"][k]["analogue_value"] = float(r[f"{k}_analogue"])
+            if f"{k}_emulated_on_aorc" in r:
+                # the emulator on the day's AORC rain, shown beside; the column keeps the replay
+                row["indices"][k]["emulated_value"] = float(r[f"{k}_emulated_on_aorc"])
         row["analogue_run"] = r["analogue_run"]
         out[day] = row
     return out
+
+
+def emulated_info() -> dict:
+    from flood_lab.triggers import emulated_days as ed
+
+    p = cache.root() / ed.OUT / "info.json"
+    if not p.exists():
+        return {"available": False}
+    info = json.loads(p.read_text())
+    return {"available": True, **{k: v for k, v in info.items() if k != "windows_utc_hour_end"}}
 
 
 def run(root: Path | None = None) -> dict:
@@ -305,13 +322,19 @@ def run(root: Path | None = None) -> dict:
     loss_from = attach_losses(sets, root)
     sw = sets["solver"]["weight_years"].to_numpy()
     limit = pr.level(sets["solver"]["loss"].to_numpy(), sw, pr.EXHAUST_T)
+    # the loss year has the same return period as the attachment (placeholder scale [P])
     loss_level = pr.level(sets["solver"]["loss"].to_numpy(), sw, pr.ATTACH_T)
+    loss_level_10y = pr.level(sets["solver"]["loss"].to_numpy(), sw, pr.SENSITIVITY_T)
     triggers = {s: trigger_table(df) for s, df in sets.items()}
+    triggers_10y = {s: trigger_table(df, pr.SENSITIVITY_T, n=200) for s, df in sets.items()}
     freq = {}
     for s, df in sets.items():
         freq[s] = {
             "solver_triggers": frequency(df, triggers["solver"], limit, loss_level),
             "own_triggers": frequency(df, triggers[s], limit, loss_level, n=200),
+            "solver_triggers_10y": frequency(
+                df, triggers_10y["solver"], limit, loss_level_10y, n=200
+            ),
         }
     geo = yr.Geometry(root)
     daily, cand = candidate_days(root, geo)
@@ -321,7 +344,9 @@ def run(root: Path | None = None) -> dict:
     fz = fusion(table)
     fused = fz.pop("fused")
     sco = scores(di, fused, triggers["solver"])
+    sco_10y = scores(di, fused, triggers_10y["solver"])
     panel = storm_panel(di, triggers["solver"], limit)
+    panel_10y = storm_panel(di, triggers_10y["solver"], limit)
     OUT.mkdir(parents=True, exist_ok=True)
     write_text_atomic(
         OUT / "day_rain.csv", daily.loc["2016-01-01":"2025-12-30"].to_csv(float_format="%.4g")
@@ -342,6 +367,9 @@ def run(root: Path | None = None) -> dict:
         "loss_from": loss_from,
         "limit_usd_2026": limit,
         "loss_year_level_usd_2026": loss_level,
+        "loss_year_level_10y_usd_2026": loss_level_10y,
+        "attach_return_period_y": pr.ATTACH_T,
+        "sensitivity_return_period_y": pr.SENSITIVITY_T,
         "payout_structure": {
             "attachment": f"{pr.ATTACH_T:g}-year level (FT2)",
             "exhaustion": f"{pr.EXHAUST_T:g}-year level [P]",
@@ -350,6 +378,7 @@ def run(root: Path | None = None) -> dict:
         },
         "index_depth_m": ix.DEPTH_M,
         "triggers": triggers,
+        "triggers_10y": triggers_10y,
         "frequency": freq,
         "candidate_days": {
             "count": int(len(cand)),
@@ -361,7 +390,10 @@ def run(root: Path | None = None) -> dict:
         "labels": labels,
         "fusion": fz,
         "scores": sco,
+        "scores_10y": sco_10y,
         "storm_panel": panel,
+        "storm_panel_10y": panel_10y,
+        "emulated_days": emulated_info(),
         "seconds": round(time.perf_counter() - t0, 1),
     }
     write_json_atomic(OUT / "results.json", results, indent=1, default=float)

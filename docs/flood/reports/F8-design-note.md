@@ -1,7 +1,7 @@
 # F8 design note: trigger indices, payout structure, labels and scoring
 
 Date: 2026-11-29 · branch `flood/f8` (from `flood/demo1-prep`) · requirements FT1–FT8 · plan F8 ·
-status: design stable; results in the stage report `F8-triggers.md`.
+status: design stable; revised for CH-36 (25-year triggers, emulator column); results in the stage report `F8-triggers.md`.
 
 Written early so that a reviewer can set it beside the upstream pull request with a parametric
 module. F8 does not import or depend on that pull request (`crc_sdk.parametric`, an unmerged draft
@@ -39,29 +39,21 @@ The pilot's own depth threshold was not found in any primary source (facts `nyc-
 | `emulator_on_runs` | the 150 run years, emulated | emulator | F4 weights | like-for-like check of the emulator |
 
 **Return-period level** at T years: the largest index value x with P(I ≥ x) ≥ 1/T, P from the
-year weights (the tools' convention of F4 and F6). **Trigger = attachment point** = the 10-year
-level. When fewer than 10% of years have a positive index, the 10-year level is 0; a trigger at 0
-would pay every year, so the attachment becomes the smallest positive value and that index pays
-less often than once in ten years (stated per index). Code: `triggers/pricing.py`.
+year weights (the tools' convention of F4 and F6). **Trigger = attachment point** = the **25-year
+level for all four indices** (main case since CH-36, Yuri 2026-11-29); the 10-year level of FT2's text
+is the reported sensitivity, because at 10 years the depth indices trigger on the first wet cells.
+When a T-year level is 0 the attachment becomes the smallest positive value (stated per index).
+Exhaustion: the 100-year level, which rests on the 10 largest weighted years of the solver set.
 
-Triggers as built **[I]** (solver main case; extended beside it):
-
-| Index | Years with a positive index (solver / extended) | Attachment, solver | Attachment, extended | Exhaustion (100-year level), solver |
-| --- | --- | --- | --- | --- |
-| (a) share flooded | 11.5% / 12.4% | 3.93e-5 (13 cells, 325 m²) | 3.33e-5 (11 cells) | 0.0515 |
-| (b) largest connected area | 11.5% / 12.4% | 25 m² (one cell) | 25 m² | 14,650 m² |
-| (c) share of sensors | 5.3% / 4.7% | 1 of 12 sensors (10-year level is 0) | 1 of 12 | 10 of 12 |
-| (d) peak one-hour rain | all years | 34.28 mm | 32.90 mm | 52.18 mm |
-
-Consequence, stated: at about once in ten years the two area indices trigger on the first few wet
-cells. Only about 12% of synthetic years have an hour wetter than the 30 mm/h constant loss rate
-(F4), so a 10-year trigger on depth sits at the edge of any flooding. A 25-year attachment is
-reported as a sensitivity **[P]**.
+Triggers as built **[I]**, solver set (main), 25-year level; 10-year sensitivity in brackets:
+(a) 0.0056 (3.93e-5); (b) 1,800 m² (25 m²); (c) 1 of 12 sensors, which pays in 5.3% of years, more
+often than once in 25, because the next step up is 2 of 12 (1 of 12); (d) 39.52 mm (34.28 mm).
+Code: `triggers/pricing.py`; the report gives the extended set beside it.
 
 ## 3. Payout structure (FT3) [P]
 
 The same for every index, in return-period terms: nothing below the attachment point; at the
-attachment `MIN_SHARE` = 10% of the limit **[P]**; linear in the index to the full limit at the
+attachment `MIN_SHARE` = 10% of the limit (a placeholder scale **[P]**); linear in the index to the full limit at the
 exhaustion point (the 100-year level **[P]**); flat above. The **limit** is a placeholder scale
 **[P]**, set to the solver set's modelled 1-in-100 portfolio loss (F6 main case, Nirandjan family,
 tools' convention) so that payout and loss are on one scale. **Pure premium** = expected payout per
@@ -90,7 +82,7 @@ year.
   nearest in largest 3-hour total and peak hour, the reference F9 measured beside the emulator).
   Precision, recall and PR-AUC (average precision) against the fused label (posterior ≥ 0.5 **[P]**),
   bootstrap over days; sample size printed on every figure.
-- **Synthetic years**: two-by-two of paid against loss year (portfolio loss ≥ its 10-year level
+- **Synthetic years**: two-by-two of paid against loss year (portfolio loss ≥ its 25-year level, a placeholder scale
   **[P]**), weighted by years; positive and negative basis risk; false-negative rate at that loss
   level and false-positive rate; coverage ratio = expected payout in loss years / expected loss;
   expected overpayment E[max(payout − loss, 0)] and expected shortfall E[max(loss − payout, 0)],

@@ -394,6 +394,11 @@ flood-f8-fetch:
     uv run --extra flood python -m flood_lab.triggers.fetch
     uv run --extra flood python -m flood_lab.sources.nfip
 
+# CPU, 4 threads (a GPU training run is not disturbed); about 35 min; resumable; writes data/cache/flood/f8/emulated_days/
+# Flood lab F8: the F9 v3 emulator on the 129 candidate days (the second column for indices (a) and (b))
+flood-f8-emulated-days:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.emulated_days
+
 # Flood lab F8: indices of every synthetic year, triggers, labels, fusion, scores, figures, record, gallery
 flood-f8:
     uv run --extra flood python -m flood_lab.triggers.years

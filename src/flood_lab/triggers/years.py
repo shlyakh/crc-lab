@@ -227,7 +227,7 @@ def write(out: dict, folder: Path = OUT) -> list[Path]:
     written = []
     for name, df in out["sets"].items():
         p = folder / f"years_{name}.csv"
-        write_text_atomic(p, df.to_csv(index=False, float_format="%.6g"))
+        write_text_atomic(p, df.to_csv(index=False, float_format="%.10g"))
         written.append(p)
     cols = ["sensor_id", "sensor_name", "date_installed", "latitude", "longitude", "x", "y"]
     p = folder / "sensors_synthetic.csv"

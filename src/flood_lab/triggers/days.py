@@ -163,5 +163,22 @@ def day_indices(root: Path, geo: yr.Geometry, cand: pd.DataFrame, solver_years: 
             row["depth_from"] = f"solver replay {REPLAYS[day]}"
         rows.append(row)
     out = pd.DataFrame(rows).set_index("day")
+    # second column (CH-36): the F9 emulator on the day's own AORC rain, where predicted
+    from flood_lab.triggers import emulated_days as ed
+
+    for k in ("a_share", "b_largest_m2", "c_sensors"):
+        out[f"{k}_emulated"] = np.nan
+        out[f"{k}_emulated_on_aorc"] = np.nan
+    for day in out.index:
+        d = ed.depth(root, geo, day)
+        if d is None:
+            continue
+        got = ix.all_indices(
+            d, geo.read, geo.sensor_idx, np.zeros((1, geo.pixel_w.size)), geo.pixel_w
+        )
+        for k in ("a_share", "b_largest_m2", "c_sensors"):
+            out.loc[day, f"{k}_emulated_on_aorc"] = got[k]
+            # the two storms keep their solver replays in this column too (CH-36)
+            out.loc[day, f"{k}_emulated"] = out.loc[day, k] if day in REPLAYS else got[k]
     obs = observed_sensor_share(root, out.index.tolist())
     return out.join(obs)

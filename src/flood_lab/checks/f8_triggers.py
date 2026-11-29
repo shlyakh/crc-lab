@@ -103,6 +103,30 @@ def _n(axis, text: str) -> None:
     )
 
 
+#: placeholder scales, in words (CH-36 item 4); every figure names those it uses
+PLACEHOLDER = {
+    "depth": "index depth 0.10 m (placeholder scale)",
+    "conn": "4-connectivity (placeholder scale)",
+    "payout": "10% of the limit at the trigger (placeholder scale)",
+    "limit": "limit = 1-in-100 portfolio loss (placeholder scale)",
+    "loss": "loss year = portfolio loss at or above its 25-year level (placeholder scale)",
+    "screen": "candidate day: an AORC hour of 10 mm (placeholder scale)",
+    "s311": "311 report: above the 99th percentile of dry days (placeholder scale)",
+}
+
+
+def _placeholders(fig, *keys: str) -> None:
+    fig.text(
+        0.005,
+        0.003,
+        "Placeholder scales, not contract terms: " + "; ".join(PLACEHOLDER[k] for k in keys) + ".",
+        fontsize=7,
+        color="#555",
+        ha="left",
+        va="bottom",
+    )
+
+
 # --- storm panels: the indices through time ------------------------------------------------------
 
 
@@ -195,7 +219,7 @@ def figure_storms(series: list[dict], trig: dict, out: Path) -> str:
                 )
             a = trig[k]["attachment"] * scale
             e = trig[k]["exhaustion_100y"] * scale
-            ax.axhline(a, color="#b00", lw=1, label="trigger (attachment, 10-year level)")
+            ax.axhline(a, color="#b00", lw=1, label="trigger (attachment, 25-year level)")
             ax.axhline(e, color="#b00", lw=1, ls=":", label="exhaustion (100-year level)")
             ax.set_ylabel(ylabel, fontsize=8)
             ax.legend(fontsize=6.5, loc="upper left")
@@ -224,7 +248,8 @@ def figure_storms(series: list[dict], trig: dict, out: Path) -> str:
         "peak depth, so it can exceed every snapshot",
         fontsize=9.5,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    _placeholders(fig, "depth", "conn")
     return _png(fig, "storm_indices.png", out)
 
 
@@ -261,20 +286,33 @@ def figure_strip(
     ax.set_ylabel("fused P(flood)", fontsize=8)
     _n(ax, f"n = {len(table)} days; {int((fused['p_flood'] >= sc.LABEL_AT).sum())} at ≥ 0.5")
     ax = axes[2]
-    cols = {"c_sensors": "c_sensors_observed"}
-    for k, key in enumerate(ix.INDICES):
-        y = len(ix.INDICES) - k
-        v = di[cols.get(key, key)]
+    rows = [
+        ("a_share", "a_share", ix.NAMES["a_share"] + " (nearest solver run)"),
+        ("a_share", "a_share_emulated", "(a), emulator on the day's rain"),
+        ("b_largest_m2", "b_largest_m2", ix.NAMES["b_largest_m2"] + " (nearest solver run)"),
+        ("b_largest_m2", "b_largest_m2_emulated", "(b), emulator on the day's rain"),
+        ("c_sensors", "c_sensors_observed", ix.NAMES["c_sensors"] + " (recorded)"),
+        ("d_peak_1h_mm", "d_peak_1h_mm", ix.NAMES["d_peak_1h_mm"]),
+    ]
+    rows = [r for r in rows if r[1] in di]
+    for k, (key, col, _) in enumerate(rows):
+        y = len(rows) - k
+        v = di[col]
         paid = v >= trig[key]["attachment"]
         ax.scatter(
             days[paid.to_numpy()], [y] * int(paid.sum()), marker="v", s=60, color=COLORS[key]
         )
         undefined = v.isna().to_numpy()
         ax.scatter(days[undefined], [y] * int(undefined.sum()), marker=".", s=4, color="#ddd")
-    ax.set_yticks(range(len(ix.INDICES), 0, -1), [ix.NAMES[k] for k in ix.INDICES], fontsize=8)
-    ax.set_title("Days each index would have paid (solver-set triggers)", fontsize=9)
+    ax.set_yticks(range(len(rows), 0, -1), [r[2] for r in rows], fontsize=7.5)
+    ax.set_title(
+        "Days each index would have paid (solver-set triggers at the 25-year level); "
+        "the two storms use their solver replays in both (a) and (b) rows",
+        fontsize=9,
+    )
     _n(ax, f"n = {len(di)} days; (c) defined on {int(di['c_sensors_observed'].notna().sum())}")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    _placeholders(fig, "screen", "s311", "depth", "conn")
     return _png(fig, "strip_2016_2025.png", out)
 
 
@@ -296,6 +334,19 @@ def figure_pr(di: pd.DataFrame, fused: pd.DataFrame, scores: dict, out: Path) ->
             grid, lo, hi, color=COLORS[k], alpha=0.2, step="pre", label="bootstrap 5-95%"
         )
         ax.step(np.r_[0, r], np.r_[1, p], where="post", color=COLORS[k], lw=1.6)
+        if f"{k}_emulated" in scores and f"{k}_emulated" in di:
+            ve = di[f"{k}_emulated"].to_numpy(float)
+            oke = np.isfinite(ve)
+            _, pe, re = sc.pr_curve(ve[oke], flood[oke])
+            ax.step(
+                np.r_[0, re],
+                np.r_[1, pe],
+                where="post",
+                color="black",
+                lw=1.0,
+                ls="--",
+                label=f"emulator column, PR-AUC {scores[f'{k}_emulated']['pr_auc']:.2f}",
+            )
         s = scores[k]
         ax.scatter([s["recall"]], [s["precision"]], color="black", zorder=5, label="at the trigger")
         ax.axhline(s["base_rate"], color="#999", ls=":", lw=0.8, label="base rate")
@@ -310,8 +361,13 @@ def figure_pr(di: pd.DataFrame, fused: pd.DataFrame, scores: dict, out: Path) ->
         _n(ax, f"n = {s['days']} days, {s['flood_days']} fused flood days")
         ax.legend(fontsize=6.5, loc="lower left")
     axes[0].set_ylabel("precision")
-    fig.suptitle("Each index against the fused label (an estimate, not truth)", fontsize=10)
-    fig.tight_layout()
+    fig.suptitle(
+        "Each index against the fused label (an estimate, not truth); (a) and (b): main = nearest "
+        "solver run, dashed = emulator on the day's rain",
+        fontsize=10,
+    )
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _placeholders(fig, "screen", "s311", "depth", "conn")
     return _png(fig, "precision_recall.png", out)
 
 
@@ -342,11 +398,12 @@ def figure_tables(scores: dict, freq: dict, sets_n: dict, out: Path) -> str:
         )
         _n(axes[1, j], f"n = {sets_n['solver']} runs, M = 1,000")
     fig.suptitle(
-        "Paid or not against the fused label (top) and against modelled loss ≥ the 10-year "
-        "portfolio loss [P] (bottom)",
+        "Paid or not (triggers at the 25-year level) against the fused label (top) and against "
+        "a loss year (bottom)",
         fontsize=10,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _placeholders(fig, "loss", "depth", "conn", "screen")
     return _png(fig, "two_by_two.png", out)
 
 
@@ -384,14 +441,14 @@ def figure_payout_loss(
         ax.set_xlabel("modelled portfolio loss of the year, \\$ M (log)")
         ax.set_title(ix.NAMES[k], fontsize=8.5)
         _n(ax, f"n = {len(df)} runs (dot area ~ years each stands for)")
-    axes[0].set_ylabel("payout, \\$ M (limit [P])")
+    axes[0].set_ylabel("payout, \\$ M (placeholder limit)")
     fig.suptitle(
-        f"Payout against modelled loss, solver runs; limit = 1-in-100 loss \\${limit / 1e6:,.0f} M "
-        f"[P]; dotted: 10-year loss \\${level / 1e6:,.1f} M [P]; a year with no loss is drawn at "
-        "0.01",
+        f"Payout against modelled loss, solver runs; limit \\${limit / 1e6:,.0f} M; dotted: "
+        f"loss-year level \\${level / 1e6:,.1f} M; a year with no loss is drawn at 0.01",
         fontsize=9.5,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _placeholders(fig, "limit", "loss", "payout", "depth", "conn")
     return _png(fig, "payout_vs_loss.png", out)
 
 
@@ -430,17 +487,18 @@ def figure_frequency(freq: dict, sets_n: dict, out: Path) -> str:
                 capsize=2,
                 lw=1,
             )
-    ax.axhline(10, color="#b00", ls=":", lw=0.8)
+    ax.axhline(100 / pr.ATTACH_T, color="#b00", ls=":", lw=0.8)
     ax.set_xticks(range(4), [ix.NAMES[k] for k in ix.INDICES], fontsize=8)
     ax.set_ylabel("years with a payment, % (5-95%)")
     ax.legend(fontsize=7.5, loc="upper right")
-    ax.set_ylim(0, 22)
+    ax.set_ylim(0, 16)
     ax.set_title(
-        "How often each index pays, triggers set on the solver runs: what the emulator "
-        "changes\nn: " + "; ".join(labels[s] for s in order),
+        "How often each index pays, triggers at the 25-year level set on the solver runs: what "
+        "the emulator changes\nn: " + "; ".join(labels[s] for s in order),
         fontsize=9,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _placeholders(fig, "depth", "conn")
     return _png(fig, "payout_frequency.png", out)
 
 
@@ -460,11 +518,13 @@ def figure_panel(panel: dict, out: Path) -> str:
         colors = ["#b00", "#e99", COLORS[k], "#bbb"]
         ax.barh(range(4)[::-1], vals, color=colors)
         ax.set_yticks(range(4)[::-1], labels, fontsize=8)
-        if k == "b_largest_m2":
-            ax.set_xscale("log")
         verdict = "PAID" if p[k]["paid"] else "not paid"
+        extra = ""
+        if "emulated_value" in p[k]:
+            extra = f"\n(emulator on AORC: {p[k]['emulated_value']:.3g})"
         ax.set_title(
-            f"{ix.NAMES[k]}\n{verdict}: {p[k]['payout_share_of_limit'] * 100:.0f}% of the limit",
+            f"{ix.NAMES[k]}\n{verdict}: {p[k]['payout_share_of_limit'] * 100:.0f}% of the limit"
+            + extra,
             fontsize=8.5,
         )
         for y, val in zip(range(4)[::-1], vals, strict=True):
@@ -478,11 +538,12 @@ def figure_panel(panel: dict, out: Path) -> str:
         )
         _n(ax, n)
     fig.suptitle(
-        "Would each index have paid on 29 September 2023? (lab study area and triggers; not the "
-        "pilot's contract)",
+        "Would each index have paid on 29 September 2023? (lab study area, triggers at the "
+        "25-year level; not the pilot's contract)",
         fontsize=10,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _placeholders(fig, "depth", "conn", "payout")
     return _png(fig, "sep29_2023_panel.png", out)
 
 
@@ -491,7 +552,7 @@ def figure_panel(panel: dict, out: Path) -> str:
 
 def figure_sources(fusion: dict, out: Path) -> str:
     plt = f3_model._plt()
-    fig, ax = plt.subplots(figsize=(8, 3.8))
+    fig, ax = plt.subplots(figsize=(10.5, 4.0))
     for j, s in enumerate(lb.SOURCES):
         r = fusion["per_source"][s]
         for off, key, color in (
@@ -533,7 +594,8 @@ def figure_sources(fusion: dict, out: Path) -> str:
     ax.legend(fontsize=7.5, loc="upper center", ncol=2)
     ax.set_ylim(-0.2, 1.15)
     _n(ax, f"n = {fusion['days']} candidate days")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _placeholders(fig, "screen", "s311")
     return _png(fig, "source_rates.png", out)
 
 
@@ -547,7 +609,7 @@ def planted() -> dict:
     depth[20:40, 30:60] = 0.2
     share = ix.share_flooded(depth, read)
     area = ix.largest_connected_m2(depth, read)
-    t = pr.Trigger(0.01, 0.05, "10-year level", 0.01, 0.05)
+    t = pr.Trigger(0.01, 0.05, "25-year level", 0.01, 0.05)
     under = pr.payout(np.array([np.nextafter(0.01, 0)]), t)[0]
     over = pr.payout(np.array([np.nextafter(0.01, 1)]), t)[0]
     return {
@@ -642,6 +704,10 @@ def main(argv: list[str] | None = None) -> int:
             k: [v["p_pay"], *v["intervals"]["p_pay"]]
             for k, v in res["frequency"].get("extended", {}).get("solver_triggers", {}).items()
         },
+        "attach_return_period_y": pr.ATTACH_T,
+        "sep29_2023_paid_10y_sensitivity": {
+            k: v["paid"] for k, v in res["storm_panel_10y"]["2023-09-29"]["indices"].items()
+        },
         "sep29_2023_paid": {
             k: v["paid"] for k, v in res["storm_panel"]["2023-09-29"]["indices"].items()
         },
@@ -675,18 +741,25 @@ def main(argv: list[str] | None = None) -> int:
                 "index_depth_m", ix.DEPTH_M, "P", "city map class 4 in [S], as index depth [P]"
             ),
             Parameter(
-                "attachment_return_period_y", pr.ATTACH_T, "P", "FT2: about once in ten years"
+                "attachment_return_period_y",
+                pr.ATTACH_T,
+                "P",
+                "CH-36: 25-year level as main (common frequency); 10-year level a sensitivity",
             ),
+            Parameter("sensitivity_return_period_y", pr.SENSITIVITY_T, "P", "FT2 text, CH-36"),
             Parameter("exhaustion_return_period_y", pr.EXHAUST_T, "P", "triggers.pricing"),
             Parameter("min_share_of_limit", pr.MIN_SHARE, "P", "FT3"),
             Parameter(
-                "limit_usd_2026", res["limit_usd_2026"], "P", "solver 1-in-100 portfolio loss"
+                "limit_usd_2026",
+                res["limit_usd_2026"],
+                "P",
+                "solver 1-in-100 portfolio loss (placeholder scale)",
             ),
             Parameter(
                 "loss_year_level_usd_2026",
                 res["loss_year_level_usd_2026"],
                 "P",
-                "solver 10-year loss",
+                "solver 25-year portfolio loss (placeholder scale)",
             ),
             Parameter("candidate_screen_mm", dy.SCREEN_MM, "P", "DELUGE heavy hour, borrowed"),
             Parameter("label_at", sc.LABEL_AT, "P", "triggers.score"),
@@ -707,6 +780,10 @@ def main(argv: list[str] | None = None) -> int:
             "fusion_per_source": res["fusion"]["per_source"],
             "storm_panel": res["storm_panel"],
             "scores": res["scores"],
+            "triggers_10y_sensitivity": res["triggers_10y"],
+            "scores_10y_sensitivity": res["scores_10y"],
+            "storm_panel_10y_sensitivity": res["storm_panel_10y"],
+            "emulated_days": res["emulated_days"],
         },
         checks=checks,
         figures=figures,
@@ -725,8 +802,15 @@ def main(argv: list[str] | None = None) -> int:
             "year extended set (850 emulated years, depths about 3.5 cm shallow) is shown beside "
             "them; the 6,000-year set is a sensitivity only (CH-33). The 2023-09-29 depth is a "
             "solver replay.",
-            "Indices (a) and (b) on candidate days other than the two storms come from the nearest "
-            "catalogue solver run (the analogue), not from a model of that day.",
+            "Indices (a) and (b) on candidate days other than the two storms: main = the nearest "
+            "catalogue solver run (the same depth source as the triggers, no shallow bias); "
+            "beside it, the F9 emulator on the day's own AORC rain (CH-36), which is about 3.5 cm "
+            "shallow on average and level with the nearest solver run on held-out storms (F9).",
+            "Triggers at the 25-year level for all four indices (CH-36); the 10-year level of "
+            "FT2's "
+            "text is a sensitivity (tables *_10y_sensitivity). Placeholder scales: index depth, "
+            "4-connectivity, 10% at the trigger, the limit, the loss-year level, the 10 mm "
+            "candidate screen and the 311 threshold.",
             "NFIP claim dates are corrected by the DELUGE rule, from a preprint that is not peer "
             "reviewed.",
         ],

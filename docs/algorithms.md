@@ -696,26 +696,30 @@ applied to the emulator's h = zsmax − zb (`emulator.dataset.centre_depth`).
 
 **Rule.** Year weights w_i (years each synthetic year stands for), M = Σ w_i. Exceedance
 P(I ≥ x) = Σ w_i [I_i ≥ x] / M. Return-period level at T = the largest x with P(I ≥ x) ≥ 1/T (the
-tools' convention of §16 and F4). **Attachment point** A = the 10-year level (FT2); if that level is 0,
-A = the smallest positive index value. **Exhaustion point** E = the 100-year level **[P]**. **Payout**
+tools' convention of §16 and F4). **Attachment point** A = the 25-year level for all four indices
+(the main case since CH-36; the 10-year level of FT2's text is a sensitivity); if that level is 0, A = the
+smallest positive index value. **Exhaustion point** E = the 100-year level **[P]**. **Payout**
 (the same structure for every index, **[P]**): 0 for I < A; L × (0.1 + 0.9 × min(1, (I − A)/(E − A))) for
-I ≥ A (a binary L at A when E ≤ A). **Limit** L = the solver set's 1-in-100 portfolio loss **[P]**.
+I ≥ A (a binary L at A when E ≤ A). **Limit** L = the solver set's 1-in-100 portfolio loss (a placeholder scale **[P]**).
 **Pure premium** = Σ w_i payout_i / M. With the modelled portfolio loss ℓ_i (F6 main case) and a **loss
-year** ℓ_i ≥ ℓ_10 (the solver set's 10-year loss level **[P]**):
+year** ℓ_i ≥ ℓ_T, the solver set's loss level at the attachment's return period (25 years; 10 in
+the sensitivity; a placeholder scale **[P]**):
 
 - positive basis risk = P(paid and not a loss year); negative basis risk = P(loss year and not paid);
 - false-negative rate = P(not paid | loss year); false-positive rate = P(paid | not a loss year);
 - coverage ratio = Σ w_i payout_i [loss year_i] / Σ w_i ℓ_i;
 - expected overpayment = Σ w_i max(payout_i − ℓ_i, 0) / M; expected shortfall = Σ w_i max(ℓ_i − payout_i, 0) / M,
-  reported apart.
+  reported apart;
+- RMSE of payout against loss = sqrt(Σ w_i (payout_i − ℓ_i)² / M), a labelled comparison only.
 
 Intervals: F6's bootstrap (§17), years resampled within strata, each stratum's weight total kept, 1,000
 resamples, seed 20261128, 5–95%. Thresholds are set once on the main set (150 solver runs) and applied
 unchanged to the extended sets, so the frequency there measures what the emulator changes.
 
 **Weakness.** At once in ten years the depth indices sit at the edge of any flooding (about 12% of
-synthetic years have any cell ≥ D): the attachment is a cell or a few cells. The limit and the loss
-level are scales, not contract terms.
+synthetic years have any cell ≥ D), which is why the 25-year level leads. The 100-year exhaustion rests
+on the few largest years (the record gives how many). The limit and the loss level are scales, not
+contract terms.
 
 **Code:** `src/flood_lab/triggers/pricing.py`, `triggers/run.py`.
 
@@ -767,8 +771,11 @@ Precision = flood days paid / days paid; recall = flood days paid / flood days; 
 value as a trigger; PR-AUC = average precision Σ (R_k − R_{k−1}) P_k over distinct values in descending
 order. Days where the index is undefined are left out (index (c) before sensors). Intervals: days
 resampled 1,000 times (seed 20261129), the fused label held fixed. Real-day depth for (a) and (b): the
-frozen solver replay for 2021-09-01 and 2023-09-29; otherwise the catalogue solver run nearest in
-(largest 3-hour total, peak hour) of the study-area mean rain (the analogue of §28).
+frozen solver replay for 2021-09-01 and 2023-09-29; otherwise, main, the catalogue solver run nearest in
+(largest 3-hour total, peak hour) of the study-area mean rain (the analogue of §28), and beside it the
+F9 emulator (v3) on the day's own AORC rain: the 3 hours of the day with the largest square-mean total
+at the forcing pixels, with F9's scalars (storm centre from the AORC pixels of RainyDay's domain B at
+half the largest 3-hour total or more) and F9's analogue input (`triggers/emulated_days.py`).
 
 **Weakness.** Assembled from adjacent literature (FT8). Nine fused flood days; on all other days the
 analogue run gives (a) and (b), which is not a model of that day's rain pattern.
