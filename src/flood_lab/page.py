@@ -50,8 +50,15 @@ FT = 0.3048
 FAMILIES = ("low", "high", "williams_min", "bor")
 #: flow-diagram nodes not built yet (as-built diagram of 2026-11-29: F8 triggers and labels, FV5)
 NOT_BUILT = {"V2": "FV5", "T1": "F8", "T2": "F8", "OUT2": "Demo 2"}
-#: the gallery cards Demo 1 points at (demo plan E4): the calibration (F3) and the marks (F5)
-STAGE_CARDS = ("f3-model", "f5")
+#: the gallery card Demo 1 points at (demo plan E4): the F3 calibration only (Yuri, 2026-11-29)
+STAGE_CARDS = ("f3-model",)
+#: the one finding of Demo 1 (E5, Yuri, 2026-11-29): FloodNet's clock, from the F2 second reader
+FINDING_RECORD = "second-reader-floodnet-flood-events"
+FINDING_FAULT = "fault, one event given its GMT date as the local day"
+FINDING_EVENTS = "floodnet_events.csv"
+#: the New York day of Hurricane Ida's first rain, the day the finding follows (F2-sources.md, §3)
+FINDING_DAY = "2021-09-01"
+FINDING_REPORT = "docs/flood/reports/F2-sources.md"
 #: the FP10 record changes with every live re-run; the page shows it from its own card instead
 RERUN_RECORD = "f11-rerun"
 
@@ -366,6 +373,35 @@ def gallery_block(root: Path) -> dict[str, Any]:
     return {"records": cards, "sources": rows, "stage_cards": list(STAGE_CARDS)}
 
 
+def finding_block(root: Path) -> dict[str, Any]:
+    """The one finding of Demo 1: the publisher's clock. Every number is read from the F2 record
+    and from the committed events table the F2 loader wrote (``floodnet_events.csv``)."""
+    records = {r["id"]: r for r in load_records(root / paths.RECORDS.relative_to(paths.ROOT))}
+    rec = records[FINDING_RECORD]
+    nums = rec["numbers"]
+    fault = next(c for c in rec["checks"] if c["name"] == FINDING_FAULT)
+    table = pd.read_csv(root / DATA.relative_to(paths.ROOT) / FINDING_EVENTS)
+    ida = table[table["local_day"] == FINDING_DAY]
+    start = pd.to_datetime(ida["start_utc"], utc=True)
+    gmt_dates = sorted({t.strftime("%Y-%m-%d") for t in start})
+    assert len(gmt_dates) == 1, gmt_dates
+    return {
+        "record": rec["id"],
+        "stage": rec["stage"],
+        "events": nums["events"],
+        "changed": nums["events_whose_local_day_is_not_the_gmt_date"],
+        "ida": {
+            "events": len(ida),
+            "gmt_date": gmt_dates[0],
+            "local_day": FINDING_DAY,
+            "first_gmt": start.min().strftime("%H:%M"),
+            "last_gmt": start.max().strftime("%H:%M"),
+        },
+        "fault_check": {"name": fault["name"], "passed": fault["passed"], "rule": fault["rule"]},
+        "report": FINDING_REPORT,
+    }
+
+
 # --- captions (FP8: each states its limit) ------------------------------------------------------
 
 
@@ -460,6 +496,10 @@ def captions(page: dict[str, Any]) -> dict[str, str]:
             "publisher; only one marked 'values recomputed' has been read a second time by "
             "independent code."
         ),
+        "finding": (
+            "Limit: the day rule matters wherever floods are matched to storm days; it changes "
+            "no depth."
+        ),
         "rerun": (
             "One substation and one raise height through the F6 and F7 route in one command "
             "(FP10); the card and its test record are rewritten. Limit: as the card above; the "
@@ -501,6 +541,7 @@ def build(root: Path = paths.ROOT) -> dict[str, Any]:
         "depth_scale": depth_scale.as_json(),
         "flow": flow_block(root / FLOW.relative_to(paths.ROOT)),
         "gallery": gallery_block(root),
+        "finding": finding_block(root),
         "limits": limits(root / REQUIREMENTS.relative_to(paths.ROOT)),
     }
     page["breakeven"] = sites[lead]["breakeven"]

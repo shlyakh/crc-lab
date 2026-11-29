@@ -149,6 +149,7 @@
   "curves": "Damage ratio against depth above ground for the site's four curve families (C-3, chosen by the site's role, C-5), and the same curve under the selected measure. Limit (requirements §10): substation curves disagree by a factor of three to five at 3 m; the families are our construction from published points [P].",
   "depth": "Lead depth (the depth exceeded on 25 m² of the site's open ground [P]) in each catalogue year: CRC's probability that a year's depth exceeds x. Deepest 0.50 m; wet (≥ 0.05 m [P]) in 3.3% of synthetic years. Limit: N = 150 catalogue storms, one per synthetic year, M = 1,000 years; anything rarer than about 1 in 100 years is extrapolation; a reduced-physics model with sewers as a calibrated constant loss rate.",
   "exceedance": "Probability that a year's loss exceeds x (CRC's exceedance), before and after the selected measure, from CRC's distribution of the yearly sums. Limit: mid replacement value [P]; one family at a time; N = 150 catalogue storms, one per synthetic year, M = 1,000 years.",
+  "finding": "Limit: the day rule matters wherever floods are matched to storm days; it changes no depth.",
   "flow": "The chain as built (2026-11-29; the plan is requirements §3): blue sources, orange the depth solver, green CRC 1.1.0, teal the extension written here, grey flood_lab, violet the emulator. Limit: the extension (crc_event_loss) is not part of CRC and has not been reviewed by CRC's authors; dashed boxes are not built yet.",
   "gallery": "One card per check record, generated from the records. Limit: a source marked 'facts confirmed' has had its identity, licence, fields and coverage read from the publisher; only one marked 'values recomputed' has been read a second time by independent code.",
   "loss_curves": "Exceedance of a year's loss, before and after: the lead substation and the second site under the selected raise, and the study area's buildings under dry floodproofing 0.9 m [P] (FM8, reading 'zero', an open question). Limit: mid values [P]; buildings left out of the sums are named in F6 (488); N = 150 catalogue storms, one per synthetic year, M = 1,000 years.",
@@ -209,6 +210,25 @@
    "name": "Bor 2026 (HV > 345 kV, anchored)"
   }
  ],
+ "finding": {
+  "changed": 824,
+  "events": 3611,
+  "fault_check": {
+   "name": "fault, one event given its GMT date as the local day",
+   "passed": true,
+   "rule": "the comparison reports a difference"
+  },
+  "ida": {
+   "events": 5,
+   "first_gmt": "00:11",
+   "gmt_date": "2021-09-02",
+   "last_gmt": "02:03",
+   "local_day": "2021-09-01"
+  },
+  "record": "second-reader-floodnet-flood-events",
+  "report": "docs/flood/reports/F2-sources.md",
+  "stage": "F2"
+ },
  "flow": {
   "edges": [
    [
@@ -1390,8 +1410,7 @@
    }
   ],
   "stage_cards": [
-   "f3-model",
-   "f5"
+   "f3-model"
   ]
  },
  "generated_by": "python -m flood_lab.page",

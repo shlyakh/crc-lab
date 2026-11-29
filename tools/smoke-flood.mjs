@@ -81,8 +81,14 @@ check("the flow diagram draws its edges and marks CRC's steps", (await ev("docum
 check("the re-run card shows the latest FP10 run and its record", (await ev("document.getElementById('rerun-title').textContent")).includes(`${card.height_m} m`) && (await ev("document.querySelectorAll('#rerun-checks li').length")) >= 5 && (await ev("document.querySelectorAll('#rerun-table tbody tr').length")) === Object.keys(card.families).length);
 // checks section
 check("one row per source, and the gallery link", (await ev("document.querySelectorAll('#sources-table tbody tr').length")) === data.gallery.sources.length && (await ev("!!document.querySelector('#checks a[href=\"tests/\"]')")));
+const fin = data.finding;
+const finText = await ev("document.getElementById('finding').innerText");
+check("the one finding is on the page with its numbers from the record", /One finding: the publisher's clock/.test(finText) && finText.includes(fin.changed.toLocaleString("en-US")) && finText.includes(fin.events.toLocaleString("en-US")) && finText.includes(fin.ida.first_gmt) && finText.includes(fin.ida.last_gmt) && /Limit/.test(finText), finText);
+check("the finding links the F2 report and the gallery card", await ev(`!!document.querySelector('#finding a[href$="${fin.report}"]') && !!document.querySelector('#finding a[href="tests/#record-${fin.record}"]')`));
+check("only the F3 stage card is linked", (await ev("[...document.querySelectorAll('#stage-cards a')].map((a) => a.getAttribute('href')).join()")) === "tests/#record-f3-model");
 check("the limits of requirements §10 are listed", (await ev("document.querySelectorAll('#foot li').length")) === data.limits.length);
 await ev("document.getElementById('flow').scrollIntoView()"); await sleep(200); await shot("flood-flow");
+await ev("document.getElementById('checks').scrollIntoView()"); await sleep(200); await shot("flood-checks");
 await ev("scrollTo(0, 0)");
 await size(390, 844); await open();
 const overflow = await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth");

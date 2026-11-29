@@ -348,6 +348,16 @@ function checksSection() {
   $("stage-cards").innerHTML = `Stage cards with figure, numbers, threshold and badge: ${cards.map((r) => `<a href="tests/#record-${esc(r.id)}">${esc(r.stage)}: ${esc(r.title)}</a> (${esc(r.verdict)})`).join("; ")}.`;
   $("sources-table").innerHTML = `<thead><tr><th class="l">Source</th><th>Stage</th><th>Facts confirmed</th><th>Differ</th><th>Not checked</th><th class="l">Level of check</th></tr></thead><tbody>${G.sources.map((s) => `<tr><td class="l wrap">${esc(s.title)}</td><td>${esc(s.stage)}</td><td>${s.facts.confirmed}</td><td>${s.facts.differs}</td><td>${s.facts["not checked"]}</td><td class="l">${esc(s.level)}${s.second_reader ? ` (${esc(s.second_reader)})` : ""}</td></tr>`).join("")}</tbody>`;
   $("cap-gallery").innerHTML = `<b>Sources and checks.</b> ${esc(D.captions.gallery)}`;
+  const F = D.finding, I = F.ida, N = (x) => x.toLocaleString("en-US");
+  const dated = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const day = (iso) => dated(iso).replace(/ \d{4}$/, "");
+  $("finding").innerHTML = `<h3>One finding: the publisher's clock</h3>
+    <ul class="finding">
+      <li><b>Before.</b> Dated by the published GMT timestamp, Ida's flooding falls on ${esc(day(I.gmt_date))}.</li>
+      <li><b>After.</b> Dated by the New York day, it falls on ${esc(day(I.local_day))}; ${N(F.changed)} of ${N(F.events)} events change day.</li>
+    </ul>
+    <p class="small">Ida's ${I.events} events start between ${esc(I.first_gmt)} and ${esc(I.last_gmt)} GMT on ${esc(dated(I.gmt_date))}, the evening of ${esc(day(I.local_day))} in New York. It was caught by an independent second reader of the publisher's file, and by a planted fault (one event given its GMT date as the local day) that the check catches (${F.fault_check.passed ? "pass" : "fail"}). <a href="https://github.com/shlyakh/crc-lab/blob/main/${esc(F.report)}">F2 report</a>; <a href="tests/#record-${esc(F.record)}">gallery card</a>.</p>
+    <p class="caption" id="cap-finding"><b>Limit.</b> ${esc(D.captions.finding.replace(/^Limit: /, ""))}</p>`;
 }
 
 function foot() {

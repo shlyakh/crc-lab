@@ -109,6 +109,23 @@ def test_limits_are_read_from_requirements(built: dict) -> None:
     assert any("crc_event_loss" in x for x in built["limits"])
 
 
+def test_the_finding_equals_the_f2_record_and_the_events_table(built: dict) -> None:
+    rec = json.loads((paths.RECORDS / f"{page.FINDING_RECORD}.json").read_text())
+    f = built["finding"]
+    assert f["changed"] == rec["numbers"]["events_whose_local_day_is_not_the_gmt_date"] == 824
+    assert f["events"] == rec["numbers"]["events"]
+    assert any(c["name"] == page.FINDING_FAULT and c["passed"] for c in rec["checks"])
+    table = pd.read_csv(paths.SITE / "data" / page.FINDING_EVENTS)
+    gmt_date = table["start_utc"].str.slice(0, 10)
+    assert int((gmt_date != table["local_day"]).sum()) == f["changed"]
+    ida = table[table["local_day"] == f["ida"]["local_day"]]
+    assert len(ida) == f["ida"]["events"]
+    assert set(ida["start_utc"].str.slice(0, 10)) == {f["ida"]["gmt_date"]}
+    assert f["ida"]["gmt_date"] > f["ida"]["local_day"]
+    assert page.STAGE_CARDS == ("f3-model",)
+    assert "no depth" in built["captions"]["finding"]
+
+
 def test_rerun_record_is_not_part_of_the_page_data(built: dict) -> None:
     assert page.RERUN_RECORD not in {r["id"] for r in built["gallery"]["records"]}
 
