@@ -315,6 +315,7 @@ function assets() {
       <div class="scroll"><table class="data" id="route-table"><thead><tr><th class="l">Route</th><th>Buildings</th><th class="l">Value basis</th><th>Median</th><th>Total</th></tr></thead><tbody>${routes}</tbody></table></div></dd>
     <dt>Curves</dt><dd>${N(B.curves_used)} Hazus structure curves for ${N(B.with_curve)} buildings: ${esc(B.curve_source)}</dd>
     <dt>Depth</dt><dd>${esc(B.depth)}, read at the depth above first floor (BD-2); ${N(B.depth_point_compared)} buildings. The grid cell is a comparison only (${N(B.depth_grid_compared)} buildings in a read cell).</dd>
+    <dt>How the loss arises</dt><dd>share of the buildings' expected annual loss (${usd(B.mechanisms.eal_total_usd)}), year by building:<ul id="mechanisms">${Object.entries(B.mechanisms.mechanisms).sort((a, b) => b[1].share - a[1].share).map(([k, m]) => `<li data-mechanism="${k}" data-share="${m.share}"><b>${pct(m.share)}</b> ${tagged(m.label)}</li>`).join("")}</ul></dd>
     <dt>Left out</dt><dd>${N(B.left_out)} buildings, ${usd(B.left_out_value)} of value, never counted as zero:<ul id="left-out">${reasons}</ul></dd></dl>
     <p class="caption">${tagged(D.captions.assets_buildings)}</p>`;
   // the two schematics: SVG on the page, PNG one click away; captions and sources from the data
@@ -460,8 +461,7 @@ async function tour() {
   const A = D.assets;
   const steps = [
     ...(A.comparison ? [[() => { go("comparison"); say(`CRC beside ${A.comparison.rows.length - 1} other open frameworks. Green cells were tested here; the others were read at each project's own documentation, and no ranking is intended.`); flash("comparison"); }, 11000]] : []),
-    [() => { go("assets"); say(`Two asset classes: ${A.substations.in_sums} substations and ${A.buildings.in_sums.toLocaleString("en-US")} buildings carry a loss; what is left out is named with its reason.`); flash("class-substations"); flash("class-buildings"); }, 10000],
-    [() => { $("fig-sub-schematic").scrollIntoView({ behavior: "smooth", block: "start" }); say(`${esc(A.schematics.substation.name)} as three subsystems, and one ordinary building beside it. Schematic, not to scale.`); flash("fig-sub-schematic"); }, 10000],
+    [() => { go("assets"); say(`Two asset classes: ${A.substations.in_sums} substations and ${A.buildings.in_sums.toLocaleString("en-US")} buildings carry a loss; what is left out is named with its reason. Below: ${esc(A.schematics.substation.name)} as three subsystems, and one ordinary building.`); flash("class-substations"); flash("class-buildings"); }, 12000],
     [() => { go("answer"); say(`The question: should ${esc(lead.name)} be raised? The answer is generated from the F6 and F7 results.`); }, 9000],
     [() => { go("card"); say("The lead-asset card: how deep the water gets, how often, and what it costs a year."); flash("tiles"); }, 9000],
     [() => { $("fig-depth").scrollIntoView({ behavior: "smooth", block: "center" }); say(`Depth frequency from ${D.catalogue.runs} catalogue storms, in the one depth colour scale of the lab.`); flash("fig-depth"); }, 9000],

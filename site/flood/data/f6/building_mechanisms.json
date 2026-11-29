@@ -1,0 +1,36 @@
+{
+ "buildings_in_sums": 16827,
+ "depth_rule": "D-1: deepest 1 m pixel in a 2 m band around the footprint (at_assets)",
+ "eal_total_usd": 88779473.4,
+ "generated_by": "python -m flood_lab.risk.building_mechanisms",
+ "mechanisms": {
+  "bd3_floor": {
+   "building_years": 118.324,
+   "eal_usd": 167310.1868,
+   "label": "read at the curve's lowest point, −4 ft (BD-3, basement, water below it) [P]",
+   "share": 0.001884559351
+  },
+  "curve_basement": {
+   "building_years": 47.016,
+   "eal_usd": 12656558.14,
+   "label": "read on the curve, building with a basement",
+   "share": 0.1425617618
+  },
+  "curve_no_basement": {
+   "building_years": 136.909,
+   "eal_usd": 75955605.08,
+   "label": "read on the curve, building without a basement",
+   "share": 0.8555536789
+  }
+ },
+ "wet_building_years": {
+  "count": 245742,
+  "dry_threshold_m": 0.05,
+  "percentiles_m": {
+   "50": 0.1317863464,
+   "90": 0.4872694016,
+   "99": 1.537855148
+  },
+  "weighted_by": "run weights (years each run stands for)"
+ }
+}

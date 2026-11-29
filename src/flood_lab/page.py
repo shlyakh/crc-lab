@@ -346,6 +346,7 @@ def assets_block(root: Path, d: dict[str, Any]) -> dict[str, Any]:
         "depth_point_compared": bl_routes["point"]["assets_compared"],
         "depth_grid_compared": bl_routes["grid"]["assets_compared"],
         "dry_threshold_m": f6["dry_threshold_m"],
+        "mechanisms": json.loads((data / "f6" / "building_mechanisms.json").read_text()),
     }
     # the component split (FA): shares and heights, recombination, one component against the site
     fa = json.loads((data / "fa" / "metrics.json").read_text())
@@ -730,6 +731,7 @@ def asset_captions(page: dict[str, Any]) -> dict[str, str]:
     n, m = page["catalogue"]["runs"], page["catalogue"]["M"]
     spread = [c["high"] / c["low"] for c in sub["value_classes"]]
     subst = sum(r["count"] for r in bld["routes"] if r["tag"] != "S")
+    wall = bld["mechanisms"]["wet_building_years"]["percentiles_m"]
     one = next(r for r in comp["raises"] if r["target"] != "site")
     shares = ", ".join(f"{c['label']} {_pct(c['share'])}" for c in comp["components"])
     return {
@@ -750,7 +752,11 @@ def asset_captions(page: dict[str, Any]) -> dict[str, str]:
             f"Limit: {subst:,} building values are substitutes computed here [I] (Hazus cost per "
             "ft², no location factor, not depreciated), the others are NSI's [S]; "
             f"{bld['left_out']} buildings are left out of every sum, never counted as zero. "
-            f"Below {bld['dry_threshold_m']:g} m at the wall a building counts as dry (BD-6) [P]."
+            f"Below {bld['dry_threshold_m']:g} m at the wall a building counts as dry (BD-6) [P]. "
+            "Building depth is the deepest 1 m pixel in a 2 m band at the walls (D-1), which can "
+            "be a sunken areaway: over wet building-years its median is "
+            f"{wall['50']:.2f} m, its 90th percentile {wall['90']:.2f} m and its 99th "
+            f"{wall['99']:.2f} m."
         ),
         "example": (
             f"Building {ex['id']}, an ordinary building chosen by a stated rule: "

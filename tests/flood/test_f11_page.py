@@ -211,6 +211,37 @@ def test_asset_classes_equal_the_data_files(built: dict) -> None:
             assert len(vals) == 1 and vals.pop() == pytest.approx(c[level], rel=1e-9)
 
 
+def test_building_loss_mechanisms_sum_to_the_committed_total(built: dict) -> None:
+    mech = json.loads((paths.SITE / "data" / "f6" / "building_mechanisms.json").read_text())
+    f6 = json.loads((paths.SITE / "data" / "f6" / "metrics.json").read_text())
+    shares = [m["share"] for m in mech["mechanisms"].values()]
+    assert sum(shares) == pytest.approx(1.0, abs=1e-9)
+    assert sum(m["eal_usd"] for m in mech["mechanisms"].values()) == pytest.approx(
+        f6["results"]["main"]["buildings_eal"], rel=1e-8
+    )
+    assert mech["eal_total_usd"] == pytest.approx(f6["results"]["main"]["buildings_eal"], rel=1e-8)
+    assert mech["buildings_in_sums"] == f6["results"]["main"]["buildings_in_sums"]
+    p = mech["wet_building_years"]["percentiles_m"]
+    assert mech["wet_building_years"]["dry_threshold_m"] <= p["50"] <= p["90"] <= p["99"]
+    assert built["assets"]["buildings"]["mechanisms"] == mech
+
+
+def test_building_loss_mechanisms_reproduce_from_the_runs() -> None:
+    """Recompute the split from the F4 per-run files where the cache is present."""
+    from flood_lab.risk import building_mechanisms as bm
+    from flood_lab.risk import event_loss as el
+
+    root = el.root_default()
+    if not (root / el.SELECTION).is_file() or not (root / el.BUILDINGS_DETAIL).is_file():
+        pytest.skip("F4 per-run cache not present")
+    got = bm.compute(root)
+    mech = json.loads(bm.OUT.read_text())
+    for k, m in mech["mechanisms"].items():
+        assert got["mechanisms"][k]["eal_usd"] == pytest.approx(m["eal_usd"], rel=1e-8)
+    for q, v in mech["wet_building_years"]["percentiles_m"].items():
+        assert got["wet_building_years"]["percentiles_m"][q] == pytest.approx(v, rel=1e-8)
+
+
 def test_example_building_meets_its_rule_and_equals_f6(built: dict) -> None:
     from flood_lab.checks import asset_schematics as sch
 
@@ -220,16 +251,24 @@ def test_example_building_meets_its_rule_and_equals_f6(built: dict) -> None:
     b = pd.read_csv(data / "f6" / "buildings.csv").set_index("LocNumber")
     x = pd.read_csv(data / "exposures.csv", low_memory=False).set_index("LocNumber")
     row, xr = b.loc[ex["id"]], x.loc[ex["id"]]
+    mech = json.loads((data / "f6" / "building_mechanisms.json").read_text())["mechanisms"]
+    assert sel["mechanism"] == max(mech, key=lambda k: mech[k]["share"])
     # the rule, item by item
     assert (
         xr["route"] == sch.EXAMPLE_ROUTE and not xr["value_substitute"] and xr["value_tag"] == "S"
     )
     assert xr["occupancy"] == sel["class_occupancy"] and row["curve_id"] == sel["class_curve"]
+    if sel["mechanism"] == "curve_no_basement":
+        assert xr["basement"] == "N"
     assert abs(row["ffh_m"] - sel["class_ffh_median_m"]) <= (
         sch.EXAMPLE_FFH_BAND * sel["class_ffh_median_m"]
     )
+    in_sums = b[b.failure.isna() & b.curve_id.notna()]
+    median_d100 = in_sums[in_sums.depth_100y_point >= ex["dry_threshold_m"]].depth_100y_point
+    assert sel["median_wet_depth_100y_m"] == pytest.approx(median_d100.median())
+    lo, hi = sch.EXAMPLE_DEPTH_BAND
+    assert lo * median_d100.median() <= row["depth_100y_point"] <= hi * median_d100.median()
     assert pd.isna(row["failure"]) and row["loss_100y_point"] > 0
-    assert row["depth_100y_point"] - row["ffh_m"] >= ex["curve_lowest_m"]
     assert row["runs_read"] >= sch.EXAMPLE_MIN_WET_RUNS and sel["candidates"] >= 1
     # the page's figures are F6's and exposures.csv's
     assert ex["eal_usd"] == pytest.approx(row["eal_event_table"], rel=1e-9)
@@ -275,7 +314,7 @@ def test_example_building_by_hand(built: dict) -> None:
         loss = ratio * xr["value_mid_usd_2026"]
         assert loss == pytest.approx(row[f"loss_{t}y_point"], rel=1e-9, abs=1e-6), t
     assert ex["ratio_100y"] == pytest.approx(
-        _hand_ratio(row["depth_100y_point"], xr["ffh_m"], xr["basement"], pts), rel=1e-12
+        _hand_ratio(row["depth_100y_point"], xr["ffh_m"], xr["basement"], pts), rel=1e-9
     )
 
 

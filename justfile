@@ -363,6 +363,10 @@ flood-page:
 flood-comparison:
     uv run python -m flood_lab.comparison
 
+# Flood lab Demo 1: how the buildings' loss arises (BD-3 floor, curve with or without basement) and wall-depth percentiles; needs the F4 per-run cache
+flood-building-mechanisms:
+    uv run --extra flood python -m flood_lab.risk.building_mechanisms
+
 # Flood lab Demo 1: side views of the two asset classes (substation, worked example building), docs and page copies
 flood-assets-figures:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
