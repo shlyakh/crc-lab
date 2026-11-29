@@ -3,19 +3,23 @@
     uv run --extra flood python -m flood_lab.risk.fa_run
 
 Each component of Hudson Avenue (S-383102724) is one exposure of a CRC event-loss table: its
-value is its share of the site's mid value [P], its impact is its own tabulated curve
-(``crc_adapter.impact`` -> ``Impact.tabulated``), and its intensity is the site's lead depth
-in each catalogue run, the same depth F6 and F7 read (after the dry threshold
-``catalogue.WET_M``). CRC evaluates each component's damage ratio and multiplies by its value
-(``EventLossTable.from_intensities``); the extension sums the components of a year, which is the
-value-weighted sum of component damage (FA2); CRC gives every mean (``AnnualLosses.distribution``).
+value is its share of the site's mid value [P] (main: shares from MISO MTEP24 unit costs, an
+assumption, MISO Midcontinent unit costs, not a New York provider; sensitivity: equal
+thirds), its impact is its own tabulated curve (``crc_adapter.impact`` ->
+``Impact.tabulated``), and its intensity is the site's lead depth in each catalogue run, the
+same depth F6 and F7 read (after the dry threshold ``catalogue.WET_M``). CRC evaluates each
+component's damage ratio and multiplies by its value (``EventLossTable.from_intensities``); the
+extension sums the components of a year, which is the value-weighted sum of component damage
+(FA2); CRC gives every mean (``AnnualLosses.distribution``).
 
 The single-curve reference is F6's own table for the site (``event_loss.substation_tables``).
-FA3 compares the two per synthetic year, for every curve family and both rules of
-``components``; FA4 raises one component (or all three) by the F7 FM1 heights.
+FA3 compares the two per synthetic year, for every curve family, both rules of ``components``
+and both share sets; FA4 raises one component (or all three) by the F7 FM1 heights.
 
-Writes ``site/flood/data/fa/``: ``components.csv`` (the three components with tags),
-``results.csv`` (rule x family x measure: EAL, avoided EAL, break-even), ``annual.csv`` (loss per
+Writes ``site/flood/data/fa/``: ``components.csv`` (the three components with tags, one row per
+share set), ``shares.json`` (the MISO-based shares: equipment list, unit costs, sweep, the
+Table 4.2-2 rebuild), ``results.csv`` (share set x rule x family x measure: EAL, avoided EAL,
+break-even), ``annual.csv`` (loss per
 run, whole asset and single curve), ``metrics.json`` (recombination, the F7 reconciliation, the
 curves for the figures).
 """
@@ -36,6 +40,7 @@ from crc_event_loss import EventLossTable, Exposure
 from flood_lab import paths
 from flood_lab.hazard import catalogue
 from flood_lab.risk import benefit_cost as bc
+from flood_lab.risk import component_shares as cshares
 from flood_lab.risk import components as comp
 from flood_lab.risk import crc_adapter, f7_run
 from flood_lab.risk import event_loss as el
@@ -49,6 +54,8 @@ VALUE_COLUMN = "value_mid_usd_2026"
 #: the life of FM1 (F7, f7-assumptions.md) [P]
 LIFE = bc.LIVES["FM1"]
 SEP = "#"
+#: installed transformer MVA for the share figure (4 units, any size) [P]
+MVA_TOTAL = tuple(float(x) for x in range(0, 801, 25))
 
 
 def component_id(site: str, name: str) -> str:
@@ -155,14 +162,21 @@ def main(argv: list[str] | None = None) -> int:
         single_eal = mx.mean_of(single_annual.component_distribution(LEAD))
         annual_cols[f"single|{fam}"] = single
         curves_out[fam] = {"curve_id": cid, "single": entries[cid]["points"]}
-        for rule in comp.RULES:
+        for rule, sset in [(r, k) for k in comp.SHARE_SETS for r in comp.RULES]:
+            components = comp.components_for(sset)
             base_curves = comp.component_curves(entries[cid]["points"], rule)
             curves_out[fam][rule] = base_curves
             eal_base = None
             for name, target, h in measures_list:
                 cv = base_curves if target == "none" else comp.with_raise(base_curves, target, h)
                 tab = composite_table(
-                    cat, depth, LEAD, value, cv, label=f"{LEAD} components, {fam}, {rule}, {name}"
+                    cat,
+                    depth,
+                    LEAD,
+                    value,
+                    cv,
+                    label=f"{LEAD} components, {fam}, {rule}, {sset}, {name}",
+                    components=components,
                 )
                 a = el.annual(tab)
                 whole = np.asarray(a.totals, float)
@@ -173,8 +187,8 @@ def main(argv: list[str] | None = None) -> int:
                 }
                 if target == "none":
                     eal_base = eal
-                    annual_cols[f"whole|{fam}|{rule}"] = whole
-                    recomb[f"{fam}|{rule}"] = {
+                    annual_cols[f"whole|{fam}|{rule}|{sset}"] = whole
+                    recomb[f"{fam}|{rule}|{sset}"] = {
                         **recombination(whole, single),
                         "eal_whole": eal,
                         "eal_single": single_eal,
@@ -184,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
                     "family": fam,
                     "curve_id": cid,
                     "rule": rule,
+                    "shares": sset,
                     "measure": name,
                     "target": target,
                     "raise_m": h,
@@ -208,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
             got = results[
                 (results.family == fam)
                 & (results.rule == "shared")
+                & (results.shares == comp.MAIN_SHARES)
                 & (results.measure == f"raise_site_{h:g}")
             ]["avoided_eal"].iloc[0]
             want = f7[(f7.family == fam) & (f7.measure == f"FM1_h{h:g}")]["avoided_eal"].iloc[0]
@@ -216,7 +232,9 @@ def main(argv: list[str] | None = None) -> int:
     # --- one-component share sweep (FA-R1): avoided EAL of a raise of one component whose share
     # is s, through CRC at each s (the other two share 1 - s equally) -----------------------
     sweep = {}
-    shares = (0.0, 0.1, 0.2, 1 / 3, 0.5, 0.7, 0.9, 1.0)
+    shares = tuple(
+        sorted({0.0, 0.1, 0.2, 1 / 3, 0.5, 0.7, 0.9, 1.0, *comp.SHARE_SETS["miso"].values()})
+    )
     fam = f7_run.REFERENCE_FAMILY
     base_curves = comp.component_curves(entries[choice[fam]]["points"], "shared")
     for target in comp.NAMES:
@@ -262,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
     ctab = pd.DataFrame(
         [
             {
+                "shares": sset,
+                "main": sset == comp.MAIN_SHARES,
                 "component": c.name,
                 "label": c.label,
                 "height_m": c.height_m,
@@ -269,13 +289,47 @@ def main(argv: list[str] | None = None) -> int:
                 "height_source": c.height_source,
                 "share": c.share,
                 "share_tag": c.share_tag,
-                "share_source": comp.SHARE_SOURCE,
+                "share_source": comp.SHARE_SOURCES[sset],
                 "value_usd_2026": c.share * value,
                 "value_tag": "P",
             }
-            for c in comp.COMPONENTS
+            for sset in comp.SHARE_SETS
+            for c in comp.components_for(sset)
         ]
     )
+    shares_doc = {
+        "label": cshares.ASSUMPTION_LABEL,
+        "source": "MISO Transmission Cost Estimation Guide for MTEP24 (facts file "
+        f"{cshares.FACTS_FILE}, facts miso_mtep24_*)",
+        "equipment_list": {
+            "positions": cshares.MAIN.positions,
+            "arrangement": cshares.MAIN.arrangement,
+            "transformers": cshares.MAIN.transformers,
+            "mva_each": cshares.MAIN.mva_each,
+            "low_side_feeders": cshares.MAIN.low_side_feeders,
+            "tags": "P",
+            "notes": cshares.MAIN_NOTES,
+        },
+        "quantities": cshares.quantities(cshares.MAIN),
+        "unit_costs_138kv_usd": {
+            **{k: cshares.unit_cost(k) for k in cshares.UNIT_ROWS},
+            "power_transformer_per_mva": cshares.transformer_per_mva(),
+        },
+        "component_of": cshares.COMPONENT_OF,
+        "allocated_pro_rata": list(cshares.COMMON_ITEMS),
+        "direct_costs_usd": cshares.direct_costs(cshares.MAIN),
+        "shares": cshares.shares(cshares.MAIN),
+        "price_year": "one guide, one dollar basis, one escalation rate (5%): the year cancels "
+        "in the ratios",
+        "sweep": cshares.sweep(),
+        "mva_total": list(MVA_TOTAL),
+        "mva_curve": cshares.mva_curve(list(MVA_TOTAL)),
+        "table_4_2_2_rebuild": {
+            f"{p}|{a}": cshares.rebuild_table_4_2_2(p, a)
+            for p in (4, 6)
+            for a in cshares.ARRANGEMENTS
+        },
+    }
     metrics = {
         "lead": {
             "id": LEAD,
@@ -290,6 +344,8 @@ def main(argv: list[str] | None = None) -> int:
         "recombine_rtol": comp.RECOMBINE_RTOL,
         "f7_reconciliation": f7_check,
         "share_sweep": {"family": fam, "shares": list(shares), "avoided_eal": sweep},
+        "share_sets": comp.SHARE_SETS,
+        "main_shares": comp.MAIN_SHARES,
         "curves": curves_out,
         "life_y": [LIFE.main, LIFE.low, LIFE.high],
         "rates": list(bc.RATES),
@@ -302,6 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out / "annual.csv", pd.DataFrame(annual_cols).to_csv(index=False, float_format="%.12g")
     )
     write_json_atomic(args.out / "metrics.json", metrics)
+    write_json_atomic(args.out / "shares.json", shares_doc)
     print(json.dumps({"out": str(args.out), "seconds": metrics["seconds"]}))
     return 0
 

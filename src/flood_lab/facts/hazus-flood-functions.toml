@@ -1,12 +1,12 @@
 id = "hazus-flood-functions"
-title = "FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus 4.0 depth-damage tables in FEMA's FAST tool"
+title = "FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus-MH 2.1 Flood Technical Manual (substation table); Hazus 4.0 depth-damage tables in FEMA's FAST tool"
 publisher = "FEMA (Hazus 7.0 Flood Model Technical Manual and Inventory Technical Manual, June 2025); open-source tool repository nhrap-hazus/FAST on GitHub"
 checked_on = "2026-11-26"
 stage = "F6"
 level = "facts"
 second_reader_stage = ""
 used_for = ["FR2", "FR3", "FM5"]
-known_biases = "Hazus 7 does not analyse electric power substations in its flood model (mapping only) and neither manual tabulates a substation depth-damage point; the substation functional depth of 4 ft is a default for a component Hazus itself does not analyse. The manuals are for Hazus 7.0 (June 2025) while the current software is 7.2. The building depth-damage values come from FAST, whose tables are Hazus 4.0 (repository no longer updated since 2022); the default function assignments match the Hazus 7 manual, but the manual gives no curve points to compare values with. Licence: GPL-3.0 (FAST), Yuri's decision of 2026-11-26; neither manual carries a licence or terms-of-use statement."
+known_biases = "The Hazus-MH 2.1 Flood Technical Manual (2011) tabulates one whole-substation damage function (Table 7.9) but defers electric power from its estimates; it is an old version. Hazus 7 does not analyse electric power substations in its flood model (mapping only) and neither manual tabulates a substation depth-damage point; the substation functional depth of 4 ft is a default for a component Hazus itself does not analyse. The manuals are for Hazus 7.0 (June 2025) while the current software is 7.2. The building depth-damage values come from FAST, whose tables are Hazus 4.0 (repository no longer updated since 2022); the default function assignments match the Hazus 7 manual, but the manual gives no curve points to compare values with. Licence: GPL-3.0 (FAST), Yuri's decision of 2026-11-26; neither manual carries a licence or terms-of-use statement."
 
 [[fact]]
 name = "identifier"
@@ -188,6 +188,26 @@ passage = "tree sizes: Building_DDF_Riverine_LUT_Hazus4p0.csv 33699, flBldgStruc
 note = "Earlier observation (F0): 'No files kept.'"
 verdict_note = ""
 
+[[fact]]
+name = "hazus21_table_7_9_substations"
+claimed = "Switchgear 3 ft above grade and control-room damage from 0 ft, as Nirandjan et al. 2024 s. 3.1.1 report FEMA's assumptions (0.91 m, onset of the flood)"
+observed = "Hazus-MH 2.1 Flood Model Technical Manual (FEMA; PDF metadata September 2011, cover undated, contributors tagged '(2.1)'), Table 7.9 'Electric Power Classifications, Functionality Thresholds and Damage Functions', printed page 7-20 (PDF page 360, landscape; the page number is cut in the text layer and follows from PDF page 361 = 7-21). Substations ESSL (Low Voltage, ESS1, ESS2), ESSM (Medium Voltage, ESS3, ESS4) and ESSH (High Voltage, ESS5, ESS6): functionality threshold depth 4 ft; percent damage by depth of flooding in feet, 0 to 10 ft: 0, 2, 4, 6, 7, 8, 9, 10, 12, 14, 15 (the same for all three). Comment: control room damaged from 0 ft and maximized at 7 ft; additional damage to cabling and incidental damage to transformers and switchgear. Footnote 2 (on the depth heading): switchgear 3 ft above grade. So the claim holds: 3 ft = 0.9144 m [I], which Nirandjan et al. print as 0.91 m (a rounding), and 7 ft = 2.1336 m [I] is their 2.13 m. It is a whole-substation curve with a comment on its components; it gives no curve per component and no value share. Compared [I] with the families of curves.yaml: Nirandjan F2 equals it within 0.0004 at 0 to 9 ft and gives 0.16 at 10 ft (3.048 m) where Table 7.9 gives 15%; the Williams and Bor curves are 0.34 to 0.62 higher somewhere on 0-10 ft. Hazus 2.1 is an old version; Hazus 7 no longer analyses substations (fact substation_damage_functions)."
+outcome = "confirmed"
+source_url = "https://www.fema.gov/sites/default/files/2020-09/fema_hazus_flood-model_technical-manual_2.1.pdf"
+passage = "Table 7.9 Electric Power Classifications, Functionality Thresholds and Damage Functions | Label Earthquake Classification Specific Occupancy Functionality Threshold Depth Percent Damage by depth of flooding in feet2 0 1 2 3 4 5 6 7 8 9 10 Comments | ESSL ESS1, ESS2 Low Voltage Substation 4 0 2 4 6 7 8 9 10 12 14 15 | ESSM ESS3, ESS4 Medium Voltage Substation 4 0 2 4 6 7 8 9 10 12 14 15 | ESSH ESS5, ESS6 High Voltage Substation 4 0 2 4 6 7 8 9 10 12 14 15 | Control room damaged starting at 0 feet, and maximized at 7' depth. Additional damage to cabling and incidental damage to transformers and switchgear. | 2 Assumes electrical switch gear is located 3-feet above grade."
+note = "File hazus-flood-functions/fema_hazus_flood-model_technical-manual_2.1.pdf, read 2026-11-28 with pdftotext -layout (page 360) after a second reader found it; the passage was checked against the file here. Used in FA for the switchgear height (3 ft = 0.9144 m [S]) and the control house at grade (damage from 0 ft [S]). Not added as a curve family: that would change the families of FR2 (a decision for Yuri)."
+verdict_note = ""
+
+[[fact]]
+name = "hazus21_electric_power_deferred"
+claimed = ""
+observed = "Section 7.2.4 (printed page 7-10, PDF page 350) of the Hazus-MH 2.1 Flood Model Technical Manual: fragility relationships for inundation were developed for substations among other facilities, but the flood model then gave damage and loss estimates for some water, wastewater, oil and natural gas facilities only; electric power and telecommunications were deferred. So Table 7.9's substation curve was tabulated but not used for estimates in Hazus 2.1 either."
+outcome = "confirmed"
+source_url = "https://www.fema.gov/sites/default/files/2020-09/fema_hazus_flood-model_technical-manual_2.1.pdf"
+passage = "Fragility relationships based on inundation have been developed for treatment plants, pump stations, vaults, substations, and telecommunications facilities. The Flood Model currently provides damage and loss estimates for select potable water, wastewater, oil, and natural gas facilities only. Electric power and telecommunications was deferred to a later date."
+note = "Same file as hazus21_table_7_9_substations, page 350."
+verdict_note = ""
+
 [[file]]
 path = "raw/wb-fema-hazus.html"
 url = "http://web.archive.org/web/20261114021132/https://www.fema.gov/flood-maps/products-tools/hazus"
@@ -299,3 +319,10 @@ url = "https://raw.githubusercontent.com/nhrap-hazus/FAST/8e285a9daf7bc762c171c6
 bytes = 35149
 sha256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 fetched_at = "2026-11-27T01:58:55Z"
+
+[[file]]
+path = "hazus-flood-functions/fema_hazus_flood-model_technical-manual_2.1.pdf"
+url = "https://www.fema.gov/sites/default/files/2020-09/fema_hazus_flood-model_technical-manual_2.1.pdf"
+bytes = 14919985
+sha256 = "476726f194ed7e0702e8d6b47ad62616c8ca78214e56e9efc848f3bd547ae669"
+fetched_at = "2026-11-28T23:50:14Z"

@@ -12,7 +12,7 @@ One card per source whose facts were read from the primary source (FS6). Require
 | [FloodNet: Sensor Deployment Metadata](floodnet-sensors.md) | facts confirmed (6 read with no claim); values recomputed by a second reader in F2 (passed) | 9 | 0 | 0 | 1 | F0 |
 | [Global Historical Climatology Network - Daily (GHCN-Daily), daily precipitation at three New York City stations](ghcn-daily.md) | facts confirmed (8 read with no claim) | 8 | 0 | 0 | 1 | F5 |
 | [Groundsource: A Dataset of Flood Events from News](groundsource.md) | facts confirmed (3 read with no claim); values recomputed by a second reader in F2 (passed) | 19 | 0 | 0 | 9 | F0 |
-| [FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus 4.0 depth-damage tables in FEMA&\#x27;s FAST tool](hazus-flood-functions.md) | facts checked: 1 confirmed, 10 read with no claim, 3 differ, 2 not checked | 11 | 3 | 2 | 2 | F6 |
+| [FEMA Hazus 7 Flood and Inventory Technical Manuals; Hazus-MH 2.1 Flood Technical Manual (substation table); Hazus 4.0 depth-damage tables in FEMA&\#x27;s FAST tool](hazus-flood-functions.md) | facts checked: 2 confirmed, 11 read with no claim, 3 differ, 2 not checked | 13 | 3 | 2 | 2 | F6 |
 | [Interruption Cost Estimate (ICE) Calculator 2.x](ice-calculator.md) | facts checked: 3 confirmed, 4 read with no claim, 2 differ | 7 | 2 | 0 | 2 | F0 |
 | [Post-tropical cyclone Ida (2021) flood map for New York City’s Jamaica Bay watershed](jamaica-bay-ida-depth-map.md) | facts confirmed (9 read with no claim) | 15 | 0 | 0 | 0 | F0 |
 | [Lidar terrain for New York City: USGS 3DEP 1 m DEM and NYC 2017 topobathymetric lidar DEM](lidar-terrain.md) | facts checked: 4 confirmed, 6 read with no claim, 2 differ, 3 not checked | 10 | 2 | 3 | 1 | F0 |
@@ -33,7 +33,7 @@ One card per source whose facts were read from the primary source (FS6). Require
 | [RainyDay stochastic storm transposition](rainyday.md) | facts checked: 3 confirmed, 2 read with no claim, 1 differ, 1 not checked | 5 | 1 | 1 | 3 | F0 |
 | [Deltares SFINCS v2.5.0, Docker images and hydromt-sfincs](sfincs-release.md) | facts checked: 2 confirmed, 4 read with no claim, 4 differ, 1 not checked | 6 | 4 | 1 | 3 | F0 |
 | [SPHERE&\#x27;s copy of the Hazus flood depth-damage tables (flBldgDmgFn, flContDmgFn, flInvDmgFn, flDmgXRef)](sphere-hazus-data.md) | facts confirmed (10 read with no claim) | 10 | 0 | 0 | 2 | F6 |
-| [Public figures for the replacement or construction cost of electrical substations, by voltage class](substation-cost-sources.md) | facts checked: 4 confirmed, 2 not checked | 4 | 0 | 2 | 8 | F1 |
+| [Public figures for the replacement or construction cost of electrical substations, by voltage class](substation-cost-sources.md) | facts checked: 4 confirmed, 5 read with no claim, 2 not checked | 9 | 0 | 2 | 8 | F1 |
 | [Nirandjan et al. 2024 physical vulnerability database, Table D2 version 1.1.0](substation-curves-nirandjan.md) | facts checked: 6 confirmed, 2 read with no claim, 1 not checked | 8 | 0 | 1 | 2 | F0 |
 | [Williams et al. 2025; Bor et al. 2026; Karagiannakis et al. 2025](substation-curves-other.md) | facts confirmed (10 read with no claim) | 19 | 0 | 0 | 4 | F0 |
 | [USACE Civil Works Construction Cost Index System (CWCCIS), EM 1110-2-1304: cost indices by feature code, tables revised 31 March 2026](usace-cwccis.md) | facts confirmed (7 read with no claim) | 15 | 0 | 0 | 0 | F6 |

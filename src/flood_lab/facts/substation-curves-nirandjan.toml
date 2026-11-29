@@ -55,7 +55,7 @@ observed = "Section 3.1.1 (Energy, under 3.1 Flooding) attributes the substation
 outcome = "confirmed"
 source_url = "https://nhess.copernicus.org/articles/24/4341/2024/nhess-24-4341-2024.html"
 passage = "FEMA (2013) considers transmission (138–765 kV) and subtransmission (34.5–161 kV) substations, categorized as small (low voltage: 34.5–150 kV), medium (medium voltage: 150–350 kV), and large (high voltage: >350 kV). The shapes of the vulnerability curves for the three categories of substations are identical [F2.1–3]. The general assumptions on which the curves are developed are as follows: electrical switch gear is located at a height of 0.91 m a.g.l. (above ground level), damage to the control room starts at the onset of the flood and is maximized when it reaches a water level of 2.13 m, and electrical components (e.g. cabling, transformers, and switchgear) are also damaged."
-note = "Used in FA for the switchgear height (0.91 m) and for a control house at grade. A secondary report of FEMA 2013; the primary manual and a second reader (FS4) are still to do. Article licence CC BY 4.0 (page statement)."
+note = "Used in FA for the switchgear height (0.91 m) and for a control house at grade. A secondary report of FEMA 2013. The primary manual (Hazus-MH 2.1 Flood Technical Manual, Table 7.9, p. 7-20) was read on 2026-11-28 after a second reader found it: fact hazus21_table_7_9_substations in hazus-flood-functions.toml; its switchgear height is 3 ft (0.9144 m), of which 0.91 m is a rounding. Article licence CC BY 4.0 (page statement)."
 verdict_note = ""
 
 [[fact]]

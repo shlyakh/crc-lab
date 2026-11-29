@@ -531,20 +531,38 @@ the components is the whole asset's loss:
 
 The component curves come from the site's single curve r of each family (FR2) by a stated rule:
 
-    FA-R1 shared (main):              r_k(d) = r(d)              (heights already inside r)
+    FA-R1 shared (main, accepted 2026-11-28): r_k(d) = r(d)      (heights already inside r)
     FA-R2 Hazus Eq. 9-1 (sensitivity): r_k(d) = r(d − h_k), 0 where d < h_k
 
 FA-R1 gives back r exactly (Σ s_k = 1); FA-R2 gives less wherever d < max h_k.
 
-**Parameters:** switchgear 0.91 m (FEMA 2013 via Nirandjan et al. 2024 §3.1.1, **[S]**); control house
-and transformers 0 m, shares 1/3 each, both rules (**placeholders**). Value V = the site's mid value
-(**placeholder**, FD4).
+**Value shares (accepted 2026-11-28).** s_k = D_k / Σ_j D_j, with D_k the direct cost of component k
+from MISO's MTEP24 unit costs (Tables 2.3-2 to 2.3-13, **[S]**) times an assumed equipment list
+(**[P]**): MISO's own 138 kV new-substation template (Table 3.2-5: 6 positions, breaker-and-a-half: 9
+breakers, 18 disconnect switches, 8 voltage-transformer sets, 16 bus supports, 1 control enclosure, 11
+relay panels, 300 ft trench, 4,500 ft conduit, 60,000 ft control cable) and 4 × 93 MVA transformers
+(Con Edison's Idlewild design, by analogy) at $5,050/MVA (138 to 69 kV, standing in for 138/27 kV,
+which the guide does not price). Control house = enclosure, relay panels, cable, conduit, trench;
+switchgear = breakers, switches, bus, voltage transformers; transformers = $/MVA × MVA. Site work,
+access road, deadends, land, overheads, contingency and AFUDC are allocated pro rata, so they leave
+s_k unchanged; one guide and one escalation rate, so the price year cancels. Result: control house
+0.373, switchgear 0.376, transformers 0.251. **An assumption: MISO Midcontinent unit costs, not a New
+York provider.** Equal thirds are the sensitivity. A one-at-a-time sweep (MISO's six templates,
+2 to 5 transformers, 45 to 150 MVA each, 17 or 50 low-side feeders at 69 kV unit costs) gives
+switchgear 0.27 to 0.56 and transformers 0.10 to 0.35.
 
-**Weakness.** No source read gives per-component curves or value shares, so under FA-R1 a component is
-only a share of the site; FA-R2 counts the switchgear height a second time on a curve that already
+**Parameters:** switchgear 3 ft = 0.9144 m (Hazus-MH 2.1 Flood TM Table 7.9 footnote 2, **[S]**;
+Nirandjan et al. 2024 §3.1.1 print 0.91 m); control house 0 m (same table: control-room damage from
+0 ft, **[S]**, read as a floor at grade **[P]**); transformers 0 m (**placeholder**). Value V = the
+site's mid value (**placeholder**, FD4).
+
+**Weakness.** No source read gives per-component curves, so under FA-R1 a component is only a share of
+the site; the shares rest on outdoor Midcontinent transmission-substation costs and leave out the 27 kV
+feeder switchgear of a New York area substation (the guide's lowest class is 69 kV); FA-R2 counts the switchgear height a second time on a curve that already
 contains it. The three components see one depth (no spread over the site).
 
-**Code:** `src/flood_lab/risk/components.py`, `src/flood_lab/risk/fa_run.py` (`composite_table`).
+**Code:** `src/flood_lab/risk/components.py`, `src/flood_lab/risk/component_shares.py` (shares),
+`src/flood_lab/risk/fa_run.py` (`composite_table`).
 
 ## 25. Recombination test and a measure on one component
 
@@ -553,7 +571,7 @@ contains it. The three components see one depth (no spread over the site).
 **Rule.** Recombination: per synthetic year and family, |L_components − L_single| / max(L_single, 1 USD),
 with L_single the F6 table's loss of the site; tolerance 1e-12 (**placeholder**: rounding of three
 products against one). Under FA-R2 the ratio of EALs is reported with its cause (1 − s_switchgear when no
-depth reaches 0.91 m). Measure on one component: FM1 (entry 20) on r_j only, r_j*(d) = r_j(d − Δ); the
+depth reaches 0.9144 m: 0.624 with the MISO-based shares, 2/3 with equal thirds). Measure on one component: FM1 (entry 20) on r_j only, r_j*(d) = r_j(d − Δ); the
 avoided EAL is CRC's mean without minus with, break-even = avoided EAL × annuity factor (entry 21). Raising
 all three is F7's FM1 for the site and is checked against F7's output. Under FA-R1 a one-component raise
 avoids exactly s_j times the site raise; it is also run over s_j from 0 to 1 (the other two share 1 − s_j).

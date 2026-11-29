@@ -2,25 +2,27 @@
 two rules that give each component its own depth-damage curve (CH-11, requirements FA1-FA5).
 
 A component has a height above ground, a share of the site's value and a curve. No source read
-for this lab gives per-component substation curves or value shares (FA5), so the shares and the
-curves are placeholders **[P]**; the curves are made from the site's single curve of FR2 by a
-stated rule, never fitted to the single-curve result.
+for this lab gives per-component substation curves (FA5), so the curves are placeholders
+**[P]**, made from the site's single curve of FR2 by a stated rule, never fitted to the
+single-curve result. The value shares are derived from MISO unit costs, an assumption **[P]**.
 
-* **Heights.** Switchgear at 0.91 m above ground: the assumption FEMA (2013, Hazus flood model
-  technical manual) built its substation curve on, as Nirandjan et al. 2024 section 3.1.1 report
-  it ("electrical switch gear is located at a height of 0.91 m a.g.l.") **[S]** (facts file
-  ``substation-curves-nirandjan``, fact ``section_3_1_1``; the Hazus manual itself was not read).
-  Control house at 0 m: the same passage, "damage to the control room starts at the onset of the
-  flood" **[S]**, read as a floor at grade **[P]**. Transformers at 0 m **[P]**: no source gives
-  their height; Hazus 7 lists the equipment height of every substation class as 0 ft (Inventory
-  TM Table 9-13, facts file ``hazus-flood-functions``), which is a site figure, not a transformer's.
-* **Value shares.** One third each **[P]**: with nothing read on the split, equal shares are the
-  rule. The results of a one-component measure scale with its share and are also shown over the
-  whole range 0 to 1.
-* **Rule FA-R1, "shared" (main case).** Every component carries the site's single curve of its
-  family, on depth above ground, unchanged. The single curve already describes a substation with
-  its equipment where FEMA put it (switchgear at 0.91 m), so the heights are not applied a second
-  time. Value-weighted, the components give back the single curve exactly (shares sum to 1).
+* **Heights.** Switchgear 3 ft (0.9144 m) above grade: footnote 2 of Hazus-MH 2.1 Flood Technical
+  Manual Table 7.9, p. 7-20 ("Assumes electrical switch gear is located 3-feet above grade.")
+  **[S]** (facts file ``hazus-flood-functions``, fact ``hazus21_table_7_9_substations``, read at
+  the original on 2026-11-28 after a second reader found it); Nirandjan et al. 2024 section 3.1.1
+  report it as 0.91 m, a rounding. Control house at 0 m: the same table's comment, "Control room
+  damaged starting at 0 feet" **[S]**, read as a floor at grade **[P]**. Transformers at 0 m
+  **[P]**: no source gives their height; Hazus 7 lists the equipment height of every substation
+  class as 0 ft (Inventory TM Table 9-13), which is a site figure, not a transformer's.
+* **Value shares (accepted by Yuri, 2026-11-28).** From MISO's MTEP24 unit costs and an assumed
+  equipment list (``component_shares``): an **assumption, MISO Midcontinent unit costs, not a New
+  York provider** **[P]**. Equal thirds **[P]** stay as a sensitivity (``SHARE_SETS``). The
+  results of a one-component measure scale with its share and are also shown over 0 to 1.
+* **Rule FA-R1, "shared" (main rule, accepted by Yuri on 2026-11-28).** Every component
+  carries the site's single curve of its family, on depth above ground, unchanged. The single
+  curve already describes a substation with its equipment where FEMA put it (switchgear at
+  3 ft), so the heights are not applied a second time. Value-weighted, the components give back
+  the single curve exactly (shares sum to 1).
 * **Rule FA-R2, "Hazus equation 9-1" (sensitivity).** Every component carries the single curve
   read at depth minus the component's height, as Hazus reads a utility component's damage
   ("depth minus equipment height", Flood TM Eq. 9-1, p. 9-3 to 9-4, for the utility components
@@ -39,6 +41,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from flood_lab.risk import component_shares as cs
 from flood_lab.risk import measures
 
 
@@ -53,43 +56,64 @@ class Component:
     share_tag: str
 
 
-#: FEMA 2013 via Nirandjan et al. 2024 section 3.1.1 [S] (facts substation-curves-nirandjan)
-SWITCHGEAR_HEIGHT_M = 0.91
+#: Hazus-MH 2.1 Flood TM Table 7.9 footnote 2: 3 ft above grade [S]
+SWITCHGEAR_HEIGHT_FT = 3.0
+SWITCHGEAR_HEIGHT_M = SWITCHGEAR_HEIGHT_FT * 0.3048
 EQUAL_SHARE = 1.0 / 3.0
-SHARE_SOURCE = "no source read gives a split; equal shares [P]"
+_MISO = cs.shares(cs.MAIN)
+#: value shares by set: "miso" (main, accepted 2026-11-28) and "equal" (sensitivity) [P]
+SHARE_SETS: dict[str, dict[str, float]] = {
+    "miso": dict(_MISO),
+    "equal": {"control_house": EQUAL_SHARE, "switchgear": EQUAL_SHARE, "transformers": EQUAL_SHARE},
+}
+MAIN_SHARES = "miso"
+SHARE_SET_NAMES = {
+    "miso": "MISO MTEP24 unit costs (" + cs.ASSUMPTION_LABEL + ")",
+    "equal": "equal thirds (sensitivity)",
+}
+SHARE_SOURCES = {
+    "miso": "MISO MTEP24 unit costs x assumed 138 kV equipment list (component_shares.MAIN); "
+    + cs.ASSUMPTION_LABEL,
+    "equal": "equal shares, the rule with nothing read on the split (sensitivity)",
+}
+SHARE_SOURCE = SHARE_SOURCES[MAIN_SHARES]
 
-COMPONENTS: tuple[Component, ...] = (
-    Component(
+_HEIGHTS = (
+    (
         "control_house",
         "control house",
         0.0,
         "P",
-        "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: control-room damage starts at flood onset "
-        "[S]; read as a floor at grade [P]",
-        EQUAL_SHARE,
-        "P",
+        "Hazus-MH 2.1 Flood TM Table 7.9 comment: 'Control room damaged starting at 0 feet' [S]; "
+        "read as a floor at grade [P]",
     ),
-    Component(
+    (
         "switchgear",
         "switchgear",
         SWITCHGEAR_HEIGHT_M,
         "S",
-        "FEMA 2013 via Nirandjan et al. 2024 s. 3.1.1: 'electrical switch gear is located at a "
-        "height of 0.91 m a.g.l.' (Hazus manual not read; no second reader)",
-        EQUAL_SHARE,
-        "P",
+        "Hazus-MH 2.1 Flood TM Table 7.9 footnote 2 (p. 7-20): 'Assumes electrical switch gear is "
+        "located 3-feet above grade.' (read at the original; Nirandjan et al. 2024 s. 3.1.1 "
+        "print 0.91 m)",
     ),
-    Component(
+    (
         "transformers",
         "transformers",
         0.0,
         "P",
         "no source; Hazus 7 Inventory TM Table 9-13 gives 0 ft equipment height for the whole "
         "substation classes",
-        EQUAL_SHARE,
-        "P",
     ),
 )
+
+
+def components_for(share_set: str = MAIN_SHARES) -> tuple[Component, ...]:
+    """The three components with the value shares of ``share_set`` (all shares [P])."""
+    sh = SHARE_SETS[share_set]
+    return tuple(Component(n, lab, h, ht, hs, sh[n], "P") for n, lab, h, ht, hs in _HEIGHTS)
+
+
+COMPONENTS: tuple[Component, ...] = components_for(MAIN_SHARES)
 NAMES = tuple(c.name for c in COMPONENTS)
 RULES = ("shared", "eq9_1")
 RULE_NAMES = {
