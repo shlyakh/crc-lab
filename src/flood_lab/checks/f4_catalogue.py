@@ -19,9 +19,10 @@ incomplete its runs carry interim weights (``catalogue.weights``) and the figure
   cells non-decreasing before the clean-up is computed from ``catalogue.depth_at`` output before
   ``make_non_decreasing``.
 * **Point route**: the substation sites at the centroid of their outlines and the buildings at
-  their footprint centroid -> ``crc_load.points_table`` -> ``load_points``. The first 500
-  buildings are timed first; the full set is loaded only if that time extrapolates to under
-  ``POINTS_FULL_MAX_S``, otherwise the record says so (no silent subsample).
+  their footprint centroid (only where CRC holds the curve: the depths are the lead depth and the
+  wall-band depth of ``at_assets``, rule D-1) -> ``crc_load.points_table`` -> ``load_points``.
+  The first 500 buildings are timed first; the full set is loaded only if that time
+  extrapolates to under ``POINTS_FULL_MAX_S``, otherwise the record says so (no silent subsample).
 * **Rainfall**: the catalogue's 3-hour annual maxima at the study box (RainyDay's
   ``*_FreqAnalysis.csv``) at return period ``M / rank`` (RainyDay's own convention), Atlas 14
   AMS 3-hr with its 90% band, AORC observed box maxima at Weibull plotting positions.

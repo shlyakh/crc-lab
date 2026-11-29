@@ -56,6 +56,20 @@ Fifteen minutes. Each item names the exhibit it needs; §4 lists the exhibits.
 
 If the slot shrinks, drop the live re-run first, then E8.
 
+**Running order from 2026-11-29 (CH-35, Yuri).** The talk opens with why CRC and the two asset classes;
+where this table and the one above disagree, this one holds. The draft outline with what is said is
+`docs/flood/demo1-outline.md`.
+
+| Minutes | Item | Exhibit |
+| --- | --- | --- |
+| 0–3 | **Why CRC, where it sits among other frameworks, the two asset classes** (with the component split) | Comparison table (`docs/research/framework-comparison.md`); "Two asset classes" and the two schematics; E8 |
+| 3–7 | **The question and the answer** | E1, E2 |
+| 7–11 | **How do you know** | E3, E4 (the F3 calibration card), E5 (the FloodNet clock) |
+| 11–13 | **What CRC did and what was added; one live re-run** | E6, E7, E9 |
+| 13–15 | **Asks and what comes next** | none |
+
+If the slot shrinks, drop the live re-run first, then shorten "How do you know" to the stage card.
+
 ## 4. Exhibits Demo 1 needs
 
 | ID | Exhibit | Comes from | State on Monday night |

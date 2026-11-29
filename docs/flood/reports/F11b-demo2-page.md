@@ -19,8 +19,8 @@ lab is named (the generator refuses to write a file that does).
   written (0.6085 reads 0.609, as in CH-33); the page's JS rounds the same way.
 - **Shared helpers.** The chart and format helpers of `site/flood/flood.js` moved to
   `site/flood/charts.js` (an ES module both pages import); `plot` gained square dots and a dot radius.
-  The Demo 1 page is otherwise unchanged except a header link "Trigger page (draft)". Its tests and
-  smoke pass.
+  The Demo 1 page is otherwise unchanged: it has no link to this page (removed at the coordinator's
+  word, 2026-11-29: Demo 1 is on Tuesday and this page is unreviewed). Its tests and smoke pass.
 - **Figures.** Four charts are drawn live with the shared `plot` (storm scatter, calibration, payout
   frequency, the day against its triggers); section 6 shows the check records as cards. Two
   figures that exist only as PNGs (F9's six held-out storms; F8's day-by-source strip) are shown from the test gallery's copies
@@ -92,8 +92,7 @@ The opening as generated:
    emulator sees no solver output there". Keep it, or drop the column for the block row?
 5. **Expected annual loss tiles in section 2** ($88.9 M solver, $85.9 M with the emulator's years):
    keep as "what the emulator changes in money", or leave loss to the Demo 1 page?
-6. **Link from the Demo 1 page** ("Trigger page (draft)" in its header): keep it before Tuesday, or
-   remove it until Demo 2 is reviewed?
+6. **Link from the Demo 1 page:** none for now; add one after Demo 2 is reviewed?
 
 ## Checks
 
@@ -102,7 +101,8 @@ The opening as generated:
   words; the dots drawn equal `page2.json` for the storm scatter, the calibration bins, the payout
   frequencies and the day's indices; paid/unpaid per index; no person of the lab named; no sideways
   scroll at 390 px; no console messages).
-- `tools/smoke-flood.mjs` (Demo 1): 32 checks pass after the move of the helpers.
+- `tools/smoke-flood.mjs` (Demo 1): all 51 checks pass after the merge of main (6b8ad3c) and the move of
+  the helpers.
 - `tests/flood/test_f11b_page2.py`: 10 tests.
 - `tools/ci.sh` ends in "ci: all checks passed".
 

@@ -28,10 +28,12 @@ import pandas as pd
 from lab_common.io import write_text_atomic
 
 from . import depth_scale, paths
+from .checks import asset_schematics as schematics
+from .comparison import TAGS as COMPARISON_TAGS
 from .facts import load_all, summary
 from .gallery import load_records
 from .risk import benefit_cost as bc
-from .risk.measures import FM8_HEIGHT_M
+from .risk.measures import FM1_HEIGHTS_M, FM8_HEIGHT_M
 
 DATA = paths.SITE / "data"
 OUT = DATA / "page.json"
@@ -59,6 +61,17 @@ FINDING_EVENTS = "floodnet_events.csv"
 #: the New York day of Hurricane Ida's first rain, the day the finding follows (F2-sources.md, §3)
 FINDING_DAY = "2021-09-01"
 FINDING_REPORT = "docs/flood/reports/F2-sources.md"
+#: the "CRC and other frameworks" table: written on another branch; shown only when committed
+COMPARISON = DATA / "comparison.json"
+#: the tag of a cell tested here, the point of that table (``flood_lab.comparison``)
+TESTED_TAG = COMPARISON_TAGS["tested"]
+#: building routes of exposures.csv in the order the page lists them, with how each is valued
+ROUTES = (
+    ("nsi", "NSI val_struct"),
+    ("nsi suffix", "NSI val_struct, occupancy by the suffix step (A-1)"),
+    ("pluto", "PLUTO lot class to a Hazus class, Hazus cost per ft² x floor area (A-2, A-8)"),
+    ("neighbour", "class of the neighbours, Hazus cost per ft² x floor area (A-6, A-8)"),
+)
 #: the FP10 record changes with every live re-run; the page shows it from its own card instead
 RERUN_RECORD = "f11-rerun"
 
@@ -196,6 +209,208 @@ def _family_name(fam: str) -> str:
     from .risk.event_loss import FAMILY_NAMES
 
     return FAMILY_NAMES[fam]
+
+
+def comparison_block(path: Path = COMPARISON) -> dict[str, Any] | None:
+    """The "CRC and other frameworks" table, when ``comparison.json`` is committed, else None.
+
+    The file is ``python -m flood_lab.comparison``'s output: ``columns`` (header strings, the
+    framework first), ``rows`` (``{"framework", "cells": [{"text", "tag", "refs"}]}``, one cell per
+    column after the first), ``tags`` (the tag names a cell may carry), ``source`` (the note) and
+    ``note``. References are not resolved here: the page links the note."""
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    columns, rows, tags = doc.get("columns"), doc.get("rows"), doc.get("tags")
+    if not (isinstance(columns, list) and len(columns) > 1 and isinstance(rows, list)):
+        raise ValueError(f"{path.name}: needs a list 'columns' and a list 'rows'")
+    if not isinstance(tags, list) or not tags:
+        raise ValueError(f"{path.name}: needs a list 'tags'")
+    out = []
+    for row in rows:
+        cells = row.get("cells") if isinstance(row, dict) else None
+        if not isinstance(cells, list) or len(cells) != len(columns) - 1:
+            raise ValueError(f"{path.name}: row {row!r:.60} needs one cell per column")
+        for cell in cells:
+            if cell.get("tag") not in tags:
+                raise ValueError(f"{path.name}: unknown tag {cell.get('tag')!r}")
+        out.append(
+            {
+                "framework": str(row["framework"]),
+                "cells": [{"text": str(c["text"]), "tag": c["tag"]} for c in cells],
+            }
+        )
+    return {
+        "columns": [str(c) for c in columns],
+        "rows": out,
+        "tags": tags,
+        "tested_tag": TESTED_TAG,
+        "source": str(doc.get("source", "")),
+        "note": str(doc.get("note", "")),
+    }
+
+
+def assets_block(root: Path, d: dict[str, Any]) -> dict[str, Any]:
+    """Two asset classes (Demo 1 opening): counts, value basis, curves, depth, what is left out,
+    the worked example building, and the component split of the lead substation (FA)."""
+    data = root / DATA.relative_to(paths.ROOT)
+    x = d["exposures"]
+    f6, f7 = d["f6"], d["f7"]
+    spec = schematics.spec(root)
+    # substations
+    subs = x[x.asset_type == "substation"]
+    removed = subs[subs.route != "substation"]
+    kept = subs[subs.route == "substation"]
+    in_sums = f6["failures"]["substations"]["with_value_and_curve"]
+    without = [s for s in f6["failures"]["substations"]["without"] if s in kept.index]
+    valued = kept[kept.value_mid_usd_2026.notna()]
+    classes = {}
+    for loc, r in valued.iterrows():
+        cls = re.search(r"placeholder for class '(\w+)'", str(r["value_source"]))[1]
+        parts = dict(re.findall(r"\b(low|mid|high) = ([^;]+)", str(r["value_source"])))
+        c = classes.setdefault(
+            cls,
+            {
+                "class": cls,
+                "sites": [],
+                "low": float(r["value_low_usd_2026"]),
+                "mid": float(r["value_mid_usd_2026"]),
+                "high": float(r["value_high_usd_2026"]),
+                "low_source": parts["low"],
+                "high_source": parts["high"],
+                "mid_rule": parts["mid"],
+                "tag": str(r["value_tag"]),
+            },
+        )
+        c["sites"].append(f7["site_names"].get(loc, loc))
+    lead_depth = "the depth exceeded on 25 m² of the site's open ground (lead depth [P])"
+    sub_routes = f6["routes"]["substations"]["low"]
+    substations = {
+        "count": len(subs),
+        "kept": len(kept),
+        "in_sums": in_sums,
+        "removed": [
+            {
+                "id": loc,
+                "name": str(d["assets"].loc[loc, "LocName"]),
+                "reason": str(r["notes"]).split(": ", 1)[-1].split(". ")[0],
+            }
+            for loc, r in removed.iterrows()
+        ],
+        "left_out": [
+            {
+                "id": loc,
+                "name": f7["site_names"].get(loc, loc),
+                "reason": "no value and no stated role, so no curve (C-5); an open-air "
+                "transformer yard that may serve a plant beside it (F1)",
+            }
+            for loc in without
+        ],
+        "value_classes": sorted(classes.values(), key=lambda c: c["mid"]),
+        "families": [{"id": f, "name": _family_name(f)} for f in FAMILIES],
+        "depth": lead_depth,
+        "depth_point_compared": sub_routes["point"]["assets_compared"],
+        "depth_grid_compared": sub_routes["grid"]["assets_compared"],
+    }
+    # buildings
+    b = x[x.asset_type == "building"]
+    routes = []
+    for route, basis in ROUTES:
+        rows = b[b.route == route]
+        routes.append(
+            {
+                "route": route,
+                "basis": basis,
+                "count": len(rows),
+                "tag": "/".join(sorted(set(rows.value_tag.dropna()))),
+                "value_total": float(rows.value_mid_usd_2026.sum()),
+                "value_median": float(rows.value_mid_usd_2026.median()),
+            }
+        )
+    main = f6["results"]["main"]
+    bl_routes = f6["routes"]["buildings"]
+    buildings = {
+        "count": len(b),
+        "in_sums": main["buildings_in_sums"],
+        "left_out": main["buildings_left_out"],
+        "left_out_by_reason": f6["failures"]["by_reason"],
+        "left_out_value": f6["failures"]["value_of_failed_buildings"],
+        "value_in_sums": main["buildings_value_in_sums"],
+        "routes": routes,
+        "with_curve": int((b.curve_id.notna() & (b.curve_id != "")).sum()),
+        "curves_used": int(b.curve_id.dropna().nunique()),
+        "curve_source": "Hazus structure curves as SPHERE ships them (C-1), FAST's default "
+        "assignment from occupancy, storeys and basement (C-2)",
+        "depth": "the deepest readable 1 m pixel in a 2 m band around the walls, each "
+        "catalogue run (point route)",
+        "depth_point_compared": bl_routes["point"]["assets_compared"],
+        "depth_grid_compared": bl_routes["grid"]["assets_compared"],
+        "dry_threshold_m": f6["dry_threshold_m"],
+        "mechanisms": json.loads((data / "f6" / "building_mechanisms.json").read_text()),
+    }
+    # the component split (FA): shares and heights, recombination, one component against the site
+    fa = json.loads((data / "fa" / "metrics.json").read_text())
+    res = pd.read_csv(data / "fa" / "results.csv")
+    fam = f7["reference_family"]
+    life = bc.LIVES["FM1"].main
+    raises = []
+    for h in FM1_HEIGHTS_M:
+        sel = res[
+            (res.family == fam)
+            & (res["rule"] == "shared")
+            & (res.shares == fa["main_shares"])
+            & (res.raise_m == h)
+        ].set_index("target")
+        site_avoided = float(sel.loc["site", "avoided_eal"])
+        for target in ("site", *(c["name"] for c in spec["substation"]["components"])):
+            r = sel.loc[target]
+            raises.append(
+                {
+                    "height_m": h,
+                    "target": target,
+                    "avoided_eal": float(r["avoided_eal"]),
+                    "share_of_site": float(r["avoided_eal"]) / site_avoided,
+                    "break_even_7": float(r["break_even_0.07_main"]),
+                    "break_even_31": float(r["break_even_0.031_main"]),
+                }
+            )
+    rec = fa["recombination"]
+    components = {
+        "site": fa["lead"]["id"],
+        "family": fam,
+        "family_name": _family_name(fam),
+        "life_y": life,
+        "value_mid": fa["lead"]["value_mid_usd_2026"],
+        "components": spec["substation"]["components"],
+        "share_label": spec["substation"]["share_label"],
+        "recombination": [
+            {
+                "family": f,
+                "name": _family_name(f),
+                "eal_single": rec[f"{f}|shared|{fa['main_shares']}"]["eal_single"],
+                "eal_whole": rec[f"{f}|shared|{fa['main_shares']}"]["eal_whole"],
+                "max_rel_difference": rec[f"{f}|shared|{fa['main_shares']}"]["max_rel_difference"],
+                "eq9_1_ratio": rec[f"{f}|eq9_1|{fa['main_shares']}"]["whole_over_single_total"],
+            }
+            for f in FAMILIES
+        ],
+        "tolerance": fa["recombine_rtol"],
+        "raises": raises,
+    }
+    return {
+        "substations": substations,
+        "buildings": buildings,
+        "example": spec["building"],
+        "schematics": {
+            "files": spec["files"],
+            "captions": spec["captions"],
+            "sources": spec["sources"],
+            "stamp": spec["stamp"],
+            "substation": spec["substation"],
+        },
+        "components": components,
+        "comparison": comparison_block(root / COMPARISON.relative_to(paths.ROOT)),
+    }
 
 
 def breakeven_block(site: dict[str, Any]) -> dict[str, Any]:
@@ -501,10 +716,72 @@ def captions(page: dict[str, Any]) -> dict[str, str]:
             "Limit: the day rule matters wherever floods are matched to storm days; it changes "
             "no depth."
         ),
+        **asset_captions(page),
         "rerun": (
             "One substation and one raise height through the F6 and F7 route in one command "
             "(FP10); the card and its test record are rewritten. Limit: as the card above; the "
             "re-run checks itself against F6 and F7."
+        ),
+    }
+
+
+def asset_captions(page: dict[str, Any]) -> dict[str, str]:
+    a = page["assets"]
+    sub, bld, ex, comp = a["substations"], a["buildings"], a["example"], a["components"]
+    n, m = page["catalogue"]["runs"], page["catalogue"]["M"]
+    spread = [c["high"] / c["low"] for c in sub["value_classes"]]
+    subst = sum(r["count"] for r in bld["routes"] if r["tag"] != "S")
+    wall = bld["mechanisms"]["wet_building_years"]["percentiles_m"]
+    one = next(r for r in comp["raises"] if r["target"] != "site")
+    shares = ", ".join(f"{c['label']} {_pct(c['share'])}" for c in comp["components"])
+    return {
+        "assets": (
+            f"The study area holds {sub['count']} substation records and {bld['count']:,} "
+            f"buildings. {sub['in_sums']} substations and {bld['in_sums']:,} buildings carry a "
+            "loss; the rest are named below with the reason. Limit: rain only, N = "
+            f"{n} catalogue storms, M = {m:,} synthetic years."
+        ),
+        "assets_substations": (
+            "Limit: no public figure gives the replacement value of any of these sites; each "
+            "range is a placeholder [P] between a grid operator's new outdoor substation and "
+            f"Con Edison's new indoor one, a factor of {min(spread):.0f} to {max(spread):.0f} "
+            "from low to high (FD4). The curve families are our construction from published "
+            "points [P], and they disagree widely (requirements §10)."
+        ),
+        "assets_buildings": (
+            f"Limit: {subst:,} building values are substitutes computed here [I] (Hazus cost per "
+            "ft², no location factor, not depreciated), the others are NSI's [S]; "
+            f"{bld['left_out']} buildings are left out of every sum, never counted as zero. "
+            f"Below {bld['dry_threshold_m']:g} m at the wall a building counts as dry (BD-6) [P]. "
+            "Building depth is the deepest 1 m pixel in a 2 m band at the walls (D-1), which can "
+            "be a sunken areaway: over wet building-years its median is "
+            f"{wall['50']:.2f} m, its 90th percentile {wall['90']:.2f} m and its 99th "
+            f"{wall['99']:.2f} m."
+        ),
+        "example": (
+            f"Building {ex['id']}, an ordinary building chosen by a stated rule: "
+            f"{ex['selection']['rule']} ({ex['selection']['candidates']} candidates; median "
+            f"expected annual loss of the {ex['selection']['wet_buildings']:,} wet buildings "
+            f"{_usd(ex['selection']['median_wet_eal_usd'])}). Limit: one building; its loss "
+            "rests on one Hazus curve and the depth at its wall in each of the "
+            f"{page['catalogue']['runs']} catalogue runs; "
+            "a test recomputes its 1-in-100 loss by hand from the committed figures."
+        ),
+        "comparison": (
+            "Limit: cells not tested here were read at each project's own documentation on "
+            "2026-11-29 and are unverified until checked by a second reader; no ranking is "
+            "intended."
+        ),
+        "components": (
+            f"{a['schematics']['substation']['name']} as three subsystems: {shares} of the "
+            f"replacement value [P] ({comp['share_label']}; equal thirds as the sensitivity). "
+            "A one-component raise avoids exactly its value share of what raising the whole site "
+            "avoids, by construction: there is one depth per site and no sourced component "
+            f"curves (here {_pct(one['share_of_site'])} for the "
+            f"{one['target'].replace('_', ' ')}). "
+            "Limit: the component curves are placeholders [P]; the split adds no new physics, "
+            f"only the route through CRC; {comp['family_name']}, mid value [P]; 3.1% is not a "
+            "FEMA rate."
         ),
     }
 
@@ -545,6 +822,7 @@ def build(root: Path = paths.ROOT) -> dict[str, Any]:
         "finding": finding_block(root),
         "limits": limits(root / REQUIREMENTS.relative_to(paths.ROOT)),
     }
+    page["assets"] = assets_block(root, d)
     page["breakeven"] = sites[lead]["breakeven"]
     page["captions"] = captions(page)
     return _round(page)

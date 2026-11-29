@@ -6,11 +6,14 @@ catastrophe-modelling practice. Source code was read at the versions below. The 
 were checked against the code by the main session (marked ✓); the rest come from the research
 agents' reading and are cited, but were not checked line by line.
 
+OpenQuake version and CLIMADA interpolation corrected 2026-11-29 after
+`docs/research/framework-comparison.md` §8.
+
 | Framework | Version read | Licence |
 |---|---|---|
 | CLIMADA (`climada_python`, ETH Zürich) | 6.2.0, commit cc0b21516a15 (2026-11-06) | GPL-3.0 ✓ (conventions only, no code) |
 | Oasis LMF (`OasisLMF` pytools, `ktools` docs) | OasisLMF commit 66d4d55e (2026-11-26); ktools 4a7506c7 (2026-09-28) | BSD-3-Clause ✓ |
-| OpenQuake engine (GEM), event-based risk | 3.27.0, commit 80becc3f; LTS manual 3.23.5 | AGPL-3.0 |
+| OpenQuake engine (GEM), event-based risk | 3.26.2 (conventions read on `master` at commit 80becc3f, the 3.27.0 development line, are the same); LTS manual 3.23.5 | AGPL-3.0 |
 
 Industry and actuarial sources: Homer & Li, CAS E-Forum, Spring 2017 ("most practical paper",
 casact.org); SOA study note GI 301 (May 2025, catastrophe model output); Tasche, "Capital
@@ -23,7 +26,7 @@ allocation to business units and sub-portfolios: the Euler principle" (arXiv 070
 | Timeline | Annual rate per event (`Hazard.frequency`); no years. Years only through Poisson sampling (`util/yearsets.py`) | Events mapped to periods (occurrence file); **optional period weights** (`periods.bin`, default 1/P) | Implicit rate 1/eff_time per event; eff_time = investigation_time × SES per path | `EventSet`: synthetic years with `YearWeights`, or annual rates |
 | Event-loss table | `Impact.imp_mat`, sparse events × exposures, kept only with `save_mat=True`; HDF5 | ORD SELT/MELT/QELT: EventId, SummaryId, SampleId, Loss | `risk_by_event` (event × agg_id) | `EventLossTable`, event × component, Parquet |
 | Year sum vs largest event | Sum only (`impact_per_year`, yearsets). `calc_freq_curve` is per event ✓ | AEP = sum, OEP = max, one pass ✓ (`lec/manager.py:175-191`) | `aep` sum, `oep` max, `ep` per event | `AGGREGATE`, `OCCURRENCE` |
-| Return-period loss | Sort events, cumulative frequency, RP = 1/that ✓; log-log interpolation | RP = P/k unweighted; **1/cumulative weight** weighted ✓; linear interpolation between ranks; RP > P dropped | RP = eff_time/k ✓; log-RP interpolation; **NaN beyond eff_time** ✓ ("refuse the temptation to extrapolate") | CRC `Distribution.quantile` (lower quantile, no interpolation) |
+| Return-period loss | Sort events, cumulative frequency, RP = 1/that ✓; `calc_freq_curve(return_per)` interpolates linearly (`np.interp`, end values held; deprecated for this use); log-log, NaN outside the range, is the default of the newer `ImpactFreqCurve.interpolate()` | RP = P/k unweighted; **1/cumulative weight** weighted ✓; linear interpolation between ranks; RP > P dropped | RP = eff_time/k ✓; log-RP interpolation; **NaN beyond eff_time** ✓ ("refuse the temptation to extrapolate") | CRC `Distribution.quantile` (lower quantile, no interpolation) |
 | Tail mean | none | TCE (running mean of ranked losses), per OEP and AEP | none | CRC CVaR, boundary year taken in part |
 | Average annual loss | `aai_agg` = Σ rate × loss; per exposure `eai_exp`, additive | ALT: period-weighted mean and std (N−1) | `aggrisk` per agg_id | CRC `Distribution.mean` |
 | Attribution of tail figures | none (mean only, additive) | none (separate curves per summary id) | none (separate curves per tag) | Shares of VaR and CVaR (`RiskAttribution`) |
@@ -65,7 +68,7 @@ CH-28: there is no established "the event loss lies between the brackets" test t
 
 | # | Question | Others | Options | My recommendation |
 |---|---|---|---|---|
-| P-1 | Return-period loss: step or interpolated? | Oasis interpolates linearly between ranks; OpenQuake interpolates in log return period; CLIMADA log-log | (a) CRC's lower quantile only; (b) also an interpolated figure | (a). The rule "every figure is CRC's" holds, and the note states the convention. With 150 weighted years an interpolated 1-in-100 would differ only between neighbouring years. Reported, not hidden |
+| P-1 | Return-period loss: step or interpolated? | Oasis interpolates linearly between ranks; OpenQuake interpolates in log return period; CLIMADA linear (`calc_freq_curve`) or log-log (`ImpactFreqCurve.interpolate()`) | (a) CRC's lower quantile only; (b) also an interpolated figure | (a). The rule "every figure is CRC's" holds, and the note states the convention. With 150 weighted years an interpolated 1-in-100 would differ only between neighbouring years. Reported, not hidden |
 | P-2 | Beyond the catalogue | Oasis drops return periods beyond P; OpenQuake gives NaN beyond eff_time | Refuse a level whose tail mass is smaller than the smallest year's mass, or allow it | Refuse, with a diagnostic, as OpenQuake does. With stratified weights this sets the largest return period that can be reported |
 | P-3 | Intensity above the curve's last point | CLIMADA and OpenQuake clip to the last value; nobody fails | (a) failure (now: CRC refuses, BD-4, C-6); (b) a stated `CLAMP` policy | Keep failure as the default, since it is the strict choice. Add `FailurePolicy`-style reporting with counts, and consider an explicit clamp as a sensitivity. This sits oddly with the others; your call |
 | P-4 | Annual-rate route, year sums | CLIMADA samples Poisson years and rescales every year silently | Leave out (now); or sample with a seed and report any correction | Leave out. If added later, report the correction factor and never apply it silently |
@@ -76,7 +79,8 @@ CH-28: there is no established "the event loss lies between the brackets" test t
 
 Code, read at the commits above (scratchpad clones, not kept in this repository):
 
-- CLIMADA: `climada/engine/impact.py` (`calc_freq_curve` 767-805, `impact_per_year` 395-434),
+- CLIMADA: `climada/engine/impact.py` (`calc_freq_curve` 767-805, `ImpactFreqCurve.interpolate`
+  2334-2404, `impact_per_year` 395-434),
   `climada/engine/impact_calc.py` (604-656), `climada/util/yearsets.py` (`impact_yearset`,
   `correction_fac`), `climada/entity/impact_funcs/base.py:113-130` (`calc_mdr`, `np.interp`).
 - Oasis LMF: `oasislmf/pytools/lec/manager.py:175-191` (sum and max per period),

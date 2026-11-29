@@ -25,7 +25,9 @@ ci:
 # Rebuild every generated file that is committed and checked by `just ci`, offline
 regen:
     uv run python -m flood_lab.data_cards
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
     uv run python -m flood_lab.gallery
+    uv run python -m flood_lab.comparison
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.page2
     uv run python -m data_source_check.build
@@ -357,6 +359,18 @@ flood-f5-who-saw *args:
 # Flood lab F11: the draft page's data (site/flood/data/page.json) from committed outputs
 flood-page:
     uv run --extra flood python -m flood_lab.page
+
+# Flood lab Demo 1: the framework comparison's summary table for the page (site/flood/data/comparison.json)
+flood-comparison:
+    uv run python -m flood_lab.comparison
+
+# Flood lab Demo 1: how the buildings' loss arises (BD-3 floor, curve with or without basement) and wall-depth percentiles; needs the F4 per-run cache
+flood-building-mechanisms:
+    uv run --extra flood python -m flood_lab.risk.building_mechanisms
+
+# Flood lab Demo 1: side views of the two asset classes (substation, worked example building), docs and page copies
+flood-assets-figures:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
 
 # Flood lab F11b: the Demo 2 page's data (site/flood/data/page2.json) from committed records and F8/F9 outputs
 flood-page2:

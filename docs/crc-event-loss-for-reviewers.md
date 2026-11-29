@@ -161,15 +161,17 @@ the event-based CVaR (200) stays below the full-dependence CVaR (275).
 
 ## 6. Comparison with other frameworks
 
-Read at CLIMADA 6.2.0, Oasis LMF (commit 66d4d55e, 2026-11-26) and OpenQuake 3.27.0. Full notes,
-with file and line citations: `docs/research/event-loss-prior-art.md`.
+Read at CLIMADA 6.2.0, Oasis LMF (commit 66d4d55e, 2026-11-26) and OpenQuake 3.26.2 (conventions
+read on `master`, the 3.27.0 development line, are the same). Full notes,
+with file and line citations: `docs/research/event-loss-prior-art.md`. OpenQuake version and CLIMADA
+interpolation corrected 2026-11-29 after `docs/research/framework-comparison.md` §8.
 
 | | CLIMADA | Oasis LMF | OpenQuake | crc_event_loss |
 |---|---|---|---|---|
 | Timeline | rate per event | periods, optional weights | implicit rate 1/effective time | weighted years or rates |
 | Year sum / largest event | sum only (per-event curve) | both (AEP, OEP) | both | both |
-| Return-period loss | interpolated (log-log) | interpolated (linear) | interpolated (log) | CRC lower quantile |
-| Beyond the catalogue | — | dropped | NaN | refused |
+| Return-period loss | interpolated (linear in `calc_freq_curve`; log-log in the newer `ImpactFreqCurve.interpolate()`) | interpolated (linear) | interpolated (log) | CRC lower quantile |
+| Beyond the catalogue | end values held (`calc_freq_curve`) or NaN (`interpolate()`) | dropped | NaN | refused |
 | Tail mean | — | TCE (unweighted) | — | CRC CVaR (weighted) |
 | Tail attribution | — | — | — | Euler shares |
 | Dependence | shared events | shared events plus correlated damage sampling | shared events plus 0/1 asset correlation | shared events |
