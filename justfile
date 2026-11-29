@@ -366,17 +366,25 @@ flood-f9-data:
     uv run --extra flood python -m flood_lab.emulator.dataset
     uv run --extra flood python -m flood_lab.emulator.dataset --extra
 
-# Flood lab F9: train the emulator (resumable from data/cache/flood/f9/train/; torch 2.5.1, MPS)
-flood-f9-train:
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.train --members 0
+# Resumable from data/cache/flood/f9/train/<TAG>/; a finished member is skipped; torch 2.5.1 on MPS.
+# Flood lab F9: train emulator members (the ensemble of five: just flood-f9-train "0 1 2 3 4")
+flood-f9-train MEMBERS="0" TAG="eval":
+    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.train --members {{MEMBERS}} --tag {{TAG}}
 
-# Flood lab F9: predict every year with 5 dropout passes (~1 h for all years)
-flood-f9-predict:
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.predict --dropout-samples 5
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.predict --dropout-samples 5 --extra
+# All 6,000 years with the members of TAG into f9/predict/<OUT>/, about 1 h; DROPOUT 5 passes, 0 for an ensemble.
+# Flood lab F9: predict every year (the ensemble: just flood-f9-predict eval-ens5 0)
+flood-f9-predict OUT="eval" DROPOUT="5" TAG="eval":
+    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}}
+    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}} --extra
 
-# Flood lab F9: extended event-loss table, figures, record and gallery
-flood-f9:
-    uv run --extra flood python -m flood_lab.risk.f9_extend
-    uv run --extra flood --with matplotlib python -m flood_lab.checks.f9_emulator
+# From predictions PRED of the members trained in TAG.
+# Flood lab F9: extended event-loss table, figures, record, gallery (ensemble: just flood-f9 eval-ens5 eval)
+flood-f9 PRED="eval" TAG="eval":
+    uv run --extra flood python -m flood_lab.risk.f9_extend --tag {{PRED}}
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f9_emulator --tag {{PRED}} --train-tag {{TAG}}
     uv run python -m flood_lab.gallery
+
+# Checks size and sha256 (docs/flood/models/f9/model.json); then: just flood-f9-predict release 5 release
+# Flood lab F9: fetch the emulator's weights from the GitHub release and install them as tag "release"
+flood-f9-weights:
+    uv run python -m flood_lab.emulator.weights fetch

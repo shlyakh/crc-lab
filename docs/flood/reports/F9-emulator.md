@@ -17,10 +17,13 @@ same square only.
 
 | Rule (plan F9) | Result |
 | --- | --- |
-| CSI at 0.1 m on held-out storms of 0.6 or better (*proposed*) | **Pass, narrowly: 0.614** (30 storms, cells outside the held-out block). A reference with no learning, the solver run of the nearest training storm by rain, scores **0.609** on the same cells: the emulator is level with it, not better (below) |
+| CSI at 0.1 m on held-out storms of 0.6 or better (*proposed*; kept for Demo 2, CH-33) | **Pass, narrowly: 0.614** (30 storms, cells outside the held-out block), reported with the analogue reference beside it: copying the solver run of the nearest training storm scores **0.609**. Level with copying the nearest solver run; weak on new terrain (block 0.347) |
 | F6 EAL with the emulator inside the solver-only bootstrap interval, or explained | **Pass.** $85.92 M (150 solver + 850 emulated years) against $88.90 M, interval $72.6–104.9 M (Nirandjan family; all four families inside) |
 | Spatial-block score reported with FE5's statement | **Reported: CSI 0.347 at 0.1 m, 0.182 at 0.3 m** on the held-out storms inside the block, where no solver run is read. Much lower than outside it |
 | Overrun rule | **Applied:** one model with dropout (five passes) instead of an ensemble of five |
+
+**Proposed for the next version** (not applied here): beat the analogue reference by a stated margin,
+e.g. CSI at 0.1 m on held-out storms ≥ analogue + 0.05 (here 0.609 + 0.05 = 0.659).
 
 The record's verdict is "passed" on these rules. Read with the reference beside it: on held-out storms,
 where the solver has run nearby storms, the emulator adds nothing measurable over the nearest solver
@@ -33,16 +36,21 @@ outside the training range of rain), and is not a substitute for the solver on n
 - `src/flood_lab/emulator/dataset.py` (numpy; `python -m flood_lab.emulator.dataset [--extra]`, 30 s) —
   the dataset under `data/cache/flood/f9/dataset/` (143 MB): static channels, the solver's forcing for
   every RainyDay year, the targets of the 150 runs, the splits and the block (algorithms.md §26).
-- `src/flood_lab/emulator/train.py` (PyTorch) — the U-Net, the stratified sampler, checkpoints every 500
-  steps and resume from the last (§27). Weights, logs and configs under `data/cache/flood/f9/train/`;
-  the model used (`f9-emulator-v3.pt`, 17.5 MB, sha256 `07776ae9…`) is in
-  `data/cache/flood/f9/model/`, and its `config.json` (normalisation, seed, device) and `threshold.json`
-  are committed in `docs/flood/models/f9/`. The weights were committed first, but three pushes of
-  that commit broke off (`send disconnect: Broken pipe`), so they were taken out of the unpushed
-  commits and stay in the cache.
+- `src/flood_lab/emulator/train.py` (PyTorch, extra `emulator`) — the U-Net that corrects the nearest
+  solver run, the stratified sampler, checkpoints every 500 steps and resume from the last (§27).
+  Weights, logs and configs under `data/cache/flood/f9/train/`.
+- `src/flood_lab/emulator/weights.py` — the weights as a GitHub release file (CH-33):
+  `docs/flood/models/f9/model.json` names the release `flood-f9-emulator-v3`, the file
+  `f9-emulator-v3.pt` (17,540,550 bytes, sha256 `07776ae9e1575fad71340ba84d7e578f17626164e033a018c2060b212314a8c1`),
+  beside it `config.json` (normalisation, seed, device) and `threshold.json`. `just flood-f9-weights`
+  downloads it, refuses a file of another size or sha256, and installs it as training tag `release`;
+  the tests use a fake download, never the network. Until the release exists the file is at
+  `data/cache/flood/f9/model/f9-emulator-v3.pt` (the push of it in git broke off three times, so it
+  was never committed).
 - `src/flood_lab/emulator/predict.py` (PyTorch) — every year through the model, the wet threshold chosen
   on the validation storms, asset depths of every emulated year. Predictions under
-  `data/cache/flood/f9/predict/eval/` (one compressed file per year).
+  `data/cache/flood/f9/predict/eval/` (one compressed file per year). A prediction folder holds one
+  model set (`model.json`); another set goes to another folder (`--out-tag`).
 - `src/flood_lab/emulator/assets.py` — F4's asset-depth rules on a whole grid in 5 ms instead of 4 s,
   equal to F4's per-run files on solver runs (test).
 - `src/flood_lab/emulator/evaluate.py` — scores per split, reliability, the analogue reference (§28).
@@ -52,7 +60,10 @@ outside the training range of rain), and is not a substitute for the solver on n
   `get("emulator").depth("cat_r0101")` gives cell-centre depth as `SolverHazard` does.
 - `src/flood_lab/checks/f9_emulator.py` — figures and the record.
 - Tests: `tests/flood/test_f9_dataset.py` (terrain, splits, block, targets, bilinear rain, scores, and on
-  the cache the forcing equal to the solver runs'), `test_f9_assets.py`, `test_f9_extend.py`.
+  the cache the forcing equal to the solver runs'), `test_f9_assets.py`, `test_f9_extend.py`, `test_f9_weights.py`.
+- `pyproject.toml`: optional extra `emulator = ["torch==2.5.1"]` (uv.lock updated); CI's
+  `uv sync --group dev --extra flood --extra radar` does not install torch (checked). Recipes
+  `flood-f9-data`, `flood-f9-train`, `flood-f9-predict`, `flood-f9`, `flood-f9-weights`.
 
 ## 1. Dataset (FE1, FE2)
 
@@ -61,15 +72,14 @@ outside the training range of rain), and is not a substitute for the solver on n
 - **Inputs (20 channels):** elevation, slope, depression depth, flow accumulation, height above nearest
   drainage, roof share, sub-grid relief, standing-water flag; rain total and peak hour per cell; six storm
   scalars (square-mean total, peak 1 h and 3 h, wet hours, storm-centre offset east and north); and the
-  **analogue**: the solver's `h` for the training storm nearest in total and peak-hour rain, its flag and
-  the two rain gaps (§27).
+  **analogue**, by which the network corrects the nearest solver run: the solver's `h` for the training
+  storm nearest in total and peak-hour rain, its flag and the two rain gaps (§27).
 - **Rain** is the solver's own: for every one of the 1,000 years the parent storm is cut with the year's
   shift as CH-26 rebuilt it and put on the forcing pixels by HydroMT's nearest-pixel rule. On the 150 runs
   this equals `f4/forcing_cover` exactly (0 mm/h difference, every pixel and hour; tested). Ten years
   needed edge pixels beyond RainyDay's domain and three a pixel outside its land mask; none is a run.
-- **Not used from FE1:** peak 15-minute intensity (AORC and RainyDay are hourly), imperviousness (no
-  land-cover source in the lab; the solver's loss is uniform), the constant loss rate (the same in every
-  run). For Yuri: accept, or name a land-cover source for a later stage.
+- **Not used from FE1, accepted as built (CH-33):** peak 15-minute intensity (the forcing is hourly),
+  imperviousness (the solver's loss is uniform), the loss rate (constant 30 mm/h in every run, CH-16).
 - **Splits:** 30 test storms (every fifth by rank from the third), 15 validation storms (early stopping
   and the wet threshold only), 105 training storms. **Held-out block:** 160 × 160 cells (800 m) at the
   square's centre, the median of the nine interior blocks by cells wet in some run; no training crop
@@ -94,7 +104,7 @@ outside the training range of rain), and is not a substitute for the solver on n
 | v1 | storms drawn uniformly | 0.20 (2,500 steps; flat) |
 | v2 | half of each batch from the 31 training storms that wet ≥ 1% of the cells, importance-weighted so the probabilities stay unbiased | 0.40 (two members, 6,000 steps each) |
 | reference | solver run of the nearest training storm, no learning | 0.68 |
-| **v3** | v2 plus the analogue as input, withheld in the block and from a quarter of the training crops | **0.59** |
+| **v3** | v2 that corrects the nearest solver run (analogue input), withheld in the block and from a quarter of the training crops | **0.59** |
 
 The reference was computed after v2, on the validation storms, and led to v3. The test storms were read
 once, for the model chosen. v1 and v2 stay in `data/cache/flood/f9/train/eval_v1/` and `eval_v2/`.
@@ -161,7 +171,10 @@ and valued substations. The solver set summed again equals F6's EAL to $0.00 in 
   and the 1-in-100 VaR and CVaR 99% of the extended set equal the solver's. The emulator replaces the
   stratum weights of T2 and T3 by each year's own depths.
 - **16 more buildings fail** in the extended set (504 against 488 left out): emulated years wet some
-  buildings with no curve (A-12) or with a BD rule failure that the solver never wet.
+  buildings with no curve (A-12) or with a BD rule failure that the solver never wet. On the **fixed
+  building set** (the buildings not left out of the solver-only set stay in: 17,256 of 17,744, of which the 16,827 with a curve enter the sums; their 30 failed
+  year-cases count as no loss) the EAL is the same to the cent, $85.92 M: those buildings have no
+  computable loss in any year, so leaving them out changes no sum.
 
 ### More synthetic years
 
@@ -173,24 +186,27 @@ in total or peak-hour rain (0.56%), against none of F4's unrun years. In those y
 extrapolates, and they are among the rarest years of any set that includes them.
 
 All 5,000 went through the model (3,110 s with five dropout passes) and joined the extended set:
-150 solver runs and 5,850 emulated years, each weight 1/6,000.
+150 solver runs and 5,850 emulated years, each weight 1/6,000. **A labelled sensitivity only (CH-33);
+the main result is the 1,000-year set above.**
 
 | Set (Nirandjan family) | Years | EAL | 1 in 100, CRC VaR | CVaR 99% | 1 in 500, tools | Buildings left out |
 | --- | --- | --- | --- | --- | --- | --- |
 | Solver runs only (F6) | 150 runs, M = 1,000 | $88.90 M | $2,299.7 M | $3,076.3 M | $3,771.0 M | 488 |
-| 150 solver + 5,850 emulated | 6,000 | **$71.54 M** | $1,950.1 M | $3,010.1 M | $3,880.0 M | 781 |
+| 150 solver + 5,850 emulated, F6's failure rule | 6,000 | $71.54 M | $1,950.1 M | $3,010.1 M | $3,880.0 M | 781 |
+| 150 solver + 5,850 emulated, **fixed building set** | 6,000 | **$71.54 M** | $1,950.1 M | $3,010.1 M | $3,880.0 M | 488 |
 
-- **The EAL falls outside the solver's interval** ($72.6–104.9 M), by $1.1 M; its own bootstrap (three
-  strata) is $64.0–79.4 M. Two causes, neither a property of the storms: the emulator under-predicts
-  loss (−15% like for like, above), and now carries 5,850 of 6,000 years instead of 850 of 1,000; and
-  **293 more buildings are left out of every sum** (781 against 488), since a building without a curve
-  (A-12) or with a failed BD rule is dropped once any year wets it, and more years wet more of them. The
-  two cannot be separated in this table; F6's rule for such buildings (question 5 of the F6 report)
-  decides how much of the fall is the second cause.
-- **The tail rises beyond 1 in 500** (figure `exceedance`): the years exceeding the training range lie
-  there, and the emulator extrapolates in them.
-- Not used for the pass rule, which is read on the 1,000-year set. Whether to report the 6,000-year set
-  is decision 3.
+- **On the fixed building set the EAL is $71.54 M, the same to the cent as under F6's rule**, and
+  **outside the solver-only interval** ($72.6–104.9 M) by $1.1 M; its own bootstrap (three strata) is
+  $64.0–79.4 M. On the fixed set the buildings not left out of the solver-only set stay in (17,256 of 17,744; the 16,827 with a curve enter the sums) and 1,646
+  failed year-cases (a wet year without a curve or with a failed BD rule) count as no loss. The 293
+  further buildings that F6's rule drops (781 against 488) have no computable loss in any year, so
+  dropping them changes nothing: **the whole fall is the emulator's**, the under-prediction seen like
+  for like (−15%) now applied to 5,850 of 6,000 years, together with the sampling of the new years.
+  (The first version of this report gave the dropped buildings as a possible second cause; the fixed
+  set shows they are not.)
+- **28 of the 5,000 new years lie outside the training range** of rain (above). **The tail rises beyond
+  1 in 500** (figure `exceedance`): those years lie there, and the emulator extrapolates in them.
+- Not used for the pass rule, which is read on the 1,000-year set.
 
 ## 6. Hazard source (step 5)
 
@@ -202,55 +218,63 @@ files only; making them needs PyTorch.
 
 - One neighbourhood, one solver set-up (FE5). The block score (0.35) is the measure of transfer to new
   terrain, and it is weak.
-- The emulator's skill outside the block rests on the analogue; it is level with the nearest solver run
-  at 0.1 m and 0.3 m, and its depths are lower (bias −0.035 m).
+- The emulator corrects the nearest solver run; outside the block it is level with copying that run at
+  0.1 m and 0.3 m, and its depths are lower (bias −0.035 m).
 - 105 training storms, of which 31 wet more than 1% of the square.
 - No ensemble (overrun rule); the dropout spread is not a calibrated error of depth.
 - The emulated years carry the emulator's error, which no interval here holds.
-- More years leave more buildings out of the sums (F6's failure rule), which lowers EAL by itself.
+- Like for like it under-predicts loss by 15%, which the 6,000-year sensitivity shows in full.
 - Rain is hourly: no 15-minute intensity.
 
-## Decisions for Yuri
+## Decisions taken (Yuri, 2026-11-29; CH-33 in `docs/flood/changes.md`)
 
-1. **Accept the pass with the reference beside it?** CSI 0.614 meets the proposed 0.6, but the nearest
-   solver run gives 0.609 with no learning. A stricter rule would be "better than the analogue by a
-   stated margin" or a rule on the block.
-2. **The analogue input (v3).** It makes the emulator depend on solver runs of similar storms; without it
-   (v2) validation CSI was 0.40. Keep it, or ask for the network alone?
-3. **Use of emulated years.** Only for the unrun years of realization 1 (the extended set, inside the
-   interval), or also the 5,000 further years (EAL $71.5 M, outside it, with 293 more buildings left
-   out and 28 storms beyond the training range)?
-4. **FE1 inputs not used** (15-minute intensity, imperviousness, loss rate): accept.
-5. **Weights:** the model (17.5 MB) is in the cache only, since the push of it failed three times; put it
-   in git (or Git LFS, or a release asset) if the page or a second machine needs it.
-6. **Ensemble:** five members of v3 take about 95 min of training on this laptop; worth doing before
-   Demo 2?
+1. **Pass rule** kept for Demo 2 with the analogue reference beside it; "beat the analogue by a stated
+   margin (e.g. +0.05)" proposed for the next version.
+2. **Analogue input kept**; described as "corrects the nearest solver run".
+3. **The 1,000-year extended set is the main result**; the 6,000-year set is a labelled sensitivity, on
+   F6's rule and on the fixed building set, with its 28 out-of-range years stated.
+4. **FE1 inputs** accepted as built.
+5. **Weights** as a GitHub release file (below; created by Yuri, not by this stage).
+6. **Ensemble of five** unattended on Monday night, 2026-11-30 (below).
+7. **PyTorch** as the optional extra `emulator`.
 
-## Recipe and dependency lines (not edited here)
+## The release of the weights (to run; not run here)
 
-PyTorch is not in the project environment and was used through `uv run --with torch==2.5.1` only
-(torch 2.15.0, the newest, aborts in the backward pass on MPS under macOS 14:
-`-[MPSNDArray arrayViewWithShape:strides:]: unrecognized selector`). Proposed for `pyproject.toml`: an
-optional extra `emulator = ["torch==2.5.1"]`; matplotlib as for F6 (`--with matplotlib`).
+From the main checkout, after flood/f9 is pushed:
 
 ```
-# Flood lab F9: emulator dataset, training, prediction, extended event-loss table, check
-flood-f9-data:
-    uv run --extra flood python -m flood_lab.emulator.dataset
-    uv run --extra flood python -m flood_lab.emulator.dataset --extra
-flood-f9-train:
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.train --members 0
-flood-f9-predict:
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.predict --dropout-samples 5
-    caffeinate -s -i uv run --extra flood --with torch==2.5.1 python -m flood_lab.emulator.predict --dropout-samples 5 --extra
-flood-f9:
-    uv run --extra flood python -m flood_lab.risk.f9_extend
-    uv run --extra flood --with matplotlib python -m flood_lab.checks.f9_emulator
-    uv run python -m flood_lab.gallery
+gh release create flood-f9-emulator-v3 \
+  /Users/yuri/work/crc/crc-lab/data/cache/flood/f9/model/f9-emulator-v3.pt \
+  --repo shlyakh/crc-lab --target flood/f9 --prerelease \
+  --title "Flood lab F9 emulator v3 weights" \
+  --notes "PyTorch state dict of the F9 solver emulator v3 (U-Net that corrects the nearest solver run), step 4,500 of 6,000, trained 2026-11-29 on Apple M3 (MPS), torch 2.5.1, seed 20261128. 17,540,550 bytes, sha256 07776ae9e1575fad71340ba84d7e578f17626164e033a018c2060b212314a8c1. Config and threshold: docs/flood/models/f9/. Trained and tested in one neighbourhood; no claim that it transfers to another city or model (FE5)."
 ```
 
-(`caffeinate` is macOS only; without it a closed lid stops the run, which resumes from its last
-checkpoint when started again.)
+Then `just flood-f9-weights` on any machine fetches it, checks size and sha256, and installs it.
+
+## The ensemble of five (Monday night, 2026-11-30)
+
+Member 0 is the model above (finished, skipped); members 1 to 4 train with seeds 20261129 to 20261132,
+about 19 min each when the machine stays awake (`caffeinate -s` in the recipes; the lid may be closed
+only on mains power). Each resumes from its last checkpoint if stopped.
+
+```
+just flood-f9-train "0 1 2 3 4"        # about 76 min
+just flood-f9-predict eval-ens5 0      # five members, no dropout passes, 6,000 years, about 1 h
+just flood-f9 eval-ens5 eval           # extended tables, figures, record f9, gallery
+uv run --extra flood python -m flood_lab.page
+```
+
+The ensemble's predictions go to `f9/predict/eval-ens5/`; the single model's stay in `f9/predict/eval/`
+(a folder holding another model set is refused). The record and figures are then the ensemble's; the
+report needs its numbers.
+
+## Recipes and dependency
+
+PyTorch is the optional extra `emulator = ["torch==2.5.1"]` in `pyproject.toml` (torch 2.15.0, the newest
+on 2026-11-28, aborts in the backward pass on MPS under macOS 14:
+`-[MPSNDArray arrayViewWithShape:strides:]: unrecognized selector`); `uv.lock` updated. The recipes use
+`--extra flood --extra emulator`; matplotlib as for F6 (`--with matplotlib`). `caffeinate` is macOS only.
 
 ## Disk
 

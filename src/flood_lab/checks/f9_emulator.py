@@ -37,6 +37,8 @@ REL = "docs/flood/figures/f9"
 DATA = paths.SITE / "data" / "f9"
 #: plan F9 pass rule (proposed): CSI at 0.1 m on held-out storms
 CSI_PASS = 0.6
+#: proposed for the next version (Yuri, 2026-11-29): beat the analogue reference by this margin
+NEXT_MARGIN = 0.05
 FE5 = (
     "The emulator is trained and tested in one neighbourhood (the 4 km square of Williamsburg and "
     "Greenpoint) on one solver set-up; no claim is made that it transfers to another city or "
@@ -367,7 +369,8 @@ def _hardware() -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--tag", default="eval")
+    ap.add_argument("--tag", default="eval", help="prediction folder under f9/predict/")
+    ap.add_argument("--train-tag", default=None, help="training folder (default: --tag)")
     ap.add_argument("--figures", type=Path, default=paths.FIGURES / "f9")
     ap.add_argument("--records", type=Path, default=paths.RECORDS)
     args = ap.parse_args(argv)
@@ -379,11 +382,12 @@ def main(argv: list[str] | None = None) -> int:
     analogue = ev.analogue_baseline(root)
     analogue_val = ev.analogue_baseline(root, "val")
     versions, all_logs = {}, {}
-    for name in ("eval_v1", "eval_v2", args.tag):
+    train_tag = args.train_tag or args.tag
+    for name in ("eval_v1", "eval_v2", train_tag):
         for folder in sorted((root / tr.WORK / name).glob("member*")):
             rows_v = [json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines() if x]
             if rows_v:
-                all_logs[f"{name}/{folder.name}".replace(f"{args.tag}/", "eval_v3/")] = rows_v
+                all_logs[f"{name}/{folder.name}".replace(f"{train_tag}/", "eval_v3/")] = rows_v
                 versions[f"{name}/{folder.name}"] = {
                     "steps": rows_v[-1]["step"],
                     "val_csi_0.1_at_p_0.5_last": round(rows_v[-1]["val"]["csi_010"], 4),
@@ -455,7 +459,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # training
     logs, configs = {}, {}
-    for folder in sorted((root / tr.WORK / args.tag).glob("member*")):
+    for folder in sorted((root / tr.WORK / train_tag).glob("member*")):
         logs[folder.name] = [
             json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines() if x
         ]
@@ -502,6 +506,12 @@ def main(argv: list[str] | None = None) -> int:
             csi_test,
             CSI_PASS,
             proposed=True,
+            note=(
+                f"reported with the analogue reference beside it (CSI "
+                f"{analogue['test']['csi_0.1']}): level with copying the nearest solver run; weak "
+                f"on new terrain (block {scores['block']['csi_0.1']}). Kept for Demo 2 by Yuri, "
+                "2026-11-29 (CH-33)"
+            ),
         ),
         Check(
             "extended EAL inside the solver's bootstrap interval",
@@ -627,6 +637,14 @@ def main(argv: list[str] | None = None) -> int:
             "extended set "
             "holds the sampling error of the years only.",
             "Test storms were never read in training or model selection (validation storms only).",
+            "The analogue input: the network corrects the nearest solver run (the training storm "
+            "nearest in total and peak-hour rain); it is withheld in the held-out block.",
+            f"Rule proposed for the next version (not applied here): beat the analogue reference "
+            f"by a stated margin, e.g. CSI at 0.1 m on held-out storms >= analogue + "
+            f"{NEXT_MARGIN} (here {analogue['test']['csi_0.1']} + {NEXT_MARGIN}).",
+            "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The "
+            "6,000-year set is a labelled sensitivity, also on the fixed building set (the "
+            "buildings valid in the solver-only set).",
         ],
     )
     path = record.write(args.records)

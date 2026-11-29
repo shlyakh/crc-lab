@@ -116,23 +116,39 @@ def _save(path: Path, **arrays) -> None:
 
 
 def run(
-    tag: str = "eval", dropout_samples: int = 0, root: Path | None = None, extra: bool = False
+    tag: str = "eval",
+    dropout_samples: int = 0,
+    root: Path | None = None,
+    extra: bool = False,
+    out_tag: str | None = None,
 ) -> dict:
     """Predict every year of realization 1 (or, with ``extra``, of the further realizations of
-    ``dataset.build_extra``, into ``extra/`` and ``assets_extra.npz``)."""
+    ``dataset.build_extra``, into ``extra/`` and ``assets_extra.npz``) with the members of
+    ``f9/train/<tag>/``, into ``f9/predict/<out_tag>/`` (default ``tag``). A prediction folder
+    holds one model set: ``model.json`` names its members and dropout passes, and a run with
+    another set into the same folder is refused (years already predicted are reused)."""
     from flood_lab.emulator.assets import Geometry
     from flood_lab.risk import event_loss as el
 
     root = root or cache.root()
-    out = root / OUT / tag
+    out = root / OUT / (out_tag or tag)
     out.mkdir(parents=True, exist_ok=True)
     data = tr.Data(root)
     device = tr.device_name()
     nets = load_members(root, tag, device)
+    members = sorted(p.parent.name for p in (root / tr.WORK / tag).glob("member*/best.pt"))
+    key = {"train_tag": tag, "members": members, "dropout_samples": dropout_samples}
+    key_path = out / "model.json"
+    if key_path.exists():
+        old = json.loads(key_path.read_text())
+        if old != key:
+            raise SystemExit(f"{out} holds predictions of {old}, not {key}: use another --out-tag")
+    else:
+        key_path.write_text(json.dumps(key, indent=1) + "\n", encoding="utf-8")
     geo = Geometry.build(
         root, paths.SITE / "data" / "substations.geojson", el.study_footprints(root)
     )
-    chosen_path = root / OUT / tag / "threshold.json"
+    chosen_path = out / "threshold.json"
     if chosen_path.exists():
         chosen = json.loads(chosen_path.read_text())
     else:
@@ -192,8 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="eval")
     ap.add_argument("--dropout-samples", type=int, default=0)
     ap.add_argument("--extra", action="store_true")
+    ap.add_argument("--out-tag", default=None, help="prediction folder (default: --tag)")
     a = ap.parse_args(argv)
-    print(json.dumps(run(a.tag, a.dropout_samples, extra=a.extra)))
+    print(json.dumps(run(a.tag, a.dropout_samples, extra=a.extra, out_tag=a.out_tag)))
     return 0
 
 

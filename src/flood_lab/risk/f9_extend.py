@@ -14,7 +14,12 @@ tools' 1 in T from CRC's distribution):
 * ``emulator_all``: all 1,000 years from the emulator (no solver depth), to show what the
   emulator alone gives;
 * ``emulator_on_runs``: the emulator on the 150 run years with the solver's weights, the like-for-
-  like comparison with ``solver`` (in-sample for the 105 training storms).
+  like comparison with ``solver`` (in-sample for the 105 training storms);
+* ``extended_more_years``: with the 5,000 further RainyDay years (``dataset.build_extra``), 150
+  solver runs and 5,850 emulated years, each 1/6,000; a labelled sensitivity (Yuri, 2026-11-29);
+* ``*_fixed_buildings``: the extended sets on the **fixed building set**, the buildings valid in the
+  solver-only set (``fix_buildings``), so that more years do not drop more buildings under F6's
+  failure rule and the difference from ``solver`` is the emulator's own.
 
 **Bootstrap.** ``solver``'s interval is F6's (FR8: runs resampled within strata, 1,000 resamples,
 seed 20261128, 5-95%). The extended set is resampled the same way with its strata (the 150 run
@@ -60,10 +65,35 @@ def make_catalogue(labels: list[str], weights: np.ndarray, strata: list[str], m:
     )
 
 
-def portfolio(cat, buildings, exposures, walls, lead, site_ids, columns, curves) -> dict[str, Any]:
-    """F6's main case on one event set: figures per family, building EAL, annual totals."""
+def fix_buildings(cases: el.BuildingCases, keep: set[str]) -> int:
+    """The fixed building set (Yuri, 2026-11-29): the buildings valid in the solver-only set stay in
+    the sums, each failed case of theirs (a wet year with no curve, A-12, or a failed BD rule)
+    counts
+    as no loss instead of dropping the building; every other building stays out. Returns the number
+    of (year, building) cases turned to no loss."""
+    from flood_lab.risk import building_depth
+
+    turned = 0
+    for j, loc in enumerate(cases.locs):
+        if loc in keep:
+            failed = cases.case[:, j] == building_depth.Case.FAILED
+            turned += int(failed.sum())
+            cases.case[failed, j] = building_depth.Case.NO_LOSS
+            cases.at[failed, j] = np.nan
+            cases.reason[j] = ""
+        elif not cases.reason[j]:
+            cases.reason[j] = "left out of the solver-only set (fixed building set)"
+    return turned
+
+
+def portfolio(
+    cat, buildings, exposures, walls, lead, site_ids, columns, curves, keep: set[str] | None = None
+) -> dict[str, Any]:
+    """F6's main case on one event set: figures per family, building EAL, annual totals. With
+    ``keep``, on the fixed building set (``fix_buildings``)."""
     wet = catalogue.WET_M
     cases = el.building_cases(buildings, walls, columns, curves, dry_below_m=wet)
+    turned = fix_buildings(cases, keep) if keep is not None else 0
     table, left_out = el.building_table(
         cat, buildings, cases, value_column="value_mid_used", label="buildings, main, value mid"
     )
@@ -75,6 +105,9 @@ def portfolio(cat, buildings, exposures, walls, lead, site_ids, columns, curves)
         "years": len(cat.labels),
         "buildings_in_sums": len(b_annual.components),
         "buildings_left_out": len(left_out),
+        "left_out": left_out,
+        "fixed_building_set": keep is not None,
+        "failed_cases_counted_as_no_loss": turned,
         "buildings_eal": mx.mean_of(b_annual.distribution()),
         "families": {},
         "totals": {},
@@ -168,6 +201,15 @@ def main(argv: list[str] | None = None) -> int:
         results[name] = portfolio(
             c, buildings, exposures, w, lead, depths.site_ids, columns, curves
         )
+    # sensitivity (Yuri, 2026-11-29): the same sets on the solver-only set's buildings
+    keep = set(buildings["LocNumber"]) - set(results["solver"]["left_out"])
+    for name in ("extended", "extended_more_years"):
+        if name in sets:
+            c, w, lead = sets[name]
+            results[f"{name}_fixed_buildings"] = portfolio(
+                c, buildings, exposures, w, lead, depths.site_ids, columns, curves, keep
+            )
+            sets[f"{name}_fixed_buildings"] = sets[name]
     f6 = json.loads(F6_METRICS.read_text())
     same = {
         fam: abs(
@@ -177,7 +219,12 @@ def main(argv: list[str] | None = None) -> int:
         for fam in el.FAMILIES
     }
     boot = {"solver": {fam: f6["bootstrap"][fam]["interval"] for fam in el.FAMILIES}}
-    for name in ("extended", "extended_more_years"):
+    for name in (
+        "extended",
+        "extended_more_years",
+        "extended_fixed_buildings",
+        "extended_more_years_fixed_buildings",
+    ):
         if name not in sets:
             continue
         c_ext = sets[name][0]
@@ -217,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
         "families": list(el.FAMILIES),
         "solver_equals_f6_eal_abs_diff": same,
         "results": {
-            k: {kk: vv for kk, vv in v.items() if kk != "totals"} for k, v in results.items()
+            k: {kk: vv for kk, vv in v.items() if kk not in ("totals", "left_out")}
+            for k, v in results.items()
         },
         "annual_totals_low": {k: v["totals"]["low"].tolist() for k, v in results.items()},
         "labels": {"solver": list(cat.labels), "extended": e_labels},

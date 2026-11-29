@@ -609,14 +609,21 @@ between pixel centres is an assumption about SFINCS (**to verify**).
 **For:** the emulator itself (F9, FE1, FE3, FE6).
 
 **Rule.** A U-Net (five resolution levels, 24 filters at the top doubling per level, dropout 0.1 before each
-decoder level) with two heads: the logit of "wet" and `log h` given wet. Loss: binary cross-entropy on every
+decoder level) with two heads: the logit of "wet" and `log h` given wet. It **corrects the nearest solver
+run**: among its inputs is the solver's `h` for the training storm nearest in square-mean total and
+peak-hour rain (never the storm itself), with a flag and the two rain gaps; this input is withheld inside
+the held-out block and from a quarter of the training crops. Without it (v2) the validation CSI at 0.1 m
+was 0.40; with it 0.59; the nearest solver run alone gives 0.68. Loss: binary cross-entropy on every
 valid cell plus the squared error of `log h` on the cells the solver wets; no class weights. Training draws
 crops of 128 x 128 cells from the training storms, uniformly in storm and position, never touching the
 held-out block; AdamW with a one-cycle learning rate; the checkpoint with the lowest loss on the validation
 storms is kept. Five members differ by seed. Combination: wet probability = mean of the members'; a cell is
 wet when it is 0.5 or more, its `h` the exponential of the mean `log h`.
 
-**Parameters:** steps, batch, learning rate and seeds in the F9 record (all **placeholders**).
+**Parameters:** steps, batch, learning rate and seeds in the F9 record (all **placeholders**). Training
+crops: half from the training storms that wet at least 1% of the cells, importance-weighted. Wet threshold
+on the probability chosen on the validation storms (0.5). Uncertainty: five dropout passes (the plan's
+overrun rule); an ensemble of five members is the next run.
 
 **Weakness.** Trained on 105 storms of one neighbourhood; most catalogue storms leave the square dry, so
 the wet cells come from a few dozen storms. The ensemble's spread measures disagreement between members,
@@ -647,7 +654,9 @@ calibration error = cell-weighted mean gap.
 the emulator's; each year then has weight 1/1,000 instead of its block weight. Wall and lead depths of an
 emulated year are read from its emulated grid with F4's rules (`emulator/assets.py`, equal to F4's reader
 on the solver runs). Losses and figures are F6's (main case). The bootstrap resamples the run years and the
-emulated years as two strata.
+emulated years as two strata. Main result: the 1,000-year set. Sensitivity: with 5,000 further RainyDay
+years (M = 6,000), also on the **fixed building set**: the buildings not left out of the solver-only set
+stay in the sums and their failed year-cases count as no loss, so more years drop no more buildings.
 
 **Weakness.** The emulated years carry the emulator's error, which the bootstrap does not hold; the
 like-for-like comparison is the emulator on the 150 run years against the solver.

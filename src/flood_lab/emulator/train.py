@@ -12,7 +12,8 @@ level) with two heads on the last layer: the logit of the probability that a cel
 (``h >= WET_M``) and ``log h`` given wet. Inputs per cell (20 channels): the seven static channels
 of ``dataset``, the flag of water standing from the start, the two rain fields and the six storm
 scalars broadcast over the grid, each standardised by its mean and deviation on the training cells
-(statics) or the training storms (rain, scalars); and (v3) the **analogue**: the solver's ``h`` of
+(statics) or the training storms (rain, scalars); and (v3) the **analogue**, so that the network
+**corrects the nearest solver run**: the solver's ``h`` of
 the training storm nearest to this storm in square-mean total and peak-hour rain (never the storm
 itself), as ``log(1 + h / WET_M)``, with a flag where it is given and the two rain gaps (this storm
 less the analogue, in units of the pool's spread). The analogue is withheld (zeros, flag 0) inside

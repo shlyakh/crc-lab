@@ -2,7 +2,7 @@
  "checks": [
   {
    "name": "CSI at 0.1 m on held-out storms",
-   "note": "",
+   "note": "reported with the analogue reference beside it (CSI 0.6085): level with copying the nearest solver run; weak on new terrain (block 0.347). Kept for Demo 2 by Yuri, 2026-11-29 (CH-33)",
    "passed": true,
    "proposed": true,
    "rule": "critical success index of depth >= 0.1 m, pooled over the 30 held-out storms, compared cells outside the held-out block",
@@ -90,7 +90,7 @@
    }
   }
  ],
- "created_at": "2026-11-29T08:49:36Z",
+ "created_at": "2026-11-29T12:18:36Z",
  "figures": [
   "docs/flood/figures/f9/storms.png",
   "docs/flood/figures/f9/assets.png",
@@ -132,9 +132,9 @@
    "url": ""
   },
   {
-   "bytes": 206981,
+   "bytes": 354560,
    "path": "site/flood/data/f9/extended.json",
-   "sha256": "795241d021e4fbc8f5eff27ce31a3cad828d9afff49cde182465854df7eb2a17",
+   "sha256": "c7bc4de871a0c2404e28bd961cc7774843660aa122f1de607c8a4b707a6ab8b1",
    "url": ""
   }
  ],
@@ -142,7 +142,10 @@
   "The emulator is trained and tested in one neighbourhood (the 4 km square of Williamsburg and Greenpoint) on one solver set-up; no claim is made that it transfers to another city or another model (FE5). The held-out block tests new terrain inside the same square only.",
   "FE1 inputs not used: peak 15-minute intensity (AORC and RainyDay are hourly); imperviousness (no land-cover source in the lab; the solver's loss is uniform); the constant loss rate (the same 30 mm/h in every run). Added: the rain fields (total and peak hour per cell) and the flag of standing water.",
   "The emulated years carry the emulator's error; the bootstrap interval of the extended set holds the sampling error of the years only.",
-  "Test storms were never read in training or model selection (validation storms only)."
+  "Test storms were never read in training or model selection (validation storms only).",
+  "The analogue input: the network corrects the nearest solver run (the training storm nearest in total and peak-hour rain); it is withheld in the held-out block.",
+  "Rule proposed for the next version (not applied here): beat the analogue reference by a stated margin, e.g. CSI at 0.1 m on held-out storms >= analogue + 0.05 (here 0.6085 + 0.05).",
+  "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The 6,000-year set is a labelled sensitivity, also on the fixed building set (the buildings valid in the solver-only set)."
  ],
  "numbers": {
   "analogue_baseline": {
@@ -194,7 +197,43 @@
      106727419.98536016
     ]
    },
+   "extended_fixed_buildings": {
+    "bor": [
+     67836347.83428551,
+     106171488.86554067
+    ],
+    "high": [
+     68824413.7875565,
+     107556159.29267131
+    ],
+    "low": [
+     67920006.92931594,
+     106272943.05081184
+    ],
+    "williams_min": [
+     68266253.02433734,
+     106727419.98536016
+    ]
+   },
    "extended_more_years": {
+    "bor": [
+     63932094.27918198,
+     79359408.37173069
+    ],
+    "high": [
+     64749258.85309464,
+     80421501.87774333
+    ],
+    "low": [
+     63993517.78379384,
+     79431361.33178644
+    ],
+    "williams_min": [
+     64263218.457255065,
+     79782871.824351
+    ]
+   },
+   "extended_more_years_fixed_buildings": {
     "bor": [
      63932094.27918198,
      79359408.37173069
@@ -265,7 +304,19 @@
     "low": 85916680.12402974,
     "williams_min": 86291106.92212282
    },
+   "extended_fixed_buildings": {
+    "bor": 85831285.10934862,
+    "high": 86974868.6870669,
+    "low": 85916680.12402974,
+    "williams_min": 86291106.92212282
+   },
    "extended_more_years": {
+    "bor": 71468043.88768135,
+    "high": 72401118.14320149,
+    "low": 71537097.25611845,
+    "williams_min": 71842897.68838738
+   },
+   "extended_more_years_fixed_buildings": {
     "bor": 71468043.88768135,
     "high": 72401118.14320149,
     "low": 71537097.25611845,
@@ -926,7 +977,29 @@
      "one_in_t_tools": 3770994906.6265163
     }
    },
+   "extended_fixed_buildings": {
+    "100": {
+     "cvar_crc": 3076302653.7381377,
+     "one_in_t_tools": 2378999614.1560407,
+     "q": 0.99,
+     "var_crc": 2299674653.5748487
+    },
+    "500": {
+     "one_in_t_tools": 3770994906.6265163
+    }
+   },
    "extended_more_years": {
+    "100": {
+     "cvar_crc": 3010091934.0300145,
+     "one_in_t_tools": 1968695686.8328567,
+     "q": 0.99,
+     "var_crc": 1950091614.8729935
+    },
+    "500": {
+     "one_in_t_tools": 3880002857.373327
+    }
+   },
+   "extended_more_years_fixed_buildings": {
     "100": {
      "cvar_crc": 3010091934.0300145,
      "one_in_t_tools": 1968695686.8328567,
@@ -1097,7 +1170,7 @@
   "crc-framework": "1.1.0",
   "crc-sdk": "1.1.0",
   "python": "3.12.11",
-  "torch": "not installed",
+  "torch": "2.5.1",
   "torch_used": "2.5.1"
  },
  "stage": "F9",

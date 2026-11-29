@@ -30,6 +30,10 @@ radar = [
     "eccodes>=2.50.0",
     "eccodeslib==2.48.0.26",
 ]
+# Flood lab F9 emulator (flood_lab.emulator.train, .predict): PyTorch, MPS on Apple Silicon. Held at
+# 2.5.1: torch 2.15.0 aborts in the backward pass on MPS under macOS 14 ("-[MPSNDArray
+# arrayViewWithShape:strides:]: unrecognized selector"). Not installed by CI.
+emulator = ["torch==2.5.1"]
 
 [dependency-groups]
 dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6", "jupyter>=1.1"]

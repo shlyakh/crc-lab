@@ -1,0 +1,11 @@
+{
+ "repository": "shlyakh/crc-lab",
+ "release_tag": "flood-f9-emulator-v3",
+ "file": "f9-emulator-v3.pt",
+ "bytes": 17540550,
+ "sha256": "07776ae9e1575fad71340ba84d7e578f17626164e033a018c2060b212314a8c1",
+ "what": "F9 solver emulator v3 (U-Net, corrects the nearest solver run), PyTorch state dict of best.pt, step 4,500 of 6,000; trained 2026-11-29 on Apple M3 (MPS), torch 2.5.1, seed 20261128",
+ "config": "config.json",
+ "threshold": "threshold.json",
+ "fe5": "trained and tested in one neighbourhood; no claim that it transfers to another city or model"
+}
