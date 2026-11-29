@@ -1183,10 +1183,10 @@
    },
    {
     "facts": {
-     "confirmed": 4,
+     "confirmed": 5,
      "differs": 1,
      "not applicable": 3,
-     "not checked": 3
+     "not checked": 2
     },
     "id": "nyc-parametric-pilot",
     "level": "facts checked",

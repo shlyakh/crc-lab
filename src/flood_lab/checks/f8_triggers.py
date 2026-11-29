@@ -64,10 +64,12 @@ PILOT = (
     "The New York pilot is described only as its sponsors and the press reported it (facts "
     "nyc-parametric-pilot): Swiss Re reports payment when the inundated share of each insured "
     "neighbourhood, judged from satellite data, exceeds a predetermined threshold; the sponsor's "
-    "report says it was executed as a derivative; the press reports no payout through March 2025. "
-    "The neighbourhoods, the threshold and the reason no payment was made on 29 September 2023 "
-    "were not found. The indices here are a study of data choice on the lab's own study area, "
-    "not a reconstruction of that contract or a verdict on it."
+    "report says it was executed as a derivative. THE CITY (Samantha Maldonado, 2024-01-26) "
+    "reported that no rainfall event, including the 29 September 2023 deluge, reached the level "
+    "needed to trigger a payout, and quoted the programme manager: the select neighbourhoods did "
+    "not flood enough; Claims Journal (2025-03-13) reported no payout in 2023 or 2024. "
+    "The neighbourhoods and the threshold are not public. The indices here are a study of data "
+    "choice on the lab's own study area, not a reconstruction of that contract or a verdict on it."
 )
 
 
@@ -496,6 +498,18 @@ def figure_sources(fusion: dict, out: Path) -> str:
             (-0.12, "sensitivity", "#1f5fa8"),
             (0.12, "specificity", "#c4572a"),
         ):
+            if not r.get(f"{key}_identifiable", True):
+                ax.text(
+                    j + off,
+                    0.5,
+                    "not identifiable:\nonly reports\nobserved",
+                    ha="center",
+                    va="center",
+                    fontsize=6.5,
+                    color=color,
+                    rotation=90,
+                )
+                continue
             v = r[key]
             lo, hi = r[f"{key}_interval"]
             ax.errorbar(
@@ -701,7 +715,12 @@ def main(argv: list[str] | None = None) -> int:
             PILOT,
             FT8,
             "The fused label is an estimate under a latent-class model (sources independent given "
-            "the class), not truth.",
+            "the class), not truth. Groundsource, with no report read as unlabelled (FT6), is "
+            "never observed at 0: its specificity is not identifiable and its reports carry "
+            "almost no "
+            "weight; read as 0 (a sensitivity) the count of fused flood days changes.",
+            "FloodNet is both a label source and index (c): (c) is scored against a label that "
+            "includes it.",
             "Triggers are set on the 150 solver runs with their F4 weights (main case); the 1,000-"
             "year extended set (850 emulated years, depths about 3.5 cm shallow) is shown beside "
             "them; the 6,000-year set is a sensitivity only (CH-33). The 2023-09-29 depth is a "

@@ -402,6 +402,7 @@
      "coverage_ratio":0.8297446209253029,
      "expected_overpayment":6955618.207482283,
      "expected_shortfall":22091769.716087304,
+     "rmse_payout_vs_loss":119626556.68994495,
      "intervals":{
       "p_pay":[
        0.07400000000000001,
@@ -462,6 +463,10 @@
       "expected_shortfall":[
        16879470.551262964,
        27504477.491992865
+      ],
+      "rmse_payout_vs_loss":[
+       96220642.30057439,
+       143353324.87871832
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -482,6 +487,7 @@
      "coverage_ratio":0.7724469616358116,
      "expected_overpayment":9922573.335991979,
      "expected_shortfall":28004217.977514822,
+     "rmse_payout_vs_loss":151873047.8358148,
      "intervals":{
       "p_pay":[
        0.08499186046511627,
@@ -542,6 +548,10 @@
       "expected_shortfall":[
        20654661.5085956,
        35210664.92860514
+      ],
+      "rmse_payout_vs_loss":[
+       128374363.02237229,
+       173877503.23647767
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -562,6 +572,7 @@
      "coverage_ratio":0.7011019417585898,
      "expected_overpayment":2183126.0816368125,
      "expected_shortfall":28755950.504323177,
+     "rmse_payout_vs_loss":133255292.74627104,
      "intervals":{
       "p_pay":[
        0.04200000000000001,
@@ -622,6 +633,10 @@
       "expected_shortfall":[
        21284342.361969836,
        36475485.82266306
+      ],
+      "rmse_payout_vs_loss":[
+       106740759.27508521,
+       158091810.6875406
       ]
      },
      "p_pay_attachment_25y":0.053
@@ -642,6 +657,7 @@
      "coverage_ratio":1.0275698893393188,
      "expected_overpayment":26232484.195832193,
      "expected_shortfall":18250959.12406252,
+     "rmse_payout_vs_loss":170918459.31633845,
      "intervals":{
       "p_pay":[
        0.07115833333333335,
@@ -702,6 +718,10 @@
       "expected_shortfall":[
        12447702.890968582,
        23629373.235168993
+      ],
+      "rmse_payout_vs_loss":[
+       140764171.74487102,
+       198207504.31208667
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -724,6 +744,7 @@
      "coverage_ratio":0.8297446209253029,
      "expected_overpayment":6955618.207482283,
      "expected_shortfall":22091769.716087304,
+     "rmse_payout_vs_loss":119626556.68994495,
      "intervals":{
       "p_pay":[
        0.07750492424242424,
@@ -784,6 +805,10 @@
       "expected_shortfall":[
        17060041.79140545,
        27573999.52960746
+      ],
+      "rmse_payout_vs_loss":[
+       94962060.83735365,
+       142154244.74378496
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -804,6 +829,7 @@
      "coverage_ratio":0.7724469616358116,
      "expected_overpayment":9922573.335991979,
      "expected_shortfall":28004217.977514822,
+     "rmse_payout_vs_loss":151873047.8358148,
      "intervals":{
       "p_pay":[
        0.08515833333333335,
@@ -864,6 +890,10 @@
       "expected_shortfall":[
        20536111.30103373,
        35797485.05691309
+      ],
+      "rmse_payout_vs_loss":[
+       129889111.58453183,
+       174426267.44034782
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -884,6 +914,7 @@
      "coverage_ratio":0.7011019417585898,
      "expected_overpayment":2183126.0816368125,
      "expected_shortfall":28755950.504323177,
+     "rmse_payout_vs_loss":133255292.74627104,
      "intervals":{
       "p_pay":[
        0.04100000000000001,
@@ -944,6 +975,10 @@
       "expected_shortfall":[
        20956834.792218205,
        37198393.92717304
+      ],
+      "rmse_payout_vs_loss":[
+       105083104.7599111,
+       161181312.2555318
       ]
      },
      "p_pay_attachment_25y":0.053
@@ -964,6 +999,7 @@
      "coverage_ratio":1.0275698893393188,
      "expected_overpayment":26232484.195832193,
      "expected_shortfall":18250959.12406252,
+     "rmse_payout_vs_loss":170918459.31633845,
      "intervals":{
       "p_pay":[
        0.069,
@@ -1024,6 +1060,10 @@
       "expected_shortfall":[
        12438404.891527336,
        24098995.450541902
+      ],
+      "rmse_payout_vs_loss":[
+       143452360.04408404,
+       198682574.0430308
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -1048,6 +1088,7 @@
      "coverage_ratio":0.8208733778112036,
      "expected_overpayment":5584064.039742313,
      "expected_shortfall":19538828.974910304,
+     "rmse_payout_vs_loss":112444848.22766784,
      "intervals":{
       "p_pay":[
        0.08200000000000002,
@@ -1108,6 +1149,10 @@
       "expected_shortfall":[
        14639787.054044506,
        24700147.366272677
+      ],
+      "rmse_payout_vs_loss":[
+       88203122.99739009,
+       135332555.14251927
       ]
      },
      "p_pay_attachment_25y":0.038
@@ -1128,6 +1173,7 @@
      "coverage_ratio":0.7618477493493209,
      "expected_overpayment":13137593.188997053,
      "expected_shortfall":25978725.164844386,
+     "rmse_payout_vs_loss":150394015.3162318,
      "intervals":{
       "p_pay":[
        0.10800000000000004,
@@ -1188,6 +1234,10 @@
       "expected_shortfall":[
        19427836.731849164,
        33216679.52188363
+      ],
+      "rmse_payout_vs_loss":[
+       127946203.35548253,
+       172673104.3827298
       ]
      },
      "p_pay_attachment_25y":0.037
@@ -1208,6 +1258,7 @@
      "coverage_ratio":0.7143921755966995,
      "expected_overpayment":2658359.9391190563,
      "expected_shortfall":27196836.02929747,
+     "rmse_payout_vs_loss":130053355.55153275,
      "intervals":{
       "p_pay":[
        0.037000000000000005,
@@ -1268,6 +1319,10 @@
       "expected_shortfall":[
        21485743.228389528,
        33517242.309347175
+      ],
+      "rmse_payout_vs_loss":[
+       106726787.01371935,
+       152954924.30843714
       ]
      },
      "p_pay_attachment_25y":0.047
@@ -1288,6 +1343,7 @@
      "coverage_ratio":1.0909023908183846,
      "expected_overpayment":28042196.142360862,
      "expected_shortfall":16976539.00143302,
+     "rmse_payout_vs_loss":178555978.33145687,
      "intervals":{
       "p_pay":[
        0.07600000000000001,
@@ -1348,6 +1404,10 @@
       "expected_shortfall":[
        10813033.623469528,
        23983377.53711569
+      ],
+      "rmse_payout_vs_loss":[
+       152359811.7923871,
+       203876784.08595058
       ]
      },
      "p_pay_attachment_25y":0.044
@@ -1370,6 +1430,7 @@
      "coverage_ratio":0.821069748287102,
      "expected_overpayment":6475784.770906907,
      "expected_shortfall":19460443.967398405,
+     "rmse_payout_vs_loss":113294668.74976899,
      "intervals":{
       "p_pay":[
        0.08500000000000002,
@@ -1430,6 +1491,10 @@
       "expected_shortfall":[
        14234772.952743988,
        25038193.1289817
+      ],
+      "rmse_payout_vs_loss":[
+       91135727.97596413,
+       139435881.87620163
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -1450,6 +1515,7 @@
      "coverage_ratio":0.7618477493493209,
      "expected_overpayment":13137593.188997053,
      "expected_shortfall":25978725.164844386,
+     "rmse_payout_vs_loss":150394015.3162318,
      "intervals":{
       "p_pay":[
        0.10600000000000004,
@@ -1510,6 +1576,10 @@
       "expected_shortfall":[
        19030517.864090182,
        33986938.03389467
+      ],
+      "rmse_payout_vs_loss":[
+       127334971.34785938,
+       175078415.8847211
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -1530,6 +1600,7 @@
      "coverage_ratio":0.7143921755966995,
      "expected_overpayment":2658359.9391190563,
      "expected_shortfall":27196836.02929747,
+     "rmse_payout_vs_loss":130053355.55153275,
      "intervals":{
       "p_pay":[
        0.037000000000000005,
@@ -1590,6 +1661,10 @@
       "expected_shortfall":[
        21610155.30532018,
        33927718.01563479
+      ],
+      "rmse_payout_vs_loss":[
+       109002523.68188758,
+       156448138.66853538
       ]
      },
      "p_pay_attachment_25y":0.047
@@ -1610,6 +1685,7 @@
      "coverage_ratio":1.1739281364393275,
      "expected_overpayment":37108108.157456264,
      "expected_shortfall":15253207.396029271,
+     "rmse_payout_vs_loss":192670199.21794462,
      "intervals":{
       "p_pay":[
        0.08700000000000002,
@@ -1670,6 +1746,10 @@
       "expected_shortfall":[
        9193806.25872803,
        21921268.114487875
+      ],
+      "rmse_payout_vs_loss":[
+       166391110.01097664,
+       215242431.57122326
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -1694,6 +1774,7 @@
      "coverage_ratio":0.8182112566596255,
      "expected_overpayment":6593128.274337126,
      "expected_shortfall":18273864.276698958,
+     "rmse_payout_vs_loss":137794712.36043015,
      "intervals":{
       "p_pay":[
        0.0865,
@@ -1754,6 +1835,10 @@
       "expected_shortfall":[
        15535208.06737848,
        21414004.140522122
+      ],
+      "rmse_payout_vs_loss":[
+       115660845.06963009,
+       161062931.85228696
       ]
      },
      "p_pay_attachment_25y":0.0325
@@ -1774,6 +1859,7 @@
      "coverage_ratio":0.8031621757836311,
      "expected_overpayment":15320536.618465604,
      "expected_shortfall":21985974.39584726,
+     "rmse_payout_vs_loss":166172716.32395443,
      "intervals":{
       "p_pay":[
        0.1166666666666667,
@@ -1834,6 +1920,10 @@
       "expected_shortfall":[
        18970538.94443306,
        25166261.674450282
+      ],
+      "rmse_payout_vs_loss":[
+       147155045.200166,
+       186288109.04717454
       ]
      },
      "p_pay_attachment_25y":0.0295
@@ -1854,6 +1944,7 @@
      "coverage_ratio":0.6218774381359232,
      "expected_overpayment":1923618.7477689215,
      "expected_shortfall":28973409.23057205,
+     "rmse_payout_vs_loss":159706151.19186878,
      "intervals":{
       "p_pay":[
        0.0325,
@@ -1914,6 +2005,10 @@
       "expected_shortfall":[
        25661323.129321255,
        32433731.69368571
+      ],
+      "rmse_payout_vs_loss":[
+       139408449.74418598,
+       180717935.88328627
       ]
      },
      "p_pay_attachment_25y":0.036333333333333336
@@ -1934,6 +2029,7 @@
      "coverage_ratio":1.1886557038749042,
      "expected_overpayment":27951729.520080432,
      "expected_shortfall":12205389.486811977,
+     "rmse_payout_vs_loss":178341912.1730397,
      "intervals":{
       "p_pay":[
        0.07233333333333333,
@@ -1994,6 +2090,10 @@
       "expected_shortfall":[
        9689792.694158018,
        15089387.653917087
+      ],
+      "rmse_payout_vs_loss":[
+       159954493.8471406,
+       198009461.7938059
       ]
      },
      "p_pay_attachment_25y":0.03866666666666667
@@ -2016,6 +2116,7 @@
      "coverage_ratio":0.9516531320893429,
      "expected_overpayment":11489912.764571466,
      "expected_shortfall":12381312.13904331,
+     "rmse_payout_vs_loss":133471175.7444793,
      "intervals":{
       "p_pay":[
        0.09465833333333334,
@@ -2076,6 +2177,10 @@
       "expected_shortfall":[
        10092902.199635582,
        15248273.971019901
+      ],
+      "rmse_payout_vs_loss":[
+       109998540.81008549,
+       156619595.4596882
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -2096,6 +2201,7 @@
      "coverage_ratio":0.9036368730357078,
      "expected_overpayment":17108831.19732349,
      "expected_shortfall":16532330.471825514,
+     "rmse_payout_vs_loss":155935645.33704978,
      "intervals":{
       "p_pay":[
        0.11715833333333336,
@@ -2156,6 +2262,10 @@
       "expected_shortfall":[
        14085023.324047048,
        19621099.448795218
+      ],
+      "rmse_payout_vs_loss":[
+       134838288.11802414,
+       175816236.333471
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -2176,6 +2286,7 @@
      "coverage_ratio":0.6527079273932184,
      "expected_overpayment":3229130.940115857,
      "expected_shortfall":28073397.714466147,
+     "rmse_payout_vs_loss":160151348.0712924,
      "intervals":{
       "p_pay":[
        0.03265833333333334,
@@ -2236,6 +2347,10 @@
       "expected_shortfall":[
        24751049.198892478,
        30992253.358270623
+      ],
+      "rmse_payout_vs_loss":[
+       139612885.84588966,
+       179231198.0604749
       ]
      },
      "p_pay_attachment_25y":0.036333333333333336
@@ -2256,6 +2371,7 @@
      "coverage_ratio":1.2740306677982647,
      "expected_overpayment":37052975.66591333,
      "expected_shortfall":10772568.116332747,
+     "rmse_payout_vs_loss":189469687.29877397,
      "intervals":{
       "p_pay":[
        0.09365000000000001,
@@ -2316,6 +2432,10 @@
       "expected_shortfall":[
        8178604.577092808,
        13521529.095587024
+      ],
+      "rmse_payout_vs_loss":[
+       173928765.05910987,
+       208642578.7164619
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -2340,6 +2460,7 @@
      "coverage_ratio":0.8616042831305244,
      "expected_overpayment":4423385.7542256415,
      "expected_shortfall":14386748.7765365,
+     "rmse_payout_vs_loss":89268104.92874724,
      "intervals":{
       "p_pay":[
        0.073,
@@ -2400,6 +2521,10 @@
       "expected_shortfall":[
        10492578.226398142,
        18719670.624741852
+      ],
+      "rmse_payout_vs_loss":[
+       62620410.34743389,
+       116229351.47926281
       ]
      },
      "p_pay_attachment_25y":0.033
@@ -2420,6 +2545,7 @@
      "coverage_ratio":0.7663530190760622,
      "expected_overpayment":12499871.215656659,
      "expected_shortfall":21562818.803922586,
+     "rmse_payout_vs_loss":128920273.42319323,
      "intervals":{
       "p_pay":[
        0.09895833333333333,
@@ -2480,6 +2606,10 @@
       "expected_shortfall":[
        15693415.321279226,
        27200944.98581369
+      ],
+      "rmse_payout_vs_loss":[
+       106031472.47274026,
+       150538789.47830296
       ]
      },
      "p_pay_attachment_25y":0.025
@@ -2500,6 +2630,7 @@
      "coverage_ratio":0.6685032814052896,
      "expected_overpayment":3257460.8382551363,
      "expected_shortfall":28267017.5612839,
+     "rmse_payout_vs_loss":128784514.529215,
      "intervals":{
       "p_pay":[
        0.024000000000000007,
@@ -2560,6 +2691,10 @@
       "expected_shortfall":[
        21283406.500301614,
        35279768.41483281
+      ],
+      "rmse_payout_vs_loss":[
+       104930550.08017163,
+       150751386.59667277
       ]
      },
      "p_pay_attachment_25y":0.032
@@ -2580,6 +2715,7 @@
      "coverage_ratio":1.2249035432971842,
      "expected_overpayment":32369668.942964755,
      "expected_shortfall":10929867.537974972,
+     "rmse_payout_vs_loss":158948662.75074062,
      "intervals":{
       "p_pay":[
        0.07115833333333335,
@@ -2640,6 +2776,10 @@
       "expected_shortfall":[
        7011020.535936521,
        14959761.736735288
+      ],
+      "rmse_payout_vs_loss":[
+       130753585.20480776,
+       186632508.38778386
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -2662,6 +2802,7 @@
      "coverage_ratio":0.9317902544100329,
      "expected_overpayment":7384505.545499745,
      "expected_shortfall":10621370.508584423,
+     "rmse_payout_vs_loss":83832038.25491248,
      "intervals":{
       "p_pay":[
        0.08100000000000002,
@@ -2722,6 +2863,10 @@
       "expected_shortfall":[
        7005359.543368068,
        14790379.285759233
+      ],
+      "rmse_payout_vs_loss":[
+       53090784.75116982,
+       113480018.45194496
       ]
      },
      "p_pay_attachment_25y":0.041
@@ -2742,6 +2887,7 @@
      "coverage_ratio":0.8567195209905476,
      "expected_overpayment":14303433.39985538,
      "expected_shortfall":16548738.37291603,
+     "rmse_payout_vs_loss":114750287.94112383,
      "intervals":{
       "p_pay":[
        0.09700000000000003,
@@ -2802,6 +2948,10 @@
       "expected_shortfall":[
        11759323.369115297,
        21957584.764262434
+      ],
+      "rmse_payout_vs_loss":[
+       90636348.1220087,
+       136703656.79326987
       ]
      },
      "p_pay_attachment_25y":0.042
@@ -2822,6 +2972,7 @@
      "coverage_ratio":0.6685032814052896,
      "expected_overpayment":3257460.8382551363,
      "expected_shortfall":28267017.5612839,
+     "rmse_payout_vs_loss":128784514.529215,
      "intervals":{
       "p_pay":[
        0.02400000000000001,
@@ -2882,6 +3033,10 @@
       "expected_shortfall":[
        21234167.101401746,
        35306202.556771204
+      ],
+      "rmse_payout_vs_loss":[
+       104297158.9918929,
+       151619031.67580885
       ]
      },
      "p_pay_attachment_25y":0.032
@@ -2902,6 +3057,7 @@
      "coverage_ratio":1.2249035432971842,
      "expected_overpayment":32369668.942964755,
      "expected_shortfall":10929867.537974972,
+     "rmse_payout_vs_loss":158948662.75074062,
      "intervals":{
       "p_pay":[
        0.069,
@@ -2962,6 +3118,10 @@
       "expected_shortfall":[
        7038138.445881141,
        15381581.088298542
+      ],
+      "rmse_payout_vs_loss":[
+       129488968.23832275,
+       185095577.5373577
       ]
      },
      "p_pay_attachment_25y":0.04
@@ -2997,114 +3157,124 @@
   },
   "requests_311_study_area":5918,
   "rows_311_study_area":6041,
-  "storm_events_kings":36,
+  "storm_events_kings":31,
   "groundsource_places_in_area":50,
   "claims_days":8
  },
  "fusion":{
-  "model":"Dawid-Skene, two classes, EM, Beta(1,1) prior on every rate",
+  "model":"Dawid-Skene, two classes, EM, add-one smoothing of every rate (MAP under Beta(2,2))",
   "fallback_used":false,
   "days":129,
-  "prior":0.0825076487323956,
+  "prior":0.0896435841854206,
   "prior_interval":[
-   0.048447294821244394,
-   0.28137340780013714
+   0.05370478932250832,
+   0.26769108743569825
   ],
-  "iterations":127,
-  "log_likelihood":-169.44492425602508,
+  "iterations":114,
+  "log_likelihood":-162.69384824745964,
   "bootstrap":{
    "n":1000,
    "seed":20261129
   },
   "per_source":{
    "nfip":{
+    "specificity_identifiable":true,
+    "sensitivity_identifiable":true,
     "observed_days":129,
     "reports":6,
-    "sensitivity":0.48157816217210053,
+    "sensitivity":0.4489778615030741,
     "sensitivity_interval":[
-     0.10122801449945933,
-     0.7438495120772495
+     0.10485444903216298,
+     0.7217655753628227
     ],
-    "specificity":0.9809121650079755,
+    "specificity":0.9810527287040832,
     "specificity_interval":[
-     0.9635964347423392,
-     0.9917032961861327
+     0.9642017148425593,
+     0.9917130014538246
     ],
     "groundsource_as_negative":{
-     "sensitivity":0.39101187746858307,
-     "specificity":0.9829218907940865
+     "sensitivity":0.39323239640022706,
+     "specificity":0.9830329852501797
     }
    },
    "s311":{
+    "specificity_identifiable":true,
+    "sensitivity_identifiable":true,
     "observed_days":129,
     "reports":39,
-    "sensitivity":0.8242214943550039,
+    "sensitivity":0.8390638988626683,
     "sensitivity_interval":[
-     0.659487099240163,
-     0.9076862633651762
+     0.6983754159798878,
+     0.9216380404006208
     ],
-    "specificity":0.7420018783449864,
+    "specificity":0.7479761923939783,
     "specificity_interval":[
-     0.6804005278282531,
-     0.8962347209054132
+     0.6855279739389893,
+     0.9002402481125297
     ],
     "groundsource_as_negative":{
-     "sensitivity":0.8549703865242101,
-     "specificity":0.7628998753866162
+     "sensitivity":0.8577078012759088,
+     "specificity":0.7629626542738255
     }
    },
    "floodnet":{
+    "specificity_identifiable":true,
+    "sensitivity_identifiable":true,
     "observed_days":65,
     "reports":16,
-    "sensitivity":0.47488756683314803,
+    "sensitivity":0.4667695292096216,
     "sensitivity_interval":[
-     0.20777570558899108,
-     0.7638471836778107
+     0.20842933048620932,
+     0.7623041804813357
     ],
-    "specificity":0.7674936027986305,
+    "specificity":0.7690086815494983,
     "specificity_interval":[
-     0.6803032457753724,
-     0.9022520338521014
+     0.6807788225914272,
+     0.9001612685882121
     ],
     "groundsource_as_negative":{
-     "sensitivity":0.4624583060473197,
-     "specificity":0.7774534058304773
+     "sensitivity":0.46273677876490177,
+     "specificity":0.7775056948060564
     }
    },
    "storm_events":{
+    "specificity_identifiable":true,
+    "sensitivity_identifiable":true,
     "observed_days":129,
-    "reports":12,
-    "sensitivity":0.7008621677239132,
+    "reports":10,
+    "sensitivity":0.6966085368134471,
     "sensitivity_interval":[
-     0.22335501034751223,
-     0.8615920717333027
+     0.22567380459314698,
+     0.8611568724326203
     ],
-    "specificity":0.9527700556915084,
+    "specificity":0.9740313675431502,
     "specificity_interval":[
-     0.9207628982835232,
-     0.982040614708211
+     0.9541096068102088,
+     0.9894211380632965
     ],
     "groundsource_as_negative":{
-     "sensitivity":0.6581906343121011,
-     "specificity":0.9667181383235623
+     "sensitivity":0.6589347488582551,
+     "specificity":0.9835063478631063
     }
    },
    "groundsource":{
+    "specificity_identifiable":false,
+    "sensitivity_identifiable":true,
     "observed_days":12,
     "reports":12,
-    "sensitivity":0.8842547702008515,
+    "sensitivity":0.8945803958796513,
     "sensitivity_interval":[
-     0.807713749902253,
-     0.9342090324028183
+     0.8229871391542591,
+     0.9359528712721349
     ],
-    "specificity":0.13586337949399688,
+    "specificity":0.15351318803050187,
     "specificity_interval":[
-     0.0939695659852339,
-     0.3553920580639618
+     0.1044154804384004,
+     0.3806248659762627
     ],
     "groundsource_as_negative":{
-     "sensitivity":0.8208962027139951,
-     "specificity":0.98789950154933
+     "sensitivity":0.8249752488154698,
+     "specificity":0.9880459529726219
     }
    }
   },
@@ -3474,5 +3644,5 @@
    "analogue_run":"cat_r0026"
   }
  },
- "seconds":54.3
+ "seconds":75.1
 }

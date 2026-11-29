@@ -1,7 +1,7 @@
 # F8 design note: trigger indices, payout structure, labels and scoring
 
 Date: 2026-11-29 · branch `flood/f8` (from `flood/demo1-prep`) · requirements FT1–FT8 · plan F8 ·
-status: **design stable, results not final** (the stage report `F8-triggers.md` follows).
+status: design stable; results in the stage report `F8-triggers.md`.
 
 Written early so that a reviewer can set it beside the upstream pull request with a parametric
 module. F8 does not import or depend on that pull request (`crc_sdk.parametric`, an unmerged draft
@@ -74,10 +74,10 @@ year.
 - **Day-by-source table** (`triggers/labels.py`; 1, 0 or missing): NFIP claims of cause 4 after the
   DELUGE claim-date rule, placed by block group (new loader `sources/nfip.py`); 311 flooding-related
   requests (twins paired) above the 99th percentile of dry days **[P]**; FloodNet any event (missing
-  when no sensor was in service); Storm Events flood events in Kings County or zone 75; Groundsource
+  when no sensor was in service); Storm Events Flash Flood, Flood and Heavy Rain events in Kings County or zone 75 **[P]**; Groundsource
   places centred in the study area, **no report = missing** (FT6), with "no report = 0" as a
   sensitivity.
-- **Fusion** (`triggers/fuse.py`): two-class Dawid–Skene, EM with a Beta(1, 1) prior on each rate
+- **Fusion** (`triggers/fuse.py`): two-class Dawid–Skene, EM with add-one smoothing of each rate (MAP under Beta(2, 2))
   **[P]**, intervals by resampling days. Per-source sensitivity and specificity with 5–95% intervals.
   The fused label is an estimate under the model's assumptions (independence given the class), not
   truth. Fallback (overrun rule): a two-of-N vote, used only if the model fails.

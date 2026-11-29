@@ -16,8 +16,9 @@ One row per candidate day (``days.candidates``), one column per source, values 1
 * ``floodnet``: any FloodNet sensor in the study area in service that day (not tidally
   influenced) recorded an event that started that New York day; 0 if sensors were in service and
   none recorded; missing if none was in service.
-* ``storm_events``: a NOAA Storm Events flood event (``storm_events.FLOOD_TYPES``) in Kings County
-  (county 47) or NWS zone 75 whose span on the New York clock holds the day; else 0. A county
+* ``storm_events``: a NOAA Storm Events event of a rain type (``RAIN_TYPES``: Flash Flood, Flood,
+  Heavy Rain **[P]**; coastal and surge types are left out, as FT5 asks for rain floods) in Kings
+  County (county 47) or NWS zone 75 whose span on the New York clock holds the day; else 0. A county
   event names Brooklyn, not the study area.
 * ``groundsource``: a Groundsource place whose centroid lies in the study area, dated to a range
   that holds the day; **else missing** (FT6: a day with no news report is unlabelled, not
@@ -48,6 +49,9 @@ DRY_MM = 1.0
 DRY_BEFORE = 2
 K311_QUANTILE = 0.99
 KINGS_COUNTY, KINGS_ZONE = 47, 75
+#: Storm Events types that count as a rain-flood report [P] (review of 2026-11-29: two Coastal
+#: Flood days of October 2019 were counted before)
+RAIN_TYPES = ("Flash Flood", "Flood", "Heavy Rain")
 
 
 def study_area():
@@ -108,7 +112,8 @@ def storm_events_days(root: Path) -> pd.DataFrame:
     kings = ((t["cz_type"] == "C") & (t["cz_fips"] == KINGS_COUNTY)) | (
         (t["cz_type"] == "Z") & (t["cz_fips"] == KINGS_ZONE)
     )
-    return t[kings & t["in_counties_or_zones"]].reset_index(drop=True)
+    rain_type = t["event_type"].isin(RAIN_TYPES)
+    return t[kings & t["in_counties_or_zones"] & rain_type].reset_index(drop=True)
 
 
 def groundsource_places(root: Path) -> pd.DataFrame:

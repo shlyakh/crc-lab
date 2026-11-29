@@ -746,7 +746,8 @@ the sources depend on each other through the storm itself.
 **Rule.** Latent class Z_i ∈ {0, 1}, prior π; source j reports with sensitivity se_j = P(X = 1 | Z = 1)
 and specificity sp_j = P(X = 0 | Z = 0), independently given Z. P(Z_i = 1 | X_i) ∝
 π Π_j se_j^x (1 − se_j)^(1−x) over observed entries (missing entries drop out). EM from the soft vote;
-M-step with one report and one non-report added to every count (Beta(1, 1)); stop when no parameter
+M-step with one report and one non-report added to every count (add-one smoothing, the MAP estimate
+under Beta(2, 2)); stop when no parameter
 moves by 1e-10. Class 1 is the class in which sources report more. Intervals: days resampled with
 replacement, refitted 1,000 times (seed 20261129), 5–95% of each rate and of each day's posterior.
 Fallback (overrun rule): a two-of-N vote.

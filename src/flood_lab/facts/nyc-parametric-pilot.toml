@@ -1,6 +1,6 @@
 id = "nyc-parametric-pilot"
 title = "The New York City parametric flood pilot of 2023, as its sponsors and the press reported it (requirements section 9, item 6)"
-publisher = "Swiss Re (Annual Report 2023; case study); Environmental Defense Fund (report of October 2023, blog of 2023-11-02); ICEYE (press release); press: Insurance Journal, Artemis, Claims Journal"
+publisher = "Swiss Re (Annual Report 2023; case study); Environmental Defense Fund (report of October 2023, blog of 2023-11-02); ICEYE (press release); press: THE CITY, Insurance Journal, Artemis, Claims Journal"
 checked_on = "2026-11-29"
 stage = "F8"
 level = "facts"
@@ -55,18 +55,18 @@ observed = "Swiss Re names boroughs as examples: \"high-flood-risk neighbourhood
 outcome = "not checked"
 source_url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
 passage = "EDF report: \"four neighborhoods were identified in defining the trigger for the payout of the parametric product ... We chose the four pilot locations by overlaying the city's stormwater flood maps with residential units and income levels ... While the trigger was designed around these four neighborhoods, it does not restrict the geographic area where the CNYCN program could issue payments.\" Swiss Re: \"The group sought to define an insurance solution for high-flood-risk neighbourhoods like Staten Island, Queens and Brooklyn.\""
-note = "Open: the four neighbourhoods. Whether the lab's study area (Williamsburg and Greenpoint) overlaps any of them is unknown."
+note = "Open: the four neighbourhoods. THE CITY (2024-01-26) reports that the programme manager declined to identify them. Whether the lab's study area (Williamsburg and Greenpoint) overlaps any of them is unknown."
 verdict_note = "Not found in the sources reached; stated as open."
 
 [[fact]]
 name = "coverage_time"
 claimed = "\"no payout to date\" from a primary source; why 2023-09-29 did not pay (section 9, item 6)"
-observed = "Sponsor, October 2023: \"While the Center purchased a one-year risk transfer product in early 2023, it has not been triggered.\" Sponsor blog, 2023-11-02: \"the pilot program has not yet been triggered by a flood at the time of this report\". Press (Claims Journal, 2025-03-13): \"The policy was active in both 2023 and 2024, and so far it has not paid out.\" No source reached mentions 29 September 2023 with this cover, and none gives a reason why it did not pay."
-outcome = "not checked"
-source_url = "https://www.claimsjournal.com/news/national/2025/03/13/329435.htm"
-passage = "Claims Journal: \"In New York City, non-profit groups including the Environmental Defense Fund and the Center for NYC Neighborhoods, working with the mayor's office, banded together to buy parametric flood insurance to cover some low- and moderate-income neighborhoods. The policy was active in both 2023 and 2024, and so far it has not paid out.\""
-note = "The October 2023 report post-dates 29 September 2023, but when its sentence was written is not stated, so it is not read as covering that storm. \"No payout to date\" rests on the press (2025-03-13); a primary statement after 2023-11 was not found. Why 2023-09-29 did not pay: not found; no reason is stated anywhere in this lab."
-verdict_note = "The premise of requirements section 1 (a real storm where a real policy did not pay) rests on press reports of no payout through 2025-03; the reason is not known."
+observed = "As reported by Samantha Maldonado, THE CITY, 2024-01-26 (press): the pilot \"has not made a payout almost a year after it launched\"; \"no rainfall event \u2014 including the Sept. 29 deluge that soaked the city with 8.65 inches of rain at Kennedy Airport and floods throughout the boroughs \u2014 reached the level needed to trigger a payout\"; the programme manager at the Center for NYC Neighborhoods, Theodora Makris, is quoted: \"While we saw impact citywide, our select neighborhoods just did not experience significant flooding enough to trigger the policy\", and declined to identify the four neighbourhoods. Later press (Claims Journal, 2025-03-13): \"The policy was active in both 2023 and 2024, and so far it has not paid out.\" Sponsor, October 2023: \"it has not been triggered\" (EDF report). The footprint share and the step thresholds are not public (EDF report)."
+outcome = "confirmed"
+source_url = "https://www.thecityreporter.nyc/2024/01/26/rainfall-floods-insurance-pilot-payouts/"
+passage = "\"But no rainfall event \u2014 including the Sept. 29 deluge that soaked the city with 8.65 inches of rain at Kennedy Airport and floods throughout the boroughs \u2014 reached the level needed to trigger a payout.\" ; \"\u201cWhile we saw impact citywide, our select neighborhoods just did not experience significant flooding enough to trigger the policy,\u201d said Theodora Makris, program manager at the center. She declined to identify the four neighborhoods\" (THE CITY, Samantha Maldonado, datePublished 2024-01-26T09:59:00+00:00; title \"Fickle Rainfall Floods Leave NYC Insurance Pilot With No Payouts\")"
+note = "Lead from the prior-art survey (docs/research/parametric-insurance-prior-art.md, web-sourced), verified here at the source on 2026-11-29 (the address thecity.nyc redirects to thecityreporter.nyc). The survey said the programme manager's quotation was not in the copy on the original site; it is in the copy fetched here. Press, with the reporter named: the reason given is that the select neighbourhoods did not flood enough; the threshold itself is not stated. A primary (sponsor) statement after 2023-11 of no payout was not found."
+verdict_note = "Confirmed as reported by the press (THE CITY, 2024-01-26; Claims Journal, 2025-03-13). Stated only as reported, with the reporter named."
 
 [[fact]]
 name = "release"
@@ -173,3 +173,10 @@ url = "https://www.artemis.bm/news/high-resolution-inputs-reduce-nyc-parametric-
 bytes = 168893
 sha256 = "48134b0aee068d91832dd05f3d16cbc0e151dbfe45766ed5f6fad5f0dc64ec29"
 fetched_at = "2026-11-29T14:08:42Z"
+
+[[file]]
+path = "nyc-parametric-pilot/thecity.html"
+url = "https://www.thecityreporter.nyc/2024/01/26/rainfall-floods-insurance-pilot-payouts/"
+bytes = 269888
+sha256 = "0501e1f7d7bce4a5302926444fbf204c41d8e0f3c59dcfb72fb3e568bdbac377"
+fetched_at = "2026-11-29T15:02:48Z"

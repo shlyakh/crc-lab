@@ -115,7 +115,10 @@ def money_metrics(
       P(payment | not a loss year);
     * ``coverage_ratio`` = expected payout in loss years / expected loss (all years);
     * ``expected_overpayment`` = E[max(payout - loss, 0)]; ``expected_shortfall`` =
-      E[max(loss - payout, 0)], both per year, reported apart.
+      E[max(loss - payout, 0)], both per year, reported apart;
+    * ``rmse_payout_vs_loss`` = sqrt(E[(payout - loss)^2]), a labelled comparison only: the
+      ranking of payout options by this error is Steinmann et al.'s (prior-art survey §5,
+      unverified), not a rule of FT3.
     """
     w = np.asarray(weights, float) / np.sum(weights)
     p = np.asarray(pay, float)
@@ -141,6 +144,7 @@ def money_metrics(
         "coverage_ratio": float((w * p * ly).sum() / el_) if el_ > 0 else math.nan,
         "expected_overpayment": float((w * np.maximum(p - loss, 0)).sum()),
         "expected_shortfall": float((w * np.maximum(loss - p, 0)).sum()),
+        "rmse_payout_vs_loss": float(np.sqrt((w * (p - loss) ** 2).sum())),
     }
 
 

@@ -8,7 +8,8 @@ nothing to the likelihood (it is unlabelled, FT6). The fused label is the poster
 ``P(Z_i = 1 | X_i)``.
 
 **Fit.** Expectation-maximisation from the soft vote (each day's share of reporting sources) to
-a change below ``TOL``, with a Beta(``ALPHA``, ``ALPHA``) prior on every rate (``ALPHA`` = 1 adds
+a change below ``TOL``, with add-one smoothing of every rate (the MAP estimate under a
+Beta(``ALPHA`` + 1, ``ALPHA`` + 1) prior, i.e. Beta(2, 2); ``ALPHA`` = 1 adds
 one report and one non-report to each count, **[P]**), so no rate reaches exactly 0 or 1. The
 class called 1 is the one in which the sources report more on average (resolves the label swap).
 

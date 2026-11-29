@@ -26,8 +26,8 @@
    "rule": "fused P(flood) >= 0.5 on 2021-09-01 and 2023-09-29",
    "threshold": 0.5,
    "value": {
-    "2021-09-01": 0.986894,
-    "2023-09-29": 0.995571
+    "2021-09-01": 0.993494,
+    "2023-09-29": 0.997758
    }
   },
   {
@@ -40,7 +40,7 @@
    "value": 8
   }
  ],
- "created_at": "2026-11-29T14:45:14Z",
+ "created_at": "2026-11-29T15:05:08Z",
  "figures": [
   "docs/flood/figures/f8/storm_indices.png",
   "docs/flood/figures/f8/strip_2016_2025.png",
@@ -54,9 +54,9 @@
  "id": "f8",
  "inputs": [
   {
-   "bytes": 79451,
+   "bytes": 84258,
    "path": "site/flood/data/f8/results.json",
-   "sha256": "f53c3c1e1681bfd721253fff79e2405dfd144831ff8bc3a0c3b5e809e5dff2a8",
+   "sha256": "db02d81566906db8c6fc7c20aa69fbff91c377efb58a9aa71d803adfd1012911",
    "url": ""
   },
   {
@@ -68,7 +68,7 @@
   {
    "bytes": 4280,
    "path": "site/flood/data/f8/day_by_source.csv",
-   "sha256": "47e6ad5f35083f2c95a7d98755ca8e8b97e227684c9d905484023f52e8f3372f",
+   "sha256": "77298d357ab15ead344c9767cccb0f8e39b212ccce3b4852ed0176a9377d0dfe",
    "url": ""
   },
   {
@@ -91,9 +91,10 @@
   }
  ],
  "notes": [
-  "The New York pilot is described only as its sponsors and the press reported it (facts nyc-parametric-pilot): Swiss Re reports payment when the inundated share of each insured neighbourhood, judged from satellite data, exceeds a predetermined threshold; the sponsor's report says it was executed as a derivative; the press reports no payout through March 2025. The neighbourhoods, the threshold and the reason no payment was made on 29 September 2023 were not found. The indices here are a study of data choice on the lab's own study area, not a reconstruction of that contract or a verdict on it.",
+  "The New York pilot is described only as its sponsors and the press reported it (facts nyc-parametric-pilot): Swiss Re reports payment when the inundated share of each insured neighbourhood, judged from satellite data, exceeds a predetermined threshold; the sponsor's report says it was executed as a derivative. THE CITY (Samantha Maldonado, 2024-01-26) reported that no rainfall event, including the 29 September 2023 deluge, reached the level needed to trigger a payout, and quoted the programme manager: the select neighbourhoods did not flood enough; Claims Journal (2025-03-13) reported no payout in 2023 or 2024. The neighbourhoods and the threshold are not public. The indices here are a study of data choice on the lab's own study area, not a reconstruction of that contract or a verdict on it.",
   "FT8: this scoring method (fused labels from noisy sources, then precision, recall and PR-AUC of each index against them) is assembled from adjacent literature; it is not an established practice for flood triggers. The prior-art survey (docs/research/parametric-insurance-prior-art.md, web-sourced, unverified) found reported precedents for area-share and contiguous-area triggers, none for a share-of-sensors index or for scoring triggers against fused labels, and support for treating 'no report' as unlabelled in work on NYC 311 under-reporting (Agostini et al.).",
-  "The fused label is an estimate under a latent-class model (sources independent given the class), not truth.",
+  "The fused label is an estimate under a latent-class model (sources independent given the class), not truth. Groundsource, with no report read as unlabelled (FT6), is never observed at 0: its specificity is not identifiable and its reports carry almost no weight; read as 0 (a sensitivity) the count of fused flood days changes.",
+  "FloodNet is both a label source and index (c): (c) is scored against a label that includes it.",
   "Triggers are set on the 150 solver runs with their F4 weights (main case); the 1,000-year extended set (850 emulated years, depths about 3.5 cm shallow) is shown beside them; the 6,000-year set is a sensitivity only (CH-33). The 2023-09-29 depth is a solver replay.",
   "Indices (a) and (b) on candidate days other than the two storms come from the nearest catalogue solver run (the analogue), not from a model of that day.",
   "NFIP claim dates are corrected by the DELUGE rule, from a preprint that is not peer reviewed."
@@ -102,7 +103,7 @@
   "candidate_days": 129,
   "fallback_used": false,
   "fused_flood_days": 9,
-  "fusion_model": "Dawid-Skene, two classes, EM, Beta(1,1) prior on every rate",
+  "fusion_model": "Dawid-Skene, two classes, EM, add-one smoothing of every rate (MAP under Beta(2,2))",
   "limit_usd_2026": 2378999614.16,
   "loss_year_level_usd_2026": 31350857.5164,
   "payout_frequency_extended_solver_triggers": {
@@ -350,6 +351,10 @@
         59677864.05950521,
         85267139.03806278
        ],
+       "rmse_payout_vs_loss": [
+        53090784.75116982,
+        113480018.45194496
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -367,6 +372,7 @@
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
       "pure_premium": 72207491.85905805,
+      "rmse_payout_vs_loss": 83832038.25491248,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.8959999999999999
      },
@@ -430,6 +436,10 @@
         58702728.35134297,
         84264756.47298637
        ],
+       "rmse_payout_vs_loss": [
+        90636348.1220087,
+        136703656.79326987
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -447,6 +457,7 @@
       "paid_no_loss": 0.036000000000000004,
       "positive_basis_risk": 0.036000000000000004,
       "pure_premium": 73199051.84908208,
+      "rmse_payout_vs_loss": 114750287.94112383,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.868
      },
@@ -510,6 +521,10 @@
         38040206.45683502,
         62841282.65873824
        ],
+       "rmse_payout_vs_loss": [
+        104297158.9918929,
+        151619031.67580885
+       ],
        "unpaid_loss": [
         0.040999999999999995,
         0.08950872093023257
@@ -527,6 +542,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 50434800.09911396,
+      "rmse_payout_vs_loss": 128784514.529215,
       "unpaid_loss": 0.06400000000000002,
       "unpaid_no_loss": 0.9040000000000001
      },
@@ -590,6 +606,10 @@
         74567012.72000411,
         116462887.8630932
        ],
+       "rmse_payout_vs_loss": [
+        129488968.23832275,
+        185095577.5373577
+       ],
        "unpaid_loss": [
         0.0029500000000000004,
         0.014
@@ -607,6 +627,7 @@
       "paid_no_loss": 0.016,
       "positive_basis_risk": 0.016,
       "pure_premium": 96884158.2271325,
+      "rmse_payout_vs_loss": 158948662.75074062,
       "unpaid_loss": 0.008,
       "unpaid_no_loss": 0.8880000000000001
      }
@@ -672,6 +693,10 @@
         54111415.18104066,
         77858336.26850681
        ],
+       "rmse_payout_vs_loss": [
+        62620410.34743389,
+        116229351.47926281
+       ],
        "unpaid_loss": [
         0.0,
         0.006
@@ -689,6 +714,7 @@
       "paid_no_loss": 0.002,
       "positive_basis_risk": 0.002,
       "pure_premium": 65480993.79983187,
+      "rmse_payout_vs_loss": 89268104.92874724,
       "unpaid_loss": 0.002,
       "unpaid_no_loss": 0.9020000000000001
      },
@@ -752,6 +778,10 @@
         55172844.05174713,
         79427051.31319971
        ],
+       "rmse_payout_vs_loss": [
+        106031472.47274026,
+        150538789.47830296
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -769,6 +799,7 @@
       "paid_no_loss": 0.036000000000000004,
       "positive_basis_risk": 0.036000000000000004,
       "pure_premium": 66381409.233876795,
+      "rmse_payout_vs_loss": 128920273.42319323,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.868
      },
@@ -832,6 +863,10 @@
         38052101.3978098,
         62817505.38073367
        ],
+       "rmse_payout_vs_loss": [
+        104930550.08017163,
+        150751386.59667277
+       ],
        "unpaid_loss": [
         0.040999999999999995,
         0.093
@@ -849,6 +884,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 50434800.09911396,
+      "rmse_payout_vs_loss": 128784514.529215,
       "unpaid_loss": 0.06400000000000002,
       "unpaid_no_loss": 0.9040000000000001
      },
@@ -912,6 +948,10 @@
         76465017.26247174,
         119120720.71253952
        ],
+       "rmse_payout_vs_loss": [
+        130753585.20480776,
+        186632508.38778386
+       ],
        "unpaid_loss": [
         0.0020000000000000005,
         0.014
@@ -929,6 +969,7 @@
       "paid_no_loss": 0.016,
       "positive_basis_risk": 0.016,
       "pure_premium": 96884158.2271325,
+      "rmse_payout_vs_loss": 158948662.75074062,
       "unpaid_loss": 0.008,
       "unpaid_no_loss": 0.8880000000000001
      }
@@ -996,6 +1037,10 @@
         58658014.64226015,
         88355449.48543069
        ],
+       "rmse_payout_vs_loss": [
+        91135727.97596413,
+        139435881.87620163
+       ],
        "unpaid_loss": [
         0.0,
         0.004
@@ -1013,6 +1058,7 @@
       "paid_no_loss": 0.010000000000000002,
       "positive_basis_risk": 0.010000000000000002,
       "pure_premium": 72932020.92753825,
+      "rmse_payout_vs_loss": 113294668.74976899,
       "unpaid_loss": 0.002,
       "unpaid_no_loss": 0.8980000000000004
      },
@@ -1076,6 +1122,10 @@
         59435645.3603812,
         88389534.66447096
        ],
+       "rmse_payout_vs_loss": [
+        127334971.34785938,
+        175078415.8847211
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -1093,6 +1143,7 @@
       "paid_no_loss": 0.032,
       "positive_basis_risk": 0.032,
       "pure_premium": 73075548.14818239,
+      "rmse_payout_vs_loss": 150394015.3162318,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.8760000000000003
      },
@@ -1156,6 +1207,10 @@
         44701411.47148247,
         79220701.01158531
        ],
+       "rmse_payout_vs_loss": [
+        109002523.68188758,
+        156448138.66853538
+       ],
        "unpaid_loss": [
         0.034,
         0.05500000000000001
@@ -1173,6 +1228,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 61378204.03385132,
+      "rmse_payout_vs_loss": 130053355.55153275,
       "unpaid_loss": 0.045000000000000005,
       "unpaid_no_loss": 0.9080000000000004
      },
@@ -1236,6 +1292,10 @@
         90887054.05098872,
         125406503.55067779
        ],
+       "rmse_payout_vs_loss": [
+        166391110.01097664,
+        215242431.57122326
+       ],
        "unpaid_loss": [
         0.005,
         0.014049999999999988
@@ -1253,6 +1313,7 @@
       "paid_no_loss": 0.017,
       "positive_basis_risk": 0.017,
       "pure_premium": 107771580.88545671,
+      "rmse_payout_vs_loss": 192670199.21794462,
       "unpaid_loss": 0.009000000000000001,
       "unpaid_no_loss": 0.8910000000000003
      }
@@ -1318,6 +1379,10 @@
         58194473.93521591,
         87933632.5573372
        ],
+       "rmse_payout_vs_loss": [
+        88203122.99739009,
+        135332555.14251927
+       ],
        "unpaid_loss": [
         0.0,
         0.005
@@ -1335,6 +1400,7 @@
       "paid_no_loss": 0.006,
       "positive_basis_risk": 0.006,
       "pure_premium": 71961915.18886176,
+      "rmse_payout_vs_loss": 112444848.22766784,
       "unpaid_loss": 0.002,
       "unpaid_no_loss": 0.9020000000000004
      },
@@ -1398,6 +1464,10 @@
         59672081.322034635,
         87932583.73858191
        ],
+       "rmse_payout_vs_loss": [
+        127946203.35548253,
+        172673104.3827298
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -1415,6 +1485,7 @@
       "paid_no_loss": 0.032,
       "positive_basis_risk": 0.032,
       "pure_premium": 73075548.14818239,
+      "rmse_payout_vs_loss": 150394015.3162318,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.8760000000000003
      },
@@ -1478,6 +1549,10 @@
         45902806.076797225,
         78744899.5186129
        ],
+       "rmse_payout_vs_loss": [
+        106726787.01371935,
+        152954924.30843714
+       ],
        "unpaid_loss": [
         0.034,
         0.056
@@ -1495,6 +1570,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 61378204.03385132,
+      "rmse_payout_vs_loss": 130053355.55153275,
       "unpaid_loss": 0.045000000000000005,
       "unpaid_no_loss": 0.9080000000000004
      },
@@ -1558,6 +1634,10 @@
         81055233.88275014,
         115186578.31344314
        ],
+       "rmse_payout_vs_loss": [
+        152359811.7923871,
+        203876784.08595058
+       ],
        "unpaid_loss": [
         0.007,
         0.018000000000000002
@@ -1575,6 +1655,7 @@
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
       "pure_premium": 96982337.26495758,
+      "rmse_payout_vs_loss": 178555978.33145687,
       "unpaid_loss": 0.012000000000000004,
       "unpaid_no_loss": 0.8990000000000004
      }
@@ -1642,6 +1723,10 @@
         64839291.2902526,
         77575372.05672485
        ],
+       "rmse_payout_vs_loss": [
+        109998540.81008549,
+        156619595.4596882
+       ],
        "unpaid_loss": [
         0.0016583333333333337,
         0.0038333333333333323
@@ -1659,6 +1744,7 @@
       "paid_no_loss": 0.010666666666666668,
       "positive_basis_risk": 0.010666666666666668,
       "pure_premium": 70645697.8816466,
+      "rmse_payout_vs_loss": 133471175.7444793,
       "unpaid_loss": 0.0026666666666666666,
       "unpaid_no_loss": 0.8968333333333335
      },
@@ -1722,6 +1808,10 @@
         65947940.35256639,
         79410628.33039965
        ],
+       "rmse_payout_vs_loss": [
+        134838288.11802414,
+        175816236.333471
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -1739,6 +1829,7 @@
       "paid_no_loss": 0.030666666666666675,
       "positive_basis_risk": 0.030666666666666675,
       "pure_premium": 72113597.98161642,
+      "rmse_payout_vs_loss": 155935645.33704978,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.8768333333333336
      },
@@ -1802,6 +1893,10 @@
         41145796.30380357,
         53409540.347878896
        ],
+       "rmse_payout_vs_loss": [
+        139612885.84588966,
+        179231198.0604749
+       ],
        "unpaid_loss": [
         0.05166666666666668,
         0.061033333333333335
@@ -1819,6 +1914,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 46692830.48176816,
+      "rmse_payout_vs_loss": 160151348.0712924,
       "unpaid_loss": 0.05616666666666668,
       "unpaid_no_loss": 0.9075000000000002
      },
@@ -1882,6 +1978,10 @@
         90531654.02174115,
         105723889.2564915
        ],
+       "rmse_payout_vs_loss": [
+        173928765.05910987,
+        208642578.7164619
+       ],
        "unpaid_loss": [
         0.006999999999999999,
         0.01116666666666667
@@ -1899,6 +1999,7 @@
       "paid_no_loss": 0.016666666666666666,
       "positive_basis_risk": 0.016666666666666666,
       "pure_premium": 97817504.80569902,
+      "rmse_payout_vs_loss": 189469687.29877397,
       "unpaid_loss": 0.009166666666666672,
       "unpaid_no_loss": 0.8908333333333336
      }
@@ -1964,6 +2065,10 @@
         54329503.50959181,
         65542097.4224181
        ],
+       "rmse_payout_vs_loss": [
+        115660845.06963009,
+        161062931.85228696
+       ],
        "unpaid_loss": [
         0.0038249999999999994,
         0.006666666666666666
@@ -1981,6 +2086,7 @@
       "paid_no_loss": 0.0055,
       "positive_basis_risk": 0.0055,
       "pure_premium": 59856361.25375662,
+      "rmse_payout_vs_loss": 137794712.36043015,
       "unpaid_loss": 0.005166666666666666,
       "unpaid_no_loss": 0.9020000000000001
      },
@@ -2044,6 +2150,10 @@
         59557736.84057969,
         70582844.55246356
        ],
+       "rmse_payout_vs_loss": [
+        147155045.200166,
+        186288109.04717454
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -2061,6 +2171,7 @@
       "paid_no_loss": 0.030666666666666675,
       "positive_basis_risk": 0.030666666666666675,
       "pure_premium": 64871659.47873679,
+      "rmse_payout_vs_loss": 166172716.32395443,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.8768333333333336
      },
@@ -2124,6 +2235,10 @@
         38973971.82500373,
         50474457.258233
        ],
+       "rmse_payout_vs_loss": [
+        139408449.74418598,
+        180717935.88328627
+       ],
        "unpaid_loss": [
         0.05133333333333335,
         0.061166666666666675
@@ -2141,6 +2256,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 44487306.773315325,
+      "rmse_payout_vs_loss": 159706151.19186878,
       "unpaid_loss": 0.05616666666666668,
       "unpaid_no_loss": 0.9075000000000002
      },
@@ -2204,6 +2320,10 @@
         79972522.31944971,
         95144736.89214209
        ],
+       "rmse_payout_vs_loss": [
+        159954493.8471406,
+        198009461.7938059
+       ],
        "unpaid_loss": [
         0.017166666666666663,
         0.023166666666666672
@@ -2221,6 +2341,7 @@
       "paid_no_loss": 0.005833333333333333,
       "positive_basis_risk": 0.005833333333333333,
       "pure_premium": 87283437.2893869,
+      "rmse_payout_vs_loss": 178341912.1730397,
       "unpaid_loss": 0.020166666666666666,
       "unpaid_no_loss": 0.9016666666666668
      }
@@ -2288,6 +2409,10 @@
         60814715.3079193,
         87950240.30610584
        ],
+       "rmse_payout_vs_loss": [
+        94962060.83735365,
+        142154244.74378496
+       ],
        "unpaid_loss": [
         0.0,
         0.003
@@ -2305,6 +2430,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 73766481.64675781,
+      "rmse_payout_vs_loss": 119626556.68994495,
       "unpaid_loss": 0.001,
       "unpaid_no_loss": 0.8939999999999999
      },
@@ -2368,6 +2494,10 @@
         59621664.830211475,
         83462724.34725063
        ],
+       "rmse_payout_vs_loss": [
+        129889111.58453183,
+        174426267.44034782
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -2385,6 +2515,7 @@
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
       "pure_premium": 70820988.51383999,
+      "rmse_payout_vs_loss": 151873047.8358148,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.885
      },
@@ -2448,6 +2579,10 @@
         49411834.54722618,
         74224807.44580665
        ],
+       "rmse_payout_vs_loss": [
+        105083104.7599111,
+        161181312.2555318
+       ],
        "unpaid_loss": [
         0.02494999999999999,
         0.08809999999999996
@@ -2465,6 +2600,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 62329808.732676476,
+      "rmse_payout_vs_loss": 133255292.74627104,
       "unpaid_loss": 0.053000000000000005,
       "unpaid_no_loss": 0.8939999999999999
      },
@@ -2528,6 +2664,10 @@
         74567012.72000411,
         116462887.8630932
        ],
+       "rmse_payout_vs_loss": [
+        143452360.04408404,
+        198682574.0430308
+       ],
        "unpaid_loss": [
         0.00395,
         0.04604942528735632
@@ -2545,6 +2685,7 @@
       "paid_no_loss": 0.019,
       "positive_basis_risk": 0.019,
       "pure_premium": 96884158.2271325,
+      "rmse_payout_vs_loss": 170918459.31633845,
       "unpaid_loss": 0.021,
       "unpaid_no_loss": 0.875
      }
@@ -2610,6 +2751,10 @@
         60628198.52054726,
         87753937.13503338
        ],
+       "rmse_payout_vs_loss": [
+        96220642.30057439,
+        143353324.87871832
+       ],
        "unpaid_loss": [
         0.0,
         0.003
@@ -2627,6 +2772,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 73766481.64675781,
+      "rmse_payout_vs_loss": 119626556.68994495,
       "unpaid_loss": 0.001,
       "unpaid_no_loss": 0.8939999999999999
      },
@@ -2690,6 +2836,10 @@
         58804844.462688155,
         83502304.85366206
        ],
+       "rmse_payout_vs_loss": [
+        128374363.02237229,
+        173877503.23647767
+       ],
        "unpaid_loss": [
         0.0,
         0.0
@@ -2707,6 +2857,7 @@
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
       "pure_premium": 70820988.51383999,
+      "rmse_payout_vs_loss": 151873047.8358148,
       "unpaid_loss": 0.0,
       "unpaid_no_loss": 0.885
      },
@@ -2770,6 +2921,10 @@
         49483204.09315688,
         74938503.41897771
        ],
+       "rmse_payout_vs_loss": [
+        106740759.27508521,
+        158091810.6875406
+       ],
        "unpaid_loss": [
         0.023158333333333336,
         0.089
@@ -2787,6 +2942,7 @@
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
       "pure_premium": 62329808.732676476,
+      "rmse_payout_vs_loss": 133255292.74627104,
       "unpaid_loss": 0.053000000000000005,
       "unpaid_no_loss": 0.8939999999999999
      },
@@ -2850,6 +3006,10 @@
         76465017.26247174,
         119120720.71253952
        ],
+       "rmse_payout_vs_loss": [
+        140764171.74487102,
+        198207504.31208667
+       ],
        "unpaid_loss": [
         0.003000000000000001,
         0.04801666666666665
@@ -2867,6 +3027,7 @@
       "paid_no_loss": 0.019,
       "positive_basis_risk": 0.019,
       "pure_premium": 96884158.2271325,
+      "rmse_payout_vs_loss": 170918459.31633845,
       "unpaid_loss": 0.021,
       "unpaid_no_loss": 0.875
      }
@@ -2876,92 +3037,102 @@
   "fusion_per_source": {
    "floodnet": {
     "groundsource_as_negative": {
-     "sensitivity": 0.4624583060473197,
-     "specificity": 0.7774534058304773
+     "sensitivity": 0.46273677876490177,
+     "specificity": 0.7775056948060564
     },
     "observed_days": 65,
     "reports": 16,
-    "sensitivity": 0.47488756683314803,
+    "sensitivity": 0.4667695292096216,
+    "sensitivity_identifiable": true,
     "sensitivity_interval": [
-     0.20777570558899108,
-     0.7638471836778107
+     0.20842933048620932,
+     0.7623041804813357
     ],
-    "specificity": 0.7674936027986305,
+    "specificity": 0.7690086815494983,
+    "specificity_identifiable": true,
     "specificity_interval": [
-     0.6803032457753724,
-     0.9022520338521014
+     0.6807788225914272,
+     0.9001612685882121
     ]
    },
    "groundsource": {
     "groundsource_as_negative": {
-     "sensitivity": 0.8208962027139951,
-     "specificity": 0.98789950154933
+     "sensitivity": 0.8249752488154698,
+     "specificity": 0.9880459529726219
     },
     "observed_days": 12,
     "reports": 12,
-    "sensitivity": 0.8842547702008515,
+    "sensitivity": 0.8945803958796513,
+    "sensitivity_identifiable": true,
     "sensitivity_interval": [
-     0.807713749902253,
-     0.9342090324028183
+     0.8229871391542591,
+     0.9359528712721349
     ],
-    "specificity": 0.13586337949399688,
+    "specificity": 0.15351318803050187,
+    "specificity_identifiable": false,
     "specificity_interval": [
-     0.0939695659852339,
-     0.3553920580639618
+     0.1044154804384004,
+     0.3806248659762627
     ]
    },
    "nfip": {
     "groundsource_as_negative": {
-     "sensitivity": 0.39101187746858307,
-     "specificity": 0.9829218907940865
+     "sensitivity": 0.39323239640022706,
+     "specificity": 0.9830329852501797
     },
     "observed_days": 129,
     "reports": 6,
-    "sensitivity": 0.48157816217210053,
+    "sensitivity": 0.4489778615030741,
+    "sensitivity_identifiable": true,
     "sensitivity_interval": [
-     0.10122801449945933,
-     0.7438495120772495
+     0.10485444903216298,
+     0.7217655753628227
     ],
-    "specificity": 0.9809121650079755,
+    "specificity": 0.9810527287040832,
+    "specificity_identifiable": true,
     "specificity_interval": [
-     0.9635964347423392,
-     0.9917032961861327
+     0.9642017148425593,
+     0.9917130014538246
     ]
    },
    "s311": {
     "groundsource_as_negative": {
-     "sensitivity": 0.8549703865242101,
-     "specificity": 0.7628998753866162
+     "sensitivity": 0.8577078012759088,
+     "specificity": 0.7629626542738255
     },
     "observed_days": 129,
     "reports": 39,
-    "sensitivity": 0.8242214943550039,
+    "sensitivity": 0.8390638988626683,
+    "sensitivity_identifiable": true,
     "sensitivity_interval": [
-     0.659487099240163,
-     0.9076862633651762
+     0.6983754159798878,
+     0.9216380404006208
     ],
-    "specificity": 0.7420018783449864,
+    "specificity": 0.7479761923939783,
+    "specificity_identifiable": true,
     "specificity_interval": [
-     0.6804005278282531,
-     0.8962347209054132
+     0.6855279739389893,
+     0.9002402481125297
     ]
    },
    "storm_events": {
     "groundsource_as_negative": {
-     "sensitivity": 0.6581906343121011,
-     "specificity": 0.9667181383235623
+     "sensitivity": 0.6589347488582551,
+     "specificity": 0.9835063478631063
     },
     "observed_days": 129,
-    "reports": 12,
-    "sensitivity": 0.7008621677239132,
+    "reports": 10,
+    "sensitivity": 0.6966085368134471,
+    "sensitivity_identifiable": true,
     "sensitivity_interval": [
-     0.22335501034751223,
-     0.8615920717333027
+     0.22567380459314698,
+     0.8611568724326203
     ],
-    "specificity": 0.9527700556915084,
+    "specificity": 0.9740313675431502,
+    "specificity_identifiable": true,
     "specificity_interval": [
-     0.9207628982835232,
-     0.982040614708211
+     0.9541096068102088,
+     0.9894211380632965
     ]
    }
   },

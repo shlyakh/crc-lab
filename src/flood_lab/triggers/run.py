@@ -185,8 +185,14 @@ def fusion(table: pd.DataFrame, n: int = fuse.BOOTSTRAP_N) -> dict:
     x_neg[:, j] = np.nan_to_num(x_neg[:, j])
     fn = fuse.fit(x_neg)
     vote = fuse.vote(x)
+    zeros = {s: int((x[:, k] == 0).sum()) for k, s in enumerate(lb.SOURCES)}
+    ones = {s: int((x[:, k] == 1).sum()) for k, s in enumerate(lb.SOURCES)}
     per_source = {
         s: {
+            # a source never seen at 0 (or at 1) has a rate the data cannot identify: the value is
+            # set by the smoothing and the other sources (review of 2026-11-29)
+            "specificity_identifiable": zeros[s] > 0,
+            "sensitivity_identifiable": ones[s] > 0,
             "observed_days": int((~np.isnan(x[:, k])).sum()),
             "reports": int(np.nansum(x[:, k])),
             "sensitivity": float(f.se[k]),
@@ -211,7 +217,9 @@ def fusion(table: pd.DataFrame, n: int = fuse.BOOTSTRAP_N) -> dict:
         index=table.index,
     )
     return {
-        "model": "Dawid-Skene, two classes, EM, Beta(1,1) prior on every rate",
+        "model": (
+            "Dawid-Skene, two classes, EM, add-one smoothing of every rate (MAP under Beta(2,2))"
+        ),
         "fallback_used": False,
         "days": int(len(x)),
         "prior": f.prior,
