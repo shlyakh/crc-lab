@@ -281,3 +281,48 @@ def test_emulated_day_window_is_the_wettest_three_hours_of_the_new_york_day():
     hourly = pd.DataFrame(rain_mm, index=stamps)
     got = ed.window(hourly, "2023-09-29", np.array([0.5, 0.5]))
     assert list(got) == list(stamps[10:13])
+
+
+# --- the fitted cover (comparison) ---------------------------------------------------------------
+
+
+def test_expectile_fit_recovers_a_line_and_its_asymmetry():
+    rng = np.random.default_rng(3)
+    x = np.linspace(0, 10, 400)
+    y = 2.0 + 3.0 * x + rng.normal(0, 1.0, x.size)
+    w = np.ones_like(x)
+    b0, b1 = pr.expectile_fit(x, y, w, 0.5)
+    assert b0 == pytest.approx(2.0, abs=0.3) and b1 == pytest.approx(3.0, abs=0.05)
+    hi0, hi1 = pr.expectile_fit(x, y, w, 0.9)
+    assert hi1 == pytest.approx(3.0, abs=0.1)
+    assert hi0 > b0 + 0.5  # a higher expectile sits above the mean
+    # at 0.9 most points lie below the line
+    assert (y < hi0 + hi1 * x).mean() > 0.7
+
+
+def test_expectile_fit_with_one_index_value_is_the_constant_expectile():
+    x = np.ones(5)
+    y = np.array([1.0, 2.0, 3.0, 4.0, 10.0])
+    b0, b1 = pr.expectile_fit(x, y, np.ones(5), 0.5)
+    assert b1 == 0.0 and b0 == pytest.approx(y.mean())
+
+
+def test_fitted_payout_is_zero_below_the_trigger_and_capped():
+    pay = pr.fitted_payout(np.array([0.5, 1.0, 100.0]), 1.0, (1.0, 2.0), limit=50.0)
+    assert pay.tolist() == [0.0, 3.0, 50.0]
+
+
+def test_two_folds_split_each_stratum_in_half():
+    strata = np.array(["T1"] * 10 + ["T2"] * 7)
+    fold = pr.two_folds(strata, seed=1)
+    assert fold[:10].sum() == 5 and fold[10:].sum() == 4
+    assert (pr.two_folds(strata, seed=1) == fold).all()
+
+
+def test_underpayment_and_correlation_in_money_metrics():
+    pay = np.array([0.0, 5.0, 10.0, 0.0])
+    loss = np.array([0.0, 8.0, 9.0, 4.0])
+    m = pr.money_metrics(pay, loss, np.ones(4), loss_level=4.0)
+    assert m["p_underpayment"] == pytest.approx(0.5)  # years 2 and 4
+    assert m["p_underpayment_in_loss_years"] == pytest.approx(2 / 3)
+    assert -1.0 <= m["correlation_payout_loss"] <= 1.0

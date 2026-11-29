@@ -602,6 +602,121 @@ def figure_sources(fusion: dict, out: Path) -> str:
 # --- the planted check run here ------------------------------------------------------------------
 
 
+# --- fixed schedule against the fitted cover (comparison) ---------------------------------------
+
+
+def figure_fitted(sets: dict, res: dict, out: Path) -> str:
+    plt = f3_model._plt()
+    df = sets["solver"]
+    trig = res["triggers"]["solver"]
+    fc = res["fitted_covers"]
+    limit = res["limit_usd_2026"]
+    loss = df["loss"].to_numpy() / 1e6
+    fig, axes = plt.subplots(1, 4, figsize=(15, 4.0), sharey=True)
+    for ax, k in zip(axes, ix.INDICES, strict=True):
+        v = df[k].to_numpy()
+        t = trig[k]
+        on = v >= t["attachment"]
+        tt = pr.Trigger(t["attachment"], t["exhaustion_100y"], t["attachment_rule"], 0, 0)
+        fixed = pr.payout(v, tt, limit) / 1e6
+        b = fc[k]["betas"]["0.5"]["all_years"]
+        fitted = pr.fitted_payout(v, t["attachment"], b, limit) / 1e6
+        xs = v / 1e4 if k == "b_largest_m2" else v
+        ax.scatter(xs[on], loss[on], s=12, color="#999", label="modelled loss (triggered years)")
+        o = np.argsort(v[on])
+        ax.plot(xs[on][o], fixed[on][o], color=COLORS[k], lw=1.6, label="fixed schedule (main)")
+        ax.plot(
+            xs[on][o],
+            fitted[on][o],
+            color="black",
+            lw=1.2,
+            ls="--",
+            label="fitted, expectile 0.5 (comparison)",
+        )
+        m_f = fc[k]["covers"]["fixed"]
+        m_o = fc[k]["covers"]["fitted_0.5_out_of_sample"]
+        ax.set_title(
+            f"{ix.NAMES[k]}\nRMSE \\${m_f['rmse_payout_vs_loss'] / 1e6:,.0f} M fixed, "
+            f"\\${m_o['rmse_payout_vs_loss'] / 1e6:,.0f} M fitted (out of sample)",
+            fontsize=8.5,
+        )
+        ax.set_xlabel("index (ha)" if k == "b_largest_m2" else f"index ({ix.UNITS[k]})")
+        _n(ax, f"n = {int(on.sum())} triggered runs of {len(df)}")
+        ax.legend(fontsize=6.5, loc="lower right")
+    axes[0].set_ylabel("\\$ M (log)")
+    axes[0].set_yscale("symlog", linthresh=1)
+    fig.suptitle(
+        "Fixed payout structure against a fitted cover (conditional expectile of loss given the "
+        "index, Maier and Scherer 2025), solver runs; out-of-sample: two folds by year, seed "
+        f"{pr.FIT_SEED}",
+        fontsize=9.5,
+    )
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _placeholders(fig, "limit", "loss", "payout", "depth", "conn")
+    return _png(fig, "fixed_vs_fitted.png", out)
+
+
+# --- rain source for the two storms ---------------------------------------------------------------
+
+
+def figure_rain_check(rc: dict, out: Path) -> str:
+    plt = f3_model._plt()
+    storms = list(rc["storms"])
+    fig, axes = plt.subplots(len(storms), 3, figsize=(13, 4.2 * len(storms)))
+    for i, day in enumerate(storms):
+        row = rc["storms"][day]
+        vmax = max(np.max(row["aorc"]["pixel_totals_mm"]), np.max(row["mrms"]["pixel_totals_mm"]))
+        for j, src in enumerate(("aorc", "mrms")):
+            ax = axes[i, j]
+            im = ax.imshow(np.array(row[src]["pixel_totals_mm"]), vmin=0, vmax=vmax, cmap="Blues")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            d = row[src]
+            ax.set_title(
+                f"{dy.STORMS[day]}: {src.upper()} total at the 9 x 9 forcing pixels\n"
+                f"study-area total {d['study_area_total_mm']:.0f} mm, peak hour "
+                f"{d['study_area_peak_hour_mm']:.1f} mm",
+                fontsize=8.5,
+            )
+            fig.colorbar(im, ax=ax, fraction=0.046, label="mm")
+            _n(ax, f"n = 81 pixels, {d['hours']} hours")
+        ax = axes[i, 2]
+        for src, color in (("aorc", "#6b4ea0"), ("mrms", "#c4572a")):
+            t = (
+                pd.to_datetime(row[src]["hour_ends_utc"])
+                .tz_localize("UTC")
+                .tz_convert(dy.domain.TIMEZONE)
+                .tz_localize(None)
+            )
+            ax.step(
+                t, row[src]["study_area_hourly_mm"], where="pre", color=color, label=src.upper()
+            )
+        ind = row["indices"]
+        ax.set_title(
+            "study-area mean rain by hour\nindex (a): replay on MRMS (solver) "
+            f"{ind['replay_solver_mrms']['a_share']:.4f}\nemulator on MRMS "
+            f"{ind['emulator_mrms']['a_share']:.4f}; on AORC "
+            f"{ind['emulator_aorc']['a_share']:.4f}",
+            fontsize=7.5,
+        )
+        ax.set_ylabel("mm in the hour")
+        ax.legend(fontsize=7)
+        _n(ax, f"n = {row['mrms']['hours']} hours")
+        import matplotlib.dates as mdates
+
+        loc = mdates.AutoDateLocator(maxticks=6)
+        ax.xaxis.set_major_locator(loc)
+        ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
+    fig.suptitle(
+        "Rain source for the two storms: AORC (catalogue record) against MRMS radar (the "
+        "replays' rain), on the same forcing pixels",
+        fontsize=10,
+    )
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    _placeholders(fig, "depth")
+    return _png(fig, "rain_source_check.png", out)
+
+
 def planted() -> dict:
     read = np.ones((80, 100), bool)
     read[:, :10] = False
@@ -659,7 +774,12 @@ def main(argv: list[str] | None = None) -> int:
         figure_frequency(res["frequency"], sets_n, args.figures),
         figure_panel(res["storm_panel"], args.figures),
         figure_sources(res["fusion"], args.figures),
+        figure_fitted(sets, res, args.figures),
     ]
+    rc_path = root / "f8" / "rain_check" / "result.json"
+    rain_check = json.loads(rc_path.read_text()) if rc_path.exists() else None
+    if rain_check is not None:
+        figures.append(figure_rain_check(rain_check, args.figures))
     plant = planted()
     storms_fused = {d: float(fused.loc[d, "p_flood"]) for d in dy.REPLAYS}
     checks = [
@@ -784,6 +904,9 @@ def main(argv: list[str] | None = None) -> int:
             "scores_10y_sensitivity": res["scores_10y"],
             "storm_panel_10y_sensitivity": res["storm_panel_10y"],
             "emulated_days": res["emulated_days"],
+            "fitted_covers_comparison": res["fitted_covers"],
+            "framing_illustration": res["framing_illustration"],
+            "rain_source_check": rain_check,
         },
         checks=checks,
         figures=figures,
@@ -813,6 +936,14 @@ def main(argv: list[str] | None = None) -> int:
             "candidate screen and the 311 threshold.",
             "NFIP claim dates are corrected by the DELUGE rule, from a preprint that is not peer "
             "reviewed.",
+            "Index (c) attaches at 2 of 12 sensors (Yuri, 2026-11-29; it pays in about 3.9% of "
+            "years); 1 of 12, its 25-year level, is a sensitivity.",
+            "Saunders et al. 2025 (Earth's Future) set every index at the 10-year level, 'somewhat "
+            "arbitrary' by their own account; here the 10-year level of the depth indices falls on "
+            "the first 13 wet cells, so the 25-year level leads (CH-36).",
+            "The fitted cover (conditional expectile of loss given the index, Maier and Scherer "
+            "2025) and the community-recovery-fund framing are a labelled comparison and an "
+            "illustration; they do not replace the main case.",
         ],
     )
     path = record.write(args.records)

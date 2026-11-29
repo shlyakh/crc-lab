@@ -1,6 +1,6 @@
 # F8. Triggers, fused labels, basis risk
 
-Date: 2026-11-29, revised the same day for CH-36 (25-year triggers, emulator column, placeholder scales) · branch `flood/f8` (from `flood/demo1-prep`) · plan F8 steps 1–6 and the visual test ·
+Date: 2026-11-29, revised the same day for CH-36 (25-year triggers, emulator column, placeholder scales) and CH-37 (index (c) at 2 of 12, fitted cover, rain-source check, framings) · branch `flood/f8` (from `flood/demo1-prep`) · plan F8 steps 1–6 and the visual test ·
 requirements FT1–FT8, §9 items 6 and 9 · record `site/flood/tests/records/f8.json` · figures
 `docs/flood/figures/f8/` · data `site/flood/data/f8/` · design note `F8-design-note.md` (pushed first)
 
@@ -27,7 +27,7 @@ study of data choice on the lab's own study area, not a reconstruction of that c
 | --- | --- |
 | Planted tests: a rectangle returns its area and share; just under and just over a trigger flips the payout | **Pass.** In the record (planted grid: 600 cells, share 600/7,200, 15,000 m²; payout 0 just under, 10% of the limit just over) and in `tests/flood/test_f8_triggers.py` (22 tests, with partial overlap of unread cells, diagonal contact, NaN depth, the index depth itself) |
 | Both storms appear as fused positives | **Pass.** Fused P(flood) 0.993 on 2021-09-01 and 0.998 on 2023-09-29 (threshold 0.5 **[P]**) |
-| Sample size printed on every figure | **Pass.** All eight figures print n, and each names the placeholder scales it uses, in words |
+| Sample size printed on every figure | **Pass.** All ten figures print n, and each names the placeholder scales it uses, in words |
 | Overrun rule | **Not needed.** Dawid–Skene fitted; no index dropped; the two-of-N vote is reported beside it only |
 
 ## 1. Facts of §9 (step 1)
@@ -55,7 +55,8 @@ level**, so they are compared at one frequency (FT2's common-frequency rule). FT
 is the reported sensitivity. At 10 years the two depth indices trigger on the first wet cells (13 cells for
 (a), one cell for (b)): about 12% of synthetic years wet any read cell to 0.10 m. The exhaustion point stays
 at the 100-year level. In the solver set that level rests on the **10 largest weighted years** (ten T1 runs,
-one year each). In the 6,000-year set it rests on 60 years. Nothing rarer is used.
+one year each); for (c), whose steps tie, on 16. In the 6,000-year set it rests on 60 years. Nothing
+rarer is used.
 
 Triggers, solver runs (main) and the 1,000-year set beside them, 25-year level, 5–95% bootstrap intervals
 (1,000 resamples within strata, seed 20261128). In brackets, the 10-year sensitivity:
@@ -64,15 +65,24 @@ Triggers, solver runs (main) and the 1,000-year set beside them, 25-year level, 
 | --- | --- | --- | --- | --- |
 | (a) share flooded | 11.5% / 12.4% | **0.00557** (0.00338 to 0.0112) (10-y: 3.93e-5) | 0.00526 | 0.0515 |
 | (b) largest connected area | 11.5% / 12.4% | **1,800 m²** (1,075 to 2,525) (10-y: 25 m²) | 1,575 m² | 14,650 m² |
-| (c) share of 12 sensors | 5.3% / 4.7% | **1 of 12** (1 to 2 of 12) (10-y: 1 of 12) | 1 of 12 | 10 of 12 |
+| (c) share of 12 sensors | 5.3% / 4.7% | **2 of 12** (a fixed rule, CH-37) (10-y and sensitivity: 1 of 12) | 2 of 12 | 10 of 12 |
 | (d) peak one-hour rain | 100% | **39.52 mm** (38.0 to 41.9) (10-y: 34.28 mm) | 41.05 mm | 52.18 mm |
 
-**What (c) does.** Its 25-year level exists in the solver set: 1 of 12 sensors. That one step pays in 5.3% of
-years, more often than once in 25. The next step, 2 of 12 sensors, pays in 3.9% of years, just short of
-once in 25 (4.0%). In
-the emulator-on-runs and 6,000-year sets its 25-year level is 0, and the smallest positive value is used.
-Index (c) is therefore at the same trigger under both levels, and it cannot be put exactly at a common
-frequency.
+**What (c) does (CH-37, Yuri 2026-11-29).** Index (c) moves in steps of one sensor, so it cannot be set
+exactly at a common frequency. Its 25-year level in the solver set is 1 of 12 sensors, and that step pays
+in 5.3% of years. The main case therefore requires **2 of 12 sensors**, which pays in 3.9% of years
+(2.9–4.9), close to once in 25. One sensor, 1 of 12, is the sensitivity: 5.3% of years, the same rule as
+the 10-year sensitivity. On a real day the rule reads as a share: at least 2/12 of the sensors in service
+that day.
+
+**Why the 25-year level when Saunders et al. used 10 years.** Saunders et al. 2025 (*Earth's Future*
+13(9), e2025EF005966) set every index at the 10% annual-exceedance level. They call the choice "somewhat
+arbitrary (since our main goal is to compare consistently across the indices)" and note that 10% "is
+common in risk financing programs" (read in the downloaded paper, §3.2.2; prior-art survey §2.7, item 1).
+F8 keeps their principle, one common frequency for every index, but not their level. On this study's data
+the 10-year level of the depth indices falls on the first wet cells: 13 cells for (a), one cell for (b).
+About 12% of synthetic years wet any read cell to 0.10 m, so at 10 years a depth trigger is "any flooding
+at all" rather than a threshold. At 25 years each depth index has a level within the flooded range.
 
 ## 3. Payout structure (FT3) and how often each index pays (Demo 2 item 3)
 
@@ -92,7 +102,8 @@ Years with a payment, % (5–95%), 25-year triggers:
 | --- | --- | --- | --- | --- | --- |
 | (a) share flooded | **4.0** (3.0–5.0) | 3.3 (2.5–4.2) | 3.8 (2.9–4.7) | 3.3 (2.9–3.6) | 10.5 |
 | (b) largest area | **4.0** (3.0–5.0) | 2.5 (1.9–3.1) | 3.7 (2.9–4.6) | 3.0 (2.6–3.3) | 11.5 |
-| (c) sensors | **5.3** (4.2–6.4) | 3.2 (2.4–4.1) | 4.7 (3.7–5.7) | 3.6 (3.3–4.0) | 5.3 |
+| (c) sensors, 2 of 12 | **3.9** (2.9–4.9) | 2.7 (2.0–3.5) | 3.6 (2.7–4.5) | 2.6 (2.3–3.0) | 5.3 (1 of 12) |
+| (c) sensors, 1 of 12 (sensitivity) | 5.3 (4.1–6.4) | 3.2 | 4.7 | 3.6 | 5.3 |
 | (d) peak hour | **4.0** (3.0–5.1) | 4.0 (3.0–5.1) | 4.4 (3.5–5.5) | 3.9 (3.5–4.3) | 10.4 |
 
 Pure premium, solver set, $ M per year (5–95%), with the limit a placeholder scale:
@@ -101,12 +112,12 @@ Pure premium, solver set, $ M per year (5–95%), with the limit a placeholder s
 | --- | --- | --- |
 | (a) | 50.7 (39.7–61.4) | 73.8 |
 | (b) | 43.9 (34.4–53.4) | 70.8 |
-| (c) | 62.3 (49.5–74.9) | 62.3 |
+| (c), 2 of 12 | 54.8 (41.7–67.4) | 62.3 (1 of 12) |
 | (d) | 53.3 (40.3–66.6) | 96.9 |
 
 **What the emulator changes.**
 - **Like for like** (the same 150 years with emulated depths), (b) pays in 2.5% of years against 4.0%, and
-  (c) in 3.2% against 5.3%. The emulated depths are shallow, about −3.5 cm on average (F9), so fewer years
+  (c) in 2.7% against 3.9%. The emulated depths are shallow, about −3.5 cm on average (F9), so fewer years
   reach a fixed depth trigger.
 - **In the 1,000-year set**, solver runs keep their own depths. The frequencies fall slightly, (a) 3.8% and
   (b) 3.7%, and stay inside the solver intervals, which narrow.
@@ -125,11 +136,11 @@ Solver set, per year (5–95%); definitions in `docs/algorithms.md` §31.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | (a) | 36 / 4 / 4 | 0.10 (0–0.21) | 0.004 (0.001–0.008) | 0.56 (0.50–0.61) | 0.0 | 38.2 (30.5–46.3) | 154 |
 | (b) | 32 / 8 / 8 | 0.20 (0.06–0.33) | 0.008 (0.003–0.015) | 0.46 (0.39–0.53) | 0.3 (0–0.6) | 45.3 (35.8–55.0) | 191 |
-| (c) | 40 / 13 / 0 | 0.00 | 0.014 (0.006–0.022) | 0.66 (0.58–0.73) | 2.2 (1.0–3.4) | 28.8 (21.3–36.5) | 133 |
+| (c), 2 of 12 | 36 / 3 / 4 | 0.10 (0–0.21) | 0.003 | 0.61 (0.52–0.69) | 1.9 | 36.0 (26.5–45.4) | 162 |
 | (d) | 37 / 3 / 3 | 0.075 (0–0.17) | 0.003 (0–0.007) | 0.58 (0.49–0.67) | 3.0 (1.2–5.3) | 38.7 (30.0–46.8) | 189 |
 
-- In the model, (a) and (d) are the closest to the loss years. (c) never misses a 25-year loss year but pays in
-  13 more years. (b) misses 8 of 40. The depth indices agree with loss partly by construction, as both come
+- In the model, (a), (c) and (d) are the closest to the loss years: they miss 3 to 4 of 40. (b) misses 8
+  of 40. At 1 of 12 sensors, (c) missed none but paid in 13 years without a loss year. The depth indices agree with loss partly by construction, as both come
   from the same modelled depths.
 - **Coverage ratio** = expected payout in loss years / expected loss (EAL $88.9 M). It falls from 0.77–1.03 at
   10 years to 0.46–0.66 here: fewer years pay.
@@ -202,10 +213,11 @@ resamples):
 | (a), emulator on the day's rain | 129 (9) | 2 | 1.00 | 0.22 (0.00–0.47) | 0.38 (0.17–0.62) |
 | (b) largest area, nearest solver run (main) | 129 (9) | 2 | 1.00 | 0.22 (0.00–0.47) | 0.28 (0.05–0.52) |
 | (b), emulator on the day's rain | 129 (9) | 2 | 1.00 | 0.22 (0.00–0.47) | 0.38 (0.17–0.62) |
-| (c) sensors, recorded | 65 (6) | 6 | 0.33 (0.00–0.67) | 0.33 (0.00–0.67) | 0.40 (0.05–0.70) |
+| (c) sensors recorded, 2 of 12 | 65 (6) | 2 | 1.00 | 0.33 (0.00–0.67) | 0.40 (0.05–0.70) |
+| (c) at 1 of 12 (sensitivity) | 65 (6) | 6 | 0.33 (0.00–0.67) | 0.33 (0.00–0.67) | 0.40 |
 | (d) peak hour | 129 (9) | 1 | 1.00 | 0.11 (0.00–0.33) | 0.56 (0.31–0.79) |
 
-The 10-year sensitivity gives the same results for (a), (b) and (c). Index (d) pays on 2 days (recall 0.22).
+The 10-year sensitivity gives the same results for (a) and (b); for (c) it is the 1-of-12 row. Index (d) pays on 2 days (recall 0.22).
 The emulator's (b) pays on 3 days, Henri on 2021-08-21 among them (recall 0.33). With the Groundsource
 label sensitivity (13 flood days), recall falls to 0.15 for (a) and (b) and to 0.08 for (d).
 
@@ -240,7 +252,7 @@ area and triggers, not the pilot's contract.
 | --- | --- | --- | --- | --- | --- |
 | (a) share flooded (F3 solver replay) | 0.0365 | 0.00557 (3.9e-5) | **yes** | 71% | yes |
 | (b) largest connected area (replay) | 27,900 m² | 1,800 m² (25 m²) | **yes** | 100% | yes |
-| (c) sensors (FloodNet recorded: 5 of 7 in service) | 0.714 | 1/12 (1/12) | **yes** | 86% | yes |
+| (c) sensors (FloodNet recorded: 5 of 7 in service) | 0.714 | 2/12 (1/12) | **yes** | 84% | yes |
 | (d) peak hour (AORC study-area mean) | 36.6 mm | 39.5 mm (34.3 mm) | **no** | 0% | yes, narrowly |
 
 - (a) and (b) pay on the replay's depth. On the emulator's depth from AORC rain they would not.
@@ -265,8 +277,112 @@ triggers. The survey (web-sourced, unverified) found:
 | `payout_frequency.png` | Payout frequency by set, with intervals |
 | `sep29_2023_panel.png` | FT4 |
 | `source_rates.png` | Each source's sensitivity and specificity |
+| `fixed_vs_fitted.png` | The fixed schedule against the fitted expectile cover per index (comparison) |
+| `rain_source_check.png` | AORC against MRMS for the two storms, with index (a) from the replay and from the emulator on each rain |
 
 All were read before the stop.
+
+## 9. Rain source for the two storms (check, no solver run)
+
+On 2023-09-29 the emulator on AORC rain floods the study area little, while the solver replay on MRMS radar
+rain floods it widely. Code: `triggers/rain_check.py`. Figure: `rain_source_check.png`. Record:
+`rain_source_check`.
+
+**Method.**
+- The two rain records are put on the solver's 9 × 9 forcing pixels the same way: for each pixel centre,
+  the nearest source pixel in latitude and longitude. This is HydroMT's rule, the one the catalogue's AORC
+  rain was given.
+  - MRMS: the replays' own MultiSensor QPE 01H Pass2 copy at 0.01°, hour-ending stamps.
+  - AORC: the catalogue's record.
+- Both are compared over the hours the MRMS file covers: 29 hours for 2023-09-29, 17 for Ida.
+- The emulator (F9 v3) is then run on the MRMS rain prepared exactly as a candidate day's AORC rain: the 3
+  hours with the largest square-mean total, F9's scalars and the analogue input. The storm-centre offset
+  is taken from AORC for the same hours, because the MRMS copy covers only the city.
+
+| | 2023-09-29, AORC | 2023-09-29, MRMS | Ida, AORC | Ida, MRMS |
+| --- | --- | --- | --- | --- |
+| Study-area total, mm | 131.7 | 149.4 | 164.9 | 145.8 |
+| Study-area peak hour, mm (index (d)) | 36.6 | 50.2 | 76.4 | 59.7 |
+| Hour of the peak (ends, New York) | 09:00 | 09:00 | 22:00 | 22:00 |
+| Largest pixel hour, mm | 42.5 | 62.9 | 88.2 | 68.5 |
+| Index (a), emulator on this rain | 0.0025 | 0.0327 | 0.1235 | 0.0679 |
+| Index (b), emulator on this rain, m² | 125 | 5,350 | 142,475 | 78,650 |
+| Index (a), solver replay (MRMS, all hours) | | 0.0365 | | 0.0870 |
+
+**Inside the training range.** Both MRMS storms lie inside the 105 training storms' range in square-mean
+3-hour total and peak hour, so the emulator is not extrapolating:
+- 2023-09-29: 81.9 mm and 46.9 mm;
+- Ida: 109.3 mm and 59.6 mm;
+- training range: 15.1–118.6 mm and 6.1–71.2 mm.
+
+**Finding.**
+- **2023-09-29: the gap is mostly the rain data.** In the study area, MRMS radar recorded a peak hour of
+  50.2 mm where AORC has 36.6 mm, and a total 18 mm higher. The emulator on MRMS rain gives (a) 0.0327,
+  close to the solver replay's 0.0365. Of the gap between the replay and the emulator on AORC (0.0340 in
+  index (a)), **about 89% is the rain data** (0.0302) and **about 11% the emulator** (0.0038; this part
+  also holds the hours outside the 3-hour window). The emulator's (b) on MRMS, 5,350 m², stays well below
+  the replay's 27,900 m², so for (b) the emulator's share is larger.
+- **Ida: AORC is the wetter record** (peak hour 76.4 against 59.7 mm), and the emulator on AORC floods more
+  than the replay. The two parts have opposite signs, so the split **cannot be separated** into shares.
+  The emulator on MRMS (0.0679) is 22% below the replay (0.0870), in line with its shallow bias.
+- **Index (d) and the contract's rain product.** On 2023-09-29 the study-area peak hour is 36.6 mm in AORC
+  and 50.2 mm in MRMS. Against the 25-year trigger (39.5 mm, set on AORC), (d) does not pay on AORC and
+  would pay on MRMS. A contract on (d) must name its rain product. A trigger set on one record and read on
+  another carries this difference as basis risk. The catalogue, and so the trigger, rests on AORC.
+
+## 10. A fitted cover beside the fixed schedule (comparison)
+
+**Method** (Maier and Scherer 2025, arXiv 2505.02607 v2, read on 2026-11-29: eq. 1 and Definition 3 for
+the basis-risk loss, Remarks 2 and 4 for asymmetric least squares).
+- With the squared asymmetric loss α²(S − Y)₊² + (1 − α)²(S − Y)₋², the payment that minimises expected
+  basis risk is a conditional expectile of the loss given that the index triggered.
+- Remark 4 fits it by linear expectile regression of loss on the index.
+- Here, per index, on the solver runs that reach the trigger, with their year weights: the loss is
+  regressed on the index by iteratively reweighted asymmetric least squares (`pricing.expectile_fit`).
+  The payout is 0 below the trigger and the fitted line above it, floored at 0 and capped at the same
+  limit, a placeholder scale.
+- **Expectile level 0.5**, main comparison: over- and underpayment weigh alike (α = 0.5), which is the
+  conditional mean, the RMSE-optimal fit. The buyer's preference is not known, and 0.5 makes no
+  assumption about it.
+- **Level 0.8**: underpayment weighs four times overpayment.
+- **Out of sample:** the 150 runs are split into two folds within strata (seed 20261129). Each fold's
+  payouts come from the fit on the other fold. In-sample figures are shown beside them, because an
+  in-sample fit flatters itself.
+- About 30 triggered runs per index.
+- This is a labelled comparison; the fixed schedule stays the main case.
+
+Solver set, per year, 5–95% by F6's bootstrap ($ M; loss year = 25-year portfolio loss, a placeholder
+scale):
+
+| Index | Cover | Pure premium | Coverage ratio | Overpayment | Shortfall | RMSE payout vs loss | Correlation | P(underpaid in a loss year) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) | fixed schedule (main) | 50.7 (39.7–61.4) | 0.56 (0.50–0.61) | 0.0 (0.0–0.0) | 38.2 (30.6–46.4) | 154 (130–177) | 0.96 (0.94–0.97) | 0.97 (0.92–1.00) |
+| (a) | fitted 0.5, out of sample | 66.4 (52.8–80.0) | 0.70 (0.63–0.77) | 2.2 (0.4–4.0) | 24.7 (18.2–31.9) | 124 (96–149) | 0.96 (0.95–0.98) | 0.87 (0.77–0.97) |
+| (a) | fitted 0.5, in sample | 66.5 | 0.70 | 2.3 | 24.7 | 124 | 0.96 | 0.87 |
+| (a) | fitted 0.8, out of sample | 69.1 (54.7–83.7) | 0.73 (0.65–0.80) | 3.3 (1.1–5.7) | 23.1 (16.6–30.6) | 125 (96–149) | 0.96 (0.94–0.97) | 0.63 (0.49–0.78) |
+| (b) | fixed schedule (main) | 43.9 (34.6–53.5) | 0.46 (0.39–0.53) | 0.3 (0.0–0.6) | 45.3 (35.6–55.0) | 191 (161–219) | 0.93 (0.90–0.95) | 0.95 (0.88–1.00) |
+| (b) | fitted 0.5, out of sample | 66.4 (50.7–82.1) | 0.61 (0.52–0.69) | 10.4 (4.4–16.8) | 32.9 (25.3–42.5) | 182 (152–209) | 0.90 (0.86–0.94) | 0.77 (0.64–0.92) |
+| (b) | fitted 0.5, in sample | 66.7 | 0.61 | 10.2 | 32.5 | 179 | 0.90 | 0.77 |
+| (b) | fitted 0.8, out of sample | 78.9 (60.4–97.7) | 0.72 (0.61–0.83) | 16.8 (8.6–26.2) | 26.8 (19.6–36.5) | 190 (154–222) | 0.89 (0.85–0.92) | 0.68 (0.53–0.84) |
+| (c) 2 of 12 | fixed schedule (main) | 54.8 (41.7–67.4) | 0.61 (0.52–0.68) | 1.9 (0.9–3.1) | 36.0 (26.5–45.6) | 162 (131–190) | 0.93 (0.90–0.95) | 0.75 (0.63–0.87) |
+| (c) 2 of 12 | fitted 0.5, out of sample | 68.7 (53.4–82.6) | 0.74 (0.65–0.82) | 5.1 (2.5–7.7) | 25.3 (18.2–33.0) | 130 (104–153) | 0.95 (0.94–0.96) | 0.65 (0.51–0.80) |
+| (c) 2 of 12 | fitted 0.5, in sample | 68.3 | 0.74 | 4.8 | 25.3 | 129 | 0.95 | 0.65 |
+| (c) 2 of 12 | fitted 0.8, out of sample | 71.5 (55.8–86.1) | 0.77 (0.68–0.85) | 6.4 (3.2–9.7) | 23.8 (17.0–31.4) | 132 (106–155) | 0.95 (0.93–0.96) | 0.57 (0.43–0.73) |
+| (d) | fixed schedule (main) | 53.3 (40.7–66.6) | 0.58 (0.50–0.67) | 3.0 (1.2–5.2) | 38.7 (29.9–46.7) | 189 (154–216) | 0.91 (0.88–0.94) | 0.78 (0.65–0.90) |
+| (d) | fitted 0.5, out of sample | 68.7 (52.7–86.5) | 0.73 (0.64–0.82) | 8.1 (3.8–13.9) | 28.3 (21.4–35.0) | 161 (134–185) | 0.92 (0.90–0.95) | 0.45 (0.31–0.60) |
+| (d) | fitted 0.5, in sample | 69.4 | 0.74 | 8.9 | 28.4 | 163 | 0.92 | 0.47 |
+| (d) | fitted 0.8, out of sample | 82.0 (62.2–103.6) | 0.87 (0.74–0.99) | 18.0 (10.5–26.6) | 24.9 (18.1–31.5) | 179 (147–211) | 0.90 (0.87–0.93) | 0.38 (0.24–0.52) |
+
+- **The fitted cover is better on most measures, at a higher pure premium.** Out of sample it raises the
+  coverage ratio (0.56 → 0.70 for (a), 0.58 → 0.73 for (d)), cuts the shortfall by 27–35% and lowers
+  the RMSE for (a), (c) and (d). It costs $14–23 M a year more in pure premium.
+- For (b) it trades shortfall for overpayment ($10.4 M a year), and its RMSE barely moves.
+- Out-of-sample and in-sample figures are close: with a two-parameter line, the fit does not flatter
+  itself much here.
+- **Correlation does not show underpayment** (Hartati et al. 2026, survey §2.7, item 7). Every cover has a
+  payout-loss correlation of 0.89–0.96, yet the fixed schedule leaves the payout below the loss in 75–97%
+  of loss years, and the fitted 0.5 cover in 45–87%. Underpayment is therefore reported beside
+  correlation, as they advise.
 
 ## Review before the stop
 
@@ -325,8 +441,8 @@ line says who would set the value in a real cover, and from what.
 - **Coverage ratios fall**, from 0.70–1.03 to 0.46–0.66. **Shortfall rises**, from $18–29 M to $29–45 M
   a year. These are measured against a different loss year ($698 M instead of $31.35 M).
 - **(b) misses more loss years.** Its false-negative rate is 0.20 (0.06–0.33), against 0.00 at 10 years.
-- **(c) cannot sit at the common frequency.** Its trigger stays at 1 of 12 sensors, paying in 5.3% of
-  years against 4.0% for the others.
+- **(c) cannot sit exactly at the common frequency.** At 2 of 12 sensors it pays in 3.9% of years, against
+  4.0% for the others.
 - **The exhaustion point rests on 10 weighted years** of the solver set. It is unchanged, but it is now
   closer to the trigger in years.
 - **The emulator column adds no new paid day.** On 2023-09-29 the emulator on AORC rain says the study area
@@ -340,7 +456,6 @@ line says who would set the value in a real cover, and from what.
 
 ## What was cut
 
-- The conditional-expectile payout of Maier and Scherer was not built.
 - No new FV5 re-test of the CH-24 sighting placeholders on more storms. F8 counts 311 requests per day,
   not sightings.
 
@@ -358,19 +473,26 @@ line says who would set the value in a real cover, and from what.
    Done.
 6. The NFIP block-group rule (2020 first, then 2010) is accepted as a placeholder. Done.
 
+## Decisions taken (Yuri, 2026-11-29; CH-37)
+
+1. Index (c) requires 2 of 12 sensors (main); 1 of 12 is the sensitivity. Done.
+2. The loss year follows the trigger's return period (the 25-year loss). Kept.
+3. Added as labelled extras: the Saunders comparison (section 2), the fitted expectile cover (section 10,
+   a comparison), the rain-source check (section 9) and the insured framings with an illustration
+   (`F8-insured-framings.md`).
+
 ## Open for Yuri
 
-1. **Index (c)** cannot be put exactly at the common frequency: one sensor pays in 5.3% of years, two in
-   3.9%. Keep one sensor (as built), or require two?
-2. **The loss year now follows the trigger** (the 25-year loss, $698 M). Keep it, or keep the 10-year loss
-   for the basis-risk table?
+1. **The rain product a contract on (d) would read** (section 9): AORC and MRMS differ by 13.6 mm in the
+   peak hour of 2023-09-29, which decides whether (d) pays.
+2. **Choose an insured framing** (`F8-insured-framings.md`).
 3. **The F9 defect** in the extra years' analogue gap (section "What changed with CH-36") needs a fix and a
    rerun in F9 before the 6,000-year sensitivity is shown.
 
 
 ## Checks
 
-- `uv run pytest -q tests/flood` passes, with 23 trigger tests and 17 NFIP tests for F8. The emulator-window
+- `uv run pytest -q tests/flood` passes, with 28 trigger tests and 17 NFIP tests for F8. The emulator-window
   test needs PyTorch and is skipped without it.
 - `ruff check` and `ruff format --check` are clean.
 - `python -m flood_lab.gallery` and `python -m flood_lab.page` were regenerated; the page data carries the
@@ -379,6 +501,7 @@ line says who would set the value in a real cover, and from what.
 - Recipes:
   - `just flood-f8-fetch` (network);
   - `just flood-f8-emulated-days` (PyTorch, CPU, 2,143 s);
+  - `just flood-f8-rain-check` (PyTorch, CPU, about 2 minutes);
   - `just flood-f8` (offline).
 - Run time: years 100 s, numbers 45–95 s, figures and record about 60 s.
 - No new Python dependency: matplotlib through `--with` as in F6 and F9, and PyTorch through the existing
@@ -395,3 +518,4 @@ line says who would set the value in a real cover, and from what.
 | NFIP loader, block groups, DELUGE rule, tests, facts | Opus | 160,334 |
 | Blind review of the stage | Opus | 163,151 |
 | CH-36: 25-year triggers, emulator column, placeholder wording, report revision | Opus 5.5 (main session) | not available to the session |
+| CH-37: index (c) at 2 of 12, fitted cover, rain-source check, framings note | Opus 5.5 (main session) | not available to the session |

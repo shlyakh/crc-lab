@@ -37,10 +37,10 @@
    "proposed": false,
    "rule": "every figure prints n (checked by construction: each panel calls _n)",
    "threshold": null,
-   "value": 8
+   "value": 10
   }
  ],
- "created_at": "2026-11-29T16:14:54Z",
+ "created_at": "2026-11-29T16:32:02Z",
  "figures": [
   "docs/flood/figures/f8/storm_indices.png",
   "docs/flood/figures/f8/strip_2016_2025.png",
@@ -49,14 +49,16 @@
   "docs/flood/figures/f8/payout_vs_loss.png",
   "docs/flood/figures/f8/payout_frequency.png",
   "docs/flood/figures/f8/sep29_2023_panel.png",
-  "docs/flood/figures/f8/source_rates.png"
+  "docs/flood/figures/f8/source_rates.png",
+  "docs/flood/figures/f8/fixed_vs_fitted.png",
+  "docs/flood/figures/f8/rain_source_check.png"
  ],
  "id": "f8",
  "inputs": [
   {
-   "bytes": 138566,
+   "bytes": 214937,
    "path": "site/flood/data/f8/results.json",
-   "sha256": "0a5e5c980cef08b41e759735015522706033ddda2f88786cb680c7635e842b58",
+   "sha256": "860fb884e1a3ed7f8e66d060d0a372c414212b2082c9cd61fa931430518ce605",
    "url": ""
   },
   {
@@ -98,7 +100,10 @@
   "Triggers are set on the 150 solver runs with their F4 weights (main case); the 1,000-year extended set (850 emulated years, depths about 3.5 cm shallow) is shown beside them; the 6,000-year set is a sensitivity only (CH-33). The 2023-09-29 depth is a solver replay.",
   "Indices (a) and (b) on candidate days other than the two storms: main = the nearest catalogue solver run (the same depth source as the triggers, no shallow bias); beside it, the F9 emulator on the day's own AORC rain (CH-36), which is about 3.5 cm shallow on average and level with the nearest solver run on held-out storms (F9).",
   "Triggers at the 25-year level for all four indices (CH-36); the 10-year level of FT2's text is a sensitivity (tables *_10y_sensitivity). Placeholder scales: index depth, 4-connectivity, 10% at the trigger, the limit, the loss-year level, the 10 mm candidate screen and the 311 threshold.",
-  "NFIP claim dates are corrected by the DELUGE rule, from a preprint that is not peer reviewed."
+  "NFIP claim dates are corrected by the DELUGE rule, from a preprint that is not peer reviewed.",
+  "Index (c) attaches at 2 of 12 sensors (Yuri, 2026-11-29; it pays in about 3.9% of years); 1 of 12, its 25-year level, is a sensitivity.",
+  "Saunders et al. 2025 (Earth's Future) set every index at the 10-year level, 'somewhat arbitrary' by their own account; here the 10-year level of the depth indices falls on the first 13 wet cells, so the 25-year level leads (CH-36).",
+  "The fitted cover (conditional expectile of loss given the index, Maier and Scherer 2025) and the community-recovery-fund framing are a labelled comparison and an illustration; they do not replace the main case."
  ],
  "numbers": {
   "attach_return_period_y": 25.0,
@@ -120,9 +125,9 @@
     0.046000000000000006
    ],
    "c_sensors": [
-    0.04700000000000001,
-    0.037000000000000005,
-    0.057
+    0.036000000000000004,
+    0.027000000000000003,
+    0.045000000000000005
    ],
    "d_peak_1h_mm": [
     0.044000000000000004,
@@ -142,9 +147,9 @@
     0.05000000000000002
    ],
    "c_sensors": [
-    0.05300000000000002,
-    0.04200000000000001,
-    0.06400000000000002
+    0.03900000000000001,
+    0.029000000000000012,
+    0.049
    ],
    "d_peak_1h_mm": [
     0.04000000000000001,
@@ -180,7 +185,7 @@
    "c_sensors": {
     "days": 65,
     "pr_auc": 0.39487179487179486,
-    "precision": 0.3333333333333333,
+    "precision": 1.0,
     "recall": 0.3333333333333333
    },
    "c_sensors_modelled": {
@@ -215,13 +220,13 @@
   "triggers_extended": {
    "a_share": 0.005262919105,
    "b_largest_m2": 1575.0,
-   "c_sensors": 0.08333333333,
+   "c_sensors": 0.16666666666666666,
    "d_peak_1h_mm": 41.05306409
   },
   "triggers_solver": {
    "a_share": 0.005565385721,
    "b_largest_m2": 1800.0,
-   "c_sensors": 0.08333333333,
+   "c_sensors": 0.16666666666666666,
    "d_peak_1h_mm": 39.51683021
   }
  },
@@ -456,10 +461,2028 @@
    "threads": 4,
    "threshold": 0.5
   },
+  "fitted_covers_comparison": {
+   "a_share": {
+    "betas": {
+     "0.5": {
+      "all_years": [
+       820159958.0504471,
+       30608226248.892162
+      ],
+      "fold_0_fit_on_1": [
+       828833642.5395689,
+       29917767957.46097
+      ],
+      "fold_1_fit_on_0": [
+       807464654.912578,
+       31435948986.15091
+      ]
+     },
+     "0.8": {
+      "all_years": [
+       906638826.086917,
+       30633716484.70058
+      ],
+      "fold_0_fit_on_1": [
+       923111602.739837,
+       29898511581.14732
+      ],
+      "fold_1_fit_on_0": [
+       891089427.6811403,
+       31439216912.33989
+      ]
+     }
+    },
+    "covers": {
+     "fitted_0.5_in_sample": {
+      "correlation_payout_loss": 0.9617343818589498,
+      "coverage_ratio": 0.7015861528327172,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 2256359.166654744,
+      "expected_shortfall": 24672279.124292728,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.004166666666666667,
+      "intervals": {},
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.12400000000000001,
+      "p_underpayment_in_loss_years": 0.8749999999999999,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.004,
+      "positive_basis_risk": 0.004,
+      "pure_premium": 66486713.19772486,
+      "rmse_payout_vs_loss": 124042060.28216839,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9560000000000002
+     },
+     "fitted_0.5_out_of_sample": {
+      "correlation_payout_loss": 0.9618445418004737,
+      "coverage_ratio": 0.7006970583002925,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 2236344.1991850743,
+      "expected_shortfall": 24736306.38348519,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.004166666666666667,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.9462899379947093,
+        0.975447244540025
+       ],
+       "coverage_ratio": [
+        0.6255808065864934,
+        0.7650313294521862
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        436967.21005789377,
+        3980350.167865986
+       ],
+       "expected_shortfall": [
+        18217175.69314442,
+        31942842.198718175
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008351166986254455
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.049000000000000016
+       ],
+       "p_underpayment": [
+        0.08874534883720929,
+        0.16832674418604635
+       ],
+       "p_underpayment_in_loss_years": [
+        0.7692307692307694,
+        0.9729729729729729
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.008000000000000002
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.008000000000000002
+       ],
+       "pure_premium": [
+        52788431.90874142,
+        80038496.6282163
+       ],
+       "rmse_payout_vs_loss": [
+        96245722.71836288,
+        149084236.96396387
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9450000000000003,
+        0.9679999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.12400000000000001,
+      "p_underpayment_in_loss_years": 0.8749999999999999,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.004,
+      "positive_basis_risk": 0.004,
+      "pure_premium": 66402670.97106272,
+      "rmse_payout_vs_loss": 124091022.11266573,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9560000000000002
+     },
+     "fitted_0.8_in_sample": {
+      "correlation_payout_loss": 0.9575210288874664,
+      "coverage_ratio": 0.7270389810420839,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 3338827.5663218973,
+      "expected_shortfall": 23145314.707668945,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.004166666666666667,
+      "intervals": {},
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.114,
+      "p_underpayment_in_loss_years": 0.6250000000000001,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.004,
+      "positive_basis_risk": 0.004,
+      "pure_premium": 69096146.0140158,
+      "rmse_payout_vs_loss": 124727288.31423236,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9560000000000002
+     },
+     "fitted_0.8_out_of_sample": {
+      "correlation_payout_loss": 0.9574937412424606,
+      "coverage_ratio": 0.7269984746296725,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 3331293.7982952995,
+      "expected_shortfall": 23137385.527123258,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.004166666666666667,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.9418814643861931,
+        0.9723350664007828
+       ],
+       "coverage_ratio": [
+        0.6485168715165561,
+        0.7988849756988593
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        1056111.1974316014,
+        5692898.587644122
+       ],
+       "expected_shortfall": [
+        16589783.319659129,
+        30570804.352515277
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008351166986254455
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.049000000000000016
+       ],
+       "p_underpayment": [
+        0.07864425287356322,
+        0.15905930232558138
+       ],
+       "p_underpayment_in_loss_years": [
+        0.48777360850531576,
+        0.7838803088803087
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.008000000000000002
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.008000000000000002
+       ],
+       "pure_premium": [
+        54725254.85801219,
+        83705652.19271004
+       ],
+       "rmse_payout_vs_loss": [
+        96185012.41895506,
+        149418731.88835385
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9450000000000003,
+        0.9679999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.114,
+      "p_underpayment_in_loss_years": 0.6250000000000001,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.004,
+      "positive_basis_risk": 0.004,
+      "pure_premium": 69096541.42653488,
+      "rmse_payout_vs_loss": 124773016.83491616,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9560000000000002
+     },
+     "fixed": {
+      "correlation_payout_loss": 0.9588199942743412,
+      "coverage_ratio": 0.5568598332808228,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 0.0,
+      "expected_shortfall": 38213592.798979886,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.004166666666666667,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.943106496945725,
+        0.9712717206118869
+       ],
+       "coverage_ratio": [
+        0.49701742668306226,
+        0.6081385337685502
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        0.0,
+        0.0
+       ],
+       "expected_shortfall": [
+        30621365.345884085,
+        46382733.04342602
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008351166986254455
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.049000000000000016
+       ],
+       "p_underpayment": [
+        0.09399186046511629,
+        0.1780093023255814
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9249999999999999,
+        1.0
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.008000000000000002
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.008000000000000002
+       ],
+       "pure_premium": [
+        39669628.30162269,
+        61357275.14475326
+       ],
+       "rmse_payout_vs_loss": [
+        129978832.0435808,
+        177217576.40261307
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9450000000000003,
+        0.9679999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.132,
+      "p_underpayment_in_loss_years": 0.975,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.004,
+      "positive_basis_risk": 0.004,
+      "pure_premium": 50689040.35638296,
+      "rmse_payout_vs_loss": 154026373.83635363,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9560000000000002
+     }
+    },
+    "triggered_runs": 31
+   },
+   "b_largest_m2": {
+    "betas": {
+     "0.5": {
+      "all_years": [
+       1456459973.9172342,
+       17319.67724476135
+      ],
+      "fold_0_fit_on_1": [
+       1349912448.2808652,
+       16251.713507304028
+      ],
+      "fold_1_fit_on_0": [
+       1539836445.3450878,
+       20369.69233853812
+      ]
+     },
+     "0.8": {
+      "all_years": [
+       1805817307.6053114,
+       18242.447517116012
+      ],
+      "fold_0_fit_on_1": [
+       1768929139.0592713,
+       16238.456891152702
+      ],
+      "fold_1_fit_on_0": [
+       1807539124.7086456,
+       22724.63934399172
+      ]
+     }
+    },
+    "covers": {
+     "fitted_0.5_in_sample": {
+      "correlation_payout_loss": 0.9039435809527031,
+      "coverage_ratio": 0.6147505510083434,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 10229545.027328648,
+      "expected_shortfall": 32473801.26527743,
+      "false_negative_rate": 0.19999999999999996,
+      "false_positive_rate": 0.008333333333333333,
+      "intervals": {},
+      "negative_basis_risk": 0.008,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.116,
+      "p_underpayment_in_loss_years": 0.7749999999999998,
+      "paid_and_loss": 0.032,
+      "paid_no_loss": 0.008,
+      "positive_basis_risk": 0.008,
+      "pure_premium": 66658376.917414054,
+      "rmse_payout_vs_loss": 179380325.61038807,
+      "unpaid_loss": 0.008,
+      "unpaid_no_loss": 0.952
+     },
+     "fitted_0.5_out_of_sample": {
+      "correlation_payout_loss": 0.9000553133667899,
+      "coverage_ratio": 0.608388501581039,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 10375579.056484,
+      "expected_shortfall": 32852243.925846845,
+      "false_negative_rate": 0.19999999999999996,
+      "false_positive_rate": 0.008333333333333333,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8575457775163002,
+        0.9357742286067977
+       ],
+       "coverage_ratio": [
+        0.5172160867228948,
+        0.6917292442696872
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        4441716.094185351,
+        16766454.0436229
+       ],
+       "expected_shortfall": [
+        25277850.7278335,
+        42501634.338520996
+       ],
+       "false_negative_rate": [
+        0.06666666666666667,
+        0.34146341463414626
+       ],
+       "false_positive_rate": [
+        0.003012379912878455,
+        0.01561118485224377
+       ],
+       "negative_basis_risk": [
+        0.002,
+        0.014000000000000002
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.05000000000000002
+       ],
+       "p_underpayment": [
+        0.08,
+        0.16105
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6443650793650793,
+        0.9166666666666666
+       ],
+       "paid_and_loss": [
+        0.024000000000000007,
+        0.040000000000000015
+       ],
+       "paid_no_loss": [
+        0.002950000000000002,
+        0.015
+       ],
+       "positive_basis_risk": [
+        0.002950000000000002,
+        0.015
+       ],
+       "pure_premium": [
+        50724448.015049994,
+        82109115.73249999
+       ],
+       "rmse_payout_vs_loss": [
+        151996768.29462704,
+        208980781.71755326
+       ],
+       "unpaid_loss": [
+        0.002,
+        0.014000000000000002
+       ],
+       "unpaid_no_loss": [
+        0.9400000000000004,
+        0.964
+       ]
+      },
+      "negative_basis_risk": 0.008,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.116,
+      "p_underpayment_in_loss_years": 0.7749999999999998,
+      "paid_and_loss": 0.032,
+      "paid_no_loss": 0.008,
+      "positive_basis_risk": 0.008,
+      "pure_premium": 66425968.28600001,
+      "rmse_payout_vs_loss": 182317731.6418517,
+      "unpaid_loss": 0.008,
+      "unpaid_no_loss": 0.952
+     },
+     "fitted_0.8_in_sample": {
+      "correlation_payout_loss": 0.8867620039320663,
+      "coverage_ratio": 0.7265823464127711,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 17076636.737352133,
+      "expected_shortfall": 26565045.641038038,
+      "false_negative_rate": 0.19999999999999996,
+      "false_positive_rate": 0.008333333333333333,
+      "intervals": {},
+      "negative_basis_risk": 0.008,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.112,
+      "p_underpayment_in_loss_years": 0.6750000000000002,
+      "paid_and_loss": 0.032,
+      "paid_no_loss": 0.008,
+      "positive_basis_risk": 0.008,
+      "pure_premium": 79414224.25167695,
+      "rmse_payout_vs_loss": 190767074.6530104,
+      "unpaid_loss": 0.008,
+      "unpaid_no_loss": 0.952
+     },
+     "fitted_0.8_out_of_sample": {
+      "correlation_payout_loss": 0.886691677071177,
+      "coverage_ratio": 0.7205860018459488,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 16802316.475954,
+      "expected_shortfall": 26821333.291316845,
+      "false_negative_rate": 0.19999999999999996,
+      "false_positive_rate": 0.008333333333333333,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8495548455946242,
+        0.9226892446952235
+       ],
+       "coverage_ratio": [
+        0.6071779057238329,
+        0.8271052522846699
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        8566020.7115076,
+        26202718.479769196
+       ],
+       "expected_shortfall": [
+        19592139.45091726,
+        36488327.27046453
+       ],
+       "false_negative_rate": [
+        0.06666666666666667,
+        0.34146341463414626
+       ],
+       "false_positive_rate": [
+        0.003012379912878455,
+        0.01561118485224377
+       ],
+       "negative_basis_risk": [
+        0.002,
+        0.014000000000000002
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.05000000000000002
+       ],
+       "p_underpayment": [
+        0.07579534883720931,
+        0.158
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5331972789115647,
+        0.8421052631578946
+       ],
+       "paid_and_loss": [
+        0.024000000000000007,
+        0.040000000000000015
+       ],
+       "paid_no_loss": [
+        0.002950000000000002,
+        0.015
+       ],
+       "positive_basis_risk": [
+        0.002950000000000002,
+        0.015
+       ],
+       "pure_premium": [
+        60433090.421000004,
+        97679638.07614996
+       ],
+       "rmse_payout_vs_loss": [
+        154148275.68796292,
+        221813310.0523915
+       ],
+       "unpaid_loss": [
+        0.002,
+        0.014000000000000002
+       ],
+       "unpaid_no_loss": [
+        0.9400000000000004,
+        0.964
+       ]
+      },
+      "negative_basis_risk": 0.008,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.112,
+      "p_underpayment_in_loss_years": 0.6750000000000002,
+      "paid_and_loss": 0.032,
+      "paid_no_loss": 0.008,
+      "positive_basis_risk": 0.008,
+      "pure_premium": 78883616.34,
+      "rmse_payout_vs_loss": 190479846.3753898,
+      "unpaid_loss": 0.008,
+      "unpaid_no_loss": 0.952
+     },
+     "fixed": {
+      "correlation_payout_loss": 0.9273147738731741,
+      "coverage_ratio": 0.46131689992844416,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 285770.23179106205,
+      "expected_shortfall": 45269015.76317403,
+      "false_negative_rate": 0.19999999999999996,
+      "false_positive_rate": 0.008333333333333333,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8965492488412397,
+        0.9522997092578024
+       ],
+       "coverage_ratio": [
+        0.3940742269134632,
+        0.529643600510584
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        0.0,
+        622118.9178931866
+       ],
+       "expected_shortfall": [
+        35644048.20878318,
+        55026965.567966916
+       ],
+       "false_negative_rate": [
+        0.06666666666666667,
+        0.34146341463414626
+       ],
+       "false_positive_rate": [
+        0.003012379912878455,
+        0.01561118485224377
+       ],
+       "negative_basis_risk": [
+        0.002,
+        0.014000000000000002
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.03,
+        0.05000000000000002
+       ],
+       "p_underpayment": [
+        0.09215833333333336,
+        0.17427674418604638
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8845022624434389,
+        1.0
+       ],
+       "paid_and_loss": [
+        0.024000000000000007,
+        0.040000000000000015
+       ],
+       "paid_no_loss": [
+        0.002950000000000002,
+        0.015
+       ],
+       "positive_basis_risk": [
+        0.002950000000000002,
+        0.015
+       ],
+       "pure_premium": [
+        34597735.847881846,
+        53471626.48330252
+       ],
+       "rmse_payout_vs_loss": [
+        161062369.65987614,
+        218666421.54825604
+       ],
+       "unpaid_loss": [
+        0.002,
+        0.014000000000000002
+       ],
+       "unpaid_no_loss": [
+        0.9400000000000004,
+        0.964
+       ]
+      },
+      "negative_basis_risk": 0.008,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.13,
+      "p_underpayment_in_loss_years": 0.95,
+      "paid_and_loss": 0.032,
+      "paid_no_loss": 0.008,
+      "positive_basis_risk": 0.008,
+      "pure_premium": 43919387.62397988,
+      "rmse_payout_vs_loss": 190795924.2834568,
+      "unpaid_loss": 0.008,
+      "unpaid_no_loss": 0.952
+     }
+    },
+    "triggered_runs": 31
+   },
+   "c_sensors": {
+    "betas": {
+     "0.5": {
+      "all_years": [
+       589816670.6125188,
+       2274863025.260722
+      ],
+      "fold_0_fit_on_1": [
+       632686647.6981755,
+       2284426794.9976587
+      ],
+      "fold_1_fit_on_0": [
+       566233126.9603503,
+       2249330831.236781
+      ]
+     },
+     "0.8": {
+      "all_years": [
+       691608759.0828549,
+       2458771254.4923344
+      ],
+      "fold_0_fit_on_1": [
+       678831204.6335816,
+       2484352476.515187
+      ],
+      "fold_1_fit_on_0": [
+       704903622.8839867,
+       2432079844.188043
+      ]
+     }
+    },
+    "covers": {
+     "fitted_0.5_in_sample": {
+      "correlation_payout_loss": 0.9516153746862791,
+      "coverage_ratio": 0.7356950211407005,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 4757223.399950923,
+      "expected_shortfall": 25347750.451919757,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {},
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.11599999999999999,
+      "p_underpayment_in_loss_years": 0.6499999999999999,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 68312106.103394,
+      "rmse_payout_vs_loss": 129327764.27290396,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.5_out_of_sample": {
+      "correlation_payout_loss": 0.9508169587911278,
+      "coverage_ratio": 0.7391404596582908,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 5063881.793033704,
+      "expected_shortfall": 25287011.320319936,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.9372489670620201,
+        0.9648497633651328
+       ],
+       "coverage_ratio": [
+        0.6535804577873261,
+        0.8155075601826873
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        2540492.4705213616,
+        7695625.68795728
+       ],
+       "expected_shortfall": [
+        18176337.618588936,
+        32997638.657532316
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.007269707588689957
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.029,
+        0.04804999999999997
+       ],
+       "p_underpayment": [
+        0.08099186046511628,
+        0.15900000000000003
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5121409214092139,
+        0.7961224489795917
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "pure_premium": [
+        53409315.10350937,
+        82647725.22548082
+       ],
+       "rmse_payout_vs_loss": [
+        104424058.79745992,
+        152947971.3775041
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9460000000000002,
+        0.9689999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.11599999999999999,
+      "p_underpayment_in_loss_years": 0.6499999999999999,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 68679503.62807663,
+      "rmse_payout_vs_loss": 129905208.86860508,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.8_in_sample": {
+      "correlation_payout_loss": 0.9476895952854334,
+      "coverage_ratio": 0.7674430711701036,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 6400409.05950325,
+      "expected_shortfall": 23771120.48626475,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {},
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.111,
+      "p_underpayment_in_loss_years": 0.525,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 71531921.72860135,
+      "rmse_payout_vs_loss": 131693170.03251144,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.8_out_of_sample": {
+      "correlation_payout_loss": 0.9476995351758282,
+      "coverage_ratio": 0.767391494698226,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 6389474.047078485,
+      "expected_shortfall": 23772952.497471802,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.9325867904166252,
+        0.963000399357785
+       ],
+       "coverage_ratio": [
+        0.6759915786634642,
+        0.8469967377223281
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        3239754.5621732348,
+        9650820.99296803
+       ],
+       "expected_shortfall": [
+        16987143.10708445,
+        31370178.922698434
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.007269707588689957
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.029,
+        0.04804999999999997
+       ],
+       "p_underpayment": [
+        0.07700000000000001,
+        0.15605
+       ],
+       "p_underpayment_in_loss_years": [
+        0.42857142857142866,
+        0.7272727272727273
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "pure_premium": [
+        55752826.89342,
+        86092333.73111951
+       ],
+       "rmse_payout_vs_loss": [
+        105539540.19819345,
+        154695014.57508296
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9460000000000002,
+        0.9689999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.113,
+      "p_underpayment_in_loss_years": 0.5749999999999998,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 71519154.70496953,
+      "rmse_payout_vs_loss": 131686006.5259324,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fixed": {
+      "correlation_payout_loss": 0.9278502659713013,
+      "coverage_ratio": 0.6081120920088662,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 1920613.8512420184,
+      "expected_shortfall": 36046780.88883122,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.9046763053791123,
+        0.9494168745827739
+       ],
+       "coverage_ratio": [
+        0.5213540192017627,
+        0.6839568478734527
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        861473.3387601388,
+        3131150.825186014
+       ],
+       "expected_shortfall": [
+        26482641.702808116,
+        45633584.35463201
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.20855496453900688
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.007269707588689957
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.008099999999999911
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.029,
+        0.04804999999999997
+       ],
+       "p_underpayment": [
+        0.08600000000000002,
+        0.16905116279069765
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6285382059800663,
+        0.8695652173913041
+       ],
+       "paid_and_loss": [
+        0.027000000000000007,
+        0.04500000000000002
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "pure_premium": [
+        41686020.74004196,
+        67373269.07427445
+       ],
+       "rmse_payout_vs_loss": [
+        130538273.71607569,
+        190139855.00212872
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.008099999999999911
+       ],
+       "unpaid_no_loss": [
+        0.9460000000000002,
+        0.9689999999999999
+       ]
+      },
+      "negative_basis_risk": 0.004,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.12300000000000001,
+      "p_underpayment_in_loss_years": 0.75,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 54776466.117773645,
+      "rmse_payout_vs_loss": 162190852.90448868,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
+     }
+    },
+    "triggered_runs": 30
+   },
+   "d_peak_1h_mm": {
+    "betas": {
+     "0.5": {
+      "all_years": [
+       -1988884139.1503873,
+       80371910.14126556
+      ],
+      "fold_0_fit_on_1": [
+       -1590542094.1034563,
+       70841734.07635264
+      ],
+      "fold_1_fit_on_0": [
+       -2657081187.1457453,
+       95448078.93014376
+      ]
+     },
+     "0.8": {
+      "all_years": [
+       -1498636289.063518,
+       78693980.06824988
+      ],
+      "fold_0_fit_on_1": [
+       -1244506871.7619677,
+       74110177.74245705
+      ],
+      "fold_1_fit_on_0": [
+       -1744016189.5600188,
+       82931223.80284989
+      ]
+     }
+    },
+    "covers": {
+     "fitted_0.5_in_sample": {
+      "correlation_payout_loss": 0.9193148109794969,
+      "coverage_ratio": 0.7367595251547018,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 8945626.153388716,
+      "expected_shortfall": 28441970.990079872,
+      "false_negative_rate": 0.07499999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {},
+      "negative_basis_risk": 0.003,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.109,
+      "p_underpayment_in_loss_years": 0.475,
+      "paid_and_loss": 0.037000000000000005,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 69406288.31867169,
+      "rmse_payout_vs_loss": 163346307.00363627,
+      "unpaid_loss": 0.003,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.5_out_of_sample": {
+      "correlation_payout_loss": 0.9229275365767273,
+      "coverage_ratio": 0.7294771369655239,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 8126890.5342064295,
+      "expected_shortfall": 28329082.787332714,
+      "false_negative_rate": 0.07499999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8950573473880993,
+        0.9475297220125974
+       ],
+       "coverage_ratio": [
+        0.6369707091427995,
+        0.8236656143386812
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        3842657.1544991885,
+        13926082.632458301
+       ],
+       "expected_shortfall": [
+        21428456.29550832,
+        34965106.836521834
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.1668699186991868
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008239353626296622
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.030000000000000013,
+        0.051000000000000004
+       ],
+       "p_underpayment": [
+        0.07200000000000002,
+        0.15300000000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.30943223443223444,
+        0.6000000000000001
+       ],
+       "paid_and_loss": [
+        0.02700000000000001,
+        0.047000000000000014
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007999999999999997
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007999999999999997
+       ],
+       "pure_premium": [
+        52672020.007137954,
+        86535202.04638074
+       ],
+       "rmse_payout_vs_loss": [
+        134052296.42394598,
+        184923343.0119858
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.007
+       ],
+       "unpaid_no_loss": [
+        0.946,
+        0.9670000000000003
+       ]
+      },
+      "negative_basis_risk": 0.003,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.108,
+      "p_underpayment_in_loss_years": 0.44999999999999996,
+      "paid_and_loss": 0.037000000000000005,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 68700440.90223657,
+      "rmse_payout_vs_loss": 160760807.9833265,
+      "unpaid_loss": 0.003,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.8_in_sample": {
+      "correlation_payout_loss": 0.9024902607113442,
+      "coverage_ratio": 0.8670526700309216,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 18209453.799303234,
+      "expected_shortfall": 24857772.3941487,
+      "false_negative_rate": 0.07499999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {},
+      "negative_basis_risk": 0.003,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.105,
+      "p_underpayment_in_loss_years": 0.37500000000000006,
+      "paid_and_loss": 0.037000000000000005,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 82254314.56051737,
+      "rmse_payout_vs_loss": 179729307.94753993,
+      "unpaid_loss": 0.003,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fitted_0.8_out_of_sample": {
+      "correlation_payout_loss": 0.903333196027187,
+      "coverage_ratio": 0.8650342117947513,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 18008799.084976364,
+      "expected_shortfall": 24901260.872992687,
+      "false_negative_rate": 0.07499999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8700769822314331,
+        0.9318625357365546
+       ],
+       "coverage_ratio": [
+        0.7423508425519145,
+        0.9854442426557929
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        10528934.416402586,
+        26579035.118915312
+       ],
+       "expected_shortfall": [
+        18071473.518639367,
+        31502802.64391409
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.1668699186991868
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008239353626296622
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.030000000000000013,
+        0.051000000000000004
+       ],
+       "p_underpayment": [
+        0.06879534883720931,
+        0.14900833333333335
+       ],
+       "p_underpayment_in_loss_years": [
+        0.23803258145363404,
+        0.5240079365079364
+       ],
+       "paid_and_loss": [
+        0.02700000000000001,
+        0.047000000000000014
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007999999999999997
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007999999999999997
+       ],
+       "pure_premium": [
+        62225617.82772091,
+        103601630.26479186
+       ],
+       "rmse_payout_vs_loss": [
+        147344503.22567353,
+        210700653.08473665
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.007
+       ],
+       "unpaid_no_loss": [
+        0.946,
+        0.9670000000000003
+       ]
+      },
+      "negative_basis_risk": 0.003,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.105,
+      "p_underpayment_in_loss_years": 0.37500000000000006,
+      "paid_and_loss": 0.037000000000000005,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 82010171.36734653,
+      "rmse_payout_vs_loss": 178781775.8214956,
+      "unpaid_loss": 0.003,
+      "unpaid_no_loss": 0.9570000000000001
+     },
+     "fixed": {
+      "correlation_payout_loss": 0.9065425651159201,
+      "coverage_ratio": 0.583133202502641,
+      "expected_loss": 88902633.15536284,
+      "expected_overpayment": 3042150.3648450146,
+      "expected_shortfall": 38663183.111126184,
+      "false_negative_rate": 0.07499999999999998,
+      "false_positive_rate": 0.003125,
+      "intervals": {
+       "correlation_payout_loss": [
+        0.8770521765584077,
+        0.9370323693519027
+       ],
+       "coverage_ratio": [
+        0.49858709991320155,
+        0.6674405268542478
+       ],
+       "expected_loss": [
+        71977729.6669043,
+        104917963.24051316
+       ],
+       "expected_overpayment": [
+        1180186.7296534623,
+        5238201.697040269
+       ],
+       "expected_shortfall": [
+        29857777.87629476,
+        46738057.344246104
+       ],
+       "false_negative_rate": [
+        0.0,
+        0.1668699186991868
+       ],
+       "false_positive_rate": [
+        0.0,
+        0.008239353626296622
+       ],
+       "negative_basis_risk": [
+        0.0,
+        0.007
+       ],
+       "p_loss_year": [
+        0.029000000000000012,
+        0.05
+       ],
+       "p_pay": [
+        0.030000000000000013,
+        0.051000000000000004
+       ],
+       "p_underpayment": [
+        0.08597613636363637,
+        0.16509999999999994
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6485691573926868,
+        0.9047619047619048
+       ],
+       "paid_and_loss": [
+        0.02700000000000001,
+        0.047000000000000014
+       ],
+       "paid_no_loss": [
+        0.0,
+        0.007999999999999997
+       ],
+       "positive_basis_risk": [
+        0.0,
+        0.007999999999999997
+       ],
+       "pure_premium": [
+        40704610.22689672,
+        66585076.768147975
+       ],
+       "rmse_payout_vs_loss": [
+        154235708.82761475,
+        215976766.95366776
+       ],
+       "unpaid_loss": [
+        0.0,
+        0.007
+       ],
+       "unpaid_no_loss": [
+        0.946,
+        0.9670000000000003
+       ]
+      },
+      "negative_basis_risk": 0.003,
+      "p_loss_year": 0.04000000000000001,
+      "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.12200000000000001,
+      "p_underpayment_in_loss_years": 0.7750000000000002,
+      "paid_and_loss": 0.037000000000000005,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 53281600.40908168,
+      "rmse_payout_vs_loss": 188568786.56296736,
+      "unpaid_loss": 0.003,
+      "unpaid_no_loss": 0.9570000000000001
+     }
+    },
+    "triggered_runs": 30
+   },
+   "folds": {
+    "seed": 20261129,
+    "years_in_fold_1": 75
+   }
+  },
+  "framing_illustration": {
+   "expected_need_usd": 794865.0,
+   "framing": "community recovery fund (illustration)",
+   "grant_usd": 15000.0,
+   "indices": {
+    "a_share": {
+     "correlation_payout_loss": 0.9663090135675282,
+     "coverage_ratio": 0.029486213685781783,
+     "expected_loss": 794865.0,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 771427.4407586511,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.0,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9558926619118091,
+       0.9831689599541011
+      ],
+      "coverage_ratio": [
+       0.02691387026607587,
+       0.03204120421865654
+      ],
+      "expected_loss": [
+       621423.0,
+       973718.2499999997
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       602939.4813390308,
+       946952.5586497338
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.0
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.0
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.0
+      ],
+      "p_loss_year": [
+       0.03,
+       0.049000000000000016
+      ],
+      "p_pay": [
+       0.03,
+       0.049000000000000016
+      ],
+      "p_underpayment": [
+       0.06200000000000001,
+       0.08700000000000001
+      ],
+      "p_underpayment_in_loss_years": [
+       1.0,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.03,
+       0.049000000000000016
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.0
+      ],
+      "positive_basis_risk": [
+       0.0,
+       0.0
+      ],
+      "pure_premium": [
+       18342.412025649945,
+       28370.329384462584
+      ],
+      "rmse_payout_vs_loss": [
+       3893354.4318650453,
+       5706207.327006238
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0
+      ],
+      "unpaid_no_loss": [
+       0.951,
+       0.97
+      ]
+     },
+     "negative_basis_risk": 0.0,
+     "p_loss_year": 0.040000000000000015,
+     "p_pay": 0.040000000000000015,
+     "p_underpayment": 0.07500000000000001,
+     "p_underpayment_in_loss_years": 1.0,
+     "paid_and_loss": 0.040000000000000015,
+     "paid_no_loss": 0.0,
+     "positive_basis_risk": 0.0,
+     "pure_premium": 23437.559241348936,
+     "rmse_payout_vs_loss": 4858454.165049596,
+     "unpaid_loss": 0.0,
+     "unpaid_no_loss": 0.9600000000000002
+    },
+    "b_largest_m2": {
+     "correlation_payout_loss": 0.9638392989110625,
+     "coverage_ratio": 0.024854158113774106,
+     "expected_loss": 794865.0,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 774557.5875486382,
+     "false_negative_rate": 0.09999999999999996,
+     "false_positive_rate": 0.004166666666666667,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9498252256207009,
+       0.9793254009982438
+      ],
+      "coverage_ratio": [
+       0.022610257396029163,
+       0.027371011460314034
+      ],
+      "expected_loss": [
+       621423.0,
+       973718.2499999997
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       606260.9192607005,
+       951027.1536964976
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.2162162162162162
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.010352503245046612
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.008000000000000002
+      ],
+      "p_loss_year": [
+       0.03,
+       0.049000000000000016
+      ],
+      "p_pay": [
+       0.03,
+       0.05000000000000002
+      ],
+      "p_underpayment": [
+       0.06200000000000001,
+       0.08700000000000001
+      ],
+      "p_underpayment_in_loss_years": [
+       1.0,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.027000000000000003,
+       0.04500000000000001
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.01
+      ],
+      "positive_basis_risk": [
+       0.0,
+       0.01
+      ],
+      "pure_premium": [
+       15997.274319066144,
+       24724.169260700393
+      ],
+      "rmse_payout_vs_loss": [
+       3913983.8306467487,
+       5717811.494696464
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.008000000000000002
+      ],
+      "unpaid_no_loss": [
+       0.946,
+       0.9670000000000001
+      ]
+     },
+     "negative_basis_risk": 0.004,
+     "p_loss_year": 0.040000000000000015,
+     "p_pay": 0.040000000000000015,
+     "p_underpayment": 0.07500000000000001,
+     "p_underpayment_in_loss_years": 1.0,
+     "paid_and_loss": 0.03600000000000001,
+     "paid_no_loss": 0.004,
+     "positive_basis_risk": 0.004,
+     "pure_premium": 20307.412451361866,
+     "rmse_payout_vs_loss": 4869904.8453870425,
+     "unpaid_loss": 0.004,
+     "unpaid_no_loss": 0.9560000000000002
+    },
+    "c_sensors": {
+     "correlation_payout_loss": 0.9255171928779039,
+     "coverage_ratio": 0.03186390141823376,
+     "expected_loss": 794865.0,
+     "expected_overpayment": 0.0,
+     "expected_shortfall": 769537.4999991956,
+     "false_negative_rate": 0.02499999999999999,
+     "false_positive_rate": 0.0,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9064899292485729,
+       0.9505498447672942
+      ],
+      "coverage_ratio": [
+       0.027711476951905616,
+       0.03640384208096722
+      ],
+      "expected_loss": [
+       621423.0,
+       973718.2499999997
+      ],
+      "expected_overpayment": [
+       0.0,
+       0.0
+      ],
+      "expected_shortfall": [
+       599719.6874993629,
+       945199.1249991105
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.07326219512195115
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.0
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.002999999999999999
+      ],
+      "p_loss_year": [
+       0.03,
+       0.049000000000000016
+      ],
+      "p_pay": [
+       0.029,
+       0.04804999999999997
+      ],
+      "p_underpayment": [
+       0.06200000000000001,
+       0.08700000000000001
+      ],
+      "p_underpayment_in_loss_years": [
+       1.0,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.029,
+       0.04804999999999997
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.0
+      ],
+      "positive_basis_risk": [
+       0.0,
+       0.0
+      ],
+      "pure_premium": [
+       19274.75000042694,
+       31152.0000005841
+      ],
+      "rmse_payout_vs_loss": [
+       3871250.591114441,
+       5697656.032712987
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.002999999999999999
+      ],
+      "unpaid_no_loss": [
+       0.951,
+       0.97
+      ]
+     },
+     "negative_basis_risk": 0.001,
+     "p_loss_year": 0.040000000000000015,
+     "p_pay": 0.03900000000000001,
+     "p_underpayment": 0.07500000000000001,
+     "p_underpayment_in_loss_years": 1.0,
+     "paid_and_loss": 0.03900000000000001,
+     "paid_no_loss": 0.0,
+     "positive_basis_risk": 0.0,
+     "pure_premium": 25327.50000080438,
+     "rmse_payout_vs_loss": 4848674.508305134,
+     "unpaid_loss": 0.001,
+     "unpaid_no_loss": 0.9600000000000002
+    },
+    "d_peak_1h_mm": {
+     "correlation_payout_loss": 0.8759413325606619,
+     "coverage_ratio": 0.029490526453454877,
+     "expected_loss": 794865.0,
+     "expected_overpayment": 375.60563502416437,
+     "expected_shortfall": 770604.3004834219,
+     "false_negative_rate": 0.12499999999999996,
+     "false_positive_rate": 0.005208333333333334,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8432303088011768,
+       0.9152371680917064
+      ],
+      "coverage_ratio": [
+       0.025108715023499546,
+       0.0347598691601805
+      ],
+      "expected_loss": [
+       621423.0,
+       973718.2499999997
+      ],
+      "expected_overpayment": [
+       0.0,
+       1126.8169050724932
+      ],
+      "expected_shortfall": [
+       600278.1420530999,
+       944989.0535199507
+      ],
+      "false_negative_rate": [
+       0.024999999999999994,
+       0.23076923076923073
+      ],
+      "false_positive_rate": [
+       0.0010384215991692627,
+       0.011458333333333333
+      ],
+      "negative_basis_risk": [
+       0.0009999999999999998,
+       0.009000000000000001
+      ],
+      "p_loss_year": [
+       0.03,
+       0.049000000000000016
+      ],
+      "p_pay": [
+       0.030000000000000013,
+       0.051000000000000004
+      ],
+      "p_underpayment": [
+       0.06000000000000001,
+       0.085
+      ],
+      "p_underpayment_in_loss_years": [
+       1.0,
+       1.0
+      ],
+      "paid_and_loss": [
+       0.026000000000000013,
+       0.04400000000000001
+      ],
+      "paid_no_loss": [
+       0.0009999999999999998,
+       0.011000000000000001
+      ],
+      "positive_basis_risk": [
+       0.0009999999999999998,
+       0.011000000000000001
+      ],
+      "pure_premium": [
+       18820.96616707355,
+       30787.556252220882
+      ],
+      "rmse_payout_vs_loss": [
+       3893598.2017587847,
+       5717759.902829588
+      ],
+      "unpaid_loss": [
+       0.0009999999999999998,
+       0.009000000000000001
+      ],
+      "unpaid_no_loss": [
+       0.9440000000000003,
+       0.966
+      ]
+     },
+     "negative_basis_risk": 0.005,
+     "p_loss_year": 0.040000000000000015,
+     "p_pay": 0.04000000000000001,
+     "p_underpayment": 0.07300000000000001,
+     "p_underpayment_in_loss_years": 1.0,
+     "paid_and_loss": 0.035,
+     "paid_no_loss": 0.005,
+     "positive_basis_risk": 0.005,
+     "pure_premium": 24636.30515160228,
+     "rmse_payout_vs_loss": 4869190.084601781,
+     "unpaid_loss": 0.005,
+     "unpaid_no_loss": 0.9550000000000001
+    }
+   },
+   "limit_usd": 1100000.0,
+   "need_100y_usd": 32070000.0,
+   "need_depth_m": 0.3,
+   "need_year_level_usd": 3585000.0,
+   "residential_buildings_read": 15164
+  },
   "frequency": {
    "emulator_on_runs": {
+    "c_one_of_12": {
+     "correlation_payout_loss": 0.9364678768575289,
+     "coverage_ratio": 0.6653498548332938,
+     "expected_loss": 75444356.82214274,
+     "expected_overpayment": 3257458.554642979,
+     "expected_shortfall": 28267023.55576582,
+     "false_negative_rate": 0.06060606060606061,
+     "false_positive_rate": 0.001034126163391934,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9198805605081819,
+       0.9555225960855496
+      ],
+      "coverage_ratio": [
+       0.5671724638484006,
+       0.7519784302025797
+      ],
+      "expected_loss": [
+       62314392.82203215,
+       89226392.01062994
+      ],
+      "expected_overpayment": [
+       987979.3969279297,
+       5784944.942461576
+      ],
+      "expected_shortfall": [
+       21234173.609696396,
+       35306203.05631136
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.1538461538461538
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.002145618362541363
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.005999999999999998
+      ],
+      "p_loss_year": [
+       0.02499999999999999,
+       0.041999999999999996
+      ],
+      "p_pay": [
+       0.02400000000000001,
+       0.04100000000000001
+      ],
+      "p_underpayment": [
+       0.1087953488372093,
+       0.1951
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5935496794871796,
+       0.8536585365853656
+      ],
+      "paid_and_loss": [
+       0.023000000000000007,
+       0.040049999999999995
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.0020499999999999833
+      ],
+      "positive_basis_risk": [
+       0.0,
+       0.0020499999999999833
+      ],
+      "pure_premium": [
+       38040203.83068104,
+       62841274.80882145
+      ],
+      "rmse_payout_vs_loss": [
+       104297184.57556434,
+       151619051.87739375
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.005999999999999998
+      ],
+      "unpaid_no_loss": [
+       0.9570000000000001,
+       0.975
+      ]
+     },
+     "negative_basis_risk": 0.002,
+     "p_loss_year": 0.033,
+     "p_pay": 0.032,
+     "p_underpayment": 0.15000000000000002,
+     "p_underpayment_in_loss_years": 0.7272727272727273,
+     "paid_and_loss": 0.031,
+     "paid_no_loss": 0.001,
+     "positive_basis_risk": 0.001,
+     "pure_premium": 50434791.82101989,
+     "rmse_payout_vs_loss": 128784530.62106349,
+     "unpaid_loss": 0.002,
+     "unpaid_no_loss": 0.966
+    },
     "own_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9642670851959104,
       "coverage_ratio": 0.6582705697567451,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 883935.1006327393,
@@ -467,6 +2490,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.008273009307135471,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9544115515221445,
+        0.9746789423484659
+       ],
        "coverage_ratio": [
         0.5723290974362033,
         0.7247806658134961
@@ -503,6 +2530,14 @@
         0.03100000000000001,
         0.051000000000000004
        ],
+       "p_underpayment": [
+        0.11174534883720931,
+        0.19696744186046503
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6773321708805581,
+        0.9311494252873561
+       ],
        "paid_and_loss": [
         0.02499999999999999,
         0.041999999999999996
@@ -535,6 +2570,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.033,
       "p_pay": 0.040999999999999995,
+      "p_underpayment": 0.15200000000000002,
+      "p_underpayment_in_loss_years": 0.7878787878787881,
       "paid_and_loss": 0.033,
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
@@ -544,6 +2581,7 @@
       "unpaid_no_loss": 0.9590000000000001
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9497606127848789,
       "coverage_ratio": 0.6192420257029069,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 1733747.6496018516,
@@ -551,6 +2589,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.009307135470527406,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9354177497913885,
+        0.9645856710775336
+       ],
        "coverage_ratio": [
         0.5229487102390882,
         0.6878547788389321
@@ -587,6 +2629,14 @@
         0.032000000000000015,
         0.053000000000000005
        ],
+       "p_underpayment": [
+        0.11349534883720931,
+        0.19800000000000004
+       ],
+       "p_underpayment_in_loss_years": [
+        0.777777777777778,
+        1.0
+       ],
        "paid_and_loss": [
         0.02499999999999999,
         0.041999999999999996
@@ -619,6 +2669,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.033,
       "p_pay": 0.041999999999999996,
+      "p_underpayment": 0.15300000000000002,
+      "p_underpayment_in_loss_years": 0.8787878787878791,
       "paid_and_loss": 0.033,
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
@@ -628,90 +2680,106 @@
       "unpaid_no_loss": 0.9580000000000002
      },
      "c_sensors": {
-      "coverage_ratio": 0.6653498548332938,
+      "correlation_payout_loss": 0.9227788130489474,
+      "coverage_ratio": 0.6279042172683782,
       "expected_loss": 75444356.82214274,
-      "expected_overpayment": 3257458.554642979,
-      "expected_shortfall": 28267023.55576582,
-      "false_negative_rate": 0.06060606060606061,
-      "false_positive_rate": 0.001034126163391934,
+      "expected_overpayment": 3079033.583593468,
+      "expected_shortfall": 31151560.588012435,
+      "false_negative_rate": 0.18181818181818182,
+      "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8993002332911718,
+        0.9432690912221612
+       ],
        "coverage_ratio": [
-        0.5671724638484006,
-        0.7519784302025797
+        0.5265428140685022,
+        0.7219699764872494
        ],
        "expected_loss": [
         62314392.82203215,
         89226392.01062994
        ],
        "expected_overpayment": [
-        987979.3969279297,
-        5784944.942461576
+        852809.8634403425,
+        5579987.955526131
        ],
        "expected_shortfall": [
-        21234173.609696396,
-        35306203.05631136
+        23875265.084441237,
+        38908486.73641226
        ],
        "false_negative_rate": [
-        0.0,
-        0.1538461538461538
+        0.0554093567251462,
+        0.34146341463414626
        ],
        "false_positive_rate": [
         0.0,
-        0.002145618362541363
+        0.0
        ],
        "negative_basis_risk": [
-        0.0,
-        0.005999999999999998
+        0.0019999999999999996,
+        0.012099999999999968
        ],
        "p_loss_year": [
         0.02499999999999999,
         0.041999999999999996
        ],
        "p_pay": [
-        0.02400000000000001,
-        0.04100000000000001
+        0.020949999999999996,
+        0.03400000000000001
+       ],
+       "p_underpayment": [
+        0.1087953488372093,
+        0.1951
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5935496794871796,
+        0.8536585365853656
        ],
        "paid_and_loss": [
-        0.023000000000000007,
-        0.040049999999999995
+        0.020949999999999996,
+        0.03400000000000001
        ],
        "paid_no_loss": [
         0.0,
-        0.0020499999999999833
+        0.0
        ],
        "positive_basis_risk": [
         0.0,
-        0.0020499999999999833
+        0.0
        ],
        "pure_premium": [
-        38040203.83068104,
-        62841274.80882145
+        35692428.58672216,
+        59686126.57019963
        ],
        "rmse_payout_vs_loss": [
-        104297184.57556434,
-        151619051.87739375
+        115725335.10767028,
+        164873511.0065681
        ],
        "unpaid_loss": [
-        0.0,
-        0.005999999999999998
+        0.0019999999999999996,
+        0.012099999999999968
        ],
        "unpaid_no_loss": [
-        0.9570000000000001,
+        0.9580000000000002,
         0.975
        ]
       },
-      "negative_basis_risk": 0.002,
+      "negative_basis_risk": 0.006,
       "p_loss_year": 0.033,
-      "p_pay": 0.032,
-      "paid_and_loss": 0.031,
-      "paid_no_loss": 0.001,
-      "positive_basis_risk": 0.001,
-      "pure_premium": 50434791.82101989,
-      "rmse_payout_vs_loss": 128784530.62106349,
-      "unpaid_loss": 0.002,
-      "unpaid_no_loss": 0.966
+      "p_pay": 0.02700000000000001,
+      "p_underpayment": 0.15000000000000002,
+      "p_underpayment_in_loss_years": 0.7272727272727273,
+      "paid_and_loss": 0.02700000000000001,
+      "paid_no_loss": 0.0,
+      "positive_basis_risk": 0.0,
+      "pure_premium": 47371829.817723766,
+      "rmse_payout_vs_loss": 141396451.02855435,
+      "unpaid_loss": 0.006,
+      "unpaid_no_loss": 0.9670000000000001
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9105205343727155,
       "coverage_ratio": 0.6173284125365562,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 5339443.758726919,
@@ -719,6 +2787,10 @@
       "false_negative_rate": 0.06060606060606061,
       "false_positive_rate": 0.009307135470527406,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8853395382655568,
+        0.9395071824313665
+       ],
        "coverage_ratio": [
         0.520161919485057,
         0.7117715196457733
@@ -755,6 +2827,14 @@
         0.030000000000000016,
         0.05105
        ],
+       "p_underpayment": [
+        0.10600000000000001,
+        0.1919257751937984
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6214929214929213,
+        0.923076923076923
+       ],
        "paid_and_loss": [
         0.023000000000000007,
         0.040049999999999995
@@ -787,6 +2867,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.033,
       "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.14700000000000002,
+      "p_underpayment_in_loss_years": 0.7575757575757578,
       "paid_and_loss": 0.031,
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
@@ -798,6 +2880,7 @@
     },
     "solver_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9552884848328593,
       "coverage_ratio": 0.5743931028614084,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 0.0,
@@ -805,6 +2888,10 @@
       "false_negative_rate": 0.06060606060606061,
       "false_positive_rate": 0.002068252326783868,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9387855758767669,
+        0.9688765329595119
+       ],
        "coverage_ratio": [
         0.499742790727557,
         0.6421923590461246
@@ -841,6 +2928,14 @@
         0.024999999999999994,
         0.041999999999999996
        ],
+       "p_underpayment": [
+        0.11582925688318631,
+        0.20835968992248058
+       ],
+       "p_underpayment_in_loss_years": [
+        1.0,
+        1.0
+       ],
        "paid_and_loss": [
         0.022999999999999993,
         0.04
@@ -873,6 +2968,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.033,
       "p_pay": 0.033,
+      "p_underpayment": 0.15900000000000003,
+      "p_underpayment_in_loss_years": 1.0,
       "paid_and_loss": 0.031,
       "paid_no_loss": 0.002,
       "positive_basis_risk": 0.002,
@@ -882,6 +2979,7 @@
       "unpaid_no_loss": 0.9650000000000001
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.911305417359394,
       "coverage_ratio": 0.45891189389168535,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 28399.8865963614,
@@ -889,6 +2987,10 @@
       "false_negative_rate": 0.30303030303030304,
       "false_positive_rate": 0.002068252326783868,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8748092504191504,
+        0.9431850634829153
+       ],
        "coverage_ratio": [
         0.37091735142474963,
         0.5434827651734415
@@ -925,6 +3027,14 @@
         0.019000000000000006,
         0.03100000000000001
        ],
+       "p_underpayment": [
+        0.11499186046511628,
+        0.2070166666666667
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9046850998463901,
+        1.0
+       ],
        "paid_and_loss": [
         0.017,
         0.02900000000000001
@@ -957,6 +3067,8 @@
       "negative_basis_risk": 0.01,
       "p_loss_year": 0.033,
       "p_pay": 0.02500000000000001,
+      "p_underpayment": 0.15800000000000003,
+      "p_underpayment_in_loss_years": 0.9696969696969697,
       "paid_and_loss": 0.023000000000000007,
       "paid_no_loss": 0.002,
       "positive_basis_risk": 0.002,
@@ -966,90 +3078,106 @@
       "unpaid_no_loss": 0.9650000000000001
      },
      "c_sensors": {
-      "coverage_ratio": 0.6653498548332938,
+      "correlation_payout_loss": 0.9227788130489474,
+      "coverage_ratio": 0.6279042172683782,
       "expected_loss": 75444356.82214274,
-      "expected_overpayment": 3257458.554642979,
-      "expected_shortfall": 28267023.55576582,
-      "false_negative_rate": 0.06060606060606061,
-      "false_positive_rate": 0.001034126163391934,
+      "expected_overpayment": 3079033.583593468,
+      "expected_shortfall": 31151560.588012435,
+      "false_negative_rate": 0.18181818181818182,
+      "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8992624967567224,
+        0.9468364809777646
+       ],
        "coverage_ratio": [
-        0.567024689663537,
-        0.7573255319282208
+        0.5246914047707136,
+        0.7289082730147146
        ],
        "expected_loss": [
         62559494.7201266,
         89368523.0461085
        ],
        "expected_overpayment": [
-        935265.957154904,
-        6404513.071501142
+        780991.6046554743,
+        6214112.388553008
        ],
        "expected_shortfall": [
-        21283411.310159728,
-        35279770.32735799
+        23688633.22409079,
+        38869039.60293833
        ],
        "false_negative_rate": [
         0.0,
-        0.16238738738738714
+        0.33333333333333326
        ],
        "false_positive_rate": [
         0.0,
-        0.0030959752321981417
+        0.0
        ],
        "negative_basis_risk": [
         0.0,
-        0.006
+        0.012
        ],
        "p_loss_year": [
         0.02400000000000001,
         0.042
        ],
        "p_pay": [
-        0.024000000000000007,
-        0.040999999999999995
+        0.020000000000000004,
+        0.03499999999999999
+       ],
+       "p_underpayment": [
+        0.10798390804597702,
+        0.1990083333333334
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5665942028985504,
+        0.857142857142857
        ],
        "paid_and_loss": [
-        0.023000000000000007,
-        0.04000000000000001
+        0.020000000000000004,
+        0.03499999999999999
        ],
        "paid_no_loss": [
         0.0,
-        0.003
+        0.0
        ],
        "positive_basis_risk": [
         0.0,
-        0.003
+        0.0
        ],
        "pure_premium": [
-        38052098.82874613,
-        62817484.81395166
+        35381671.76188097,
+        59506214.72482773
        ],
        "rmse_payout_vs_loss": [
-        104930567.8904613,
-        150751406.81491312
+        116282010.60462755,
+        164482405.3530591
        ],
        "unpaid_loss": [
         0.0,
-        0.006
+        0.012
        ],
        "unpaid_no_loss": [
-        0.9570000000000001,
-        0.975
+        0.9580000000000001,
+        0.9759999999999999
        ]
       },
-      "negative_basis_risk": 0.002,
+      "negative_basis_risk": 0.006,
       "p_loss_year": 0.033,
-      "p_pay": 0.032,
-      "paid_and_loss": 0.031,
-      "paid_no_loss": 0.001,
-      "positive_basis_risk": 0.001,
-      "pure_premium": 50434791.82101989,
-      "rmse_payout_vs_loss": 128784530.62106349,
-      "unpaid_loss": 0.002,
-      "unpaid_no_loss": 0.966
+      "p_pay": 0.02700000000000001,
+      "p_underpayment": 0.15000000000000002,
+      "p_underpayment_in_loss_years": 0.7272727272727273,
+      "paid_and_loss": 0.02700000000000001,
+      "paid_no_loss": 0.0,
+      "positive_basis_risk": 0.0,
+      "pure_premium": 47371829.817723766,
+      "rmse_payout_vs_loss": 141396451.02855435,
+      "unpaid_loss": 0.006,
+      "unpaid_no_loss": 0.9670000000000001
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9105205343727155,
       "coverage_ratio": 0.6173284125365562,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 5339443.758726919,
@@ -1057,6 +3185,10 @@
       "false_negative_rate": 0.06060606060606061,
       "false_positive_rate": 0.009307135470527406,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8802429766481424,
+        0.9410209626203937
+       ],
        "coverage_ratio": [
         0.51630547646111,
         0.7119366408845548
@@ -1093,6 +3225,14 @@
         0.030000000000000013,
         0.051000000000000004
        ],
+       "p_underpayment": [
+        0.10415833333333335,
+        0.1963596899224806
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6052325581395347,
+        0.9166666666666664
+       ],
        "paid_and_loss": [
         0.023000000000000007,
         0.04000000000000001
@@ -1125,6 +3265,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.033,
       "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.14700000000000002,
+      "p_underpayment_in_loss_years": 0.7575757575757578,
       "paid_and_loss": 0.031,
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
@@ -1136,6 +3278,7 @@
     },
     "solver_triggers_10y": {
      "a_share": {
+      "correlation_payout_loss": 0.9816256742423215,
       "coverage_ratio": 0.8616042245188416,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 4423386.090968198,
@@ -1143,6 +3286,10 @@
       "false_negative_rate": 0.020833333333333332,
       "false_positive_rate": 0.0022123893805309734,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9749272155224903,
+        0.9891183638582837
+       ],
        "coverage_ratio": [
         0.8031227193607808,
         0.9155805425774735
@@ -1179,6 +3326,14 @@
         0.07195000000000001,
         0.12202500000000001
        ],
+       "p_underpayment": [
+        0.07499186046511629,
+        0.15332674418604644
+       ],
+       "p_underpayment_in_loss_years": [
+        0.44089853979080407,
+        0.7448626716604244
+       ],
        "paid_and_loss": [
         0.07095000000000001,
         0.1196906976744186
@@ -1211,6 +3366,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.096,
       "p_pay": 0.096,
+      "p_underpayment": 0.115,
+      "p_underpayment_in_loss_years": 0.5625000000000001,
       "paid_and_loss": 0.09400000000000001,
       "paid_no_loss": 0.002,
       "positive_basis_risk": 0.002,
@@ -1220,6 +3377,7 @@
       "unpaid_no_loss": 0.9020000000000001
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9526901105115575,
       "coverage_ratio": 0.7663530190760622,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 12499871.215656659,
@@ -1227,6 +3385,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.03982300884955753,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9363161915511095,
+        0.9662820555489976
+       ],
        "coverage_ratio": [
         0.7053270393856447,
         0.8423337238579137
@@ -1263,6 +3425,14 @@
         0.09700000000000003,
         0.16836702753274518
        ],
+       "p_underpayment": [
+        0.05090000000000002,
+        0.11572701149425287
+       ],
+       "p_underpayment_in_loss_years": [
+        0.4374867724867725,
+        0.7226495726495725
+       ],
        "paid_and_loss": [
         0.07300000000000001,
         0.12203372093023256
@@ -1295,6 +3465,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.096,
       "p_pay": 0.132,
+      "p_underpayment": 0.083,
+      "p_underpayment_in_loss_years": 0.5625000000000001,
       "paid_and_loss": 0.096,
       "paid_no_loss": 0.036000000000000004,
       "positive_basis_risk": 0.036000000000000004,
@@ -1304,6 +3476,7 @@
       "unpaid_no_loss": 0.868
      },
      "c_sensors": {
+      "correlation_payout_loss": 0.9364678768575289,
       "coverage_ratio": 0.668503171680793,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 3257458.554642979,
@@ -1311,6 +3484,10 @@
       "false_negative_rate": 0.6666666666666669,
       "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9198805605081819,
+        0.9555225960855496
+       ],
        "coverage_ratio": [
         0.5727367943408408,
         0.7537821885116959
@@ -1347,6 +3524,14 @@
         0.02400000000000001,
         0.04100000000000001
        ],
+       "p_underpayment": [
+        0.1087953488372093,
+        0.1951
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8470135746606334,
+        0.95717574331779
+       ],
        "paid_and_loss": [
         0.02400000000000001,
         0.04100000000000001
@@ -1379,6 +3564,8 @@
       "negative_basis_risk": 0.06400000000000002,
       "p_loss_year": 0.096,
       "p_pay": 0.032,
+      "p_underpayment": 0.15000000000000002,
+      "p_underpayment_in_loss_years": 0.9062500000000001,
       "paid_and_loss": 0.032,
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
@@ -1388,6 +3575,7 @@
       "unpaid_no_loss": 0.9040000000000001
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9024709670465355,
       "coverage_ratio": 1.2249030210734455,
       "expected_loss": 75444356.82214274,
       "expected_overpayment": 32369645.89185852,
@@ -1395,6 +3583,10 @@
       "false_negative_rate": 0.08333333333333333,
       "false_positive_rate": 0.017699115044247787,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8806280519039422,
+        0.9337587279932941
+       ],
        "coverage_ratio": [
         1.0699367946124159,
         1.3992359768827451
@@ -1431,6 +3623,14 @@
         0.069,
         0.138085632183908
        ],
+       "p_underpayment": [
+        0.041000000000000016,
+        0.10940459770114941
+       ],
+       "p_underpayment_in_loss_years": [
+        0.18714677515678935,
+        0.39440097374369687
+       ],
        "paid_and_loss": [
         0.06490000000000001,
         0.11450872093023258
@@ -1463,6 +3663,8 @@
       "negative_basis_risk": 0.008,
       "p_loss_year": 0.096,
       "p_pay": 0.10400000000000001,
+      "p_underpayment": 0.074,
+      "p_underpayment_in_loss_years": 0.2812500000000001,
       "paid_and_loss": 0.08800000000000001,
       "paid_no_loss": 0.016,
       "positive_basis_risk": 0.016,
@@ -1474,8 +3676,108 @@
     }
    },
    "extended": {
+    "c_one_of_12": {
+     "correlation_payout_loss": 0.9541175929106095,
+     "coverage_ratio": 0.6811644773171148,
+     "expected_loss": 85916680.12402974,
+     "expected_overpayment": 2658357.9409584184,
+     "expected_shortfall": 27196848.0182613,
+     "false_negative_rate": 0.026315789473684206,
+     "false_positive_rate": 0.010395010395010397,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9406740668414062,
+       0.9659142817020392
+      ],
+      "coverage_ratio": [
+       0.6082280978240064,
+       0.7590824063931496
+      ],
+      "expected_loss": [
+       67208529.51793623,
+       107212639.73713268
+      ],
+      "expected_overpayment": [
+       1328108.5738018448,
+       4672149.171919744
+      ],
+      "expected_shortfall": [
+       21610165.08203474,
+       33927735.3139969
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.07519736842105257
+      ],
+      "false_positive_rate": [
+       0.00521376433785193,
+       0.01453941517737992
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.003
+      ],
+      "p_loss_year": [
+       0.03095000000000001,
+       0.04700000000000001
+      ],
+      "p_pay": [
+       0.037000000000000005,
+       0.056
+      ],
+      "p_underpayment": [
+       0.10095000000000004,
+       0.132
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5525000000000001,
+       0.8108952702702703
+      ],
+      "paid_and_loss": [
+       0.029000000000000005,
+       0.046000000000000006
+      ],
+      "paid_no_loss": [
+       0.005,
+       0.014000000000000005
+      ],
+      "positive_basis_risk": [
+       0.005,
+       0.014000000000000005
+      ],
+      "pure_premium": [
+       44701402.75093854,
+       79220687.15291402
+      ],
+      "rmse_payout_vs_loss": [
+       109002559.66078034,
+       156448174.7747188
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.003
+      ],
+      "unpaid_no_loss": [
+       0.9420000000000004,
+       0.9620000000000004
+      ]
+     },
+     "negative_basis_risk": 0.001,
+     "p_loss_year": 0.038000000000000006,
+     "p_pay": 0.04700000000000001,
+     "p_underpayment": 0.11700000000000005,
+     "p_underpayment_in_loss_years": 0.6842105263157894,
+     "paid_and_loss": 0.037000000000000005,
+     "paid_no_loss": 0.010000000000000002,
+     "positive_basis_risk": 0.010000000000000002,
+     "pure_premium": 61378190.04672684,
+     "rmse_payout_vs_loss": 130053398.95651744,
+     "unpaid_loss": 0.001,
+     "unpaid_no_loss": 0.9520000000000004
+    },
     "own_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9664124621783354,
       "coverage_ratio": 0.5839535110427887,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 3.959178924560547e-06,
@@ -1483,6 +3785,10 @@
       "false_negative_rate": 0.05263157894736841,
       "false_positive_rate": 0.004158004158004158,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9529957964193884,
+        0.9757878895748192
+       ],
        "coverage_ratio": [
         0.521059882794233,
         0.6370293221234375
@@ -1519,6 +3825,14 @@
         0.030000000000000006,
         0.05
        ],
+       "p_underpayment": [
+        0.11300000000000004,
+        0.14400000000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9302325581395349,
+        1.0
+       ],
        "paid_and_loss": [
         0.028000000000000004,
         0.045049999999999986
@@ -1551,6 +3865,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.04,
+      "p_underpayment": 0.129,
+      "p_underpayment_in_loss_years": 0.9736842105263158,
       "paid_and_loss": 0.036000000000000004,
       "paid_no_loss": 0.004,
       "positive_basis_risk": 0.004,
@@ -1560,6 +3876,7 @@
       "unpaid_no_loss": 0.9580000000000004
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9325369556681249,
       "coverage_ratio": 0.5030667931174156,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 974724.9793443499,
@@ -1567,6 +3884,10 @@
       "false_negative_rate": 0.13157894736842105,
       "false_positive_rate": 0.007276507276507277,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9030642205207601,
+        0.9546624199878567
+       ],
        "coverage_ratio": [
         0.4217378733664855,
         0.5678089761351409
@@ -1603,6 +3924,14 @@
         0.031000000000000007,
         0.05
        ],
+       "p_underpayment": [
+        0.10895000000000005,
+        0.14005
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8407555282555282,
+        0.980208333333333
+       ],
        "paid_and_loss": [
         0.025,
         0.042
@@ -1635,6 +3964,8 @@
       "negative_basis_risk": 0.005,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.04,
+      "p_underpayment": 0.12500000000000006,
+      "p_underpayment_in_loss_years": 0.9210526315789473,
       "paid_and_loss": 0.033,
       "paid_no_loss": 0.007,
       "positive_basis_risk": 0.007,
@@ -1644,90 +3975,106 @@
       "unpaid_no_loss": 0.9550000000000004
      },
      "c_sensors": {
-      "coverage_ratio": 0.6811644773171148,
+      "correlation_payout_loss": 0.9350001080834741,
+      "coverage_ratio": 0.6392839378067907,
       "expected_loss": 85916680.12402974,
-      "expected_overpayment": 2658357.9409584184,
-      "expected_shortfall": 27196848.0182613,
-      "false_negative_rate": 0.026315789473684206,
-      "false_positive_rate": 0.010395010395010397,
+      "expected_overpayment": 2410749.501521151,
+      "expected_shortfall": 32926476.10952861,
+      "false_negative_rate": 0.10526315789473682,
+      "false_positive_rate": 0.002079002079002079,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9116657156045261,
+        0.9514631729984405
+       ],
        "coverage_ratio": [
-        0.6082280978240064,
-        0.7590824063931496
+        0.5564574916198121,
+        0.7200448246313563
        ],
        "expected_loss": [
         67208529.51793623,
         107212639.73713268
        ],
        "expected_overpayment": [
-        1328108.5738018448,
-        4672149.171919744
+        1113310.3584381721,
+        4382066.451648779
        ],
        "expected_shortfall": [
-        21610165.08203474,
-        33927735.3139969
+        26722355.09456434,
+        39937336.24060388
        ],
        "false_negative_rate": [
-        0.0,
-        0.07519736842105257
+        0.025,
+        0.20516591251885366
        ],
        "false_positive_rate": [
-        0.00521376433785193,
-        0.01453941517737992
+        0.0,
+        0.004184100418410042
        ],
        "negative_basis_risk": [
-        0.0,
-        0.003
+        0.001,
+        0.008
        ],
        "p_loss_year": [
         0.03095000000000001,
         0.04700000000000001
        ],
        "p_pay": [
-        0.037000000000000005,
-        0.056
+        0.027000000000000003,
+        0.045000000000000005
+       ],
+       "p_underpayment": [
+        0.10400000000000004,
+        0.134
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6135101010101011,
+        0.8653716216216214
        ],
        "paid_and_loss": [
-        0.029000000000000005,
-        0.046000000000000006
+        0.026000000000000002,
+        0.043000000000000003
        ],
        "paid_no_loss": [
-        0.005,
-        0.014000000000000005
+        0.0,
+        0.004
        ],
        "positive_basis_risk": [
-        0.005,
-        0.014000000000000005
+        0.0,
+        0.004
        ],
        "pure_premium": [
-        44701402.75093854,
-        79220687.15291402
+        39591014.20526055,
+        72920798.79941732
        ],
        "rmse_payout_vs_loss": [
-        109002559.66078034,
-        156448174.7747188
+        129696001.5819385,
+        176373077.3861464
        ],
        "unpaid_loss": [
-        0.0,
-        0.003
+        0.001,
+        0.008
        ],
        "unpaid_no_loss": [
-        0.9420000000000004,
-        0.9620000000000004
+        0.9510000000000004,
+        0.9680500000000004
        ]
       },
-      "negative_basis_risk": 0.001,
+      "negative_basis_risk": 0.004,
       "p_loss_year": 0.038000000000000006,
-      "p_pay": 0.04700000000000001,
-      "paid_and_loss": 0.037000000000000005,
-      "paid_no_loss": 0.010000000000000002,
-      "positive_basis_risk": 0.010000000000000002,
-      "pure_premium": 61378190.04672684,
-      "rmse_payout_vs_loss": 130053398.95651744,
-      "unpaid_loss": 0.001,
-      "unpaid_no_loss": 0.9520000000000004
+      "p_pay": 0.036000000000000004,
+      "p_underpayment": 0.12000000000000005,
+      "p_underpayment_in_loss_years": 0.7368421052631579,
+      "paid_and_loss": 0.034,
+      "paid_no_loss": 0.002,
+      "positive_basis_risk": 0.002,
+      "pure_premium": 55400953.51602227,
+      "rmse_payout_vs_loss": 151542455.803225,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9600000000000004
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.8814671389327393,
       "coverage_ratio": 0.5779256190076869,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 3852060.261552171,
@@ -1735,6 +4082,10 @@
       "false_negative_rate": 0.07894736842105263,
       "false_positive_rate": 0.005197505197505198,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8346934214856425,
+        0.9241804461767806
+       ],
        "coverage_ratio": [
         0.49518336145068137,
         0.6677242295693087
@@ -1771,6 +4122,14 @@
         0.031000000000000007,
         0.05004999999999998
        ],
+       "p_underpayment": [
+        0.09795000000000004,
+        0.12805000000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5454545454545454,
+        0.7880197322057787
+       ],
        "paid_and_loss": [
         0.027000000000000003,
         0.044000000000000004
@@ -1803,6 +4162,8 @@
       "negative_basis_risk": 0.003,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.04,
+      "p_underpayment": 0.11400000000000005,
+      "p_underpayment_in_loss_years": 0.6842105263157894,
       "paid_and_loss": 0.035,
       "paid_no_loss": 0.005,
       "positive_basis_risk": 0.005,
@@ -1814,6 +4175,7 @@
     },
     "solver_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9636938755510193,
       "coverage_ratio": 0.5785603542363272,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 3.959178924560547e-06,
@@ -1821,6 +4183,10 @@
       "false_negative_rate": 0.07894736842105263,
       "false_positive_rate": 0.0031185031185031187,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9492763808986262,
+        0.9736498225290896
+       ],
        "coverage_ratio": [
         0.5127258137538624,
         0.6324502826272729
@@ -1857,6 +4223,14 @@
         0.029000000000000005,
         0.04700000000000001
        ],
+       "p_underpayment": [
+        0.11300000000000004,
+        0.14600000000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9250000000000002,
+        1.0
+       ],
        "paid_and_loss": [
         0.026000000000000002,
         0.044000000000000004
@@ -1889,6 +4263,8 @@
       "negative_basis_risk": 0.003,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.038000000000000006,
+      "p_underpayment": 0.129,
+      "p_underpayment_in_loss_years": 0.9736842105263158,
       "paid_and_loss": 0.035,
       "paid_no_loss": 0.003,
       "positive_basis_risk": 0.003,
@@ -1898,6 +4274,7 @@
       "unpaid_no_loss": 0.9590000000000004
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.925231272062312,
       "coverage_ratio": 0.4912105005691395,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 907414.8887813021,
@@ -1905,6 +4282,10 @@
       "false_negative_rate": 0.18421052631578944,
       "false_positive_rate": 0.006237006237006237,
       "intervals": {
+       "correlation_payout_loss": [
+        0.891967697707166,
+        0.9495522382108224
+       ],
        "coverage_ratio": [
         0.40837571641591214,
         0.5610409766663035
@@ -1941,6 +4322,14 @@
         0.028950000000000007,
         0.046000000000000006
        ],
+       "p_underpayment": [
+        0.11000000000000004,
+        0.14100000000000001
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8461538461538461,
+        0.9806122448979583
+       ],
        "paid_and_loss": [
         0.023000000000000007,
         0.04
@@ -1973,6 +4362,8 @@
       "negative_basis_risk": 0.007,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.037000000000000005,
+      "p_underpayment": 0.12500000000000006,
+      "p_underpayment_in_loss_years": 0.9210526315789473,
       "paid_and_loss": 0.031000000000000007,
       "paid_no_loss": 0.006,
       "positive_basis_risk": 0.006,
@@ -1982,90 +4373,106 @@
       "unpaid_no_loss": 0.9560000000000004
      },
      "c_sensors": {
-      "coverage_ratio": 0.6811644773171148,
+      "correlation_payout_loss": 0.9350001080834741,
+      "coverage_ratio": 0.6392839378067907,
       "expected_loss": 85916680.12402974,
-      "expected_overpayment": 2658357.9409584184,
-      "expected_shortfall": 27196848.0182613,
-      "false_negative_rate": 0.026315789473684206,
-      "false_positive_rate": 0.010395010395010397,
+      "expected_overpayment": 2410749.501521151,
+      "expected_shortfall": 32926476.10952861,
+      "false_negative_rate": 0.10526315789473682,
+      "false_positive_rate": 0.002079002079002079,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9119644236852522,
+        0.9524489079740719
+       ],
        "coverage_ratio": [
-        0.6051488286268356,
-        0.7501405781607847
+        0.5547824509118464,
+        0.7167808615549318
        ],
        "expected_loss": [
         67994709.74319111,
         106274327.07893838
        ],
        "expected_overpayment": [
-        1277970.7788766716,
-        4480628.7821444655
+        1034688.9189192649,
+        4186929.461398178
        ],
        "expected_shortfall": [
-        21485752.505563926,
-        33517249.374272287
+        26332933.92566453,
+        40131340.6974815
        ],
        "false_negative_rate": [
-        0.0,
-        0.07899999999999995
+        0.029411764705882353,
+        0.20025641025641003
        ],
        "false_positive_rate": [
-        0.005224387711249708,
-        0.015625000000000007
+        0.0,
+        0.0051392753679945545
        ],
        "negative_basis_risk": [
-        0.0,
-        0.003
+        0.001,
+        0.008
        ],
        "p_loss_year": [
         0.029000000000000005,
         0.04700000000000001
        ],
        "p_pay": [
-        0.037000000000000005,
-        0.057
+        0.027000000000000003,
+        0.045000000000000005
+       ],
+       "p_underpayment": [
+        0.10400000000000004,
+        0.136
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6097030752916225,
+        0.8511576971214015
        ],
        "paid_and_loss": [
-        0.028000000000000004,
-        0.046000000000000006
+        0.026000000000000002,
+        0.043000000000000003
        ],
        "paid_no_loss": [
-        0.005,
-        0.015000000000000006
+        0.0,
+        0.005
        ],
        "positive_basis_risk": [
-        0.005,
-        0.015000000000000006
+        0.0,
+        0.005
        ],
        "pure_premium": [
-        45902797.55606936,
-        78744887.22992499
+        39757544.17821428,
+        72559488.2334858
        ],
        "rmse_payout_vs_loss": [
-        106726811.49941702,
-        152954962.07291853
+        128564218.8898417,
+        174933131.9460693
        ],
        "unpaid_loss": [
-        0.0,
-        0.003
+        0.001,
+        0.008
        ],
        "unpaid_no_loss": [
-        0.9420000000000004,
-        0.9610000000000004
+        0.9509500000000004,
+        0.9690000000000003
        ]
       },
-      "negative_basis_risk": 0.001,
+      "negative_basis_risk": 0.004,
       "p_loss_year": 0.038000000000000006,
-      "p_pay": 0.04700000000000001,
-      "paid_and_loss": 0.037000000000000005,
-      "paid_no_loss": 0.010000000000000002,
-      "positive_basis_risk": 0.010000000000000002,
-      "pure_premium": 61378190.04672684,
-      "rmse_payout_vs_loss": 130053398.95651744,
-      "unpaid_loss": 0.001,
-      "unpaid_no_loss": 0.9520000000000004
+      "p_pay": 0.036000000000000004,
+      "p_underpayment": 0.12000000000000005,
+      "p_underpayment_in_loss_years": 0.7368421052631579,
+      "paid_and_loss": 0.034,
+      "paid_no_loss": 0.002,
+      "positive_basis_risk": 0.002,
+      "pure_premium": 55400953.51602227,
+      "rmse_payout_vs_loss": 151542455.803225,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9600000000000004
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9014421411805865,
       "coverage_ratio": 0.633352271038685,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 6002618.725327786,
@@ -2073,6 +4480,10 @@
       "false_negative_rate": 0.05263157894736841,
       "false_positive_rate": 0.008316008316008316,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8668218311481324,
+        0.9302636789297438
+       ],
        "coverage_ratio": [
         0.5452443165485026,
         0.7145252902284419
@@ -2109,6 +4520,14 @@
         0.035,
         0.05500000000000001
        ],
+       "p_underpayment": [
+        0.09700000000000003,
+        0.12800000000000006
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5625,
+        0.8049119241192412
+       ],
        "paid_and_loss": [
         0.027000000000000003,
         0.045000000000000005
@@ -2141,6 +4560,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.038000000000000006,
       "p_pay": 0.044000000000000004,
+      "p_underpayment": 0.11200000000000004,
+      "p_underpayment_in_loss_years": 0.6842105263157894,
       "paid_and_loss": 0.036000000000000004,
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
@@ -2152,6 +4573,7 @@
     },
     "solver_triggers_10y": {
      "a_share": {
+      "correlation_payout_loss": 0.9822690598293609,
       "coverage_ratio": 0.8208732904245326,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 5584063.736955754,
@@ -2159,6 +4581,10 @@
       "false_negative_rate": 0.021739130434782605,
       "false_positive_rate": 0.006607929515418503,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9774141326830389,
+        0.9874671239665971
+       ],
        "coverage_ratio": [
         0.7843153074612549,
         0.8560884614613313
@@ -2195,6 +4621,14 @@
         0.08100000000000002,
         0.10700000000000004
        ],
+       "p_underpayment": [
+        0.07695000000000002,
+        0.10500000000000004
+       ],
+       "p_underpayment_in_loss_years": [
+        0.5365237743286523,
+        0.7065889106008791
+       ],
        "paid_and_loss": [
         0.07700000000000001,
         0.10100000000000003
@@ -2227,6 +4661,8 @@
       "negative_basis_risk": 0.002,
       "p_loss_year": 0.09200000000000003,
       "p_pay": 0.09600000000000003,
+      "p_underpayment": 0.08900000000000002,
+      "p_underpayment_in_loss_years": 0.6195652173913042,
       "paid_and_loss": 0.09000000000000002,
       "paid_no_loss": 0.006,
       "positive_basis_risk": 0.006,
@@ -2236,6 +4672,7 @@
       "unpaid_no_loss": 0.9020000000000004
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9523034678206931,
       "coverage_ratio": 0.7618477493493209,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 13137593.188997053,
@@ -2243,6 +4680,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.03524229074889868,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9345602245773139,
+        0.9655209949158429
+       ],
        "coverage_ratio": [
         0.7072317389416424,
         0.8152162359650075
@@ -2279,6 +4720,14 @@
         0.10600000000000004,
         0.13805
        ],
+       "p_underpayment": [
+        0.04700000000000001,
+        0.069
+       ],
+       "p_underpayment_in_loss_years": [
+        0.45846299810246677,
+        0.639580611444996
+       ],
        "paid_and_loss": [
         0.07800000000000001,
         0.10400000000000004
@@ -2311,6 +4760,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.09200000000000003,
       "p_pay": 0.12400000000000005,
+      "p_underpayment": 0.058,
+      "p_underpayment_in_loss_years": 0.5434782608695651,
       "paid_and_loss": 0.09200000000000003,
       "paid_no_loss": 0.032,
       "positive_basis_risk": 0.032,
@@ -2320,6 +4771,7 @@
       "unpaid_no_loss": 0.8760000000000003
      },
      "c_sensors": {
+      "correlation_payout_loss": 0.9541175929106095,
       "coverage_ratio": 0.714392012797992,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 2658357.9409584184,
@@ -2327,6 +4779,10 @@
       "false_negative_rate": 0.4891304347826086,
       "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9406740668414062,
+        0.9659142817020392
+       ],
        "coverage_ratio": [
         0.6457551958492387,
         0.7861149259426513
@@ -2363,6 +4819,14 @@
         0.037000000000000005,
         0.056
        ],
+       "p_underpayment": [
+        0.10095000000000004,
+        0.132
+       ],
+       "p_underpayment_in_loss_years": [
+        0.7877321603128054,
+        0.923076923076923
+       ],
        "paid_and_loss": [
         0.037000000000000005,
         0.056
@@ -2395,6 +4859,8 @@
       "negative_basis_risk": 0.045000000000000005,
       "p_loss_year": 0.09200000000000003,
       "p_pay": 0.04700000000000001,
+      "p_underpayment": 0.11700000000000005,
+      "p_underpayment_in_loss_years": 0.858695652173913,
       "paid_and_loss": 0.04700000000000001,
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
@@ -2404,6 +4870,7 @@
       "unpaid_no_loss": 0.9080000000000004
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.8971027696173389,
       "coverage_ratio": 1.0909022298629139,
       "expected_loss": 85916680.12402974,
       "expected_overpayment": 28042198.07360879,
@@ -2411,6 +4878,10 @@
       "false_negative_rate": 0.13043478260869565,
       "false_positive_rate": 0.009911894273127756,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8693850836209285,
+        0.9217520741377715
+       ],
        "coverage_ratio": [
         0.9813464897150994,
         1.223289498669388
@@ -2447,6 +4918,14 @@
         0.07600000000000001,
         0.10200000000000004
        ],
+       "p_underpayment": [
+        0.052000000000000005,
+        0.07500000000000001
+       ],
+       "p_underpayment_in_loss_years": [
+        0.29288956985586195,
+        0.4563212325875896
+       ],
        "paid_and_loss": [
         0.068,
         0.09105
@@ -2479,6 +4958,8 @@
       "negative_basis_risk": 0.012000000000000004,
       "p_loss_year": 0.09200000000000003,
       "p_pay": 0.08900000000000002,
+      "p_underpayment": 0.063,
+      "p_underpayment_in_loss_years": 0.36956521739130427,
       "paid_and_loss": 0.08000000000000002,
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
@@ -2490,8 +4971,108 @@
     }
    },
    "more_years": {
+    "c_one_of_12": {
+     "correlation_payout_loss": 0.9195796444302204,
+     "coverage_ratio": 0.5963813841816279,
+     "expected_loss": 71537097.25611845,
+     "expected_overpayment": 1923614.0853940973,
+     "expected_shortfall": 28973418.555321697,
+     "false_negative_rate": 0.07812499999999997,
+     "false_positive_rate": 0.00705922865013774,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9079438437912826,
+       0.9311918803232152
+      ],
+      "coverage_ratio": [
+       0.5628288280617817,
+       0.6310430030047685
+      ],
+      "expected_loss": [
+       64669001.785157464,
+       80657413.13339762
+      ],
+      "expected_overpayment": [
+       1427828.0878241896,
+       2472320.883198951
+      ],
+      "expected_shortfall": [
+       25576264.71645155,
+       32079032.623471554
+      ],
+      "false_negative_rate": [
+       0.04912772858770929,
+       0.1105825242718446
+      ],
+      "false_positive_rate": [
+       0.005317621594470422,
+       0.009348835865596938
+      ],
+      "negative_basis_risk": [
+       0.0015,
+       0.0036666666666666657
+      ],
+      "p_loss_year": [
+       0.028666666666666674,
+       0.03600833333333334
+      ],
+      "p_pay": [
+       0.03265833333333334,
+       0.04051666666666665
+      ],
+      "p_underpayment": [
+       0.10932500000000002,
+       0.12320000000000002
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6972583030791987,
+       0.8020890567765567
+      ],
+      "paid_and_loss": [
+       0.02633333333333334,
+       0.03334166666666667
+      ],
+      "paid_no_loss": [
+       0.0051583333333333325,
+       0.009008333333333335
+      ],
+      "positive_basis_risk": [
+       0.0051583333333333325,
+       0.009008333333333335
+      ],
+      "pure_premium": [
+       39049296.16793101,
+       50993856.7310776
+      ],
+      "rmse_payout_vs_loss": [
+       139471822.35937518,
+       179188653.259104
+      ],
+      "unpaid_loss": [
+       0.0015,
+       0.0036666666666666657
+      ],
+      "unpaid_no_loss": [
+       0.9565000000000001,
+       0.9648416666666669
+      ]
+     },
+     "negative_basis_risk": 0.0024999999999999996,
+     "p_loss_year": 0.03200000000000001,
+     "p_pay": 0.036333333333333336,
+     "p_underpayment": 0.1156666666666667,
+     "p_underpayment_in_loss_years": 0.75,
+     "paid_and_loss": 0.029500000000000005,
+     "paid_no_loss": 0.006833333333333333,
+     "positive_basis_risk": 0.006833333333333333,
+     "pure_premium": 44487292.786190845,
+     "rmse_payout_vs_loss": 159706167.39089012,
+     "unpaid_loss": 0.0024999999999999996,
+     "unpaid_no_loss": 0.9611666666666668
+    },
     "own_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9359281404903356,
       "coverage_ratio": 0.6619614964661029,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 2824881.709264733,
@@ -2499,6 +5080,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.008264462809917356,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9252503718643136,
+        0.947486536203846
+       ],
        "coverage_ratio": [
         0.6322294342044115,
         0.6931864282436763
@@ -2535,6 +5120,14 @@
         0.03666666666666667,
         0.04369166666666666
        ],
+       "p_underpayment": [
+        0.10827500000000004,
+        0.12217500000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.673305049839361,
+        0.7839875361805182
+       ],
        "paid_and_loss": [
         0.028666666666666674,
         0.03600833333333334
@@ -2567,6 +5160,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.04,
+      "p_underpayment": 0.11433333333333336,
+      "p_underpayment_in_loss_years": 0.7291666666666666,
       "paid_and_loss": 0.03200000000000001,
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
@@ -2576,6 +5171,7 @@
       "unpaid_no_loss": 0.9600000000000002
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9139129132228271,
       "coverage_ratio": 0.614501686149331,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 4279500.692089832,
@@ -2583,6 +5179,10 @@
       "false_negative_rate": 0.005208333333333332,
       "false_positive_rate": 0.008436639118457302,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8978896911201036,
+        0.9289010652331509
+       ],
        "coverage_ratio": [
         0.5872936324335665,
         0.6474091380325184
@@ -2619,6 +5219,14 @@
         0.036500000000000005,
         0.04451666666666666
        ],
+       "p_underpayment": [
+        0.1089916666666667,
+        0.12251666666666668
+       ],
+       "p_underpayment_in_loss_years": [
+        0.7634001303356143,
+        0.8564844804318491
+       ],
        "paid_and_loss": [
         0.02865833333333334,
         0.03584166666666666
@@ -2651,6 +5259,8 @@
       "negative_basis_risk": 0.00016666666666666666,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.04,
+      "p_underpayment": 0.1146666666666667,
+      "p_underpayment_in_loss_years": 0.8125000000000001,
       "paid_and_loss": 0.03183333333333333,
       "paid_no_loss": 0.008166666666666668,
       "positive_basis_risk": 0.008166666666666668,
@@ -2660,90 +5270,106 @@
       "unpaid_no_loss": 0.9598333333333335
      },
      "c_sensors": {
-      "coverage_ratio": 0.6268655627301326,
+      "correlation_payout_loss": 0.8949964277420563,
+      "coverage_ratio": 0.5799120097814352,
       "expected_loss": 71537097.25611845,
-      "expected_overpayment": 3229129.628823528,
-      "expected_shortfall": 28073403.207175344,
-      "false_negative_rate": 0.07812499999999997,
-      "false_positive_rate": 0.00705922865013774,
+      "expected_overpayment": 2610000.560247862,
+      "expected_shortfall": 32452297.43514159,
+      "false_negative_rate": 0.19791666666666657,
+      "false_positive_rate": 0.0006887052341597796,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8799589039841853,
+        0.9100525427078636
+       ],
        "coverage_ratio": [
-        0.5895773348349678,
-        0.664873988528251
+        0.5409740686246022,
+        0.6179395754280549
        ],
        "expected_loss": [
         64669001.785157464,
         80657413.13339762
        ],
        "expected_overpayment": [
-        2516340.4140168796,
-        4023494.9039472756
+        1959241.7515343386,
+        3345919.516376898
        ],
        "expected_shortfall": [
-        24751055.131152216,
-        30992258.836930256
+        28889646.825654082,
+        35758991.15987421
        ],
        "false_negative_rate": [
-        0.04912772858770929,
-        0.1105825242718446
+        0.14348544973544972,
+        0.2442107867392379
        ],
        "false_positive_rate": [
-        0.005317621594470422,
-        0.009348835865596938
+        0.0001717018228552563,
+        0.0012076568316086612
        ],
        "negative_basis_risk": [
-        0.0015,
-        0.0036666666666666657
+        0.004666666666666666,
+        0.007849999999999994
        ],
        "p_loss_year": [
         0.028666666666666674,
         0.03600833333333334
        ],
        "p_pay": [
-        0.03265833333333334,
-        0.04051666666666665
+        0.023166666666666672,
+        0.03000000000000001
+       ],
+       "p_underpayment": [
+        0.10933333333333335,
+        0.12337500000000001
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6699453709028175,
+        0.7739736936046354
        ],
        "paid_and_loss": [
-        0.02633333333333334,
-        0.03334166666666667
+        0.022650000000000003,
+        0.029175000000000003
        ],
        "paid_no_loss": [
-        0.0051583333333333325,
-        0.009008333333333335
+        0.00016666666666666666,
+        0.0011666666666666668
        ],
        "positive_basis_risk": [
-        0.0051583333333333325,
-        0.009008333333333335
+        0.00016666666666666666,
+        0.0011666666666666668
        ],
        "pure_premium": [
-        41145789.57740914,
-        53409532.58850724
+        35963110.59646848,
+        47982439.71864242
        ],
        "rmse_payout_vs_loss": [
-        139612904.93595964,
-        179231211.9378448
+        154143144.37706077,
+        193511046.13922516
        ],
        "unpaid_loss": [
-        0.0015,
-        0.0036666666666666657
+        0.004666666666666666,
+        0.007849999999999994
        ],
        "unpaid_no_loss": [
-        0.9565000000000001,
-        0.9648416666666669
+        0.9634666666666669,
+        0.9706666666666669
        ]
       },
-      "negative_basis_risk": 0.0024999999999999996,
+      "negative_basis_risk": 0.006333333333333332,
       "p_loss_year": 0.03200000000000001,
-      "p_pay": 0.036333333333333336,
-      "paid_and_loss": 0.029500000000000005,
-      "paid_no_loss": 0.006833333333333333,
-      "positive_basis_risk": 0.006833333333333333,
-      "pure_premium": 46692823.677766636,
-      "rmse_payout_vs_loss": 160151360.16949913,
-      "unpaid_loss": 0.0024999999999999996,
-      "unpaid_no_loss": 0.9611666666666668
+      "p_pay": 0.02633333333333334,
+      "p_underpayment": 0.11583333333333336,
+      "p_underpayment_in_loss_years": 0.7239583333333334,
+      "paid_and_loss": 0.02566666666666667,
+      "paid_no_loss": 0.0006666666666666666,
+      "positive_basis_risk": 0.0006666666666666666,
+      "pure_premium": 41694800.38122472,
+      "rmse_payout_vs_loss": 174335577.40970019,
+      "unpaid_loss": 0.006333333333333332,
+      "unpaid_no_loss": 0.9673333333333336
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9010059562286962,
       "coverage_ratio": 0.6634522706159167,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 6075297.033759138,
@@ -2751,6 +5377,10 @@
       "false_negative_rate": 0.04687499999999999,
       "false_positive_rate": 0.009814049586776862,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8857771933496595,
+        0.9141272357312064
+       ],
        "coverage_ratio": [
         0.6212586302926953,
         0.6998770971849901
@@ -2787,6 +5417,14 @@
         0.03666666666666667,
         0.044166666666666674
        ],
+       "p_underpayment": [
+        0.10164166666666669,
+        0.11521666666666668
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6168591254255039,
+        0.7323515791423544
+       ],
        "paid_and_loss": [
         0.027483333333333346,
         0.03418333333333332
@@ -2819,6 +5457,8 @@
       "negative_basis_risk": 0.0015,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.04,
+      "p_underpayment": 0.10766666666666669,
+      "p_underpayment_in_loss_years": 0.671875,
       "paid_and_loss": 0.030500000000000006,
       "paid_no_loss": 0.009500000000000001,
       "positive_basis_risk": 0.009500000000000001,
@@ -2830,6 +5470,7 @@
     },
     "solver_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9407999814518395,
       "coverage_ratio": 0.5290393907863512,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 330041.34573917114,
@@ -2837,6 +5478,10 @@
       "false_negative_rate": 0.04687499999999999,
       "false_positive_rate": 0.002066115702479339,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9319405401129891,
+        0.9491260670380892
+       ],
        "coverage_ratio": [
         0.5018232570440238,
         0.5576901742792297
@@ -2873,6 +5518,14 @@
         0.02900000000000001,
         0.03634166666666666
        ],
+       "p_underpayment": [
+        0.11550000000000002,
+        0.12917500000000004
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9184678093645484,
+        0.9720670391061452
+       ],
        "paid_and_loss": [
         0.027166666666666672,
         0.034166666666666665
@@ -2905,6 +5558,8 @@
       "negative_basis_risk": 0.0015,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.0325,
+      "p_underpayment": 0.12233333333333335,
+      "p_underpayment_in_loss_years": 0.9479166666666667,
       "paid_and_loss": 0.030500000000000006,
       "paid_no_loss": 0.002,
       "positive_basis_risk": 0.002,
@@ -2914,6 +5569,7 @@
       "unpaid_no_loss": 0.9660000000000002
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.8868064040582007,
       "coverage_ratio": 0.4736758259489645,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 2608493.5477793748,
@@ -2921,6 +5577,10 @@
       "false_negative_rate": 0.16145833333333326,
       "false_positive_rate": 0.0027548209366391185,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8641273585219349,
+        0.9064426276820592
+       ],
        "coverage_ratio": [
         0.4419940349677491,
         0.5093059202749289
@@ -2957,6 +5617,14 @@
         0.026166666666666675,
         0.03317499999999999
        ],
+       "p_underpayment": [
+        0.11400000000000002,
+        0.12750833333333336
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8941798941798944,
+        0.956989247311828
+       ],
        "paid_and_loss": [
         0.023500000000000007,
         0.030333333333333344
@@ -2989,6 +5657,8 @@
       "negative_basis_risk": 0.005166666666666666,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.029500000000000005,
+      "p_underpayment": 0.12083333333333335,
+      "p_underpayment_in_loss_years": 0.9270833333333334,
       "paid_and_loss": 0.02683333333333334,
       "paid_no_loss": 0.0026666666666666666,
       "positive_basis_risk": 0.0026666666666666666,
@@ -2998,90 +5668,106 @@
       "unpaid_no_loss": 0.9653333333333336
      },
      "c_sensors": {
-      "coverage_ratio": 0.5963813841816279,
+      "correlation_payout_loss": 0.9020930860042001,
+      "coverage_ratio": 0.5498930118791928,
       "expected_loss": 71537097.25611845,
-      "expected_overpayment": 1923614.0853940973,
-      "expected_shortfall": 28973418.555321697,
-      "false_negative_rate": 0.07812499999999997,
-      "false_positive_rate": 0.00705922865013774,
+      "expected_overpayment": 1502322.1399668097,
+      "expected_shortfall": 33498463.307724945,
+      "false_negative_rate": 0.19791666666666657,
+      "false_positive_rate": 0.0006887052341597796,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8884308396731594,
+        0.9159265522041364
+       ],
        "coverage_ratio": [
-        0.5605500664967069,
-        0.632587535868798
+        0.5127937002302061,
+        0.5874774349328906
        ],
        "expected_loss": [
         64000076.288968846,
         79432570.8129183
        ],
        "expected_overpayment": [
-        1388478.9197581992,
-        2500191.6711084927
+        1026521.2042596485,
+        2020752.1441972214
        ],
        "expected_shortfall": [
-        25661334.549760815,
-        32433742.262528237
+        29817641.468682427,
+        37198645.22563108
        ],
        "false_negative_rate": [
-        0.0481283422459893,
-        0.11167512690355325
+        0.14972021610893652,
+        0.24470642389525357
        ],
        "false_positive_rate": [
-        0.005166089815738438,
-        0.008965755835534975
+        0.00017205781142463867,
+        0.0012088244610947666
        ],
        "negative_basis_risk": [
-        0.0015,
-        0.0036666666666666657
+        0.004666666666666666,
+        0.008
        ],
        "p_loss_year": [
         0.028666666666666674,
         0.03583333333333333
        ],
        "p_pay": [
-        0.0325,
-        0.040174999999999995
+        0.023166666666666672,
+        0.029833333333333344
+       ],
+       "p_underpayment": [
+        0.11250000000000002,
+        0.12584166666666668
+       ],
+       "p_underpayment_in_loss_years": [
+        0.7783769852326554,
+        0.872252729608221
        ],
        "paid_and_loss": [
-        0.026166666666666675,
-        0.033166666666666664
+        0.022658333333333336,
+        0.029166666666666674
        ],
        "paid_no_loss": [
-        0.004999999999999999,
-        0.00866666666666667
+        0.00016666666666666666,
+        0.0011666666666666668
        ],
        "positive_basis_risk": [
-        0.004999999999999999,
-        0.00866666666666667
+        0.00016666666666666666,
+        0.0011666666666666668
        ],
        "pure_premium": [
-        38973961.1800408,
-        50474441.81530578
+        34170860.08442636,
+        45326385.77545537
        ],
        "rmse_payout_vs_loss": [
-        139408464.6274014,
-        180717956.22333193
+        154568776.9257444,
+        194497797.3242436
        ],
        "unpaid_loss": [
-        0.0015,
-        0.0036666666666666657
+        0.004666666666666666,
+        0.008
        ],
        "unpaid_no_loss": [
-        0.9570000000000003,
-        0.965166666666667
+        0.9635000000000002,
+        0.9708333333333337
        ]
       },
-      "negative_basis_risk": 0.0024999999999999996,
+      "negative_basis_risk": 0.006333333333333332,
       "p_loss_year": 0.03200000000000001,
-      "p_pay": 0.036333333333333336,
-      "paid_and_loss": 0.029500000000000005,
-      "paid_no_loss": 0.006833333333333333,
-      "positive_basis_risk": 0.006833333333333333,
-      "pure_premium": 44487292.786190845,
-      "rmse_payout_vs_loss": 159706167.39089012,
-      "unpaid_loss": 0.0024999999999999996,
-      "unpaid_no_loss": 0.9611666666666668
+      "p_pay": 0.02633333333333334,
+      "p_underpayment": 0.1191666666666667,
+      "p_underpayment_in_loss_years": 0.8281250000000001,
+      "paid_and_loss": 0.02566666666666667,
+      "paid_no_loss": 0.0006666666666666666,
+      "positive_basis_risk": 0.0006666666666666666,
+      "pure_premium": 39540956.08836031,
+      "rmse_payout_vs_loss": 174334442.02062258,
+      "unpaid_loss": 0.006333333333333332,
+      "unpaid_no_loss": 0.9673333333333336
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.8962876175587768,
       "coverage_ratio": 0.7132114293868791,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 8101266.480579283,
@@ -3089,6 +5775,10 @@
       "false_negative_rate": 0.04687499999999999,
       "false_positive_rate": 0.008436639118457302,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8825474711322546,
+        0.9101300147220018
+       ],
        "coverage_ratio": [
         0.6705100127231985,
         0.7556237543297859
@@ -3125,6 +5815,14 @@
         0.035,
         0.042833333333333334
        ],
+       "p_underpayment": [
+        0.09750000000000002,
+        0.11016666666666669
+       ],
+       "p_underpayment_in_loss_years": [
+        0.49450549450549447,
+        0.6122546626306024
+       ],
        "paid_and_loss": [
         0.027166666666666672,
         0.034166666666666665
@@ -3157,6 +5855,8 @@
       "negative_basis_risk": 0.0015,
       "p_loss_year": 0.03200000000000001,
       "p_pay": 0.03866666666666667,
+      "p_underpayment": 0.10400000000000002,
+      "p_underpayment_in_loss_years": 0.5520833333333333,
       "paid_and_loss": 0.030500000000000006,
       "paid_no_loss": 0.008166666666666668,
       "positive_basis_risk": 0.008166666666666668,
@@ -3168,6 +5868,7 @@
     },
     "solver_triggers_10y": {
      "a_share": {
+      "correlation_payout_loss": 0.9559942132370696,
       "coverage_ratio": 0.8182111214514931,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 6593126.640002342,
@@ -3175,6 +5876,10 @@
       "false_negative_rate": 0.05585585585585584,
       "false_positive_rate": 0.006060606060606061,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9476226003195493,
+        0.9637955778750714
+       ],
        "coverage_ratio": [
         0.7903181613760155,
         0.8472088128371265
@@ -3211,6 +5916,14 @@
         0.08716666666666667,
         0.09967500000000001
        ],
+       "p_underpayment": [
+        0.07033333333333333,
+        0.08169166666666666
+       ],
+       "p_underpayment_in_loss_years": [
+        0.4907352516148112,
+        0.5579957968203001
+       ],
        "paid_and_loss": [
         0.08183333333333334,
         0.09418333333333334
@@ -3243,6 +5956,8 @@
       "negative_basis_risk": 0.005166666666666666,
       "p_loss_year": 0.09250000000000001,
       "p_pay": 0.09283333333333335,
+      "p_underpayment": 0.07516666666666666,
+      "p_underpayment_in_loss_years": 0.5225225225225225,
       "paid_and_loss": 0.08733333333333335,
       "paid_no_loss": 0.0055,
       "positive_basis_risk": 0.0055,
@@ -3252,6 +5967,7 @@
       "unpaid_no_loss": 0.9020000000000001
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9127436347745737,
       "coverage_ratio": 0.8031621757836311,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 15320536.618465604,
@@ -3259,6 +5975,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.03379247015610653,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8963204751608417,
+        0.929235205503289
+       ],
        "coverage_ratio": [
         0.7698313922774069,
         0.8360999592056558
@@ -3295,6 +6015,14 @@
         0.11715833333333336,
         0.13150000000000003
        ],
+       "p_underpayment": [
+        0.045500000000000006,
+        0.054175000000000015
+       ],
+       "p_underpayment_in_loss_years": [
+        0.45013136257962083,
+        0.5186943057356472
+       ],
        "paid_and_loss": [
         0.08649166666666666,
         0.09904166666666667
@@ -3327,6 +6055,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.09250000000000001,
       "p_pay": 0.1231666666666667,
+      "p_underpayment": 0.04950000000000001,
+      "p_underpayment_in_loss_years": 0.48108108108108105,
       "paid_and_loss": 0.09250000000000001,
       "paid_no_loss": 0.030666666666666675,
       "positive_basis_risk": 0.030666666666666675,
@@ -3336,6 +6066,7 @@
       "unpaid_no_loss": 0.8768333333333336
      },
      "c_sensors": {
+      "correlation_payout_loss": 0.9195796444302204,
       "coverage_ratio": 0.6218772426132502,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 1923614.0853940973,
@@ -3343,6 +6074,10 @@
       "false_negative_rate": 0.6072072072072072,
       "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9079438437912826,
+        0.9311918803232152
+       ],
        "coverage_ratio": [
         0.5884398478524876,
         0.6536679335357987
@@ -3379,6 +6114,14 @@
         0.03265833333333334,
         0.04051666666666665
        ],
+       "p_underpayment": [
+        0.10932500000000002,
+        0.12320000000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8825518107598911,
+        0.9227809625475691
+       ],
        "paid_and_loss": [
         0.03265833333333334,
         0.04051666666666665
@@ -3411,6 +6154,8 @@
       "negative_basis_risk": 0.05616666666666668,
       "p_loss_year": 0.09250000000000001,
       "p_pay": 0.036333333333333336,
+      "p_underpayment": 0.1156666666666667,
+      "p_underpayment_in_loss_years": 0.9027027027027026,
       "paid_and_loss": 0.036333333333333336,
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
@@ -3420,6 +6165,7 @@
       "unpaid_no_loss": 0.9075000000000002
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.8822882270039075,
       "coverage_ratio": 1.1886557761351568,
       "expected_loss": 71537097.25611845,
       "expected_overpayment": 27951737.750694245,
@@ -3427,6 +6173,10 @@
       "false_negative_rate": 0.21801801801801798,
       "false_positive_rate": 0.006427915518824609,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8672921531635824,
+        0.8969171516943715
+       ],
        "coverage_ratio": [
         1.1291697629672517,
         1.2542216213602444
@@ -3463,6 +6213,14 @@
         0.07349166666666668,
         0.08534166666666666
        ],
+       "p_underpayment": [
+        0.05565000000000002,
+        0.06567500000000001
+       ],
+       "p_underpayment_in_loss_years": [
+        0.32891390088808986,
+        0.3904420260770146
+       ],
        "paid_and_loss": [
         0.06832500000000001,
         0.07885
@@ -3495,6 +6253,8 @@
       "negative_basis_risk": 0.020166666666666666,
       "p_loss_year": 0.09250000000000001,
       "p_pay": 0.07816666666666666,
+      "p_underpayment": 0.05983333333333335,
+      "p_underpayment_in_loss_years": 0.3603603603603604,
       "paid_and_loss": 0.07233333333333333,
       "paid_no_loss": 0.005833333333333333,
       "positive_basis_risk": 0.005833333333333333,
@@ -3506,8 +6266,108 @@
     }
    },
    "solver": {
+    "c_one_of_12": {
+     "correlation_payout_loss": 0.9550670869824699,
+     "coverage_ratio": 0.6582863570261677,
+     "expected_loss": 88902633.15536284,
+     "expected_overpayment": 2183122.6562185753,
+     "expected_shortfall": 28755965.91870525,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.013541666666666667,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9430699885069235,
+       0.9672409565662059
+      ],
+      "coverage_ratio": [
+       0.5673292312823905,
+       0.7259805157492567
+      ],
+      "expected_loss": [
+       71788138.24857737,
+       104966522.14040022
+      ],
+      "expected_overpayment": [
+       1001378.9843873025,
+       3271654.334739699
+      ],
+      "expected_shortfall": [
+       20956853.203841235,
+       37198410.14081938
+      ],
+      "false_negative_rate": [
+       0.0,
+       0.0
+      ],
+      "false_positive_rate": [
+       0.006288322391120049,
+       0.019897375606379414
+      ],
+      "negative_basis_risk": [
+       0.0,
+       0.0
+      ],
+      "p_loss_year": [
+       0.029,
+       0.05005
+      ],
+      "p_pay": [
+       0.04100000000000001,
+       0.064
+      ],
+      "p_underpayment": [
+       0.08000000000000002,
+       0.16315
+      ],
+      "p_underpayment_in_loss_years": [
+       0.5287476280834915,
+       0.813953488372093
+      ],
+      "paid_and_loss": [
+       0.029,
+       0.05005
+      ],
+      "paid_no_loss": [
+       0.006,
+       0.019000000000000006
+      ],
+      "positive_basis_risk": [
+       0.006,
+       0.019000000000000006
+      ],
+      "pure_premium": [
+       49411821.98735931,
+       74224787.96374042
+      ],
+      "rmse_payout_vs_loss": [
+       105083177.54631783,
+       161181373.07694423
+      ],
+      "unpaid_loss": [
+       0.0,
+       0.0
+      ],
+      "unpaid_no_loss": [
+       0.9360000000000004,
+       0.9589999999999999
+      ]
+     },
+     "negative_basis_risk": 0.0,
+     "p_loss_year": 0.04000000000000001,
+     "p_pay": 0.05300000000000002,
+     "p_underpayment": 0.12000000000000001,
+     "p_underpayment_in_loss_years": 0.6749999999999999,
+     "paid_and_loss": 0.04000000000000001,
+     "paid_no_loss": 0.013,
+     "positive_basis_risk": 0.013,
+     "pure_premium": 62329789.89287616,
+     "rmse_payout_vs_loss": 133255349.19629285,
+     "unpaid_loss": 0.0,
+     "unpaid_no_loss": 0.9470000000000001
+    },
     "own_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9588199942743412,
       "coverage_ratio": 0.5568598332808228,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 0.0,
@@ -3515,6 +6375,10 @@
       "false_negative_rate": 0.09999999999999998,
       "false_positive_rate": 0.004166666666666667,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9432624751995782,
+        0.9712717206118869
+       ],
        "coverage_ratio": [
         0.4921540744708643,
         0.6043511870060138
@@ -3551,6 +6415,14 @@
         0.03094999999999999,
         0.049000000000000016
        ],
+       "p_underpayment": [
+        0.09195000000000002,
+        0.17514999999999997
+       ],
+       "p_underpayment_in_loss_years": [
+        0.923076923076923,
+        1.0
+       ],
        "paid_and_loss": [
         0.02700000000000001,
         0.046
@@ -3583,6 +6455,8 @@
       "negative_basis_risk": 0.004,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.132,
+      "p_underpayment_in_loss_years": 0.975,
       "paid_and_loss": 0.036000000000000004,
       "paid_no_loss": 0.004,
       "positive_basis_risk": 0.004,
@@ -3592,6 +6466,7 @@
       "unpaid_no_loss": 0.9560000000000002
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9273147738731741,
       "coverage_ratio": 0.46131689992844416,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 285770.23179106205,
@@ -3599,6 +6474,10 @@
       "false_negative_rate": 0.19999999999999996,
       "false_positive_rate": 0.008333333333333333,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8979807867953805,
+        0.9500289526076441
+       ],
        "coverage_ratio": [
         0.3959188989693705,
         0.5245371959057298
@@ -3635,6 +6514,14 @@
         0.030000000000000006,
         0.05
        ],
+       "p_underpayment": [
+        0.08982925688318633,
+        0.17319999999999997
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8682692307692308,
+        1.0
+       ],
        "paid_and_loss": [
         0.02400000000000001,
         0.04
@@ -3667,6 +6554,8 @@
       "negative_basis_risk": 0.008,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.13,
+      "p_underpayment_in_loss_years": 0.95,
       "paid_and_loss": 0.032,
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
@@ -3676,90 +6565,106 @@
       "unpaid_no_loss": 0.952
      },
      "c_sensors": {
-      "coverage_ratio": 0.6582863570261677,
+      "correlation_payout_loss": 0.9278502659713013,
+      "coverage_ratio": 0.6081120920088662,
       "expected_loss": 88902633.15536284,
-      "expected_overpayment": 2183122.6562185753,
-      "expected_shortfall": 28755965.91870525,
-      "false_negative_rate": 0.0,
-      "false_positive_rate": 0.013541666666666667,
+      "expected_overpayment": 1920613.8512420184,
+      "expected_shortfall": 36046780.88883122,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9047134019536324,
+        0.9473353579362007
+       ],
        "coverage_ratio": [
-        0.5673292312823905,
-        0.7259805157492567
+        0.5100094950991019,
+        0.6830808661103066
        ],
        "expected_loss": [
         71788138.24857737,
         104966522.14040022
        ],
        "expected_overpayment": [
-        1001378.9843873025,
-        3271654.334739699
+        875639.6251730669,
+        2981692.5900795157
        ],
        "expected_shortfall": [
-        20956853.203841235,
-        37198410.14081938
+        27220480.899680354,
+        45089812.380635515
        ],
        "false_negative_rate": [
         0.0,
-        0.0
+        0.20528846153846148
        ],
        "false_positive_rate": [
-        0.006288322391120049,
-        0.019897375606379414
+        0.0,
+        0.00728521959771376
        ],
        "negative_basis_risk": [
         0.0,
-        0.0
+        0.009999999999999998
        ],
        "p_loss_year": [
         0.029,
         0.05005
        ],
        "p_pay": [
-        0.04100000000000001,
-        0.064
+        0.029000000000000012,
+        0.048049999999999995
+       ],
+       "p_underpayment": [
+        0.08395000000000002,
+        0.16534999999999989
+       ],
+       "p_underpayment_in_loss_years": [
+        0.636252771618625,
+        0.8538327526132404
        ],
        "paid_and_loss": [
-        0.029,
-        0.05005
+        0.02700000000000001,
+        0.046
        ],
        "paid_no_loss": [
-        0.006,
-        0.019000000000000006
+        0.0,
+        0.007
        ],
        "positive_basis_risk": [
-        0.006,
-        0.019000000000000006
+        0.0,
+        0.007
        ],
        "pure_premium": [
-        49411821.98735931,
-        74224787.96374042
+        41535846.39007454,
+        66326509.244156465
        ],
        "rmse_payout_vs_loss": [
-        105083177.54631783,
-        161181373.07694423
+        132616538.71024765,
+        190139855.00212872
        ],
        "unpaid_loss": [
         0.0,
-        0.0
+        0.009999999999999998
        ],
        "unpaid_no_loss": [
-        0.9360000000000004,
-        0.9589999999999999
+        0.9450000000000003,
+        0.96805
        ]
       },
-      "negative_basis_risk": 0.0,
+      "negative_basis_risk": 0.004,
       "p_loss_year": 0.04000000000000001,
-      "p_pay": 0.05300000000000002,
-      "paid_and_loss": 0.04000000000000001,
-      "paid_no_loss": 0.013,
-      "positive_basis_risk": 0.013,
-      "pure_premium": 62329789.89287616,
-      "rmse_payout_vs_loss": 133255349.19629285,
-      "unpaid_loss": 0.0,
-      "unpaid_no_loss": 0.9470000000000001
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.12300000000000001,
+      "p_underpayment_in_loss_years": 0.75,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 54776466.117773645,
+      "rmse_payout_vs_loss": 162190852.90448868,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9065425651159201,
       "coverage_ratio": 0.583133202502641,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 3042150.3648450146,
@@ -3767,6 +6672,10 @@
       "false_negative_rate": 0.07499999999999998,
       "false_positive_rate": 0.003125,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8791355367843969,
+        0.9347822604088792
+       ],
        "coverage_ratio": [
         0.49638470701868326,
         0.6623033332886125
@@ -3803,6 +6712,14 @@
         0.030000000000000016,
         0.05105
        ],
+       "p_underpayment": [
+        0.0839918604651163,
+        0.16524999999999995
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6561961206896552,
+        0.8974358974358971
+       ],
        "paid_and_loss": [
         0.02794999999999999,
         0.04804999999999998
@@ -3835,6 +6752,8 @@
       "negative_basis_risk": 0.003,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.12200000000000001,
+      "p_underpayment_in_loss_years": 0.7750000000000002,
       "paid_and_loss": 0.037000000000000005,
       "paid_no_loss": 0.003,
       "positive_basis_risk": 0.003,
@@ -3846,6 +6765,7 @@
     },
     "solver_triggers": {
      "a_share": {
+      "correlation_payout_loss": 0.9588199942743412,
       "coverage_ratio": 0.5568598332808228,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 0.0,
@@ -3853,6 +6773,10 @@
       "false_negative_rate": 0.09999999999999998,
       "false_positive_rate": 0.004166666666666667,
       "intervals": {
+       "correlation_payout_loss": [
+        0.94321305288637,
+        0.9719585953894954
+       ],
        "coverage_ratio": [
         0.494596549617529,
         0.6119503183156763
@@ -3889,6 +6813,14 @@
         0.030000000000000006,
         0.05000000000000001
        ],
+       "p_underpayment": [
+        0.09399186046511628,
+        0.1750011627906977
+       ],
+       "p_underpayment_in_loss_years": [
+        0.9285714285714285,
+        1.0
+       ],
        "paid_and_loss": [
         0.02700000000000001,
         0.04500000000000001
@@ -3921,6 +6853,8 @@
       "negative_basis_risk": 0.004,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.132,
+      "p_underpayment_in_loss_years": 0.975,
       "paid_and_loss": 0.036000000000000004,
       "paid_no_loss": 0.004,
       "positive_basis_risk": 0.004,
@@ -3930,6 +6864,7 @@
       "unpaid_no_loss": 0.9560000000000002
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9273147738731741,
       "coverage_ratio": 0.46131689992844416,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 285770.23179106205,
@@ -3937,6 +6872,10 @@
       "false_negative_rate": 0.19999999999999996,
       "false_positive_rate": 0.008333333333333333,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8958017028604558,
+        0.9518654651517239
+       ],
        "coverage_ratio": [
         0.39211349925128175,
         0.5287343184059374
@@ -3973,6 +6912,14 @@
         0.03000000000000001,
         0.05000000000000002
        ],
+       "p_underpayment": [
+        0.09215833333333336,
+        0.17307209302325574
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8888888888888887,
+        1.0
+       ],
        "paid_and_loss": [
         0.024000000000000007,
         0.040999999999999995
@@ -4005,6 +6952,8 @@
       "negative_basis_risk": 0.008,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.040000000000000015,
+      "p_underpayment": 0.13,
+      "p_underpayment_in_loss_years": 0.95,
       "paid_and_loss": 0.032,
       "paid_no_loss": 0.008,
       "positive_basis_risk": 0.008,
@@ -4014,90 +6963,106 @@
       "unpaid_no_loss": 0.952
      },
      "c_sensors": {
-      "coverage_ratio": 0.6582863570261677,
+      "correlation_payout_loss": 0.9278502659713013,
+      "coverage_ratio": 0.6081120920088662,
       "expected_loss": 88902633.15536284,
-      "expected_overpayment": 2183122.6562185753,
-      "expected_shortfall": 28755965.91870525,
-      "false_negative_rate": 0.0,
-      "false_positive_rate": 0.013541666666666667,
+      "expected_overpayment": 1920613.8512420184,
+      "expected_shortfall": 36046780.88883122,
+      "false_negative_rate": 0.09999999999999998,
+      "false_positive_rate": 0.003125,
       "intervals": {
+       "correlation_payout_loss": [
+        0.904452697102042,
+        0.9497637724595861
+       ],
        "coverage_ratio": [
-        0.5773414681365703,
-        0.7316444323833532
+        0.5210269756234632,
+        0.6886331415033384
        ],
        "expected_loss": [
         72673020.14376901,
         104917343.2793747
        ],
        "expected_overpayment": [
-        1035674.8492724532,
-        3421026.7554504937
+        837249.7445697781,
+        3108922.8920508493
        ],
        "expected_shortfall": [
-        21284351.753324844,
-        36475504.31992155
+        26545767.042413343,
+        45430283.10787117
        ],
        "false_negative_rate": [
         0.0,
-        0.0
+        0.21276595744680848
        ],
        "false_positive_rate": [
-        0.006295577685824969,
-        0.021806853582554513
+        0.0,
+        0.007268951194184839
        ],
        "negative_basis_risk": [
         0.0,
-        0.0
+        0.008000000000000002
        ],
        "p_loss_year": [
         0.029999999999999992,
         0.049999999999999996
        ],
        "p_pay": [
-        0.04200000000000001,
-        0.06400000000000002
+        0.029000000000000012,
+        0.049
+       ],
+       "p_underpayment": [
+        0.08595,
+        0.16705116279069768
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6215750232991613,
+        0.8695652173913041
        ],
        "paid_and_loss": [
-        0.029999999999999992,
-        0.049999999999999996
+        0.02700000000000001,
+        0.04500000000000001
        ],
        "paid_no_loss": [
-        0.006,
-        0.021000000000000005
+        0.0,
+        0.007
        ],
        "positive_basis_risk": [
-        0.006,
-        0.021000000000000005
+        0.0,
+        0.007
        ],
        "pure_premium": [
-        49483191.97573986,
-        74938487.84759732
+        41538820.13957217,
+        67359887.20141202
        ],
        "rmse_payout_vs_loss": [
-        106740783.85307902,
-        158091856.37579757
+        132630001.62365799,
+        188920521.57781526
        ],
        "unpaid_loss": [
         0.0,
-        0.0
+        0.008000000000000002
        ],
        "unpaid_no_loss": [
-        0.9359999999999999,
-        0.9580000000000002
+        0.947,
+        0.9679999999999999
        ]
       },
-      "negative_basis_risk": 0.0,
+      "negative_basis_risk": 0.004,
       "p_loss_year": 0.04000000000000001,
-      "p_pay": 0.05300000000000002,
-      "paid_and_loss": 0.04000000000000001,
-      "paid_no_loss": 0.013,
-      "positive_basis_risk": 0.013,
-      "pure_premium": 62329789.89287616,
-      "rmse_payout_vs_loss": 133255349.19629285,
-      "unpaid_loss": 0.0,
-      "unpaid_no_loss": 0.9470000000000001
+      "p_pay": 0.03900000000000001,
+      "p_underpayment": 0.12300000000000001,
+      "p_underpayment_in_loss_years": 0.75,
+      "paid_and_loss": 0.036000000000000004,
+      "paid_no_loss": 0.003,
+      "positive_basis_risk": 0.003,
+      "pure_premium": 54776466.117773645,
+      "rmse_payout_vs_loss": 162190852.90448868,
+      "unpaid_loss": 0.004,
+      "unpaid_no_loss": 0.9570000000000001
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9065425651159201,
       "coverage_ratio": 0.583133202502641,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 3042150.3648450146,
@@ -4105,6 +7070,10 @@
       "false_negative_rate": 0.07499999999999998,
       "false_positive_rate": 0.003125,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8741383229455653,
+        0.9364476688157709
+       ],
        "coverage_ratio": [
         0.4931494425465418,
         0.6668660044532202
@@ -4141,6 +7110,14 @@
         0.030000000000000013,
         0.051000000000000004
        ],
+       "p_underpayment": [
+        0.085,
+        0.16702325581395344
+       ],
+       "p_underpayment_in_loss_years": [
+        0.6470588235294118,
+        0.9021008403361342
+       ],
        "paid_and_loss": [
         0.02700000000000001,
         0.047
@@ -4173,6 +7150,8 @@
       "negative_basis_risk": 0.003,
       "p_loss_year": 0.04000000000000001,
       "p_pay": 0.04000000000000001,
+      "p_underpayment": 0.12200000000000001,
+      "p_underpayment_in_loss_years": 0.7750000000000002,
       "paid_and_loss": 0.037000000000000005,
       "paid_no_loss": 0.003,
       "positive_basis_risk": 0.003,
@@ -4184,6 +7163,7 @@
     },
     "solver_triggers_10y": {
      "a_share": {
+      "correlation_payout_loss": 0.9798882650306742,
       "coverage_ratio": 0.8297445476509893,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 6955617.8702693535,
@@ -4191,6 +7171,10 @@
       "false_negative_rate": 0.009433962264150943,
       "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9713393246638247,
+        0.9873175731693935
+       ],
        "coverage_ratio": [
         0.7590841675666744,
         0.9112033296832215
@@ -4227,6 +7211,14 @@
         0.07750492424242424,
         0.14468333333333336
        ],
+       "p_underpayment": [
+        0.06100000000000001,
+        0.11641666666666667
+       ],
+       "p_underpayment_in_loss_years": [
+        0.3941337179306787,
+        0.744202342598548
+       ],
        "paid_and_loss": [
         0.07750492424242424,
         0.14468333333333336
@@ -4259,6 +7251,8 @@
       "negative_basis_risk": 0.001,
       "p_loss_year": 0.10600000000000001,
       "p_pay": 0.10500000000000001,
+      "p_underpayment": 0.085,
+      "p_underpayment_in_loss_years": 0.5471698113207547,
       "paid_and_loss": 0.10500000000000001,
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
@@ -4268,6 +7262,7 @@
       "unpaid_no_loss": 0.8939999999999999
      },
      "b_largest_m2": {
+      "correlation_payout_loss": 0.9601905864746182,
       "coverage_ratio": 0.7724469616358116,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 9922573.335991979,
@@ -4275,6 +7270,10 @@
       "false_negative_rate": 0.0,
       "false_positive_rate": 0.010067114093959733,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9472019291363981,
+        0.9703350377470285
+       ],
        "coverage_ratio": [
         0.6991130964294099,
         0.8556841115928845
@@ -4311,6 +7310,14 @@
         0.08515833333333335,
         0.1530093023255814
        ],
+       "p_underpayment": [
+        0.04500000000000001,
+        0.10152500000000002
+       ],
+       "p_underpayment_in_loss_years": [
+        0.35366344773124436,
+        0.6766128491107122
+       ],
        "paid_and_loss": [
         0.07845492424242424,
         0.14468333333333336
@@ -4343,6 +7350,8 @@
       "negative_basis_risk": 0.0,
       "p_loss_year": 0.10600000000000001,
       "p_pay": 0.115,
+      "p_underpayment": 0.07,
+      "p_underpayment_in_loss_years": 0.49056603773584906,
       "paid_and_loss": 0.10600000000000001,
       "paid_no_loss": 0.009000000000000001,
       "positive_basis_risk": 0.009000000000000001,
@@ -4352,6 +7361,7 @@
       "unpaid_no_loss": 0.885
      },
      "c_sensors": {
+      "correlation_payout_loss": 0.9550670869824699,
       "coverage_ratio": 0.7011017298436032,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 2183122.6562185753,
@@ -4359,6 +7369,10 @@
       "false_negative_rate": 0.5,
       "false_positive_rate": 0.0,
       "intervals": {
+       "correlation_payout_loss": [
+        0.9430699885069235,
+        0.9672409565662059
+       ],
        "coverage_ratio": [
         0.6256084943213006,
         0.7613628592391366
@@ -4395,6 +7409,14 @@
         0.04100000000000001,
         0.064
        ],
+       "p_underpayment": [
+        0.08000000000000002,
+        0.16315
+       ],
+       "p_underpayment_in_loss_years": [
+        0.8,
+        0.9383062940657735
+       ],
        "paid_and_loss": [
         0.04100000000000001,
         0.064
@@ -4427,6 +7449,8 @@
       "negative_basis_risk": 0.053000000000000005,
       "p_loss_year": 0.10600000000000001,
       "p_pay": 0.05300000000000002,
+      "p_underpayment": 0.12000000000000001,
+      "p_underpayment_in_loss_years": 0.8773584905660377,
       "paid_and_loss": 0.05300000000000002,
       "paid_no_loss": 0.0,
       "positive_basis_risk": 0.0,
@@ -4436,6 +7460,7 @@
       "unpaid_no_loss": 0.8939999999999999
      },
      "d_peak_1h_mm": {
+      "correlation_payout_loss": 0.9084462562347396,
       "coverage_ratio": 1.0275693861831035,
       "expected_loss": 88902633.15536284,
       "expected_overpayment": 26232433.575157385,
@@ -4443,6 +7468,10 @@
       "false_negative_rate": 0.1981132075471698,
       "false_positive_rate": 0.021252796420581654,
       "intervals": {
+       "correlation_payout_loss": [
+        0.8819215141391054,
+        0.9360739344822304
+       ],
        "coverage_ratio": [
         0.8936420752802279,
         1.1862419844796408
@@ -4479,6 +7508,14 @@
         0.069,
         0.138085632183908
        ],
+       "p_underpayment": [
+        0.03400000000000001,
+        0.07846666666666666
+       ],
+       "p_underpayment_in_loss_years": [
+        0.2727255630527947,
+        0.6199609585572636
+       ],
        "paid_and_loss": [
         0.06095000000000001,
         0.11235038759689922
@@ -4511,6 +7548,8 @@
       "negative_basis_risk": 0.021,
       "p_loss_year": 0.10600000000000001,
       "p_pay": 0.10400000000000001,
+      "p_underpayment": 0.05500000000000001,
+      "p_underpayment_in_loss_years": 0.4433962264150943,
       "paid_and_loss": 0.085,
       "paid_no_loss": 0.019,
       "positive_basis_risk": 0.019,
@@ -4622,6 +7661,762 @@
      0.9541096068102088,
      0.9894211380632965
     ]
+   }
+  },
+  "rain_source_check": {
+   "model": "f9-emulator-v3.pt",
+   "sha256": "07776ae9e1575fad71340ba84d7e578f17626164e033a018c2060b212314a8c1",
+   "storms": {
+    "2021-09-01": {
+     "aorc": {
+      "first_hour_end_utc": "2021-09-01 18:00:00",
+      "hour_ends_utc": [
+       "2021-09-01 18:00:00",
+       "2021-09-01 19:00:00",
+       "2021-09-01 20:00:00",
+       "2021-09-01 21:00:00",
+       "2021-09-01 22:00:00",
+       "2021-09-01 23:00:00",
+       "2021-09-02 00:00:00",
+       "2021-09-02 01:00:00",
+       "2021-09-02 02:00:00",
+       "2021-09-02 03:00:00",
+       "2021-09-02 04:00:00",
+       "2021-09-02 05:00:00",
+       "2021-09-02 06:00:00",
+       "2021-09-02 07:00:00",
+       "2021-09-02 08:00:00",
+       "2021-09-02 09:00:00",
+       "2021-09-02 10:00:00"
+      ],
+      "hours": 17,
+      "last_hour_end_utc": "2021-09-02 10:00:00",
+      "pixel_max_total_mm": 181.0,
+      "pixel_min_total_mm": 148.40000915527344,
+      "pixel_peak_hour_mm": 88.20000457763672,
+      "pixel_totals_mm": [
+       [
+        181.0,
+        180.0,
+        178.60000610351562,
+        177.3000030517578,
+        176.10000610351562,
+        174.1999969482422,
+        173.1999969482422,
+        172.8000030517578,
+        172.1999969482422
+       ],
+       [
+        178.6999969482422,
+        177.3000030517578,
+        175.60000610351562,
+        174.3000030517578,
+        173.10000610351562,
+        171.0,
+        169.89999389648438,
+        169.5,
+        168.89999389648438
+       ],
+       [
+        178.5,
+        175.10000610351562,
+        172.5,
+        171.10000610351562,
+        169.8000030517578,
+        167.39999389648438,
+        166.89999389648438,
+        166.39999389648438,
+        165.89999389648438
+       ],
+       [
+        178.10000610351562,
+        174.6999969482422,
+        171.5,
+        168.6999969482422,
+        166.3000030517578,
+        164.3000030517578,
+        163.6999969482422,
+        163.10000610351562,
+        162.5
+       ],
+       [
+        177.3000030517578,
+        173.6999969482422,
+        170.39999389648438,
+        167.1999969482422,
+        164.5,
+        162.39999389648438,
+        160.39999389648438,
+        160.0,
+        159.60000610351562
+       ],
+       [
+        177.3000030517578,
+        173.6999969482422,
+        170.39999389648438,
+        167.1999969482422,
+        164.5,
+        162.39999389648438,
+        160.39999389648438,
+        160.0,
+        159.60000610351562
+       ],
+       [
+        176.10000610351562,
+        172.0,
+        168.3000030517578,
+        165.0,
+        162.39999389648438,
+        160.39999389648438,
+        157.6999969482422,
+        156.89999389648438,
+        156.3000030517578
+       ],
+       [
+        173.89999389648438,
+        169.6999969482422,
+        165.6999969482422,
+        162.3000030517578,
+        159.8000030517578,
+        157.60000610351562,
+        154.5,
+        153.5,
+        152.89999389648438
+       ],
+       [
+        171.3000030517578,
+        166.8000030517578,
+        162.6999969482422,
+        159.60000610351562,
+        156.8000030517578,
+        154.39999389648438,
+        150.8000030517578,
+        149.3000030517578,
+        148.39999389648438
+       ]
+      ],
+      "square_peak_hour_mm": 77.33022685768796,
+      "square_total_mm": 166.22802086769815,
+      "study_area_hourly_mm": [
+       0.01,
+       0.0,
+       0.0,
+       0.0,
+       4.126,
+       7.341,
+       14.442,
+       13.528,
+       76.434,
+       33.23,
+       11.939,
+       2.598,
+       1.246,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "study_area_peak_hour_end_ny": "2021-09-01 22:00:00-04:00",
+      "study_area_peak_hour_mm": 76.43419391193952,
+      "study_area_total_mm": 164.89400551149095
+     },
+     "indices": {
+      "emulator_aorc": {
+       "a_share": 0.12346989701011751,
+       "b_largest_m2": 142475.0,
+       "c_sensors": 1.0
+      },
+      "emulator_mrms": {
+       "a_share": 0.06786443446304614,
+       "b_largest_m2": 78650.0,
+       "c_sensors": 1.0
+      },
+      "replay_solver_mrms": {
+       "a_share": 0.08702569453896526,
+       "b_largest_m2": 77425.0,
+       "c_sensors": 1.0
+      }
+     },
+     "mrms": {
+      "first_hour_end_utc": "2021-09-01 18:00:00",
+      "hour_ends_utc": [
+       "2021-09-01 18:00:00",
+       "2021-09-01 19:00:00",
+       "2021-09-01 20:00:00",
+       "2021-09-01 21:00:00",
+       "2021-09-01 22:00:00",
+       "2021-09-01 23:00:00",
+       "2021-09-02 00:00:00",
+       "2021-09-02 01:00:00",
+       "2021-09-02 02:00:00",
+       "2021-09-02 03:00:00",
+       "2021-09-02 04:00:00",
+       "2021-09-02 05:00:00",
+       "2021-09-02 06:00:00",
+       "2021-09-02 07:00:00",
+       "2021-09-02 08:00:00",
+       "2021-09-02 09:00:00",
+       "2021-09-02 10:00:00"
+      ],
+      "hours": 17,
+      "last_hour_end_utc": "2021-09-02 10:00:00",
+      "pixel_max_total_mm": 170.6000031232834,
+      "pixel_min_total_mm": 134.00000023841858,
+      "pixel_peak_hour_mm": 68.5,
+      "pixel_totals_mm": [
+       [
+        141.5,
+        142.1,
+        145.6,
+        144.9,
+        142.1,
+        142.4,
+        142.3,
+        144.0,
+        146.9
+       ],
+       [
+        139.6,
+        140.6,
+        144.1,
+        144.7,
+        141.7,
+        139.6,
+        140.5,
+        143.4,
+        143.8
+       ],
+       [
+        134.0,
+        137.2,
+        145.2,
+        145.7,
+        143.8,
+        142.7,
+        141.7,
+        139.9,
+        139.9
+       ],
+       [
+        149.4,
+        154.3,
+        158.2,
+        150.3,
+        144.5,
+        141.1,
+        138.5,
+        136.4,
+        139.5
+       ],
+       [
+        149.4,
+        154.3,
+        158.2,
+        150.3,
+        144.5,
+        141.1,
+        138.5,
+        136.4,
+        139.5
+       ],
+       [
+        162.4,
+        165.8,
+        170.6,
+        157.4,
+        147.1,
+        142.1,
+        138.9,
+        136.6,
+        139.5
+       ],
+       [
+        161.9,
+        164.7,
+        162.4,
+        156.6,
+        148.0,
+        142.4,
+        139.3,
+        137.8,
+        138.6
+       ],
+       [
+        161.9,
+        164.7,
+        162.4,
+        156.6,
+        148.0,
+        142.4,
+        139.3,
+        137.8,
+        138.6
+       ],
+       [
+        160.7,
+        165.0,
+        163.2,
+        158.3,
+        151.4,
+        145.6,
+        141.7,
+        140.1,
+        140.8
+       ]
+      ],
+      "square_peak_hour_mm": 59.58186427614582,
+      "square_total_mm": 146.35581659465984,
+      "study_area_hourly_mm": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       4.629,
+       8.955,
+       12.374,
+       6.881,
+       59.725,
+       31.636,
+       17.726,
+       2.521,
+       1.403,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "study_area_peak_hour_end_ny": "2021-09-01 22:00:00-04:00",
+      "study_area_peak_hour_mm": 59.72464500546805,
+      "study_area_total_mm": 145.8495329466822
+     },
+     "mrms_scalars": {
+      "square_peak_hour_mm": 59.58186340332031,
+      "square_total_mm_3h": 109.33561706542969
+     },
+     "mrms_window_utc": [
+      "2021-09-02 02:00:00",
+      "2021-09-02 03:00:00",
+      "2021-09-02 04:00:00"
+     ],
+     "split_a_share": {
+      "emulator_part": 0.019161260075919118,
+      "emulator_share": null,
+      "gap_replay_minus_emulator_aorc": -0.03644420247115225,
+      "rain_data_part": -0.05560546254707137,
+      "rain_share": null,
+      "separable": false
+     },
+     "training_range": {
+      "inside": true,
+      "peak_hour_mm": [
+       6.054948806762695,
+       71.15635681152344
+      ],
+      "total_mm": [
+       15.12114429473877,
+       118.55154418945312
+      ]
+     }
+    },
+    "2023-09-29": {
+     "aorc": {
+      "first_hour_end_utc": "2023-09-29 02:00:00",
+      "hour_ends_utc": [
+       "2023-09-29 02:00:00",
+       "2023-09-29 03:00:00",
+       "2023-09-29 04:00:00",
+       "2023-09-29 05:00:00",
+       "2023-09-29 06:00:00",
+       "2023-09-29 07:00:00",
+       "2023-09-29 08:00:00",
+       "2023-09-29 09:00:00",
+       "2023-09-29 10:00:00",
+       "2023-09-29 11:00:00",
+       "2023-09-29 12:00:00",
+       "2023-09-29 13:00:00",
+       "2023-09-29 14:00:00",
+       "2023-09-29 15:00:00",
+       "2023-09-29 16:00:00",
+       "2023-09-29 17:00:00",
+       "2023-09-29 18:00:00",
+       "2023-09-29 19:00:00",
+       "2023-09-29 20:00:00",
+       "2023-09-29 21:00:00",
+       "2023-09-29 22:00:00",
+       "2023-09-29 23:00:00",
+       "2023-09-30 00:00:00",
+       "2023-09-30 01:00:00",
+       "2023-09-30 02:00:00",
+       "2023-09-30 03:00:00",
+       "2023-09-30 04:00:00",
+       "2023-09-30 05:00:00",
+       "2023-09-30 06:00:00"
+      ],
+      "hours": 29,
+      "last_hour_end_utc": "2023-09-30 06:00:00",
+      "pixel_max_total_mm": 139.5,
+      "pixel_min_total_mm": 107.9000015258789,
+      "pixel_peak_hour_mm": 42.5,
+      "pixel_totals_mm": [
+       [
+        115.0,
+        122.5999984741211,
+        127.69999694824219,
+        131.60000610351562,
+        134.6999969482422,
+        138.8000030517578,
+        139.5,
+        138.8000030517578,
+        138.3000030517578
+       ],
+       [
+        111.9000015258789,
+        118.0,
+        123.9000015258789,
+        128.39999389648438,
+        132.3000030517578,
+        137.5,
+        138.3000030517578,
+        137.39999389648438,
+        136.6999969482422
+       ],
+       [
+        110.0,
+        116.0,
+        121.5999984741211,
+        126.80000305175781,
+        131.0,
+        137.3000030517578,
+        137.1999969482422,
+        136.60000610351562,
+        135.60000610351562
+       ],
+       [
+        108.9000015258789,
+        115.0,
+        120.80000305175781,
+        126.30000305175781,
+        131.6999969482422,
+        136.6999969482422,
+        136.0,
+        135.3000030517578,
+        134.60000610351562
+       ],
+       [
+        108.0999984741211,
+        114.4000015258789,
+        120.4000015258789,
+        125.80000305175781,
+        131.6999969482422,
+        134.89999389648438,
+        135.0,
+        134.6999969482422,
+        134.0
+       ],
+       [
+        108.0999984741211,
+        114.4000015258789,
+        120.4000015258789,
+        125.80000305175781,
+        131.6999969482422,
+        134.89999389648438,
+        135.0,
+        134.6999969482422,
+        134.0
+       ],
+       [
+        108.0999984741211,
+        114.19999694824219,
+        120.19999694824219,
+        126.19999694824219,
+        130.6999969482422,
+        132.3000030517578,
+        133.60000610351562,
+        133.60000610351562,
+        133.3000030517578
+       ],
+       [
+        107.9000015258789,
+        114.5,
+        120.5999984741211,
+        126.5999984741211,
+        128.89999389648438,
+        130.8000030517578,
+        133.0,
+        133.3000030517578,
+        133.0
+       ],
+       [
+        107.9000015258789,
+        114.69999694824219,
+        121.19999694824219,
+        125.30000305175781,
+        128.0,
+        130.60000610351562,
+        133.3000030517578,
+        133.89999389648438,
+        134.0
+       ]
+      ],
+      "square_peak_hour_mm": 35.90974999468189,
+      "square_total_mm": 130.32971216337953,
+      "study_area_hourly_mm": [
+       1.962,
+       1.002,
+       5.607,
+       2.715,
+       2.815,
+       4.343,
+       5.172,
+       1.349,
+       2.928,
+       4.547,
+       19.077,
+       36.6,
+       19.516,
+       6.601,
+       2.461,
+       6.248,
+       4.915,
+       2.856,
+       0.428,
+       0.0,
+       0.0,
+       0.231,
+       0.357,
+       0.007,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "study_area_peak_hour_end_ny": "2023-09-29 09:00:00-04:00",
+      "study_area_peak_hour_mm": 36.60045390897447,
+      "study_area_total_mm": 131.73549270001774
+     },
+     "indices": {
+      "emulator_aorc": {
+       "a_share": 0.0024923249096380985,
+       "b_largest_m2": 125.0,
+       "c_sensors": 0.0
+      },
+      "emulator_mrms": {
+       "a_share": 0.03271781377130499,
+       "b_largest_m2": 5350.0,
+       "c_sensors": 0.6666666666666666
+      },
+      "replay_solver_mrms": {
+       "a_share": 0.03646839980037203,
+       "b_largest_m2": 27900.0,
+       "c_sensors": 0.75
+      }
+     },
+     "mrms": {
+      "first_hour_end_utc": "2023-09-29 02:00:00",
+      "hour_ends_utc": [
+       "2023-09-29 02:00:00",
+       "2023-09-29 03:00:00",
+       "2023-09-29 04:00:00",
+       "2023-09-29 05:00:00",
+       "2023-09-29 06:00:00",
+       "2023-09-29 07:00:00",
+       "2023-09-29 08:00:00",
+       "2023-09-29 09:00:00",
+       "2023-09-29 10:00:00",
+       "2023-09-29 11:00:00",
+       "2023-09-29 12:00:00",
+       "2023-09-29 13:00:00",
+       "2023-09-29 14:00:00",
+       "2023-09-29 15:00:00",
+       "2023-09-29 16:00:00",
+       "2023-09-29 17:00:00",
+       "2023-09-29 18:00:00",
+       "2023-09-29 19:00:00",
+       "2023-09-29 20:00:00",
+       "2023-09-29 21:00:00",
+       "2023-09-29 22:00:00",
+       "2023-09-29 23:00:00",
+       "2023-09-30 00:00:00",
+       "2023-09-30 01:00:00",
+       "2023-09-30 02:00:00",
+       "2023-09-30 03:00:00",
+       "2023-09-30 04:00:00",
+       "2023-09-30 05:00:00",
+       "2023-09-30 06:00:00"
+      ],
+      "hours": 29,
+      "last_hour_end_utc": "2023-09-30 06:00:00",
+      "pixel_max_total_mm": 176.40000307559967,
+      "pixel_min_total_mm": 91.20000156760216,
+      "pixel_peak_hour_mm": 62.900001525878906,
+      "pixel_totals_mm": [
+       [
+        95.8,
+        102.2,
+        111.3,
+        122.4,
+        135.0,
+        146.1,
+        149.9,
+        148.2,
+        145.2
+       ],
+       [
+        94.4,
+        101.0,
+        109.5,
+        122.7,
+        137.4,
+        148.7,
+        151.0,
+        147.1,
+        142.2
+       ],
+       [
+        91.7,
+        101.3,
+        112.2,
+        126.1,
+        142.0,
+        150.5,
+        151.6,
+        144.9,
+        136.1
+       ],
+       [
+        91.2,
+        104.3,
+        118.0,
+        131.9,
+        147.7,
+        156.6,
+        151.8,
+        141.9,
+        134.5
+       ],
+       [
+        91.2,
+        104.3,
+        118.0,
+        131.9,
+        147.7,
+        156.6,
+        151.8,
+        141.9,
+        134.5
+       ],
+       [
+        93.7,
+        108.6,
+        124.1,
+        141.0,
+        156.8,
+        163.1,
+        155.9,
+        145.1,
+        136.2
+       ],
+       [
+        98.2,
+        114.5,
+        136.7,
+        157.4,
+        169.1,
+        170.4,
+        162.7,
+        148.5,
+        134.6
+       ],
+       [
+        98.2,
+        114.5,
+        136.7,
+        157.4,
+        169.1,
+        170.4,
+        162.7,
+        148.5,
+        134.6
+       ],
+       [
+        101.7,
+        121.4,
+        147.1,
+        170.0,
+        176.4,
+        174.9,
+        163.8,
+        146.9,
+        134.8
+       ]
+      ],
+      "square_peak_hour_mm": 46.87138807599479,
+      "square_total_mm": 144.0120015327488,
+      "study_area_hourly_mm": [
+       2.529,
+       0.929,
+       6.622,
+       2.846,
+       2.612,
+       4.065,
+       6.254,
+       1.315,
+       3.034,
+       4.536,
+       17.269,
+       50.204,
+       17.892,
+       6.26,
+       1.368,
+       10.923,
+       4.484,
+       3.251,
+       0.748,
+       0.0,
+       0.0,
+       0.812,
+       1.404,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "study_area_peak_hour_end_ny": "2023-09-29 09:00:00-04:00",
+      "study_area_peak_hour_mm": 50.204486424303624,
+      "study_area_total_mm": 149.35607019772277
+     },
+     "mrms_scalars": {
+      "square_peak_hour_mm": 46.87138748168945,
+      "square_total_mm_3h": 81.90682220458984
+     },
+     "mrms_window_utc": [
+      "2023-09-29 12:00:00",
+      "2023-09-29 13:00:00",
+      "2023-09-29 14:00:00"
+     ],
+     "split_a_share": {
+      "emulator_part": 0.0037505860290670406,
+      "emulator_share": 0.11038903231549896,
+      "gap_replay_minus_emulator_aorc": 0.03397607489073393,
+      "rain_data_part": 0.030225488861666892,
+      "rain_share": 0.8896109676845011,
+      "separable": true
+     },
+     "training_range": {
+      "inside": true,
+      "peak_hour_mm": [
+       6.054948806762695,
+       71.15635681152344
+      ],
+      "total_mm": [
+       15.12114429473877,
+       118.55154418945312
+      ]
+     }
+    }
    }
   },
   "scores": {
@@ -4741,17 +8536,17 @@
     "base_rate": 0.09230769230769231,
     "column": "c_sensors_observed",
     "days": 65,
-    "days_paid": 6,
+    "days_paid": 2,
     "flood_days": 6,
     "pr_auc": 0.39487179487179486,
     "pr_auc_interval": [
      0.046153846153846156,
      0.6974358974358974
     ],
-    "precision": 0.3333333333333333,
+    "precision": 1.0,
     "precision_interval": [
-     0.0,
-     0.6666666666666666
+     1.0,
+     1.0
     ],
     "recall": 0.3333333333333333,
     "recall_interval": [
@@ -4760,9 +8555,9 @@
     ],
     "table": {
      "paid_flood": 2,
-     "paid_no_flood": 4,
+     "paid_no_flood": 0,
      "unpaid_flood": 4,
-     "unpaid_no_flood": 55
+     "unpaid_no_flood": 59
     }
    },
    "c_sensors_modelled": {
@@ -4933,28 +8728,28 @@
     "c_sensors": {
      "base_rate": 0.13846153846153847,
      "days": 65,
-     "days_paid": 6,
+     "days_paid": 2,
      "flood_days": 9,
      "pr_auc": 0.39786324786324784,
      "pr_auc_interval": [
       0.1180448717948718,
       0.6156730769230769
      ],
-     "precision": 0.5,
+     "precision": 1.0,
      "precision_interval": [
-      0.0,
-      0.8333333333333334
+      1.0,
+      1.0
      ],
-     "recall": 0.3333333333333333,
+     "recall": 0.2222222222222222,
      "recall_interval": [
       0.0,
-      0.5841666666666664
+      0.5
      ],
      "table": {
-      "paid_flood": 3,
-      "paid_no_flood": 3,
-      "unpaid_flood": 6,
-      "unpaid_no_flood": 53
+      "paid_flood": 2,
+      "paid_no_flood": 0,
+      "unpaid_flood": 7,
+      "unpaid_no_flood": 56
      }
     },
     "c_sensors_modelled": {
@@ -5427,7 +9222,7 @@
       "value": 77425.0
      },
      "c_sensors": {
-      "attachment": 0.08333333333,
+      "attachment": 0.16666666666666666,
       "exhaustion": 0.8333333333,
       "modelled": 1.0,
       "paid": false,
@@ -5469,11 +9264,11 @@
       "value": 27900.0
      },
      "c_sensors": {
-      "attachment": 0.08333333333,
+      "attachment": 0.16666666666666666,
       "exhaustion": 0.8333333333,
       "modelled": 0.75,
       "paid": true,
-      "payout_share_of_limit": 0.8571428571771428,
+      "payout_share_of_limit": 0.8392857143226786,
       "sensors_above_depth": 5,
       "sensors_in_service": 7,
       "value": 0.7142857142857143
@@ -5616,12 +9411,12 @@
     },
     "c_sensors": {
      "attach_return_period_y": 25.0,
-     "attachment": 0.08333333333,
+     "attachment": 0.16666666666666666,
      "attachment_interval": [
-      0.08333333333,
-      0.08333333333
+      0.16666666666666666,
+      0.16666666666666666
      ],
-     "attachment_rule": "smallest positive value (25-year level is 0)",
+     "attachment_rule": "2 of 12 sensors (Yuri, 2026-11-29); its 25-year level is 0",
      "exhaustion_100y": 0.8333333333,
      "exhaustion_interval": [
       0.75,
@@ -5694,12 +9489,12 @@
     },
     "c_sensors": {
      "attach_return_period_y": 25.0,
-     "attachment": 0.08333333333,
+     "attachment": 0.16666666666666666,
      "attachment_interval": [
-      0.08333333333,
-      0.1666666667
+      0.16666666666666666,
+      0.16666666666666666
      ],
-     "attachment_rule": "25-year level",
+     "attachment_rule": "2 of 12 sensors (Yuri, 2026-11-29); its 25-year level is 0.08333",
      "exhaustion_100y": 0.8333333333,
      "exhaustion_interval": [
       0.8333333333,
@@ -5772,12 +9567,12 @@
     },
     "c_sensors": {
      "attach_return_period_y": 25.0,
-     "attachment": 0.08333333333,
+     "attachment": 0.16666666666666666,
      "attachment_interval": [
-      0.08333333333,
-      0.08333333333
+      0.16666666666666666,
+      0.16666666666666666
      ],
-     "attachment_rule": "smallest positive value (25-year level is 0)",
+     "attachment_rule": "2 of 12 sensors (Yuri, 2026-11-29); its 25-year level is 0",
      "exhaustion_100y": 0.75,
      "exhaustion_interval": [
       0.6666666667,
@@ -5850,12 +9645,12 @@
     },
     "c_sensors": {
      "attach_return_period_y": 25.0,
-     "attachment": 0.08333333333,
+     "attachment": 0.16666666666666666,
      "attachment_interval": [
-      0.08333333333,
-      0.1666666667
+      0.16666666666666666,
+      0.16666666666666666
      ],
-     "attachment_rule": "25-year level",
+     "attachment_rule": "2 of 12 sensors (Yuri, 2026-11-29); its 25-year level is 0.08333",
      "exhaustion_100y": 0.8333333333,
      "exhaustion_interval": [
       0.8333333333,

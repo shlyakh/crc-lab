@@ -399,6 +399,11 @@ flood-f8-fetch:
 flood-f8-emulated-days:
     uv run --extra flood --extra emulator python -m flood_lab.triggers.emulated_days
 
+# CPU; AORC against the replays' MRMS on the forcing pixels; the emulator on MRMS rain (two storms, about 2 min)
+# Flood lab F8: rain-source check for 2023-09-29 and Ida (writes data/cache/flood/f8/rain_check/)
+flood-f8-rain-check:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.rain_check
+
 # Flood lab F8: indices of every synthetic year, triggers, labels, fusion, scores, figures, record, gallery
 flood-f8:
     uv run --extra flood python -m flood_lab.triggers.years

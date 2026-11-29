@@ -46,8 +46,8 @@ When a T-year level is 0 the attachment becomes the smallest positive value (sta
 Exhaustion: the 100-year level, which rests on the 10 largest weighted years of the solver set.
 
 Triggers as built **[I]**, solver set (main), 25-year level; 10-year sensitivity in brackets:
-(a) 0.0056 (3.93e-5); (b) 1,800 m² (25 m²); (c) 1 of 12 sensors, which pays in 5.3% of years, more
-often than once in 25, because the next step up is 2 of 12 (1 of 12); (d) 39.52 mm (34.28 mm).
+(a) 0.0056 (3.93e-5); (b) 1,800 m² (25 m²); (c) 2 of 12 sensors, a fixed rule (CH-37; it pays in 3.9% of years; its 25-year level, 1 of 12, pays in
+5.3% and is the sensitivity) (1 of 12); (d) 39.52 mm (34.28 mm).
 Code: `triggers/pricing.py`; the report gives the extended set beside it.
 
 ## 3. Payout structure (FT3) [P]

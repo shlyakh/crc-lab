@@ -103,16 +103,40 @@ def tail_years(df: pd.DataFrame, k: str, t: float) -> float:
     return float(w[v >= x].sum()) if x > 0 else float("nan")
 
 
-def trigger_table(df: pd.DataFrame, attach_t: float = pr.ATTACH_T, n: int = BOOT_N) -> dict:
+#: index (c), main case (Yuri, 2026-11-29): pay when at least 2 of the 12 sensors are at or above
+#: the index depth; its return-period level would be 1 of 12, which pays in 5.3% of years
+C_MAIN_SENSORS = 2
+C_SENSORS = 12
+
+
+def trigger_table(
+    df: pd.DataFrame, attach_t: float = pr.ATTACH_T, n: int = BOOT_N, c_rule: bool = False
+) -> dict:
+    """Triggers of one set. With ``c_rule`` index (c) attaches at ``C_MAIN_SENSORS`` of
+    ``C_SENSORS`` sensors (a fixed rule, so its interval is that value), not at its level."""
     w = df["weight_years"].to_numpy()
     strata = df["stratum"].to_numpy()
     out = {}
     for k in ix.INDICES:
         v = df[k].to_numpy()
         t = pr.trigger(v, w, attach_t)
+        if c_rule and k == "c_sensors":
+            share = C_MAIN_SENSORS / C_SENSORS
+            t = pr.Trigger(
+                share,
+                max(t.level_100y, share),
+                f"{C_MAIN_SENSORS} of {C_SENSORS} sensors (Yuri, 2026-11-29); "
+                f"its {attach_t:g}-year level is {t.level_attach:.4g}",
+                t.level_attach,
+                t.level_100y,
+            )
         a, e100 = [], []
         for i, ww in pr.resamples(w, strata, n):
-            a.append(pr.trigger(v[i], ww, attach_t).attachment)
+            a.append(
+                t.attachment
+                if c_rule and k == "c_sensors"
+                else pr.trigger(v[i], ww, attach_t).attachment
+            )
             e100.append(pr.level(v[i], ww, pr.EXHAUST_T))
         out[k] = {
             "attach_return_period_y": attach_t,
@@ -164,6 +188,62 @@ def frequency(df: pd.DataFrame, trig: dict, limit: float, loss_level: float, n: 
             for key, val in m.items():
                 boots[key].append(val)
         out[k] = {**main, "intervals": {key: pr.interval(val) for key, val in boots.items()}}
+    return out
+
+
+def fitted_covers(
+    df: pd.DataFrame, trig: dict, limit: float, loss_level: float, n: int = 500
+) -> dict:
+    """The fixed schedule against the fitted cover (conditional expectile of loss given the index,
+    Maier and Scherer 2025), per index, on one set's years with their weights. The fitted cover is
+    a labelled comparison. Out of sample: the years are split into two folds within strata (seed
+    ``pr.FIT_SEED``); each fold's payouts come from the fit on the other fold's triggered years.
+    In-sample figures are given beside, as an in-sample fit flatters itself."""
+    w = df["weight_years"].to_numpy()
+    strata = df["stratum"].to_numpy()
+    loss = df["loss"].to_numpy()
+    fold = pr.two_folds(strata)
+    out: dict = {"folds": {"seed": pr.FIT_SEED, "years_in_fold_1": int(fold.sum())}}
+    for k in ix.INDICES:
+        v = df[k].to_numpy()
+        t = trig[k]
+        tt = pr.Trigger(t["attachment"], t["exhaustion_100y"], t["attachment_rule"], 0, 0)
+        on = v >= t["attachment"]
+        covers = {"fixed": pr.payout(v, tt, limit)}
+        betas = {}
+        for g in pr.EXPECTILE_LEVELS:
+            b_all = pr.expectile_fit(v[on], loss[on], w[on], g)
+            covers[f"fitted_{g:g}_in_sample"] = pr.fitted_payout(v, t["attachment"], b_all, limit)
+            oos = np.zeros_like(v)
+            fold_betas = []
+            for f in (0, 1):
+                train = on & (fold != f)
+                if train.sum() == 0:
+                    b = (0.0, 0.0)
+                else:
+                    b = pr.expectile_fit(v[train], loss[train], w[train], g)
+                fold_betas.append(b)
+                test = fold == f
+                oos[test] = pr.fitted_payout(v[test], t["attachment"], b, limit)
+            covers[f"fitted_{g:g}_out_of_sample"] = oos
+            betas[f"{g:g}"] = {
+                "all_years": b_all,
+                "fold_0_fit_on_1": fold_betas[0],
+                "fold_1_fit_on_0": fold_betas[1],
+            }
+        res = {}
+        for name, pay in covers.items():
+            m = pr.money_metrics(pay, loss, w, loss_level)
+            boots: dict[str, list] = {key: [] for key in m}
+            if not name.endswith("in_sample"):
+                for i, ww in pr.resamples(w, strata, n):
+                    for key, val in pr.money_metrics(pay[i], loss[i], ww, loss_level).items():
+                        boots[key].append(val)
+            res[name] = {
+                **m,
+                "intervals": {key: pr.interval(val) for key, val in boots.items() if val},
+            }
+        out[k] = {"covers": res, "betas": betas, "triggered_runs": int(on.sum())}
     return out
 
 
@@ -325,7 +405,7 @@ def run(root: Path | None = None) -> dict:
     # the loss year has the same return period as the attachment (placeholder scale [P])
     loss_level = pr.level(sets["solver"]["loss"].to_numpy(), sw, pr.ATTACH_T)
     loss_level_10y = pr.level(sets["solver"]["loss"].to_numpy(), sw, pr.SENSITIVITY_T)
-    triggers = {s: trigger_table(df) for s, df in sets.items()}
+    triggers = {s: trigger_table(df, c_rule=True) for s, df in sets.items()}
     triggers_10y = {s: trigger_table(df, pr.SENSITIVITY_T, n=200) for s, df in sets.items()}
     freq = {}
     for s, df in sets.items():
@@ -336,6 +416,14 @@ def run(root: Path | None = None) -> dict:
                 df, triggers_10y["solver"], limit, loss_level_10y, n=200
             ),
         }
+    fitted = fitted_covers(sets["solver"], triggers["solver"], limit, loss_level)
+    from flood_lab.triggers import framings
+
+    framing = framings.illustration(root, sets["solver"], triggers["solver"])
+    # index (c) at 1 of 12 sensors, its 25-year level: the sensitivity of the main 2-of-12 rule
+    c_one = trigger_table(sets["solver"], n=200)
+    for s, df in sets.items():
+        freq[s]["c_one_of_12"] = frequency(df, c_one, limit, loss_level, n=200)["c_sensors"]
     geo = yr.Geometry(root)
     daily, cand = candidate_days(root, geo)
     di = dy.day_indices(root, geo, cand, sets["solver"])
@@ -379,6 +467,8 @@ def run(root: Path | None = None) -> dict:
         "index_depth_m": ix.DEPTH_M,
         "triggers": triggers,
         "triggers_10y": triggers_10y,
+        "fitted_covers": fitted,
+        "framing_illustration": framing,
         "frequency": freq,
         "candidate_days": {
             "count": int(len(cand)),

@@ -150,7 +150,75 @@ def money_metrics(
         "expected_overpayment": float((w * np.maximum(p - loss, 0)).sum()),
         "expected_shortfall": float((w * np.maximum(loss - p, 0)).sum()),
         "rmse_payout_vs_loss": float(np.sqrt((w * (p - loss) ** 2).sum())),
+        "correlation_payout_loss": _corr(p, loss, w),
+        "p_underpayment": float(w[loss > p].sum()),
+        "p_underpayment_in_loss_years": float(w[ly & (loss > p)].sum() / p_ly)
+        if p_ly > 0
+        else math.nan,
     }
+
+
+def _corr(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
+    """Weighted Pearson correlation (Hartati et al. report it beside underpayment)."""
+    ma, mb = (w * a).sum(), (w * b).sum()
+    va, vb = (w * (a - ma) ** 2).sum(), (w * (b - mb) ** 2).sum()
+    if va <= 0 or vb <= 0:
+        return math.nan
+    return float((w * (a - ma) * (b - mb)).sum() / math.sqrt(va * vb))
+
+
+# --- the fitted cover: conditional expectile of loss given the index (Maier and Scherer) ---------
+
+#: expectile levels: 0.5 weighs over- and underpayment alike (the conditional mean, the RMSE-optimal
+#: fit); 0.8 weighs underpayment four times as much [P]
+EXPECTILE_LEVELS = (0.5, 0.8)
+FIT_SEED = 20261129
+
+
+def expectile_fit(
+    x: np.ndarray, y: np.ndarray, w: np.ndarray, gamma: float, iters: int = 200
+) -> tuple[float, float]:
+    """Linear expectile regression of ``y`` on ``x`` by asymmetric least squares (Newey and Powell;
+    Maier and Scherer 2025, Remark 4, eq. 10): minimise sum w_m |gamma - 1{y_m < s_m}| (y_m - s_m)^2
+    with s = b0 + b1 x, by iteratively reweighted least squares. Returns (b0, b1); with fewer than
+    3 distinct x values the slope is 0 (the fixed-payment expectile of Remark 2)."""
+    x = np.asarray(x, float)
+    y = np.asarray(y, float)
+    w = np.asarray(w, float)
+    slope = len(np.unique(x)) >= 3
+    design = np.c_[np.ones_like(x), x] if slope else np.ones((len(x), 1))
+    beta = np.linalg.lstsq(design * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+    for _ in range(iters):
+        s = design @ beta
+        a = w * np.where(y >= s, gamma, 1 - gamma)
+        new = np.linalg.lstsq(design * np.sqrt(a)[:, None], y * np.sqrt(a), rcond=None)[0]
+        if np.allclose(new, beta, rtol=1e-12, atol=1e-6):
+            beta = new
+            break
+        beta = new
+    return (float(beta[0]), float(beta[1]) if slope else 0.0)
+
+
+def fitted_payout(
+    values: np.ndarray, attachment: float, beta: tuple[float, float], limit: float
+) -> np.ndarray:
+    """Payout of the fitted cover: 0 below the trigger; above it the fitted expectile of loss,
+    floored at 0 and capped at the same limit as the fixed schedule."""
+    v = np.asarray(values, float)
+    s = np.clip(beta[0] + beta[1] * v, 0.0, limit)
+    return np.where(v >= attachment, s, 0.0)
+
+
+def two_folds(strata: np.ndarray, seed: int = FIT_SEED) -> np.ndarray:
+    """Fold 0 or 1 for every year, half of each stratum in each (seeded), for out-of-sample fits."""
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(strata)
+    fold = np.zeros(len(labels), int)
+    for s in dict.fromkeys(labels.tolist()):
+        idx = np.flatnonzero(labels == s)
+        idx = idx[rng.permutation(len(idx))]
+        fold[idx[len(idx) // 2 :]] = 1
+    return fold
 
 
 def resamples(

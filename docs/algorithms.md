@@ -698,7 +698,8 @@ applied to the emulator's h = zsmax − zb (`emulator.dataset.centre_depth`).
 P(I ≥ x) = Σ w_i [I_i ≥ x] / M. Return-period level at T = the largest x with P(I ≥ x) ≥ 1/T (the
 tools' convention of §16 and F4). **Attachment point** A = the 25-year level for all four indices
 (the main case since CH-36; the 10-year level of FT2's text is a sensitivity); if that level is 0, A = the
-smallest positive index value. **Exhaustion point** E = the 100-year level **[P]**. **Payout**
+smallest positive index value. Index (c) is the exception: it attaches at 2 of 12 sensors, a fixed rule
+(CH-37), because its one-sensor step pays more often than once in 25 years. **Exhaustion point** E = the 100-year level **[P]**. **Payout**
 (the same structure for every index, **[P]**): 0 for I < A; L × (0.1 + 0.9 × min(1, (I − A)/(E − A))) for
 I ≥ A (a binary L at A when E ≤ A). **Limit** L = the solver set's 1-in-100 portfolio loss (a placeholder scale **[P]**).
 **Pure premium** = Σ w_i payout_i / M. With the modelled portfolio loss ℓ_i (F6 main case) and a **loss
@@ -781,6 +782,41 @@ half the largest 3-hour total or more) and F9's analogue input (`triggers/emulat
 analogue run gives (a) and (b), which is not a model of that day's rain pattern.
 
 **Code:** `src/flood_lab/triggers/score.py`, `triggers/run.py`.
+
+## 35. Fitted trigger cover (conditional expectile)
+
+**For:** a labelled comparison with FT3's fixed schedule (CH-37).
+
+**Rule.** Maier and Scherer (2025, arXiv 2505.02607): under the basis-risk loss
+α²(S − Y)₊² + (1 − α)²(S − Y)₋², the optimal payment given a trigger is a conditional expectile of the loss S,
+at level γ = α² / (α² + (1 − α)²). It is fitted by linear expectile regression (their Remark 4): minimise
+Σ_m w_m |γ − 1{s_m < ŝ_m}| (s_m − ŝ_m)² with ŝ = β₀ + β₁·I over the triggered synthetic years (I ≥ A), by
+iteratively reweighted least squares, with w_m the year weights. Payout: 0 below A; clip(β₀ + β₁·I, 0, L) above,
+L the same placeholder limit. γ = 0.5 (the conditional mean, RMSE-optimal) and 0.8. Out of sample: the runs are
+split into two folds within strata (seed 20261129); each fold's payouts come from the fit on the other.
+Metrics as §31, plus the weighted correlation of payout and loss and P(payout < loss) in loss years (Hartati et
+al. 2026).
+
+**Weakness.** About 30 triggered runs per index; a straight line in the index; the losses carry F6's
+placeholder values.
+
+**Code:** `src/flood_lab/triggers/pricing.py` (`expectile_fit`, `fitted_payout`, `two_folds`),
+`triggers/run.py` (`fitted_covers`).
+
+## 36. Rain-source check for the replayed storms
+
+**For:** separating rain data from emulator error on 2023-09-29 and Ida (CH-37).
+
+**Rule.** AORC and MRMS (the replays' 0.01° QPE) are put on the solver's 9 × 9 forcing pixels by the nearest
+source pixel to each pixel centre; totals and peak hours are compared over the MRMS hours. The emulator is run on
+MRMS rain prepared as a candidate day (§34). For index (a), with R the solver replay, E_M the emulator on MRMS
+and E_A the emulator on AORC: R − E_A = (E_M − E_A) + (R − E_M), the rain-data part and the emulator part.
+Shares are reported only when both parts have the sign of the gap.
+
+**Weakness.** The emulator part also holds the hours outside its 3-hour window; the storm-centre offset of the
+MRMS input is taken from AORC.
+
+**Code:** `src/flood_lab/triggers/rain_check.py`.
 
 ## What is averaged over what: a summary
 
