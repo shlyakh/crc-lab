@@ -5,13 +5,15 @@
 Research note, read on 2026-11-29 (before F8). Purpose: record what already exists for the flood trigger work
 in `docs/flood/requirements.md` FT1-FT8, so the lab does not reinvent it and uses the established names.
 Every item below was opened on 2026-11-29 unless it is listed in section 6 ("Not verified").
-**Merge of 2026-11-29 (later the same day):** two Claude Deep Research reports (`deep-research/`, kept as
-received) were checked against their sources and merged: new entries are in sections 2.6, 3 and 4 with
-the tags defined in 2.6, differences in section 7, the statements checked in section 8, a reading list in
-section 9. Of 55 Deep Research statements checked at the source, 39 held, 15 held in part and 1 did not
-hold; a further 23 statements could not be checked or were not opened (section 8, U1-U23). The reports are
-leads, not sources: a statement counts only where it carries a tag **[R]** or **[R-abs]** here. `local/papers/` was
-empty at the start and at the end, so no entry carries the tag "read in the downloaded paper". Where a page
+**Merge of 2026-11-29 (later the same day):** three Claude Deep Research reports (`deep-research/`, kept as
+received) were checked against their sources and merged. Pass 1 opened the sources of the first two reports
+(sections 2.6, 3, 4; table C in section 8). Pass 2 read twelve PDFs that Yuri placed in `local/papers/` and checked
+the third report ("verified reference") against them (section 2.7; table P in 8b); entries carry the tag
+**read in the downloaded paper (p. N)**. Other tags: **[R]** read at the source, **[R-abs]** abstract record only,
+**[DR]** reported by Deep Research, not checked. Over both passes **117 Deep Research statements were checked:
+95 held, 20 held in part, 2 did not hold**; 20 more could not be checked or were not opened (section 8, table U,
+less three settled by the PDFs). The reports are leads, not sources: a statement counts only where it carries a
+tag here. Differences are in section 7, a reading list in section 9. Where a page
 was a summary of a paper rather than the paper, the entry says so. GitHub facts (licence, last push, latest
 release) come from the GitHub REST API (`gh api repos/...`) on 2026-11-29. Licence statements for code are
 what the repository metadata reports, not a legal review. Page text was read through a fetch tool that
@@ -176,6 +178,9 @@ paper (none yet: `local/papers/` was empty); **[DR]** reported by Deep Research,
 Full texts were fetched with a command-line client and searched for the passages named; none was read end
 to end except where the entry says so.
 
+Entries for twelve papers that Yuri later downloaded (Miki, Cesarini, Tellman, Saunders, Thomas, Chen et al. in
+*Risks*, Hartati, Wu, Cheng, and three more) were removed here and rewritten from the PDFs in 2.7.
+
 **Trigger design and basis-risk methods with a formula or code**
 
 - Steinmann et al. (2023) code: https://github.com/CLIMADA-project/climada_papers (directory
@@ -194,16 +199,6 @@ to end except where the entry says so.
   given the triggering event; Remark 2 says it can be fitted by asymmetric least-squares regression.
   Examples in the paper are cyber and area-yield crop insurance. A fixed linear schedule can be compared with
   this fit on any (index, loss) table.
-- Miki, Chua, Suppasri, Cheng, Iwasaki, Shinozuka, Ogawa, Imamura (2025). A proposed approach towards
-  minimizing basis risk in tsunami parametric insurance scheme. *npj Natural Hazards* 2:67.
-  https://www.nature.com/articles/s44304-025-00127-x **[R]** (full text). Tsunami, Sendai Port; 225 scenarios;
-  643 structures; threshold and payout of each structure optimised by Bayesian optimisation from a 3.0 m
-  tsunami-height baseline; negative basis risk measured as TVaR at 0.999 of the shortfall, positive basis
-  risk as expected overpayment (EO); the objective is to reduce EO while TVaR(0.999) stays at or below the
-  value under an indemnity contract (43.5% of replacement cost for the structure shown); for that structure
-  EO fell from 11.2% to 10.0%. Funded by a reinsurer; three authors are at its Japan branch (Acknowledgements
-  and affiliations). The text calls the study "a starting point". Data availability points to a fragility
-  dataset; no code link was found in the passages read.
 - AM Best (2017-12-19), Gauging the Basis Risk of Catastrophe Bonds, methodology PDF **[R]** (pp. 1-5 read):
   basis risk of non-indemnity bonds is scored from the probability of "shortfall" (payout below the modelled
   company loss), expressed as a share of principal, in an exhibit "requested for all parametric catastrophe
@@ -214,23 +209,6 @@ to end except where the entry says so.
   https://empslocal.ex.ac.uk/people/staff/dbs202/publications/2018/figueiredoetal.pdf **[R]** (abstract
   and first page): trigger as logistic regression of loss on index, Jamaican flooding 1998-2016 with gridded
   precipitation. Gives P(loss | index) instead of a yes/no trigger.
-- Cesarini, Figueiredo, Monteleone, Martina (2021), *NHESS* 21, 2379-2405, https://nhess.copernicus.org/articles/21/2379/2021/
-  **[R]** (page text; abstract and introduction read): neural network and support vector machine trigger
-  classifiers, Dominican Republic 2000-2019, rainfall and soil moisture; the abstract says they improved
-  strongly on logistic regression.
-- Tellman, Lall, Islam, Bhuyan (2022), *Earth's Future* 10(3), DOI 10.1029/2021EF002418 **[R-abs]**: the
-  index is satellite fractional flooded area, bounded on 0 to 1; 2- and 4-parameter Beta distributions
-  replace the GEV for return periods, with bootstrap uncertainty, in Bangladesh and the Rio Salado basin;
-  pricing accounts for small-sample uncertainty. This moves the item out of section 6 (the abstract only).
-- Saunders et al. (2025), *Earth's Future* 13(9), DOI 10.1029/2025EF005966 **[R-abs]**: the abstract
-  states that the state-of-the-art satellite index activated on average one week earlier and with 21% lower
-  uncertainty than the one used in practice, and proposes using the divergence of evidence among data
-  sets to find where confidence in payouts is low.
-- Thomas et al. (2023), *IEEE JSTARS* 16, 2589-2604, DOI 10.1109/JSTARS.2023.3244098 **[R-abs]**: criteria
-  for judging a flood index: spatial accuracy against high-resolution imagery (F1), temporal consistency
-  against river levels (Spearman rho), correlation with government damage data (R2); adapted Sentinel-1
-  series F1 0.925, rho 0.752, R2 0.43. Code: https://github.com/mitchellthomas1/S1-Flood-Bangladesh, no
-  licence reported by GitHub (push 2022-12-05).
 - Gao, Yang, Liu (2024), arXiv:2409.16599 **[R]** (PDF text, section on threshold regression): in 500 simulated
   tests the portfolio basis risk rises with the ratio of site-to-station distance to hazard-footprint radius
   up to a threshold value of 0.85 (R2 = 0.821) and falls beyond it (R2 = 0.388). The ratio is the quantity to
@@ -242,13 +220,6 @@ to end except where the entry says so.
   Huang, Ma (2026), arXiv:2608.15023 **[R-abs]** (arXiv listing records): hybrid indemnity-plus-parametric
   cover for heavy tails; index insurance under demand and solvency constraints; large claims against the
   parameter; a three-tier wind-index contract with a CVaR term (CVaR at 0.90 of energy not supplied).
-- Chen, Escoto, Guidotti, Franco, Juan, Lemke-Verderame (2026), *Risks* 14(9):196, DOI
-  10.3390/risks14090196 **[R-abs]**: dual-parameter "cat-in-a-grid" triggers (wind speed plus radius of maximum
-  wind or central pressure) tested by 5-fold cross-validation on a Jamaican stochastic catalogue; three authors
-  are at a reinsurance broker (Crossref affiliations).
-- Hartati, Effendie, Susyanto, Suryanto (2026), EGUsphere egusphere-2026-2681 **[R]** (preprint page, posted
-  2026-08-24, under review for NHESS, CC BY 4.0): grid-based earthquake pricing in which a basis-risk vector
-  feeds back into the contract before the premium is set. Abstract only; earthquake.
 - Water 2026 review, DOI 10.3390/w18111274 (Zhou, Qin, Zheng, Huang) **[R-abs]**: the abstract says
   inundation-area indices "generally show stronger consistency with actual losses at urban scales" and
   precipitation indices suit large regions because they trigger fast; future work named: multi-dimensional
@@ -262,10 +233,6 @@ to end except where the entry says so.
   units (RW) joined by a C-vine Gumbel copula; the "optimal trigger" is rainfall above 175 mm, duration above
   2.5 days and above 120 RW, with claim probability 3.5% (plus or minus 1.2%) and "a basis risk of 18%".
   Single author; the abstract gives no comparison trigger.
-- Wu, Zheng, Chen, Huang, Hu, Duan (2023), *Sustainability* 15(15):11639, DOI 10.3390/su151511639
-  **[R-abs]**: 2021 Henan rainstorm; water extent from NDWI, pixel-based loss model, rainfall-triggered
-  three-tier compensation; modelled loss CNY 110.20 billion "consistent with the official data (accuracy at
-  least 90%)", R2 = 0.98. It checks aggregate loss, not the trigger against claims.
 - CCRIF XSR 3.0 annex, https://www.ccrif.org/sites/default/files/riskprofiles/XSR3.0_Annex1_r1.pdf **[R]**
   (pp. 1-4 of the text): a "Covered Area Rainfall Event" needs an aggregation period (12 and 24 hours in the
   Caribbean example), a rainfall depth (example 40 mm in 12 hours) and an area threshold (example 15% of all
@@ -275,12 +242,6 @@ to end except where the entry says so.
   (summary): two products designed, an excess-rainfall one and a "flood footprint" one from satellite radar;
   the team recommends the footprint product; "a blueprint for the design and operation of parametric urban
   flooding insurance".
-- Cheng, Tran, Dong, Whitaker, Bergt, Ziker, Ivanov, Huan (2026), arXiv:2608.21182 **[R]** (PDF text): single-
-  sensor placement by expected information gain on a tRIBS-Urban model of a 1.9 km2 domain in Detroit
-  (11-12 August 2014), 2,576 candidate nodes, neural-network surrogate trained on 200 simulations
-  (root-mean-square error "of order 10^-2 m" at two displayed times), observation error 0.05 m. Result:
-  point-depth targets favour nearby sensors, regional-average and regional-maximum targets can favour
-  distant ones. No insurance stage; data on request.
 - Farahmand, Xu, Mostafavi (2021 arXiv:2111.08450; *Scientific Reports* 2023, DOI 10.1038/s41598-023-32548-x
   by the Semantic Scholar record) **[R-abs]**: spatial-temporal graph network for urban flood nowcasting from
   physics-based and human-sensed features. Not an insurance paper.
@@ -311,6 +272,165 @@ to end except where the entry says so.
   to train a detector. The abstract does not name a latent-class model.
 - Ansell, Dalla Valle (2021), arXiv:2104.01869 **[R-abs]**: vine-copula integration of social-media and
   flood data.
+
+### 2.7 The twelve downloaded papers
+
+Added in a second pass on 2026-11-29. Yuri placed these PDFs in `local/papers/` (git-ignored; not copied
+here). Each was identified from its own first page, its text extracted with `pdftotext`, and its abstract,
+methods, results and limits read. Every statement in this subsection carries the tag **read in the downloaded
+paper (p. N)**, where N is the page of the PDF file; quotations are short. They replace the abstract-only
+entries for the same papers in 2.6 and in section 6. Formulas are given by the names the papers use; none
+was checked by re-computation.
+
+1. **Saunders, Tellman, Benami, Anchukaitis, Hossain, Bennett, Islam, Giezendanner (2025). Sensitivity to
+   data choice for index-based flood insurance.** *Earth's Future* 13(9), e2025EF005966,
+   DOI 10.1029/2025EF005966. *What:* a simulated programme in Bangladesh, 20 monsoon seasons (2004-2023, p. 4),
+   on five data sets: CHIRPS pentad rainfall, river height, a national inundation model, and two MODIS
+   water-extent products (threshold method and a machine-learning method) (p. 5, Table 2 on p. 12).
+   *Trigger:* for every index the payout threshold x* is the 10% annual exceedance level (10-year return
+   period) of the annual maximum of the index, "somewhat arbitrary (since our main goal is to compare
+   consistently across the indices)"; payout once per year at most (p. 10). Sensitivity from 5 to 100 years
+   is in the supporting information (p. 5). *Measures:* accuracy as the years paid, timeliness as the
+   date of activation, uncertainty as s_pexc, the spread (2.5th to 97.5th percentile) of the exceedance
+   probability at x* from 10,000 bootstrap draws of the 20 annual maxima, entered in the price R = P p_exc
+   + k P s_pexc + f1 + f2 P (Eq. 3, p. 10; adopted from Tellman et al.); agreement as the pairwise Jaccard
+   similarity of the binary vectors of paid years, S = sum x_i x_j / sum max(x_i, x_j), averaged over pairs
+   (Eqs. 5-6, p. 11). *Result:* at national scale river height and both satellite indices paid in 2004 and
+   2007, rainfall in 2007 only (with 2009 and 2019), the inundation model in 2007, 2017 and 2020; mean
+   Jaccard 0.47 nationally and 0.06 to 0.83 by division (p. 12); s_pexc 0.20 (newer satellite index) against
+   0.26 (index used in practice) nationally (Table 2). The abstract's "21% lower uncertainty" (p. 1) is a
+   summary; the two Table 2 pairs differ by about 23%. *Limits (p. 19):* no cumulative indices, one static
+   threshold for all indices, no household losses; "data with higher spatial resolution does not inherently
+   provide a more accurate characterization of hazard conditions". Data deposited (Saunders 2024, CyVerse,
+   DOI 10.25739/96jc-vm09, reference list); no code stated in the data statement.
+2. **Tellman, Lall, Islam, Bhuyan (2022). Regional index insurance using satellite-based fractional flooded
+   area.** *Earth's Future* 10(3), e2021EF002418, DOI 10.1029/2021EF002418. *What:* the index is the annual
+   maximum of the fraction of a spatial unit flooded; because it lies in [0, 1] the GEV is "not appropriate"
+   (p. 6) and 2- and 4-parameter Beta distributions are fitted by maximum likelihood with a bootstrap
+   (p. 6-8, R packages ExtDist, ExtRemes, VGAM). *Contract:* a single threshold at the exceedance probability
+   p_exc with a fixed payout P; price R = P p_exc + k P s_pexc + f1 + f2 P with k = 5, f1 = USD 100,000,
+   f2 = 0.06 as examples (Eq. 1, p. 5). *Data:* **Bangladesh is a national hydrodynamic-model series
+   (FFWC, MIKE 11), 1975-2019, not a satellite series (p. 9)**; only the Rio Salado series is MODIS-derived,
+   2001-2016 (p. 9-10). Example contracts: USD 100 million triggering at 0.09 of the Argentine basin, USD
+   200 million at 0.4 or 0.5 of Bangladesh (p. 11). *Result:* the Beta-based uncertainty price grows with the
+   threshold; goodness of fit alone should not choose the distribution (abstract, p. 1; p. 14-15). *Limits:*
+   short record; non-stationarity from adaptation and climate (p. 17), with damage per flooded fraction in
+   Bangladesh falling over time (Table 1, p. 9). No loss-based basis-risk metric. Data on HydroShare (p. 17).
+3. **Thomas, Tellman, Osgood, DeVries, Islam, Steckler, Goodman, Billah (2023). A framework to assess remote
+   sensing algorithms for satellite-based flood index insurance.** *IEEE JSTARS* 16, 2589-2604, DOI
+   10.1109/JSTARS.2023.3244098. *What:* six criteria for a satellite flood index; four from Benami et al.
+   (externally observable and trustworthy, timely payment, a record of at least 15 years, match to losses) and
+   two the authors add (p. 2). *Measures:* spatial accuracy as F1 and bias against four PlanetScope flood events
+   (p. 8-10), temporal consistency as Spearman correlation with 42 river gauges (p. 3, 10), damage correlation
+   as R2, p-value and RMSE against government reported flooded area in 15 unions. *Result:* adapted
+   Sentinel-1 series F1 average 0.925, rho average 0.752, R2 = 0.43 (p = 0.01, RMSE 0.10) against 0.29 for an
+   earlier Sentinel-1 algorithm; the MODIS correlation (0.37) disappears (R2 = 0.03) when two cloud-obscured
+   unions are removed (p. 11). *Limits:* Sentinel-1 has no 15-year record (sufficient frequency only from
+   2017) so premiums cannot be priced from it (p. 12); results "may not be suitable for dense urban floods,
+   flash floods, or rapidly decreasing storm surges" because of building occlusion and double-bounce (p. 13);
+   damage data are areas, not money, and "subject to political influence" (p. 13). Code at GitHub
+   (`mitchellthomas1/S1-Flood-Bangladesh`; no licence file reported by GitHub), data at OSF.
+4. **Cesarini, Figueiredo, Monteleone, Martina (2021). The potential of machine learning for weather index
+   insurance.** *Nat. Hazards Earth Syst. Sci.* 21, 2379-2405, DOI 10.5194/nhess-21-2379-2021. *What:* the
+   trigger is a binary classifier of flood days (and drought) from rainfall and soil moisture; neural network
+   and support vector machine against a logistic regression baseline; thousands of configurations, with
+   oversampling and SMOTE for imbalance (p. 9). *Data:* six satellite or reanalysis rainfall data sets
+   and soil moisture for the Dominican Republic, 2000-2019 (p. 4, 12); the event catalogue merges EM-DAT,
+   DesInventar and ReliefWeb and keeps "only events reported by more than one source" (p. 12). *Measures:*
+   precision, sensitivity, specificity, false-alarm rate, F1 = 2 precision sensitivity /(precision +
+   sensitivity), ROC and precision-sensitivity curves with their areas (Tables 4-5, p. 11-12). *Result:* for
+   floods, 156 flood days against 5,516 non-flood days (about 35 : 1, p. 15); best F1 0.57 (neural network),
+   0.55 (SVM), 0.43 (logistic regression) (Table 7, p. 16); the paper says Figures 10a and b "shed a light on the inaccuracy of the ROC curve" for
+   this imbalanced problem and relies on the precision-sensitivity curve instead (p. 16). *Limits:* label
+   quality and the information supplied (abstract, p. 1).
+5. **Wu, Zheng, Chen, Huang, Hu, Duan (2023). Urban flood loss assessment and index insurance compensation
+   estimation by integrating remote sensing and rainfall multi-source data: a case study of the 2021 Henan
+   rainstorm.** *Sustainability* 15(15), 11639, DOI 10.3390/su151511639. *What:* flood loss per pixel from
+   NDWI water extraction on MODIS MOD09A1 imagery (p. 4-5); a rainfall trigger, **50 mm in 24 hours** per
+   city, with four rainfall levels and a three-tier payout (p. 6, 10); the unit is each prefecture-level city of
+   the province. *Measures:* estimated loss CNY 110.20 billion against the official figure ("accuracy at least
+   90%", p. 1); the "R2 = 0.98" compares the model's compensation with a benchmark of 30% of disaster
+   losses from international insurance data (p. 12). *Limits (p. 14):* one water-extraction method; behaviour
+   and premium expectations not considered. No test of the trigger against claims; no premium derivation.
+6. **Miki, Chua, Suppasri, Cheng, Iwasaki, Shinozuka, Ogawa, Imamura (2025). A proposed approach towards
+   minimizing basis risk in tsunami parametric insurance scheme.** *npj Natural Hazards* 2:67, DOI
+   10.1038/s44304-025-00127-x. *What:* 225 earthquake-tsunami scenarios, 643 port structures, each with its
+   own threshold THR and payout PYO (a single step, not a linear schedule), chosen by Bayesian optimisation
+   (p. 3, 10-12). *Measures:* ground-up loss from inundation depth through vulnerability functions;
+   shortfall and overpayment per scenario as distributions of l - x (Eqs. 11-12, p. 10); negative basis risk
+   as TVaR at 0.999 of shortfall (Eq. 17, p. 11); positive basis risk as expected overpayment EO given any
+   rupture (Eq. 19, p. 12), with premium taken as linear in expected loss (Eq. 18); problem: minimise
+   EO(THR, PYO) subject to TVaR_P(THR, PYO) no greater than TVaR_I under an indemnity contract with 10%
+   deductible and 50% limit (Eqs. 20-23, p. 12). A multi-index trigger pays only when both indices exceed
+   their thresholds (Eq. 10, p. 10). *Result:* mean EO across structures from 12.0% to 5.0% of replacement
+   cost, an average reduction of 60.9% (p. 4, 6); with the index at a point behind the seawall mean EO is
+   0.5%, offshore wave gauge 8.6%, two gauges together 2.3% (an 81.4% reduction) (p. 5-6); a single structure:
+   11.2% to 10.0% with TVaR(0.999) = 43.5% (p. 3-4). *Limits (p. 7):* synthetic losses, not claims; deterministic
+   vulnerability functions; aleatoric terms assumed independent; the index behind the seawall has no
+   instrument. Three authors are at a reinsurer's branch (p. 1); data statement gives a fragility data set, no
+   code (p. 12).
+7. **Hartati, Effendie, Susyanto, Suryanto (2026). A traceable grid-based framework for earthquake parametric
+   insurance pricing.** EGUsphere preprint egusphere-2026-2681, under review for NHESS, CC BY 4.0, DOI
+   10.5194/egusphere-2026-2681. *What:* four modules per 1-degree grid: hazard from a Gutenberg-Richter fit,
+   a Monte Carlo grid loss table (N = 20,000), a contract by inverting the local annual exceedance
+   probability, and a basis-risk vector (p. 1-2). *Contract:* payout linear between an activation at annual
+   probability pA = 0.10 and exhaustion at pX = 0.02, capped at the 95th-percentile loss (p. 8). *Measures:*
+   D = L - Y; the basis-risk vector BR = (Bias, MAE, rho(L, Y), EU, p_under) with EU the expected
+   underpayment and p_under = Pr(L > Y) (p. 9). *Result:* correlation 0.88 to 0.96 but p_under 91.9% to 97.9%
+   (p. 12): "high correlation alone does not guarantee adequate protection"; premium over expected payout
+   5.87 to 6.13 (p. 1, 15). *Limits:* "not formally backtested against historical insurance loss data" (p. 17).
+   Python and two notebooks "deposited in a Zenodo archive [DOI: to be assigned]" with a temporary Drive
+   mirror; OpenQuake 3.18.0; no software licence stated (p. 25).
+8. **Chen, Escoto, Guidotti, Franco, Juan, Lemke-Verderame (2026). Dual-parameter extensions of the
+   cat-in-a-grid approach for tropical cyclone parametric insurance.** *Risks* 14(9), 196, DOI
+   10.3390/risks14090196. *What:* loss as a function of maximum wind speed plus a second parameter (radius of
+   maximum wind or central pressure), either stratified or as a bivariate cubic polynomial (Section 2). *Data:*
+   10,000 simulated years, 143,490 events, 2,698 (1.9%) with positive loss (p. 7); proprietary catalogue (p. 16).
+   *Measures:* R2, RMSE and MAE under 5-fold cross-validation, four training modes (raw, raw-clean, raw-IQR,
+   binned), plus a check on six historical storms (p. 4-7, 14). *Result:* best model MWS + RMW stratified, test
+   R2 0.574 against 0.545 for wind speed alone; MWS + MCP adds little because it is collinear with wind
+   speed; multivariable models fall below the baseline when trained on binned data (p. 10-12); all models
+   overestimate losses of the historical storms (p. 14). *Limits:* one catalogue and country; models on request
+   (p. 16). It cites Steinmann et al. (2023), Miki et al. (2025) and Gao et al., the last as *Geneva Papers on
+   Risk and Insurance* 51, 84-111 (p. 3 and reference list).
+9. **Chen, Lu, Zhang, Zhu (2023, advance online 28 August 2023). Managing weather risk with a neural
+   network-based index insurance.** *Management Science*, DOI 10.1287/mnsc.2023.4902 (volume 70(7), 4306-4327
+   per Crossref, not on this PDF). *What:* a neural network maps a high-dimensional weather vector to the payout
+   inside an expected-utility problem with a budget constraint (p. 1-9). *Data:* county-level Illinois corn
+   yields 1925-2018, 84 counties x 94 years = 7,869 county-years, a 72-dimensional weather index matrix (p. 7).
+   *Result:* the selected network (hidden layers of 64, 64 and 16 neurons) raises farmers' utility by 14.35%
+   in the test sample against piecewise-linear contracts, and its payoff is "very close to a conventional
+   indemnity-based insurance with a deductible" (p. 3). Data files and appendices in the journal supplement
+   (p. 1).
+10. **Lopez, Nkameni (v3, 17 February 2026). Index insurance under demand and solvency constraints.**
+    arXiv:2507.18240. *What:* demand for index cover under exponential utility, a bound on the ruin probability,
+    and a hybrid of index and indemnity cover; the example is business interruption from cyber attacks (p. 1-2,
+    15). *Data:* a synthetic database of 10,000 claims, github.com/dnkameni/cyber_cloud_interruption (p. 15).
+    No flood content; cites Cesarini et al. (2021) and Chen et al. (2023) (p. 1-2).
+11. **Cheng, Tran, Dong, Whitaker, Bergt, Ziker, Ivanov, Huan (2026). Matching urban flood sensor placement to
+    monitoring objectives using Bayesian optimal experimental design.** arXiv:2608.21182v1 (21 August 2026).
+    *What:* one sensor among 2,576 candidate nodes of a tRIBS-Urban model of a 1.9 km2 domain in Warren
+    (Detroit), 11-12 August 2014, with a neural-network surrogate trained on 200 runs of six uncertain
+    parameters (p. 3, 21). *Measures:* expected information gain (EIG), the mutual information between an
+    observation and the quantity of interest, for parameters (PO-OED) or for predictions (GO-OED), with
+    observation error sigma = 0.05 m (p. 5). *Result:* point-depth targets favour nearby sensors;
+    regional-average and regional-maximum targets can favour distant ones (p. 1, 13); weighted multi-point
+    targets keep similar patterns but different top sites (p. 13). *Limits (p. 17):* one event, one forcing,
+    a single sensor; the surrogate is checked at two displayed times (RMSE of order 10^-2 m, p. 21). No
+    insurance content; data on request (p. 17).
+12. **Tran, Alexander, Huan, Cheng, Dominguez, Jewett, Gray, Kim, Wright, Ivanov (2026). Designing an
+    inundation monitoring and real-time urban flood forecasting system: a synthetic study.** *Journal of
+    Hydrology* 674, 135520, DOI 10.1016/j.jhydrol.2026.135520 (accepted 15 April 2026, CC BY). *What:* 200
+    stochastic rainfall scenarios (return periods of the rainfall about 48 to 100 years, p. 9) through
+    tRIBS-Urban on the same Warren domain, 10 m grid of 121 x 156 cells (p. 9); sensor sites chosen by
+    principal components and a Karhunen-Loeve expansion, with at most 10 sensors, and "two expansion modes,
+    corresponding to two observation points" judged sufficient (p. 7, 10); a spatio-temporal vision
+    transformer as a surrogate for 1 to 12 hour forecasts, trained on 180 events and tested on 20 (p. 9).
+    *Result:* RMSE and absolute error about 0.15 m and KGE above 0.75; forecasts improved by 20 to 50% when
+    inundation observations are added (p. 1, 16). *Limits:* rainfall taken as known (p. 8); no k-fold
+    cross-validation (p. 9); sites chosen purely by spatial correlation can be places with almost no flooding
+    (p. 16); tRIBS-Urban checked against flood evidence collected from internet sources at six locations (p. 7)
+    and the sensor "observations" are synthetic. No insurance content.
 
 ## 3. How urban and pluvial flood covers define triggers (as reported)
 
@@ -441,96 +561,100 @@ Added 2026-11-29 after reading the sources:
 
 ## 5. What this means for F8
 
-Each line names the source and its tag. A search that found nothing is not proof that nothing exists: the
-searches were a few queries each, by this agent and by the two Deep Research runs, in English, on the open web.
+Each line names the source and its tag. A search that found nothing is not proof of absence: the searches were
+a few queries each, by this agent and by the Deep Research runs, in English, on the open web. "(table)" means a
+quantity computed on the lab's (index, loss) table per synthetic year (weighted years, four indices, one
+payout schedule); "(days)" means computed on the 129 candidate days with fused labels.
 
 **Established terms to use**
 - "Parameter or index", "trigger" (the threshold), "payout structure" (FSI Table 1). The lab's four indices are
   indices; thresholds at about once in ten years are triggers; the schedule is the payout structure.
-- "Positive" and "negative basis risk" (Milliman; IAIS 2018 paragraph 68 says "adverse" and "positive"). "Modelled
-  basis risk" for payout minus modelled damage over a synthetic event set (CLIMADA code, 2.6).
-- "Shortfall" (payout below the modelled loss) and "expected overpayment" (Miki et al. 2025; AM Best 2017).
-- "Attachment point" and "exhaustion point" for the minimum and maximum of a linear schedule (CLIMADA tutorial).
-- "Retrospective testing" or "back-testing" on past events (Milliman; IAIS 2018 paragraph 138 describes testing
-  "how the product would have performed based on actual past experience").
-- "Probability of catastrophic basis risk" and "catastrophic performance ratio" (Morsink et al. 2016);
-  "threat score, probability of detection, false alarm ratio" (`climateinsurance`).
-- "Aggregation period", "rainfall depth" and "area threshold" for a rainfall trigger that needs a share of
-  cells above an intensity (CCRIF XSR); "return-period level" (NatPar; the F8 design note's own convention).
-- "Cat-in-a-box" and "cat-in-a-grid" for triggers on a hazard measured inside a box or grid cell (Chen et
-  al. 2026 abstract); the lab's study-area indices are of the box kind.
-- "Independent peril modeller" and "calculation agent" for who computes the index (AM Best 2017; EDF 2023
-  p. 15 on a footprint provider paid from the premium).
+- "Positive" and "negative basis risk" (Milliman; IAIS 2018 paragraph 68 says "adverse" and "positive"; Miki et
+  al. 2025 p. 2 define negative basis risk as the shortfall borne by the policyholder). "Modelled basis risk" for
+  payout minus modelled damage over a synthetic event set (CLIMADA code, 2.6).
+- "Shortfall" and "expected overpayment" (Miki et al. 2025, p. 2-4; AM Best 2017); "expected underpayment" and
+  the probability of underpayment (Hartati et al. 2026, p. 9).
+- "Attachment point" and "exhaustion point" (CLIMADA tutorial); Hartati et al. call them "activation" and
+  "exhaustion" at annual probabilities pA and pX (p. 8).
+- "Convergence of evidence" (Thomas et al. 2023, p. 13) and "divergence of evidence" (Saunders et al. 2025, p. 1)
+  for agreement and disagreement between imperfect data sets.
+- "Retrospective testing" or "back-testing" on past events (Milliman; IAIS 2018 paragraph 138).
+- "Probability of catastrophic basis risk", "catastrophic performance ratio" (Morsink et al. 2016); "threat score,
+  probability of detection, false alarm ratio" (`climateinsurance`); precision, sensitivity, specificity, false-alarm
+  rate and F1 (Cesarini et al. 2021, Tables 4-5).
+- "Aggregation period", "rainfall depth", "area threshold" (CCRIF XSR); "return-period level" (the F8 design
+  note's convention); "cat-in-a-box" and "cat-in-a-grid" (Chen et al. 2026).
+- "Independent peril modeller" and "calculation agent" (AM Best 2017; EDF 2023 p. 15).
 
-**Methods the lab could adopt, with the source**
-1. Rank payout options by the root of the mean squared difference between payout and loss per year, with
-   year weights (Steinmann et al. code, `RMSE_payouts`, 2.6). Apply it to each index and to the schedule's
-   limit and minimum share. Needs only the (index, loss) table per synthetic year.
-2. Fit the conditional expectile of loss given the index by asymmetric least squares (Maier and Scherer,
-   Remark 2) at several weights on negative versus positive basis risk, and compare with the fixed linear
-   schedule of FT3. Output: how far the lab's schedule is from the expectile-optimal one for each index.
-3. Report expected overpayment and the tail value-at-risk of the shortfall, and constrain the second by a
-   reference contract (Miki et al.): minimise expected overpayment subject to shortfall tail risk no worse
-   than an indemnity-type contract. With about 1,000 weighted years, TVaR at 0.999 rests on a handful of years;
-   a lower level would need to be chosen and stated (the lab's inference, not the paper's).
-4. A probabilistic trigger: logistic regression of "loss year" on the index, scored with a Brier or log score
-   next to the hit and miss table (Figueiredo et al. 2018; classifier triggers in Cesarini et al. 2021).
-5. Compare triggers from different data by the years each one pays and by timing, and use disagreement as a
-   diagnostic (Saunders et al. 2025: "divergence of evidence"). For the four lab indices: overlap of paid
-   years (Jaccard) and a list of years where only one pays.
-6. For bounded share indices (a) and (c), a Beta fit with bootstrap for the return-period level, and carry the
-   uncertainty of the attachment into the premium (Tellman et al. 2022, abstract). The lab's empirical weighted
-   level plus the stratified bootstrap of F6 does the same job without a parametric form; the Beta is a check.
-7. Sensor spacing against storm-cell size: the ratio of distance to footprint radius, with a change in
-   behaviour near 0.85 in simulation (Gao et al. 2024). For index (c), the ratio of the spacing of the 12
-   study-area sensors to the radius of the modelled flood patches can be computed from the lab's own maps.
-8. Choose which sensors to count by the quantity the payout depends on: for a regional-average target the
-   best sites differ from the best sites for a point target (Cheng et al. 2026). With the F9 emulator as the
-   surrogate, "share of sensors above depth" could be compared with "area share above depth" as targets.
-9. A shortfall exhibit: the probability that payout falls short of loss, as a share of the limit, tabulated
-   by return period of loss (AM Best exhibit named in 2.6). Cheap to produce from the same table.
-10. Rainfall conditions in two parts, a depth over an aggregation period and an area share, then a modelled
-   index loss (CCRIF XSR); index (d) could be offered in a second form with an area-share condition, using
-   AORC pixels, as a sensitivity.
-11. Labels: Dawid-Skene (1979) for per-source error rates; a latent spatial model for under-reporting
-   (Agostini et al. 2024, on New York 311 data including Ophelia, September 2023); documented demographic bias
-   in 311 (Kontokosta and Hong 2021; Boxer et al. 2025 on heating complaints); text classification of news
-   with a stated test F1 (Pabari et al. 2023, 93.6 for BERT against 77.7 for keywords on 880 test articles) as
-   the model for reporting Groundsource's accuracy; aggregation of inconsistent volunteer marks (Kuzin and
-   Isupova 2021). The first two are applied by the lab to flood-day labels; the others are context for the
-   limits to state.
-12. Regulatory framing in the write-up: the claim that a trigger was tested against past events (IAIS 2018
-   paragraph 138) and the disclosure of positive basis risk (paragraph 68); the New York statutory wording
-   "measured and reported by a state or federal government agency" (A10344, 4) as a question to put to a
-   lawyer if the study is ever used for a product, not a finding.
+**What each downloaded paper gives F8** (all read in the downloaded paper; pages in 2.7)
+
+| Paper | A metric or method the lab could compute | Effect on the "no precedent" list |
+|---|---|---|
+| Saunders 2025 | (table) One threshold at a common 10-year level for indices of different kinds, payout at most once a year (p. 10); the spread s_pexc of the exceedance probability from 10,000 bootstrap draws and the price R = P p + k P s + f1 + f2 P (p. 10); the Jaccard similarity of the sets of paid years between indices, Eqs. 5-6 (p. 11). The lab's four indices can be compared this way, and its weighted bootstrap gives s_pexc. | A common return period across different indices now has a precedent (rainfall, river height, satellite, model). One schedule applied identically is still not found: the paper pays a single step. |
+| Tellman 2022 | (table) Annual maxima of a bounded share index fitted by a Beta distribution with bootstrap, to carry sampling uncertainty into the price (p. 5-8). The lab's index (a) is zero in about 88% of synthetic years (F8 design note), so a plain Beta does not fit; a mixture with a mass at zero would be the lab's own step. | Fractional flooded area of a unit as the index has a published analogue at regional scale (country, basin; model output and MODIS). At urban scale only the New York pilot, not published in detail. |
+| Thomas 2023 | (days) Rank correlation of a daily index with FloodNet depth ("temporal consistency"), F1 against a reference ("spatial accuracy"), correlation with damage reports (p. 8-11). | None. Confirms that radar-based flood indices "may not be suitable for dense urban floods, flash floods" (p. 13) and that damage data are areas, not money. |
+| Cesarini 2021 | (days) Precision, sensitivity, F1 and the precision-sensitivity curve, with the paper's warning that the ROC curve misleads at a 35 : 1 imbalance (p. 15-16): supports PR-AUC in FT7. A logistic regression of label on index as a baseline classifier (Table 7: F1 0.43 against 0.57 for a network). A label rule "reported by more than one source" (p. 12) is the two-of-N vote the lab holds as its fallback. | Label noise: a simple multi-source rule has a precedent; a latent-class model does not. |
+| Wu 2023 | None to compute; a design example: a per-city 24-hour rainfall trigger of 50 mm with tiers (p. 10). | Confirms the absence of a trigger tested against claims: the check is against an aggregate loss and a benchmark of 30% of losses (p. 12). No hourly rainfall trigger. |
+| Miki 2025 | (table) Expected overpayment EO = E[max(payout - loss, 0)] and the tail value-at-risk of the shortfall (Eqs. 17, 19); minimise EO over threshold and payout subject to the shortfall tail being no worse than a reference contract with deductible and limit (Eqs. 20-21); an "and" rule over two indices (Eq. 10), for example (d) and (a); an index at the asset against one far from it (mean EO 0.5% against 8.6%, p. 5). With about 1,000 weighted years a 0.999 level rests on a handful of years: use a lower level and say so. | A modelled index at an unmonitored point (a synthetic observation point behind the seawall, p. 5-6) is a precedent for a modelled-footprint trigger and states its practical weakness (no instrument). Not urban pluvial. |
+| Hartati 2026 | (table) Five measures on D = L - Y per year: bias, MAE, correlation, expected underpayment, probability of underpayment (p. 9); loss and payout from the same draw (the lab's years already pair them). Linear payout between 10% and 2% annual probability with a cap at the 95th-percentile loss (p. 8), close to FT3 (10-year attachment, 100-year exhaustion). Correlation 0.88-0.96 coexists with underpayment in 92-98% of draws (p. 12), which argues for reporting underpayment beside correlation. | None for floods (earthquake, not backtested). |
+| Chen 2026 (Risks) | (table) Fit loss on the index and a second parameter (duration or extent for rainfall) by 5-fold cross-validation over synthetic years; R2, RMSE, MAE; training on raw events against binned ones changed the ranking (p. 10-12). Only 1.9% of events had loss (p. 7), as 12% of the lab's years have flooding. | None for floods. |
+| Chen, Lu, Zhang, Zhu 2023 | (table) A learned payout map is compared with a piecewise-linear contract by expected utility (p. 3); the lab has no utility function, so only the observation that the optimal payoff approaches an indemnity contract with a deductible (p. 3) carries over. | None. |
+| Lopez and Nkameni | None (cyber; demand and solvency). | None. |
+| Cheng 2026 | (table or days) Mutual information between a candidate sensor's depth and a regional target: with the 150 solver runs and the F9 emulator one can estimate how well the 12 sensors determine the mean depth over the study area, and whether nearer or farther sensors carry it (p. 13). | Sensor-share index (FT1c): still no insurance precedent; a non-insurance method for choosing sensors for an area target exists. |
+| Tran 2026 | (days or table) Accuracy of a surrogate of an urban 2D model against the model: RMSE, KGE and absolute error by lead time (p. 16), on 20 test events with rainfall return periods of 48 to 100 years (p. 9); two observation points reproduced the depth maps well (p. 10). To compare with the lab's emulator (F9: about 3.5 cm shallow). | Urban 2D-model emulators exist (Tran, Cheng), so an ML flood emulator alone is not new; none was found passing emulator error into a trigger price. |
+
+**Methods the lab could adopt, with the source** (additional to the table above)
+1. Rank payout options by the root of the mean squared difference between payout and loss per year, with year
+   weights (Steinmann et al. code, `RMSE_payouts`, 2.6). Apply it to each index and to the limit and minimum
+   share of the schedule. Needs only the (index, loss) table.
+2. Fit the conditional expectile of loss given the index by asymmetric least squares (Maier and Scherer, Remark 2)
+   at several weights on negative against positive basis risk and compare with the linear schedule of FT3.
+3. A probabilistic trigger: logistic regression of "loss year" on the index, scored with a Brier or log score next
+   to the hit and miss table (Figueiredo et al. 2018; Cesarini et al. 2021, Table 7).
+4. A shortfall exhibit: the probability that payout falls short of loss, as a share of the limit, by return period of
+   loss (the AM Best exhibit named in 2.6).
+5. Sensor spacing against storm-cell size: the ratio of distance to footprint radius, with a change in behaviour
+   near 0.85 in simulation (Gao et al. 2024, published as *Geneva Papers* 51, 84-111); for index (c) compute the
+   spacing of the 12 sensors against the radius of the modelled flood patches.
+6. Rainfall in two conditions, a depth over an aggregation period and an area share, then a modelled index loss
+   (CCRIF XSR); index (d) could be offered in a second form with an area-share condition as a sensitivity.
+7. Labels: Dawid-Skene (1979) for per-source error rates; a latent spatial model for under-reporting (Agostini et
+   al. 2024, which includes the September 2023 storm); documented demographic bias in 311 (Kontokosta and Hong
+   2021; Boxer et al. 2025 on heating complaints); text classification of news with a stated F1 (Pabari et al. 2023:
+   93.6 for BERT against 77.7 for keywords on 880 test articles) as the model for reporting Groundsource's
+   accuracy. The first two are applied by the lab; the others set limits to state.
+8. Regulatory framing in the write-up: back-testing on past events (IAIS 2018 paragraph 138) and disclosure of
+   positive basis risk (paragraph 68); the New York wording "measured and reported by a state or federal
+   government agency" (A10344, 4) as a question for a lawyer if the study were ever used for a product.
 
 **Where the lab's approach has no published precedent found**
 A search that found nothing is not proof of absence; each line says what was opened.
 - Scoring a flood trigger against a label fused from noisy and crowdsourced sources by a latent-class model.
-  The note, and both Deep Research reports, found none; the closest opened are Agostini et al. (latent
-  spatial under-reporting, no insurance), BayFlood (labels from images plus a Bayesian model, no insurance),
-  Pabari et al. (news labels for satellite index insurance, no fusion model) and Thomas et al. (scores an index
-  against government damage data and river levels, informally "convergence of evidence").
-- A share-of-sensors index (FT1c) as a trigger: none found. Closest: Cheng et al. on which sensors to
-  place for an area target, and Gao et al. on spacing.
-- A peak one-hour rainfall index for an urban cover: CCRIF uses aggregation periods of 12 to 72 hours in its
-  annex; the Henan paper's rainfall trigger value is only reported by Deep Research (U8); no urban cover with
-  an hourly threshold was found.
-- A common return period for thresholds across different indices, followed by one payout schedule for all:
-  none found.
-- A depth-model emulator whose error is carried through to basis risk: Cheng et al. use a neural surrogate for
-  sensor choice and report its error at two times only; no insurance paper was found that does it.
+  Nearest opened: Cesarini et al. (events kept if reported by more than one source), Thomas et al. ("convergence
+  of evidence", informal), Saunders et al. (agreement between indices), Agostini et al. and BayFlood (no
+  insurance), Pabari et al. (news labels, no fusion model). None estimates per-source error rates.
+- A share-of-sensors index (FT1c) as a trigger: none found. Cheng et al. and Tran et al. choose sensors for an area
+  target and for map reconstruction, without insurance.
+- A peak one-hour rainfall index for an urban cover: CCRIF uses aggregation periods of 12 to 72 hours; Wu et al.
+  use 50 mm in 24 hours (p. 10); no hourly threshold found.
+- One linear payout schedule applied identically to indices of different kinds: Saunders et al. use a common
+  10-year threshold across five indices (so a common frequency is no longer in this list) but pay a single step;
+  Hartati et al. use a linear schedule on one index per grid.
+- Carrying emulator error into basis risk: urban emulators exist (Tran et al., Cheng et al.); none was found in an
+  insurance calculation.
+- A fractional flooded area index at urban scale: Tellman et al. (regional scale) and the New York pilot (not
+  published in detail).
 - Scoring a flood trigger against observed claims at urban scale: the New York pilot has not paid (THE CITY
-  2024-01-26; Claims Journal 2025-03-13) and its footprint share and thresholds are not public; the Henan and
-  Jakarta papers check aggregate loss or a small event record.
-- Precedent for the modelled-footprint trigger as an independent measure: the pilot's own report calls the
-  footprint provider "not entirely an independent measurement"; AM Best scores independent modeller
-  involvement; no published audit of such a trigger was found.
-- A numerical regulatory standard for trigger quality: none found (FSI; IAIS 2018; EIOPA; A10344 text). The
-  earlier "none" for rating agencies is withdrawn for AM Best (cat bonds).
-- Open code for flood trigger design: CLIMADA Petals (GPL-3.0) has the payout and subarea machinery, with
-  tropical-cyclone and earthquake examples; the Steinmann code has no licence stated; the SMART repository
-  (Dominican Republic case, per its README) reports no licence and was last pushed 2024-05-09.
+  2024-01-26; Claims Journal 2025-03-13); Wu et al. check an aggregate loss; Thomas et al. use reported flooded
+  area in 15 unions; Saunders et al. use extreme years.
+- An independent audit of a modelled-footprint trigger: the pilot's own report calls the provider "not entirely an
+  independent measurement"; AM Best scores independent modeller involvement; no published audit found.
+- A numerical regulatory standard for trigger quality: none found. Authors' own design rules exist (Miki et al.:
+  shortfall tail no worse than an indemnity contract; Hartati et al.: fixed activation and exhaustion
+  probabilities) but no regulator adopts them in anything read.
+- Open code for flood trigger design: CLIMADA Petals (GPL-3.0) has the machinery; the Steinmann code, the SMART
+  repository (last push 2024-05-09) and the Thomas repository state no licence; Hartati's code is not yet
+  deposited (p. 25).
 
 ## 6. Not verified
 
@@ -538,9 +662,7 @@ A search that found nothing is not proof of absence; each line says what was ope
   login and ResearchGate returned 403. The code location was found on 2026-11-29 (section 2.6). A repository
   `dturgelnm/CLIMADA_PARAMETRIC` (no licence, push 2025-05-01) turned up in a GitHub search; I did not open it
   and do not know whether it is related.
-- Tellman, Lall, Islam, Bhuyan (2022), *Earth's Future* 10(3), DOI 10.1029/2021EF002418: the abstract was read
-  on 2026-11-29 through Crossref (section 2.6); the full text (Wiley, Arizona, DOAJ, `essopenarchive.org`)
-  returned 403.
+- Tellman, Lall, Islam, Bhuyan (2022): read in the downloaded paper on 2026-11-29 (section 2.7); no longer unverified.
 - Elabed et al. (2013) DOI and abstract: the record had neither.
 - World Bank PRWP 7744 on openknowledge.worldbank.org: 403; read through GOV.UK instead.
 - GFDRR parametric insurance brief: 403. CGIAR/IWMI flood-extent trigger document
@@ -552,14 +674,15 @@ A search that found nothing is not proof of absence; each line says what was ope
 - Zenodo record of Groundsource (licence, columns): 403.
 - PwC Switzerland (2024) and WTW (2023) basis-risk papers, the CAS digital article on Jamaica and the 2026
   Indonesian earthquake preprint: found in search results, not opened; not cited as sources.
-- NAIC white paper: not found. Rating-agency criteria: not found. OpenQuake and Oasis parametric trigger
+- NAIC white paper: not found. Rating-agency criteria: AM Best's 2017 methodology was found later (section 4); S&P, Fitch and Moody's not found. OpenQuake and Oasis parametric trigger
   documentation: searched, nothing found; absence in one search is not proof.
 - `climateinsurance` licence: GitHub metadata reports none; the README does not state one. The four small
   repositories in 1.3 were identified from metadata and search descriptions; contents not inspected.
 - Search-engine summaries produced some of the leads above; where a claim is only from a summary, the entry says
   so. All numbers in tables come from pages or PDFs opened on 2026-11-29.
 
-**Items from the Deep Research reports not checked** (reason in section 8, table U): U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U20, U21, U22, U23.
+**Items from the Deep Research reports not checked** (reason in section 8, table U; U7, U8 and U9 were settled by the downloaded papers, see P35-P37, P43 and P56-P58): U1, U2, U3, U4, U5, U6, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U20, U21, U22, U23.
+Still to obtain, named in the verified-reference report and not opened: Franco (2010) on cat-in-a-box triggers, the earlier cat-in-a-grid papers by Franco et al. and Escoto et al., Giezendanner et al. (2023) behind the newer satellite index in Saunders et al.
 
 ## 7. Differences from the Deep Research reports
 
@@ -603,6 +726,36 @@ refer to section 8.
 12. **Counts that agreed.** Saunders "21% lower uncertainty" (follow-up: from a snippet) is in the published
     abstract; the FloodNet sensor count of 87, Pabari et al.'s 39,777 articles and the Gao et al. 0.85 threshold
     agree with the sources.
+
+Second pass (2026-11-29), after reading twelve downloaded papers and the third report ("verified
+reference", V; the follow-up is A, the first survey S). IDs refer to section 8b.
+
+13. **Tellman et al. 2022 (A, P26).** A says the satellite inundation series covers Bangladesh and the Rio Salado
+    basin, MODIS era. The paper (p. 9) says Bangladesh is hydrodynamic-model output for 1975-2019 and only the
+    Argentine series is MODIS (2001-2016). V is right. This note's entry in 2.6 (from the abstract) said
+    "satellite-based" for both and is replaced by 2.7.
+14. **Wu et al. 2023 (A, V, P44).** A reads "R2 = 0.98" as a model fit and rates the peril "High"; V says the R2
+    compares modelled compensation with a benchmark of 30% of disaster losses and rates it "Medium". The paper
+    (p. 12) supports V. The 50 mm in 24 hours trigger, a lead in A and V, is the authors' own choice (p. 10); the
+    unit is a prefecture-level city, in a province-wide study (p. 6).
+15. **Saunders et al. 2025 (A, V, P32).** Both give "21% lower uncertainty"; the abstract does (p. 1), but Table 2
+    (p. 12) gives pairs that differ by about 23%. Neither report mentions that every index in the paper is
+    thresholded at the same 10-year level and pays once a year (p. 10), which matters for FT2.
+16. **Thomas et al. 2023 (V, P35).** "Six criteria" is right in number; four are adopted from Benami et al. and two are
+    the authors' (p. 2). The statement that Sentinel-1 lacks a 15-year record is the authors' own (p. 12).
+17. **Tran et al. 2026 (V, P21, P22).** "Up to 10 sensors" is the cap (p. 7); the paper concludes that two
+    observation points reproduce the map (p. 10). "No field inundation observations" is true of the sensor data
+    (synthetic) but the model was checked against flood evidence from internet sources at six locations (p. 7).
+18. **Chen, Lu, Zhang, Zhu (V, A, P58).** V could not confirm the volume and pages; A gave 70(7):4306-4327 (2024).
+    Crossref confirms A. The PDF is the advance-online version.
+19. **Gao et al. (V, A, O2).** Both treat arXiv:2409.16599 as a preprint; Chen et al. 2026 (p. 3, reference list)
+    and Crossref show it published in *Geneva Papers on Risk and Insurance* 51, 84-111.
+20. **Reproducibility claim (V, P62).** "Only Thomas links a code repository": Lopez and Nkameni link a data
+    repository, and Hartati et al. promise a deposit with no DOI yet (p. 25). Held in part.
+21. **THE CITY (V, O4).** V lists the article as "read only as a search snippet"; it was fetched in full in the
+    first pass (C1, C2).
+22. **A and V rate "urban pluvial transfer" per paper** (High, Medium, and so on). These are judgements, not
+    statements of fact, and were not scored here.
 
 ## 8. Deep Research statements checked
 
@@ -679,9 +832,9 @@ Not checked or not opened, **[DR]**: 23 statements.
 | U4 | S | Cloud to Street AGU 2021: F1 0.78 +/- 0.068, Louisiana zip codes | ADS page returns no text |
 | U5 | S | AGU 2017 Bangladesh and Thailand: stepwise and logistic regression, multiple triggers reduce basis risk | ADS page returns no text |
 | U6 | S | SMART final report text ("ad-hoc parametric trigger rules") | gfdrr.org HTTP 403 |
-| U7 | A | Thomas et al.: six requirements, 15-year record | IEEE full text HTTP 418 |
-| U8 | A | Wu et al.: trigger 50 mm in 24 h | MDPI HTTP 403 |
-| U9 | A | Chen, Lu, Zhang, Zhu 2024 (Management Science): neural-network index insurance, Illinois | not opened |
+| U7 | A | Thomas et al.: six requirements, 15-year record | resolved in the second pass (settled by P35, P37) |
+| U8 | A | Wu et al.: trigger 50 mm in 24 h | resolved in the second pass (settled by P43) |
+| U9 | A | Chen, Lu, Zhang, Zhu 2024 (Management Science): neural-network index insurance, Illinois | resolved in the second pass (settled by P56-P57) |
 | U10 | A | Louaas and Picard 2026: dependent basis risk, conditional deductible | no abstract in Crossref; paywall |
 | U11 | S | Zhang et al. NAAJ 2026; Springer review chapter; hybrid ML hurricane losses (Algorithms 2026); Bayesian NN (arXiv 2209.05307) contents | not opened (Bayesian NN and federated-learning papers seen as arXiv titles only) |
 | U12 | S | Signing of A10344 in December 2024; EIOPA Opinion of November 2024 (Captive Insurance Times) | signing seen only in search results; the other claim not searched |
@@ -697,22 +850,110 @@ Not checked or not opened, **[DR]**: 23 statements.
 | U22 | S | Steinmann paper text: design, temporal, spatial basis risk; RMSE preferred to hit-or-miss | Springer login; ResearchGate 403 |
 | U23 | A | Steinmann-lineage items marked "covered earlier" (Figueiredo beyond its abstract, SPEED, Allianz/EDF) beyond what is in section 2.6 | not re-read |
 
+## 8b. Statements checked against the downloaded papers (second pass)
+
+Report: N this note, S survey, A academic follow-up, V verified-reference report. Pages are the PDF's. The verdict
+is on the statement as the report made it. C28 and C30 of section 8 are superseded by P35 to P38 and P43 to P46 and are
+not counted twice in the totals.
+
+| ID | Report | Statement | Source and tag | Verdict |
+|---|---|---|---|---|
+| P1 | A V | Miki: 225 scenarios, 643 structures at Sendai Port | read in the downloaded paper (p. 3) | held |
+| P2 | A V | Miki: threshold and payout per structure by Bayesian optimisation from a 3.0 m baseline | read in the downloaded paper (p. 3, 12) | held |
+| P3 | A V | Miki: negative basis risk = TVaR 0.999 of shortfall, positive = expected overpayment; minimise EO subject to TVaR no worse than indemnity (10% deductible, 50% limit) | read in the downloaded paper (p. 3, 12; Eqs. 20-21) | held |
+| P4 | N A V | Miki: one structure EO 11.2% to 10.0%, TVaR 43.5% | read in the downloaded paper (p. 3-4) | held |
+| P5 | V | Miki: expected overpayment falls 60.9% on average | read in the downloaded paper (p. 4, 6): mean EO 12.0% to 5.0%; 60.9% is the average of per-structure reductions | held |
+| P6 | V | Miki: premium a linear proxy on expected loss | read in the downloaded paper (p. 12; Eq. 18) | held |
+| P7 | V | Miki: modelled losses only; aleatoric terms assumed spatially independent | read in the downloaded paper (p. 7) | held |
+| P8 | V | Miki: no code; fragility data public | read in the downloaded paper (p. 12) | held |
+| P9 | A V | Miki: three authors at a reinsurer's branch; no competing interests declared | read in the downloaded paper (p. 1, 14) | held |
+| P10 | A | Miki: tide-gauge height, offshore wave gauge and on-land inundation depth compared as indices | read in the downloaded paper (p. 5-6) | held |
+| P11 | N A V | Cheng: Warren, Detroit, 1.9 km2, August 2014, 2,576 candidates, surrogate trained on 200 runs (5 x 256) | read in the downloaded paper (p. 2-3, 21) | held |
+| P12 | A | Cheng: observation error normal with 0.05 m | read in the downloaded paper (p. 5) | held |
+| P13 | N A V | Cheng: point targets favour nearby sensors, regional average and maximum targets can favour distant ones | read in the downloaded paper (p. 1, 13) | held |
+| P14 | V | Cheng: limits one event, one sensor, six uncertain parameters, rainfall fixed | read in the downloaded paper (p. 17) | held |
+| P15 | A | Cheng: surrogate error of order 10^-2 m, checked at displayed times only | read in the downloaded paper (p. 21) | held |
+| P16 | A V | Cheng: data on request, code not stated | read in the downloaded paper (p. 17) | held |
+| P17 | N V | Cheng and Tran: no insurance content; no payout-statistic target | read in the downloaded paper (whole text searched for "insurance": no hit) | held |
+| P18 | V | Tran: 200 stochastic rainfall scenarios through tRIBS-Urban; vision-transformer surrogate | read in the downloaded paper (p. 1, 7-9) | held |
+| P19 | V | Tran: 1.9 km2 Warren, radar rainfall, 36 gauges, 0.6 m lidar | read in the downloaded paper (p. 7) | held |
+| P20 | V | Tran: error about 0.15 m at 1-12 h lead times | read in the downloaded paper (p. 1, 16): RMSE and AE about 0.15 m, KGE above 0.75 | held |
+| P21 | V | Tran: places up to 10 sensors to reconstruct the map | read in the downloaded paper (p. 7, 10): maximum 10; two expansion modes, two observation points, judged sufficient | held in part |
+| P22 | V | Tran: synthetic study with no field inundation observations | read in the downloaded paper (p. 7, 16): sensor data are synthetic; the model was checked against internet-sourced flood evidence at six locations | held in part |
+| P23 | V | Tran: rainfall forecasts assumed known | read in the downloaded paper (p. 7-8) | held |
+| P24 | V A | Tellman: 2- and 4-parameter Beta on annual maximum fractional flooded area, bootstrap, premium with an uncertainty term | read in the downloaded paper (p. 1, 5-8) | held |
+| P25 | V | Tellman: Bangladesh series is hydrodynamic model output 1975-2019; only Rio Salado is MODIS (2001-2016) | read in the downloaded paper (p. 9-10) | held |
+| P26 | A | Tellman: satellite inundation time series for both regions | read in the downloaded paper (p. 9): Bangladesh is model output (FFWC MIKE 11) | not held |
+| P27 | V | Tellman: data on HydroShare; R packages named, no repository | read in the downloaded paper (p. 8, 17) | held |
+| P28 | V | Tellman: limit is non-stationarity; no loss-based metric | read in the downloaded paper (p. 17; Table 1 p. 9 shows damage by flooded fraction) | held |
+| P29 | V A | Saunders: five data sets, 20 seasons 2004-2023, national and eight divisions | read in the downloaded paper (p. 1, 4-5) | held |
+| P30 | V A | Saunders: river height and satellite indices paid in 2004 and 2007, rainfall in one | read in the downloaded paper (p. 12; Table 2) | held |
+| P31 | V | Saunders: agreement measured by the Jaccard coefficient | read in the downloaded paper (p. 11; Eqs. 5-6) | held |
+| P32 | V A | Saunders: newer satellite index about a week earlier and 21% lower uncertainty | read in the downloaded paper (p. 1, 12): abstract says 21%; Table 2 pairs 0.20/0.26 and 0.17/0.22 differ by about 23% | held in part |
+| P33 | V | Saunders: validated against extreme years, not household losses | read in the downloaded paper (p. 4, 19) | held |
+| P34 | V | Saunders: bootstrap uncertainty adopted from Tellman; data on CyVerse | read in the downloaded paper (p. 10; reference list p. 23) | held |
+| P35 | V A | Thomas: six criteria including a record of at least 15 years | read in the downloaded paper (p. 2-3): four from Benami et al., two added by the authors | held in part |
+| P36 | V A | Thomas: F1 0.925, rho 0.752, R2 0.43 against damage data from 15 unions | read in the downloaded paper (p. 1, 11): p = 0.01, RMSE 0.10 | held |
+| P37 | V A | Thomas: Sentinel-1 record too short to price from | read in the downloaded paper (p. 12): sufficient frequency only from 2017 | held |
+| P38 | V A | Thomas: code on GitHub, no licence file | read in the downloaded paper (p. 13): the repository is named; the licence status is from the GitHub API | held |
+| P39 | V | Thomas: radar struggles with shallow, short-lived urban ponding | read in the downloaded paper (p. 13): results "may not be suitable for dense urban floods, flash floods" | held |
+| P40 | V | Cesarini: flood F1 0.57 (NN), 0.55 (SVM), 0.43 (logistic regression) | read in the downloaded paper (p. 16; Table 7) | held |
+| P41 | V | Cesarini: events kept only if reported by more than one source | read in the downloaded paper (p. 12) | held |
+| P42 | V A | Cesarini: six rainfall data sets plus soil moisture, Dominican Republic 2000-2019; ML beats logistic regression | read in the downloaded paper (p. 1, 4, 12) | held |
+| P43 | V | Wu: trigger 50 mm in 24 h | read in the downloaded paper (p. 10) | held |
+| P44 | V A | Wu: R2 = 0.98 | read in the downloaded paper (p. 12): modelled compensation against a benchmark of 30% of losses; A called it a model fit | held in part |
+| P45 | V | Wu: MODIS MOD09A1, 116 stations, province scale across prefecture-level cities | read in the downloaded paper (p. 3-4, 6) | held |
+| P46 | V | Wu: one water-extraction method; premium expectations not considered; no pricing | read in the downloaded paper (p. 14) | held |
+| P47 | V | Chen et al. (Risks): 10,000 years, 143,490 events, 1.9% positive loss | read in the downloaded paper (p. 7) | held |
+| P48 | V A | Chen et al. (Risks): R2, RMSE, MAE under 5-fold cross-validation; six historical storms, models overestimate | read in the downloaded paper (p. 4-7, 14) | held |
+| P49 | A | Chen et al. (Risks): radius of maximum wind helps, central pressure adds little, multivariable falls below baseline when binned | read in the downloaded paper (p. 10-12): test R2 0.574 against 0.545 | held |
+| P50 | V | Chen et al. (Risks): models on request, catalogue proprietary, three Guy Carpenter authors; cites Steinmann, Miki, Gao | read in the downloaded paper (p. 3, 16) | held |
+| P51 | V | Hartati: linear between pA = 0.10 and pX = 0.02, cap at the 95th-percentile loss | read in the downloaded paper (p. 8) | held |
+| P52 | V | Hartati: five-part basis-risk vector | read in the downloaded paper (p. 9) | held |
+| P53 | V A | Hartati: USGS 1925-2025, 84,774 events, 623 grids, N = 20,000, loading ratio 5.87-6.13 | read in the downloaded paper (p. 1, 15) | held |
+| P54 | V A | Hartati: not backtested | read in the downloaded paper (p. 17) | held |
+| P55 | V | Hartati: Python and two Colab notebooks, Zenodo deposit pending, OpenQuake 3.18.0, no software licence | read in the downloaded paper (p. 25) | held |
+| P56 | V | Chen, Lu, Zhang, Zhu: network 64-64-16, utility +14.35% in the test sample | read in the downloaded paper (p. 3) | held |
+| P57 | V | Chen, Lu, Zhang, Zhu: 84 counties x 94 years = 7,869 county-years; 72 weather indices; data files in the supplement | read in the downloaded paper (p. 1, 7) | held |
+| P58 | V A | Chen, Lu, Zhang, Zhu: volume and pages 70(7):4306-4327 | the PDF is the advance-online version (28 August 2023); Crossref gives 70(7), 4306-4327, July 2024 [R-abs]: A right, V's doubt settled | held |
+| P59 | V | Lopez and Nkameni 2507.18240: cyber business interruption, exponential utility, ruin bound, hybrid product | read in the downloaded paper (p. 1-2, 15) | held |
+| P60 | V | Lopez and Nkameni: 10,000 synthetic claims on GitHub; cites Cesarini and Chen et al. | read in the downloaded paper (p. 1-2, 15) | held |
+| P61 | V | Saunders adopts Tellman's bootstrap; Lopez cites Cesarini; Chen cites Steinmann, Miki, Gao (cross-links) | read in the downloaded papers (as P34, P50, P60) | held |
+| P62 | V | Of the twelve papers only Thomas links a code repository | read in the downloaded papers: Lopez links a data repository, Hartati's code deposit is not yet assigned (p. 25) | held in part |
+
+Counts: 62 statements; 55 held, 6 held in part, 1 not held.
+
+Other statements of the verified-reference report, opened at their own sources:
+
+| ID | Report | Statement | Source and tag | Verdict |
+|---|---|---|---|---|
+| O1 | V | Louaas and Picard 2026, Geneva Risk and Insurance Review 51:173-200 | Crossref record [R-abs] | held |
+| O2 | V | Gao, Yang and Liu is an arXiv preprint (abstract only) | Crossref: published as Geneva Papers on Risk and Insurance 51, 84-111 (online 2025-08-19), DOI 10.1057/s41288-025-00360-5; the status is out of date | held in part |
+
+Counts: 2 statements; 1 held, 1 held in part.
+
 ## 9. Reading list for Yuri
 
-"Opened" means the text was fetched and searched for the passages named, not read end to end, unless it says
-"abstract only". `local/papers/` held no PDFs when this was written (checked at the start and the end).
+The twelve downloaded papers are listed first, then four others from the earlier pass. "Sections read" gives the
+parts read for this note (abstract, methods, results, limits unless stated); none of the supplementary files was
+available. Only Miki et al. were read through the whole main text. `local/papers/` held these 12 PDFs when
+checked for the second pass.
 
-| # | Paper | Why | How far read |
+| # | Paper | Why for F8 | How far read |
 |---|---|---|---|
-| 1 | EDF (2023), Harnessing risk transfer: the New York pilot report | The only first-hand account of an urban pluvial trigger and why single sources were rejected | Opened; printed pages 9-16 read |
-| 2 | Steinmann et al. (2023), generalized framework, CLIMADA (code in `climada_papers`) | The selection rule (RMSE of payout against loss) the lab can reuse as is | Code read; paper not opened (login) |
-| 3 | Maier and Scherer (2025), expectiles as basis-risk-optimal payments | A way to derive the payout schedule from the (index, loss) table, to compare with FT3 | Opened; abstract and Remark 2 read |
-| 4 | Miki et al. (2025), tsunami basis-risk optimisation, *npj Natural Hazards* | Overpayment against tail shortfall with a reference contract; inundation-depth indices | Opened; method and results passages read |
-| 5 | Saunders et al. (2025), sensitivity to data choice | Comparing several data sets for one trigger, timing and disagreement | Abstract only |
-| 6 | Cheng et al. (2026), flood sensor placement by Bayesian design (Detroit) | Which sensors to use depends on the payout-relevant target; urban surrogate model | Opened; design and appendix passages read |
-| 7 | Agostini, Pierson, Garg (2024), under-reporting in urban crowdsourcing | "No report" is not "no event"; New York 311 flood reports including 2023-09-29 | Opened; abstract and storm passages read |
-| 8 | Franchi, Garg et al. (2026), BayFlood | A 311 bias result, plus images as an independent flood signal | Opened; abstract and introduction read |
-| 9 | Gao, Yang, Liu (2024), basis risks in weather parametric insurance | Distance to footprint-radius ratio for sensor or station spacing | Opened; threshold-regression passage read |
-| 10 | Figueiredo et al. (2018), probabilistic paradigm for parametric insurance | Probability of loss given index instead of a yes or no | Abstract and first page |
-| 11 | AM Best (2017), Gauging the basis risk of catastrophe bonds | A rating agency's view of a trigger's shortfall and independent modelling | Opened; pages 1-5 read |
-| 12 | Cesarini et al. (2021), machine learning for weather index insurance | Trigger as a classifier scored by F1 | Opened; abstract and introduction read |
+| 1 | Miki et al. (2025), tsunami basis-risk optimisation, *npj Natural Hazards* | Overpayment against tail shortfall with a reference contract; index at the asset against far away; "and" rule on two indices | Main text read in full (p. 1-12); supplement not available |
+| 2 | Saunders et al. (2025), sensitivity to data choice, *Earth's Future* | Common 10-year threshold across five indices of different kinds; Jaccard agreement; bootstrap price of uncertainty | Sections read: abstract, 3.2-3.3, 4.1, Table 2, 5.2 |
+| 3 | Hartati et al. (2026), grid-based earthquake pricing, EGUsphere | Five basis-risk measures on loss minus payout; linear schedule at fixed probabilities; honest "not backtested" | Sections read: abstract, contract, basis-risk module, results, validation limits, availability |
+| 4 | Tellman et al. (2022), fractional flooded area, *Earth's Future* | The published analogue of an area-share index; Beta fit and price of sampling uncertainty | Sections read: abstract, introduction, 1.1, 2.1-2.3, data, limits |
+| 5 | Cesarini et al. (2021), machine learning for index insurance, *NHESS* | Trigger as classifier; PR curve against ROC at 35 : 1; "more than one source" label rule | Sections read: abstract, 2.4, flood results, Table 7 |
+| 6 | Chen et al. (2026), dual-parameter cat-in-a-grid, *Risks* | Second index parameter by cross-validation; positive loss in 1.9% of events | Sections read: abstract, data, cross-validation design, results, limits |
+| 7 | Thomas et al. (2023), assessing remote-sensing algorithms, *IEEE JSTARS* | Criteria and metrics for an index against imperfect references; stated limits for urban floods | Sections read: abstract, criteria, validation methods, results, limits |
+| 8 | Cheng et al. (2026), sensor placement by Bayesian design (Detroit), arXiv | Which sensors matter depends on the target quantity; urban surrogate | Sections read: abstract, introduction, 4.3.2, discussion; the information-gain estimators were not studied |
+| 9 | Tran et al. (2026), inundation monitoring and forecasting, *J. Hydrology* | Urban 2D-model emulator with stated accuracy; two observation points | Sections read: abstract, case study, sensor placement, results, limits |
+| 10 | Wu et al. (2023), Henan rainstorm, *Sustainability* | The only urban rainfall-triggered design with tiers; shows what "validation" means there | Sections read: abstract, trigger and tiers, validation, limits |
+| 11 | Chen, Lu, Zhang, Zhu (2023), neural-network index insurance, *Management Science* | Learned payout approaches an indemnity contract with a deductible; needs a loss panel and utility | Sections read: abstract, introduction, data; model sections not read |
+| 12 | Lopez and Nkameni (2026), index insurance under demand and solvency, arXiv | Low: cyber, demand and solvency | Sections read: abstract, introduction, data example |
+| 13 | EDF (2023), Harnessing risk transfer (the New York pilot) | The only first-hand account of an urban pluvial trigger | Pages 9-16 read |
+| 14 | Steinmann et al. (2023) code and paper | Selection rule by RMSE of payout against loss | Code read; paper not opened |
+| 15 | Maier and Scherer (2025), expectiles | Payout schedule from the (index, loss) table | Abstract and Remark 2 |
+| 16 | Agostini, Pierson, Garg (2024), under-reporting in 311 | "No report" is not "no event"; includes 2023-09-29 | Abstract and storm passages |
