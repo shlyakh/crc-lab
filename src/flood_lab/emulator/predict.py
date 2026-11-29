@@ -44,6 +44,8 @@ def load_members(root: Path, tag: str, device: str) -> list:
         if not (folder / "best.pt").exists():
             continue
         cfg = json.loads((folder / "config.json").read_text())
+        # the inputs follow the members' own version (v3: the analogue channels)
+        tr.ANALOGUE = bool(cfg.get("analogue", False))
         net = tr.build_net(cfg["channels"], cfg["base"], cfg["dropout"]).to(device)
         state = torch.load(folder / "best.pt", map_location=device, weights_only=False)
         net.load_state_dict(state["model"])
@@ -140,6 +142,7 @@ def run(
     if extra:
         z = np.load(root / ds.OUT / "storms_extra.npz")
         data.forcing, data.scalars = z["forcing"], z["scalars"].astype("float32")
+        data.bank = "extra"
         data._fields.clear()
         meta_x = json.loads((root / ds.OUT / "meta_extra.json").read_text())
         years = [dict(y, index=k + 1) for k, y in enumerate(meta_x["years"])]

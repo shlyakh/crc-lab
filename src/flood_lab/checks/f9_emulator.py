@@ -173,7 +173,7 @@ def figure_assets(sol_w, emu_w, sol_l, emu_l, n_storms: int, out: Path) -> str:
     return _png(fig, "assets.png", out)
 
 
-def figure_scores(scores: dict, out: Path) -> str:
+def figure_scores(scores: dict, analogue: dict, out: Path) -> str:
     plt = f3_model._plt()
     names = ["test", "block", "block_all_storms", "val", "train"]
     titles = {
@@ -205,14 +205,24 @@ def figure_scores(scores: dict, out: Path) -> str:
                 fontsize=7.5,
                 color=INK,
             )
-    ax.axhline(CSI_PASS, color=INK2, ls="--", lw=1)
-    ax.text(
-        len(names) - 0.5,
-        CSI_PASS + 0.01,
-        "pass at 0.1 m on held-out storms (proposed)",
-        ha="right",
-        fontsize=7.5,
-        color=INK2,
+    for k, name in enumerate(names):
+        if name in ("test", "block"):
+            ax.plot(
+                k - 0.44,
+                analogue[name]["csi_0.1"],
+                marker="D",
+                ms=7,
+                color=INK,
+                mfc="white",
+                mew=1.5,
+                ls="none",
+                label="nearest-storm analogue, no learning (0.1 m; in the block it reads the "
+                "solver runs there, which the emulator may not)"
+                if name == "test"
+                else None,
+            )
+    ax.axhline(
+        CSI_PASS, color=INK2, ls="--", lw=1, label="pass at 0.1 m on held-out storms (proposed)"
     )
     ax.set_xticks(
         x,
@@ -311,12 +321,14 @@ def figure_exceedance(ext: dict, out: Path) -> str:
 def figure_training(logs: dict, out: Path) -> str:
     plt = f3_model._plt()
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
-    cols = [BLUE, ORANGE, "#1baf7a", PURPLE, "#d6a01d"]
-    for (name, rows), col in zip(sorted(logs.items()), cols, strict=False):
+    styles = {"eval_v1": ("#a3a3a3", ":"), "eval_v2": (ORANGE, "--")}
+    for name, rows in sorted(logs.items()):
+        col, ls = styles.get(name.split("/")[0], (BLUE, "-"))
         ax.plot(
             [r["step"] for r in rows],
             [r["val"]["loss"] for r in rows],
             color=col,
+            ls=ls,
             lw=2,
             marker="o",
             ms=4,
@@ -327,7 +339,9 @@ def figure_training(logs: dict, out: Path) -> str:
     ax.grid(color=GRID_GREY, lw=0.6)
     ax.legend(frameon=False, fontsize=8)
     ax.set_title(
-        "Training of the ensemble members: validation storms only, outside the block", fontsize=8.5
+        "Validation loss by version: v1 uniform storms, v2 stratified, v3 (used) with the "
+        "analogue.\nValidation storms only, outside the block",
+        fontsize=8.5,
     )
     fig.tight_layout()
     return _png(fig, "training.png", out)
@@ -362,6 +376,19 @@ def main(argv: list[str] | None = None) -> int:
     meta = json.loads((d / "meta.json").read_text())
     pred = root / "f9" / "predict" / args.tag
     scores = ev.score(root, pred)
+    analogue = ev.analogue_baseline(root)
+    analogue_val = ev.analogue_baseline(root, "val")
+    versions, all_logs = {}, {}
+    for name in ("eval_v1", "eval_v2", args.tag):
+        for folder in sorted((root / tr.WORK / name).glob("member*")):
+            rows_v = [json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines() if x]
+            if rows_v:
+                all_logs[f"{name}/{folder.name}".replace(f"{args.tag}/", "eval_v3/")] = rows_v
+                versions[f"{name}/{folder.name}"] = {
+                    "steps": rows_v[-1]["step"],
+                    "val_csi_0.1_at_p_0.5_last": round(rows_v[-1]["val"]["csi_010"], 4),
+                    "val_loss_best": round(min(r["val"]["loss"] for r in rows_v), 4),
+                }
     tg = np.load(d / "targets.npz")
     st = np.load(d / "statics.npz")
     zb, ground, compared = (
@@ -448,10 +475,10 @@ def main(argv: list[str] | None = None) -> int:
     figures = [
         figure_storms(rows, block, args.figures),
         figure_assets(sw.ravel(), ew.ravel(), sl, el_, len(test), args.figures),
-        figure_scores(scores, args.figures),
+        figure_scores(scores, analogue, args.figures),
         figure_reliability(scores, args.figures),
         figure_exceedance(ext, args.figures),
-        figure_training(logs, args.figures),
+        figure_training(all_logs, args.figures),
     ]
 
     eal = {
@@ -541,6 +568,13 @@ def main(argv: list[str] | None = None) -> int:
             "bytes": int(sum(p.stat().st_size for p in d.glob("*"))),
         },
         "six_storms": pick,
+        "analogue_baseline": {
+            k: {kk: analogue[k][kk] for kk in ("csi_0.1", "csi_0.3", "rmse_wet_m", "bias_wet_m")}
+            for k in ("test", "block")
+        },
+        "analogue_baseline_val_csi_0.1": analogue_val["test"]["csi_0.1"],
+        "versions": versions,
+        "threshold": info.get("threshold"),
     }
     DATA.mkdir(parents=True, exist_ok=True)
     write_json_atomic(
@@ -571,7 +605,8 @@ def main(argv: list[str] | None = None) -> int:
             Parameter("steps", cfg0.get("steps"), "P", "emulator.train"),
             Parameter("learning_rate", tr.LR, "P", "emulator.train"),
             Parameter("seed", tr.SEED, "P", "emulator.train; member k uses seed + k"),
-            Parameter("members", len(configs), "P", "FE3 (ensemble of five)"),
+            Parameter("members", len(configs), "P", "FE3; overrun rule: one model with dropout"),
+            Parameter("dropout_samples", info.get("dropout_samples", 0), "P", "FE3"),
             Parameter(
                 "constant_loss_rate_mm_h", 30.0, "S", "F3 freeze, CH-16 (not a channel: constant)"
             ),

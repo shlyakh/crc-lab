@@ -897,6 +897,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 5,
+    "id": "f9",
+    "stage": "F9",
+    "title": "Solver emulator: scores on held-out storms and block, and the extended event-loss table",
+    "verdict": "pass"
+   },
+   {
     "checks": 7,
     "id": "fa",
     "stage": "FA",

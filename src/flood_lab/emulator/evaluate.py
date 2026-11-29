@@ -131,3 +131,40 @@ def score(root: Path, pred: Path) -> dict:
         if s == "test":
             acc["block"].add(d_sol, d_emu, compared & block, p, wet_sol, valid & block, label)
     return {k: v.result() for k, v in acc.items()}
+
+
+def analogue_baseline(root: Path, split: str = "test") -> dict:
+    """A reference without learning: each held-out storm is given the solver depth of the training
+    storm nearest to it in square-mean total and peak-hour rain (each divided by its spread over
+    the training storms). Scored like the emulator on the storms of ``split`` (outside the block,
+    as ``test``) and inside the block (as ``block``)."""
+    d = root / ds.OUT
+    meta = json.loads((d / "meta.json").read_text())
+    st = np.load(d / "statics.npz")
+    tg = np.load(d / "targets.npz")
+    sc = np.load(d / "storms.npz")["scalars"][:, :2].astype("float64")
+    zb, ground, compared = (
+        st["zb"].astype("float64"),
+        st["ground"].astype("float64"),
+        st["compared"],
+    )
+    b = meta["block"]
+    block = np.zeros_like(compared)
+    block[b["row"] : b["row"] + b["size"], b["col"] : b["col"] + b["size"]] = True
+    ranks = [int(r) for r in tg["ranks"]]
+    train = meta["splits"]["train"]
+    scale = sc[[r - 1 for r in train]].std(axis=0)
+    acc = {"test": Scores(), "block": Scores()}
+    pairs = []
+    for r in meta["splits"][split]:
+        dist = (((sc[[t - 1 for t in train]] - sc[r - 1]) / scale) ** 2).sum(axis=1)
+        a = train[int(np.argmin(dist))]
+        pairs.append([r, a])
+        d_sol = ds.centre_depth(tg["h"][ranks.index(r)].astype("float64"), zb, ground)
+        d_ana = ds.centre_depth(tg["h"][ranks.index(a)].astype("float64"), zb, ground)
+        label = f"cat_r{r:04d}"
+        acc["test"].add(d_sol, d_ana, compared & ~block, label=label)
+        acc["block"].add(d_sol, d_ana, compared & block, label=label)
+    out = {k: v.result() for k, v in acc.items()}
+    out["pairs_test_to_training_rank"] = pairs
+    return out

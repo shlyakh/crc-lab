@@ -33,3 +33,20 @@ def test_fast_reader_equals_the_f4_per_run_files() -> None:
             ok = np.isfinite(walls)
             assert np.allclose(walls[ok], z["walls"][ok], rtol=0, atol=1e-6)
             assert np.allclose(lead, z["site_lead"], rtol=0, atol=1e-6)
+
+
+def test_emulator_hazard_reads_an_emulated_year() -> None:
+    root = cache.root()
+    folder = root / "f9" / "predict" / "eval"
+    if not (folder / "cat_r0101.npz").exists():
+        pytest.skip("no emulated years in the cache")
+    pytest.importorskip("geopandas")
+    from flood_lab.domain import GRID
+    from flood_lab.hazard import base
+
+    hz = base.get("emulator", cache=root)
+    assert "cat_r0101" in hz.scenarios()
+    depth, rec = hz.depth("cat_r0101")
+    assert depth.shape == (GRID.height, GRID.width)
+    assert np.isfinite(depth).all() and (depth >= 0).all()
+    assert rec["implementation"] == "emulator" and "FE5" in rec["values"]

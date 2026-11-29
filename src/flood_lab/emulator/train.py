@@ -9,10 +9,16 @@ not hold:
 **Network (FE1).** A U-Net (four levels, ``BASE`` filters at the top, doubling at each level, two
 3 x 3 convolutions with batch norm and ReLU per level, dropout ``DROPOUT`` before every decoder
 level) with two heads on the last layer: the logit of the probability that a cell is wet
-(``h >= WET_M``) and ``log h`` given wet. Inputs per cell (16 channels): the seven static channels
+(``h >= WET_M``) and ``log h`` given wet. Inputs per cell (20 channels): the seven static channels
 of ``dataset``, the flag of water standing from the start, the two rain fields and the six storm
-scalars broadcast over the grid; each standardised by its mean and deviation on the training cells
-(statics) or the training storms (rain, scalars).
+scalars broadcast over the grid, each standardised by its mean and deviation on the training cells
+(statics) or the training storms (rain, scalars); and (v3) the **analogue**: the solver's ``h`` of
+the training storm nearest to this storm in square-mean total and peak-hour rain (never the storm
+itself), as ``log(1 + h / WET_M)``, with a flag where it is given and the two rain gaps (this storm
+less the analogue, in units of the pool's spread). The analogue is withheld (zeros, flag 0) inside
+the held-out block, where no solver run may be read, and, in training, from a crop with
+probability ``ANALOGUE_DROP``. (v2 had no analogue: on the validation storms its critical success
+index at 0.1 m was 0.40 against 0.68 for the analogue alone, ``evaluate.analogue_baseline``.)
 
 **Loss.** Binary cross-entropy of the wet head on every valid cell (not standing water) plus the
 squared error of ``log h`` on the valid cells that are wet in the solver. No class weights, so the
@@ -61,6 +67,10 @@ BATCH = 12
 LR = 1e-3
 STEPS = 6000
 EVAL_EVERY = 500
+#: v3: the solver run of the nearest training storm (by rain) is an input; dropped from a crop
+#: with this probability so that the network also works where no solver run may be read [P]
+ANALOGUE = True
+ANALOGUE_DROP = 0.25
 #: a training storm is "wet" for the stratified sampler at this share of valid cells wet [P]
 WET_STORM_SHARE = 0.01
 #: floor of h for the log head, m (below WET_M, so never reached on a wet cell)
@@ -108,6 +118,20 @@ class Data:
         sc = self.scalars[[r - 1 for r in tr]]
         self.scalar_norm = {"mean": sc.mean(0).tolist(), "std": (sc.std(0) + 1e-6).tolist()}
         self._fields: dict[int, np.ndarray] = {}
+        # the analogue pool (v3): the training storms' solver runs, matched on square-mean total
+        # and peak-hour rain, each divided by its spread over the pool
+        self.pool_ranks = tr
+        self.pool_sc = self.scalars[[r - 1 for r in tr], :2].astype("float64")
+        self.pool_scale = self.pool_sc.std(axis=0)
+        self.bank = "main"  # "extra" when the scalars are those of dataset.build_extra
+
+    def analogue_of(self, index: int) -> int:
+        """Run index (into ``h``) of the pool storm nearest to year ``index`` of the current bank;
+        a pool storm is never its own analogue."""
+        d = (((self.pool_sc - self.scalars[index - 1, :2]) / self.pool_scale) ** 2).sum(axis=1)
+        if self.bank == "main" and index in self.pool_ranks:
+            d[self.pool_ranks.index(index)] = np.inf
+        return self.run_ranks.index(self.pool_ranks[int(np.argmin(d))])
 
     def fields(self, rank: int) -> np.ndarray:
         if rank not in self._fields:
@@ -117,23 +141,39 @@ class Data:
             self._fields[rank] = ((f - m) / s).astype("float16")
         return self._fields[rank]
 
-    def inputs(self, rank: int, window: tuple[slice, slice] | None = None) -> np.ndarray:
-        """(16, rows, cols) float32 for synthetic year ``rank`` on ``window`` (all cells when
-        None)."""
+    def inputs(
+        self, rank: int, window: tuple[slice, slice] | None = None, avail=None
+    ) -> np.ndarray:
+        """(channels, rows, cols) float32 for synthetic year ``rank`` on ``window`` (all cells
+        when None). ``avail``: where the analogue is given (bool or a cell mask); by default
+        everywhere but the held-out block, where no solver run may be read."""
         w = window or (slice(None), slice(None))
         sc = (self.scalars[rank - 1] - np.array(self.scalar_norm["mean"])) / np.array(
             self.scalar_norm["std"]
         )
         static = self.static[:, w[0], w[1]]
         planes = np.broadcast_to(sc[:, None, None], (len(sc), *static.shape[1:]))
-        return np.concatenate(
-            [
-                static,
-                self.standing[None, w[0], w[1]].astype("float32"),
-                self.fields(rank)[:, w[0], w[1]].astype("float32"),
-                planes.astype("float32"),
+        parts = [
+            static,
+            self.standing[None, w[0], w[1]].astype("float32"),
+            self.fields(rank)[:, w[0], w[1]].astype("float32"),
+            planes.astype("float32"),
+        ]
+        if ANALOGUE:
+            a = self.analogue_of(rank)
+            if avail is None:
+                avail = ~self.block_mask[w[0], w[1]]
+            av = np.broadcast_to(np.asarray(avail, dtype="float32"), static.shape[1:])
+            ha = self.h[a, w[0], w[1]].astype("float32")
+            gap = (self.scalars[rank - 1, :2] - self.scalars[self.run_ranks[a] - 1, :2]) / (
+                self.pool_scale
+            )
+            parts += [
+                (np.log1p(ha / WET_M) * av)[None],
+                av[None],
+                (gap[:, None, None] * av[None]).astype("float32"),
             ]
-        )
+        return np.concatenate(parts).astype("float32", copy=False)
 
     def crop_origins(self, size: int) -> np.ndarray:
         """Every crop origin (row, col) whose crop does not touch the held-out block."""
@@ -319,6 +359,8 @@ def train(member: int, steps: int = STEPS, root: Path | None = None, tag: str = 
         "crop": CROP,
         "batch": BATCH,
         "lr": LR,
+        "analogue": ANALOGUE,
+        "analogue_drop": ANALOGUE_DROP,
         "channels": channels,
         "device": device,
         "machine": platform.platform(),
@@ -358,7 +400,13 @@ def train(member: int, steps: int = STEPS, root: Path | None = None, tag: str = 
             i = group[int(rng.integers(len(group)))]
             ws.append(group_weight[id(group)])
             r, c = origins[int(rng.integers(len(origins)))]
-            xs.append(data.inputs(data.run_ranks[i], (slice(r, r + CROP), slice(c, c + CROP))))
+            xs.append(
+                data.inputs(
+                    data.run_ranks[i],
+                    (slice(r, r + CROP), slice(c, c + CROP)),
+                    bool(rng.random() >= ANALOGUE_DROP),
+                )
+            )
             hs.append(data.h[i, r : r + CROP, c : c + CROP].astype("float32"))
             vs.append(data.valid[r : r + CROP, c : c + CROP])
         x = torch.from_numpy(np.stack(xs)).to(device)

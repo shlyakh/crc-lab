@@ -1,0 +1,1179 @@
+{
+ "checks": [
+  {
+   "name": "CSI at 0.1 m on held-out storms",
+   "note": "",
+   "passed": true,
+   "proposed": true,
+   "rule": "critical success index of depth >= 0.1 m, pooled over the 30 held-out storms, compared cells outside the held-out block",
+   "threshold": 0.6,
+   "value": 0.6141
+  },
+  {
+   "name": "extended EAL inside the solver's bootstrap interval",
+   "note": "",
+   "passed": true,
+   "proposed": true,
+   "rule": "F6 main-case portfolio EAL with the emulator (150 solver + 850 emulated years) within the 5-95% bootstrap interval of the solver-only value (FR8), each substation family",
+   "threshold": "inside [5%, 95%]",
+   "value": {
+    "bor": [
+     85831285,
+     [
+      72562329,
+      104809874
+     ]
+    ],
+    "high": [
+     86974869,
+     [
+      73549586,
+      106177055
+     ]
+    ],
+    "low": [
+     85916680,
+     [
+      72637101,
+      104915717
+     ]
+    ],
+    "williams_min": [
+     86291107,
+     [
+      72960123,
+      105347853
+     ]
+    ]
+   }
+  },
+  {
+   "name": "held-out block reported with FE5's statement",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "the spatial-block score is reported whatever it is, with the statement that no transfer is claimed",
+   "threshold": null,
+   "value": {
+    "csi_0.1": 0.347,
+    "csi_0.3": 0.1822
+   }
+  },
+  {
+   "name": "solver-only figures equal F6",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "the solver set summed again by F6's code gives F6's EAL (metrics.json), each family",
+   "threshold": "< $1",
+   "value": {
+    "bor": 0.0,
+    "high": 0.0,
+    "low": 0.0,
+    "williams_min": 0.0
+   }
+  },
+  {
+   "name": "hardware and time recorded (FE6)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "device, chip, memory and training seconds of every member are in the record",
+   "threshold": null,
+   "value": {
+    "device": [
+     "mps"
+    ],
+    "seconds": {
+     "member0": 1106.6
+    }
+   }
+  }
+ ],
+ "created_at": "2026-11-29T08:49:36Z",
+ "figures": [
+  "docs/flood/figures/f9/storms.png",
+  "docs/flood/figures/f9/assets.png",
+  "docs/flood/figures/f9/scores.png",
+  "docs/flood/figures/f9/reliability.png",
+  "docs/flood/figures/f9/exceedance.png",
+  "docs/flood/figures/f9/training.png"
+ ],
+ "id": "f9",
+ "inputs": [
+  {
+   "bytes": 186381,
+   "path": "f9/dataset/meta.json",
+   "sha256": "c8c50f2fe7a9fdf8ca6caabc0ca7501fcdbe1edade01ded4a40163e53abe6400",
+   "url": ""
+  },
+  {
+   "bytes": 108991342,
+   "path": "f9/dataset/targets.npz",
+   "sha256": "041315b16b77b224df64701ec3f49382d3a0ad8ae0b4d09bd0a0ade2a21230dd",
+   "url": ""
+  },
+  {
+   "bytes": 9590915,
+   "path": "f9/dataset/storms.npz",
+   "sha256": "82106c700a092dd50073d1ab797d251133dccb9f40d05f834a496a7c6e28f8df",
+   "url": ""
+  },
+  {
+   "bytes": 12654582,
+   "path": "f9/dataset/statics.npz",
+   "sha256": "599668d1fd35002e8841089036b5f191fc629f1bdf882ee5de89903845a6c44c",
+   "url": ""
+  },
+  {
+   "bytes": 1811352,
+   "path": "f9/predict/eval/assets.npz",
+   "sha256": "6029706bb9af90e1ae1485c8fc8257ffb6ace1dc39a92735f3deec7f21f74260",
+   "url": ""
+  },
+  {
+   "bytes": 206981,
+   "path": "site/flood/data/f9/extended.json",
+   "sha256": "795241d021e4fbc8f5eff27ce31a3cad828d9afff49cde182465854df7eb2a17",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "The emulator is trained and tested in one neighbourhood (the 4 km square of Williamsburg and Greenpoint) on one solver set-up; no claim is made that it transfers to another city or another model (FE5). The held-out block tests new terrain inside the same square only.",
+  "FE1 inputs not used: peak 15-minute intensity (AORC and RainyDay are hourly); imperviousness (no land-cover source in the lab; the solver's loss is uniform); the constant loss rate (the same 30 mm/h in every run). Added: the rain fields (total and peak hour per cell) and the flag of standing water.",
+  "The emulated years carry the emulator's error; the bootstrap interval of the extended set holds the sampling error of the years only.",
+  "Test storms were never read in training or model selection (validation storms only)."
+ ],
+ "numbers": {
+  "analogue_baseline": {
+   "block": {
+    "bias_wet_m": 0.0074,
+    "csi_0.1": 0.6818,
+    "csi_0.3": 0.4941,
+    "rmse_wet_m": 0.0826
+   },
+   "test": {
+    "bias_wet_m": -0.0069,
+    "csi_0.1": 0.6085,
+    "csi_0.3": 0.4995,
+    "rmse_wet_m": 0.1403
+   }
+  },
+  "analogue_baseline_val_csi_0.1": 0.6773,
+  "assets_held_out_storms": {
+   "buildings_csi_0.05": 0.7354,
+   "buildings_csi_0.3": 0.6415,
+   "buildings_rmse_wet_m": 0.1408,
+   "buildings_wet_0.05_solver_emulator": [
+    47135,
+    51109
+   ],
+   "buildings_wet_0.3_solver_emulator": [
+    10766,
+    10038
+   ],
+   "substation_lead_mae_m": 0.0072,
+   "substation_lead_max_abs_m": 0.14
+  },
+  "bootstrap_eal": {
+   "extended": {
+    "bor": [
+     67836347.83428551,
+     106171488.86554067
+    ],
+    "high": [
+     68824413.7875565,
+     107556159.29267131
+    ],
+    "low": [
+     67920006.92931594,
+     106272943.05081184
+    ],
+    "williams_min": [
+     68266253.02433734,
+     106727419.98536016
+    ]
+   },
+   "extended_more_years": {
+    "bor": [
+     63932094.27918198,
+     79359408.37173069
+    ],
+    "high": [
+     64749258.85309464,
+     80421501.87774333
+    ],
+    "low": [
+     63993517.78379384,
+     79431361.33178644
+    ],
+    "williams_min": [
+     64263218.457255065,
+     79782871.824351
+    ]
+   },
+   "solver": {
+    "bor": [
+     72562328.72423421,
+     104809873.89392647
+    ],
+    "high": [
+     73549585.60268284,
+     106177055.42236602
+    ],
+    "low": [
+     72637101.21289168,
+     104915717.48866048
+    ],
+    "williams_min": [
+     72960123.33310731,
+     105347852.74605864
+    ]
+   }
+  },
+  "dataset": {
+   "block": [
+    320,
+    320,
+    160
+   ],
+   "bytes": 142965715,
+   "runs": 150,
+   "splits": {
+    "test": 30,
+    "train": 105,
+    "val": 15
+   },
+   "synthetic_years": 1000
+  },
+  "eal": {
+   "emulator_all": {
+    "bor": 76671464.07309282,
+    "high": 77687282.78290878,
+    "low": 76752319.07064171,
+    "williams_min": 77082787.59073207
+   },
+   "emulator_on_runs": {
+    "bor": 75364047.64629106,
+    "high": 76371567.5643102,
+    "low": 75444356.82214274,
+    "williams_min": 75772059.64732547
+   },
+   "extended": {
+    "bor": 85831285.10934862,
+    "high": 86974868.6870669,
+    "low": 85916680.12402974,
+    "williams_min": 86291106.92212282
+   },
+   "extended_more_years": {
+    "bor": 71468043.88768135,
+    "high": 72401118.14320149,
+    "low": 71537097.25611845,
+    "williams_min": 71842897.68838738
+   },
+   "solver": {
+    "bor": 88808384.00479904,
+    "high": 90050479.99065502,
+    "low": 88902633.15535805,
+    "williams_min": 89308793.60832733
+   }
+  },
+  "eal_extended_within_solver_interval": {
+   "bor": true,
+   "high": true,
+   "low": true,
+   "williams_min": true
+  },
+  "hardware": {
+   "chip": "Apple M3",
+   "machine": "arm64",
+   "memory_gb": 16.0,
+   "os": "macOS-14.5-arm64-arm-64bit"
+  },
+  "members": 1,
+  "prediction": {
+   "dropout_samples": 5,
+   "extra": false,
+   "members": 1,
+   "seconds": 610.7,
+   "tag": "eval",
+   "threshold": {
+    "threshold": 0.5,
+    "val_csi_0.1": {
+     "0.2": 0.579,
+     "0.25": 0.5803,
+     "0.3": 0.5816,
+     "0.35": 0.5834,
+     "0.4": 0.5848,
+     "0.45": 0.5856,
+     "0.5": 0.5858,
+     "0.55": 0.5853,
+     "0.6": 0.5843,
+     "0.65": 0.5822,
+     "0.7": 0.5789,
+     "0.75": 0.5711,
+     "0.8": 0.558
+    }
+   },
+   "years": 1000
+  },
+  "scores": {
+   "block": {
+    "bias_wet_m": -0.0888,
+    "counts_0.1": {
+     "false_alarms": 913,
+     "hits": 1627,
+     "misses": 2149
+    },
+    "counts_0.3": {
+     "false_alarms": 89,
+     "hits": 141,
+     "misses": 544
+    },
+    "csi_0.1": 0.347,
+    "csi_0.1_per_storm_median": 0.248,
+    "csi_0.3": 0.1822,
+    "csi_0.3_per_storm_median": 0.0933,
+    "ece": 0.00153,
+    "reliability": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "cells": 695262,
+      "mean_p": 0.0091,
+      "solver_wet_share": 0.0085
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "cells": 27998,
+      "mean_p": 0.1384,
+      "solver_wet_share": 0.1469
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "cells": 11227,
+      "mean_p": 0.2443,
+      "solver_wet_share": 0.2552
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "cells": 6042,
+      "mean_p": 0.3468,
+      "solver_wet_share": 0.355
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "cells": 4170,
+      "mean_p": 0.4434,
+      "solver_wet_share": 0.47
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "cells": 3063,
+      "mean_p": 0.5469,
+      "solver_wet_share": 0.5795
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "cells": 2281,
+      "mean_p": 0.6492,
+      "solver_wet_share": 0.6716
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "cells": 1788,
+      "mean_p": 0.7488,
+      "solver_wet_share": 0.7534
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "cells": 1850,
+      "mean_p": 0.8481,
+      "solver_wet_share": 0.8632
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "cells": 1599,
+      "mean_p": 0.9429,
+      "solver_wet_share": 0.9181
+     }
+    ],
+    "rmse_wet_m": 0.1381,
+    "storms": 30,
+    "wet_cells": 6533
+   },
+   "block_all_storms": {
+    "bias_wet_m": -0.0994,
+    "counts_0.1": {
+     "false_alarms": 3908,
+     "hits": 8646,
+     "misses": 12399
+    },
+    "counts_0.3": {
+     "false_alarms": 651,
+     "hits": 1117,
+     "misses": 3665
+    },
+    "csi_0.1": 0.3465,
+    "csi_0.1_per_storm_median": 0.1429,
+    "csi_0.3": 0.2056,
+    "csi_0.3_per_storm_median": 0.0633,
+    "ece": 0.00602,
+    "reliability": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "cells": 3507000,
+      "mean_p": 0.0089,
+      "solver_wet_share": 0.0106
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "cells": 125118,
+      "mean_p": 0.1382,
+      "solver_wet_share": 0.1838
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "cells": 50025,
+      "mean_p": 0.2437,
+      "solver_wet_share": 0.3194
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "cells": 26253,
+      "mean_p": 0.3466,
+      "solver_wet_share": 0.4443
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "cells": 18313,
+      "mean_p": 0.4448,
+      "solver_wet_share": 0.552
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "cells": 13535,
+      "mean_p": 0.5471,
+      "solver_wet_share": 0.6486
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "cells": 10415,
+      "mean_p": 0.6501,
+      "solver_wet_share": 0.7257
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "cells": 8572,
+      "mean_p": 0.7492,
+      "solver_wet_share": 0.7937
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "cells": 8794,
+      "mean_p": 0.8489,
+      "solver_wet_share": 0.8664
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "cells": 8375,
+      "mean_p": 0.9456,
+      "solver_wet_share": 0.9335
+     }
+    ],
+    "rmse_wet_m": 0.1484,
+    "storms": 150,
+    "wet_cells": 35861
+   },
+   "test": {
+    "bias_wet_m": -0.0346,
+    "counts_0.1": {
+     "false_alarms": 16994,
+     "hits": 54751,
+     "misses": 17407
+    },
+    "counts_0.3": {
+     "false_alarms": 3299,
+     "hits": 10422,
+     "misses": 7232
+    },
+    "csi_0.1": 0.6141,
+    "csi_0.1_per_storm_median": 0.1001,
+    "csi_0.3": 0.4974,
+    "csi_0.3_per_storm_median": 0.3458,
+    "ece": 0.00567,
+    "reliability": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "cells": 15118751,
+      "mean_p": 0.0045,
+      "solver_wet_share": 0.0015
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "cells": 214552,
+      "mean_p": 0.1405,
+      "solver_wet_share": 0.0809
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "cells": 118409,
+      "mean_p": 0.2462,
+      "solver_wet_share": 0.1612
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "cells": 78955,
+      "mean_p": 0.3481,
+      "solver_wet_share": 0.2582
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "cells": 69889,
+      "mean_p": 0.4471,
+      "solver_wet_share": 0.3604
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "cells": 69131,
+      "mean_p": 0.55,
+      "solver_wet_share": 0.4789
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "cells": 68327,
+      "mean_p": 0.6528,
+      "solver_wet_share": 0.6214
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "cells": 74766,
+      "mean_p": 0.7517,
+      "solver_wet_share": 0.7573
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "cells": 100244,
+      "mean_p": 0.851,
+      "solver_wet_share": 0.8757
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "cells": 248126,
+      "mean_p": 0.9637,
+      "solver_wet_share": 0.9627
+     }
+    ],
+    "rmse_wet_m": 0.129,
+    "storms": 30,
+    "wet_cells": 124894
+   },
+   "train": {
+    "bias_wet_m": -0.0579,
+    "counts_0.1": {
+     "false_alarms": 36501,
+     "hits": 181982,
+     "misses": 94267
+    },
+    "counts_0.3": {
+     "false_alarms": 8304,
+     "hits": 40918,
+     "misses": 33138
+    },
+    "csi_0.1": 0.5819,
+    "csi_0.1_per_storm_median": 0.1703,
+    "csi_0.3": 0.4968,
+    "csi_0.3_per_storm_median": 0.1986,
+    "ece": 0.00318,
+    "reliability": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "cells": 53194693,
+      "mean_p": 0.0045,
+      "solver_wet_share": 0.0032
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "cells": 766097,
+      "mean_p": 0.1405,
+      "solver_wet_share": 0.1451
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "cells": 417180,
+      "mean_p": 0.2462,
+      "solver_wet_share": 0.2661
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "cells": 269555,
+      "mean_p": 0.3478,
+      "solver_wet_share": 0.3922
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "cells": 226393,
+      "mean_p": 0.4466,
+      "solver_wet_share": 0.5109
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "cells": 211667,
+      "mean_p": 0.5496,
+      "solver_wet_share": 0.6314
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "cells": 205834,
+      "mean_p": 0.6526,
+      "solver_wet_share": 0.7421
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "cells": 225248,
+      "mean_p": 0.7516,
+      "solver_wet_share": 0.837
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "cells": 307324,
+      "mean_p": 0.851,
+      "solver_wet_share": 0.9072
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "cells": 740034,
+      "mean_p": 0.9637,
+      "solver_wet_share": 0.968
+     }
+    ],
+    "rmse_wet_m": 0.1429,
+    "storms": 105,
+    "wet_cells": 471430
+   },
+   "val": {
+    "bias_wet_m": -0.0418,
+    "counts_0.1": {
+     "false_alarms": 7785,
+     "hits": 32984,
+     "misses": 15680
+    },
+    "counts_0.3": {
+     "false_alarms": 1538,
+     "hits": 6504,
+     "misses": 3937
+    },
+    "csi_0.1": 0.5843,
+    "csi_0.1_per_storm_median": 0.2635,
+    "csi_0.3": 0.543,
+    "csi_0.3_per_storm_median": 0.2354,
+    "ece": 0.00494,
+    "reliability": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "cells": 7402027,
+      "mean_p": 0.0057,
+      "solver_wet_share": 0.0044
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "cells": 144851,
+      "mean_p": 0.1408,
+      "solver_wet_share": 0.1617
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "cells": 83397,
+      "mean_p": 0.2467,
+      "solver_wet_share": 0.278
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "cells": 58901,
+      "mean_p": 0.3483,
+      "solver_wet_share": 0.3901
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "cells": 51577,
+      "mean_p": 0.4467,
+      "solver_wet_share": 0.5043
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "cells": 49538,
+      "mean_p": 0.5497,
+      "solver_wet_share": 0.6279
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "cells": 47093,
+      "mean_p": 0.6521,
+      "solver_wet_share": 0.7485
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "cells": 48896,
+      "mean_p": 0.7509,
+      "solver_wet_share": 0.8459
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "cells": 61683,
+      "mean_p": 0.8502,
+      "solver_wet_share": 0.9208
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "cells": 132612,
+      "mean_p": 0.9621,
+      "solver_wet_share": 0.9756
+     }
+    ],
+    "rmse_wet_m": 0.1205,
+    "storms": 15,
+    "wet_cells": 89687
+   }
+  },
+  "six_storms": [
+   126,
+   36,
+   95,
+   13,
+   8,
+   3
+  ],
+  "tails_low": {
+   "emulator_all": {
+    "100": {
+     "cvar_crc": 2776814824.7816463,
+     "one_in_t_tools": 2266055110.4997773,
+     "q": 0.99,
+     "var_crc": 2217528366.7260137
+    },
+    "500": {
+     "one_in_t_tools": 3458078291.5321736
+    }
+   },
+   "emulator_on_runs": {
+    "100": {
+     "cvar_crc": 2776814824.7816463,
+     "one_in_t_tools": 2266055110.4997773,
+     "q": 0.99,
+     "var_crc": 2217528366.7260137
+    },
+    "500": {
+     "one_in_t_tools": 3458078291.5321736
+    }
+   },
+   "extended": {
+    "100": {
+     "cvar_crc": 3076302653.7381377,
+     "one_in_t_tools": 2378999614.1560407,
+     "q": 0.99,
+     "var_crc": 2299674653.5748487
+    },
+    "500": {
+     "one_in_t_tools": 3770994906.6265163
+    }
+   },
+   "extended_more_years": {
+    "100": {
+     "cvar_crc": 3010091934.0300145,
+     "one_in_t_tools": 1968695686.8328567,
+     "q": 0.99,
+     "var_crc": 1950091614.8729935
+    },
+    "500": {
+     "one_in_t_tools": 3880002857.373327
+    }
+   },
+   "solver": {
+    "100": {
+     "cvar_crc": 3076302653.7381377,
+     "one_in_t_tools": 2378999614.1560407,
+     "q": 0.99,
+     "var_crc": 2299674653.5748487
+    },
+    "500": {
+     "one_in_t_tools": 3770994906.6265163
+    }
+   }
+  },
+  "test_storms_losses": [
+   {
+    "set": "solver",
+    "test_storms_loss_sum": 12720846182.62687,
+    "test_storms_weighted_loss_per_year": 15354590.435742991
+   },
+   {
+    "set": "emulator_on_runs",
+    "test_storms_loss_sum": 12432392948.964928,
+    "test_storms_weighted_loss_per_year": 15576795.692647766
+   }
+  ],
+  "threshold": {
+   "threshold": 0.5,
+   "val_csi_0.1": {
+    "0.2": 0.579,
+    "0.25": 0.5803,
+    "0.3": 0.5816,
+    "0.35": 0.5834,
+    "0.4": 0.5848,
+    "0.45": 0.5856,
+    "0.5": 0.5858,
+    "0.55": 0.5853,
+    "0.6": 0.5843,
+    "0.65": 0.5822,
+    "0.7": 0.5789,
+    "0.75": 0.5711,
+    "0.8": 0.558
+   }
+  },
+  "training_seconds": {
+   "member0": 1106.6
+  },
+  "versions": {
+   "eval/member0": {
+    "steps": 6000,
+    "val_csi_0.1_at_p_0.5_last": 0.5943,
+    "val_loss_best": 0.1915
+   },
+   "eval_v1/member0": {
+    "steps": 2500,
+    "val_csi_0.1_at_p_0.5_last": 0.1962,
+    "val_loss_best": 0.3738
+   },
+   "eval_v2/member0": {
+    "steps": 6000,
+    "val_csi_0.1_at_p_0.5_last": 0.4048,
+    "val_loss_best": 0.2875
+   },
+   "eval_v2/member1": {
+    "steps": 6000,
+    "val_csi_0.1_at_p_0.5_last": 0.405,
+    "val_loss_best": 0.3089
+   }
+  }
+ },
+ "parameters": [
+  {
+   "name": "wet_m",
+   "source": "domain.WET_M",
+   "tag": "P",
+   "value": 0.05
+  },
+  {
+   "name": "drainage_cells",
+   "source": "emulator.dataset",
+   "tag": "P",
+   "value": 1000
+  },
+  {
+   "name": "block_cells",
+   "source": "emulator.dataset",
+   "tag": "P",
+   "value": 160
+  },
+  {
+   "name": "unet_base_filters",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 24
+  },
+  {
+   "name": "dropout",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 0.1
+  },
+  {
+   "name": "crop_cells",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 128
+  },
+  {
+   "name": "batch",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 12
+  },
+  {
+   "name": "steps",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 6000
+  },
+  {
+   "name": "learning_rate",
+   "source": "emulator.train",
+   "tag": "P",
+   "value": 0.001
+  },
+  {
+   "name": "seed",
+   "source": "emulator.train; member k uses seed + k",
+   "tag": "P",
+   "value": 20261128
+  },
+  {
+   "name": "members",
+   "source": "FE3; overrun rule: one model with dropout",
+   "tag": "P",
+   "value": 1
+  },
+  {
+   "name": "dropout_samples",
+   "source": "FE3",
+   "tag": "P",
+   "value": 5
+  },
+  {
+   "name": "constant_loss_rate_mm_h",
+   "source": "F3 freeze, CH-16 (not a channel: constant)",
+   "tag": "S",
+   "value": 30.0
+  },
+  {
+   "name": "csi_pass",
+   "source": "plan F9 (proposed)",
+   "tag": "P",
+   "value": 0.6
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11",
+  "torch": "not installed",
+  "torch_used": "2.5.1"
+ },
+ "stage": "F9",
+ "tables": {
+  "per_storm_csi_0.1_test": [
+   [
+    "cat_r0003",
+    0.6498,
+    24472
+   ],
+   [
+    "cat_r0008",
+    0.6898,
+    18653
+   ],
+   [
+    "cat_r0013",
+    0.6519,
+    14131
+   ],
+   [
+    "cat_r0018",
+    0.1176,
+    6
+   ],
+   [
+    "cat_r0023",
+    0.5361,
+    7358
+   ],
+   [
+    "cat_r0036",
+    0.4217,
+    3685
+   ],
+   [
+    "cat_r0046",
+    0.0826,
+    80
+   ],
+   [
+    "cat_r0065",
+    0.0,
+    0
+   ],
+   [
+    "cat_r0075",
+    0.0,
+    5
+   ],
+   [
+    "cat_r0085",
+    0.0,
+    0
+   ],
+   [
+    "cat_r0095",
+    0.5213,
+    3634
+   ],
+   [
+    "cat_r0116",
+    0.0,
+    0
+   ],
+   [
+    "cat_r0126",
+    0.0658,
+    122
+   ],
+   [
+    "cat_r0146",
+    0.0,
+    12
+   ]
+  ]
+ },
+ "title": "Solver emulator: scores on held-out storms and block, and the extended event-loss table"
+}
