@@ -100,8 +100,8 @@ comparison now uses the same relative tolerance as the equality.
 | Item | Result |
 | --- | --- |
 | `python -m flood_lab.gallery`, `python -m flood_lab.page` regenerated and committed | done |
-| `env -u VIRTUAL_ENV bash tools/ci.sh` | "ci: all checks passed" (run on the committed tree) |
-| pytest (whole suite, `--extra flood`) | 920 passed, 9 skipped; parked count unchanged (8 files, 3 tests) |
+| `env -u VIRTUAL_ENV bash tools/ci.sh` | "ci: all checks passed" on commit 4442bb6 |
+| pytest (inside `tools/ci.sh`, extras flood and radar) | 933 passed, 5 skipped; parked count unchanged (8 files, 3 tests) |
 | ruff check and format | pass |
 | `tools/smoke-flood.mjs` against `python -m http.server` from `site/` | 29 checks, all pass; screenshots `docs/flood/figures/f11/flood-{1440,asset,flow,390}.png` |
 | `tools/smoke.mjs` (hail, explorer, landing; `--no-demo`) | pass after its landing check was updated for the third card |
