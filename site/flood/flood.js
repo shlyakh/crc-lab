@@ -352,15 +352,23 @@ function assets() {
   comparison(A.comparison);
 }
 
-// HOOK: "CRC and other frameworks" table. Renders data/comparison.json (copied into page.json by
-// flood_lab.page) when it is committed, nothing otherwise. Shape: {"columns": [{"key", "label"}],
-// "rows": [{key: text}], "source": "docs/research/framework-comparison.md"}.
+// "CRC and other frameworks": data/comparison.json (python -m flood_lab.comparison), copied into
+// page.json by flood_lab.page when it is committed; nothing is drawn otherwise. One row per
+// framework; each cell has its text and one tag; "tested here" cells are marked apart. The
+// references are not resolved here: the caption links the research note.
 function comparison(T) {
   const host = $("comparison");
   if (!T || !T.columns || !T.rows) { host.hidden = true; host.innerHTML = ""; return; }
-  const head = T.columns.map((c, i) => `<th class="l">${esc(c.label)}</th>`).join("");
-  const body = T.rows.map((r) => `<tr>${T.columns.map((c) => `<td class="l wrap">${esc(r[c.key] ?? "–")}</td>`).join("")}</tr>`).join("");
-  host.innerHTML = `<h3>CRC and other frameworks</h3><div class="scroll"><table class="data" id="comparison-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${T.source ? `<p class="caption">Source: <a href="https://github.com/shlyakh/crc-lab/blob/main/${esc(T.source)}"><code>${esc(T.source)}</code></a>. Limit: a summary; the source states what each framework was checked against.</p>` : ""}`;
+  const slot = (tag) => T.tags.indexOf(tag);
+  const mark = (tag) => `<i class="cmp-mark ${tag === T.tested_tag ? "tested" : `t${slot(tag)}`}" title="${esc(tag)}" aria-label="${esc(tag)}"></i>`;
+  const head = T.columns.map((c) => `<th class="l">${esc(c)}</th>`).join("");
+  const body = T.rows.map((r) => `<tr><th class="l" scope="row">${esc(r.framework)}</th>${r.cells.map((c) => `<td class="l${c.tag === T.tested_tag ? " tested" : ""}" data-tag="${esc(c.tag)}">${mark(c.tag)}${esc(c.text)}</td>`).join("")}</tr>`).join("");
+  const legend = T.tags.map((t) => `<span data-tag="${esc(t)}">${mark(t)}${esc(t)}</span>`).join("");
+  const href = `https://github.com/shlyakh/crc-lab/blob/main/${esc(T.source)}`;
+  host.innerHTML = `<h3>CRC and other frameworks</h3>
+    <div class="cmp-legend" id="comparison-legend">${legend}</div>
+    <div class="scroll cmp-scroll"><table class="data cmp" id="comparison-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <p class="caption" id="cap-comparison">${esc(D.captions.comparison)} Each cell's references are in the research note: <a href="${href}">${esc(T.source)}</a>.</p>`;
   host.hidden = false;
 }
 

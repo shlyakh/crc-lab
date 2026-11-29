@@ -70,9 +70,20 @@ check("the worked example shows its value, first floor, EAL and 1-in-100 loss fr
 const shares = await ev("[...document.querySelectorAll('#component-table tbody tr')].filter((r) => r.dataset.target !== 'site').map((r) => [r.dataset.target, +r.querySelector('td[data-share]').dataset.share])");
 check("a one-component raise is its value share of the whole-site raise", shares.length === 3 && shares.every(([t, v]) => close(v, A.components.components.find((c) => c.name === t).share)), shares);
 check("the component caption says 'by construction'", /by construction/.test(await ev("document.getElementById('cap-components').textContent")));
-check("the comparison hook renders only when its data exists", A.comparison ? (await ev("!document.getElementById('comparison').hidden && document.querySelectorAll('#comparison-table tbody tr').length")) === A.comparison.rows.length : await ev("document.getElementById('comparison').hidden && document.getElementById('comparison').innerHTML === ''"));
+const T = A.comparison;
+if (T) {
+  await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(200);
+  check("the comparison table has one row per framework", !(await ev("document.getElementById('comparison').hidden")) && (await ev("document.querySelectorAll('#comparison-table tbody tr').length")) === T.rows.length && T.rows.length === 14, await ev("document.querySelectorAll('#comparison-table tbody tr').length"));
+  check("the comparison legend names every tag", (await ev("[...document.querySelectorAll('#comparison-legend [data-tag]')].map((s) => s.dataset.tag).join('|')")) === T.tags.join("|"));
+  const tested = T.rows.flatMap((r) => r.cells).filter((c) => c.tag === T.tested_tag).length;
+  check("the 'tested here' cells are present and marked apart", tested > 0 && (await ev("document.querySelectorAll('#comparison-table td.tested .cmp-mark.tested').length")) === tested && (await ev("(() => { const t = document.querySelector('#comparison-table td.tested'), r = document.querySelector('#comparison-table td:not(.tested)'); return getComputedStyle(t).backgroundColor !== getComputedStyle(r).backgroundColor; })()")), tested);
+  check("the comparison caption states its limit and links the note", /^Limit: cells not tested here/.test(await ev("document.getElementById('cap-comparison').textContent")) && await ev(`!!document.querySelector('#cap-comparison a[href$="${T.source}"]')`));
+  { await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(200); const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false }); writeFileSync(`${S}/flood-comparison.png`, Buffer.from(s.result.data, "base64")); }
+} else {
+  check("the comparison hook renders nothing without its data", await ev("document.getElementById('comparison').hidden && document.getElementById('comparison').innerHTML === ''"));
+}
 check("no person is named on the page", !(await ev("/Yuri/.test(document.body.innerText)")));
-await ev("document.getElementById('assets').scrollIntoView()"); await sleep(300); await shot("flood-assets");
+await ev("document.getElementById('assets').scrollIntoView({ behavior: 'instant' })"); await sleep(300); await shot("flood-assets");
 
 // click one asset: the second site
 await ev(`document.querySelector('#site-pick button[data-site="${data.second}"]').click()`); await sleep(300);
@@ -113,8 +124,9 @@ const overflow = await ev("document.documentElement.scrollWidth - document.docum
 check("no sideways scroll of the page at phone width", overflow <= 0, overflow);
 await shot("flood-390");
 check("the asset-classes section and its schematics fit at phone width", await ev("[...document.querySelectorAll('#assets, #assets img, #assets .class-card')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
-await ev("document.getElementById('assets').scrollIntoView()"); await sleep(300);
+await ev("document.getElementById('assets').scrollIntoView({ behavior: 'instant' })"); await sleep(300);
 { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-assets.png`, Buffer.from(s.result.data, "base64")); }
+if (A.comparison) { await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-comparison.png`, Buffer.from(s.result.data, "base64")); }
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);
 check("the test gallery opens and shows the FP10 record", await ev("!!document.getElementById('record-f11-rerun')"));

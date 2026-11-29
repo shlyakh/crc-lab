@@ -29,6 +29,7 @@ from lab_common.io import write_text_atomic
 
 from . import depth_scale, paths
 from .checks import asset_schematics as schematics
+from .comparison import TAGS as COMPARISON_TAGS
 from .facts import load_all, summary
 from .gallery import load_records
 from .risk import benefit_cost as bc
@@ -62,6 +63,8 @@ FINDING_DAY = "2021-09-01"
 FINDING_REPORT = "docs/flood/reports/F2-sources.md"
 #: the "CRC and other frameworks" table: written on another branch; shown only when committed
 COMPARISON = DATA / "comparison.json"
+#: the tag of a cell tested here, the point of that table (``flood_lab.comparison``)
+TESTED_TAG = COMPARISON_TAGS["tested"]
 #: building routes of exposures.csv in the order the page lists them, with how each is valued
 ROUTES = (
     ("nsi", "NSI val_struct"),
@@ -211,22 +214,40 @@ def _family_name(fam: str) -> str:
 def comparison_block(path: Path = COMPARISON) -> dict[str, Any] | None:
     """The "CRC and other frameworks" table, when ``comparison.json`` is committed, else None.
 
-    Shape: ``{"columns": [...], "rows": [{...}], "source": "docs/research/..."}``; a column is a
-    key string (its own label) or ``{"key": ..., "label": ...}``; a row maps keys to text."""
+    The file is ``python -m flood_lab.comparison``'s output: ``columns`` (header strings, the
+    framework first), ``rows`` (``{"framework", "cells": [{"text", "tag", "refs"}]}``, one cell per
+    column after the first), ``tags`` (the tag names a cell may carry), ``source`` (the note) and
+    ``note``. References are not resolved here: the page links the note."""
     if not path.is_file():
         return None
     doc = json.loads(path.read_text(encoding="utf-8"))
-    cols = doc.get("columns")
-    rows = doc.get("rows")
-    if not isinstance(cols, list) or not cols or not isinstance(rows, list):
+    columns, rows, tags = doc.get("columns"), doc.get("rows"), doc.get("tags")
+    if not (isinstance(columns, list) and len(columns) > 1 and isinstance(rows, list)):
         raise ValueError(f"{path.name}: needs a list 'columns' and a list 'rows'")
-    columns = [
-        {"key": c, "label": c} if isinstance(c, str) else {"key": c["key"], "label": c["label"]}
-        for c in cols
-    ]
-    if not all(isinstance(r, dict) for r in rows):
-        raise ValueError(f"{path.name}: every row must be an object")
-    return {"columns": columns, "rows": rows, "source": str(doc.get("source", ""))}
+    if not isinstance(tags, list) or not tags:
+        raise ValueError(f"{path.name}: needs a list 'tags'")
+    out = []
+    for row in rows:
+        cells = row.get("cells") if isinstance(row, dict) else None
+        if not isinstance(cells, list) or len(cells) != len(columns) - 1:
+            raise ValueError(f"{path.name}: row {row!r:.60} needs one cell per column")
+        for cell in cells:
+            if cell.get("tag") not in tags:
+                raise ValueError(f"{path.name}: unknown tag {cell.get('tag')!r}")
+        out.append(
+            {
+                "framework": str(row["framework"]),
+                "cells": [{"text": str(c["text"]), "tag": c["tag"]} for c in cells],
+            }
+        )
+    return {
+        "columns": [str(c) for c in columns],
+        "rows": out,
+        "tags": tags,
+        "tested_tag": TESTED_TAG,
+        "source": str(doc.get("source", "")),
+        "note": str(doc.get("note", "")),
+    }
 
 
 def assets_block(root: Path, d: dict[str, Any]) -> dict[str, Any]:
@@ -742,6 +763,11 @@ def asset_captions(page: dict[str, Any]) -> dict[str, str]:
                 if ex["max_depth_m"] - ex["ffh_m"] < ex["curve_lowest_m"]
                 else "."
             )
+        ),
+        "comparison": (
+            "Limit: cells not tested here were read at each project's own documentation on "
+            "2026-11-29 and are unverified until checked by a second reader; no ranking is "
+            "intended."
         ),
         "components": (
             f"{a['schematics']['substation']['name']} as three subsystems: {shares} of the "

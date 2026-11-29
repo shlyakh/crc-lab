@@ -151,3 +151,16 @@ svg.flow-edges path.on { stroke: var(--ink); opacity: 1; stroke-width: 2; }
 #example-table td { white-space: normal; vertical-align: top; }
 #example-table td:last-child { text-align: left; }
 #component-table thead th, #recombination-table thead th { min-width: 64px; }
+/* CRC and other frameworks: one marker per tag; "tested here" stands out */
+.cmp-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--f-s); color: var(--ink-2); margin: var(--s1) 0; }
+.cmp-scroll { max-width: 100%; }
+table.cmp { min-width: 880px; }
+table.cmp td.l, table.cmp th.l { white-space: normal; vertical-align: top; }
+table.cmp tbody th { font-weight: 600; min-width: 110px; }
+table.cmp td { min-width: 130px; }
+table.cmp td.tested { background: #e3f1ea; box-shadow: inset 3px 0 0 var(--ok); font-weight: 600; }
+.cmp-mark { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; border: 1.5px solid var(--ink-2); }
+.cmp-mark.tested { background: var(--ok); border-color: var(--ok); border-radius: 2px; width: 11px; height: 11px; }
+.cmp-mark.t1 { background: var(--ink-2); }
+.cmp-mark.t2 { background: transparent; border-style: dashed; }
+.cmp-mark.t3 { background: transparent; border-color: var(--warn); }

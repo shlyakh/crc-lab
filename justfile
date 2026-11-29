@@ -27,6 +27,7 @@ regen:
     uv run python -m flood_lab.data_cards
     uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
     uv run python -m flood_lab.gallery
+    uv run python -m flood_lab.comparison
     uv run --extra flood python -m flood_lab.page
     uv run python -m data_source_check.build
 
@@ -357,6 +358,10 @@ flood-f5-who-saw *args:
 # Flood lab F11: the draft page's data (site/flood/data/page.json) from committed outputs
 flood-page:
     uv run --extra flood python -m flood_lab.page
+
+# Flood lab Demo 1: the framework comparison's summary table for the page (site/flood/data/comparison.json)
+flood-comparison:
+    uv run python -m flood_lab.comparison
 
 # Flood lab Demo 1: side views of the two asset classes (substation, worked example building), docs and page copies
 flood-assets-figures:

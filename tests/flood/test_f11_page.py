@@ -290,21 +290,41 @@ def test_assets_captions_name_no_person_and_label_the_rate(built: dict) -> None:
         assert "not a FEMA rate" in text[hit.start() : hit.start() + 40]
 
 
+def test_comparison_table_equals_its_file(built: dict) -> None:
+    doc = json.loads(page.COMPARISON.read_text())
+    c = built["assets"]["comparison"]
+    assert c is not None and len(c["rows"]) == len(doc["rows"]) == 14
+    assert c["columns"] == doc["columns"] and c["columns"][0] == "Framework"
+    assert c["tags"] == doc["tags"] and c["tested_tag"] in c["tags"]
+    for got, row in zip(c["rows"], doc["rows"], strict=True):
+        assert got["framework"] == row["framework"]
+        assert [(x["text"], x["tag"]) for x in got["cells"]] == [
+            (x["text"], x["tag"]) for x in row["cells"]
+        ]
+    assert any(x["tag"] == c["tested_tag"] for r in c["rows"] for x in r["cells"])
+    cap = built["captions"]["comparison"]
+    assert cap.startswith("Limit: cells not tested here") and "no ranking is intended" in cap
+
+
 def test_comparison_hook_reads_the_file_when_present(tmp_path) -> None:
     assert page.comparison_block(tmp_path / "comparison.json") is None
+    tags = ["tested here", "read at the source"]
     doc = {
-        "columns": ["framework", {"key": "loss", "label": "Event loss"}],
-        "rows": [{"framework": "CRC", "loss": "extension"}],
+        "columns": ["Framework", "Purpose"],
+        "rows": [{"framework": "CRC", "cells": [{"text": "x", "tag": tags[0], "refs": ["T1"]}]}],
+        "tags": tags,
         "source": "docs/research/framework-comparison.md",
+        "note": "n",
     }
     path = tmp_path / "comparison.json"
     path.write_text(json.dumps(doc))
     got = page.comparison_block(path)
-    assert got["columns"] == [
-        {"key": "framework", "label": "framework"},
-        {"key": "loss", "label": "Event loss"},
-    ]
-    assert got["rows"] == doc["rows"] and got["source"] == doc["source"]
+    assert got["rows"] == [{"framework": "CRC", "cells": [{"text": "x", "tag": tags[0]}]}]
+    assert got["source"] == doc["source"] and got["tested_tag"] == "tested here"
+    doc["rows"][0]["cells"][0]["tag"] = "other"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError):
+        page.comparison_block(path)
     path.write_text(json.dumps({"rows": []}))
     with pytest.raises(ValueError):
         page.comparison_block(path)
