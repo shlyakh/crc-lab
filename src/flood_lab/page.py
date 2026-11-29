@@ -6,7 +6,7 @@ Everything the page at ``site/flood/`` shows comes from this file or from the FP
 (``site/flood/data/f11/rerun.json``), and this file is generated from committed files only: the
 F6, F7 and FA outputs under ``site/flood/data/``, the records under ``site/flood/tests/records/``,
 the facts files, ``curves.yaml`` through F7's modified tables, and the requirements' flow diagram
-(``docs/flood/figures/diagrams/requirements-flow.mmd``). No number is typed here; captions are
+(``docs/flood/figures/diagrams/as-built-flow.mmd``). No number is typed here; captions are
 assembled from the numbers they describe and each states its limit (FP8). Statistics are CRC's
 (``crc_framework.Distribution``), as in F6 and F7; the benefit-cost arithmetic is
 ``benefit_cost``'s. ``flood_lab.check_site`` fails when the committed file differs from what this
@@ -35,7 +35,7 @@ from .risk.measures import FM8_HEIGHT_M
 
 DATA = paths.SITE / "data"
 OUT = DATA / "page.json"
-FLOW = paths.DOCS / "figures" / "diagrams" / "requirements-flow.mmd"
+FLOW = paths.DOCS / "figures" / "diagrams" / "as-built-flow.mmd"
 REQUIREMENTS = paths.DOCS / "requirements.md"
 LIMITS_HEADING = "## 10. Limits to state on the page"
 #: the measures of F7 shown as toggles on the lead-asset card (name, label)
@@ -48,8 +48,8 @@ MEASURES = (
 QUESTION = "FM1_h0.9"
 FT = 0.3048
 FAMILIES = ("low", "high", "williams_min", "bor")
-#: flow-diagram nodes not built yet (plan "Until 4 December": F8 triggers, F9 emulator)
-NOT_BUILT = {"H6": "F9", "T1": "F8", "T2": "F8"}
+#: flow-diagram nodes not built yet (as-built diagram of 2026-11-29: F8 triggers and labels, FV5)
+NOT_BUILT = {"V2": "FV5", "T1": "F8", "T2": "F8", "OUT2": "Demo 2"}
 #: the gallery cards Demo 1 points at (demo plan E4): the calibration (F3) and the marks (F5)
 STAGE_CARDS = ("f3-model", "f5")
 #: the FP10 record changes with every live re-run; the page shows it from its own card instead
@@ -251,7 +251,7 @@ def portfolio_block(f7: dict[str, Any]) -> dict[str, Any]:
 
 
 def flow_block(path: Path = FLOW) -> dict[str, Any]:
-    """The requirements' first flow diagram as groups, nodes, edges and classes (Mermaid read
+    """The as-built flow diagram as groups, nodes, edges and classes (Mermaid read
     for its subgraphs, nodes, edges and ``class`` lines only)."""
     text = path.read_text(encoding="utf-8")
     groups: list[dict[str, Any]] = []
@@ -284,6 +284,11 @@ def flow_block(path: Path = FLOW) -> dict[str, Any]:
         elif m := re.match(r"class ([\w,]+) (\w+)$", line):
             for n in m[1].split(","):
                 classes[n] = m[2]
+    # the diagram's own key (subgraph KEY) is drawn by the page's legend instead
+    for g in [g for g in groups if g["id"] == "KEY"]:
+        for n in g["nodes"]:
+            nodes.pop(n, None)
+        groups.remove(g)
     for n, node in nodes.items():
         node["class"] = classes.get(n, "")
         if n in NOT_BUILT:
@@ -292,9 +297,9 @@ def flow_block(path: Path = FLOW) -> dict[str, Any]:
         "src": "source",
         "own": "flood_lab's own code",
         "solver": "depth solver and its tools",
-        "crc": "CRC 1.0.0 (crc-sdk, crc-framework)",
+        "crc": "CRC 1.1.0 (crc-sdk, crc-framework)",
         "ext": "crc_event_loss: extension of CRC built here (D17)",
-        "emu": "emulator (Tier 2)",
+        "emu": "emulator (F9)",
     }
     return {
         "source": str(path.relative_to(paths.ROOT)),
@@ -443,8 +448,9 @@ def captions(page: dict[str, Any]) -> dict[str, str]:
             "not an estimate; the ratio scales by 1/k for a cost k times larger."
         ),
         "flow": (
-            "The chain of requirements §3: blue sources, orange the depth solver, green CRC "
-            "1.0.0, teal the extension written here, grey flood_lab. Limit: the extension "
+            "The chain as built (2026-11-29; the plan is requirements §3): blue sources, orange "
+            "the depth solver, green CRC 1.1.0, teal the extension written here, grey flood_lab, "
+            "violet the emulator. Limit: the extension "
             "(crc_event_loss) is not part of CRC and has not been reviewed by CRC's authors; "
             "dashed boxes are not built yet."
         ),

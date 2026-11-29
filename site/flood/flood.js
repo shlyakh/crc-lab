@@ -293,7 +293,7 @@ function breakeven(s) {
 }
 
 // ------------------------------------------------------------------------------------- flow
-const FLOW_COLUMNS = [["SRC"], ["HAZ", "CHK"], ["CRC", "EXT"], ["OWN", "OUT"]];
+const FLOW_COLUMNS = [["SRC"], ["HAZ", "CHK"], ["CRC", "EXT"], ["OWN", "OUT", "OUT2"]];
 function flow() {
   const F = D.flow, host = $("flow-diagram");
   const style = (cls) => F.styles[cls] || {};

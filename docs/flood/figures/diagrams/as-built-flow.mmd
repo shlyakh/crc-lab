@@ -45,13 +45,13 @@ flowchart TD
   subgraph OWN["flood_lab"]
     A1["Asset table and curves.yaml;<br/>PLUTO and Hazus substitute values (F6)"]
     R1["Risk figures, bootstrap (F6)"]
-    M1["Measures: raise, wall, dry floodproofing;<br/>break-even cost at 7% and 3.1% (F7)"]
+    M1["Measures: raise, wall, dry floodproofing;<br/>break-even at 7%; 3.1% not a FEMA rate (F7)"]
     M2["Component prototype:<br/>substation as three parts (FA)"]
     T1["Trigger indices, thresholds, payout (F8)"]
     T2["Label fusion and scoring (F8)"]
   end
 
-  OUT1["Demo 1 page (draft), gallery of checks,<br/>one-pager, live re-run in ~1.5 s"]
+  OUT["Demo 1 page (draft), gallery of checks,<br/>one-pager, live re-run in ~1.5 s"]
   OUT2["Demo 2 page"]
 
   S1 --> H1
@@ -80,10 +80,10 @@ flowchart TD
   C4 --> R1
   C4 --> M1
   C1 --> M2
-  R1 --> OUT1
-  M1 --> OUT1
-  M2 --> OUT1
-  V1 --> OUT1
+  R1 --> OUT
+  M1 --> OUT
+  M2 --> OUT
+  V1 --> OUT
   L1 -.-> T1
   H4 -.-> T1
   S4b -.-> T2
@@ -105,7 +105,7 @@ flowchart TD
   class H6 emu
   class C1,C2,C3,C4 crc
   class L1,L2 ext
-  class A1,R1,M1,M2,V1,OUT1 own
+  class A1,R1,M1,M2,V1,OUT own
   class V2,T1,T2,OUT2 todo
   class K1,K2 key
   class K3 todo
@@ -116,4 +116,4 @@ flowchart TD
   style M1 stroke-dasharray:6 4
   style M2 stroke-dasharray:6 4
   style H6 stroke-dasharray:6 4
-  style OUT1 stroke-dasharray:6 4
+  style OUT stroke-dasharray:6 4

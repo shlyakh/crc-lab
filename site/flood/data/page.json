@@ -149,7 +149,7 @@
   "curves": "Damage ratio against depth above ground for the site's four curve families (C-3, chosen by the site's role, C-5), and the same curve under the selected measure. Limit (requirements §10): substation curves disagree by a factor of three to five at 3 m; the families are our construction from published points [P].",
   "depth": "Lead depth (the depth exceeded on 25 m² of the site's open ground [P]) in each catalogue year: CRC's probability that a year's depth exceeds x. Deepest 0.50 m; wet (≥ 0.05 m [P]) in 3.3% of synthetic years. Limit: N = 150 catalogue storms, one per synthetic year, M = 1,000 years; anything rarer than about 1 in 100 years is extrapolation; a reduced-physics model with sewers as a calibrated constant loss rate.",
   "exceedance": "Probability that a year's loss exceeds x (CRC's exceedance), before and after the selected measure, from CRC's distribution of the yearly sums. Limit: mid replacement value [P]; one family at a time; N = 150 catalogue storms, one per synthetic year, M = 1,000 years.",
-  "flow": "The chain of requirements §3: blue sources, orange the depth solver, green CRC 1.0.0, teal the extension written here, grey flood_lab. Limit: the extension (crc_event_loss) is not part of CRC and has not been reviewed by CRC's authors; dashed boxes are not built yet.",
+  "flow": "The chain as built (2026-11-29; the plan is requirements §3): blue sources, orange the depth solver, green CRC 1.1.0, teal the extension written here, grey flood_lab, violet the emulator. Limit: the extension (crc_event_loss) is not part of CRC and has not been reviewed by CRC's authors; dashed boxes are not built yet.",
   "gallery": "One card per check record, generated from the records. Limit: a source marked 'facts confirmed' has had its identity, licence, fields and coverage read from the publisher; only one marked 'values recomputed' has been read a second time by independent code.",
   "loss_curves": "Exceedance of a year's loss, before and after: the lead substation and the second site under the selected raise, and the study area's buildings under dry floodproofing 0.9 m [P] (FM8, reading 'zero', an open question). Limit: mid values [P]; buildings left out of the sums are named in F6 (488); N = 150 catalogue storms, one per synthetic year, M = 1,000 years.",
   "loss_rp": "Loss in the year at 1 in 10, 100 and 500 years, tools' convention (the largest loss with P(L ≥ x) ≥ 1/T), at the mid replacement value [P], dollars shown as the range over the four families. Limit: N = 150 catalogue storms, one per synthetic year, M = 1,000 years; 1 in 500 rests on a handful of runs.",
@@ -217,83 +217,73 @@
     false
    ],
    [
-    "S2b",
+    "S3",
     "H2",
     false
    ],
    [
-    "S2",
-    "H3",
-    false
-   ],
-   [
-    "S2c",
-    "H3",
+    "H2",
+    "H1",
     false
    ],
    [
     "S2b",
-    "T2",
+    "H3",
     false
    ],
    [
     "H1",
-    "H3",
+    "H4",
     false
    ],
    [
-    "H2",
-    "H3",
+    "S2",
+    "H4",
     false
    ],
    [
-    "S3",
+    "H3",
     "H4",
     false
    ],
    [
     "H4",
-    "H3",
-    false
-   ],
-   [
-    "H3",
     "H5",
+    false
+   ],
+   [
+    "H4",
+    "V1",
+    false
+   ],
+   [
+    "S4",
+    "V1",
+    false
+   ],
+   [
+    "S4b",
+    "V2",
+    true
+   ],
+   [
+    "H4",
+    "H6",
     false
    ],
    [
     "H3",
     "H6",
-    true
+    false
    ],
    [
     "H6",
     "L1",
-    true
-   ],
-   [
-    "H3",
-    "V1",
     false
    ],
    [
-    "S4",
-    "V1",
-    false
-   ],
-   [
-    "H5",
-    "C1",
-    false
-   ],
-   [
-    "S3",
-    "C5",
-    false
-   ],
-   [
-    "S4",
-    "C5",
+    "H4",
+    "C3",
     false
    ],
    [
@@ -308,31 +298,21 @@
    ],
    [
     "A1",
-    "C2",
+    "C1",
     false
    ],
    [
-    "H3",
-    "C3",
-    false
-   ],
-   [
+    "H5",
     "C2",
-    "C3",
     false
    ],
    [
     "C1",
-    "C4",
+    "C2",
     false
    ],
    [
     "C2",
-    "C4",
-    false
-   ],
-   [
-    "C3",
     "L1",
     false
    ],
@@ -343,47 +323,37 @@
    ],
    [
     "L2",
-    "C6",
+    "C4",
     false
    ],
    [
     "C4",
-    "C6",
+    "R1",
     false
    ],
    [
-    "C6",
-    "L3",
+    "C4",
+    "M1",
     false
    ],
    [
-    "L2",
-    "L4",
+    "C1",
+    "M2",
     false
    ],
    [
-    "L4",
+    "R1",
     "OUT",
     false
    ],
    [
-    "H3",
-    "T1",
+    "M1",
+    "OUT",
     false
    ],
    [
-    "S4",
-    "T2",
-    false
-   ],
-   [
-    "T1",
-    "T2",
-    false
-   ],
-   [
-    "L1",
-    "T2",
+    "M2",
+    "OUT",
     false
    ],
    [
@@ -392,18 +362,33 @@
     false
    ],
    [
-    "C6",
-    "OUT",
-    false
+    "L1",
+    "T1",
+    true
    ],
    [
-    "L3",
-    "OUT",
-    false
+    "H4",
+    "T1",
+    true
+   ],
+   [
+    "S4b",
+    "T2",
+    true
+   ],
+   [
+    "T1",
+    "T2",
+    true
    ],
    [
     "T2",
-    "OUT",
+    "OUT2",
+    true
+   ],
+   [
+    "H6",
+    "OUT2",
     false
    ]
   ],
@@ -414,13 +399,13 @@
      "S1",
      "S2",
      "S2b",
-     "S2c",
      "S3",
      "S4",
+     "S4b",
      "S5",
      "S6"
     ],
-    "title": "Sources: facts confirmed in F0 (FS6)"
+    "title": "Sources (facts confirmed, F0 and F2)"
    },
    {
     "id": "HAZ",
@@ -432,14 +417,15 @@
      "H5",
      "H6"
     ],
-    "title": "Hazard: depth on the project grid"
+    "title": "Hazard: depth on the 5 m grid of the 4 km square"
    },
    {
     "id": "CHK",
     "nodes": [
-     "V1"
+     "V1",
+     "V2"
     ],
-    "title": "Checks on depth (FV)"
+    "title": "Checks on depth (F5)"
    },
    {
     "id": "CRC",
@@ -447,11 +433,9 @@
      "C1",
      "C2",
      "C3",
-     "C4",
-     "C5",
-     "C6"
+     "C4"
     ],
-    "title": "CRC 1.0.0 (crc-sdk, crc-framework)"
+    "title": "CRC 1.1.0 (crc-sdk, crc-framework)"
    },
    {
     "id": "EXT",
@@ -459,14 +443,15 @@
      "L1",
      "L2"
     ],
-    "title": "crc_event_loss: extension of CRC, offered upstream later (D17)"
+    "title": "crc_event_loss: extension of CRC (F6)"
    },
    {
     "id": "OWN",
     "nodes": [
      "A1",
-     "L3",
-     "L4",
+     "R1",
+     "M1",
+     "M2",
      "T1",
      "T2"
     ],
@@ -478,11 +463,18 @@
      "OUT"
     ],
     "title": ""
+   },
+   {
+    "id": "OUT2",
+    "nodes": [
+     "OUT2"
+    ],
+    "title": ""
    }
   ],
   "legend": {
-   "crc": "CRC 1.0.0 (crc-sdk, crc-framework)",
-   "emu": "emulator (Tier 2)",
+   "crc": "CRC 1.1.0 (crc-sdk, crc-framework)",
+   "emu": "emulator (F9)",
    "ext": "crc_event_loss: extension of CRC built here (D17)",
    "own": "flood_lab's own code",
    "solver": "depth solver and its tools",
@@ -493,227 +485,217 @@
     "class": "own",
     "id": "A1",
     "label": [
-     "assets_oed.csv, curves.yaml (FD6, FR1)"
+     "Asset table and curves.yaml;",
+     "PLUTO and Hazus substitute values (F6)"
     ]
    },
    "C1": {
     "class": "crc",
     "id": "C1",
     "label": [
-     "Dataset.from_raster, from_quantiles",
-     "depth-frequency curves"
+     "Impact.tabulated:",
+     "damage curves and the measures"
     ]
    },
    "C2": {
     "class": "crc",
     "id": "C2",
     "label": [
-     "Impact.tabulated",
-     "damage curves and measures"
+     "evaluate: damage ratio",
+     "per storm and asset"
     ]
    },
    "C3": {
     "class": "crc",
     "id": "C3",
     "label": [
-     "Impact.evaluate",
-     "damage ratio per event and asset"
+     "Depth-frequency curves per cell",
+     "(from_quantiles)"
     ]
    },
    "C4": {
     "class": "crc",
     "id": "C4",
     "label": [
-     "complete + Impact.expectation,",
-     "evaluate(...).impact(...)",
-     "expected annual damage, loss at a return period"
-    ]
-   },
-   "C5": {
-    "class": "crc",
-    "id": "C5",
-    "label": [
-     "Layer, Observations",
-     "city maps, FloodNet (FS1, FS3)"
-    ]
-   },
-   "C6": {
-    "class": "crc",
-    "id": "C6",
-    "label": [
-     "Distribution.empirical",
-     "exceedance curve, VaR, CVaR,",
-     "expected annual loss (FR5)"
+     "Distribution: exceedance, VaR, CVaR,",
+     "expected annual loss"
     ]
    },
    "H1": {
     "class": "solver",
     "id": "H1",
     "label": [
-     "HydroMT-SFINCS",
-     "model build (FH2)"
+     "HydroMT-SFINCS model build (F3)"
     ]
    },
    "H2": {
     "class": "solver",
     "id": "H2",
     "label": [
-     "RainyDay",
-     "storm catalogue (FH5)"
+     "Drainage allowance calibrated, 30 mm/h (F3)"
     ]
    },
    "H3": {
     "class": "solver",
     "id": "H3",
     "label": [
-     "SFINCS solver",
-     "replays, catalogue runs,",
-     "design storms (FH4 to FH6)"
+     "RainyDay: 1,000 synthetic years (F4)"
     ]
    },
    "H4": {
-    "class": "own",
+    "class": "solver",
     "id": "H4",
     "label": [
-     "flood_lab",
-     "drainage calibration (FH3)"
+     "SFINCS: 150 catalogue runs",
+     "and the two replays (F3, F4)"
     ]
    },
    "H5": {
-    "class": "own",
+    "class": "solver",
     "id": "H5",
     "label": [
-     "flood_lab",
-     "depth frequency per cell (FH7)"
+     "Depth at each asset:",
+     "point route (main), grid route (comparison)"
     ]
    },
    "H6": {
     "class": "emu",
     "id": "H6",
     "label": [
-     "Emulator, PyTorch",
-     "more synthetic years (FE, Tier 2)"
-    ],
-    "not_built": "F9"
+     "Emulator v3, PyTorch (F9):",
+     "corrects the nearest solver run,",
+     "fills the 850 unrun years"
+    ]
    },
    "L1": {
     "class": "ext",
     "id": "L1",
     "label": [
-     "Event set, event-loss table (FR4, FR10)"
+     "Event set with year weights,",
+     "event-loss table"
     ]
    },
    "L2": {
     "class": "ext",
     "id": "L2",
     "label": [
-     "Sums per event and per year,",
-     "attribution, dependence brackets",
-     "(FR5, FR6, FR10)"
+     "Sums per year, shares per asset,",
+     "dependence brackets"
     ]
    },
-   "L3": {
+   "M1": {
     "class": "own",
-    "id": "L3",
+    "id": "M1",
     "label": [
-     "Measures: benefit-cost,",
-     "outage cost (FM)"
+     "Measures: raise, wall, dry floodproofing;",
+     "break-even at 7%; 3.1% not a FEMA rate (F7)"
     ]
    },
-   "L4": {
+   "M2": {
     "class": "own",
-    "id": "L4",
+    "id": "M2",
     "label": [
-     "Bootstrap over synthetic years (FR8)"
+     "Component prototype:",
+     "substation as three parts (FA)"
     ]
    },
    "OUT": {
     "class": "own",
     "id": "OUT",
     "label": [
-     "Page, gallery of checks, investment one-pagers (FP)"
+     "Demo 1 page (draft), gallery of checks,",
+     "one-pager, live re-run in ~1.5 s"
+    ]
+   },
+   "OUT2": {
+    "class": "todo",
+    "id": "OUT2",
+    "label": [
+     "Demo 2 page"
+    ],
+    "not_built": "Demo 2"
+   },
+   "R1": {
+    "class": "own",
+    "id": "R1",
+    "label": [
+     "Risk figures, bootstrap (F6)"
     ]
    },
    "S1": {
     "class": "src",
     "id": "S1",
     "label": [
-     "Lidar terrain, land cover"
+     "Lidar terrain 1 m, building footprints (F1)"
     ]
    },
    "S2": {
     "class": "src",
     "id": "S2",
     "label": [
-     "MRMS radar rainfall, 0.01° hourly",
-     "replays of Ida and 2023-09-29 (FH4)"
+     "MRMS radar rain: Ida 2021 and 2023-09-29 replays"
     ]
    },
    "S2b": {
     "class": "src",
     "id": "S2b",
     "label": [
-     "NOAA AORC v1.1, 30 arc-second hourly, 2002 to 2025",
-     "record for the storm catalogue (FH5),",
-     "claim dates (FT5); CH-17"
-    ]
-   },
-   "S2c": {
-    "class": "src",
-    "id": "S2c",
-    "label": [
-     "NOAA Atlas 14",
-     "return periods of the city's storms,",
-     "design storms (FH6)"
+     "NOAA AORC hourly rain 2002–2025",
+     "record for the storm catalogue"
     ]
    },
    "S3": {
     "class": "src",
     "id": "S3",
     "label": [
-     "NYC stormwater flood maps"
+     "NYC stormwater flood maps",
+     "(drainage calibration)"
     ]
    },
    "S4": {
     "class": "src",
     "id": "S4",
     "label": [
-     "Observations of flooding",
-     "USGS high-water marks, FloodNet,",
-     "Groundsource, 311, Storm Events, NFIP claims"
+     "USGS high-water marks, FloodNet sensors"
+    ]
+   },
+   "S4b": {
+    "class": "src",
+    "id": "S4b",
+    "label": [
+     "Groundsource, 311, Storm Events,",
+     "NFIP claims (labels for Demo 2)"
     ]
    },
    "S5": {
     "class": "src",
     "id": "S5",
     "label": [
-     "Assets",
-     "OSM substations, building elevations,",
-     "National Structure Inventory"
+     "Assets: OSM substations, NSI,",
+     "PLUTO, building elevations"
     ]
    },
    "S6": {
     "class": "src",
     "id": "S6",
     "label": [
-     "Damage curves, costs",
-     "Hazus, Nirandjan, Williams, Bor,",
-     "ICE Calculator, FEMA rates"
+     "Curves and costs: Hazus 6/7 and 2.1, Nirandjan,",
+     "Williams, Bor; MISO MTEP24, USACE CWCCIS, FEMA 7%"
     ]
    },
    "T1": {
-    "class": "own",
+    "class": "todo",
     "id": "T1",
     "label": [
-     "Trigger indices, payout (FT1 to FT4)"
+     "Trigger indices, thresholds, payout (F8)"
     ],
     "not_built": "F8"
    },
    "T2": {
-    "class": "own",
+    "class": "todo",
     "id": "T2",
     "label": [
-     "Fused labels, basis risk (FT5 to FT7)"
+     "Label fusion and scoring (F8)"
     ],
     "not_built": "F8"
    },
@@ -721,43 +703,69 @@
     "class": "own",
     "id": "V1",
     "label": [
-     "flood_lab",
-     "model against marks and sensors,",
-     "who saw the flood"
+     "Model against marks and sensors",
+     "(reported, not judged)"
     ]
+   },
+   "V2": {
+    "class": "todo",
+    "id": "V2",
+    "label": [
+     "Who saw the flood (FV5)"
+    ],
+    "not_built": "FV5"
    }
   },
-  "source": "docs/flood/figures/diagrams/requirements-flow.mmd",
+  "source": "docs/flood/figures/diagrams/as-built-flow.mmd",
   "styles": {
    "crc": {
     "color": "#111",
     "fill": "#dcfce7",
-    "stroke": "#15803d"
+    "stroke": "#15803d",
+    "stroke-width": "2px"
    },
    "emu": {
     "color": "#111",
     "fill": "#ede9fe",
-    "stroke": "#6d28d9"
+    "stroke": "#6d28d9",
+    "stroke-width": "2px"
    },
    "ext": {
     "color": "#111",
     "fill": "#ccfbf1",
-    "stroke": "#0f766e"
+    "stroke": "#0f766e",
+    "stroke-width": "2px"
+   },
+   "key": {
+    "color": "#111",
+    "fill": "#ffffff",
+    "stroke": "#4b5563",
+    "stroke-width": "2px"
    },
    "own": {
     "color": "#111",
     "fill": "#e5e7eb",
-    "stroke": "#4b5563"
+    "stroke": "#4b5563",
+    "stroke-width": "2px"
    },
    "solver": {
     "color": "#111",
     "fill": "#ffedd5",
-    "stroke": "#c2410c"
+    "stroke": "#c2410c",
+    "stroke-width": "2px"
    },
    "src": {
     "color": "#111",
     "fill": "#dbeafe",
-    "stroke": "#1d4ed8"
+    "stroke": "#1d4ed8",
+    "stroke-width": "2px"
+   },
+   "todo": {
+    "color": "#6b7280",
+    "fill": "#f9fafb",
+    "stroke": "#9ca3af",
+    "stroke-dasharray": "2 3",
+    "stroke-width": "1px"
    }
   }
  },

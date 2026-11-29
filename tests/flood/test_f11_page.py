@@ -94,12 +94,14 @@ def test_captions_state_limits_and_label_the_rate(built: dict) -> None:
 
 def test_flow_diagram_has_every_node_and_edge_of_the_source(built: dict) -> None:
     text = page.FLOW.read_text()
+    key = set(re.findall(r'^\s*(K\d+)\["', text, re.M))
     ids = set(re.findall(r'^\s*(\w+)\["', text, re.M)) - {g["id"] for g in built["flow"]["groups"]}
+    ids -= key | {"KEY"}
     assert ids <= set(built["flow"]["nodes"])
     arrows = len(re.findall(r"^\s*\w+ (?:-->|-\.->) \w+$", text, re.M))
     assert len(built["flow"]["edges"]) == arrows
     assert all(n["class"] for n in built["flow"]["nodes"].values())
-    assert {"T1", "T2", "H6"} <= {k for k, n in built["flow"]["nodes"].items() if "not_built" in n}
+    assert {"T1", "T2", "V2"} <= {k for k, n in built["flow"]["nodes"].items() if "not_built" in n}
 
 
 def test_limits_are_read_from_requirements(built: dict) -> None:
