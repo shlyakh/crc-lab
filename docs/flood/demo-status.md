@@ -39,8 +39,8 @@ Read from the top:
 | E1 lead-substation card | Hudson Avenue (138 kV; deepest in the Ida replay, 0.415 m). Depth frequency, four curve families, loss before and after; toggles for raise 0.3 m and 0.9 m and the 1.2 m wall | Built, draft page | `site/flood/` on `flood/f11a` |
 | E2 break-even chart | Benefit-cost ratio against replacement value, at 7% and at 3.1% ("not a FEMA rate"), placeholder range shaded; cost slider labelled "axis value, not an estimate" | Built | page |
 | E3 source table | One row per source, "facts confirmed" and "values recomputed" named apart | Built | page and gallery |
-| E4 stage card | The plan names F3 or F5. F3's card shows **fail**: CSI against the city maps is 0.18 and 0.26 raw, and three monotonicity cases fail. F5's card is "reported, not judged" | Yuri's choice | gallery |
-| E5 one finding | Chosen by Yuri. Candidate: CRC's lower quantile is one rank below the 1-in-T convention of Oasis and OpenQuake: $2,299.7 M against $2,379.0 M at 1 in 100. An independent hand recomputation also caught that the report had labelled the second as CRC's | Yuri's choice | F6 report |
+| E4 stage card | F3 calibration card (Yuri, 2026-11-29). Its badge is **fail**, and both reasons are known. CSI against the city maps is 0.31 and 0.41, against a proposed 0.5; Yuri accepted this as the best fit at the F3 stop. Monotonicity passes at the frozen 30 mm/h and fails only at three unused loss rates, where 2 to 4 cells are at most 3.8 mm deeper with less rain | Chosen | gallery, `f3-model` |
+| E5 one finding | Open. Yuri prefers not to show one of the lab's own errors. Candidates about a source or CRC: the FloodNet clock (F2), or CRC's quantile convention (F6) | Yuri's choice | F2 report, F6 report |
 | E6 flow diagram | The diagram above, CRC's steps in green | Built; the page draws it (93885bc) | page, this file |
 | E7 `crc_event_loss` | Design note, interface, portfolio loss curve | Built (in `main` since F6, first part; the risk figures are on the branch) | `docs/crc-event-loss-for-reviewers.md`, F6 report |
 | E8 component prototype | Three components with MISO-based value shares (an assumption: MISO is not a New York provider); a raise of one component; the recombination test | Built; not on the page, so it is shown from the report figures | `FA-components.md`, `figures/fa/` |
@@ -56,7 +56,7 @@ Read from the top:
 
 - Yuri's go to merge the branches, and deployment.
 - Switch the page to the as-built diagram, then record the walk-through again.
-- Yuri's choices for E4 and E5.
+- Yuri's choice for E5.
 - Yuri's answers on the open points that change Demo 1 numbers or wording:
   - the 5 cm dry threshold, which moves every building figure;
   - the dry-floodproofing reading;
