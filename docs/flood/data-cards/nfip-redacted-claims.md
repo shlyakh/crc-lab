@@ -2,7 +2,7 @@
 
 # Data card: OpenFEMA NFIP Redacted Claims (v3, entity NfipClaims)
 
-Level of check (FS7): **facts checked: 4 confirmed, 3 read with no claim, 1 not checked**. Facts read from the primary source on 2026-11-25 in stage F0: 7 confirmed, 0 differs, 1 not checked, 5 not applicable. Of the confirmed, 3 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
+Level of check (FS7): **facts checked: 5 confirmed, 4 read with no claim, 1 not checked**. Facts read from the primary source on 2026-11-25 in stage F0: 9 confirmed, 0 differs, 1 not checked, 7 not applicable. Of the confirmed, 4 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
 
 | | |
 | --- | --- |
@@ -23,6 +23,8 @@ Paths are relative to `data/cache/flood/` (not committed).
 | nfip/nfip\_queries\_log.json | 20,622 | 616c1284548951aa6702f7777d1c39121e99d75e222e7f19f050114876745f0a | 2026-11-25T17:02:26Z | local log of the six queries (urls, counts, per-day tallies) |
 | nfip/dataset\_meta.json | 5,609 | 31b03a7542782d1ad8e358b77b7c41f1e772fcfff251755bd97a77fe9bb222b6 | 2026-11-25T17:01:15Z | <https://www.fema.gov/api/open/v1/OpenFemaDataSets?$filter=contains(name,%27Claims%27)> |
 | nfip/fields\_v3.json | 67,549 | d9df1404eb920a7747d534db5556037e66abb56118a4e4361e756412bebd1428 | 2026-11-25T17:01:30Z | https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?$filter=openFemaDataSet%20eq%20&\#x27;NfipClaims&\#x27;%20and%20datasetVersion%20eq%203&amp;$top=1000 |
+| nfip/f8/kings-2016-2025/page\_1.json | 1,762,368 | 06332919e221260e05f6d226c12549be74c572b1cee3e2932a6fb14673b97598 | 2026-11-29T14:20:08Z | <https://www.fema.gov/api/open/v3/NfipClaims?%24filter=state%20eq%20%27NY%27%20and%20countyCode%20eq%20%2736047%27%20and%20dateOfLoss%20ge%20%272016-01-01T00%3A00%3A00.000z%27%20and%20dateOfLoss%20lt%20%272026-01-01T00%3A00%3A00.000z%27&%24orderby=dateOfLoss%2Cid&%24count=true&%24top=1000&%24skip=0> |
+| nfip/f8/kings-2016-2025/query.json | 1,193 | 40f4e516eb1147f3a08c58b35728e14283d20c20a8017ea1482340f62fe4af9d | 2026-11-29T14:20:08Z | local record of the F8 query (endpoint, filter, URLs, metadata count, rows received, asOfDate values) |
 
 ## Known biases
 
@@ -47,6 +49,10 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 | claims kings queens 2021-09-02 | – | Claims with dateOfLoss on 2021-09-02: Kings 37, Queens 43 (total 80). Window 2021-08-30 to 2021-09-05 inclusive: Kings 239, Queens 271 (total 510). Per day, Kings: 2021-08-30:1, 08-31:2, 09-01:199, 09-02:37; Queens: 2021-08-31:3, 09-01:220, 09-02:43, 09-03:4, 09-05:1. | not applicable | <https://www.fema.gov/api/open/v3/NfipClaims> | Window end for the query is exclusive (next day 00:00). A county filter on countyCode may include claims whose property lies in a neighbouring county (field text); coordinates are too coarse to check. September 2021 windows overlap: the two windows share 2021-08-30 to 2021-09-04. |
 | claims kings queens 2023-09-29 | – | Claims with dateOfLoss on 2023-09-29: Kings 167, Queens 203 (total 370). Window 2023-09-26 to 2023-10-02 inclusive: Kings 200, Queens 229 (total 429). Per day, Kings: 2023-09-26:2, 09-27:1, 09-28:24, 09-29:167, 09-30:4, 10-01:1, 10-02:1; Queens: 2023-09-27:2, 09-28:5, 09-29:203, 09-30:19. | not applicable | <https://www.fema.gov/api/open/v3/NfipClaims> | Window end for the query is exclusive (next day 00:00). A county filter on countyCode may include claims whose property lies in a neighbouring county (field text); coordinates are too coarse to check. |
 | claims cause and amounts | – | Claims dated 2021-09-01: Kings 199 (cause 4 rainfall 142, 2 river 17, 0 other 35, 1 tidal 3, empty 2), Queens 220 (4:193, 2:14, 0:8, 1:3, empty 2); netBuildingPaymentAmount summed over claims dated 2021-09-01: Kings $5,176,567.48, Queens $6,943,046.28. 2021-09-02: Kings 37 / $666,584.92, Queens 43 / $2,094,473.84. 2023-09-29: Kings 167 / $3,590,937.84, Queens 203 / $3,438,078.13. | not applicable | file nfip/nfip\_queries\_log.json (script f0/scripts/nfip\_fetch.py) | Other cause tallies (claims dated on the target day): 2021-09-02 Kings 4:28, 0:3, 1:2, 2:4, Queens 4:35, 2:5, 1:2, 0:1; 2023-09-29 Kings 4:147, 0:12, 2:2, 1:5, empty 1, Queens 4:175, 0:12, 3:1, 1:4, 2:9, empty 2. |
+| claims kings 2016 2025 | – | F8 fetch (2026-11-29): 710 claims with state NY, countyCode 36047 (Kings) and dateOfLoss from 2016-01-01 to 2025-12-31 inclusive; the API&\#x27;s metadata.count was 710 and 710 rows (710 distinct ids) came back in one page of $top=1000. Every row has asOfDate 2026-11-16T00:00:00.000Z. First dateOfLoss 2016-01-10, last 2025-10-31. Per year: 2016 20, 2017 15, 2018 25, 2019 10, 2020 22, 2021 300, 2022 49, 2023 220, 2024 16, 2025 33. Claims dated 2021-09-01: 199, 2021-09-02: 37, 2023-09-29: 167 (the same as the F0 window queries). causeOfDamage: 4 494, 0 133, 2 35, 1 35, empty 13; no value holds more than one code. | not applicable | <https://www.fema.gov/api/open/v3/NfipClaims?%24filter=state%20eq%20%27NY%27%20and%20countyCode%20eq%20%2736047%27%20and%20dateOfLoss%20ge%20%272016-01-01T00%3A00%3A00.000z%27%20and%20dateOfLoss%20lt%20%272026-01-01T00%3A00%3A00.000z%27&%24orderby=dateOfLoss%2Cid&%24count=true&%24top=1000&%24skip=0> | The metadata states no largest page size; it echoes the $top asked (a probe with $top=20000 also returned all 710 rows). The loader pages by $skip = rows received until metadata.count is reached and refuses a mismatch. Raw page and query.json: nfip/f8/kings-2016-2025/. |
+| date of loss is a day f8 | – | All 710 dateOfLoss values of the F8 fetch have the form YYYY-MM-DDT00:00:00.000Z. They are read as the calendar day written (the first ten characters), not converted from UTC to New York time. | read, no claim | https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?$filter=openFemaDataSet%20eq%20&\#x27;NfipClaims&\#x27;%20and%20datasetVersion%20eq%203&amp;$top=1000 | Converting midnight UTC to New York time would move every claim to the day before; the field text says the time is a default, not an observation. |
+| block group and coordinates f8 | Coordinates are rounded to 0.1 degree; the census block group is given \[requirements section 14, NFIP row\] | Of 710 claims, 709 carry a 12-digit censusGeoid starting 36047; one (id 11795924, dateOfLoss 2023-09-29) has none and cannot be placed. latitude takes only 40.6 (397) and 40.7 (313), longitude only -74.0 (432) and -73.9 (278): one decimal place. | confirmed | <https://www.fema.gov/api/open/v3/NfipClaims> | – |
+| geoid vintage | – | Neither census vintage holds every Kings geoid of the claims. Of 315 distinct geoids, 291 are 2010 block groups and 299 are 2020 block groups (TIGERweb, Kings County: 2,085 block groups in 2010, 2,156 in 2020; 1,954 geoids in both). 24 are 2020-only (e.g. 360470053011, 360470579012) and 16 are 2010-only (e.g. 360470053002, 360470563001); every geoid is in at least one vintage. The two kinds are mixed at every date (2010-only geoids from 2018 to 2023, 2020-only from 2018 to 2025). With a geoid looked up in 2020 first, then 2010: 681 claims placed on 2020 polygons, 28 on 2010 polygons, 1 not placed. For the 1,954 geoids in both vintages, the study-area verdicts (representative point inside; polygon intersects) are the same under either vintage; 82 of them have areas that differ by more than 1% between vintages. | not applicable | <https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8> | The field text says only &quot;census block&quot;; it does not name a vintage. A geoid in both vintages may name a different polygon in each; for placement in the study area this made no difference here. |
 
 ### Passages
 
@@ -125,5 +131,29 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 <details><summary>Passage: claims cause and amounts</summary>
 
 <pre>fields sum_net_building_paid_target_day and causeOfDamage per query in nfip_queries_log.json; sums are of netBuildingPaymentAmount (null counted as 0)</pre>
+
+</details>
+
+<details><summary>Passage: claims kings 2016 2025</summary>
+
+<pre>metadata: {&quot;top&quot;: 1000, &quot;skip&quot;: 0, &quot;orderby&quot;: &quot;dateOfLoss ASC, id ASC&quot;, &quot;entityname&quot;: &quot;NfipClaims&quot;, &quot;version&quot;: &quot;v3&quot;, &quot;count&quot;: 710, &quot;rundate&quot;: &quot;2026-11-29T14:20:08.030Z&quot;}; rows received 710; asOfDate values seen: 2026-11-16T00:00:00.000Z</pre>
+
+</details>
+
+<details><summary>Passage: date of loss is a day f8</summary>
+
+<pre>dateOfLoss datetime &quot;Date on which water first entered the insured building. When time is not specified in the field, it will default to T00:00:00.000Z&quot;</pre>
+
+</details>
+
+<details><summary>Passage: block group and coordinates f8</summary>
+
+<pre>rows of nfip/f8/kings-2016-2025/page_1.json: censusGeoid length 12 for 709 rows, null for 1; latitude values {40.6, 40.7}; longitude values {-74.0, -73.9}</pre>
+
+</details>
+
+<details><summary>Passage: geoid vintage</summary>
+
+<pre>membership of the claims&#x27; 315 distinct Kings geoids in GEOID of bg2010_36047.geojson (291) and bg2020_36047.geojson (299); lists in nfip/f8/summary.json, geoid.vintage_check</pre>
 
 </details>

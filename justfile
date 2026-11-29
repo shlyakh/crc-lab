@@ -388,3 +388,15 @@ flood-f9 PRED="eval" TAG="eval":
 # Flood lab F9: fetch the emulator's weights from the GitHub release and install them as tag "release"
 flood-f9-weights:
     uv run python -m flood_lab.emulator.weights fetch
+
+# Flood lab F8: the label downloads (311 2016-2025, Storm Events 2016-2025) and the NFIP claims; network, cached
+flood-f8-fetch:
+    uv run --extra flood python -m flood_lab.triggers.fetch
+    uv run --extra flood python -m flood_lab.sources.nfip
+
+# Flood lab F8: indices of every synthetic year, triggers, labels, fusion, scores, figures, record, gallery
+flood-f8:
+    uv run --extra flood python -m flood_lab.triggers.years
+    uv run --extra flood python -m flood_lab.triggers.run
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f8_triggers
+    uv run python -m flood_lab.gallery

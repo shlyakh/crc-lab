@@ -81,11 +81,11 @@ verdict_note = ""
 [[fact]]
 name = "licence"
 claimed = ""
-observed = "The arXiv licence of this submission was not read (the abs page was fetched but the licence line was not extracted)."
-outcome = "not checked"
+observed = "Creative Commons Attribution 4.0 (CC BY 4.0), as the abs page's licence link states (read in F8, 2026-11-29, from the abs page saved on 2026-11-25; the page fetched again on 2026-11-29 has the same sha256)."
+outcome = "confirmed"
 source_url = "https://arxiv.org/abs/2607.16050"
-passage = "not extracted"
-note = ""
+passage = "<div class=\"abs-license\"><a href=\"http://creativecommons.org/licenses/by/4.0/\" title=\"Rights to this article\" class=\"has_license\"> ... <span>view license</span></a></div>"
+note = "Until F8 this fact was not checked (the licence line had not been extracted)."
 verdict_note = ""
 
 [[fact]]
@@ -127,6 +127,23 @@ source_url = "https://arxiv.org/abs/2607.16050"
 passage = ""
 note = ""
 verdict_note = ""
+
+[[fact]]
+name = "peer_review_f8"
+claimed = "Confirmed from the preprint. It is not peer reviewed; say so (section 9, item 9)"
+observed = "Read again on 2026-11-29 (F8): the arXiv API lists one version only (entry id http://arxiv.org/abs/2607.16050v1, published and updated 2026-07-17T15:27:47Z) and carries no arxiv:journal_ref or arxiv:doi element; the abs page shows only [v1] in its submission history and the arXiv-assigned DOI 10.48550/arXiv.2607.16050, no journal reference. The rule text and the shares (facts rule_text and shares) rest on that same v1."
+outcome = "confirmed"
+source_url = "https://export.arxiv.org/api/query?id_list=2607.16050"
+passage = "<id>http://arxiv.org/abs/2607.16050v1</id> <updated>2026-07-17T15:27:47Z</updated> <published>2026-07-17T15:27:47Z</published> (no arxiv:journal_ref, no arxiv:doi)"
+note = "Absence of a journal record is not proof of absence. F8 states that the rule comes from a preprint that is not peer reviewed."
+verdict_note = ""
+
+[[file]]
+path = "nyc-parametric-pilot/arxiv_api3.xml"
+url = "https://export.arxiv.org/api/query?id_list=2607.16050"
+bytes = 3264
+sha256 = "c4c08d12584ff61d97a1fe677abd137f79a4657bfe8e3f44eeed821d7512d867"
+fetched_at = "2026-11-29T14:07:32Z"
 
 [[file]]
 path = "deluge/paper.pdf"

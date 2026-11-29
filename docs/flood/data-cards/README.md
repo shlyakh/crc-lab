@@ -6,7 +6,8 @@ One card per source whose facts were read from the primary source (FS6). Require
 
 | Source | Level (FS7) | Confirmed | Differs | Not checked | Not applicable | Stage |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [DELUGE: Towards Continental-Scale Daily Pluvial Flood Damage Prediction via Interpretable Conditioning on Foundation Model Embeddings (arXiv 2607.16050), section 3.1.1](deluge-claim-date-rule.md) | facts checked: 5 confirmed, 3 read with no claim, 1 not checked | 8 | 0 | 1 | 3 | F0 |
+| [Census block groups, 2010 and 2020 vintages (TIGERweb map services), Kings County](census-block-groups.md) | facts checked: 6 read with no claim, 1 not checked | 6 | 0 | 1 | 1 | F8 |
+| [DELUGE: Towards Continental-Scale Daily Pluvial Flood Damage Prediction via Interpretable Conditioning on Foundation Model Embeddings (arXiv 2607.16050), section 3.1.1](deluge-claim-date-rule.md) | facts confirmed (4 read with no claim) | 10 | 0 | 0 | 3 | F0 |
 | [FEMA benefit-cost analysis: discount rate, BCA Toolkit, project useful life](fema-bca.md) | facts checked: 2 confirmed, 3 read with no claim, 3 not checked | 5 | 0 | 3 | 4 | F0 |
 | [FloodNet: Street Flooding Events Measured by FloodNet Sensors](floodnet-flood-events.md) | facts confirmed (8 read with no claim); values recomputed by a second reader in F2 (passed) | 12 | 0 | 0 | 1 | F0 |
 | [FloodNet: Sensor Deployment Metadata](floodnet-sensors.md) | facts confirmed (6 read with no claim); values recomputed by a second reader in F2 (passed) | 9 | 0 | 0 | 1 | F0 |
@@ -16,13 +17,14 @@ One card per source whose facts were read from the primary source (FS6). Require
 | [Interruption Cost Estimate (ICE) Calculator 2.x](ice-calculator.md) | facts checked: 3 confirmed, 4 read with no claim, 2 differ | 7 | 2 | 0 | 2 | F0 |
 | [Post-tropical cyclone Ida (2021) flood map for New York City’s Jamaica Bay watershed](jamaica-bay-ida-depth-map.md) | facts confirmed (9 read with no claim) | 15 | 0 | 0 | 0 | F0 |
 | [Lidar terrain for New York City: USGS 3DEP 1 m DEM and NYC 2017 topobathymetric lidar DEM](lidar-terrain.md) | facts checked: 4 confirmed, 6 read with no claim, 2 differ, 3 not checked | 10 | 2 | 3 | 1 | F0 |
-| [OpenFEMA NFIP Redacted Claims (v3, entity NfipClaims)](nfip-redacted-claims.md) | facts checked: 4 confirmed, 3 read with no claim, 1 not checked | 7 | 0 | 1 | 5 | F0 |
+| [OpenFEMA NFIP Redacted Claims (v3, entity NfipClaims)](nfip-redacted-claims.md) | facts checked: 5 confirmed, 4 read with no claim, 1 not checked | 9 | 0 | 1 | 7 | F0 |
 | [NOAA Atlas 14 Volume 10 Version 3, point precipitation frequency, Jamaica Bay point (40.65, -73.85)](noaa-atlas-14.md) | facts checked: 3 confirmed, 7 read with no claim, 1 not checked | 10 | 0 | 1 | 2 | F0 |
 | [NOAA Storm Events Database, bulk CSV files](noaa-storm-events.md) | facts checked: 6 confirmed, 4 read with no claim, 1 differ, 1 not checked | 10 | 1 | 1 | 5 | F0 |
-| [311 Service Requests from 2020 to Present](nyc-311.md) | facts confirmed (10 read with no claim) | 12 | 0 | 0 | 1 | F0 |
+| [311 Service Requests from 2020 to Present](nyc-311.md) | facts confirmed (10 read with no claim) | 12 | 0 | 0 | 2 | F0 |
 | [Building Elevation and Subgrade (BES)](nyc-building-elevation-subgrade.md) | facts confirmed (7 read with no claim) | 16 | 0 | 0 | 1 | F0 |
 | [NYC Building Footprints (BUILDING, \`5zhs-2jue\`)](nyc-building-footprints.md) | facts checked: 4 confirmed, 3 read with no claim, 1 differ | 7 | 1 | 0 | 1 | F1 |
 | [2020 Neighborhood Tabulation Areas (NTAs)](nyc-nta-2020.md) | facts confirmed (7 read with no claim) | 7 | 0 | 0 | 1 | F0 |
+| [The New York City parametric flood pilot of 2023, as its sponsors and the press reported it (requirements section 9, item 6)](nyc-parametric-pilot.md) | facts checked: 2 confirmed, 2 read with no claim, 1 differ, 3 not checked | 4 | 1 | 3 | 3 | F8 |
 | [NYC Primary Land Use Tax Lot Output (PLUTO), version 26v3 (NYC Open Data \`64uk-42ks\`)](nyc-pluto.md) | facts confirmed (2 read with no claim) | 7 | 0 | 0 | 1 | F6 |
 | [NYC Stormwater Flood Maps](nyc-stormwater-flood-maps.md) | facts checked: 8 confirmed, 4 read with no claim, 2 differ, 1 not checked; values recomputed by a second reader in F2 (passed) | 12 | 2 | 1 | 1 | F0 |
 | [NYC 2017 topobathymetric lidar DEM (NYC Open Data 7sc8-jtbz), packaging for the F1 box](nyc-topobathy-2017.md) | facts checked: 3 confirmed, 7 read with no claim, 1 not checked | 10 | 0 | 1 | 2 | F1 |

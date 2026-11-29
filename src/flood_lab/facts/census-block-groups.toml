@@ -1,0 +1,131 @@
+id = "census-block-groups"
+title = "Census block groups, 2010 and 2020 vintages (TIGERweb map services), Kings County"
+publisher = "U.S. Census Bureau, Geography Division (TIGERweb)"
+checked_on = "2026-11-29"
+stage = "F8"
+level = "facts"
+second_reader_stage = ""
+used_for = ["FT5"]
+known_biases = "Block groups are statistical areas of a few hundred to a few thousand people; a claim placed by its block group is known only to within that area. TIGERweb polygons are the full block groups, water included where a block group has water. The NFIP claims mix 2010 and 2020 geoids, and a geoid in both vintages may name a different polygon in each."
+
+[[fact]]
+name = "identifier"
+claimed = ""
+observed = "Layer \"Census Block Groups\" of the TIGERweb map services tigerWMS_Census2010 (layer 16, \"Block Groups; 2010 Census - January 1, 2010 vintage\") and tigerWMS_Census2020 (layer 8, \"Block Groups; 2020 Census - January 1, 2020 vintage\")."
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8?f=json"
+passage = "\"name\": \"Census Block Groups\", \"type\": \"Feature Layer\", \"description\": \"Block Groups; 2020 Census - January 1, 2020 vintage\" ; 2010 layer 16: \"description\": \"Block Groups; 2010 Census - January 1, 2010 vintage\""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "Query endpoints https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2010/MapServer/16/query and https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8/query, asked with where=STATE='36' AND COUNTY='047', outSR=4326, f=geojson. Service index: https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_restmapservice.html"
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer?f=json"
+passage = "service layers include \"8 Census Block Groups\" (Census2020) and \"16 Census Block Groups\" (Census2010); \"maxRecordCount\": 100000; \"supportedQueryFormats\": \"JSON, geoJSON, PBF\""
+note = "Kings County needs one request per vintage (2,085 and 2,156 features, below maxRecordCount); the response carried no exceededTransferLimit."
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = ""
+observed = "No licence or terms statement was found on the pages read. The layer metadata says only \"Source: U.S. Census Bureau\"."
+outcome = "not checked"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8?f=json"
+passage = "\"copyrightText\": \"Source: U.S. Census Bureau\""
+note = "TIGERweb main and REST pages were read for the words licence, public domain, copyright, terms and disclaimer; none occurred. Show \"licence not stated on the pages read; source: U.S. Census Bureau\" until a person reads the Census Bureau's terms."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = ""
+observed = "Fields of both layers: MTFCC, OID, GEOID, STATE, COUNTY, TRACT, BLKGRP, BASENAME, NAME, LSADC, FUNCSTAT, AREALAND, AREAWATER, UR, STGEOMETRY, CENTLAT, CENTLON, INTPTLAT, INTPTLON, HU100, POP100, OBJECTID. Asked for GEOID, STATE, COUNTY, TRACT, BLKGRP, AREALAND, AREAWATER and the polygon."
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8?f=json"
+passage = "\"geometryType\": \"esriGeometryPolygon\"; \"geometryField\": {\"name\": \"STGEOMETRY\"}; index BLKGRP_70_PK on \"STATE,COUNTY,TRACT,BLKGRP\"; GEOID values are 12 digits (state 2, county 3, tract 6, block group 1)"
+note = "Units of AREALAND and AREAWATER are not stated in the layer metadata; they are used only as a flag (AREAWATER > 0). Areas in F8 are computed from the polygons in EPSG:32618."
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "The layers cover the United States and territories; fetched for Kings County, New York (STATE 36, COUNTY 047): 2,085 block groups (2010), 2,156 (2020)."
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8/query?where=STATE%3D%2736%27+AND+COUNTY%3D%27047%27&outFields=GEOID%2CSTATE%2CCOUNTY%2CTRACT%2CBLKGRP%2CAREALAND%2CAREAWATER&returnGeometry=true&outSR=4326&orderByFields=GEOID&f=geojson"
+passage = "FeatureCollection with 2156 features (2020) and 2085 (2010, same query on layer 16)"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = ""
+observed = "Boundaries as of January 1, 2010 (2010 Census) and January 1, 2020 (2020 Census). Both are used because the claims carry geoids of both."
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2010/MapServer?f=json"
+passage = "\"description\": \"Census 2010 Legal and Statistical Entities Web Map Service; January 1, 2010 vintage\" ; Census2020: \"Census 2020 Legal and Statistical Entities Web Map Service; January 1, 2020 vintage\""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "The services are the Census 2010 and Census 2020 vintages of TIGERweb (ArcGIS server currentVersion 11.5). No release date of the layers is given in their metadata. The TIGERweb pages say a separate \"Current\" vintage reflects boundaries for the 2026 ACS, and that generalized REST services exist for 2020; the layers used here are the decennial, not the generalized, services."
+outcome = "confirmed"
+source_url = "https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_restmapservice.html"
+passage = "\"The \"Current\" Vintage reflects boundaries in effect for the 2026 American Community Survey (ACS).\" ; \"NEW REST Services: TIGERweb now provides generalized REST Services for the January 1, 2020 (2020 Census) data.\" ; layer JSON \"currentVersion\": 11.5"
+note = "Whether the decennial layers are generalized at all was not checked against the TIGER/Line shapefiles."
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "The service gives no checksum. The responses are kept as returned; their sha256 is in the file entries and in census-block-groups/bg<vintage>_36047.query.json."
+outcome = "not applicable"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8?f=json"
+passage = "no hash or checksum field in the layer metadata"
+note = ""
+verdict_note = ""
+
+[[file]]
+path = "census-block-groups/bg2010_36047.geojson"
+url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2010/MapServer/16/query?where=STATE%3D%2736%27+AND+COUNTY%3D%27047%27&outFields=GEOID%2CSTATE%2CCOUNTY%2CTRACT%2CBLKGRP%2CAREALAND%2CAREAWATER&returnGeometry=true&outSR=4326&orderByFields=GEOID&f=geojson"
+bytes = 1782621
+sha256 = "d22e2e0af62149740dca163d043a29ec0a8a4f32d9591b51d49e3ccee609fe46"
+fetched_at = "2026-11-29T14:20:13Z"
+
+[[file]]
+path = "census-block-groups/bg2010_36047.query.json"
+url = "local record of the 2010 query"
+bytes = 631
+sha256 = "8386fa7f7a4faa2caa408477b162e4245b1b0c64ba0f17c1f9e59455cad6cfa6"
+fetched_at = "2026-11-29T14:20:13Z"
+
+[[file]]
+path = "census-block-groups/bg2020_36047.geojson"
+url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8/query?where=STATE%3D%2736%27+AND+COUNTY%3D%27047%27&outFields=GEOID%2CSTATE%2CCOUNTY%2CTRACT%2CBLKGRP%2CAREALAND%2CAREAWATER&returnGeometry=true&outSR=4326&orderByFields=GEOID&f=geojson"
+bytes = 1825596
+sha256 = "31f6c65648627fb9c6a29c3c3545b5d7de2627ae1d0be9007c0a67abba6d99e9"
+fetched_at = "2026-11-29T14:20:16Z"
+
+[[file]]
+path = "census-block-groups/bg2020_36047.query.json"
+url = "local record of the 2020 query"
+bytes = 629
+sha256 = "7befd4ef5afdc5ffc7ce99a27726d96a10134e72c038ce711b12c47cb4b9478b"
+fetched_at = "2026-11-29T14:20:16Z"
+
+[[file]]
+path = "census-block-groups/layer2010.json"
+url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2010/MapServer/16?f=json"
+bytes = 6321
+sha256 = "cacdb3f4e8ec7999b7bf0a2ec66c8353527c196e285b6615719296eac427ebd3"
+fetched_at = "2026-11-29T14:22:13Z"
+
+[[file]]
+path = "census-block-groups/layer2020.json"
+url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8?f=json"
+bytes = 6340
+sha256 = "8ac56ac38e60c2bce33e1da95026eb26f6bc38303e58e639d56810691d5a10f3"
+fetched_at = "2026-11-29T14:22:13Z"
