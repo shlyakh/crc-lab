@@ -1,0 +1,182 @@
+id = "nyc-parametric-pilot"
+title = "The New York City parametric flood pilot of 2023, as its sponsors and the press reported it (requirements section 9, item 6)"
+publisher = "Swiss Re (Annual Report 2023; case study); Environmental Defense Fund (report of October 2023, blog of 2023-11-02); ICEYE (press release); press: THE CITY, Insurance Journal, Artemis, Claims Journal"
+checked_on = "2026-11-29"
+stage = "F8"
+level = "facts"
+second_reader_stage = ""
+used_for = ["FT1", "FT4"]
+known_biases = "Not a dataset: statements by the cover's sponsors and by the press. The cover's terms (the neighbourhoods, the threshold, the data used to judge a flood) are not public; the sponsor's report says the flood-footprint methods are not public. The lab's indices are a study of data choice, not a reconstruction of this contract and not a verdict on it (requirements section 11)."
+
+[[fact]]
+name = "identifier"
+claimed = "Swiss Re, \"A historic first for New York City\", 2023: payment when the inundated proportion of a neighbourhood exceeds a set threshold (FT1)"
+observed = "Swiss Re Annual Report 2023, Corporate Solutions, \"A historic first for New York City\": \"the percentage of each insured neighbourhood inundated by floodwaters is determined based on satellite data from partner data provider ICEYE. If the proportion exceeds a predetermined threshold, Swiss Re will issue a payment to the Center for NYC Neighborhoods\". Read from the Internet Archive's capture: the live address redirects (HTTP 301) to a general investor page. Swiss Re's case study (datePublished 2025-01-23) says the same: \"if the percentage exceeds the agreed threshold, a payment is issued to CNYCN\"."
+outcome = "confirmed"
+source_url = "https://web.archive.org/web/2023/https://reports.swissre.com/2023/corporate-solutions/a-historic-first-for-new-york-city"
+passage = "\"Under the programme, if a flood occurs, the percentage of each insured neighbourhood inundated by floodwaters is determined based on satellite data from partner data provider ICEYE. If the proportion exceeds a predetermined threshold, Swiss Re will issue a payment to the Center for NYC Neighborhoods, who will subsequently distribute grants to households.\""
+note = "The page carries no date; it is part of the Annual Report 2023. The archived copy is not the live page."
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "Swiss Re annual report page (archived): https://web.archive.org/web/2023/https://reports.swissre.com/2023/corporate-solutions/a-historic-first-for-new-york-city ; Swiss Re case study: https://www.swissre.com/our-business/public-sector-solutions/case-studies/united-states-new-york-city-flood-cover.html ; EDF report: https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf ; EDF blog: https://blogs.edf.org/markets/2023/11/02/harnessing-community-insurance-lessons-from-nycs-innovative-post-flood-assistance-program/"
+outcome = "confirmed"
+source_url = "https://www.swissre.com/our-business/public-sector-solutions/case-studies/united-states-new-york-city-flood-cover.html"
+passage = "title: \"Assisting the city of New York to help vulnerable communities recover faster | Swiss Re\""
+note = "The City of New York's own page was not reached (the address tried returned a home page)."
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = ""
+observed = "Not a dataset; quoted passages only, with their addresses. No licence is relied on."
+outcome = "not applicable"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = ""
+observed = "Not a dataset: no fields."
+outcome = "not applicable"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = "which neighbourhoods (Swiss Re names boroughs only) (section 9, item 6)"
+observed = "Swiss Re names boroughs as examples: \"high-flood-risk neighbourhoods like Staten Island, Queens and Brooklyn\". The sponsor's report says four neighbourhoods were used to define the trigger, chosen by overlaying the city's stormwater flood maps with residential units and income, and does not name them in the text searched. No source reached names the four neighbourhoods."
+outcome = "not checked"
+source_url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
+passage = "EDF report: \"four neighborhoods were identified in defining the trigger for the payout of the parametric product ... We chose the four pilot locations by overlaying the city's stormwater flood maps with residential units and income levels ... While the trigger was designed around these four neighborhoods, it does not restrict the geographic area where the CNYCN program could issue payments.\" Swiss Re: \"The group sought to define an insurance solution for high-flood-risk neighbourhoods like Staten Island, Queens and Brooklyn.\""
+note = "Open: the four neighbourhoods. THE CITY (2024-01-26) reports that the programme manager declined to identify them. Whether the lab's study area (Williamsburg and Greenpoint) overlaps any of them is unknown."
+verdict_note = "Not found in the sources reached; stated as open."
+
+[[fact]]
+name = "coverage_time"
+claimed = "\"no payout to date\" from a primary source; why 2023-09-29 did not pay (section 9, item 6)"
+observed = "As reported by Samantha Maldonado, THE CITY, 2024-01-26 (press): the pilot \"has not made a payout almost a year after it launched\"; \"no rainfall event \u2014 including the Sept. 29 deluge that soaked the city with 8.65 inches of rain at Kennedy Airport and floods throughout the boroughs \u2014 reached the level needed to trigger a payout\"; the programme manager at the Center for NYC Neighborhoods, Theodora Makris, is quoted: \"While we saw impact citywide, our select neighborhoods just did not experience significant flooding enough to trigger the policy\", and declined to identify the four neighbourhoods. Later press (Claims Journal, 2025-03-13): \"The policy was active in both 2023 and 2024, and so far it has not paid out.\" Sponsor, October 2023: \"it has not been triggered\" (EDF report). The footprint share and the step thresholds are not public (EDF report)."
+outcome = "confirmed"
+source_url = "https://www.thecityreporter.nyc/2024/01/26/rainfall-floods-insurance-pilot-payouts/"
+passage = "\"But no rainfall event \u2014 including the Sept. 29 deluge that soaked the city with 8.65 inches of rain at Kennedy Airport and floods throughout the boroughs \u2014 reached the level needed to trigger a payout.\" ; \"\u201cWhile we saw impact citywide, our select neighborhoods just did not experience significant flooding enough to trigger the policy,\u201d said Theodora Makris, program manager at the center. She declined to identify the four neighborhoods\" (THE CITY, Samantha Maldonado, datePublished 2024-01-26T09:59:00+00:00; title \"Fickle Rainfall Floods Leave NYC Insurance Pilot With No Payouts\")"
+note = "Lead from the prior-art survey (docs/research/parametric-insurance-prior-art.md, web-sourced), verified here at the source on 2026-11-29 (the address thecity.nyc redirects to thecityreporter.nyc). The survey said the programme manager's quotation was not in the copy on the original site; it is in the copy fetched here. Press, with the reporter named: the reason given is that the select neighbourhoods did not flood enough; the threshold itself is not stated. A primary (sponsor) statement after 2023-11 of no payout was not found."
+verdict_note = "Confirmed as reported by the press (THE CITY, 2024-01-26; Claims Journal, 2025-03-13). Stated only as reported, with the reporter named."
+
+[[fact]]
+name = "release"
+claimed = "the cover's structure as a parametric derivative, confirmed from Swiss Re (section 9, item 6)"
+observed = "Swiss Re's two pages describe a \"parametric flood programme\" and a \"parametric flood insurance policy that provides up to USD 1.1 million\"; the word \"derivative\" does not occur on either page (0 matches). The derivative structure is stated by the sponsor's report (EDF, October 2023): \"we ultimately executed this product as a derivative\"; and by the press (Insurance Journal, 2023-03-08: \"a threshold agreed to in the derivative contract\")."
+outcome = "differs"
+source_url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
+passage = "EDF report: \"without the comfort of official, expressed regulatory approval of the initially-conceived parametric insurance product, we ultimately executed this product as a derivative.\" Swiss Re case study: \"Swiss Re partnered with reinsurance broker, Guy Carpenter, and the data technology firm ICEYE to develop a parametric flood insurance policy that provides up to USD 1.1 million in emergency funding.\""
+note = "The structure holds, but its source differs: it is the sponsor's report and the press, not Swiss Re. Swiss Re calls it insurance. F8 describes it with both passages and their sources and does not say \"confirmed from Swiss Re\"."
+verdict_note = "Differs as to the source named in section 9, item 6. Reported to Yuri; the wording of section 9 is his to change."
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "No publisher checksum; sha256 of each saved page in the file entries."
+outcome = "not applicable"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "depth_threshold"
+claimed = "any depth threshold (section 9, item 6)"
+observed = "No depth that counts as inundated and no threshold value appears in any source reached. ICEYE says its data determine \"the overall flood extent as well as flood depth at an individual building level\" and that Swiss Re uses it \"to establish whether the payment threshold of the pilot product has been met or exceeded\". The sponsor's report describes a flood footprint overlaid on a grid of inhabited areas, a 10-step trigger in steps of $100,000 to $1.1 million, and says the footprint's sources and methods are not public."
+outcome = "not checked"
+source_url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
+passage = "EDF report: \"The ICEYE flood footprint will be overlaid on a grid representing inhabited areas in the pilot neighborhoods. As the severity of flooding increases, a greater number of grid points would fall within the footprint leading to an increase in the payout.\" ; \"the team ultimately landed on a 10-step trigger that increases in increments of $100,000 up to a maximum payout of $1.1 million.\" ; \"all data sources and methodologies used to create the flood footprint, including SAR and the ICEYE methodology of combining sources, are not public\""
+note = "The lab's index depth (0.1016 m) is therefore its own choice [P], not the pilot's."
+verdict_note = "Not found; stated as open."
+
+[[fact]]
+name = "trigger_data"
+claimed = ""
+observed = "Swiss Re: satellite data from ICEYE (annual report page); case study: \"a mix of real-time satellite data, on-the-ground real-time sensors, and social media\". Sponsor's report: FloodNet sensors were considered as the trigger and not selected; the footprint may blend \"ground sensors (including FloodNet, if available)\"."
+outcome = "confirmed"
+source_url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
+passage = "EDF report: \"concerns about the resilience of the sensors to severe weather, lack of redundancy, and the lack of research around how well the sensors correlated with existing risk models prevented this option as being selected for the pilot.\""
+note = "The pilot's index is observed (a flood footprint from satellite and other data); the lab's index (a) is modelled depth. They are different measurements of the same form."
+verdict_note = ""
+
+[[fact]]
+name = "sponsors"
+claimed = "describe the pilot only as its sponsors and the press reported it (section 9, item 6; section 11)"
+observed = "Swiss Re: \"Swiss Re joined forces with the Center for NYC Neighborhoods (CNYCN), in partnership with the Mayor's Office of Climate & Environmental Justice (MOCEJ), the Environmental Defense Fund and SBP USA\"; with the broker Guy Carpenter and the data firm ICEYE. EDF blog: supported by a Civic Innovations Challenge award from the National Science Foundation and the Department of Homeland Security."
+outcome = "confirmed"
+source_url = "https://blogs.edf.org/markets/2023/11/02/harnessing-community-insurance-lessons-from-nycs-innovative-post-flood-assistance-program/"
+passage = "\"developed with the support of a Civic Innovations Challenge award from the National Science Foundation and Department of Homeland Security and brought together EDF, the Center for NYC Neighborhoods, the NYC Mayor's Office of Climate and Environmental Justice (MOCEJ), SBP, Guy Carpenter / MMC Securities, Swiss Re, and ICEYE.\""
+note = ""
+verdict_note = ""
+
+[[file]]
+path = "nyc-parametric-pilot/wb_swissre.html"
+url = "https://web.archive.org/web/2023/https://reports.swissre.com/2023/corporate-solutions/a-historic-first-for-new-york-city"
+bytes = 101853
+sha256 = "e8f40013b8678a91f53cf763d134dfa6d194db60b33a89b61a7640df603e35ba"
+fetched_at = "2026-11-29T14:09:44Z"
+
+[[file]]
+path = "nyc-parametric-pilot/sr_case.html"
+url = "https://www.swissre.com/our-business/public-sector-solutions/case-studies/united-states-new-york-city-flood-cover.html"
+bytes = 167684
+sha256 = "1bacfb570a4cfcf0a5916f22346e932691afae5d1ed2af2b67806bc36cf5ffd2"
+fetched_at = "2026-11-29T14:07:50Z"
+
+[[file]]
+path = "nyc-parametric-pilot/edf_report.pdf"
+url = "https://www.edf.org/sites/default/files/2023-11/Harnessing%20Risk%20Transfer%20Report%20Final.pdf"
+bytes = 1703590
+sha256 = "6205c29bf1f04e32739b482ca2e97035902e7a617fb3e05cba45f13752e84f63"
+fetched_at = "2026-11-29T14:09:07Z"
+
+[[file]]
+path = "nyc-parametric-pilot/edf.html"
+url = "https://blogs.edf.org/markets/2023/11/02/harnessing-community-insurance-lessons-from-nycs-innovative-post-flood-assistance-program/"
+bytes = 120542
+sha256 = "84af081c7cc238a6c9dd1ccda1fd10bbb85a748a6796afdaa9eb02e52f07e9ab"
+fetched_at = "2026-11-29T14:08:30Z"
+
+[[file]]
+path = "nyc-parametric-pilot/iceye.html"
+url = "https://www.iceye.com/newsroom/press-releases/iceye-natural-catastrophe-solutions-support-the-development-of-the-nyc-parametric-flood-pilot-program"
+bytes = 76636
+sha256 = "54d135a0b3dbbe0f2d3cac4babcd4338156a7ce329efd8356723d8ec68ed0b4f"
+fetched_at = "2026-11-29T14:09:49Z"
+
+[[file]]
+path = "nyc-parametric-pilot/ij.html"
+url = "https://www.insurancejournal.com/news/east/2023/03/08/711441.htm"
+bytes = 92528
+sha256 = "acbe627066aae513214165006a706a8593eda84404de1bb4d2e368df23db42a7"
+fetched_at = "2026-11-29T14:08:02Z"
+
+[[file]]
+path = "nyc-parametric-pilot/claims.html"
+url = "https://www.claimsjournal.com/news/national/2025/03/13/329435.htm"
+bytes = 69455
+sha256 = "e48a31d591d45f578dadfdc2cdbbaa1a35998d77a0448df01e7210f93fe2b80b"
+fetched_at = "2026-11-29T14:08:35Z"
+
+[[file]]
+path = "nyc-parametric-pilot/artemis2.html"
+url = "https://www.artemis.bm/news/high-resolution-inputs-reduce-nyc-parametric-flood-trigger-basis-risk-iceye/"
+bytes = 168893
+sha256 = "48134b0aee068d91832dd05f3d16cbc0e151dbfe45766ed5f6fad5f0dc64ec29"
+fetched_at = "2026-11-29T14:08:42Z"
+
+[[file]]
+path = "nyc-parametric-pilot/thecity.html"
+url = "https://www.thecityreporter.nyc/2024/01/26/rainfall-floods-insurance-pilot-payouts/"
+bytes = 269888
+sha256 = "0501e1f7d7bce4a5302926444fbf204c41d8e0f3c59dcfb72fb3e568bdbac377"
+fetched_at = "2026-11-29T15:02:48Z"

@@ -663,6 +663,161 @@ like-for-like comparison is the emulator on the 150 run years against the solver
 
 **Code:** `src/flood_lab/risk/f9_extend.py`.
 
+## 30. Flood trigger indices
+
+**For:** FT1. Four indices of the study area (the Brooklyn land in the 4 km square) per synthetic year or
+real day.
+
+**Rule.** On the 330,615 cells of 5 m the depth model reads (study-area land; centre pixel not in a
+building footprint, no pit, not mapped water, not standing water), with index depth D = 0.1016 m (the
+city's 4 in class **[S]**, used as the index depth **[P]**):
+
+- (a) share flooded = cells with depth ≥ D / read cells;
+- (b) largest connected flooded area = 25 m² × the size of the largest group of cells ≥ D joined through
+  their edges (4-connectivity **[P]**);
+- (c) share of sensors = sensors at or above D / sensors. Synthetic years: the 12 FloodNet sensors in the
+  study area in service on 2025-12-31, not tidally influenced **[P]**, read at their cell (else the
+  nearest read cell within 10 m **[P]**). Real days: the sensors in service that day and their recorded
+  peak (an event starting that New York day);
+- (d) peak one-hour rainfall = max over hours of Σ_p w_p r_p(h), the study-area mean of the rain, where
+  w_p is pixel p's share of the study area's cells under the solver's bilinear interpolation.
+
+Depth is the cell-centre peak depth (`calibration.run_depth`); for an emulated year the same rule is
+applied to the emulator's h = zsmax − zb (`emulator.dataset.centre_depth`).
+
+**Weakness.** Index depth and connectivity are the lab's choices; the pilot's own depth and data
+(satellite footprints) differ (facts `nyc-parametric-pilot`). (c) rests on 12 sensors.
+
+**Code:** `src/flood_lab/triggers/indices.py`, `triggers/years.py`.
+
+## 31. Flood triggers, payout structure and basis risk
+
+**For:** FT2, FT3; Demo 2 item 3.
+
+**Rule.** Year weights w_i (years each synthetic year stands for), M = Σ w_i. Exceedance
+P(I ≥ x) = Σ w_i [I_i ≥ x] / M. Return-period level at T = the largest x with P(I ≥ x) ≥ 1/T (the
+tools' convention of §16 and F4). **Attachment point** A = the 25-year level for all four indices
+(the main case since CH-36; the 10-year level of FT2's text is a sensitivity); if that level is 0, A = the
+smallest positive index value. Index (c) is the exception: it attaches at 2 of 12 sensors, a fixed rule
+(CH-37), because its one-sensor step pays more often than once in 25 years. **Exhaustion point** E = the 100-year level **[P]**. **Payout**
+(the same structure for every index, **[P]**): 0 for I < A; L × (0.1 + 0.9 × min(1, (I − A)/(E − A))) for
+I ≥ A (a binary L at A when E ≤ A). **Limit** L = the solver set's 1-in-100 portfolio loss (a placeholder scale **[P]**).
+**Pure premium** = Σ w_i payout_i / M. With the modelled portfolio loss ℓ_i (F6 main case) and a **loss
+year** ℓ_i ≥ ℓ_T, the solver set's loss level at the attachment's return period (25 years; 10 in
+the sensitivity; a placeholder scale **[P]**):
+
+- positive basis risk = P(paid and not a loss year); negative basis risk = P(loss year and not paid);
+- false-negative rate = P(not paid | loss year); false-positive rate = P(paid | not a loss year);
+- coverage ratio = Σ w_i payout_i [loss year_i] / Σ w_i ℓ_i;
+- expected overpayment = Σ w_i max(payout_i − ℓ_i, 0) / M; expected shortfall = Σ w_i max(ℓ_i − payout_i, 0) / M,
+  reported apart;
+- RMSE of payout against loss = sqrt(Σ w_i (payout_i − ℓ_i)² / M), a labelled comparison only.
+
+Intervals: F6's bootstrap (§17), years resampled within strata, each stratum's weight total kept, 1,000
+resamples, seed 20261128, 5–95%. Thresholds are set once on the main set (150 solver runs) and applied
+unchanged to the extended sets, so the frequency there measures what the emulator changes.
+
+**Weakness.** At once in ten years the depth indices sit at the edge of any flooding (about 12% of
+synthetic years have any cell ≥ D), which is why the 25-year level leads. The 100-year exhaustion rests
+on the few largest years (the record gives how many). The limit and the loss level are scales, not
+contract terms.
+
+**Code:** `src/flood_lab/triggers/pricing.py`, `triggers/run.py`.
+
+## 32. Flood candidate days and labels
+
+**For:** FT5, FT6.
+
+**Rule.** AORC v1.1 hourly at the forcing pixels; an hour stamped t covers (t − 1 h, t] and belongs to
+the New York day of t − 30 min. Candidate day: a complete New York day 2016-01-01 to 2025-12-30 with an
+hour ≥ 10 mm at some forcing pixel with study-area weight **[P]**. Per source and day (1, 0 or missing):
+NFIP claims of cause 4 in the study area (block group's representative point inside) after the DELUGE
+claim-date rule (keep d if the daily maximum hourly AORC at the claim's block group exceeds 10 mm, else
+move to the wettest day of d−3..d+3 if it exceeds 10 mm, else drop; Kawakami et al. 2026, preprint);
+311 flooding-related requests (twins paired) > the 99th percentile of dry days **[P]** (AORC study-area
+total < 1 mm on the day and the two before); FloodNet any event (missing when no sensor in service);
+Storm Events flood events in Kings County or zone 75; Groundsource places centred in the study area,
+no report = missing (FT6).
+
+**Weakness.** The rules are the lab's; county-wide Storm Events and borough-wide reporting habits make
+the sources depend on each other through the storm itself.
+
+**Code:** `src/flood_lab/triggers/days.py`, `triggers/labels.py`, `sources/nfip.py`.
+
+## 33. Label fusion (Dawid–Skene)
+
+**For:** FT6.
+
+**Rule.** Latent class Z_i ∈ {0, 1}, prior π; source j reports with sensitivity se_j = P(X = 1 | Z = 1)
+and specificity sp_j = P(X = 0 | Z = 0), independently given Z. P(Z_i = 1 | X_i) ∝
+π Π_j se_j^x (1 − se_j)^(1−x) over observed entries (missing entries drop out). EM from the soft vote;
+M-step with one report and one non-report added to every count (add-one smoothing, the MAP estimate
+under Beta(2, 2)); stop when no parameter
+moves by 1e-10. Class 1 is the class in which sources report more. Intervals: days resampled with
+replacement, refitted 1,000 times (seed 20261129), 5–95% of each rate and of each day's posterior.
+Fallback (overrun rule): a two-of-N vote.
+
+**Weakness.** Independence given the class fails when a storm makes people call, claim and report
+together; the fused label is then too confident. A source seen only as positives (Groundsource with no
+report = missing) has no identifiable specificity and carries no weight.
+
+**Code:** `src/flood_lab/triggers/fuse.py`.
+
+## 34. Trigger scores against the fused label
+
+**For:** FT7, FT8.
+
+**Rule.** Flood day: fused P ≥ 0.5 **[P]**. An index pays on a day when it reaches the attachment point.
+Precision = flood days paid / days paid; recall = flood days paid / flood days; PR curve over every index
+value as a trigger; PR-AUC = average precision Σ (R_k − R_{k−1}) P_k over distinct values in descending
+order. Days where the index is undefined are left out (index (c) before sensors). Intervals: days
+resampled 1,000 times (seed 20261129), the fused label held fixed. Real-day depth for (a) and (b): the
+frozen solver replay for 2021-09-01 and 2023-09-29; otherwise, main, the catalogue solver run nearest in
+(largest 3-hour total, peak hour) of the study-area mean rain (the analogue of §28), and beside it the
+F9 emulator (v3) on the day's own AORC rain: the 3 hours of the day with the largest square-mean total
+at the forcing pixels, with F9's scalars (storm centre from the AORC pixels of RainyDay's domain B at
+half the largest 3-hour total or more) and F9's analogue input (`triggers/emulated_days.py`).
+
+**Weakness.** Assembled from adjacent literature (FT8). Nine fused flood days; on all other days the
+analogue run gives (a) and (b), which is not a model of that day's rain pattern.
+
+**Code:** `src/flood_lab/triggers/score.py`, `triggers/run.py`.
+
+## 35. Fitted trigger cover (conditional expectile)
+
+**For:** a labelled comparison with FT3's fixed schedule (CH-37).
+
+**Rule.** Maier and Scherer (2025, arXiv 2505.02607): under the basis-risk loss
+α²(S − Y)₊² + (1 − α)²(S − Y)₋², the optimal payment given a trigger is a conditional expectile of the loss S,
+at level γ = α² / (α² + (1 − α)²). It is fitted by linear expectile regression (their Remark 4): minimise
+Σ_m w_m |γ − 1{s_m < ŝ_m}| (s_m − ŝ_m)² with ŝ = β₀ + β₁·I over the triggered synthetic years (I ≥ A), by
+iteratively reweighted least squares, with w_m the year weights. Payout: 0 below A; clip(β₀ + β₁·I, 0, L) above,
+L the same placeholder limit. γ = 0.5 (the conditional mean, RMSE-optimal) and 0.8. Out of sample: the runs are
+split into two folds within strata (seed 20261129); each fold's payouts come from the fit on the other.
+Metrics as §31, plus the weighted correlation of payout and loss and P(payout < loss) in loss years (Hartati et
+al. 2026).
+
+**Weakness.** About 30 triggered runs per index; a straight line in the index; the losses carry F6's
+placeholder values.
+
+**Code:** `src/flood_lab/triggers/pricing.py` (`expectile_fit`, `fitted_payout`, `two_folds`),
+`triggers/run.py` (`fitted_covers`).
+
+## 36. Rain-source check for the replayed storms
+
+**For:** separating rain data from emulator error on 2023-09-29 and Ida (CH-37).
+
+**Rule.** AORC and MRMS (the replays' 0.01° QPE) are put on the solver's 9 × 9 forcing pixels by the nearest
+source pixel to each pixel centre; totals and peak hours are compared over the MRMS hours. The emulator is run on
+MRMS rain prepared as a candidate day (§34). For index (a), with R the solver replay, E_M the emulator on MRMS
+and E_A the emulator on AORC: R − E_A = (E_M − E_A) + (R − E_M), the rain-data part and the emulator part.
+Shares are reported only when both parts have the sign of the gap.
+
+**Weakness.** The emulator part also holds the hours outside its 3-hour window; the storm-centre offset of the
+MRMS input is taken from AORC.
+
+**Code:** `src/flood_lab/triggers/rain_check.py`.
+
 ## What is averaged over what: a summary
 
 | Quantity | Space | Time |

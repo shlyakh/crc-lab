@@ -402,3 +402,25 @@ flood-f9 PRED="eval" TAG="eval":
 # Flood lab F9: fetch the emulator's weights from the GitHub release and install them as tag "release"
 flood-f9-weights:
     uv run python -m flood_lab.emulator.weights fetch
+
+# Flood lab F8: the label downloads (311 2016-2025, Storm Events 2016-2025) and the NFIP claims; network, cached
+flood-f8-fetch:
+    uv run --extra flood python -m flood_lab.triggers.fetch
+    uv run --extra flood python -m flood_lab.sources.nfip
+
+# CPU, 4 threads (a GPU training run is not disturbed); about 35 min; resumable; writes data/cache/flood/f8/emulated_days/
+# Flood lab F8: the F9 v3 emulator on the 129 candidate days (the second column for indices (a) and (b))
+flood-f8-emulated-days:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.emulated_days
+
+# CPU; AORC against the replays' MRMS on the forcing pixels; the emulator on MRMS rain (two storms, about 2 min)
+# Flood lab F8: rain-source check for 2023-09-29 and Ida (writes data/cache/flood/f8/rain_check/)
+flood-f8-rain-check:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.rain_check
+
+# Flood lab F8: indices of every synthetic year, triggers, labels, fusion, scores, figures, record, gallery
+flood-f8:
+    uv run --extra flood python -m flood_lab.triggers.years
+    uv run --extra flood python -m flood_lab.triggers.run
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f8_triggers
+    uv run python -m flood_lab.gallery

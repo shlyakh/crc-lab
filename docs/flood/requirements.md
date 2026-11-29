@@ -624,10 +624,13 @@ primary source, and the outcome recorded. Item numbers are referred to from the 
    map intensities, so do not transfer those return periods without a source.
 5. FloodAdapt. **Version and the two stated licences confirmed.** Open: the LICENSE file, dependency pins,
    headless use on macOS (F0).
-6. The New York pilot. **Trigger form (share of a neighbourhood inundated) and its structure as a
-   parametric derivative confirmed from Swiss Re.** Open: which neighbourhoods (Swiss Re names boroughs
-   only), any depth threshold, why 2023-09-29 did not pay, and "no payout to date" from a primary source
-   (F8). Describe the pilot only as reported.
+6. The New York pilot. **Trigger form (share of a neighbourhood inundated) confirmed from Swiss Re; its
+   structure as a parametric derivative is reported by the sponsor's report (Environmental Defense Fund,
+   October 2023) and the press, not by Swiss Re's pages, which call it insurance** (F8, facts
+   `nyc-parametric-pilot`; CH-36). Checked in F8: why 2023-09-29 did not pay is reported by the press
+   (THE CITY, 2024-01-26: no rainfall event reached the trigger level); no payout through March 2025 is
+   reported by the press (Claims Journal). Still open: which neighbourhoods, any depth threshold, and
+   "no payout to date" from a primary source. Describe the pilot only as reported.
 7. Substation curves. **Onset, shape statement and 3 m values confirmed as tagged in FR2.** Open: every
    point of F2.1–3 from the version 1.1.0 spreadsheet; Williams values below 3 m (read 2026-11-27, CH-27);
    the Hazus table (F6).

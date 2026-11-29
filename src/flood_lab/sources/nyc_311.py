@@ -122,9 +122,9 @@ def queries(
     return {"placed": placed, "unplaced": unplaced}
 
 
-def _get(params: dict[str, str]) -> tuple[str, bytes]:
+def _get(params: dict[str, str], endpoint: str = ENDPOINT) -> tuple[str, bytes]:
     """One GET with curl (as ``assets.contact_sheet``; Python's own TLS store fails here)."""
-    url = ENDPOINT + "?" + urllib.parse.urlencode(params)
+    url = endpoint + "?" + urllib.parse.urlencode(params)
     for attempt in range(4):
         done = subprocess.run(  # noqa: S603
             ["curl", "-sS", "--fail", "--max-time", "180", "-A", "flood-lab/0.1", url],  # noqa: S607
@@ -162,11 +162,13 @@ def flood_query(window: tuple[str, str], box: tuple[float, float, float, float])
     }
 
 
-def _fetch_pages(folder: Path, asked: dict[str, str]) -> list[dict[str, Any]]:
+def _fetch_pages(
+    folder: Path, asked: dict[str, str], endpoint: str = ENDPOINT
+) -> list[dict[str, Any]]:
     pages, offset = [], 0
     while True:
         params = dict(asked, **{"$offset": str(offset)})
-        url, data = _get(params)
+        url, data = _get(params, endpoint)
         rows = json.loads(data)
         name = f"page_{len(pages) + 1}.json"
         pages.append(
@@ -214,21 +216,33 @@ def fetch(
     return query
 
 
+def endpoint_of(dataset: str) -> str:
+    return f"https://data.cityofnewyork.us/resource/{dataset}.json"
+
+
 def fetch_flood(
-    root: Path, name: str, window: tuple[str, str], box: tuple[float, float, float, float]
+    root: Path,
+    name: str,
+    window: tuple[str, str],
+    box: tuple[float, float, float, float],
+    dataset: str = DATASET,
 ) -> dict[str, Any]:
-    """Statement step 1b, over the network: pages and ``query.json`` under ``nyc-311/<name>/``."""
+    """Statement step 1b, over the network: pages and ``query.json`` under ``nyc-311/<name>/``.
+
+    ``dataset`` is ``erm2-nwe9`` (2020 on) or, for F8's candidate days before 2020,
+    ``76ig-c548`` ("311 Service Requests from 2010 to 2019", same fields; facts ``nyc-311``)."""
     folder = root / FOLDER / name
     asked = flood_query(window, box)
+    endpoint = endpoint_of(dataset)
     query = {
-        "dataset": DATASET,
-        "endpoint": ENDPOINT,
+        "dataset": dataset,
+        "endpoint": endpoint,
         "name": name,
         "what": "flooding-related requests only (FLOOD_TYPES), placed in the box",
         "window_local_days": list(window),
         "box_west_south_east_north": list(box),
         "queries": {"placed": asked},
-        "pages": _fetch_pages(folder, asked),
+        "pages": _fetch_pages(folder, asked, endpoint),
     }
     _write(folder / "query.json", json.dumps(query, indent=1).encode())
     return query

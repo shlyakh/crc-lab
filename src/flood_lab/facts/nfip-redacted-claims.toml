@@ -165,3 +165,57 @@ url = "https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?$filter=openFemaDa
 bytes = 67549
 sha256 = "d9df1404eb920a7747d534db5556037e66abb56118a4e4361e756412bebd1428"
 fetched_at = "2026-11-25T17:01:30Z"
+
+[[fact]]
+name = "claims_kings_2016_2025"
+claimed = ""
+observed = "F8 fetch (2026-11-29): 710 claims with state NY, countyCode 36047 (Kings) and dateOfLoss from 2016-01-01 to 2025-12-31 inclusive; the API's metadata.count was 710 and 710 rows (710 distinct ids) came back in one page of $top=1000. Every row has asOfDate 2026-11-16T00:00:00.000Z. First dateOfLoss 2016-01-10, last 2025-10-31. Per year: 2016 20, 2017 15, 2018 25, 2019 10, 2020 22, 2021 300, 2022 49, 2023 220, 2024 16, 2025 33. Claims dated 2021-09-01: 199, 2021-09-02: 37, 2023-09-29: 167 (the same as the F0 window queries). causeOfDamage: 4 494, 0 133, 2 35, 1 35, empty 13; no value holds more than one code."
+outcome = "not applicable"
+source_url = "https://www.fema.gov/api/open/v3/NfipClaims?%24filter=state%20eq%20%27NY%27%20and%20countyCode%20eq%20%2736047%27%20and%20dateOfLoss%20ge%20%272016-01-01T00%3A00%3A00.000z%27%20and%20dateOfLoss%20lt%20%272026-01-01T00%3A00%3A00.000z%27&%24orderby=dateOfLoss%2Cid&%24count=true&%24top=1000&%24skip=0"
+passage = "metadata: {\"top\": 1000, \"skip\": 0, \"orderby\": \"dateOfLoss ASC, id ASC\", \"entityname\": \"NfipClaims\", \"version\": \"v3\", \"count\": 710, \"rundate\": \"2026-11-29T14:20:08.030Z\"}; rows received 710; asOfDate values seen: 2026-11-16T00:00:00.000Z"
+note = "The metadata states no largest page size; it echoes the $top asked (a probe with $top=20000 also returned all 710 rows). The loader pages by $skip = rows received until metadata.count is reached and refuses a mismatch. Raw page and query.json: nfip/f8/kings-2016-2025/."
+verdict_note = ""
+
+[[fact]]
+name = "date_of_loss_is_a_day_f8"
+claimed = ""
+observed = "All 710 dateOfLoss values of the F8 fetch have the form YYYY-MM-DDT00:00:00.000Z. They are read as the calendar day written (the first ten characters), not converted from UTC to New York time."
+outcome = "confirmed"
+source_url = "https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?$filter=openFemaDataSet%20eq%20'NfipClaims'%20and%20datasetVersion%20eq%203&$top=1000"
+passage = "dateOfLoss datetime \"Date on which water first entered the insured building. When time is not specified in the field, it will default to T00:00:00.000Z\""
+note = "Converting midnight UTC to New York time would move every claim to the day before; the field text says the time is a default, not an observation."
+verdict_note = ""
+
+[[fact]]
+name = "block_group_and_coordinates_f8"
+claimed = "Coordinates are rounded to 0.1 degree; the census block group is given [requirements section 14, NFIP row]"
+observed = "Of 710 claims, 709 carry a 12-digit censusGeoid starting 36047; one (id 11795924, dateOfLoss 2023-09-29) has none and cannot be placed. latitude takes only 40.6 (397) and 40.7 (313), longitude only -74.0 (432) and -73.9 (278): one decimal place."
+outcome = "confirmed"
+source_url = "https://www.fema.gov/api/open/v3/NfipClaims"
+passage = "rows of nfip/f8/kings-2016-2025/page_1.json: censusGeoid length 12 for 709 rows, null for 1; latitude values {40.6, 40.7}; longitude values {-74.0, -73.9}"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "geoid_vintage"
+claimed = ""
+observed = "Neither census vintage holds every Kings geoid of the claims. Of 315 distinct geoids, 291 are 2010 block groups and 299 are 2020 block groups (TIGERweb, Kings County: 2,085 block groups in 2010, 2,156 in 2020; 1,954 geoids in both). 24 are 2020-only (e.g. 360470053011, 360470579012) and 16 are 2010-only (e.g. 360470053002, 360470563001); every geoid is in at least one vintage. The two kinds are mixed at every date (2010-only geoids from 2018 to 2023, 2020-only from 2018 to 2025). With a geoid looked up in 2020 first, then 2010: 681 claims placed on 2020 polygons, 28 on 2010 polygons, 1 not placed. For the 1,954 geoids in both vintages, the study-area verdicts (representative point inside; polygon intersects) are the same under either vintage; 82 of them have areas that differ by more than 1% between vintages."
+outcome = "not applicable"
+source_url = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/8"
+passage = "membership of the claims' 315 distinct Kings geoids in GEOID of bg2010_36047.geojson (291) and bg2020_36047.geojson (299); lists in nfip/f8/summary.json, geoid.vintage_check"
+note = "The field text says only \"census block\"; it does not name a vintage. A geoid in both vintages may name a different polygon in each; for placement in the study area this made no difference here."
+verdict_note = ""
+
+[[file]]
+path = "nfip/f8/kings-2016-2025/page_1.json"
+url = "https://www.fema.gov/api/open/v3/NfipClaims?%24filter=state%20eq%20%27NY%27%20and%20countyCode%20eq%20%2736047%27%20and%20dateOfLoss%20ge%20%272016-01-01T00%3A00%3A00.000z%27%20and%20dateOfLoss%20lt%20%272026-01-01T00%3A00%3A00.000z%27&%24orderby=dateOfLoss%2Cid&%24count=true&%24top=1000&%24skip=0"
+bytes = 1762368
+sha256 = "06332919e221260e05f6d226c12549be74c572b1cee3e2932a6fb14673b97598"
+fetched_at = "2026-11-29T14:20:08Z"
+
+[[file]]
+path = "nfip/f8/kings-2016-2025/query.json"
+url = "local record of the F8 query (endpoint, filter, URLs, metadata count, rows received, asOfDate values)"
+bytes = 1193
+sha256 = "40f4e516eb1147f3a08c58b35728e14283d20c20a8017ea1482340f62fe4af9d"
+fetched_at = "2026-11-29T14:20:08Z"
