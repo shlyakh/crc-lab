@@ -173,8 +173,8 @@ I found no source that applies a latent-class model to flood labels in order to 
 ### 2.6 Added from the Deep Research reports
 
 Tags (read 2026-11-29): **[R]** read at the source; **[R-abs]** read at the source, abstract record only
-(Crossref or Semantic Scholar record of the abstract, publisher page closed); **[D]** read in a downloaded
-paper (none yet: `local/papers/` was empty); **[DR]** reported by Deep Research, not checked (reason given).
+(Crossref or Semantic Scholar record of the abstract, publisher page closed); **[D]** read in the downloaded paper (p. N), used in 2.7 and 8b (`local/papers/` was
+empty during the first pass); **[DR]** reported by Deep Research, not checked (reason given).
 Full texts were fetched with a command-line client and searched for the passages named; none was read end
 to end except where the entry says so.
 
