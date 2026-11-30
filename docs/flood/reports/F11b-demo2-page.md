@@ -29,7 +29,8 @@ lab is named (the generator refuses to write a file that does).
   needed, so nothing from `flood/demo1-assets` is used.
 - **Currency.** `flood_lab.check_site` (run by `tools/ci.sh`) now also fails when a Demo 2 page file is
   missing or `page2.json` differs from what the generator writes. `just regen` runs `flood_lab.page2`.
-  When F9's ensemble and the fix of the extra years land, `just flood-page2` regenerates the page.
+  F9's ensemble and the fix of the extra years (branch `flood/f9-ens`, 7856395) are merged in
+  (second pass, below).
 
 ## What each section shows
 
@@ -62,18 +63,36 @@ The opening as generated:
 ## What is not built, and why
 
 - **No storm player** (as asked).
-- **The 6,000-year sensitivity is not shown.** The committed F9 data predate the fix of the extra
-  years' analogue input (F8 report, "What changed with CH-36"); the page says "being recomputed".
-  `page2.MORE_YEARS_FIXED` is the switch to turn when the rerun is merged; the F9 limit that cites
-  the sensitivity carries "(That sensitivity is being recomputed.)" until then.
-- **The five-model ensemble** is not on the page: it runs on branch `flood/f9-ens`. The page reads
-  `members` and every score from the files, so it updates by `just flood-page2`.
-- **The 10-year sensitivity, the 1-of-12 sensor rule and the 6,000-year payout frequencies** are left
+- **The 10-year sensitivity, and the 1-of-12 sensor rule** are left
   to the report and the gallery, to keep one main case per figure.
 - **Insured framings** (`F8-insured-framings.md`) are not on the page: the main case (limit = the
   modelled 1-in-100 portfolio loss, a placeholder scale) is shown, and the framing is open (below).
 - **Phone reading.** No sideways page scroll at 390 px. The wide tables scroll inside their own box,
   and the two PNG figures are small on a phone; each links to its full-size image.
+
+## Second pass: the corrected F9 figures and the ensemble (2026-11-29)
+
+`origin/flood/f9-ens` (7856395) merged without conflict; the generated files were regenerated, not
+hand-merged.
+
+- **The 6,000-year sensitivity is drawn** (`page2.MORE_YEARS_FIXED = True`; `build` fails unless the f9
+  record states the correction, CH-39). In section 2 a sensitivity line gives its expected annual loss on
+  the fixed building set with its bootstrap interval and whether it lies inside the solver runs'
+  interval ($83.51 M, $74.6 M to $93.7 M, inside $72.6 M to $104.9 M), and says that an earlier figure was
+  withdrawn for an input defect (CH-39) and that the 1,000-year result did not change. In section 3 its
+  payment frequencies are a fourth, grey series ((a) 3.3%, (b) 2.8%, (c) 3.0%, (d) 3.9%), labelled a
+  sensitivity. All read from `extended.json`, `results.json` and the f9 record.
+- **Model uncertainty in section 2:** a live chart of CSI at 0.1 m on held-out storms and on the
+  held-out block: the main single model, the band of the five members run alone (lowest to highest),
+  the ensemble as a comparison and the analogue reference; and a table that adds the 1,000-year
+  expected annual loss (main $85.9 M; members $83.0–86.0 M; ensemble $83.0 M; solver runs $88.9 M with
+  its interval). The single model stays main and the table says the ensemble is "not the main model;
+  open choice". From the f9 record's `numbers.model_sets`.
+- **Seen in the data, for Yuri:** (1) the ensemble's CSI on held-out storms (0.638) lies above its
+  highest member (0.620); expected of an average of members, but it means the band does not bracket the
+  ensemble. (2) The ensemble's like-for-like loss is 27% below the solver's against 15% for the single
+  model, so its 1,000-year EAL is lower ($83.0 M) although its CSI is higher. (3) F8's 6,000-year
+  frequency for (b) moved from 3.0% to 2.8% and (c) from 2.6% to 3.0%; (a) and (d) are unchanged.
 
 ## Decisions for Yuri
 
@@ -88,22 +107,23 @@ The opening as generated:
    Maldonado), as asked; the programme manager quoted in that article is not named. Papers are cited
    by author (e.g. Kasaei et al. 2025 in section 1). Both follow "no person of the lab named"; confirm
    that outside authors and reporters may be named.
-4. **The held-out block's reference** (0.682) is printed with the note "not a fair reference: the
+4. **Main model set** (F9's recommendation: keep the single model; the page shows it so).
+5. **The held-out block's reference** (0.682) is printed with the note "not a fair reference: the
    emulator sees no solver output there". Keep it, or drop the column for the block row?
-5. **Expected annual loss tiles in section 2** ($88.9 M solver, $85.9 M with the emulator's years):
+6. **Expected annual loss tiles in section 2** ($88.9 M solver, $85.9 M with the emulator's years):
    keep as "what the emulator changes in money", or leave loss to the Demo 1 page?
-6. **Link from the Demo 1 page:** none for now; add one after Demo 2 is reviewed?
+7. **Link from the Demo 1 page:** none for now; add one after Demo 2 is reviewed?
 
 ## Checks
 
-- `tools/smoke-flood2.mjs`: 34 checks pass (six sections in order, each with two sentences, a figure
+- `tools/smoke-flood2.mjs`: 38 checks pass (34 of the first pass, 4 for the second) (six sections in order, each with two sentences, a figure
   and a caption that states a limit; DRAFT; every element that shows a placeholder scale names it in
   words; the dots drawn equal `page2.json` for the storm scatter, the calibration bins, the payout
   frequencies and the day's indices; paid/unpaid per index; no person of the lab named; no sideways
   scroll at 390 px; no console messages).
 - `tools/smoke-flood.mjs` (Demo 1): all 51 checks pass after the merge of main (6b8ad3c) and the move of
   the helpers.
-- `tests/flood/test_f11b_page2.py`: 10 tests.
+- `tests/flood/test_f11b_page2.py`: 11 tests.
 - `tools/ci.sh` ends in "ci: all checks passed".
 
 ## Models and tokens

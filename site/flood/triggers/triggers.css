@@ -34,3 +34,4 @@ table.data td.wrap { white-space: normal; text-align: left; min-width: 180px; }
   .intro h1 { font-size: 21px; }
   .lede2 p, #opening-text p, .result { font-size: var(--f-m); }
 }
+#fig-models { margin-top: var(--s3); }

@@ -96,12 +96,50 @@ function emulator() {
     dots: E.reliability.map((b) => ({ x: b.mean_p, y: b.solver_wet_share, color: COL.c1, data: { "data-p": b.mean_p, "data-share": b.solver_wet_share, "data-cells": b.cells } })),
   });
   figure("fig-reliability", "Calibration on held-out storms", null, E.reliability_caption);
-  $("emulator-sensitivity").innerHTML = `<span class="sens">${esc(E.sensitivity)}</span>`;
+  $("emulator-sensitivity").innerHTML = `<span class="sens">${esc(E.sensitivity).replace(/Limit:/, "<b>Limit:</b>")}</span>`;
+  models(E);
+}
+
+// The main model with the ensemble's member band beside it, and the ensemble as a comparison.
+function models(E) {
+  const M = E.models, K = Object.keys(M.main.scores.test).filter((k) => k.startsWith("csi_")).sort()[0];
+  const rows = [["test", "held-out storms"], ["block", "held-out block (new terrain)"]];
+  const yOf = (i) => rows.length - 1 - i + 0.5;
+  const all = rows.flatMap(([s]) => [M.main.scores[s][K], M.ensemble.scores[s][K], M.reference[s][K], ...M.band.scores[s][K]]);
+  const lines = [], dots = [];
+  rows.forEach(([s], i) => {
+    const b = M.band.scores[s][K], yy = yOf(i);
+    lines.push({ pts: [[b[0], yy], [b[1], yy]], color: COL.c1, width: 6, id: `band|${s}` });
+    dots.push({ x: M.reference[s][K], y: yy, color: COL.grey, shape: "square", r: 5, data: { "data-model": "reference", "data-split": s, "data-v": M.reference[s][K] } });
+    dots.push({ x: M.ensemble.scores[s][K], y: yy - 0.18, color: COL.c2, r: 5, data: { "data-model": "ensemble", "data-split": s, "data-v": M.ensemble.scores[s][K] } });
+    dots.push({ x: M.main.scores[s][K], y: yy, color: COL.main, r: 6, data: { "data-model": "main", "data-split": s, "data-v": M.main.scores[s][K] } });
+  });
+  const lo = Math.floor(Math.min(...all) * 10) / 10, hi = Math.ceil(Math.max(...all) * 10) / 10;
+  plot($("fig-models"), {
+    title: "Model uncertainty", w: chartW("fig-models", 640), h: 190, m: { l: narrow() ? 140 : 190 },
+    x: { min: lo, max: hi, label: `${csiLabel(K)} (higher is better)`, fmt: (v) => v.toFixed(1) },
+    y: { min: 0, max: rows.length, label: "", ticks: rows.map((_, i) => yOf(i)), fmt: (v) => rows[rows.length - 1 - Math.floor(v)][1] },
+    hlines: [{ y: 1, color: "#e1e0d9" }], lines, dots,
+  });
+  figure("fig-models", "The main model, the members' band and the ensemble", [
+    { label: "main model", color: COL.main, box: true },
+    { label: `${M.band.members} members alone (lowest to highest)`, color: COL.c1, box: true },
+    { label: "ensemble of the members (comparison)", color: COL.c2, box: true },
+    { label: "copy the nearest solver run (reference)", color: COL.grey, box: true },
+  ], M.caption);
+  const r = (s) => `${fix(M.reference[s][K], 3)}`;
+  table("models-table", ["Model set", `${csiLabel(K)}, held-out storms`, `${csiLabel(K)}, held-out block`, `Expected annual loss, ${E.years.toLocaleString("en-US")} years`],
+    [
+      ["Main: one model with dropout passes", fix(M.main.scores.test[K], 3), fix(M.main.scores.block[K], 3), usdM(M.main.eal_extended)],
+      [`Uncertainty: ${M.band.members} members alone, lowest–highest`, iv(M.band.scores.test[K], (v) => fix(v, 3)), iv(M.band.scores.block[K], (v) => fix(v, 3)), iv(M.band.eal_extended, usdM)],
+      [`Comparison: ensemble of ${M.band.members} (not the main model; open choice)`, fix(M.ensemble.scores.test[K], 3), fix(M.ensemble.scores.block[K], 3), usdM(M.ensemble.eal_extended)],
+      ["Reference: copy the nearest solver run", r("test"), `${r("block")} (reads the solver runs there)`, `solver runs alone: ${usdM(M.solver_eal)} (${iv(M.solver_interval, usdM)})`],
+    ]);
+  $("models-table").querySelectorAll("tbody td:first-child").forEach((td) => td.classList.add("wrap"));
 }
 
 // ------------------------------------------------------------------------------- 3. pricing
-const SETS = ["solver", "emulator_on_runs", "extended"];
-const SET_COL = { solver: COL.main, emulator_on_runs: COL.c2, extended: COL.c1 };
+const SET_COL = { solver: COL.main, emulator_on_runs: COL.c2, extended: COL.c1, more_years: COL.grey };
 function unitFmt(id, v) {
   if (id === "a_share") return pc(v, 2);
   if (id === "c_sensors") return `${fix(v * D.pricing.sensors, 0)} of ${D.pricing.sensors}`;
@@ -110,9 +148,9 @@ function unitFmt(id, v) {
   return fix(v, 4);
 }
 function pricing() {
-  const R = D.pricing, idx = R.indices;
+  const R = D.pricing, idx = R.indices, SETS = R.set_order, G = SETS.length + 1;
   lede("pricing", R.lede);
-  const y = (i, j) => (idx.length - 1 - i) * 4 + (2 - j) + 0.5;
+  const y = (i, j) => (idx.length - 1 - i) * G + (SETS.length - 1 - j) + 1;
   const xmax = Math.max(...SETS.flatMap((s) => idx.map((x) => R.frequency[s][x.id].intervals.p_pay?.[1] ?? R.frequency[s][x.id].p_pay))) * 100 * 1.15;
   const lines = [], dots = [];
   idx.forEach((x, i) => SETS.forEach((s, j) => {
@@ -121,10 +159,10 @@ function pricing() {
     dots.push({ x: 100 * f.p_pay, y: yy, color: SET_COL[s], r: 4.5, cls: "freq", data: { "data-index": x.id, "data-set": s, "data-p": f.p_pay } });
   }));
   plot($("fig-pricing"), {
-    title: "How often each index pays", w: chartW("fig-pricing", 640), h: 330, m: { l: narrow() ? 140 : 150 },
+    title: "How often each index pays", w: chartW("fig-pricing", 640), h: 120 + 18 * idx.length * G, m: { l: narrow() ? 140 : 150 },
     x: { min: 0, max: xmax, label: "years with a payment, %", fmt: (v) => `${v}` },
-    y: { min: 0, max: idx.length * 4, label: "", ticks: idx.map((_, i) => y(i, 1)), fmt: (v) => idx[idx.length - 1 - Math.floor(v / 4)].short },
-    hlines: idx.slice(1).map((_, i) => ({ y: (i + 1) * 4, color: "#e1e0d9" })),
+    y: { min: 0, max: idx.length * G, label: "", ticks: idx.map((_, i) => (idx.length - 1 - i) * G + G / 2), fmt: (v) => idx[idx.length - 1 - Math.floor(v / G)].short },
+    hlines: idx.slice(1).map((_, i) => ({ y: (i + 1) * G, color: "#e1e0d9" })),
     lines, dots,
   });
   figure("fig-pricing", `How often each index pays, triggers at the ${R.attach_return_period_y}-year level`,

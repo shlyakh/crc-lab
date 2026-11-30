@@ -62,10 +62,16 @@ FIGURES = {
 #: the day of FT4 and of the rain-source check
 DAY = "2023-09-29"
 IDA = "2021-09-01"
-#: the 6,000-year sensitivity: the committed F9 data predate the fix of the extra years' analogue
-#: gap (F8 report, "What changed with CH-36"; the fix and the rerun are F9's, on another branch).
-#: Set to True when the rerun is merged; until then the page shows no number from that set.
-MORE_YEARS_FIXED = False
+#: the 6,000-year sensitivity: True since F9's correction rerun (CH-39) is merged; the record must
+#: then carry the note of the correction (``build`` fails otherwise). While False, the page shows
+#: no number from that set.
+MORE_YEARS_FIXED = True
+#: the change row of the correction, and the words of the f9 record's note that state it
+CORRECTION = "CH-39"
+CORRECTION_NOTE = "The 1,000 catalogue years were not affected"
+#: F9's model sets (record ``numbers.model_sets``): the main set and the ensemble shown beside it
+MAIN_SET = "eval"
+ENSEMBLE_SET = "eval-ens5"
 #: the prior-art survey's "no published precedent found" lines this page cites (lead words)
 NO_PRECEDENT = (
     "Scoring a flood trigger against a label",
@@ -126,7 +132,7 @@ def _bullets(path: Path, heading: str) -> list[str]:
             out[-1] += " " + line.strip()
     if not out:
         raise ValueError(f"no bullets under {heading!r} in {path}")
-    return [_no_ids(_md(x)) for x in out]
+    return [_no_ids(_md(x)).replace(", below)", ")") for x in out]
 
 
 def _no_ids(text: str) -> str:
@@ -326,13 +332,26 @@ def emulator_block(
         "model, not an ensemble; it is not a calibrated error of depth, and most cells sit in the "
         "lowest bin."
     )
-    sensitivity = (
-        "Sensitivity, 6,000 years"
-        if MORE_YEARS_FIXED
-        else "Sensitivity with 5,000 further synthetic years: being recomputed. A defect in the "
-        "analogue input of those extra years was found in F8; no figure from that set is shown "
-        "until F9 reruns it."
-    )
+    more = more_years_block(f9, ext) if MORE_YEARS_FIXED else None
+    if more:
+        sensitivity = (
+            f"Sensitivity, {more['years']:,} years ({runs} solver runs and "
+            f"{more['years'] - runs:,} emulated, on a fixed set of buildings): expected annual "
+            "loss "
+            f"{_usd_m(more['eal'], 2)} (bootstrap {_usd_m(more['interval'][0])} to "
+            f"{_usd_m(more['interval'][1])}), "
+            f"{'inside' if more['inside_solver'] else 'outside'} the solver runs' interval "
+            f"({_usd_m(eal['solver_interval'][0])} to {_usd_m(eal['solver_interval'][1])}). "
+            f"Limit: an earlier figure of this sensitivity was withdrawn for an input defect "
+            f"({CORRECTION}) and recomputed; the {years:,}-year result did not change. Its rarest "
+            "years include storms beyond the emulator's training range of rain."
+        )
+    else:
+        sensitivity = (
+            "Sensitivity with 5,000 further synthetic years: being recomputed. A defect in the "
+            "analogue input of those extra years was found in F8; no figure from that set is "
+            "shown until F9 reruns it."
+        )
     return {
         "lede": lede,
         "figure": figure,
@@ -354,9 +373,73 @@ def emulator_block(
         "steps": params["steps"],
         "eal": eal,
         "more_years_fixed": MORE_YEARS_FIXED,
+        "more_years": more,
+        "models": models_block(f9),
         "sensitivity": sensitivity,
         "csi_pass": params["csi_pass"],
     }
+
+
+def more_years_block(f9: dict[str, Any], ext: dict[str, Any]) -> dict[str, Any]:
+    """The 6,000-year sensitivity on the fixed building set (F9, after the correction)."""
+    notes = " ".join(f9["notes"])
+    if CORRECTION not in notes or CORRECTION_NOTE not in notes:
+        raise ValueError(f"record f9 does not state the correction {CORRECTION}: keep it unshown")
+    res = ext["results"]["extended_more_years_fixed_buildings"]
+    boot = f9["numbers"]["bootstrap_eal"]
+    eal = res["families"]["low"]["eal"]
+    lo, hi = boot["solver"]["low"]
+    return {
+        "years": res["years"],
+        "eal": eal,
+        "interval": boot["extended_more_years_fixed_buildings"]["low"],
+        "inside_solver": lo <= eal <= hi,
+        "fixed_building_set": res["fixed_building_set"],
+        "correction": CORRECTION,
+    }
+
+
+def models_block(f9: dict[str, Any]) -> dict[str, Any]:
+    """The main model set, the ensemble beside it (a comparison) and the members' band (lowest and
+    highest of the members run alone), with the analogue reference, from ``numbers.model_sets``."""
+    ms = f9["numbers"]["model_sets"]
+    main, ens = ms[MAIN_SET], ms[ENSEMBLE_SET]
+    if not main["main"] or ens["main"]:
+        raise ValueError(f"model sets: expected {MAIN_SET} main and {ENSEMBLE_SET} a comparison")
+    band = ens["band"]
+    an = f9["numbers"]["analogue_baseline"]
+    keys = ("csi_0.1", "csi_0.3")
+    out = {
+        "main": {
+            "label": main["label"],
+            "scores": {s: {k: main["scores"][s][k] for k in keys} for s in ("test", "block")},
+            "eal_extended": main["eal"]["extended"]["low"],
+        },
+        "ensemble": {
+            "label": ens["label"],
+            "scores": {s: {k: ens["scores"][s][k] for k in keys} for s in ("test", "block")},
+            "eal_extended": ens["eal"]["extended"]["low"],
+            "eal_interval": ens["eal_interval"]["extended"]["low"],
+        },
+        "band": {
+            "members": len(band["members"]),
+            "scores": {s: {k: band["scores"][s][k] for k in keys} for s in ("test", "block")},
+            "eal_extended": band["eal_extended"]["low"],
+        },
+        "reference": {s: {k: an[s][k] for k in keys} for s in ("test", "block")},
+        "solver_eal": main["eal"]["solver"]["low"],
+        "solver_interval": main["eal_interval"]["solver"]["low"],
+    }
+    n = out["band"]["members"]
+    out["caption"] = (
+        f"Critical success index at {CSI_AT} m: the main model (one model, dropout passes), the "
+        f"band of the {n} members of an ensemble each run alone (lowest to highest), the ensemble "
+        "of the five as a comparison, and the reference of copying the nearest solver run. Limit: "
+        "the band is disagreement between members, not the solver's error; the ensemble is shown "
+        "as a comparison, and which set becomes main is an open choice; inside the held-out block "
+        "the reference reads the solver runs there, which the emulator does not see."
+    )
+    return out
 
 
 # --- 3. pricing a trigger (F8) ------------------------------------------------------------------
@@ -446,7 +529,7 @@ def pricing_block(r: dict[str, Any], bias: float, years: Any, sensors: Any) -> d
         }
         for s in ("solver", "extended")
     }
-    sets = ["solver", "emulator_on_runs", "extended"]
+    sets = ["solver", "emulator_on_runs", "extended"] + (["more_years"] if MORE_YEARS_FIXED else [])
     freq = {s: {i: _metrics(r["frequency"][s]["solver_triggers"][i]) for i in idx} for s in sets}
     covers = {
         i: {
@@ -478,7 +561,12 @@ def pricing_block(r: dict[str, Any], bias: float, years: Any, sensors: Any) -> d
         f"rests on the {_f(ex_years, 0)} largest weighted years; the emulated years carry the "
         f"emulator's error (depths {_f(-100 * bias, 1)} cm shallow on average on held-out storms), "
         f"which no interval holds. The {r['sets']['more_years']['years']:,}-year set is a "
-        f"sensitivity{'' if MORE_YEARS_FIXED else ' being recomputed'} and is not drawn."
+        + (
+            "sensitivity (drawn last), recomputed after an input defect "
+            f"({CORRECTION}); the {r['sets']['extended']['years']:,}-year set did not change."
+            if MORE_YEARS_FIXED
+            else "sensitivity being recomputed and is not drawn."
+        )
     )
     money_caption = (
         "Money-weighted basis risk on the solver runs. A loss year is one whose modelled "
@@ -506,6 +594,7 @@ def pricing_block(r: dict[str, Any], bias: float, years: Any, sensors: Any) -> d
         ],
         "sensors": int(len(sensors)),
         "sets": {k: r["sets"][k]["name"] for k in sets},
+        "set_order": sets,
         "triggers": trig,
         "frequency": freq,
         "covers": covers,

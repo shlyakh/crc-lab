@@ -157,7 +157,97 @@
    "On 30 held-out storms it scores a critical success index of 0.614 at 0.1 m, level with copying the nearest solver run (0.609); on a held-out block of new terrain it scores 0.347, which is weak."
   ],
   "members": 1,
-  "more_years_fixed": false,
+  "models": {
+   "band": {
+    "eal_extended": [
+     82969251.38,
+     85967939.18
+    ],
+    "members": 5,
+    "scores": {
+     "block": {
+      "csi_0.1": [
+       0.3145,
+       0.4015
+      ],
+      "csi_0.3": [
+       0.0739,
+       0.2934
+      ]
+     },
+     "test": {
+      "csi_0.1": [
+       0.5809,
+       0.6199
+      ],
+      "csi_0.3": [
+       0.3505,
+       0.5404
+      ]
+     }
+    }
+   },
+   "caption": "Critical success index at 0.1 m: the main model (one model, dropout passes), the band of the 5 members of an ensemble each run alone (lowest to highest), the ensemble of the five as a comparison, and the reference of copying the nearest solver run. Limit: the band is disagreement between members, not the solver's error; the ensemble is shown as a comparison, and which set becomes main is an open choice; inside the held-out block the reference reads the solver runs there, which the emulator does not see.",
+   "ensemble": {
+    "eal_extended": 83020303.58,
+    "eal_interval": [
+     65178795.38,
+     102858712.3
+    ],
+    "label": "eval-ens5: 5 members",
+    "scores": {
+     "block": {
+      "csi_0.1": 0.3566,
+      "csi_0.3": 0.1684
+     },
+     "test": {
+      "csi_0.1": 0.6384,
+      "csi_0.3": 0.5004
+     }
+    }
+   },
+   "main": {
+    "eal_extended": 85916680.12,
+    "label": "eval: 1 model, 5 dropout passes",
+    "scores": {
+     "block": {
+      "csi_0.1": 0.347,
+      "csi_0.3": 0.1822
+     },
+     "test": {
+      "csi_0.1": 0.6141,
+      "csi_0.3": 0.4974
+     }
+    }
+   },
+   "reference": {
+    "block": {
+     "csi_0.1": 0.6818,
+     "csi_0.3": 0.4941
+    },
+    "test": {
+     "csi_0.1": 0.6085,
+     "csi_0.3": 0.4995
+    }
+   },
+   "solver_eal": 88902633.16,
+   "solver_interval": [
+    72637101.21,
+    104915717.5
+   ]
+  },
+  "more_years": {
+   "correction": "CH-39",
+   "eal": 83505871.55,
+   "fixed_building_set": true,
+   "inside_solver": true,
+   "interval": [
+    74595095.78,
+    93677113.47
+   ],
+   "years": 6000
+  },
+  "more_years_fixed": true,
   "prediction_seconds": 610.7,
   "reliability": [
    {
@@ -301,7 +391,7 @@
    }
   ],
   "runs": 150,
-  "sensitivity": "Sensitivity with 5,000 further synthetic years: being recomputed. A defect in the analogue input of those extra years was found in F8; no figure from that set is shown until F9 reruns it.",
+  "sensitivity": "Sensitivity, 6,000 years (150 solver runs and 5,850 emulated, on a fixed set of buildings): expected annual loss $83.51 M (bootstrap $74.6 M to $93.7 M), inside the solver runs' interval ($72.6 M to $104.9 M). Limit: an earlier figure of this sensitivity was withdrawn for an input defect (CH-39) and recomputed; the 1,000-year result did not change. Its rarest years include storms beyond the emulator's training range of rain.",
   "splits": {
    "test": 30,
    "train": 105,
@@ -578,9 +668,9 @@
     "One neighbourhood, one solver set-up. The block score (0.35) is the measure of transfer to new terrain, and it is weak.",
     "The emulator corrects the nearest solver run; outside the block it is level with copying that run at 0.1 m and 0.3 m, and its depths are lower (bias −0.035 m).",
     "105 training storms, of which 31 wet more than 1% of the square.",
-    "No ensemble (overrun rule); the dropout spread is not a calibrated error of depth.",
+    "The main set is one model (overrun rule); the dropout spread is not a calibrated error of depth. The ensemble of five (a comparison) gives a member band, which is disagreement between members, not the solver's error either.",
     "The emulated years carry the emulator's error, which no interval here holds.",
-    "Like for like it under-predicts loss by 15%, which the 6,000-year sensitivity shows in full. (That sensitivity is being recomputed.)",
+    "Like for like it under-predicts loss by 15% (the ensemble of five by 27%). The 6,000-year sensitivity is 6% below the solver's EAL after the correction of 2026-11-29.",
     "Rain is hourly: no 15-minute intensity."
    ]
   },
@@ -608,7 +698,7 @@
  },
  "pricing": {
   "attach_return_period_y": 25.0,
-  "caption": "Share of years in which each index pays, with 5–95% bootstrap intervals, triggers set on the solver runs (25-year level) and applied unchanged to each set. Limit: 150 solver runs carry the main case; the exhaustion point rests on the 10 largest weighted years; the emulated years carry the emulator's error (depths 3.5 cm shallow on average on held-out storms), which no interval holds. The 6,000-year set is a sensitivity being recomputed and is not drawn.",
+  "caption": "Share of years in which each index pays, with 5–95% bootstrap intervals, triggers set on the solver runs (25-year level) and applied unchanged to each set. Limit: 150 solver runs carry the main case; the exhaustion point rests on the 10 largest weighted years; the emulated years carry the emulator's error (depths 3.5 cm shallow on average on held-out storms), which no interval holds. The 6,000-year set is a sensitivity (drawn last), recomputed after an input defect (CH-39); the 1,000-year set did not change.",
   "covers": {
    "a_share": {
     "fitted": {
@@ -1730,6 +1820,284 @@
      "unpaid_loss": 0.002
     }
    },
+   "more_years": {
+    "a_share": {
+     "correlation_payout_loss": 0.9500073391,
+     "coverage_ratio": 0.5431614855,
+     "expected_overpayment": 90474.02132,
+     "expected_shortfall": 37808260.52,
+     "false_negative_rate": 0.04020100503,
+     "false_positive_rate": 0.001206688502,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9442669112,
+       0.9565591247
+      ],
+      "coverage_ratio": [
+       0.5189422201,
+       0.5658787768
+      ],
+      "expected_overpayment": [
+       5794.16897,
+       212091.0965
+      ],
+      "expected_shortfall": [
+       33706170.42,
+       42148244.79
+      ],
+      "false_negative_rate": [
+       0.01895734597,
+       0.0640484476
+      ],
+      "false_positive_rate": [
+       0.0005161734343,
+       0.002061891109
+      ],
+      "p_pay": [
+       0.0295,
+       0.037
+      ],
+      "p_underpayment_in_loss_years": [
+       0.9565098598,
+       0.9903404868
+      ],
+      "paid_and_loss": [
+       0.02849166667,
+       0.03566666667
+      ],
+      "paid_no_loss": [
+       0.0005,
+       0.002
+      ],
+      "pure_premium": [
+       40040392.15,
+       52005126.53
+      ],
+      "rmse_payout_vs_loss": [
+       176606193.0,
+       227584733.2
+      ],
+      "unpaid_loss": [
+       0.0006666666667,
+       0.002166666667
+      ]
+     },
+     "p_pay": 0.033,
+     "p_underpayment_in_loss_years": 0.9748743719,
+     "paid_and_loss": 0.03183333333,
+     "paid_no_loss": 0.001166666667,
+     "pure_premium": 45788085.05,
+     "rmse_payout_vs_loss": 202557157.5,
+     "unpaid_loss": 0.001333333333
+    },
+    "b_largest_m2": {
+     "correlation_payout_loss": 0.9110490078,
+     "coverage_ratio": 0.4526953581,
+     "expected_overpayment": 1294112.531,
+     "expected_shortfall": 45515557.28,
+     "false_negative_rate": 0.216080402,
+     "false_positive_rate": 0.001896224789,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8947538432,
+       0.9256544157
+      ],
+      "coverage_ratio": [
+       0.4232842514,
+       0.4813667887
+      ],
+      "expected_overpayment": [
+       497191.5273,
+       2281023.167
+      ],
+      "expected_shortfall": [
+       40923840.1,
+       50342042.05
+      ],
+      "false_negative_rate": [
+       0.1707259276,
+       0.2654139514
+      ],
+      "false_positive_rate": [
+       0.001032151526,
+       0.002763862498
+      ],
+      "p_pay": [
+       0.0245,
+       0.0315
+      ],
+      "p_underpayment_in_loss_years": [
+       0.9299673913,
+       0.9777826942
+      ],
+      "paid_and_loss": [
+       0.02283333333,
+       0.02933333333
+      ],
+      "paid_no_loss": [
+       0.001,
+       0.002666666667
+      ],
+      "pure_premium": [
+       33743101.06,
+       45281318.62
+      ],
+      "rmse_payout_vs_loss": [
+       212233591.7,
+       257094024.5
+      ],
+      "unpaid_loss": [
+       0.0055,
+       0.009
+      ]
+     },
+     "p_pay": 0.02783333333,
+     "p_underpayment_in_loss_years": 0.9547738693,
+     "paid_and_loss": 0.026,
+     "paid_no_loss": 0.001833333333,
+     "pure_premium": 39284426.8,
+     "rmse_payout_vs_loss": 234647804.6,
+     "unpaid_loss": 0.007166666667
+    },
+    "c_sensors": {
+     "correlation_payout_loss": 0.9246603914,
+     "coverage_ratio": 0.5920372402,
+     "expected_overpayment": 1330978.15,
+     "expected_shortfall": 35234707.75,
+     "false_negative_rate": 0.1105527638,
+     "false_positive_rate": 0.0005171522151,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.9165240186,
+       0.9332698105
+      ],
+      "coverage_ratio": [
+       0.5616846253,
+       0.6225344467
+      ],
+      "expected_overpayment": [
+       925758.4815,
+       1818057.285
+      ],
+      "expected_shortfall": [
+       31131487.97,
+       39607373.64
+      ],
+      "false_negative_rate": [
+       0.07521604554,
+       0.1494969403
+      ],
+      "false_positive_rate": [
+       0.0,
+       0.001033778721
+      ],
+      "p_pay": [
+       0.02666666667,
+       0.03383333333
+      ],
+      "p_underpayment_in_loss_years": [
+       0.7473655914,
+       0.8395721925
+      ],
+      "paid_and_loss": [
+       0.02633333333,
+       0.03316666667
+      ],
+      "paid_no_loss": [
+       0.0,
+       0.001
+      ],
+      "pure_premium": [
+       43301262.35,
+       56359739.92
+      ],
+      "rmse_payout_vs_loss": [
+       177096197.3,
+       227844634.1
+      ],
+      "unpaid_loss": [
+       0.0025,
+       0.005
+      ]
+     },
+     "p_pay": 0.03,
+     "p_underpayment_in_loss_years": 0.7939698492,
+     "paid_and_loss": 0.0295,
+     "paid_no_loss": 0.0005,
+     "pure_premium": 49602141.96,
+     "rmse_payout_vs_loss": 203194309.8,
+     "unpaid_loss": 0.003666666667
+    },
+    "d_peak_1h_mm": {
+     "correlation_payout_loss": 0.9072991516,
+     "coverage_ratio": 0.6138475902,
+     "expected_overpayment": 4849013.1,
+     "expected_shortfall": 32821027.92,
+     "false_negative_rate": 0.06532663317,
+     "false_positive_rate": 0.007929667299,
+     "intervals": {
+      "correlation_payout_loss": [
+       0.8963145734,
+       0.9186852135
+      ],
+      "coverage_ratio": [
+       0.5813207206,
+       0.6479038002
+      ],
+      "expected_overpayment": [
+       3931681.258,
+       5950782.169
+      ],
+      "expected_shortfall": [
+       28517664.95,
+       37204149.74
+      ],
+      "false_negative_rate": [
+       0.03826839827,
+       0.09501190476
+      ],
+      "false_positive_rate": [
+       0.006178414447,
+       0.009841415217
+      ],
+      "p_pay": [
+       0.035,
+       0.04283333333
+      ],
+      "p_underpayment_in_loss_years": [
+       0.6565656566,
+       0.7630331754
+      ],
+      "paid_and_loss": [
+       0.02766666667,
+       0.03466666667
+      ],
+      "paid_no_loss": [
+       0.005991666667,
+       0.0095
+      ],
+      "pure_premium": [
+       49258524.78,
+       62509282.23
+      ],
+      "rmse_payout_vs_loss": [
+       188595753.7,
+       238355061.4
+      ],
+      "unpaid_loss": [
+       0.001166666667,
+       0.003166666667
+      ]
+     },
+     "p_pay": 0.03866666667,
+     "p_underpayment_in_loss_years": 0.7085427136,
+     "paid_and_loss": 0.031,
+     "paid_no_loss": 0.007666666667,
+     "pure_premium": 55533856.73,
+     "rmse_payout_vs_loss": 213255816.0,
+     "unpaid_loss": 0.002166666667
+    }
+   },
    "solver": {
     "a_share": {
      "correlation_payout_loss": 0.9588199943,
@@ -2078,9 +2446,16 @@
    }
   ],
   "sensors": 12,
+  "set_order": [
+   "solver",
+   "emulator_on_runs",
+   "extended",
+   "more_years"
+  ],
   "sets": {
    "emulator_on_runs": "emulator on the 150 run years (like for like)",
    "extended": "1,000 years: 150 solver + 850 emulated",
+   "more_years": "6,000 years: 150 solver + 5,850 emulated (sensitivity)",
    "solver": "150 solver runs (main case)"
   },
   "triggers": {

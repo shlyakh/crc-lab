@@ -63,7 +63,16 @@ const K = Object.keys(D.emulator.rows[0].emulator).filter((k) => k.startsWith("c
 check("emulator scores: held-out storms, block and the copy reference as in page2.json", K.every((k) => emu.includes(fix(D.emulator.rows[0].emulator[k], 3)) && emu.includes(fix(D.emulator.rows[1].emulator[k], 3))) && emu.includes(fix(D.emulator.rows[0].copy[K[0]], 3)), emu.slice(0, 300));
 check("hardware and training time shown", (await ev("document.getElementById('emulator-tiles').innerText")).includes(D.emulator.hardware.chip));
 check("FE5 statement in the emulator caption", (await ev("document.querySelector('#fig-emulator figcaption').textContent")).includes(D.emulator.fe5));
-check("the 6,000-year sensitivity is not shown as a result", D.emulator.more_years_fixed || /being recomputed/.test(await ev("document.getElementById('emulator-sensitivity').textContent")));
+const sens = await ev("document.getElementById('emulator-sensitivity').textContent");
+check("the 6,000-year sensitivity: corrected value with the withdrawal named, or not shown", D.emulator.more_years_fixed ? sens === D.emulator.sensitivity && /withdrawn/.test(sens) && sens.includes(D.emulator.more_years.correction) : /being recomputed/.test(sens), sens);
+const M = D.emulator.models;
+const md = await ev("[...document.querySelectorAll('#fig-models [data-model]')].map((c) => [c.dataset.model, c.dataset.split, +c.dataset.v])");
+const want = { main: (s) => M.main.scores[s]["csi_0.1"], ensemble: (s) => M.ensemble.scores[s]["csi_0.1"], reference: (s) => M.reference[s]["csi_0.1"] };
+check("model chart: main, ensemble and reference drawn at their values for held-out storms and block", md.length === 6 && md.every(([m, s, v]) => close(v, want[m](s))), md);
+check("model chart: the members' band drawn for both", (await ev("document.querySelectorAll('#fig-models path[data-series^=\"band|\"]').length")) === 2);
+const mt = await ev("document.getElementById('models-table').innerText");
+check("model table: the single model is main, the ensemble a comparison, the band and the reference beside", /Main: one model/.test(mt) && /not the main model/.test(mt) && mt.includes(fix(M.band.scores.test["csi_0.1"][0], 3)) && mt.includes(fix(M.band.scores.test["csi_0.1"][1], 3)) && mt.includes(fix(M.reference.test["csi_0.1"], 3)), mt.slice(0, 300));
+check("payout frequency of the 6,000-year sensitivity drawn when corrected", !D.emulator.more_years_fixed || (await ev("document.querySelectorAll('#fig-pricing circle.freq[data-set=\"more_years\"]').length")) === D.pricing.indices.length);
 const freq = await ev("[...document.querySelectorAll('#fig-pricing circle.freq')].map((c) => [c.dataset.index, c.dataset.set, +c.dataset.p])");
 const nFreq = D.pricing.indices.length * Object.keys(D.pricing.sets).length;
 check("payout frequency: one dot per index and set, at its value", freq.length === nFreq && freq.every(([i, s, p]) => close(p, D.pricing.frequency[s][i].p_pay)), freq.length);

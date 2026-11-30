@@ -54,12 +54,54 @@ def test_emulator_numbers_are_f9s(built: dict) -> None:
     assert f"({page2._f(em['rows'][0]['copy']['csi_0.1'], 3)})" in em["lede"][1]
 
 
-def test_more_years_sensitivity_is_not_shown_as_a_result(built: dict) -> None:
+def test_more_years_sensitivity_corrected_or_not_shown(built: dict) -> None:
     em = built["emulator"]
     if not page2.MORE_YEARS_FIXED:
         assert "being recomputed" in em["sensitivity"]
         assert "more_years" not in built["pricing"]["frequency"]
-        assert any("being recomputed" in x for g in built["limits"] for x in g["items"])
+        return
+    ext = json.loads(page2.F9_EXTENDED.read_text())["results"]
+    record = json.loads((paths.RECORDS / "f9.json").read_text())
+    more = em["more_years"]
+    fixed = ext["extended_more_years_fixed_buildings"]
+    assert more["eal"] == pytest.approx(fixed["families"]["low"]["eal"])
+    assert more["years"] == fixed["years"] and more["fixed_building_set"] is True
+    assert more["interval"] == pytest.approx(
+        record["numbers"]["bootstrap_eal"]["extended_more_years_fixed_buildings"]["low"]
+    )
+    lo, hi = record["numbers"]["bootstrap_eal"]["solver"]["low"]
+    assert more["inside_solver"] == (lo <= more["eal"] <= hi)
+    assert page2.CORRECTION in em["sensitivity"] and "withdrawn" in em["sensitivity"]
+    assert "did not change" in em["sensitivity"]
+    # the 1,000-year result: the main model set's extended EAL is extended.json's
+    assert em["models"]["main"]["eal_extended"] == pytest.approx(
+        ext["extended"]["families"]["low"]["eal"]
+    )
+    r = json.loads(page2.F8_RESULTS.read_text())
+    assert built["pricing"]["frequency"]["more_years"]["a_share"]["p_pay"] == pytest.approx(
+        r["frequency"]["more_years"]["solver_triggers"]["a_share"]["p_pay"]
+    )
+    assert not any("being recomputed" in x for g in built["limits"] for x in g["items"])
+
+
+def test_model_sets_main_is_the_single_model_and_the_band_is_beside_it(built: dict) -> None:
+    ms = json.loads((paths.RECORDS / "f9.json").read_text())["numbers"]["model_sets"]
+    m = built["emulator"]["models"]
+    assert ms[page2.MAIN_SET]["main"] and not ms[page2.ENSEMBLE_SET]["main"]
+    assert (
+        m["main"]["scores"]["test"]["csi_0.1"]
+        == built["emulator"]["rows"][0]["emulator"]["csi_0.1"]
+    )
+    band = ms[page2.ENSEMBLE_SET]["band"]
+    assert m["band"]["scores"]["test"]["csi_0.1"] == band["scores"]["test"]["csi_0.1"]
+    assert m["band"]["eal_extended"] == pytest.approx(band["eal_extended"]["low"])
+    assert (
+        m["ensemble"]["scores"]["test"]["csi_0.1"]
+        == ms[page2.ENSEMBLE_SET]["scores"]["test"]["csi_0.1"]
+    )
+    lo, hi = m["band"]["scores"]["test"]["csi_0.1"]
+    assert lo <= m["main"]["scores"]["test"]["csi_0.1"] <= hi
+    assert "Limit" in m["caption"] and "open choice" in m["caption"]
 
 
 def test_pricing_numbers_are_f8s(built: dict) -> None:
