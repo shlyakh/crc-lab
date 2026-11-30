@@ -372,16 +372,18 @@ flood-f9-train MEMBERS="0" TAG="eval":
     caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.train --members {{MEMBERS}} --tag {{TAG}}
 
 # All 6,000 years with the members of TAG into f9/predict/<OUT>/, about 1 h; DROPOUT 5 passes, 0 for an ensemble.
+# MEMBERS: member numbers to use (default all trained; the single model: just flood-f9-predict eval 5 eval 0).
 # Flood lab F9: predict every year (the ensemble: just flood-f9-predict eval-ens5 0)
-flood-f9-predict OUT="eval" DROPOUT="5" TAG="eval":
-    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}}
-    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}} --extra
+flood-f9-predict OUT="eval" DROPOUT="5" TAG="eval" MEMBERS="":
+    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}} --members {{MEMBERS}}
+    caffeinate -s -i uv run --extra flood --extra emulator python -m flood_lab.emulator.predict --tag {{TAG}} --out-tag {{OUT}} --dropout-samples {{DROPOUT}} --members {{MEMBERS}} --extra
 
-# From predictions PRED of the members trained in TAG.
+# From predictions PRED; the record's main set is f9_extend.MAIN_TAG, any other PRED is a comparison
+# (its table in the cache, f9/extend/<PRED>/). TAG is kept for old calls: model.json names the members.
 # Flood lab F9: extended event-loss table, figures, record, gallery (ensemble: just flood-f9 eval-ens5 eval)
 flood-f9 PRED="eval" TAG="eval":
     uv run --extra flood python -m flood_lab.risk.f9_extend --tag {{PRED}}
-    uv run --extra flood --with matplotlib python -m flood_lab.checks.f9_emulator --tag {{PRED}} --train-tag {{TAG}}
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f9_emulator
     uv run python -m flood_lab.gallery
 
 # Checks size and sha256 (docs/flood/models/f9/model.json); then: just flood-f9-predict release 5 release

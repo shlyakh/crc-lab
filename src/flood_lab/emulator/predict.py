@@ -36,13 +36,23 @@ from flood_lab.emulator import train as tr
 OUT = "f9/predict"
 
 
-def load_members(root: Path, tag: str, device: str) -> list:
+def member_folders(root: Path, tag: str, members: list[int] | None = None) -> list[Path]:
+    """The trained members of ``f9/train/<tag>/`` (those with ``best.pt``), all or those named."""
+    folders = sorted(p.parent for p in (root / tr.WORK / tag).glob("member*/best.pt"))
+    if members is not None:
+        want = {f"member{k}" for k in members}
+        missing = want - {f.name for f in folders}
+        if missing:
+            raise FileNotFoundError(f"not trained under {root / tr.WORK / tag}: {sorted(missing)}")
+        folders = [f for f in folders if f.name in want]
+    return folders
+
+
+def load_members(root: Path, tag: str, device: str, members: list[int] | None = None) -> list:
     import torch
 
     nets = []
-    for folder in sorted((root / tr.WORK / tag).glob("member*")):
-        if not (folder / "best.pt").exists():
-            continue
+    for folder in member_folders(root, tag, members):
         cfg = json.loads((folder / "config.json").read_text())
         # the inputs follow the members' own version (v3: the analogue channels)
         tr.ANALOGUE = bool(cfg.get("analogue", False))
@@ -121,12 +131,15 @@ def run(
     root: Path | None = None,
     extra: bool = False,
     out_tag: str | None = None,
+    members: list[int] | None = None,
 ) -> dict:
     """Predict every year of realization 1 (or, with ``extra``, of the further realizations of
     ``dataset.build_extra``, into ``extra/`` and ``assets_extra.npz``) with the members of
     ``f9/train/<tag>/``, into ``f9/predict/<out_tag>/`` (default ``tag``). A prediction folder
     holds one model set: ``model.json`` names its members and dropout passes, and a run with
-    another set into the same folder is refused (years already predicted are reused)."""
+    another set into the same folder is refused (years already predicted are reused).
+    ``members``: the member numbers to use (default every trained member of ``tag``), so that the
+    single model (member 0) can be run again after the ensemble is trained beside it."""
     from flood_lab.emulator.assets import Geometry
     from flood_lab.risk import event_loss as el
 
@@ -135,9 +148,9 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     data = tr.Data(root)
     device = tr.device_name()
-    nets = load_members(root, tag, device)
-    members = sorted(p.parent.name for p in (root / tr.WORK / tag).glob("member*/best.pt"))
-    key = {"train_tag": tag, "members": members, "dropout_samples": dropout_samples}
+    nets = load_members(root, tag, device, members)
+    names = [f.name for f in member_folders(root, tag, members)]
+    key = {"train_tag": tag, "members": names, "dropout_samples": dropout_samples}
     key_path = out / "model.json"
     if key_path.exists():
         old = json.loads(key_path.read_text())
@@ -209,8 +222,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dropout-samples", type=int, default=0)
     ap.add_argument("--extra", action="store_true")
     ap.add_argument("--out-tag", default=None, help="prediction folder (default: --tag)")
+    ap.add_argument("--members", type=int, nargs="*", default=None, help="default: all trained")
     a = ap.parse_args(argv)
-    print(json.dumps(run(a.tag, a.dropout_samples, extra=a.extra, out_tag=a.out_tag)))
+    members = a.members or None
+    print(
+        json.dumps(run(a.tag, a.dropout_samples, extra=a.extra, out_tag=a.out_tag, members=members))
+    )
     return 0
 
 
