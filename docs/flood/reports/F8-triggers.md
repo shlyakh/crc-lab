@@ -100,10 +100,10 @@ Years with a payment, % (5–95%), 25-year triggers:
 
 | Index | Solver, 150 runs (main) | Emulator on the 150 run years | Extended, 1,000 years | 6,000 years (sensitivity) | 10-year sensitivity, solver |
 | --- | --- | --- | --- | --- | --- |
-| (a) share flooded | **4.0** (3.0–5.0) | 3.3 (2.5–4.2) | 3.8 (2.9–4.7) | 3.3 (2.9–3.6) | 10.5 |
-| (b) largest area | **4.0** (3.0–5.0) | 2.5 (1.9–3.1) | 3.7 (2.9–4.6) | 3.0 (2.6–3.3) | 11.5 |
-| (c) sensors, 2 of 12 | **3.9** (2.9–4.9) | 2.7 (2.0–3.5) | 3.6 (2.7–4.5) | 2.6 (2.3–3.0) | 5.3 (1 of 12) |
-| (c) sensors, 1 of 12 (sensitivity) | 5.3 (4.1–6.4) | 3.2 | 4.7 | 3.6 | 5.3 |
+| (a) share flooded | **4.0** (3.0–5.0) | 3.3 (2.5–4.2) | 3.8 (2.9–4.7) | 3.3 (3.0–3.7) | 10.5 |
+| (b) largest area | **4.0** (3.0–5.0) | 2.5 (1.9–3.1) | 3.7 (2.9–4.6) | 2.8 (2.5–3.1) | 11.5 |
+| (c) sensors, 2 of 12 | **3.9** (2.9–4.9) | 2.7 (2.0–3.5) | 3.6 (2.7–4.5) | 3.0 (2.7–3.4) | 5.3 (1 of 12) |
+| (c) sensors, 1 of 12 (sensitivity) | 5.3 (4.1–6.4) | 3.2 | 4.7 | 3.8 | 5.3 |
 | (d) peak hour | **4.0** (3.0–5.1) | 4.0 (3.0–5.1) | 4.4 (3.5–5.5) | 3.9 (3.5–4.3) | 10.4 |
 
 Pure premium, solver set, $ M per year (5–95%), with the limit a placeholder scale:
@@ -447,12 +447,13 @@ line says who would set the value in a real cover, and from what.
   closer to the trigger in years.
 - **The emulator column adds no new paid day.** On 2023-09-29 the emulator on AORC rain says the study area
   barely flooded, which disagrees with the solver replay on radar rain.
-- **Found in passing, not fixed (F9's code).** In `emulator.predict.run --extra` (the 5,000 further years
-  of the 6,000-year sensitivity), `Data.inputs` reads the analogue's rain gap from the replaced scalars
-  array: `self.scalars[run_rank - 1]` indexes an extra year, not the training storm. The gap channel of
-  those 5,000 emulated years is therefore wrong. F8's emulated days avoid this by appending the days
-  after the 1,000 catalogue rows. It touches only the labelled 6,000-year sensitivity. A fix and a rerun
-  are F9's to make.
+- **Found in passing, fixed in F9 on 2026-11-29 (`flood/f9-ens`).** In `emulator.predict.run --extra`
+  (the 5,000 further years of the 6,000-year sensitivity), `Data.inputs` read the analogue's rain gap from
+  the replaced scalars array: `self.scalars[run_rank - 1]` indexed an extra year, not the training storm.
+  F8's emulated days avoided this by appending the days after the 1,000 catalogue rows, and are unchanged.
+  F9 fixed the gap, predicted the 5,000 years again and regenerated `extended.json`. The 6,000-year column
+  above is that rerun; before it, the column read 3.3, 3.0, 2.6, 3.6 and 3.9%. Every other column is
+  unchanged.
 
 ## What was cut
 
@@ -486,8 +487,8 @@ line says who would set the value in a real cover, and from what.
 1. **The rain product a contract on (d) would read** (section 9): AORC and MRMS differ by 13.6 mm in the
    peak hour of 2023-09-29, which decides whether (d) pays.
 2. **Choose an insured framing** (`F8-insured-framings.md`).
-3. **The F9 defect** in the extra years' analogue gap (section "What changed with CH-36") needs a fix and a
-   rerun in F9 before the 6,000-year sensitivity is shown.
+3. **The F9 defect** in the extra years' analogue gap (section "What changed with CH-36") is fixed and the
+   6,000-year sensitivity rerun (F9 report, 2026-11-29 section).
 
 
 ## Checks

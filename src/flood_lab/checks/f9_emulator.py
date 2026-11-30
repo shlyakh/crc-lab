@@ -474,8 +474,8 @@ def figure_model_sets(sets: dict, analogue: dict, solver_interval: list, out: Pa
     ax.set_ylabel("EAL, $ million (2026), Nirandjan family")
     ax.grid(axis="y", color=GRID_GREY, lw=0.6)
     ax.set_title(
-        "Extended EAL (150 solver + 850 emulated years), 5-95% bootstrap;\n"
-        "grey: the solver-only interval; black bar: the members run alone",
+        "Extended EAL, 150 solver + 850 emulated\nyears, 5-95% bootstrap. Grey: solver-only\n"
+        "interval. Black bar: members run alone",
         fontsize=8.5,
     )
     fig.suptitle(
@@ -814,6 +814,11 @@ def main(argv: list[str] | None = None) -> int:
             "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The "
             "6,000-year set is a labelled sensitivity, also on the fixed building set (the "
             "buildings valid in the solver-only set).",
+            "Correction of 2026-11-29 (CH-39, found by the F8 build): the 5,000 further years had "
+            "the analogue's rain gap read from their own scalars instead of the training storm's; "
+            "fixed and predicted again. The 1,000 catalogue years were not affected (tested).",
+            "model_sets: every model set predicted (the main one first); 'band' is the lowest and "
+            "highest value over the members of an ensemble run alone, one pass each.",
         ],
     )
     path = record.write(args.records)

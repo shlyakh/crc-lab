@@ -90,14 +90,15 @@
    }
   }
  ],
- "created_at": "2026-11-29T12:18:36Z",
+ "created_at": "2026-11-30T03:28:34Z",
  "figures": [
   "docs/flood/figures/f9/storms.png",
   "docs/flood/figures/f9/assets.png",
   "docs/flood/figures/f9/scores.png",
   "docs/flood/figures/f9/reliability.png",
   "docs/flood/figures/f9/exceedance.png",
-  "docs/flood/figures/f9/training.png"
+  "docs/flood/figures/f9/training.png",
+  "docs/flood/figures/f9/model_sets.png"
  ],
  "id": "f9",
  "inputs": [
@@ -132,9 +133,9 @@
    "url": ""
   },
   {
-   "bytes": 354560,
+   "bytes": 356310,
    "path": "site/flood/data/f9/extended.json",
-   "sha256": "c7bc4de871a0c2404e28bd961cc7774843660aa122f1de607c8a4b707a6ab8b1",
+   "sha256": "0082d00a4ba92f9f2e3b6234ae2410ad2c236800a9818b5830a4f4b470dd5cfa",
    "url": ""
   }
  ],
@@ -145,7 +146,9 @@
   "Test storms were never read in training or model selection (validation storms only).",
   "The analogue input: the network corrects the nearest solver run (the training storm nearest in total and peak-hour rain); it is withheld in the held-out block.",
   "Rule proposed for the next version (not applied here): beat the analogue reference by a stated margin, e.g. CSI at 0.1 m on held-out storms >= analogue + 0.05 (here 0.6085 + 0.05).",
-  "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The 6,000-year set is a labelled sensitivity, also on the fixed building set (the buildings valid in the solver-only set)."
+  "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The 6,000-year set is a labelled sensitivity, also on the fixed building set (the buildings valid in the solver-only set).",
+  "Correction of 2026-11-29 (CH-39, found by the F8 build): the 5,000 further years had the analogue's rain gap read from their own scalars instead of the training storm's; fixed and predicted again. The 1,000 catalogue years were not affected (tested).",
+  "model_sets: every model set predicted (the main one first); 'band' is the lowest and highest value over the members of an ensemble run alone, one pass each."
  ],
  "numbers": {
   "analogue_baseline": {
@@ -217,38 +220,38 @@
    },
    "extended_more_years": {
     "bor": [
-     63932094.27918198,
-     79359408.37173069
+     74518920.00754173,
+     93597546.23372285
     ],
     "high": [
-     64749258.85309464,
-     80421501.87774333
+     75504735.9551615,
+     94828083.61622705
     ],
     "low": [
-     63993517.78379384,
-     79431361.33178644
+     74595095.78211002,
+     93677113.46653393
     ],
     "williams_min": [
-     64263218.457255065,
-     79782871.824351
+     74916910.30453117,
+     94084475.38179448
     ]
    },
    "extended_more_years_fixed_buildings": {
     "bor": [
-     63932094.27918198,
-     79359408.37173069
+     74518920.00754173,
+     93597546.23372285
     ],
     "high": [
-     64749258.85309464,
-     80421501.87774333
+     75504735.9551615,
+     94828083.61622705
     ],
     "low": [
-     63993517.78379384,
-     79431361.33178644
+     74595095.78211002,
+     93677113.46653393
     ],
     "williams_min": [
-     64263218.457255065,
-     79782871.824351
+     74916910.30453117,
+     94084475.38179448
     ]
    },
    "solver": {
@@ -311,16 +314,16 @@
     "williams_min": 86291106.92212282
    },
    "extended_more_years": {
-    "bor": 71468043.88768135,
-    "high": 72401118.14320149,
-    "low": 71537097.25611845,
-    "williams_min": 71842897.68838738
+    "bor": 83428575.73508269,
+    "high": 84540067.16154225,
+    "low": 83505871.55132398,
+    "williams_min": 83873066.58212863
    },
    "extended_more_years_fixed_buildings": {
-    "bor": 71468043.88768135,
-    "high": 72401118.14320149,
-    "low": 71537097.25611845,
-    "williams_min": 71842897.68838738
+    "bor": 83428575.73508269,
+    "high": 84540067.16154225,
+    "low": 83505871.55132398,
+    "williams_min": 83873066.58212863
    },
    "solver": {
     "bor": 88808384.00479904,
@@ -342,6 +345,402 @@
    "os": "macOS-14.5-arm64-arm-64bit"
   },
   "members": 1,
+  "model_sets": {
+   "eval": {
+    "band": null,
+    "eal": {
+     "emulator_all": {
+      "bor": 76671464.07309282,
+      "high": 77687282.78290878,
+      "low": 76752319.07064171,
+      "williams_min": 77082787.59073207
+     },
+     "emulator_on_runs": {
+      "bor": 75364047.64629106,
+      "high": 76371567.5643102,
+      "low": 75444356.82214274,
+      "williams_min": 75772059.64732547
+     },
+     "extended": {
+      "bor": 85831285.10934862,
+      "high": 86974868.6870669,
+      "low": 85916680.12402974,
+      "williams_min": 86291106.92212282
+     },
+     "extended_fixed_buildings": {
+      "bor": 85831285.10934862,
+      "high": 86974868.6870669,
+      "low": 85916680.12402974,
+      "williams_min": 86291106.92212282
+     },
+     "extended_more_years": {
+      "bor": 83428575.73508269,
+      "high": 84540067.16154225,
+      "low": 83505871.55132398,
+      "williams_min": 83873066.58212863
+     },
+     "extended_more_years_fixed_buildings": {
+      "bor": 83428575.73508269,
+      "high": 84540067.16154225,
+      "low": 83505871.55132398,
+      "williams_min": 83873066.58212863
+     },
+     "solver": {
+      "bor": 88808384.00479904,
+      "high": 90050479.99065502,
+      "low": 88902633.15535805,
+      "williams_min": 89308793.60832733
+     }
+    },
+    "eal_interval": {
+     "extended": {
+      "bor": [
+       67836347.83428551,
+       106171488.86554067
+      ],
+      "high": [
+       68824413.7875565,
+       107556159.29267131
+      ],
+      "low": [
+       67920006.92931594,
+       106272943.05081184
+      ],
+      "williams_min": [
+       68266253.02433734,
+       106727419.98536016
+      ]
+     },
+     "extended_fixed_buildings": {
+      "bor": [
+       67836347.83428551,
+       106171488.86554067
+      ],
+      "high": [
+       68824413.7875565,
+       107556159.29267131
+      ],
+      "low": [
+       67920006.92931594,
+       106272943.05081184
+      ],
+      "williams_min": [
+       68266253.02433734,
+       106727419.98536016
+      ]
+     },
+     "extended_more_years": {
+      "bor": [
+       74518920.00754173,
+       93597546.23372285
+      ],
+      "high": [
+       75504735.9551615,
+       94828083.61622705
+      ],
+      "low": [
+       74595095.78211002,
+       93677113.46653393
+      ],
+      "williams_min": [
+       74916910.30453117,
+       94084475.38179448
+      ]
+     },
+     "extended_more_years_fixed_buildings": {
+      "bor": [
+       74518920.00754173,
+       93597546.23372285
+      ],
+      "high": [
+       75504735.9551615,
+       94828083.61622705
+      ],
+      "low": [
+       74595095.78211002,
+       93677113.46653393
+      ],
+      "williams_min": [
+       74916910.30453117,
+       94084475.38179448
+      ]
+     },
+     "solver": {
+      "bor": [
+       72562328.72423421,
+       104809873.89392647
+      ],
+      "high": [
+       73549585.60268284,
+       106177055.42236602
+      ],
+      "low": [
+       72637101.21289168,
+       104915717.48866048
+      ],
+      "williams_min": [
+       72960123.33310731,
+       105347852.74605864
+      ]
+     }
+    },
+    "label": "eval: 1 model, 5 dropout passes",
+    "main": true,
+    "model": {
+     "dropout_samples": 5,
+     "members": [
+      "member0"
+     ],
+     "train_tag": "eval"
+    },
+    "scores": {
+     "block": {
+      "bias_wet_m": -0.0888,
+      "csi_0.1": 0.347,
+      "csi_0.3": 0.1822,
+      "ece": 0.00153,
+      "rmse_wet_m": 0.1381
+     },
+     "test": {
+      "bias_wet_m": -0.0346,
+      "csi_0.1": 0.6141,
+      "csi_0.3": 0.4974,
+      "ece": 0.00567,
+      "rmse_wet_m": 0.129
+     },
+     "val": {
+      "bias_wet_m": -0.0418,
+      "csi_0.1": 0.5843,
+      "csi_0.3": 0.543,
+      "ece": 0.00494,
+      "rmse_wet_m": 0.1205
+     }
+    }
+   },
+   "eval-ens5": {
+    "band": {
+     "eal_extended": {
+      "bor": [
+       82884677.73884542,
+       85882538.75857086
+      ],
+      "high": [
+       84018664.24999233,
+       87026481.48368885
+      ],
+      "low": [
+       82969251.38497363,
+       85967939.18487483
+      ],
+      "williams_min": [
+       83340530.35330844,
+       86342489.69199932
+      ]
+     },
+     "members": [
+      "member0",
+      "member1",
+      "member2",
+      "member3",
+      "member4"
+     ],
+     "scores": {
+      "block": {
+       "csi_0.1": [
+        0.3145,
+        0.4015
+       ],
+       "csi_0.3": [
+        0.0739,
+        0.2934
+       ]
+      },
+      "test": {
+       "csi_0.1": [
+        0.5809,
+        0.6199
+       ],
+       "csi_0.3": [
+        0.3505,
+        0.5404
+       ]
+      }
+     }
+    },
+    "eal": {
+     "emulator_all": {
+      "bor": 67419155.56961384,
+      "high": 68428416.6835231,
+      "low": 67496116.40906191,
+      "williams_min": 67826229.50432426
+     },
+     "emulator_on_runs": {
+      "bor": 65172722.14618932,
+      "high": 66184814.495547265,
+      "low": 65250019.6591812,
+      "williams_min": 65581064.784521356
+     },
+     "extended": {
+      "bor": 82935929.99517581,
+      "high": 84066685.84006284,
+      "low": 83020303.58436842,
+      "williams_min": 83390543.37254864
+     },
+     "extended_fixed_buildings": {
+      "bor": 82935929.99517581,
+      "high": 84066685.84006284,
+      "low": 83020303.58436842,
+      "williams_min": 83390543.37254864
+     },
+     "extended_more_years": {
+      "bor": 74756071.76504605,
+      "high": 75834193.60635604,
+      "low": 74825731.13551815,
+      "williams_min": 75185307.98526762
+     },
+     "extended_more_years_fixed_buildings": {
+      "bor": 74756071.76504605,
+      "high": 75834193.60635604,
+      "low": 74825731.13551815,
+      "williams_min": 75185307.98526762
+     },
+     "solver": {
+      "bor": 88808384.00479904,
+      "high": 90050479.99065502,
+      "low": 88902633.15535805,
+      "williams_min": 89308793.60832733
+     }
+    },
+    "eal_interval": {
+     "extended": {
+      "bor": [
+       65107482.72038714,
+       102751022.40671729
+      ],
+      "high": [
+       66008022.66417553,
+       104135793.23730817
+      ],
+      "low": [
+       65178795.384415865,
+       102858712.28063825
+      ],
+      "williams_min": [
+       65462981.199506484,
+       103305959.24549454
+      ]
+     },
+     "extended_fixed_buildings": {
+      "bor": [
+       65107482.72038714,
+       102751022.40671729
+      ],
+      "high": [
+       66008022.66417553,
+       104135793.23730817
+      ],
+      "low": [
+       65178795.384415865,
+       102858712.28063825
+      ],
+      "williams_min": [
+       65462981.199506484,
+       103305959.24549454
+      ]
+     },
+     "extended_more_years": {
+      "bor": [
+       66381359.446497045,
+       84208861.65198119
+      ],
+      "high": [
+       67347987.96784778,
+       85416840.33185476
+      ],
+      "low": [
+       66447122.85763942,
+       84282112.28958075
+      ],
+      "williams_min": [
+       66762248.648329474,
+       84688428.14089498
+      ]
+     },
+     "extended_more_years_fixed_buildings": {
+      "bor": [
+       66381359.446497045,
+       84208861.65198119
+      ],
+      "high": [
+       67347987.96784778,
+       85416840.33185476
+      ],
+      "low": [
+       66447122.85763942,
+       84282112.28958075
+      ],
+      "williams_min": [
+       66762248.648329474,
+       84688428.14089498
+      ]
+     },
+     "solver": {
+      "bor": [
+       72562328.72423421,
+       104809873.89392647
+      ],
+      "high": [
+       73549585.60268284,
+       106177055.42236602
+      ],
+      "low": [
+       72637101.21289168,
+       104915717.48866048
+      ],
+      "williams_min": [
+       72960123.33310731,
+       105347852.74605864
+      ]
+     }
+    },
+    "label": "eval-ens5: 5 members",
+    "main": false,
+    "model": {
+     "dropout_samples": 0,
+     "members": [
+      "member0",
+      "member1",
+      "member2",
+      "member3",
+      "member4"
+     ],
+     "train_tag": "eval"
+    },
+    "scores": {
+     "block": {
+      "bias_wet_m": -0.0877,
+      "csi_0.1": 0.3566,
+      "csi_0.3": 0.1684,
+      "ece": 0.00338,
+      "rmse_wet_m": 0.1355
+     },
+     "test": {
+      "bias_wet_m": -0.0355,
+      "csi_0.1": 0.6384,
+      "csi_0.3": 0.5004,
+      "ece": 0.00877,
+      "rmse_wet_m": 0.1298
+     },
+     "val": {
+      "bias_wet_m": -0.0524,
+      "csi_0.1": 0.5993,
+      "csi_0.3": 0.5146,
+      "ece": 0.01076,
+      "rmse_wet_m": 0.1242
+     }
+    }
+   }
+  },
   "prediction": {
    "dropout_samples": 5,
    "extra": false,
@@ -990,24 +1389,24 @@
    },
    "extended_more_years": {
     "100": {
-     "cvar_crc": 3010091934.0300145,
-     "one_in_t_tools": 1968695686.8328567,
+     "cvar_crc": 3773091407.1901803,
+     "one_in_t_tools": 2438182610.5477605,
      "q": 0.99,
-     "var_crc": 1950091614.8729935
+     "var_crc": 2383295291.405678
     },
     "500": {
-     "one_in_t_tools": 3880002857.373327
+     "one_in_t_tools": 4712189869.66505
     }
    },
    "extended_more_years_fixed_buildings": {
     "100": {
-     "cvar_crc": 3010091934.0300145,
-     "one_in_t_tools": 1968695686.8328567,
+     "cvar_crc": 3773091407.1901803,
+     "one_in_t_tools": 2438182610.5477605,
      "q": 0.99,
-     "var_crc": 1950091614.8729935
+     "var_crc": 2383295291.405678
     },
     "500": {
-     "one_in_t_tools": 3880002857.373327
+     "one_in_t_tools": 4712189869.66505
     }
    },
    "solver": {
