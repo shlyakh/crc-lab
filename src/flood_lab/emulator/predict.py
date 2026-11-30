@@ -132,6 +132,7 @@ def run(
     extra: bool = False,
     out_tag: str | None = None,
     members: list[int] | None = None,
+    max_new: int = 0,
 ) -> dict:
     """Predict every year of realization 1 (or, with ``extra``, of the further realizations of
     ``dataset.build_extra``, into ``extra/`` and ``assets_extra.npz``) with the members of
@@ -139,7 +140,9 @@ def run(
     holds one model set: ``model.json`` names its members and dropout passes, and a run with
     another set into the same folder is refused (years already predicted are reused).
     ``members``: the member numbers to use (default every trained member of ``tag``), so that the
-    single model (member 0) can be run again after the ensemble is trained beside it."""
+    single model (member 0) can be run again after the ensemble is trained beside it.
+    ``max_new``: stop after predicting this many new years (0: no limit) and return
+    ``incomplete``; the command line then exits with code 3, so a script runs it again."""
     from flood_lab.emulator.assets import Geometry
     from flood_lab.risk import event_loss as el
 
@@ -181,6 +184,7 @@ def run(
     lead = np.zeros((len(years), len(geo.site_ids)), dtype="float32")
     zb = data.zb.astype("float64")
     t0 = time.perf_counter()
+    new = 0
     for k, y in enumerate(years):
         path = out / f"{y['label']}.npz"
         if path.exists():
@@ -191,6 +195,7 @@ def run(
                 nets, data.inputs(y["index"]), device, dropout_samples, chosen["threshold"]
             )
             h = res["h"]
+            new += 1
             _save(
                 path,
                 h=h.astype("float16"),
@@ -200,6 +205,10 @@ def run(
         level = np.where(h > 0, zb + h, np.nan)
         walls[k], lead[k] = geo.depths(level)
         data._fields.pop(y["index"], None)
+        if max_new and new >= max_new and k + 1 < len(years):
+            # a fresh process for the next chunk (a long process slows down on this machine,
+            # 2026-11-29); assets and info are written by the run that finds every year done
+            return {"tag": tag, "extra": extra, "incomplete": True, "predicted_now": new}
     seconds = round(time.perf_counter() - t0, 1)
     _save(
         (out.parent / "assets_extra.npz") if extra else (out / "assets.npz"),
@@ -223,12 +232,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--extra", action="store_true")
     ap.add_argument("--out-tag", default=None, help="prediction folder (default: --tag)")
     ap.add_argument("--members", type=int, nargs="*", default=None, help="default: all trained")
+    ap.add_argument("--max-new", type=int, default=0, help="new years per process (0: all)")
     a = ap.parse_args(argv)
     members = a.members or None
-    print(
-        json.dumps(run(a.tag, a.dropout_samples, extra=a.extra, out_tag=a.out_tag, members=members))
+    info = run(
+        a.tag,
+        a.dropout_samples,
+        extra=a.extra,
+        out_tag=a.out_tag,
+        members=members,
+        max_new=a.max_new,
     )
-    return 0
+    print(json.dumps(info), flush=True)
+    return 3 if info.get("incomplete") else 0
 
 
 if __name__ == "__main__":
