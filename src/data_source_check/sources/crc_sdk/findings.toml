@@ -508,7 +508,8 @@ evidence = [
   "check records jrc-flood/provenance[*] (records of jrc-flood, run of 2026-11-24 on crc-sdk 1.0.0)",
 ]
 basis = "reproduced"
-status = "open"
+status = "reported upstream"
+upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/96"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
 note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_027_window_checksum.py, 2026-11-26, the JRC server): two boxes in the same file record two checksums, neither the publisher file's; the file read whole is recorded correctly."
@@ -527,7 +528,8 @@ evidence = [
   "check records ibtracs/values[*] (records of ibtracs, run of 2026-11-24 on crc-sdk 1.0.0)",
 ]
 basis = "reproduced"
-status = "open"
+status = "reported upstream"
+upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/93"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
 
@@ -544,7 +546,8 @@ evidence = [
   "table 'What crc-sdk returns for each agency' (records of ibtracs, run of 2026-11-24 on crc-sdk 1.0.0)",
 ]
 basis = "reproduced"
-status = "open"
+status = "reported upstream"
+upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/94"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
 
@@ -580,7 +583,8 @@ evidence = [
   "records of nex-gddp-cmip6 at 0.11.2 (site/validation/data/records/0.11.2/nex-gddp-cmip6.json)",
 ]
 basis = "reproduced"
-status = "open"
+status = "reported upstream"
+upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/95"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
 
@@ -684,7 +688,8 @@ evidence = [
   "tests/validation/test_data_source_check_ghcnh.py (the refusal cases on constructed files)",
 ]
 basis = "reproduced"
-status = "open"
+status = "reported upstream"
+upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/92"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
 note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_036_ghcnh_bad_report.py, 2026-11-26): one duplicated report in the second station's file raises for the whole selection."

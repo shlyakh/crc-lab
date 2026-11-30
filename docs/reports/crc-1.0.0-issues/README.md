@@ -49,17 +49,17 @@ constructed.
 | 2 | NEX | No licence is recorded; `cmip6_license` is not read | defect | pull request | [#54](https://github.com/RiskThinking/crc-sdk/pull/54) |
 | 3 | JRC | A box outside a product's coverage returns an empty, complete, valid result | defect | pull request | [#55](https://github.com/RiskThinking/crc-sdk/pull/55) |
 | 4 | NEX | A year the source does not publish gives rows without values and no message naming it | defect | pull request | [#56](https://github.com/RiskThinking/crc-sdk/pull/56) |
-| 5 | GHCNh | One unusable report stops the read of every selected station | design question, fix offered | issue | not yet opened |
+| 5 | GHCNh | One unusable report stops the read of every selected station | design question, fix offered | issue | [#92](https://github.com/RiskThinking/crc-sdk/issues/92) |
 | 6 | GHCNh | With the default coverage, one incomplete day leaves a station-year without a value | default | issue | [#57](https://github.com/RiskThinking/crc-sdk/issues/57) |
 | 7 | NEX | 20 of 34 models use a 365- or 360-day calendar and are refused | regression from 0.11 | issue | [#58](https://github.com/RiskThinking/crc-sdk/issues/58) |
 | 8 | JRC | 4 to 12% of flooded pixels are left out and are counted together with dry pixels | reporting | issue | [#59](https://github.com/RiskThinking/crc-sdk/issues/59) |
-| 9 | IBTrACS | An agency's wind is placed at the combined position, not the agency's own | question | issue | not yet opened |
-| 10 | IBTrACS | Every point is returned for every agency; up to 99% of rows have no value | design | issue | not yet opened |
-| 11 | NEX | The file version read cannot be chosen and is not in the output's fields | question | issue | not yet opened |
-| 12 | all remote reads | The checksum of a file read by window is of crc-sdk's cut-out | documentation | issue | not yet opened |
-| 13 | crc-framework | A Gumbel quantile fit converges or not by the number format of the same values | defect | issue | not yet opened |
-| 14 | all remote reads | A connection the publisher drops ends the read; nothing is tried twice | robustness | issue | not yet opened |
-| 15 | JRC | A state-sized box: 2 h 31 min and 5.5 GB | performance | note | not yet opened |
+| 9 | IBTrACS | An agency's wind is placed at the combined position, not the agency's own | question | issue | [#93](https://github.com/RiskThinking/crc-sdk/issues/93) |
+| 10 | IBTrACS | Every point is returned for every agency; up to 99% of rows have no value | design | issue | [#94](https://github.com/RiskThinking/crc-sdk/issues/94) |
+| 11 | NEX | The file version read cannot be chosen and is not in the output's fields | question | issue | [#95](https://github.com/RiskThinking/crc-sdk/issues/95) |
+| 12 | all remote reads | The checksum of a file read by window is of crc-sdk's cut-out | documentation | issue | [#96](https://github.com/RiskThinking/crc-sdk/issues/96) |
+| 13 | crc-framework | A Gumbel quantile fit converges or not by the number format of the same values | defect | issue | not opened: not reproduced on crc-framework 1.2.0a4 (2026-11-30) |
+| 14 | all remote reads | A connection the publisher drops ends the read; nothing is tried twice | robustness | issue | not opened (dropped 2026-11-30) |
+| 15 | JRC | A state-sized box: 2 h 31 min and 5.5 GB | performance | note | not opened (dropped 2026-11-26) |
 
 ## 1. GHCNh resources are attributed to NOAA CO-OPS
 

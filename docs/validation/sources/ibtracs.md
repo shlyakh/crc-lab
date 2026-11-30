@@ -142,8 +142,8 @@ The source identity crc-sdk attaches to the output (metadata, report and the sch
 | --- | --- | --- | --- | --- |
 | CRC-010-IBT | defect | The subset "active" is accepted but NOAA has no file under that name | reproduced | fixed in 0.11.2 |
 | CRC-011-IBT | observation | The snapshot's manifest has a terms address and a citation but no licence field; the batches carry no provenance | reproduced | fixed in 1.0.0 |
-| CRC-028-IBT | observation | An agency's wind and pressure are placed at the combined IBTrACS position, not at the position that agency reported | reproduced | open |
-| CRC-029-IBT | observation | Every point of the file is returned for every agency, most of them as rows with no value | reproduced | open |
+| CRC-028-IBT | observation | An agency's wind and pressure are placed at the combined IBTrACS position, not at the position that agency reported | reproduced | reported upstream |
+| CRC-029-IBT | observation | Every point of the file is returned for every agency, most of them as rows with no value | reproduced | reported upstream |
 | CRC-030-IBT | doc-code difference | The documentation says an explicit agency; the constructor defaults to the United States agencies | code reading | open |
 
 Details are in [the inventory](../inventory.md#findings).
