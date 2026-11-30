@@ -337,7 +337,7 @@ band** (lowest and highest of the five). Record `f9`, `numbers.model_sets`; figu
 EAL lies inside the solver interval in every family; beside the analogue reference it is +0.03 at 0.1 m,
 short of the +0.05 margin proposed for the next version, and level at 0.3 m.
 
-**Recommendation (Yuri decides; the record's main set is unchanged, `eval`).** Keep the single model as
+**Recommendation (accepted by Yuri, 2026-11-30, CH-40; the record's main set is unchanged, `eval`).** Keep the single model as
 the main set for Demo 2 and show the ensemble's member band as the uncertainty beside it. Reasons:
 (1) the ensemble's gains at 0.1 m (+0.024 on held-out storms, +0.010 in the block) are smaller than the
 spread between its own members (0.581–0.620 and 0.315–0.402), and at 0.3 m it is level on held-out

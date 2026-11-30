@@ -101,7 +101,7 @@ def test_model_sets_main_is_the_single_model_and_the_band_is_beside_it(built: di
     )
     lo, hi = m["band"]["scores"]["test"]["csi_0.1"]
     assert lo <= m["main"]["scores"]["test"]["csi_0.1"] <= hi
-    assert "Limit" in m["caption"] and "open choice" in m["caption"]
+    assert "Limit" in m["caption"] and "CH-40" in m["caption"]
 
 
 def test_pricing_numbers_are_f8s(built: dict) -> None:

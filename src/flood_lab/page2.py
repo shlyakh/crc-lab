@@ -436,8 +436,8 @@ def models_block(f9: dict[str, Any]) -> dict[str, Any]:
         f"band of the {n} members of an ensemble each run alone (lowest to highest), the ensemble "
         "of the five as a comparison, and the reference of copying the nearest solver run. Limit: "
         "the band is disagreement between members, not the solver's error; the ensemble is shown "
-        "as a comparison, and which set becomes main is an open choice; inside the held-out block "
-        "the reference reads the solver runs there, which the emulator does not see."
+        "as a comparison, and the single model stays the main set (CH-40); inside the held-out "
+        "block the reference reads the solver runs there, which the emulator does not see."
     )
     return out
 

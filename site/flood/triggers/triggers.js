@@ -132,7 +132,7 @@ function models(E) {
     [
       ["Main: one model with dropout passes", fix(M.main.scores.test[K], 3), fix(M.main.scores.block[K], 3), usdM(M.main.eal_extended)],
       [`Uncertainty: ${M.band.members} members alone, lowest–highest`, iv(M.band.scores.test[K], (v) => fix(v, 3)), iv(M.band.scores.block[K], (v) => fix(v, 3)), iv(M.band.eal_extended, usdM)],
-      [`Comparison: ensemble of ${M.band.members} (not the main model; open choice)`, fix(M.ensemble.scores.test[K], 3), fix(M.ensemble.scores.block[K], 3), usdM(M.ensemble.eal_extended)],
+      [`Comparison: ensemble of ${M.band.members} (not the main model)`, fix(M.ensemble.scores.test[K], 3), fix(M.ensemble.scores.block[K], 3), usdM(M.ensemble.eal_extended)],
       ["Reference: copy the nearest solver run", r("test"), `${r("block")} (reads the solver runs there)`, `solver runs alone: ${usdM(M.solver_eal)} (${iv(M.solver_interval, usdM)})`],
     ]);
   $("models-table").querySelectorAll("tbody td:first-child").forEach((td) => td.classList.add("wrap"));
