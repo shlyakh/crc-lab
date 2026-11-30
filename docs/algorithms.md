@@ -611,7 +611,10 @@ between pixel centres is an assumption about SFINCS (**to verify**).
 **Rule.** A U-Net (five resolution levels, 24 filters at the top doubling per level, dropout 0.1 before each
 decoder level) with two heads: the logit of "wet" and `log h` given wet. It **corrects the nearest solver
 run**: among its inputs is the solver's `h` for the training storm nearest in square-mean total and
-peak-hour rain (never the storm itself), with a flag and the two rain gaps; this input is withheld inside
+peak-hour rain (never the storm itself), with a flag and the two rain gaps (this storm's square-mean total
+and peak-hour rain less the analogue training storm's own, each divided by its spread over the training
+storms; until 2026-11-29 the further RainyDay years read the analogue's rain from their own table instead,
+a defect found by the F8 build and corrected, see the F9 report); this input is withheld inside
 the held-out block and from a quarter of the training crops. Without it (v2) the validation CSI at 0.1 m
 was 0.40; with it 0.59; the nearest solver run alone gives 0.68. Loss: binary cross-entropy on every
 valid cell plus the squared error of `log h` on the cells the solver wets; no class weights. Training draws
@@ -622,8 +625,9 @@ wet when it is 0.5 or more, its `h` the exponential of the mean `log h`.
 
 **Parameters:** steps, batch, learning rate and seeds in the F9 record (all **placeholders**). Training
 crops: half from the training storms that wet at least 1% of the cells, importance-weighted. Wet threshold
-on the probability chosen on the validation storms (0.5). Uncertainty: five dropout passes (the plan's
-overrun rule); an ensemble of five members is the next run.
+on the probability chosen on the validation storms (0.5; 0.55 for the ensemble of five). Uncertainty: five
+dropout passes (the plan's overrun rule) in the main set; the ensemble of five members (no dropout) is
+reported beside it with a member band, the lowest and highest result of the members run alone.
 
 **Weakness.** Trained on 105 storms of one neighbourhood; most catalogue storms leave the square dry, so
 the wet cells come from a few dozen storms. The ensemble's spread measures disagreement between members,

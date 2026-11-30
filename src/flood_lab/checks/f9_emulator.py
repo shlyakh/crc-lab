@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import re
 import subprocess
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from flood_lab.emulator import dataset as ds
 from flood_lab.emulator import evaluate as ev
 from flood_lab.emulator import train as tr
 from flood_lab.records import Check, Input, Parameter, Record, software
+from flood_lab.risk import f9_extend
 from lab_common.io import write_json_atomic
 
 RECORD_ID = "f9"
@@ -349,6 +351,140 @@ def figure_training(logs: dict, out: Path) -> str:
     return _png(fig, "training.png", out)
 
 
+def model_key(root: Path, tag: str) -> dict:
+    """``model.json`` of a prediction folder: training tag, members, dropout passes."""
+    path = root / "f9" / "predict" / tag / "model.json"
+    if not path.exists():
+        return {"train_tag": tag, "members": None, "dropout_samples": None}
+    return json.loads(path.read_text())
+
+
+def set_summary(root: Path, tag: str, scores: dict | None = None) -> dict:
+    """Compact figures of one model set: its scores (held-out storms, block, validation) and
+    its extended event-loss table (``f9_extend.out_dir``)."""
+    scores = scores or ev.score(root, root / "f9" / "predict" / tag)
+    ext = json.loads((f9_extend.out_dir(tag, root) / "extended.json").read_text())
+    boot = ext["bootstrap"]
+    out = {"model": model_key(root, tag), "scores": {}, "eal": {}, "eal_interval": {}}
+    for split in ("test", "block", "val"):
+        sc = scores[split]
+        out["scores"][split] = {
+            k: sc.get(k) for k in ("csi_0.1", "csi_0.3", "rmse_wet_m", "bias_wet_m", "ece")
+        }
+    for name, res in ext["results"].items():
+        out["eal"][name] = {f: res["families"][f]["eal"] for f in ext["families"]}
+    for name in boot:
+        out["eal_interval"][name] = {f: boot[name][f]["eal"] for f in ext["families"]}
+    return out
+
+
+def comparisons(root: Path, main_tag: str) -> dict:
+    """Every other model set with an extended table in the cache (``f9_extend.COMPARE``). A tag
+    ``<set>-m<k>`` is member ``k`` of the ensemble ``<set>`` run alone (no dropout): its figures
+    give that ensemble's member band and are not a model set of their own."""
+    found = sorted(p.parent.name for p in (root / f9_extend.COMPARE).glob("*/extended.json"))
+    member = re.compile(r"^(.+)-m(\d+)$")
+    sets = {t: set_summary(root, t) for t in found if not member.match(t) and t != main_tag}
+    for t in found:
+        if m := member.match(t):
+            parent, k = m.groups()
+            if parent in sets or parent == main_tag:
+                sets.setdefault(parent, {}).setdefault("members_alone", {})[f"member{k}"] = (
+                    set_summary(root, t)
+                )
+    return sets
+
+
+def member_band(summary: dict) -> dict | None:
+    """Lowest and highest value over the members run alone: CSI by split and threshold, and the
+    extended EAL of each family (1,000 years)."""
+    alone = summary.get("members_alone")
+    if not alone:
+        return None
+    m = list(alone.values())
+    band: dict = {"members": sorted(alone), "scores": {}, "eal_extended": {}}
+    for split in ("test", "block"):
+        band["scores"][split] = {
+            k: [min(x["scores"][split][k] for x in m), max(x["scores"][split][k] for x in m)]
+            for k in ("csi_0.1", "csi_0.3")
+        }
+    for f in m[0]["eal"]["extended"]:
+        vals = [x["eal"]["extended"][f] for x in m]
+        band["eal_extended"][f] = [min(vals), max(vals)]
+    return band
+
+
+def figure_model_sets(sets: dict, analogue: dict, solver_interval: list, out: Path) -> str:
+    """CSI on held-out storms and the block, and the extended EAL, of each model set; whiskers:
+    the members run alone; diamonds: the analogue reference."""
+    plt = f3_model._plt()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw={"width_ratios": [1.6, 1]})
+    names = list(sets)
+    cols = [BLUE, ORANGE, PURPLE, "#1baf7a"]
+    groups = [("test", 0.1), ("test", 0.3), ("block", 0.1), ("block", 0.3)]
+    ax = axes[0]
+    width = 0.8 / len(names)
+    x = np.arange(len(groups))
+    for k, name in enumerate(names):
+        vals = [sets[name]["scores"][sp][f"csi_{t:.1f}"] or 0.0 for sp, t in groups]
+        pos = x + (k - (len(names) - 1) / 2) * width
+        ax.bar(pos, vals, width * 0.92, color=cols[k % 4], label=sets[name]["label"])
+        for xp, v in zip(pos, vals, strict=True):
+            ax.text(xp, v + 0.012, f"{v:.3f}", ha="center", fontsize=7, color=INK)
+        band = sets[name].get("band")
+        if band:
+            lo = [band["scores"][sp][f"csi_{t:.1f}"][0] for sp, t in groups]
+            hi = [band["scores"][sp][f"csi_{t:.1f}"][1] for sp, t in groups]
+            ax.vlines(pos, lo, hi, color=INK, lw=1.4)
+            ax.plot(pos, lo, "_", color=INK, ms=8)
+            ax.plot(pos, hi, "_", color=INK, ms=8)
+    ax.plot(
+        x,
+        [analogue[sp][f"csi_{t:.1f}"] for sp, t in groups],
+        "D",
+        ms=7,
+        color=INK,
+        mfc="white",
+        mew=1.5,
+        ls="none",
+        label="nearest-storm analogue (in the block it reads the solver runs there)",
+    )
+    ax.axhline(CSI_PASS, color=INK2, ls="--", lw=1, label="pass at 0.1 m, held-out storms")
+    ax.set_xticks(
+        x, [f"{'held-out storms' if sp == 'test' else 'held-out block'}\n{t} m" for sp, t in groups]
+    )
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("critical success index")
+    ax.grid(axis="y", color=GRID_GREY, lw=0.6)
+    ax.legend(frameon=False, fontsize=7, loc="upper right")
+    ax.set_title("CSI by model set; whiskers: the five members run alone", fontsize=8.5)
+    ax = axes[1]
+    ax.axhspan(solver_interval[0] / 1e6, solver_interval[1] / 1e6, color=GRID_GREY, alpha=0.6)
+    for k, name in enumerate(names):
+        v = sets[name]["eal"]["extended"]["low"] / 1e6
+        lo, hi = (np.array(sets[name]["eal_interval"]["extended"]["low"]) / 1e6).tolist()
+        ax.errorbar(k, v, yerr=[[v - lo], [hi - v]], fmt="o", color=cols[k % 4], ms=8, capsize=5)
+        ax.text(k + 0.08, v, f"${v:.2f} M", fontsize=7.5, color=INK, va="center")
+        band = sets[name].get("band")
+        if band:
+            b = np.array(band["eal_extended"]["low"]) / 1e6
+            ax.vlines(k - 0.12, b[0], b[1], color=INK, lw=3)
+    ax.set_xticks(range(len(names)), [sets[n]["label"] for n in names], fontsize=7.5)
+    ax.set_xlim(-0.6, len(names) - 0.4)
+    ax.set_ylabel("EAL, $ million (2026), Nirandjan family")
+    ax.grid(axis="y", color=GRID_GREY, lw=0.6)
+    ax.set_title(
+        "Extended EAL, 150 solver + 850 emulated\nyears, 5-95% bootstrap. Grey: solver-only\n"
+        "interval. Black bar: members run alone",
+        fontsize=8.5,
+    )
+    fig.suptitle(
+        "Model sets of the emulator. Limit: one neighbourhood, one solver set-up (FE5)", fontsize=9
+    )
+    fig.tight_layout()
+    return _png(fig, "model_sets.png", out)
+
+
 def _hardware() -> dict:
     def sysctl(key: str) -> str:
         try:
@@ -369,8 +505,10 @@ def _hardware() -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--tag", default="eval", help="prediction folder under f9/predict/")
-    ap.add_argument("--train-tag", default=None, help="training folder (default: --tag)")
+    ap.add_argument(
+        "--tag", default=f9_extend.MAIN_TAG, help="prediction folder of the record's main set"
+    )
+    ap.add_argument("--train-tag", default=None, help="training folder (default: model.json's)")
     ap.add_argument("--figures", type=Path, default=paths.FIGURES / "f9")
     ap.add_argument("--records", type=Path, default=paths.RECORDS)
     args = ap.parse_args(argv)
@@ -382,9 +520,16 @@ def main(argv: list[str] | None = None) -> int:
     analogue = ev.analogue_baseline(root)
     analogue_val = ev.analogue_baseline(root, "val")
     versions, all_logs = {}, {}
-    train_tag = args.train_tag or args.tag
+    key = model_key(root, args.tag)
+    train_tag = args.train_tag or key["train_tag"]
+    used = key["members"]  # the members of the main set (None: every member of train_tag)
+
+    def member_dirs(name: str) -> list[Path]:
+        dirs = sorted((root / tr.WORK / name).glob("member*"))
+        return [f for f in dirs if used is None or name != train_tag or f.name in used]
+
     for name in ("eval_v1", "eval_v2", train_tag):
-        for folder in sorted((root / tr.WORK / name).glob("member*")):
+        for folder in member_dirs(name):
             rows_v = [json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines() if x]
             if rows_v:
                 all_logs[f"{name}/{folder.name}".replace(f"{train_tag}/", "eval_v3/")] = rows_v
@@ -459,7 +604,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # training
     logs, configs = {}, {}
-    for folder in sorted((root / tr.WORK / train_tag).glob("member*")):
+    for folder in member_dirs(train_tag):
         logs[folder.name] = [
             json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines() if x
         ]
@@ -484,6 +629,29 @@ def main(argv: list[str] | None = None) -> int:
         figure_exceedance(ext, args.figures),
         figure_training(all_logs, args.figures),
     ]
+    # the other model sets (the ensemble of five beside the single model, or the reverse)
+    others = comparisons(root, args.tag)
+    model_sets = {args.tag: set_summary(root, args.tag, scores)}
+    if args.tag in others:
+        model_sets[args.tag]["members_alone"] = others.pop(args.tag)["members_alone"]
+    model_sets |= others
+    for name, sset in model_sets.items():
+        sset["band"] = member_band(sset)
+        sset.pop("members_alone", None)
+        mk = sset["model"]
+        n = len(mk["members"] or [])
+        sset["label"] = (
+            f"{name}: {n} members"
+            if not mk.get("dropout_samples")
+            else f"{name}: {n} model, {mk['dropout_samples']} dropout passes"
+        )
+        sset["main"] = name == args.tag
+    if len(model_sets) > 1:
+        figures.append(
+            figure_model_sets(
+                model_sets, analogue, ext["bootstrap"]["solver"]["low"]["eal"], args.figures
+            )
+        )
 
     eal = {
         k: {f: ext["results"][k]["families"][f]["eal"] for f in ext["families"]}
@@ -585,6 +753,7 @@ def main(argv: list[str] | None = None) -> int:
         "analogue_baseline_val_csi_0.1": analogue_val["test"]["csi_0.1"],
         "versions": versions,
         "threshold": info.get("threshold"),
+        "model_sets": model_sets,
     }
     DATA.mkdir(parents=True, exist_ok=True)
     write_json_atomic(
@@ -645,6 +814,11 @@ def main(argv: list[str] | None = None) -> int:
             "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The "
             "6,000-year set is a labelled sensitivity, also on the fixed building set (the "
             "buildings valid in the solver-only set).",
+            "Correction of 2026-11-29 (CH-39, found by the F8 build): the 5,000 further years had "
+            "the analogue's rain gap read from their own scalars instead of the training storm's; "
+            "fixed and predicted again. The 1,000 catalogue years were not affected (tested).",
+            "model_sets: every model set predicted (the main one first); 'band' is the lowest and "
+            "highest value over the members of an ensemble run alone, one pass each.",
         ],
     )
     path = record.write(args.records)

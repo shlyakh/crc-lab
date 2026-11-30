@@ -166,9 +166,11 @@ class Data:
                 avail = ~self.block_mask[w[0], w[1]]
             av = np.broadcast_to(np.asarray(avail, dtype="float32"), static.shape[1:])
             ha = self.h[a, w[0], w[1]].astype("float32")
-            gap = (self.scalars[rank - 1, :2] - self.scalars[self.run_ranks[a] - 1, :2]) / (
-                self.pool_scale
-            )
+            # the analogue's own rain, from the pool (built from the catalogue at init), never
+            # from ``self.scalars``, which predict.run(extra=True) replaces by the extra years'
+            # (the defect found by the F8 build, 2026-11-29); bit-identical on the catalogue
+            own = self.pool_sc[self.pool_ranks.index(self.run_ranks[a])].astype("float32")
+            gap = (self.scalars[rank - 1, :2] - own) / self.pool_scale
             parts += [
                 (np.log1p(ha / WET_M) * av)[None],
                 av[None],

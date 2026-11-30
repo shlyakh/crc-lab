@@ -48,6 +48,18 @@ from lab_common.io import write_json_atomic
 
 PREDICT = "f9/predict"
 OUT = paths.SITE / "data" / "f9"
+#: the prediction folder of the record's main model set (Yuri's decision; CH-33: the single model
+#: with dropout, ``eval``); every other folder is a comparison and is written to the cache
+MAIN_TAG = "eval"
+#: where a comparison's tables go (under the cache root): ``<COMPARE>/<tag>/extended.json``
+COMPARE = "f9/extend"
+
+
+def out_dir(tag: str, root: Path | None = None) -> Path:
+    """``site/flood/data/f9/`` for the main model set, the cache for a comparison."""
+    return OUT if tag == MAIN_TAG else (root or cache.root()) / COMPARE / tag
+
+
 F6_METRICS = paths.SITE / "data" / "f6" / "metrics.json"
 
 
@@ -129,10 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tag", default="eval")
     ap.add_argument("--bootstrap", type=int, default=mx.BOOTSTRAP_N)
-    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--out", type=Path, default=None, help="default: out_dir(--tag)")
     args = ap.parse_args(argv)
     t0 = time.perf_counter()
     root = cache.root()
+    args.out = args.out or out_dir(args.tag, root)
     cat = el.read_catalogue(root)
     fp = el.study_footprints(root)
     depths = el.read_depths(root, cat, fp["doitt_id"].tolist())
