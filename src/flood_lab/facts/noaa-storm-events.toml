@@ -219,3 +219,115 @@ url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/README"
 bytes = 2013
 sha256 = "a397a60ef942a5ce6594935be1a854a045e1eaca0ea68398fd41f95d66dacb34"
 fetched_at = "2026-11-25T16:53:20Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2016_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2016_c20261119.csv.gz"
+bytes = 11389112
+sha256 = "dfbc09a108a6b25e6bd70439521ad908337c6a93d8f0dd90f19bf9d233e38817"
+fetched_at = "2026-11-29T14:29:52Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2017_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2017_c20261119.csv.gz"
+bytes = 11838600
+sha256 = "d52889d1a7c2d7ed735b8cd9822ea5799b7de1b16e3c32b2afdc32ecc0e8ff74"
+fetched_at = "2026-11-29T14:29:55Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2018_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2018_c20261119.csv.gz"
+bytes = 12998862
+sha256 = "a78e6af4c2d1d611668ba91a184ada57bc0bd3198a85e7401ce483069105fca4"
+fetched_at = "2026-11-29T14:29:59Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2019_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2019_c20261119.csv.gz"
+bytes = 14633413
+sha256 = "35ae6ee519ff19e057ada1f55e42e3e86a7faaeebee3e48390c82a36f639f939"
+fetched_at = "2026-11-29T14:30:03Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2020_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2020_c20261119.csv.gz"
+bytes = 13501900
+sha256 = "7f154656d057a24e37fb4d67d1825b5ba6357387fa0b8057e0cc9e2335647738"
+fetched_at = "2026-11-29T14:30:06Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2022_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2022_c20261119.csv.gz"
+bytes = 15228337
+sha256 = "9dc456141499b46593c2598c05cf95bf4d4c19d24066368aacff61005bb2bdd1"
+fetched_at = "2026-11-29T14:30:11Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2024_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2024_c20261119.csv.gz"
+bytes = 15978220
+sha256 = "c8cd847ae2e0feaf6966b531e2d221cc0649f76393953ca3ba2d1443ff7a1cfb"
+fetched_at = "2026-11-29T14:30:15Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_details-ftp_v1.0_d2025_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2025_c20261119.csv.gz"
+bytes = 15571365
+sha256 = "dfa4627401446932774886035c4921f339ca74fe69d505bed319751553d739b9"
+fetched_at = "2026-11-29T14:30:19Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2016_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2016_c20261119.csv.gz"
+bytes = 1369987
+sha256 = "272f72f3a262ea0aa006a832d895e4382f77eabdb13fff3e43f55b53f320b4c6"
+fetched_at = "2026-11-29T14:30:21Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2017_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2017_c20261119.csv.gz"
+bytes = 1498594
+sha256 = "43ad80ec5f08aac114d9eba486fad5a7d7d3dcf697a2c864a9fbcd7ddb7178e2"
+fetched_at = "2026-11-29T14:30:25Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2018_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2018_c20261119.csv.gz"
+bytes = 1720474
+sha256 = "363e50930105fb325361021375633c5e466621b9f80f312c9cf159f86f654112"
+fetched_at = "2026-11-29T14:30:28Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2019_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2019_c20261119.csv.gz"
+bytes = 1771847
+sha256 = "a1a78938ea6d5ddce2189a02693ab8ba10d911491cff0cfa03f206ffe9ccef6b"
+fetched_at = "2026-11-29T14:30:30Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2020_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2020_c20261119.csv.gz"
+bytes = 1485759
+sha256 = "e51a6a2512799a9879ec6810d6a06c1f1cbffdb86422b6e1b1f26d86a6924e11"
+fetched_at = "2026-11-29T14:30:33Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2022_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2022_c20261119.csv.gz"
+bytes = 1130065
+sha256 = "27e3e763b1d9f6166928c4ba6f95f4e7cb9c93cbe4ba1c4db9eb4a93e4c37ba5"
+fetched_at = "2026-11-29T14:30:36Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2024_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2024_c20261119.csv.gz"
+bytes = 953628
+sha256 = "94a3529468288c7eb4751ac02c7df07cf8008518d8dc16c6ec3e6439d2924f08"
+fetched_at = "2026-11-29T14:30:39Z"
+
+[[file]]
+path = "noaa-storm-events/StormEvents_locations-ftp_v1.0_d2025_c20261119.csv.gz"
+url = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2025_c20261119.csv.gz"
+bytes = 1186061
+sha256 = "db868c6ce1d7ed4f2809c9dfbab7eee537ebb0481c277959b838c160184a4284"
+fetched_at = "2026-11-29T14:30:41Z"

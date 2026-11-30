@@ -25,7 +25,9 @@ ci:
 # Rebuild every generated file that is committed and checked by `just ci`, offline
 regen:
     uv run python -m flood_lab.data_cards
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
     uv run python -m flood_lab.gallery
+    uv run python -m flood_lab.comparison
     uv run --extra flood python -m flood_lab.page
     uv run python -m data_source_check.build
 
@@ -357,6 +359,18 @@ flood-f5-who-saw *args:
 flood-page:
     uv run --extra flood python -m flood_lab.page
 
+# Flood lab Demo 1: the framework comparison's summary table for the page (site/flood/data/comparison.json)
+flood-comparison:
+    uv run python -m flood_lab.comparison
+
+# Flood lab Demo 1: how the buildings' loss arises (BD-3 floor, curve with or without basement) and wall-depth percentiles; needs the F4 per-run cache
+flood-building-mechanisms:
+    uv run --extra flood python -m flood_lab.risk.building_mechanisms
+
+# Flood lab Demo 1: side views of the two asset classes (substation, worked example building), docs and page copies
+flood-assets-figures:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.asset_schematics
+
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":
     uv run --extra flood python -m flood_lab.risk.single_asset --site {{SITE}} --height {{H}}
@@ -390,3 +404,25 @@ flood-f9 PRED="eval" TAG="eval":
 # Flood lab F9: fetch the emulator's weights from the GitHub release and install them as tag "release"
 flood-f9-weights:
     uv run python -m flood_lab.emulator.weights fetch
+
+# Flood lab F8: the label downloads (311 2016-2025, Storm Events 2016-2025) and the NFIP claims; network, cached
+flood-f8-fetch:
+    uv run --extra flood python -m flood_lab.triggers.fetch
+    uv run --extra flood python -m flood_lab.sources.nfip
+
+# CPU, 4 threads (a GPU training run is not disturbed); about 35 min; resumable; writes data/cache/flood/f8/emulated_days/
+# Flood lab F8: the F9 v3 emulator on the 129 candidate days (the second column for indices (a) and (b))
+flood-f8-emulated-days:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.emulated_days
+
+# CPU; AORC against the replays' MRMS on the forcing pixels; the emulator on MRMS rain (two storms, about 2 min)
+# Flood lab F8: rain-source check for 2023-09-29 and Ida (writes data/cache/flood/f8/rain_check/)
+flood-f8-rain-check:
+    uv run --extra flood --extra emulator python -m flood_lab.triggers.rain_check
+
+# Flood lab F8: indices of every synthetic year, triggers, labels, fusion, scores, figures, record, gallery
+flood-f8:
+    uv run --extra flood python -m flood_lab.triggers.years
+    uv run --extra flood python -m flood_lab.triggers.run
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f8_triggers
+    uv run python -m flood_lab.gallery

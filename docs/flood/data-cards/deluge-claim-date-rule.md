@@ -2,13 +2,13 @@
 
 # Data card: DELUGE: Towards Continental-Scale Daily Pluvial Flood Damage Prediction via Interpretable Conditioning on Foundation Model Embeddings (arXiv 2607.16050), section 3.1.1
 
-Level of check (FS7): **facts checked: 5 confirmed, 3 read with no claim, 1 not checked**. Facts read from the primary source on 2026-11-25 in stage F0: 8 confirmed, 0 differs, 1 not checked, 3 not applicable. Of the confirmed, 3 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
+Level of check (FS7): **facts confirmed (4 read with no claim)**. Facts read from the primary source on 2026-11-25 in stage F0: 10 confirmed, 0 differs, 0 not checked, 3 not applicable. Of the confirmed, 4 had no claim in the requirements to confirm: they were read from the source and are shown as "read, no claim".
 
 | | |
 | --- | --- |
 | Publisher | arXiv (Cornell University); authors Kawakami, Cayan, Liu, Ma, Corringham |
 | Used for | FT5 |
-| Licence | The arXiv licence of this submission was not read (the abs page was fetched but the licence line was not extracted). (not checked) |
+| Licence | Creative Commons Attribution 4.0 (CC BY 4.0), as the abs page&\#x27;s licence link states (read in F8, 2026-11-29, from the abs page saved on 2026-11-25; the page fetched again on 2026-11-29 has the same sha256). (read, no claim) |
 | Coverage in space | Study region: top 100 highest-claim 75 km x 75 km cells in the conterminous US, about 81% of pluvial claims 2017-2022. (read, no claim) |
 | Coverage in time | Claims 2017-2022. (read, no claim) |
 | Release | Version v1 only (submitted Fri, 17 Jul 2026 15:27:47 UTC, 5,755 KB). https://arxiv.org/pdf/2607.16050v2 returns 404. The PDF is a draft in an ACM template with unfilled placeholders (&quot;Conference acronym &\#x27;XX, June 03-05, 2018, Woodstock, NY&quot;). (confirmed) |
@@ -19,6 +19,7 @@ Paths are relative to `data/cache/flood/` (not committed).
 
 | File | Bytes | SHA-256 | Fetched at | Address |
 | --- | ---: | --- | --- | --- |
+| nyc-parametric-pilot/arxiv\_api3.xml | 3,264 | c4c08d12584ff61d97a1fe677abd137f79a4657bfe8e3f44eeed821d7512d867 | 2026-11-29T14:07:32Z | <https://export.arxiv.org/api/query?id_list=2607.16050> |
 | deluge/paper.pdf | 7,391,782 | f16b9e0b0b1825356a07759845c024564af6b681ff16f3d697e6376d0b106c1b | 2026-11-25T17:02:43Z | <https://arxiv.org/pdf/2607.16050> |
 | deluge/abs.html | 44,658 | e85079a0d23d4f06b41458d90751e219082deebe49af1e6b4aa7e5a2de2bd676 | 2026-11-25T17:02:33Z | <https://arxiv.org/abs/2607.16050> |
 | deluge/api.xml | 3,264 | 413d1a84996de5c10c417a777232e02fa9f133953b50f3265b5c6d896fc22045 | 2026-11-25T17:02:34Z | <https://export.arxiv.org/api/query?id_list=2607.16050> |
@@ -40,11 +41,12 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 | shares | 81.1%, 12.9%, 6.0% | 81.1% accepted as reported, 12.9% shifted within +/-3 days, 6.0% discarded. Appendix Table 6 gives the shift distribution in percent: -3: 2.0, -2: 1.9, -1: 5.0, 0: 81.1, +1: 2.0, +2: 1.4, +3: 0.6, discarded: 6.0 (sums to 100.0; the six non-zero shifts sum to 12.9). | confirmed | <https://arxiv.org/pdf/2607.16050> | The appendix prose says &quot;7% has shifts of ±1 day&quot; (5.0 + 2.0), consistent with the table. Claims counted are NFIP claims with causeOfDamage = rainfall or snowmelt in the study cells (the paper filters to that cause), not all claims. |
 | data version used | – | The paper uses &quot;OpenFEMA FIMA NFIP Redacted Claims Dataset v2&quot;; the current OpenFEMA version is v3 (see source nfip-redacted-claims). | not applicable | <https://arxiv.org/pdf/2607.16050> | Shares 81.1/12.9/6.0 cannot be expected to repeat on v3 claims in New York; FT5 asks to report the same three shares for the lab data, which is a comparison, not a replication. No claim in the requirements to compare; kept as a note for F8. |
 | peer review | not peer reviewed | No journal reference or DOI in the arXiv metadata on 2026-11-25; a web search found only the arXiv preprint (secondary: search results, not a publisher page). The PDF carries an unfilled ACM template. Status: not shown to be published; &quot;not peer reviewed&quot; is consistent with what was read, but absence of a journal record is not proof of absence. | confirmed | <https://arxiv.org/abs/2607.16050> | – |
-| Licence | – | The arXiv licence of this submission was not read (the abs page was fetched but the licence line was not extracted). | not checked | <https://arxiv.org/abs/2607.16050> | – |
+| Licence | – | Creative Commons Attribution 4.0 (CC BY 4.0), as the abs page&\#x27;s licence link states (read in F8, 2026-11-29, from the abs page saved on 2026-11-25; the page fetched again on 2026-11-29 has the same sha256). | read, no claim | <https://arxiv.org/abs/2607.16050> | Until F8 this fact was not checked (the licence line had not been extracted). |
 | Fields | – | Not a data source: no fields. The rule uses the NFIP fields dateOfLoss and causeOfDamage and NOAA AORC hourly precipitation (mm). | not applicable | <https://arxiv.org/abs/2607.16050> | – |
 | Coverage in space | – | Study region: top 100 highest-claim 75 km x 75 km cells in the conterminous US, about 81% of pluvial claims 2017-2022. | read, no claim | <https://arxiv.org/abs/2607.16050> | – |
 | Coverage in time | – | Claims 2017-2022. | read, no claim | <https://arxiv.org/abs/2607.16050> | – |
 | Checksum | – | arXiv gives no checksum; sha256 of the fetched v1 PDF is in the file entry. | not applicable | <https://arxiv.org/abs/2607.16050> | – |
+| peer review f8 | Confirmed from the preprint. It is not peer reviewed; say so (section 9, item 9) | Read again on 2026-11-29 (F8): the arXiv API lists one version only (entry id http://arxiv.org/abs/2607.16050v1, published and updated 2026-07-17T15:27:47Z) and carries no arxiv:journal\_ref or arxiv:doi element; the abs page shows only \[v1\] in its submission history and the arXiv-assigned DOI 10.48550/arXiv.2607.16050, no journal reference. The rule text and the shares (facts rule\_text and shares) rest on that same v1. | confirmed | <https://export.arxiv.org/api/query?id_list=2607.16050> | Absence of a journal record is not proof of absence. F8 states that the rule comes from a preprint that is not peer reviewed. |
 
 ### Passages
 
@@ -92,7 +94,7 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 
 <details><summary>Passage: Licence</summary>
 
-<pre>not extracted</pre>
+<pre>&lt;div class=&quot;abs-license&quot;&gt;&lt;a href=&quot;http://creativecommons.org/licenses/by/4.0/&quot; title=&quot;Rights to this article&quot; class=&quot;has_license&quot;&gt; ... &lt;span&gt;view license&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;</pre>
 
 </details>
 
@@ -105,5 +107,11 @@ Claimed is what docs/flood/requirements.md says; observed is what the primary so
 <details><summary>Passage: Coverage in time</summary>
 
 <pre>abstract: &quot;trained on spatially and temporally corrected NFIP claims (2017-2022)&quot;</pre>
+
+</details>
+
+<details><summary>Passage: peer review f8</summary>
+
+<pre>&lt;id&gt;http://arxiv.org/abs/2607.16050v1&lt;/id&gt; &lt;updated&gt;2026-07-17T15:27:47Z&lt;/updated&gt; &lt;published&gt;2026-07-17T15:27:47Z&lt;/published&gt; (no arxiv:journal_ref, no arxiv:doi)</pre>
 
 </details>
