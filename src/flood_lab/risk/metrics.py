@@ -43,6 +43,7 @@ import argparse
 import json
 import math
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -137,6 +138,31 @@ def exceedance_points(annual: AnnualLosses) -> list[list[float]]:
 # --- bootstrap --------------------------------------------------------------------------------
 
 
+def stratified_resamples(
+    weights: np.ndarray,
+    strata: tuple[str, ...],
+    *,
+    n: int = BOOTSTRAP_N,
+    seed: int = BOOTSTRAP_SEED,
+) -> Iterator[tuple[np.ndarray, np.ndarray]]:
+    """FR8's resamples: per stratum, as many runs as it has, drawn with replacement; each drawn
+    run keeps its block weight, rescaled so the stratum keeps its years. Yields the drawn run
+    indices and their year masses (summing to 1). Shared by ``bootstrap`` and the tail fit."""
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(strata)
+    groups = {s: np.flatnonzero(labels == s) for s in dict.fromkeys(strata)}
+    m = float(weights.sum())
+    for _ in range(n):
+        idx, w = [], []
+        for members in groups.values():
+            drawn = rng.choice(members, size=len(members), replace=True)
+            scale = weights[members].sum() / weights[drawn].sum()
+            idx.append(drawn)
+            w.append(weights[drawn] * scale)
+        mass = np.concatenate(w) / m
+        yield np.concatenate(idx), mass / math.fsum(mass)
+
+
 def bootstrap(
     totals: np.ndarray,
     weights: np.ndarray,
@@ -147,21 +173,8 @@ def bootstrap(
 ) -> dict[str, Any]:
     """Resample runs within strata; EAL, VaR and CVaR at 1 in 100 from CRC per resample, the
     tools' 1-in-100 by ``tools_level``. Returns the interval and the resamples' figures."""
-    rng = np.random.default_rng(seed)
-    labels = np.asarray(strata)
-    groups = {s: np.flatnonzero(labels == s) for s in dict.fromkeys(strata)}
-    m = float(weights.sum())
     rows, curve = [], []
-    for b in range(n):
-        idx, w = [], []
-        for members in groups.values():
-            drawn = rng.choice(members, size=len(members), replace=True)
-            scale = weights[members].sum() / weights[drawn].sum()
-            idx.append(drawn)
-            w.append(weights[drawn] * scale)
-        idx_a = np.concatenate(idx)
-        mass = np.concatenate(w) / m
-        mass = mass / math.fsum(mass)
+    for b, (idx_a, mass) in enumerate(stratified_resamples(weights, strata, n=n, seed=seed)):
         years = YearWeights(tuple(f"b{k}" for k in range(len(idx_a))), tuple(mass))
         values = totals[idx_a]
         annual = AnnualLosses(

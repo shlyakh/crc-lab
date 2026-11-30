@@ -822,6 +822,46 @@ MRMS input is taken from AORC.
 
 **Code:** `src/flood_lab/triggers/rain_check.py`.
 
+## 37. Flood loss tail: generalized Pareto sensitivity
+
+**For:** showing how much F6's empirical 1-in-T portfolio losses (§16) depend on the method (CH-41). A
+sensitivity only: the empirical figures stay the main result; not on the web page.
+
+**Rule.** Peaks over threshold on the F6 main case's annual totals (Nirandjan, mid values) with their year
+weights w (1, 2, 14 or 24 of M = 1,000). For p = 10%, 5% and 3%: threshold u = CRC's `quantile(1 − p)` of
+the annual-loss distribution (so P(L > u) ≤ p); exceedances y = L − u of the runs with L > u; p_u = their
+year mass / M. A GPD with location 0,
+
+    F(y) = 1 − (1 + ξ y / σ)^(−1/ξ)     (ξ ≠ 0;  1 − exp(−y/σ) at ξ = 0)
+
+is fitted by maximum likelihood with CRC's `fit_samples(GENERALIZED_PARETO, MAXIMUM_LIKELIHOOD)`, the
+location pinned by `FitConstraints(minimum_value=0, maximum_value=0, probability=0)`. CRC takes no weights:
+each exceedance is repeated w times, whose likelihood maximum is the weighted one (Σ w log f(y)); the
+replicated sample's standard errors would be too small and are not used. Each fit is checked against a
+direct weighted optimisation (Nelder-Mead over ξ and log σ, ξ ≥ −1). Return level:
+
+    x_T = u + σ/ξ · ((T p_u)^ξ − 1)          i.e.  u + Q_GPD(1 − (1/T)/p_u)
+
+for T = 50, 100, 200, 500, 1,000. Intervals: F6's stratified resamples (§17, same seed), the threshold
+re-set and the GPD refitted in each; CRC's failed or not-at-maximum refits are counted and left out, and the
+direct fit's interval over every resample is shown beside. Diagnostics: the weighted mean excess
+e(u) = Σ w (L − u) / Σ w over L > u at shares 12% to 1% (a straight line of slope ξ/(1 − ξ) under a GPD), and
+the sign of ξ (negative: bounded tail with endpoint u + σ/|ξ|).
+
+**Parameters:** shares 10%, 5%, 3% **placeholders**; 1,000 resamples, seed 20261128 (F6's); fractional
+bootstrap weights (T3 rescaled) replicated in units of 0.01 year; "at the maximum" within 1e-6 of the direct
+weighted negative log-likelihood (relative).
+
+**Weakness.** 53, 36 and 24 runs above the three thresholds, mostly T1's single-year runs. Depth is bounded by
+terrain and loss by exposure, and the annual maximum is one storm of a 24-year record replicated by RainyDay,
+so the extreme-value conditions behind a GPD tail are doubtful; the fitted shape changes sign between
+thresholds. Below ξ = −1 the likelihood has no maximum. CRC's constrained GPD fit fails or stops short of the
+maximum in part of the resamples, so its intervals rest on fewer resamples than F6's. Method sensitivity,
+not a better estimate.
+
+**Code:** `src/flood_lab/risk/tail_fit.py`, figure `src/flood_lab/checks/f6_tail_fit.py`; report
+`docs/flood/reports/F6-tail-fit-sensitivity.md`.
+
 ## What is averaged over what: a summary
 
 | Quantity | Space | Time |

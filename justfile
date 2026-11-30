@@ -218,6 +218,11 @@ flood-f6:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.f6_risk
     uv run python -m flood_lab.gallery
 
+# Flood lab F6 sensitivity (CH-41): GPD tail fit beside the empirical 1 in T, bootstrap (~2 min); not on the page
+flood-tail-fit:
+    uv run --extra flood python -m flood_lab.risk.tail_fit
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.f6_tail_fit
+
 # Flood lab F7: measures, outage, break-even benefit-cost (writes site/flood/data/f7/)
 flood-f7:
     uv run --extra flood python -m flood_lab.risk.f7_run
