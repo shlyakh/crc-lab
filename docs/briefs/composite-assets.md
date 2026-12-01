@@ -32,7 +32,7 @@ Utilities act on parts of an asset: they raise switchgear or floodproof a contro
 - Sensitivity rule: each component reads the single curve at depth minus its height (Hazus Eq. 9-1, applied by analogy). The whole then comes to 0.624 of the single-curve loss with the main shares, because no catalogue depth at the site (deepest 0.504 m) reaches the switchgear height.
 - The component curves are placeholders. Hazus-MH 2.1 Table 7.9 is a whole-substation curve and gives no per-component curve or value share.
 - What CRC 1.1 lacks, according to the proposal: a parent-child asset table, weighted sums and shifts of impacts (`Impact.weighted_sum`, `Impact.shifted` are suggested names), per-component intensities, and per-component outputs with a check that they sum to the asset.
-- Upstream: not proposed upstream; on hold.
+- Upstream: not proposed upstream. Decided 1 Dec 2026: a design package first (`docs/design-packages/composite-assets.md`), then a pull request for the part the CRC team picks.
 
 ## Open questions
 

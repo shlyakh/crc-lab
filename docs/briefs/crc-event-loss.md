@@ -24,7 +24,7 @@ Once each asset has been reduced to its own hazard curve, the information about 
 ## State today
 
 - Implemented on 2026-11-27 (commit 355d7d4) against crc-framework 1.1.0, file format `crc-event-loss` version 0.1.
-- 19 hand-worked tests. A further cross-check passes the same year-loss tables to Oasis LMF 2.5.10's own exceedance-table code (`tests/event_loss/test_oasis_crosscheck.py`). The two agree on the ranked losses and their return periods. They differ in three documented ways: Oasis interpolates between ranks; at an exact rank the two take different ends of the flat part of the curve; and Oasis's TVaR ignores period weights.
+- 19 offline tests, 17 of them worked by hand (two check imports and wording). A further cross-check passes the same year-loss tables to Oasis LMF 2.5.10's own exceedance-table code (`tests/event_loss/test_oasis_crosscheck.py`). The two agree on the ranked losses and their return periods. They differ in three documented ways: Oasis interpolates between ranks; at an exact rank the two take different ends of the flat part of the curve; and Oasis's TVaR ignores period weights.
 - First real use: the flood study's record `f6` (`site/flood/tests/records/f6.json`, regenerated 2026-12-01). It uses 150 catalogue runs standing for 1,000 synthetic years, with 16,827 buildings in the sums. For every curve family the event-table CVaR at 99% is at or below the full-dependence bracket, as it must be. The expected annual loss of the event table matches CRC's curves on the point route.
 
 | Convention | Choice |

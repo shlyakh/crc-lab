@@ -1,0 +1,667 @@
+# Composite assets: one asset made of components
+
+Design package · 1 December 2026 · draft for the repository owner's review; nothing in it has been
+sent to, or discussed with, the maintainers of crc-sdk or crc-framework.
+
+Read against crc-sdk 1.1.0 and crc-framework 1.1.0, the released versions this repository pins.
+Every statement about what Climate Risk Commons (CRC) has or lacks names the upstream file in which it
+was checked, at tag v1.1.0 of the `crc-sdk` and `crc-framework-rs` repositories.
+
+Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.
+
+## 1. Summary
+
+A *composite asset* is one asset described as a set of *components*. Each component has three
+properties: a *share* of the asset's value, a *height* above the ground on which the asset stands, and
+its own *depth-damage function* (the fraction of the component's value lost at a given depth of water).
+The asset's loss is the sum of the component losses: each component's damage ratio, multiplied by its
+share, added over the components. An electrical substation is the example used here: a control house,
+switchgear and power transformers, which carry different shares of the substation's value and stand at
+different heights.
+
+One depth-damage curve per asset is not enough for three reasons. First, the actions an owner takes
+are on parts of an asset: raising the switchgear, sealing the control house. Raising one component
+changes the asset's loss in a way that no shift of the asset's own curve reproduces (Section 2 shows
+this with numbers). Second, an owner asks which part fails first and how much of the loss each part
+carries; a single curve cannot answer. Third, a model built from components should be checked against
+a published whole-asset curve, and that check needs the components and the whole side by side.
+
+What is asked of CRC, in order of size:
+
+1. In crc-framework, two operations on impacts: an impact *shifted* by a height, and a *weighted sum*
+   of impacts that share an input and an output. Both are defined exactly in Section 5.
+2. In crc-sdk, a component table joined to the asset table (asset id, component id, share, height,
+   which impact), with results reported per component and per asset, and a recorded check that the
+   asset equals the sum of its components.
+
+The idea was built in this repository without changing CRC, and it works: through CRC, the components
+of one substation reproduce the single-curve loss to a relative difference of at most 2.1e-16 per
+synthetic year (Section 7). The same work also showed the limits. No component damage curves from a
+published source were found, and the study had one water depth per site. With those inputs, the
+components add bookkeeping and the ability to express a measure on one part, but no new physics.
+
+## 2. The problem, with one worked example
+
+**Terms.** A *depth-damage function* (in CRC, an `Impact` whose input is a depth and whose output is a
+`Ratio`) gives the *damage ratio*, the fraction of replacement value lost, at a water depth. *Depth
+above ground* is the water depth measured from the ground surface at the asset, which is the hazard
+quantity the study uses (CRC's `DepthAboveGround` measurement). A component's *height* is the
+elevation of its lowest damageable point above that ground.
+
+**The example.** This is an illustration computed for this document with the repository's code; it is
+not a result of the study. Its inputs are the following:
+
+- A made-up site worth $1,000,000, the value the repository's component tests use
+  (`tests/flood/test_fa_components.py`, `VALUE`).
+- Four water depths: 0.2, 0.6, 1.5 and 2.5 m above ground. The first three are the wet depths of the
+  tests' made-up catalogue; 2.5 m was added here.
+- One published whole-substation curve: the aggregated substation curve of Williams et al. 2025
+  (J. Flood Risk Manag. 18(2):e70045, Data S4, "maximum hazard condition"), as tabulated in the
+  repository: damage ratio 0 at 0 m, 0.334 at 0.5 m, 0.484 at 1 m, 0.648 at 2 m and 0.755 at 3 m, held
+  at 0.755 to 6 m (`src/flood_lab/curves/curves.yaml`, id `williams_substation_max`).
+- Three components with the study's main value shares: control house 0.373, switchgear 0.376,
+  transformers 0.251. These shares were derived from a US grid operator's published unit costs
+  (MISO's MTEP24 transmission cost estimation guide) and an assumed equipment list. They are an
+  assumption, not New York data (`docs/flood/reports/FA-components.md`).
+- Heights: switchgear 0.9144 m (3 ft), from Hazus-MH 2.1 Flood Technical Manual, Table 7.9,
+  footnote 2 ("Assumes electrical switch gear is located 3-feet above grade."); control house and
+  transformers 0 m, which are placeholders.
+- A component rule, used for the illustration only: each component reads the whole-substation curve
+  at the depth minus its own height. This is the rule Hazus states for utility components ("depth
+  minus equipment height", Flood Technical Manual Eq. 9-1), applied to a substation by analogy.
+  Section 4 explains why the study's main rule is different.
+
+The command, run from the repository root (it takes about a second):
+
+```sh
+uv run --extra flood python - <<'EOF'
+import numpy as np
+from flood_lab.risk import components as comp, crc_adapter, measures
+
+V = 1_000_000.0                       # value of the made-up site, USD (as in the tests)
+D = [0.2, 0.6, 1.5, 2.5]              # water depth above ground at the site, m
+pts = {e["id"]: e for e in crc_adapter.load()["substation_curves"]}["williams_substation_max"]["points"]
+parts = comp.components_for("miso")   # shares 0.373 / 0.376 / 0.251; heights 0 / 0.9144 / 0 m
+
+def tab(points):                      # the CRC impact: crc_framework.Impact.tabulated, depth above ground
+    return crc_adapter.impact({"id": "x", "datum": "above ground", "points": points})
+
+def loss(curves):                     # USD per component at each depth, from CRC's Impact.evaluate
+    return {c.name: c.share * V * np.asarray(tab(curves[c.name]).evaluate(np.array(D)), float) for c in parts}
+
+single = V * np.asarray(tab(pts).evaluate(np.array(D)), float)
+base = comp.component_curves(pts, "eq9_1", parts)        # each component reads r(d - its height)
+raised = comp.with_raise(base, "switchgear", 0.3)        # switchgear raised a further 0.3 m
+for name, curves in (("composite", base), ("switchgear +0.3 m", raised)):
+    per = loss(curves)
+    print(name, {k: np.round(v, 2).tolist() for k, v in per.items()}, "total", np.round(sum(per.values()), 2).tolist())
+print("single asset-level curve", np.round(single, 2).tolist())
+
+blend = comp.collapsed(base, parts)                      # alternative (a): one blended table
+print("blended table at D", np.round(V * np.asarray(tab(blend).evaluate(np.array(D)), float), 2).tolist())
+
+target = sum(loss(raised).values())                      # which whole-asset raise h gives the same loss?
+hs = []
+for d, want in zip(D, target):
+    lo, hi = 0.0, 3.0
+    for _ in range(60):
+        h = (lo + hi) / 2
+        got = V * float(np.asarray(tab(measures.raise_equipment(blend, h)).evaluate(np.array([d])))[0])
+        lo, hi = (h, hi) if got > want else (lo, h)
+    hs.append(h)
+    print(f"depth {d} m: whole-asset raise matching the switchgear raise = {h:.4f} m")
+moved = V * np.asarray(tab(measures.raise_equipment(blend, hs[2])).evaluate(np.array(D)), float)
+print(f"whole asset raised {hs[2]:.4f} m", np.round(moved, 2).tolist())
+EOF
+```
+
+Every damage ratio in it comes from CRC's `Impact.evaluate` on an `Impact.tabulated`; the repository's
+code only builds the tables. The output, in US dollars, rounded to the dollar:
+
+| Depth above ground | 0.2 m | 0.6 m | 1.5 m | 2.5 m |
+| --- | --- | --- | --- | --- |
+| Control house (share 0.373, at 0 m) | 49,820 | 135,738 | 211,065 | 261,594 |
+| Switchgear (share 0.376, at 0.9144 m) | 0 | 0 | 135,133 | 217,922 |
+| Transformers (share 0.251, at 0 m) | 33,586 | 91,506 | 142,287 | 176,351 |
+| **Asset, sum of components** | **83,406** | **227,244** | **488,485** | **655,867** |
+| Asset, the same with the switchgear raised a further 0.3 m | 83,406 | 227,244 | 425,029 | 637,382 |
+| Asset, whole-substation curve read at the depth, no components | 133,600 | 364,000 | 566,000 | 701,500 |
+
+Four things can be read from it.
+
+1. **A raise of one component is not a raise of the asset.** Raising the switchgear by 0.3 m changes
+   nothing at 0.2 m and 0.6 m, because the switchgear is dry there either way, and lowers the loss at
+   1.5 m and 2.5 m. The script searches, at each depth, for the raise of the whole asset that gives the
+   same loss. The answer is 0 m at 0.2 m and 0.6 m, 0.2131 m at 1.5 m and 0.1439 m at 2.5 m. No single
+   raise of the asset's curve reproduces the measure. Raising the whole asset by 0.2131 m, the value
+   that matches at 1.5 m, would give $0 at 0.2 m and $161,360 at 0.6 m, where the switchgear raise
+   changed nothing.
+2. **The components can be blended into one curve, at a price.** When all components see the same
+   depth, the share-weighted sum of their curves is itself a function of depth. The script builds it as
+   one table (`blend`, from the repository's `components.collapsed`), and CRC evaluates it to the same
+   four totals. The component losses are then gone, and every measure needs a new blended table built
+   outside CRC.
+3. **Heights can be counted twice.** The bottom row is far above the composite row at shallow depths
+   ($133,600 against $83,406 at 0.2 m). One reason is that a published whole-substation curve already
+   contains assumptions about where the equipment stands. Hazus's substation table is the plain case:
+   its footnote assumes the switchgear 3 ft above grade. Reading such a curve again at "depth minus
+   height" counts the height a second time. The study's main rule avoids this (Section 4, decision 2),
+   and the illustration above deliberately does not.
+4. **The arithmetic itself is small.** Each component's loss is the share times the value times the
+   ratio from its curve. Its curve is a shifted copy of another curve. The asset is a sum. What is
+   missing in CRC is a place to state these facts once, so that they are checked and reported
+   together.
+
+## 3. Alternatives considered
+
+Six routes were considered. Routes (a), (b) and (f) were built or used in this repository. Route (e)
+was found in CRC's own contract files while this package was being written.
+
+**(a) One blended curve per asset, built outside the framework.** The user computes
+W(d) = Σ s_k f_k(d − h_k) and sends it to CRC as one `Impact.tabulated`.
+
+- *Gives:* no change to CRC, and every CRC route works on it: evaluation at return periods,
+  `expectation` and `pushforward`. For curves that are linear between points the result is exact. The
+  sum of piecewise-linear functions is linear between consecutive points of the union of their knots.
+  The repository's `components.collapsed` does this, and a test compares it with the three components
+  evaluated separately through CRC at 1,201 depths from 0 to 6 m, to a relative tolerance of 1e-12
+  (`test_collapsed_table_equals_the_composite_through_crc`).
+- *Costs:* the component losses are lost, so there is no answer to "which part fails first". Every
+  measure means a new blended table. It works only for tabulated curves, not for `sigmoid`, `binned` or a
+  built-in model. It assumes one depth for all components. CRC records an anonymous table with no
+  trace of the shares and heights.
+- *Status:* kept as a check, and as the right answer when only the asset total is wanted.
+
+**(b) Each component as a separate asset, valued at its share.** The asset table gets one row per
+component under an id such as `site#switchgear`, with value = share × asset value and its own impact.
+The sum back to the site is done afterwards.
+
+- *Gives:* per-component results today. In crc-sdk's return-period route, `ContextualImpact` can pick
+  each row's impact from a column (crc-sdk `docs/evaluation.md`, "Calibrate your own cases"). In the
+  event route of this repository, each component is one exposure of an event-loss table with its own
+  impact.
+- *Costs:* the parent is encoded in a made-up id, because crc-sdk asset ids must be unique and there is
+  no parent column (crc-sdk `docs/sources.md`, "Define asset inputs": "IDs must be unique and
+  non-null"; constructor in `crc_sdk/contracts/api/public-api.json`, `Assets`). Every user writes the
+  join back to the asset and the check that the parts add up. A height still means rebuilding the
+  table by hand. On the return-period route, adding component responses at the same return period is
+  only right when the components share one intensity.
+- *Status:* this is the route the study used (Section 7), through the event-loss extension. It was not
+  chosen as the design, because it leaves the part that every user repeats outside CRC.
+
+**(c) A component table joined to the asset table, with height shift and share applied inside the
+framework.** This is the proposal. Assets keep their unique ids. A second table lists components with
+a parent id, a share, a height and an impact case. crc-sdk evaluates each component and the asset, and
+reports both. The arithmetic uses two crc-framework operations, shift and weighted sum.
+
+- *Gives:* per-component and per-asset results in one result with a recorded check. Shares and heights
+  are stated once as data. The operations work for any impact kind that can support them, not only
+  tables, and a measure is a declared change.
+- *Costs:* a new input type in crc-sdk, two operations in crc-framework, new output columns, and
+  validation of all of these. The return-period route needs a stated rule for per-component
+  intensities (Section 8).
+- *Status:* chosen.
+
+**(d) Shift the hazard instead of the curve.** Each component receives its own intensity, d − h_k, and
+keeps its curve unchanged.
+
+- *Gives:* the impact stays as published. This is how Hazus writes the rule ("depth minus equipment
+  height"). It extends naturally to components at different ground levels or places, where each
+  component simply has its own intensity. For a quantile curve, subtracting a constant from every
+  quantile is exact, because quantiles commute with increasing transformations.
+- *Costs:* the shifted intensity is no longer depth above ground. It is depth above the component's
+  base, a different quantity. CRC checks that an impact's input measurement matches the variable it is
+  given, and treats relabelling as no substitute for a conversion (crc-framework `docs/measurements.md`:
+  "Relabelling an elevation or a unit cannot perform a datum transformation or numerical unit
+  conversion"). Negative values (d < h_k) fall outside every depth-damage table that starts at 0, and
+  CRC refuses them (Section 5). So the hazard side would need a floor at zero, which puts a point mass
+  into a quantile curve. It also moves a fact about the asset into the hazard, which other responses
+  of the same evaluation share.
+- *Status:* not chosen. Where both are defined, the numbers are identical to (c). This repository made
+  the same choice before, for buildings. Hazus building curves are indexed by depth above the first
+  floor, and `src/flood_lab/risk/metrics.py` (`building_impact`) rewrites each one onto depth above
+  ground by moving its knots by the first-floor height, rather than shifting the hazard.
+
+**(e) The framework's spatial-combination policy, extended to components.** crc-framework 1.1.0
+ships a contract for an application-layer combination of point exposures
+(`python/crc_framework/contracts/impact/schemas/spatial-combination-policy-1.0.schema.json`). It has
+a stage `impact`, defined as "sum w_i f_i(x_i)", a weight basis `provided` with a required "declared
+meaning of the weights, for example asset_value", and a coverage rule: `require_full`, or
+`covered_only`, which "normalizes over covered contributors and reports the uncovered fraction".
+
+- *Gives:* an existing contract for a weighted combination at the impact stage (its only reducer in
+  version 1 is `weighted_mean`), with one intensity per contributor. Per-component intensities and a declared weight meaning would come
+  without inventing new vocabulary.
+- *Costs:* it is written for spatial support (area weights, aligned point exposures). It has no height
+  and no parent-child table. In v1.1.0 it exists as a schema with fixtures, and no public Python call
+  uses it: it does not appear in either package's `public-api.json`, and a search of the
+  crc-framework-rs crates found no use outside the contract tools.
+- *Status:* not chosen as the design, but it may be the right home for the weighted sum. This is
+  question 1 in Section 8.
+
+**(f) Leave it in user code or an extension.** This is the state today. The study's event-loss
+extension already sums any set of exposures per synthetic year.
+
+- *Gives:* no change to CRC.
+- *Costs:* CRC's evaluation validation, which recomputes each named response to a relative tolerance
+  of 1e-12 (crc-sdk `docs/evaluation.md`), does not cover the sum or the shares. Provenance of the
+  shares and heights stays outside the saved result, and every user repeats the join.
+- *Status:* adequate for one study. Not proposed as the end state.
+
+## 4. Decisions taken
+
+Each decision states what was decided, why, and what evidence would change it.
+
+1. **Height is measured from the ground surface at the asset, the same reference as the hazard's
+   depth above ground, to the component's lowest damageable point.** *Why:* the study's hazard is
+   CRC's `DepthAboveGround`, and Hazus states equipment heights "above grade". A vertical datum
+   (sea level) would require a ground elevation per asset and a datum conversion, which CRC keeps
+   separate (crc-framework `docs/measurements.md`). *Would change it:* a hazard given as water-surface
+   elevation. The height would then be an elevation on a stated datum, and the shift would apply to
+   elevation.
+2. **A component's curve must be on depth above the component's own base. A curve that already
+   contains equipment heights is used with height 0.** *Why:* the double count of Section 2, point 3.
+   The study's main rule therefore gives every component the site's single published curve with no
+   shift ("shared curve"). Under that rule the components reproduce the single curve exactly. The
+   "depth minus height" rule is kept as a sensitivity and reported with its cause. *Would change it:*
+   component curves from a source that states their reference level.
+3. **Shares are non-negative and sum to 1 within 1e-9. Anything else is refused with an error, and
+   nothing is normalised silently.** *Why:* the asset's result is a damage ratio of the asset's value
+   only if the shares sum to 1. Silent normalisation would hide a missing component. The repository
+   uses 1e-12 (`components.check_shares`). Its equal-thirds shares, written to CSV with 12 significant
+   digits, sum to 0.999999999999, which passes 1e-12 by a margin of about 1e-16 (record
+   `site/flood/tests/records/fa.json`, check "three components…", `share_sums`). That is too tight for
+   shares read from text, hence 1e-9. *Would change it:* users with shares rounded to two or three
+   digits. An explicit `normalize=True` option, recorded in the result, would then be better than a
+   looser tolerance.
+4. **Refused with an error:** a share or height that is not finite; a negative share; a negative height
+   in the component table (first version, see Section 5); two rows with the same (asset, component)
+   pair; a component whose asset is not in the asset table; a component impact whose input measurement
+   differs from the evaluated variable's (CRC already checks this for every impact); a weighted sum of
+   impacts whose input or output measurements differ, including a ratio in percent mixed with a ratio
+   as a fraction. *Why:* CRC lets one impact use another's result "only when its input measurement
+   matches, including units and scientific qualifiers" (crc-framework `docs/impact-contracts.md`), and
+   relabelling a unit "cannot perform a … numerical unit conversion" (crc-framework
+   `docs/measurements.md`); the framework "checks the input measurement and context against the
+   calibrated model" (crc-sdk `docs/evaluation.md`). *Would change it:* nothing foreseen. These are
+   the rules CRC applies to impacts today, extended to the new operations.
+5. **Missing components and missing values.** An asset with no component rows is evaluated as an
+   ordinary asset with its own impact, so one evaluation can mix composite and plain assets. This study
+   has 16,827 buildings and 4 substations in one portfolio (`docs/briefs/how-crc-is-used.md`). A
+   component with no intensity (no match, source unavailable) gets CRC's typed failure, as an unmatched
+   asset does today (`crc_sdk/contracts/api/public-api.json`, semantics `spatial_default`: "unmatched
+   assets retained with typed failure"). The asset row is then a failure too, not a partial sum. The
+   components that succeeded are still reported. *Why:* a partial sum read as a total understates the
+   loss with no warning. *Would change it:* a use that wants partial sums. The spatial-combination
+   contract's `covered_only` rule (normalise over what is covered, report the uncovered fraction) is the
+   model to follow then.
+6. **Results are reported per component and per asset, in one result.** Each component row carries the
+   component's damage ratio of its own value, its share, and its *contribution* (share × ratio), so
+   that a ratio of a component's value is never mistaken for a ratio of the asset's value. The asset
+   row's damage ratio is the sum of the contributions. The result records a check that each asset row
+   equals the sum of its component contributions to a relative 1e-12. That is the tolerance CRC's
+   validation already uses when it recomputes named responses (crc-sdk `docs/evaluation.md`). *Why:*
+   both answers are needed (Section 1), and the check makes a component model auditable. *Would change
+   it:* output size. With many components per asset, the component rows could become opt-in.
+7. **Protection measures are declared changes to a component's impact or to every component of an
+   asset.** Raising a component by Δ is a further shift by Δ (shift composes: shifting by h and then by
+   Δ equals shifting by h + Δ). Raising the asset shifts every component by Δ. A perimeter wall of
+   height H around the site gives zero damage up to H and the unchanged curve once overtopped, applied
+   to every component inside it. A measure is recorded by name in the result's metadata, as a
+   `ContextualImpact` case is recorded today, so that a saved evaluation states which components it
+   changed. *Why:* this is how the study's measures were built (`src/flood_lab/risk/measures.py`:
+   raise, wall, dry floodproofing as modified tables) and how owners describe them. *Would change it:*
+   see question 4 in Section 8. A wall is not a shift, and today it is expressible only by editing a
+   table.
+8. **Equivalence checks prove the composite equals the hand computation.** These checks passed in this
+   repository (Section 7) and are proposed as the acceptance tests of an implementation:
+   - (i) With every component on the same curve and shares summing to 1, the asset equals the
+     single-curve result per event, to a relative 1e-12.
+   - (ii) The mean of the asset's annual losses equals the sum of the components' means.
+   - (iii) The blended table equals the components evaluated separately (alternative (a)).
+   - (iv) A hand-worked case of the "depth minus height" rule: below 0.9144 m, the asset loss is
+     (1 − switchgear share) × value × r(d); above it, the switchgear term reads r(d − 0.9144).
+   - (v) Raising every component by Δ equals raising the asset's single curve by Δ.
+   - (vi) Under the shared-curve rule, raising one component avoids exactly its share of what raising
+     the whole asset avoids.
+   - (vii) No one-component measure avoids more than the same measure on the whole asset.
+
+   *Why:* each check has an answer known without the new code. *Would change it:* nothing. These checks
+   are cheap and should stay.
+
+## 5. The interface that follows
+
+**What exists in CRC 1.1.0 today, checked.**
+
+| Piece | In 1.1.0 | Where checked |
+| --- | --- | --- |
+| Tabulated impact, linear between points, refusing values outside its domain | yes: `Impact.tabulated(points, input=, output=)`; the Python constructor writes `"outside_domain": "error"` | crc-framework `python/crc_framework/_impacts.py` (`tabulated`); `contracts/api/public-api.json` (`Impact`) |
+| Other impact kinds | `linear`, `sigmoid`, `binned`, `builtin`; operations `evaluate`, `expectation`, `pushforward`, `to_json`, `from_json` | crc-framework `contracts/api/public-api.json`, `Impact.methods` |
+| Shift of an impact's input | no | same file: no such method; `dir(crc_framework.Impact)` of the installed 1.1.0 |
+| Sum or weighted sum of impacts | no (no method, no `+` or `*` on `Impact`) | same file and the installed package |
+| Clamp outside the domain for tables | in the definition contract (`outside_domain`: `clamp` or `error`, default `clamp`), not in the Python constructor | crc-framework `contracts/impact/schemas/impact-definition-1.0.schema.json`, `model_tabulated` |
+| Step interpolation for tables | in the definition contract (`linear`, `step_left`, `step_right`), not in the Python constructor | same schema |
+| Provenance of a derived impact | in the definition contract (`origin` kind `derived`, "Coefficients derived from parent definitions"), not a constructor argument | same schema, `origin_derived` |
+| Weighted combination at the impact stage | a contract schema only (see Section 3 (e)) | crc-framework `contracts/impact/schemas/spatial-combination-policy-1.0.schema.json` |
+| Different impact per asset | yes: `ContextualImpact` with a `ResponseContext` bound to a column | crc-sdk `docs/evaluation.md`; `crc_sdk/contracts/api/public-api.json` (`ContextualImpact`) |
+| Asset table | `Assets(data, id_column=, location=, columns=)`; ids unique and non-null; no parent | crc-sdk `docs/sources.md`; `public-api.json` (`Assets`) |
+| Component table, component rows in results | no | crc-sdk `public-api.json`: no such export |
+| Substation as a built-in asset type | no: `AssetType` has residential, commercial, industrial, agricultural building, transport, roads, agricultural land | crc-framework `contracts/api/public-api.json` (`AssetType`) |
+
+The refusal outside the domain was observed on the installed packages with this snippet, which runs as
+shown (existing code, crc-framework 1.1.0):
+
+```python
+import crc_framework as cf
+import numpy as np
+
+d = cf.DepthAboveGround(unit=cf.LengthUnit.METRE)
+f = cf.Impact.tabulated([(0.0, 0.0), (1.0, 0.5), (2.0, 0.8)], input=d, output=cf.Ratio())
+for x in (-0.1, 2.5):
+    try:
+        f.evaluate(x)
+    except cf.ImpactError as e:
+        print(x, e.code)                  # -0.1 out_of_domain; 2.5 out_of_domain
+try:
+    f.evaluate(np.array([0.5, 2.5]))      # one bad value refuses the whole array
+except cf.ImpactError as e:
+    print("array", e.code)                # array out_of_domain
+print(f.evaluate(2.0))                    # 0.8: the domain's ends are inside
+```
+
+**The two primitives for crc-framework (PROPOSED; neither exists).**
+
+*Shift.* Let f be an impact with input measurement m, output o, and domain [a, b]. Let h be a finite
+number in the unit of m, and let `below` be either a number in the unit of o or the word "error".
+
+    (shift_h f)(x) = f(x − h)     for a + h ≤ x ≤ b + h
+                   = below         for x < a + h   (if below is a number)
+                   → error         for x < a + h   (if below = "error"), and for x > b + h
+
+- *Input and output.* The input measurement and output measurement are unchanged. The shifted impact
+  is still a function of depth above ground.
+- *Below the curve's first point.* This is the case that matters: the component is dry. For a
+  depth-damage curve, `below = 0`. If f(a) > 0, the shifted function jumps from `below` to f(a) at
+  x = a + h. It is right-continuous: the value at a + h is f(a), so a component the water just reaches
+  takes the curve's first damage. The core should represent this jump exactly. The repository cannot,
+  because `Impact.tabulated` is linear only, so it places two knots 1 mm apart
+  (`measures.STEP_M = 0.001`).
+- *Above the curve's last point.* The same rule as f's own: an error for a table built in Python today.
+  The domain moves up with h. The repository's version keeps the original upper end b instead, so that
+  a measure is refused at exactly the depths the baseline is refused (`measures.raise_equipment`). That
+  is a choice for comparing measures, not part of the definition. It could be an option.
+- *Zero and composition.* shift_0 f = f, and it should return the same impact, with the same `sha256`,
+  so that a zero measure is visibly no change. shift_Δ(shift_h f) = shift_(h+Δ) f.
+- *Negative shift.* (shift_h f)(x) = f(x + |h|). The curve moves down, and its domain becomes
+  [a − |h|, b − |h|]. This is well defined and needed elsewhere: Hazus building curves have points below
+  the first floor. But a component below ground cannot be described with a depth-above-ground input,
+  because the input cannot go below 0. The framework allows it; the sdk's component table refuses
+  negative heights in the first version (decision 4).
+- *Integration.* `expectation` and `pushforward` of a shifted table are exact, because the shifted
+  table is again a table. For other kinds, the shift is a change of variable that the core can carry
+  exactly.
+- *Identity.* The result records f as its parent and h as its parameter (the contract's `derived`
+  origin).
+
+*Weighted sum.* Let f_1 … f_n (n ≥ 1) be impacts with identical input and output measurements and
+domains D_k, and let w_1 … w_n be finite numbers ≥ 0.
+
+    (Σ w f)(x) = w_1 f_1(x) + … + w_n f_n(x)      for x in D_1 ∩ … ∩ D_n
+               → error                             outside that intersection
+
+- *Tables.* When every f_k is a linear table, the result is a linear table on the union of the knots,
+  and it is exact. With jumps, both sides of each jump are kept.
+- *Other kinds.* `evaluate` is exact. `expectation` is exact whenever each term's is, by linearity:
+  E[Σ w_k f_k(X)] = Σ w_k E[f_k(X)]. `pushforward` needs the sum as one function. That is exact for
+  tables; otherwise, where the core has no exact method, it raises its existing capability error
+  (`exact_method_unavailable`, crc-framework `docs/python.md`) instead of approximating.
+- *Weights.* The framework requires only finite non-negative weights. Requiring them to sum to 1 is
+  the sdk's rule for composite assets (decision 3), because a general weighted sum has other uses. A
+  zero weight is allowed. An empty list, a negative weight and mismatched measurements are refused.
+- *Not covered.* A sum over components at different depths, Σ w_k f_k(x_k), is not a function of one
+  input, so it is not an `Impact`. It belongs to the evaluation in crc-sdk, or to the impact-stage
+  combination of the spatial contract.
+
+**The calls in crc-sdk (PROPOSED; none of these names exist).**
+
+```python
+# PROPOSED. Not in crc-sdk 1.1.0 or crc-framework 1.1.0. Names are placeholders for discussion.
+import crc_framework as cf
+from crc_sdk import Assets, Components, PointColumns        # Components: PROPOSED
+
+depth = cf.DepthAboveGround(unit=cf.LengthUnit.METRE)
+r = cf.Impact.tabulated(points, input=depth, output=cf.Ratio())     # exists
+
+# crc-framework, PROPOSED
+switchgear = r.shifted(0.9144, below=0.0)                           # r(d - 0.9144), 0 below
+whole = cf.Impact.weighted_sum([(0.373, r), (0.376, switchgear), (0.251, r)])
+
+# crc-sdk, PROPOSED
+sites = Assets("substations.parquet", id_column="site_id",
+               location=PointColumns(longitude="lon", latitude="lat"), columns=["replacement_cost"])
+parts = Components("components.parquet", asset_id_column="site_id",
+                   component_id_column="component_id", share_column="share",
+                   height_column="height_m")
+result = (
+    dataset.evaluate(sites, components=parts)            # components: PROPOSED argument
+    .return_periods([10, 100, 500])
+    .impact("damage", model, variable=depth_variable,
+            context=PartContext(parts.column("case")))     # ContextualImpact, as today
+    .read()
+)
+```
+
+Inputs of the component table:
+
+| Column | Type and unit | Meaning |
+| --- | --- | --- |
+| asset id (named by `asset_id_column`) | string, must exist in the asset table | the parent asset |
+| component id | string, unique within its asset | the component |
+| share | float, dimensionless, ≥ 0; the shares of one asset sum to 1 within 1e-9 | share of the asset's value |
+| height | float, metres (the hazard's length unit), ≥ 0 in the first version | lowest damageable point above the ground at the asset |
+| case | string | selects the component's impact through `ContextualImpact` |
+| location (optional, later) | as for `Assets` | per-component intensity (Section 8, question 2) |
+
+Outputs are added to today's evaluation rows (one row per asset, series, query coordinate and
+response; crc-sdk `docs/evaluation.md`):
+
+| Column | Unit | On component rows | On asset rows |
+| --- | --- | --- | --- |
+| `asset_id` | none | the parent | the asset |
+| `component_id` | none | the component | null |
+| `share` | dimensionless | the share | 1 |
+| `height` | m | the height | null |
+| response value | ratio of the component's value | the component's damage ratio | none |
+| `contribution` | ratio of the asset's value | share × damage ratio | sum of the contributions |
+| check | none | none | largest relative difference between the asset value and the sum (limit 1e-12) |
+
+Money stays outside, as today: the result carries ratios, and value columns are retained through
+`columns=` for the user to multiply.
+
+## 6. Comparison with other frameworks
+
+This section summarises a research note written for this package on 2026-12-01
+(`docs/research/composite-assets-prior-art.md`, with its full source list). The statements were read
+from each framework's own documentation source and code, and from two FEMA manuals; nothing was run,
+and the note is unverified until someone checks it against the sources. Versions read: Oasis LMF 2.5.10
+with the OED exposure standard (changelog at 4.0.0); CLIMADA 6.2.0; the Hazus 7.0 Flood Model and
+Inventory technical manuals (June 2025), the Hazus-MH 2.1 Flood Technical Manual and FAST 0.0.7; the
+OpenQuake engine's development line after 3.26; Delft-FIAT 1.0.0.dev; pelicun, with release notes up to
+3.9.0. "Not found" means not found in the files read, which is weaker than "absent".
+
+| Framework | An asset with components? | A height per component? | Several damage functions on one asset, and how they combine |
+|---|---|---|---|
+| Oasis LMF with OED | No parent asset with parts. A location row carries four coverage values (building, other, contents, business interruption). The nearest route is one location row per component, linked by an optional text field. | The exposure standard has a first-floor-height field; the Oasis code and kernel documentation read do not use it (a model may read it in its own lookup). A per-item adjustment subtracted from the intensity exists for one footprint type. | One function per coverage. Its "weights" blend functions for an unknown attribute, not parts of one asset. Losses are summed to a chosen level; coverages of one location are fully correlated by default. |
+| CLIMADA | No. One row per exposure point, with a value and one impact-function id per hazard. | Not found. | One function per row; rows are summed. Dependence only through the shared event. |
+| Hazus (flood) | Utility "components" are separate inventory records. For a plant with structures at different heights the 7.0 manual says to add one inventory item per structure (s. 9.6.2). | Yes, per record: utility damage is read at "depth of water − equipment height" (s. 9.4.1, Eq. 9-2). | One function per record; record losses are summed. |
+| OpenQuake | No. One asset has up to four cost types (structural, nonstructural, contents, business interruption). | Not found. | A taxonomy can map to several functions with weights that must sum to 1, combined as a weighted mean; this expresses doubt about which function applies, not parts. Loss types are summed. |
+| Delft-FIAT | Partly. One row can hold several pairs of curve and maximum value ("components" such as structure and content). | One elevation per row, subtracted from the water depth and shared by every component of the row. | Yes, per row; the components' impacts are summed, with a column per component and a total. |
+| pelicun (FEMA P-58 method) | Yes, for buildings: a hierarchy of component groups with quantities. | Not as a length: its offset is a storey index. | A fragility and consequence function per group; losses are summed; correlation between components can be set. |
+
+**What the comparison says about this design.**
+
+- *One record per component is the common route.* It is what Hazus recommends, what Delft-FIAT's rows
+  lead to, and what Oasis and CLIMADA would need. None of the four large frameworks has the parent
+  link itself: a record saying that these components belong to this asset, with a check that the
+  shares sum to 1 and that the parts add back to the asset. That link, and its checks, is what this
+  package proposes.
+- *"Depth minus height" has precedent.* Hazus and Delft-FIAT both define the height rule this way.
+  Neither lets several components of one asset carry different heights without splitting the asset
+  into separate records.
+- *Weights elsewhere are not value shares.* The weights in OpenQuake and Oasis are mixtures over which
+  function applies to one asset. A reader who knows those tools should not read this package's shares
+  that way, and the proposed weighted sum must be documented so that it is not mistaken for them.
+- *A whole-asset curve may already contain a height.* The footnote to the Hazus-MH 2.1 whole-substation
+  curve assumes switchgear 3 feet above grade. Shifting a component curve derived from such a curve
+  would count that height twice. This is the note's reading of the manual, not a statement in it; it
+  is the reason for decision 1 in section 4 (a curve that already contains equipment heights is used
+  with height 0).
+- *Dependence between components is outside this design.* Only pelicun models it (and Oasis between
+  coverages of one location). Here the components of one asset meet the same event, and nothing else
+  ties them.
+
+Not established by the note: how real Oasis models use the first-floor-height field; the content of
+Hazus Equation 9-1 (an image in the PDF) and of the software's damage-function tables; FAST's
+calculation code; whether pelicun's demand expression can subtract a height.
+
+## 7. What was built here and what it showed
+
+**The study.** This is a flood screening of four electrical substations and 16,827 buildings in
+Brooklyn, New York, from rain. The hazard is a catalogue of 150 simulated storms, weighted to stand for
+1,000 synthetic years. Water depth at each site comes from a hydrodynamic model. Loss per storm and per
+asset comes from CRC's `Impact.evaluate`. Year sums come from an event-loss extension written in this
+repository (`src/crc_event_loss/`, not reviewed by CRC's authors). Every mean and quantile comes from
+CRC's `Distribution` (`docs/briefs/how-crc-is-used.md`).
+
+**What the component prototype does** (`src/flood_lab/risk/components.py`, `fa_run.py`). It models
+one substation, Hudson Avenue (138 kV, Con Edison), as the three components of Section 2. Each
+component is one exposure of the event-loss table. Its value is share × the site's value; its impact
+is its own `Impact.tabulated`; its intensity is the site's depth in each storm. CRC evaluates each
+component, the extension adds the components of each year, and CRC gives every mean. The prototype runs
+four published substation curves:
+
+- Nirandjan et al. 2024, a Hazus-type curve;
+- Williams et al. 2025, maximum and minimum hazard condition;
+- Bor et al. 2026, high-voltage, anchored.
+
+It runs both component rules, both share sets (the cost-based shares and equal thirds), and raises of
+0.3 m and 0.9 m on each component and on the whole site. A run takes about 1.5 s.
+
+**How it calls CRC, and what it does itself.** CRC: `Impact.tabulated` for every curve
+(`risk/crc_adapter.py`); `Impact.evaluate` inside the extension's `EventLossTable.from_intensities`;
+`Distribution.discrete` and `statistics(metrics=[Statistic.MEAN])` for every mean (`risk/metrics.py`,
+`mean_of`). Done in the repository because CRC lacks it:
+
+- the parent-child relation, as ids `site#component`;
+- the shares as exposure values;
+- the height shift and every measure, as rebuilt tables (`measures.raise_equipment`,
+  `perimeter_wall`);
+- the weighted sum as one table (`components.collapsed`);
+- the sum per year, in the extension;
+- the share check (`components.check_shares`).
+
+One more workaround: CRC refuses a whole array when one value is outside a table, so the extension
+re-evaluates value by value to keep the others (`src/crc_event_loss/_table.py`).
+
+**Measured results** (`site/flood/data/fa/metrics.json` and `results.csv`, record
+`site/flood/tests/records/fa.json` created 2026-12-01 on crc-sdk 1.1.0 and crc-framework 1.1.0, all
+seven checks passed). The site's deepest storm depth is 0.504 m, and the site is wet (0.05 m or more)
+in 26 of the 150 storms, 3.3% of synthetic years. The site value is $62.38 M, a placeholder.
+
+| Curve | Expected annual loss, single curve | Shared-curve components | "Depth minus height" components (cost-based shares) |
+| --- | --- | --- | --- |
+| Nirandjan et al. 2024 | $23,039 | $23,039 | $14,383 (× 0.6243) |
+| Williams et al. 2025, maximum | $234,382 | $234,382 | $146,324 (× 0.6243) |
+| Williams et al. 2025, minimum | $100,387 | $100,387 | $62,671 (× 0.6243) |
+| Bor et al. 2026 | $10,355 | $10,355 | $6,465 (× 0.6243) |
+
+- **Shared-curve rule.** The components reproduce the single curve in every synthetic year. The
+  largest relative difference over the four curves and both share sets is 2.13e-16, against a
+  tolerance of 1e-12. The asset's mean equals the sum of the component means; the recorded largest
+  relative difference is 0.
+- **"Depth minus height" rule.** The whole is 0.6243 of the single curve with the cost-based shares,
+  and 2/3 with equal thirds, in all four curves. That is 1 − the switchgear share: no storm reaches
+  0.9144 m at the site, so the switchgear is dry every year. The cause is the rule, not the route.
+- **Per component.** On the Nirandjan curve, shared rule, the expected annual loss is control house
+  $8,592, switchgear $8,656 and transformers $5,792, which sum to $23,039.
+- **Measures.** Raising the whole site 0.3 m avoids $18,824 a year. Raising only the control house,
+  the switchgear or the transformers avoids $7,019, $7,072 or $4,732, which is exactly each share
+  times $18,824. Raising all three equals the study's separate whole-site raise in all eight cases
+  (two heights, four curves), within 1e-10 relative. No one-component measure avoids more than the
+  whole-site raise.
+- **Tests.** `tests/flood/test_fa_components.py` has 58 cases, and all 58 passed on 2026-12-01 with
+  `uv run --extra flood pytest -q tests/flood/test_fa_components.py`. They cover the rules, the
+  composite through CRC on a made-up catalogue, the hand-worked "depth minus height" case, the
+  one-component raise as share × site raise, the blended table against CRC, reconciliation of the
+  committed outputs, and the derivation of the shares.
+
+**What is a placeholder or an assumption.** The component curves are placeholders. No source read for
+the study gives per-component substation curves, and Hazus-MH 2.1 Table 7.9 is a whole-substation curve
+with no component curves or value shares. The shares come from Midcontinent outdoor transmission unit
+costs and an assumed equipment list, and they leave out the 27 kV feeder switchgear of a New York area
+substation. Varied one item at a time, the switchgear share runs from 0.27 to 0.56. The heights of the
+control house and transformers (0 m) are placeholders. The site value and the raise heights are
+placeholders. Only the switchgear height of 3 ft is from a source.
+
+**What it showed.** The route through CRC works today with workarounds, and the checks of decision 8
+are cheap and exact. With one depth per site and no sourced component curves, the result under the
+main rule is "a raise of one component avoids its share of a site raise". That holds by construction:
+it is bookkeeping, not new physics. The value of components appears only with sourced component curves
+and heights, or with per-component intensities.
+
+## 8. Limits and open questions for the CRC team
+
+1. **Where should the weighted sum live?** It could be a new `Impact.weighted_sum` in crc-framework, or
+   an extension of the impact-stage spatial-combination contract with a component weight basis (its
+   `provided` weights already carry a declared meaning such as `asset_value`). The answer decides
+   whether per-component intensities come with it.
+2. **Per-component intensities on the return-period route.** If components sit at different places,
+   their 100-year depths need not come from the same event. Adding component responses at one return
+   period then assumes full dependence between the components, and the sum is not the asset's 100-year
+   loss. Should the sdk refuse per-component locations on that route, label the result, or allow them
+   only on an event-based route, which CRC does not have in 1.1.0?
+3. **Domain and jumps.** Would the core expose `outside_domain` and step interpolation in the Python
+   constructors? Both exist in the impact-definition contract. With them, a shifted table would be
+   exact without the 1 mm ramp, and a below-domain value would not need a new argument.
+4. **A third primitive for walls.** A perimeter wall is a threshold, not a shift: zero below H, the
+   curve above. Should the core offer it as an operation, or are measures out of scope for impacts and
+   better left to user tables?
+5. **Damage versus function.** This design adds damage ratios. Loss of function, which part's failure
+   takes the asset out of service, is a logical combination, not a sum. Is that in CRC's scope at all?
+   If it is, the component table should leave room for it.
+6. **Provenance in the constructors.** The contract has a `derived` origin with parents, but
+   `Impact.tabulated` takes no provenance. Would shifted and summed impacts record their parents
+   automatically?
+7. **Data.** No published per-component substation damage curves were found by this study. Does the
+   CRC team know of any? Without them, the feature serves measures and reporting, not better estimates.
+
+## 9. Pointers
+
+Repository files (pointers only; the document above stands without them):
+
+- `src/flood_lab/risk/components.py`: the components, the two rules, a one-component raise, the
+  blended table, the share check.
+- `src/flood_lab/risk/component_shares.py`: the cost-based value shares and their sweep.
+- `src/flood_lab/risk/fa_run.py`: the composite as exposures of an event-loss table through CRC.
+- `src/flood_lab/risk/measures.py`: raise, wall and dry floodproofing as modified tables (the shift
+  done by hand).
+- `src/flood_lab/risk/crc_adapter.py`: curves as `Impact.tabulated`.
+- `src/flood_lab/risk/metrics.py`: `building_impact` (a curve moved onto depth above ground) and
+  `mean_of` (CRC's mean).
+- `src/crc_event_loss/_table.py`: the event-loss table and the value-by-value re-evaluation.
+- `src/flood_lab/checks/fa_components.py`: the seven recorded checks and figures.
+- `tests/flood/test_fa_components.py`: the 58 tests.
+- `site/flood/data/fa/` and `site/flood/tests/records/fa.json`: committed results and the record.
+- `docs/flood/reports/FA-components.md`: the full report of the prototype.
+- `docs/flood/composite-assets-proposal.md`, `docs/briefs/composite-assets.md`: the earlier proposal
+  and the short brief.
+- `docs/algorithms.md`, entries 24 and 25: the rules as formulas.
+
+Upstream files checked (tag v1.1.0):
+
+- crc-sdk `docs/api-reference.md`, `docs/evaluation.md`, `docs/sources.md`,
+  `crc_sdk/contracts/api/public-api.json`.
+- crc-framework-rs `docs/impact-contracts.md`, `docs/python.md`, `docs/measurements.md`,
+  `python/crc_framework/_impacts.py`, `python/crc_framework/contracts/api/public-api.json`,
+  `python/crc_framework/contracts/impact/schemas/impact-definition-1.0.schema.json`,
+  `python/crc_framework/contracts/impact/schemas/spatial-combination-policy-1.0.schema.json`.
