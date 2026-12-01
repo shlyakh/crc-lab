@@ -1,0 +1,10 @@
+# C8 named-storm condition [P]: the plan's five candidate storms (requirements section 12.8; plan C8 steps 4 and 7) and their class.
+# Classes: Sandy 2012, Donna 1960, Irene 2011 tropical cyclones; December 1992 and November 1950 extratropical (plan step 7: "the December 1992 nor'easter would not pay").
+# Months of December 1992 and November 1950 from the plan's own words; months of Sandy (October), Donna (September) and Irene (August) are general knowledge, not re-read from NHC reports [P].
+# Any other year is "not classed". The month is used only to say whether a year's annual maximum falls in the storm's month.
+year,month,name,kind,source,tag
+2012,10,Sandy,tropical cyclone,requirements 12.8 / plan C8 step 7,P
+1960,9,Donna,tropical cyclone,requirements 12.8 / plan C8 step 7,P
+1992,12,December 1992 nor'easter,extratropical,requirements 12.8 / plan C8 step 7,P
+2011,8,Irene,tropical cyclone,requirements 12.8 / plan C8 step 7,P
+1950,11,November 1950 storm,extratropical,requirements 12.8 / plan C8 step 7,P

@@ -102,7 +102,7 @@ src/flood_lab/facts/; do not edit -->
   (docs/flood/requirements.md, section 4). Sources list the outcome of each fact read from the
   primary source (FS6), with the level of check named as in FS7.</p>
 </section>
-<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>31</b><span>records</span></div><div class="tile" data-count="pass"><b>23</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>4</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
+<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>32</b><span>records</span></div><div class="tile" data-count="pass"><b>23</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>5</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
 <section id="records"><div class="sec-head"><h2>Records</h2></div>
 <article class="card" id="record-f0-area-candidates">
 <header class="card-head">
@@ -37718,6 +37718,329 @@ src/flood_lab/facts/; do not edit -->
  }
 ]</pre></details>
 <details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/section.json</td><td>60011</td><td class="l"><code>cb003d0f0881f3f2972cad66efdeda71518a862bcba3bb46d4eb58dd79f9d605</code></td></tr><tr><td class="l">docs/flood/coastal_slide.md</td><td>3532</td><td class="l"><code>8a00463341a37befbebb5ac3e8525041a52b591f18f44022c03ef6e0e6418314</code></td></tr><tr><td class="l">site/flood/data/coastal/headline.json</td><td>76324</td><td class="l"><code>a70e5c07ca9ee16502d5157625a22d26fbb2cd527d56e3e2c883109b523c11ae</code></td></tr><tr><td class="l">site/flood/data/coastal/coastal_depth_curves.json</td><td>81533</td><td class="l"><code>c33013b78b8e34a320484ca5ab76661e640c365ff593406ad0fa0cc55ee65c9a</code></td></tr><tr><td class="l">site/flood/data/coastal/provenance.json</td><td>29276</td><td class="l"><code>820f86d7748203b00ce772beb4aad11027d328ad8ceb9709b838ca861519398b</code></td></tr><tr><td class="l">docs/flood/coastal_requirements.md</td><td>20812</td><td class="l"><code>baa921b0722bf290dd6fcbea30b499410f97c8ebcc01c1e0191ddfc9bbcfe4d0</code></td></tr><tr><td class="l">site/flood/coastal.js</td><td>5381</td><td class="l"><code>9266e31a2f8ee791fea96352d528f25ef4686c0a945a880a3e5bfbf2c9c8884b</code></td></tr></tbody></table></div></details>
+<p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
+</article>
+<article class="card" id="record-c8">
+<header class="card-head">
+<h3>Optional coastal parametric cover on The Battery&#x27;s annual maximum</h3>
+<span class="stage">C8</span>
+<span class="badge none">not judged</span>
+</header>
+<p class="mute small">Record <code>c8</code>, written 2026-12-01T11:38:26Z.</p>
+<ul class="notes"><li>Years below 90% coverage keep their maximum, flagged &#x27;maximum may be missed&#x27;; the fit without them is given as a sensitivity.</li><li>Hourly heights understate the 6-minute peak (Sandy: hourly against 6-minute in &#x27;sandy&#x27;); not corrected.</li><li>Series (b), at 2026 sea level, is the headline: each maximum plus the least-squares trend of the annual mean (years with full coverage) times (2026 - year) [P]. Series (a), as recorded, is the plan&#x27;s literal reading, shown beside it against the same trigger levels.</li><li>GEV by maximum likelihood (scipy.stats.genextreme; xi = -c). Bootstrap: resampling the annual maxima with replacement, 2000 resamples, seed 20261201, percentiles 5 and 95.</li><li>Limit [P]: the four sites&#x27; loss at the 100-year depth (C5, central hazard, mid value) through the C6 impacts; the unprotected case, because Farragut behind its wall is dry at the 100-year level and the protected case gives a limit of 0. Families low and high give the range.</li><li>Basis risk: a year has a loss when any site&#x27;s depth is above 0 at its level (the lowest wetting level of the case), a payment when the payout is above 0. Annual probabilities under the central hazard curve by its log-linear interpolation, as C5 reads it; counts over the back-test years at 2026 sea level through the transfer function.</li><li>The Battery&#x27;s level is used as the river level at the site (the 6-minute Battery series is the model&#x27;s boundary); waves, rain on the same day and the sites&#x27; actual defences are outside it.</li><li>Named-storm condition [P]: only the plan&#x27;s five candidates are classed (coastal/data/c8_named_storms.csv); any other paying year is &#x27;not classed&#x27; and counted as removed.</li><li>Kings Point two-gauge index: cut (plan C8 &#x27;Cut&#x27;); its record begins in 1998.</li><li>Screening illustration of a cover&#x27;s structure, not a price: no premium, no loading.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
+<figure><img src="figures/c8/backtest.png" alt="backtest.png" loading="lazy"><figcaption><b>backtest.png.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used. <a href="figures/c8/backtest.png">Open</a></figcaption></figure>
+<figure><img src="figures/c8/basis_risk.png" alt="basis_risk.png" loading="lazy"><figcaption><b>basis_risk.png.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used. <a href="figures/c8/basis_risk.png">Open</a></figcaption></figure>
+<p class="caption"><b>Checks.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">The back-test is reproducible (plan C8 pass rule)</td><td class="l">the whole computation (table read, trend, fits, bootstrap, back-test, basis risk) run twice gives identical JSON</td><td>39111</td><td>identical</td><td><span class="badge pass">pass</span></td><td class='l mute'>two runs in one process, same seed; compared as sorted JSON text</td></tr><tr><td class="l">Record since 1920 (plan C8 step 1)</td><td class="l">gauge gaps of more than 2 years: not judged (plan)</td><td>[&quot;1922-1925&quot;]</td><td>no gap &gt; 2 years</td><td><span class="badge none">not judged</span></td><td class='l mute'>1922 to 1925 hold no data; the fit and the back-test use 1927 to 2025 [P]; earlier years are listed, not used</td></tr><tr><td class="l">No gauge gap inside the years used</td><td class="l">no year without data from 1927 on</td><td>0</td><td>0</td><td><span class="badge pass">pass</span></td><td class='l mute'>9 years below 90% coverage kept and flagged</td></tr><tr><td class="l">Committed annual table matches the NOAA cache</td><td class="l">the table rebuilt from the cached year files equals the committed one</td><td>same</td><td>identical</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">Sea-level trend against NOAA&#x27;s published trend</td><td class="l">reported, no threshold</td><td>{&quot;here_mm_per_y&quot;: 3.393458223887997, &quot;noaa_mm_per_y&quot;: 2.9463999999999997}</td><td>–</td><td><span class="badge none">not judged</span></td><td class='l mute'>NOAA: 1.16 in/decade (01/15/1856 to 12/15/2025; ewl_annuals_8518750.json); here: annual means of full years, 1928 to 2025</td></tr><tr><td class="l">GEV (2026 series) against the CHS central curve (plan C8 step 2)</td><td class="l">difference reported; the plan expects the gauge-only fit low in the tail</td><td>{&quot;100 y&quot;: -0.8820564164813427, &quot;25 y&quot;: -0.602033585407086}</td><td>–</td><td><span class="badge none">not judged</span></td><td class='l mute'>GEV minus CHS 13850 mean at 2026, m; 13850 is at the site, not at The Battery</td></tr><tr><td class="l">Loss levels agree with C5</td><td class="l">wetting levels from the transfer functions within 1e-06 m of the C5 output</td><td>{&quot;Farragut protected&quot;: 0.0, &quot;Farragut unprotected&quot;: 0.0, &quot;Plymouth protected&quot;: 0.0, &quot;Plymouth unprotected&quot;: 0.0}</td><td>1e-06</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">Basis-risk probabilities sum to 1</td><td class="l">loss only + payment only + both + neither = 1 for every cover and case</td><td>{&quot;index/protected&quot;: 1.0, &quot;index/unprotected&quot;: 1.0, &quot;loss_aligned/protected&quot;: 1.0, &quot;loss_aligned/unprotected&quot;: 1.0}</td><td>1 within 1e-12</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">Loss-aligned protected attachment within the record</td><td class="l">reported, no threshold</td><td>{&quot;chs_central_y&quot;: 327.4737340654551, &quot;gev_y&quot;: 4516.990403948293, &quot;record_years&quot;: 99}</td><td>–</td><td><span class="badge none">not judged</span></td><td class='l mute'>the GEV return period of the wall crest lies far beyond the record: the gauge fit cannot be trusted there</td></tr><tr><td class="l">Kings Point two-gauge index (plan C8 step 8)</td><td class="l">cut (the plan&#x27;s own cut line)</td><td>cut</td><td>–</td><td><span class="badge none">not judged</span></td><td class='l mute'>station 8516945&#x27;s record begins in 1998 (coordinator), too short for a 100-year level; not fetched</td></tr></tbody></table></div>
+<p class="caption"><b>Numbers.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">burn_2026</td><td>0.0198110633565143</td></tr><tr><td class="l">burn_as_recorded</td><td>0.011076610090464373</td></tr><tr><td class="l">gev_2026</td><td>{&quot;loc_m&quot;: 1.4917537230200013, &quot;n&quot;: 99, &quot;scale_m&quot;: 0.16423051864615928, &quot;scipy_c&quot;: -0.15010366979920392, &quot;xi&quot;: 0.15010366979920392}</td></tr><tr><td class="l">gev_as_recorded</td><td>{&quot;loc_m&quot;: 1.3140196398108244, &quot;n&quot;: 99, &quot;scale_m&quot;: 0.19879593022207792, &quot;scipy_c&quot;: -0.08667031837334618, &quot;xi&quot;: 0.08667031837334618}</td></tr><tr><td class="l">limit_unprotected_usd</td><td>{&quot;bor&quot;: 4803683.215387667, &quot;high&quot;: 36737778.32491551, &quot;low&quot;: 3870964.741790413, &quot;williams_min&quot;: 15594207.988674173}</td></tr><tr><td class="l">noaa_trend_mm_per_y</td><td>2.9463999999999997</td></tr><tr><td class="l">paying_years_2026</td><td>[{&quot;index_m&quot;: 2.239722450343824, &quot;partial&quot;: false, &quot;payout_fraction&quot;: 0.1780249893182926, &quot;time_gmt&quot;: &quot;1953-11-07 12:00&quot;, &quot;year&quot;: 1953}, {&quot;index_m&quot;: 2.429968242776608, &quot;partial&quot;: false, &quot;payout_fraction&quot;: 0.6374735018582717, &quot;time_gmt&quot;: &quot;1960-09-12 18:00&quot;, &quot;year&quot;: 1960}, {&quot;index_m&quot;: 2.2263775796121923, &quot;partial&quot;: false, &quot;payout_fraction&quot;: 0.14579678111835176, &quot;time_gmt&quot;: &quot;1992-12-11 14:00&quot;, &quot;year&quot;: 1992}, {&quot;index_m&quot;: 3.4645084151344316, &quot;partial&quot;: false, &quot;payout_fraction&quot;: 1.0, &quot;time_gmt&quot;: &quot;2012-10-30 01:00&quot;, &quot;year&quot;: 2012}]</td></tr><tr><td class="l">trend_mm_per_y</td><td>3.393458223887997</td></tr><tr><td class="l">triggers</td><td>{&quot;attach_m&quot;: 2.166006888662145, &quot;attach_return_period_y&quot;: 25.0, &quot;exhaust_m&quot;: 2.580081126014757, &quot;exhaust_return_period_y&quot;: 100.0, &quot;series&quot;: &quot;at_2026&quot;, &quot;structure&quot;: &quot;linear&quot;}</td></tr></tbody></table></div>
+<p class="caption"><b>Parameters.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">record first year</td><td>1927</td><td><span class="tag">[P]</span></td><td class="l mute">coordinator, 1 Dec 2026 (gap 1922-1925)</td></tr><tr><td class="l">coverage for a full year</td><td>0.9</td><td><span class="tag">[P]</span></td><td class="l mute">coordinator, 1 Dec 2026</td></tr><tr><td class="l">sea level of the index</td><td>2026</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 2; coordinator</td></tr><tr><td class="l">attachment / exhaustion return periods, y</td><td>[25.0, 100.0]</td><td><span class="tag">[S]</span></td><td class="l mute">plan C8 step 3</td></tr><tr><td class="l">bootstrap seed</td><td>20261201</td><td><span class="tag">[P]</span></td><td class="l mute">coordinator</td></tr><tr><td class="l">bootstrap resamples</td><td>2000</td><td><span class="tag">[P]</span></td><td class="l mute">coordinator</td></tr><tr><td class="l">limit</td><td>four sites&#x27; loss at the 100-year depth, unprotected</td><td><span class="tag">[P]</span></td><td class="l mute">plan C8 step 3</td></tr><tr><td class="l">value level</td><td>mid</td><td><span class="tag">[P]</span></td><td class="l mute">F6 FD4</td></tr><tr><td class="l">named-storm classes</td><td>five candidates only</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 12.8 / plan C8 step 7</td></tr><tr><td class="l">transfer source</td><td>sfincs</td><td><span class="tag">[I]</span></td><td class="l mute">transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr></tbody></table></div>
+<details class="table"><summary>Table <code>basis_risk</code></summary><p class="caption"><b>Table basis_risk.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p><pre>[
+ {
+  &quot;E[coastal loss] USD family low to high&quot;: &quot;$99.0k to $801.9k&quot;,
+  &quot;E[payout] USD family low to high&quot;: &quot;$429.2k to $4.07M&quot;,
+  &quot;E[payout] share of limit&quot;: &quot;0.1109&quot;,
+  &quot;P(both)&quot;: &quot;0.0306&quot;,
+  &quot;P(loss, no payment)&quot;: &quot;0&quot;,
+  &quot;P(neither)&quot;: &quot;0.8187&quot;,
+  &quot;P(payment, no loss)&quot;: &quot;0.1507&quot;,
+  &quot;attach / exhaust m NAVD88&quot;: &quot;2.17 / 2.58 (linear)&quot;,
+  &quot;attach T, y GEV / CHS&quot;: &quot;25 / 5.5&quot;,
+  &quot;back-test years miss / false / both / neither&quot;: &quot;0 / 3 / 1 / 95&quot;,
+  &quot;case&quot;: &quot;unprotected&quot;,
+  &quot;cover&quot;: &quot;index\n(GEV 25 to 100 y)&quot;,
+  &quot;loss begins m NAVD88&quot;: &quot;2.89&quot;
+ },
+ {
+  &quot;E[coastal loss] USD family low to high&quot;: &quot;$99.0k to $801.9k&quot;,
+  &quot;E[payout] USD family low to high&quot;: &quot;$118.4k to $1.12M&quot;,
+  &quot;E[payout] share of limit&quot;: &quot;0.0306&quot;,
+  &quot;P(both)&quot;: &quot;0.0306&quot;,
+  &quot;P(loss, no payment)&quot;: &quot;0&quot;,
+  &quot;P(neither)&quot;: &quot;0.9694&quot;,
+  &quot;P(payment, no loss)&quot;: &quot;0&quot;,
+  &quot;attach / exhaust m NAVD88&quot;: &quot;2.89 / - (step)&quot;,
+  &quot;attach T, y GEV / CHS&quot;: &quot;240 / 32.7&quot;,
+  &quot;back-test years miss / false / both / neither&quot;: &quot;0 / 0 / 1 / 98&quot;,
+  &quot;case&quot;: &quot;unprotected&quot;,
+  &quot;cover&quot;: &quot;loss-aligned&quot;,
+  &quot;loss begins m NAVD88&quot;: &quot;2.89&quot;
+ },
+ {
+  &quot;E[coastal loss] USD family low to high&quot;: &quot;$28.6k to $182.8k&quot;,
+  &quot;E[payout] USD family low to high&quot;: &quot;$429.2k to $4.07M&quot;,
+  &quot;E[payout] share of limit&quot;: &quot;0.1109&quot;,
+  &quot;P(both)&quot;: &quot;0.0031&quot;,
+  &quot;P(loss, no payment)&quot;: &quot;0&quot;,
+  &quot;P(neither)&quot;: &quot;0.8187&quot;,
+  &quot;P(payment, no loss)&quot;: &quot;0.1782&quot;,
+  &quot;attach / exhaust m NAVD88&quot;: &quot;2.17 / 2.58 (linear)&quot;,
+  &quot;attach T, y GEV / CHS&quot;: &quot;25 / 5.5&quot;,
+  &quot;back-test years miss / false / both / neither&quot;: &quot;0 / 4 / 0 / 95&quot;,
+  &quot;case&quot;: &quot;protected&quot;,
+  &quot;cover&quot;: &quot;index\n(GEV 25 to 100 y)&quot;,
+  &quot;loss begins m NAVD88&quot;: &quot;4.27&quot;
+ },
+ {
+  &quot;E[coastal loss] USD family low to high&quot;: &quot;$28.6k to $182.8k&quot;,
+  &quot;E[payout] USD family low to high&quot;: &quot;$11.8k to $112.2k&quot;,
+  &quot;E[payout] share of limit&quot;: &quot;0.0031&quot;,
+  &quot;P(both)&quot;: &quot;0.0031&quot;,
+  &quot;P(loss, no payment)&quot;: &quot;0&quot;,
+  &quot;P(neither)&quot;: &quot;0.9969&quot;,
+  &quot;P(payment, no loss)&quot;: &quot;0&quot;,
+  &quot;attach / exhaust m NAVD88&quot;: &quot;4.27 / - (step)&quot;,
+  &quot;attach T, y GEV / CHS&quot;: &quot;4,517 / 327.5&quot;,
+  &quot;back-test years miss / false / both / neither&quot;: &quot;0 / 0 / 0 / 99&quot;,
+  &quot;case&quot;: &quot;protected&quot;,
+  &quot;cover&quot;: &quot;loss-aligned&quot;,
+  &quot;loss begins m NAVD88&quot;: &quot;4.27&quot;
+ }
+]</pre></details>
+<details class="table"><summary>Table <code>candidates</code></summary><p class="caption"><b>Table candidates.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p><pre>[
+ {
+  &quot;annual_max_in_storm_month&quot;: true,
+  &quot;annual_max_m&quot;: 3.417,
+  &quot;annual_max_time_gmt&quot;: &quot;2012-10-30 01:00&quot;,
+  &quot;in_record&quot;: true,
+  &quot;index_2026_m&quot;: 3.4645084151344316,
+  &quot;kind&quot;: &quot;tropical cyclone&quot;,
+  &quot;month&quot;: 10,
+  &quot;name&quot;: &quot;Sandy&quot;,
+  &quot;partial&quot;: false,
+  &quot;payout_fraction_2026&quot;: 1.0,
+  &quot;payout_fraction_as_recorded&quot;: 1.0,
+  &quot;source&quot;: &quot;requirements 12.8 / plan C8 step 7&quot;,
+  &quot;tag&quot;: &quot;P&quot;,
+  &quot;year&quot;: 2012
+ },
+ {
+  &quot;annual_max_in_storm_month&quot;: true,
+  &quot;annual_max_m&quot;: 2.206,
+  &quot;annual_max_time_gmt&quot;: &quot;1960-09-12 18:00&quot;,
+  &quot;in_record&quot;: true,
+  &quot;index_2026_m&quot;: 2.429968242776608,
+  &quot;kind&quot;: &quot;tropical cyclone&quot;,
+  &quot;month&quot;: 9,
+  &quot;name&quot;: &quot;Donna&quot;,
+  &quot;partial&quot;: false,
+  &quot;payout_fraction_2026&quot;: 0.6374735018582717,
+  &quot;payout_fraction_as_recorded&quot;: 0.09658439895597286,
+  &quot;source&quot;: &quot;requirements 12.8 / plan C8 step 7&quot;,
+  &quot;tag&quot;: &quot;P&quot;,
+  &quot;year&quot;: 1960
+ },
+ {
+  &quot;annual_max_in_storm_month&quot;: true,
+  &quot;annual_max_m&quot;: 2.111,
+  &quot;annual_max_time_gmt&quot;: &quot;1992-12-11 14:00&quot;,
+  &quot;in_record&quot;: true,
+  &quot;index_2026_m&quot;: 2.2263775796121923,
+  &quot;kind&quot;: &quot;extratropical&quot;,
+  &quot;month&quot;: 12,
+  &quot;name&quot;: &quot;December 1992 nor&#x27;easter&quot;,
+  &quot;partial&quot;: false,
+  &quot;payout_fraction_2026&quot;: 0.14579678111835176,
+  &quot;payout_fraction_as_recorded&quot;: 0.0,
+  &quot;source&quot;: &quot;requirements 12.8 / plan C8 step 7&quot;,
+  &quot;tag&quot;: &quot;P&quot;,
+  &quot;year&quot;: 1992
+ },
+ {
+  &quot;annual_max_in_storm_month&quot;: true,
+  &quot;annual_max_m&quot;: 2.025,
+  &quot;annual_max_time_gmt&quot;: &quot;2011-08-28 13:00&quot;,
+  &quot;in_record&quot;: true,
+  &quot;index_2026_m&quot;: 2.07590187335832,
+  &quot;kind&quot;: &quot;tropical cyclone&quot;,
+  &quot;month&quot;: 8,
+  &quot;name&quot;: &quot;Irene&quot;,
+  &quot;partial&quot;: false,
+  &quot;payout_fraction_2026&quot;: 0.0,
+  &quot;payout_fraction_as_recorded&quot;: 0.0,
+  &quot;source&quot;: &quot;requirements 12.8 / plan C8 step 7&quot;,
+  &quot;tag&quot;: &quot;P&quot;,
+  &quot;year&quot;: 2011
+ },
+ {
+  &quot;annual_max_in_storm_month&quot;: true,
+  &quot;annual_max_m&quot;: 1.895,
+  &quot;annual_max_time_gmt&quot;: &quot;1950-11-25 14:00&quot;,
+  &quot;in_record&quot;: true,
+  &quot;index_2026_m&quot;: 2.152902825015488,
+  &quot;kind&quot;: &quot;extratropical&quot;,
+  &quot;month&quot;: 11,
+  &quot;name&quot;: &quot;November 1950 storm&quot;,
+  &quot;partial&quot;: false,
+  &quot;payout_fraction_2026&quot;: 0.0,
+  &quot;payout_fraction_as_recorded&quot;: 0.0,
+  &quot;source&quot;: &quot;requirements 12.8 / plan C8 step 7&quot;,
+  &quot;tag&quot;: &quot;P&quot;,
+  &quot;year&quot;: 1950
+ }
+]</pre></details>
+<details class="table"><summary>Table <code>cross_check</code></summary><p class="caption"><b>Table cross_check.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p><pre>[
+ {
+  &quot;curve&quot;: &quot;CHS 13850 mean (central)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.7212884765299585,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.602033585407086,
+  &quot;level_m&quot;: 2.768040474069231,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;NOAA CO-OPS published GEV, The Battery&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.046640002460727636,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: 0.07261488866214494,
+  &quot;level_m&quot;: 2.093392,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 13898 mean (East River, 3.7 km north)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.7235404089402122,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.6042855178173396,
+  &quot;level_m&quot;: 2.7702924064794847,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 11781 mean (Upper Bay near the Narrows)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.739520269560153,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.6202653784372805,
+  &quot;level_m&quot;: 2.7862722670994255,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 3567 mean (East River at the site)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.7126373046816248,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.5933824135587522,
+  &quot;level_m&quot;: 2.7593893022208973,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 4197 mean (East River at the site)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.0467519975392725,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.7079137621819314,
+  &quot;gev_at_2026_m&quot;: 2.166006888662145,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.5886588710590588,
+  &quot;level_m&quot;: 2.754665759721204,
+  &quot;return_period_y&quot;: 25.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 13850 mean (central)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -1.0244761014833657,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.8820564164813427,
+  &quot;level_m&quot;: 3.4621375424961,
+  &quot;return_period_y&quot;: 100.0
+ },
+ {
+  &quot;curve&quot;: &quot;NOAA CO-OPS published GEV, The Battery&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -0.055018558987266264,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: 0.08740112601475669,
+  &quot;level_m&quot;: 2.4926800000000005,
+  &quot;return_period_y&quot;: 100.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 13898 mean (East River, 3.7 km north)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -1.0024521675188791,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.8600324825168562,
+  &quot;level_m&quot;: 3.4401136085316133,
+  &quot;return_period_y&quot;: 100.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 11781 mean (Upper Bay near the Narrows)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -1.0554163263590497,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.9129966413570267,
+  &quot;level_m&quot;: 3.493077767371784,
+  &quot;return_period_y&quot;: 100.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 3567 mean (East River at the site)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -1.0113212766824526,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.8689015916804297,
+  &quot;level_m&quot;: 3.448982717695187,
+  &quot;return_period_y&quot;: 100.0
+ },
+ {
+  &quot;curve&quot;: &quot;CHS 4197 mean (East River at the site)&quot;,
+  &quot;gev_as_recorded_m&quot;: 2.437661441012734,
+  &quot;gev_as_recorded_minus_curve_m&quot;: -1.0040219152088459,
+  &quot;gev_at_2026_m&quot;: 2.580081126014757,
+  &quot;gev_at_2026_minus_curve_m&quot;: -0.8616022302068229,
+  &quot;level_m&quot;: 3.44168335622158,
+  &quot;return_period_y&quot;: 100.0
+ }
+]</pre></details>
+<details class="table"><summary>Table <code>levels</code></summary><p class="caption"><b>Table levels.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p><pre>{
+ &quot;as_recorded&quot;: {
+  &quot;bootstrap_90&quot;: {
+   &quot;100&quot;: {
+    &quot;n&quot;: 2000,
+    &quot;p05&quot;: 2.026895328717082,
+    &quot;p50&quot;: 2.423228463826686,
+    &quot;p95&quot;: 2.9026068153414646
+   },
+   &quot;25&quot;: {
+    &quot;n&quot;: 2000,
+    &quot;p05&quot;: 1.841746621528915,
+    &quot;p50&quot;: 2.0341799549046335,
+    &quot;p95&quot;: 2.2570742140023805
+   }
+  },
+  &quot;levels_m&quot;: {
+   &quot;100&quot;: 2.437661441012734,
+   &quot;25&quot;: 2.0467519975392725
+  },
+  &quot;without_top_year&quot;: {
+   &quot;100&quot;: 2.157016568225269,
+   &quot;25&quot;: 1.9141627818369282
+  }
+ },
+ &quot;at_2026&quot;: {
+  &quot;bootstrap_90&quot;: {
+   &quot;100&quot;: {
+    &quot;n&quot;: 2000,
+    &quot;p05&quot;: 2.2190914066460437,
+    &quot;p50&quot;: 2.5997146592138725,
+    &quot;p95&quot;: 3.130099692682123
+   },
+   &quot;25&quot;: {
+    &quot;n&quot;: 2000,
+    &quot;p05&quot;: 1.9859036055082775,
+    &quot;p50&quot;: 2.169637163467931,
+    &quot;p95&quot;: 2.395743787064629
+   }
+  },
+  &quot;levels_m&quot;: {
+   &quot;100&quot;: 2.580081126014757,
+   &quot;25&quot;: 2.166006888662145
+  },
+  &quot;without_top_year&quot;: {
+   &quot;100&quot;: 2.3698760588623617,
+   &quot;25&quot;: 2.069677463411748
+  }
+ }
+}</pre></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">src/flood_lab/coastal/data/battery_annual_8518750.csv</td><td>5982</td><td class="l"><code>a4c1e9af7a373693c6ba340e3202c5c6aa0594aa7a7592ff677504e2c53f51fd</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/c8_named_storms.csv</td><td>1019</td><td class="l"><code>92016a9d202831e8b27049d0d167b26bed4ab220d7a54d275d5829004db26841</code></td></tr><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>6135</td><td class="l"><code>2425b59ae2fbc8956a67e337d49481111e26ba74da331d6e0ed41985b1c84ef4</code></td></tr><tr><td class="l">site/flood/data/coastal/coastal_depth_curves.json</td><td>81533</td><td class="l"><code>c33013b78b8e34a320484ca5ab76661e640c365ff593406ad0fa0cc55ee65c9a</code></td></tr><tr><td class="l">site/flood/data/coastal/substation_coastal_results.csv</td><td>166584</td><td class="l"><code>237c3e7f6582df596266ef7daf678fb8910281c9caed9751f93bba1607aa027e</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/chs_swl_13850.csv</td><td>1232</td><td class="l"><code>3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd</code></td></tr><tr><td class="l">site/flood/data/exposures.csv</td><td>7308548</td><td class="l"><code>899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-fa">

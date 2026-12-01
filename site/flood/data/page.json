@@ -1805,6 +1805,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 10,
+    "id": "c8",
+    "stage": "C8",
+    "title": "Optional coastal parametric cover on The Battery's annual maximum",
+    "verdict": "not judged"
+   },
+   {
     "checks": 7,
     "id": "fa",
     "stage": "FA",
