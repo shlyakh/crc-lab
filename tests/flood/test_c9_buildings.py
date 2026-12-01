@@ -10,10 +10,12 @@ from flood_lab.coastal import buildings as cb
 PEAKS = (1.5, 2.0, 2.5, 3.0, 3.5)
 
 
-def ladder(depths, ids=None, peaks=PEAKS):
+def ladder(depths, ids=None, peaks=PEAKS, onset=None):
     depths = np.asarray(depths, float)
     ids = ids or [f"B-{i}" for i in range(depths.shape[0])]
-    return cb.BuildingLadder.from_rungs(peaks, depths, ids)
+    if onset is None:
+        return cb.BuildingLadder.from_rungs(peaks, depths, ids)
+    return cb.BuildingLadder.from_rungs(peaks, depths, ids, onset=onset)
 
 
 def example():
@@ -55,8 +57,10 @@ def test_interpolation_returns_the_rung_value_at_a_rung():
             assert d[j] == pytest.approx(want)
 
 
-def test_wetting_level_is_interpolated_between_the_last_dry_and_the_first_wet_rung():
-    f = example()
+def test_the_old_onset_interpolates_linearly_between_the_last_dry_and_the_first_wet_rung():
+    f = cb.BuildingLadder.from_rungs(
+        example().peaks, example().depths, example().ids, onset="linear"
+    )
     w = f.wetting_levels()
     # 0.03 m at 2.5 m, 0.25 m at 3.0 m: the dry threshold is crossed 0.02 / 0.22 of the way
     assert w[1] == pytest.approx(2.5 + 0.5 * (cb.DRY_M - 0.03) / (0.25 - 0.03))
@@ -338,3 +342,31 @@ def test_the_level_at_a_building_is_the_highest_wet_band_level_so_a_courtyard_ca
     assert out["level_m"][0] == pytest.approx(6.41)
     assert out["median_ground"][0] == pytest.approx(6.41 - 3.25)  # median ground of 8 pixels
     assert out["median_ground_median_level"][0] == pytest.approx(4.19 - 3.25)  # the alternative
+
+
+# --- Q48: depth rises one for one from the onset, as below the lowest rung ---------------------
+
+
+def test_depth_rises_one_for_one_between_the_last_dry_and_the_first_wet_rung():
+    f = example()  # the default onset
+    assert cb.ONSET == "one_for_one"
+    w = f.wetting_levels()
+    # 0.25 m at 3.0 m: water reached median ground + dry threshold at 3.0 - (0.25 - 0.05)
+    assert w[1] == pytest.approx(3.0 - (0.25 - cb.DRY_M))
+    assert f.depth(2.9)[1] == pytest.approx(0.25 - 0.1)
+    assert f.depth(3.0)[1] == pytest.approx(0.25)  # the wet rung keeps its own value
+    assert f.depth(w[1] - 1e-6)[1] == 0.0
+    lin = ladder(f.depths, onset="linear")
+    assert lin.wetting_levels()[1] < w[1]  # the old rule wets earlier
+
+
+def test_a_steep_onset_falls_back_to_the_linear_rule_and_is_counted():
+    # 0.9 m on the first wet rung, 0.5 m above a dry one: one for one would wet the dry rung
+    f = ladder([[0.0, 0.9, 1.4, 1.9, 2.4]])
+    w = f.wetting_levels()[0]
+    assert w == pytest.approx(1.5 + 0.5 * cb.DRY_M / 0.9)  # the linear rule, never below 1.5 m
+    assert f.depth(2.0)[0] == pytest.approx(0.9)
+    assert f.steep_onset().tolist() == [True]
+    assert example().steep_onset().tolist() == [False, False, False, False, False]
+    xs = np.linspace(1.0, 4.0, 301)
+    assert np.all(np.diff(f.depth(xs)[0]) >= -1e-12)

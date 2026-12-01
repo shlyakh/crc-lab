@@ -163,8 +163,14 @@ def test_eal_of_the_table_equals_crc_integration_within_sampling_tolerance():
     table = bl.year_table(b, cv, POINTS)
     crc = bl.crc_eal(b, cv, POINTS, cap_y=1000.0)
     simulated = table["loss"].mean(axis=1)
-    assert crc["eal"].sum() == pytest.approx(simulated.sum(), rel=0.01)
+    # four synthetic buildings: the 1,000-year table's own sampling error is the tolerance
+    se = loss.stratified_se(table["loss"].sum(axis=0))
+    assert abs(crc["eal"].sum() - simulated.sum()) <= 3 * se
     assert crc["eal"][0] == 0.0
+    # and CRC's integration equals a fine stratified sample of the same losses
+    u = (np.arange(100_000) + 0.5) / 100_000
+    fine = b.losses(bl.year_levels(cv, u)["level"], POINTS).mean(axis=1)
+    assert crc["eal"].sum() == pytest.approx(fine.sum(), rel=1e-3)
 
 
 def test_transfer_adapter_is_the_ladders_depth():
@@ -288,3 +294,16 @@ def test_flags_name_piers_shared_lots_water_and_derived_values():
         "2-year",
     ):
         assert word in text, word
+
+
+def test_transfer_adapter_follows_either_onset_rule():
+    base = ladder()
+    for onset in ("one_for_one", "linear"):
+        f = cb.BuildingLadder.from_rungs(base.peaks, base.depths, base.ids, onset=onset)
+        xs = np.linspace(0.5, 5.0, 181)
+        want = f.depth(xs)
+        for j in range(len(f.ids)):
+            tr = bl.BuildingTransfer.of(f, j)
+            assert np.allclose([tr.depth(float(x)) for x in xs], want[j], atol=1e-12)
+            if np.isfinite(f.wetting_levels()[j]):
+                assert tr.wetting_level() == pytest.approx(f.wetting_levels()[j])

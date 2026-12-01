@@ -109,7 +109,7 @@
    "value": 0
   }
  ],
- "created_at": "2026-12-01T14:19:52Z",
+ "created_at": "2026-12-01T14:28:38Z",
  "figures": [
   "docs/flood/figures/c9/wetting_map.png",
   "docs/flood/figures/c9/wetting_histogram.png",
@@ -123,7 +123,7 @@
   {
    "bytes": 2939017,
    "path": "site/flood/data/coastal/buildings/transfer_functions.csv",
-   "sha256": "dbf2769942cae4c052dc25c718c25352f74699cf8fb235e8e68b0d1c66485306",
+   "sha256": "5d7ac697ef61218bf1cdc488446992a9e0baa10d92f1b960c615d4c5155c4a2a",
    "url": ""
   },
   {
@@ -189,7 +189,7 @@
   "Decision D5 (owner, 1 Dec 2026) [P]: for coastal depth at a building, band pixels whose ground lies below the foreshore level (1.292 m NAVD88: NOAA's 99% annual-exceedance still-water level at The Battery, the 1.01-year point of the low source's gauge series, 1.192 m as published plus the band's 0.1 m shift to 2026) are not read, as the rain route does not read cells holding water from the start. Ground the sea covers in an ordinary year is foreshore, not the ground a building's damage curve refers to. Rule D-1 alone is kept in the table as a comparison (rule_d1_depth_m_at_*, wetting_level_rule_d1_m). D5 changes 164 of 880,831 band pixels (109 of them not connected to the river at that level) and the wetting level of 10 buildings; 0 have no readable band pixel left (group 'wall band wholly below the foreshore level (D5)'). Buildings wet at the lowest rung: 5 by rule D-1, 4 with D5.",
   "Decision D7 (owner, 1 Dec 2026) [P], the coastal depth rule: depth at a building = the still-water level at the building less the median ground of its wall band, floored at 0. Band: the rain route's readable pixels of the 2 m band with D5's foreshore cut applied (the cut changes the wetting level of 6 buildings against the same rule without it). Level at the building: the highest of the solver's peak levels on the band pixels at least 0.05 m deep (not the median: a courtyard filling through a sill can put a lower water body in the band; numbers.depth_rule.median_level_alternative); a band only partly reached is wet only when that level exceeds the median ground by the dry threshold. The deepest pixel with the cut (D5, deepest_d5_depth_m_at_*) and rule D-1 alone (rule_d1_depth_m_at_*) stay in the table as comparisons.",
   "Transfer function: depth at the walls against the peak still-water level at the river boundary, linear between rungs, 0 below the wetting level, held at the top rung above it (no extrapolation). It uses the running maximum over the rungs.",
-  "Wetting level: first level with wall depth at least 0.05 m (the rain study's dry threshold [P]), interpolated between the last dry and the first wet rung; for a building already wet at the lowest rung, depth is taken to fall one for one with the peak below it [P] (coastal_questions.md, Q30).",
+  "Wetting level: first level with depth at least 0.05 m (the rain study's dry threshold [P]). Between the last dry and the first wet rung depth rises one for one with the level from that point to the first wet rung's own depth (coastal_questions.md Q48, decided 1 Dec 2026); buildings whose first wet rung holds more than the rise from the dry rung (numbers.depth_rule.steep_onset_buildings) keep the linear interpolation there (one for one would wet the dry rung). For a building already wet at the lowest rung, depth falls one for one with the peak below it [P] (Q30).",
   "Coastal and rain depths at a building are not the same measure: rain keeps rule D-1 (the deepest band pixel) for the same buildings; coastal uses D7 (level less the band's median ground). The page must say so, as it does for the substations (C13).",
   "Sandy: the replay's depths by the same rule (D7); FEMA's Sandy depth grid (MOTF) read at the same band pixels, its level (depth plus ground) less the band's median ground (feet to metres; nodata inside its window counted dry; buildings whose band leaves the window not compared).",
   "Sandy against MOTF at the buildings: 136 wet in both, 292 wet in MOTF only, 0 in the replay only; 203 of the MOTF-only buildings lie within 0.6 km of the largest patch C2 found wet in MOTF and never wet in the model (median cell bed level 2.69 m NAVD88). Reported, not judged (the plan sets no limit for it).",
@@ -250,6 +250,28 @@
    "foreshore_cut_choice": "applied (D5 kept): ground the sea covers in an ordinary year is not the building's ground",
    "ground": "median of the ground (model terrain with CH-21's floor, at_assets.pixel_ground) of those pixels",
    "level_at_the_building": "the highest of the solver's peak water levels (depth + ground, 5 m cells read on the 1 m pixels) on the band pixels at least 0.05 m deep; a band only partly reached is wet only when that level exceeds the median ground by the dry threshold; no wet pixel: depth 0. Not the median: on the 6.5 m rung a courtyard filling through a sill puts a lower, separate water body in some bands and the median of the wet pixels falls as the sea rises",
+   "linear_onset": {
+    "buildings_wetting_level_moved_up_by_q48": 1407,
+    "largest_move_m": 0.291,
+    "wetting_level_at_or_below": {
+     "central": {
+      "10": 63,
+      "100": 150,
+      "1000": 1109
+     },
+     "high": {
+      "10": 120,
+      "100": 600,
+      "1000": 1594
+     },
+     "low": {
+      "10": 61,
+      "100": 149,
+      "1000": null
+     }
+    },
+    "wetting_level_below_1_7m": 24
+   },
    "lowest_wetting_levels": [
     {
      "LocNumber": "B-3426946",
@@ -258,7 +280,7 @@
      "band_pixels": 571,
      "depth_lowest_rung_m": 0.0,
      "wetting_level_deepest_d5_m": 1.539,
-     "wetting_level_m": 1.57,
+     "wetting_level_m": 1.695,
      "wetting_level_rule_d1_m": 1.539
     },
     {
@@ -267,9 +289,9 @@
      "band_ground_median_m": 1.68,
      "band_pixels": 90,
      "depth_lowest_rung_m": 0.0,
-     "wetting_level_deepest_d5_m": 1.558,
-     "wetting_level_m": 1.576,
-     "wetting_level_rule_d1_m": 1.558
+     "wetting_level_deepest_d5_m": 1.622,
+     "wetting_level_m": 1.722,
+     "wetting_level_rule_d1_m": 1.622
     },
     {
      "LocNumber": "B-3424317",
@@ -277,19 +299,21 @@
      "band_ground_median_m": 1.68,
      "band_pixels": 50,
      "depth_lowest_rung_m": 0.0,
-     "wetting_level_deepest_d5_m": 1.504,
-     "wetting_level_m": 1.577,
-     "wetting_level_rule_d1_m": 1.504
+     "wetting_level_deepest_d5_m": 1.506,
+     "wetting_level_m": 1.726,
+     "wetting_level_rule_d1_m": 1.506
     }
    ],
    "median_level_alternative": {
     "buildings_max_above_median_level_by_0_10m_at_3_5m_rung": 1,
-    "buildings_wetting_level_differs": 482,
+    "buildings_wetting_level_differs": 615,
     "buildings_whose_depth_falls": 3,
     "largest_fall_m": 1.672
    },
    "not_the_rain_rule": "rain keeps rule D-1 (deepest band pixel) for the same buildings, so rain and coastal building depths are not the same measure; the page must say so, as it does for the substations (to be written in C13)",
+   "onset": "Q48: between the last dry and the first wet rung depth rises one for one with the level from the dry threshold to the first wet rung's depth (as below the lowest rung); where that would wet the dry rung (steep onset) the linear rule is kept",
    "rule": "decision D7 (owner, 1 Dec 2026) [P]: depth at a building = still-water level at the building less the median ground of its wall band, floored at 0",
+   "steep_onset_buildings": 359,
    "wet_at_lowest_rung": 0,
    "wet_at_lowest_rung_deepest_d5": 4,
    "wet_at_lowest_rung_list": [],
@@ -297,22 +321,22 @@
    "wet_on_some_rung_deepest_d5": 2075,
    "wetting_level_at_or_below_deepest_d5": {
     "central": {
-     "10": 84,
-     "100": 209,
-     "1000": 1259
+     "10": 83,
+     "100": 202,
+     "1000": 1230
     },
     "high": {
-     "10": 182,
-     "100": 765,
-     "1000": 1764
+     "10": 146,
+     "100": 709,
+     "1000": 1762
     },
     "low": {
-     "10": 83,
-     "100": 209,
+     "10": 80,
+     "100": 192,
      "1000": null
     }
    },
-   "wetting_level_below_1_7m": 24
+   "wetting_level_below_1_7m": 1
   },
   "falls": {
    "buildings": 0,
@@ -489,7 +513,7 @@
      "depth_lowest_rung_d5_m": 0.07,
      "depth_lowest_rung_rule_d1_m": 0.07,
      "wetting_level_d5_m": 1.48,
-     "wetting_level_median_ground_m": 2.093,
+     "wetting_level_median_ground_m": 2.281,
      "wetting_level_rule_d1_m": 1.48
     },
     {
@@ -517,7 +541,7 @@
      "depth_lowest_rung_d5_m": 0.164,
      "depth_lowest_rung_rule_d1_m": 1.424,
      "wetting_level_d5_m": 1.386,
-     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_median_ground_m": 4.789,
      "wetting_level_rule_d1_m": 0.126
     },
     {
@@ -531,7 +555,7 @@
      "depth_lowest_rung_d5_m": 0.185,
      "depth_lowest_rung_rule_d1_m": 0.235,
      "wetting_level_d5_m": 1.365,
-     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_median_ground_m": 2.584,
      "wetting_level_rule_d1_m": 1.315
     }
    ],
@@ -542,8 +566,8 @@
     "median_ground": 1907,
     "rule_d1": 2075
    },
-   "wetting_level_below_1_7m_d5": 61,
-   "wetting_level_below_1_7m_rule_d1": 61,
+   "wetting_level_below_1_7m_d5": 37,
+   "wetting_level_below_1_7m_rule_d1": 38,
    "wetting_level_below_foreshore_d5": 0,
    "wetting_level_below_foreshore_rule_d1": 2,
    "wetting_level_below_mhhw_d5": 0,
@@ -560,7 +584,7 @@
      "depth_lowest_rung_d5_m": 0.185,
      "depth_lowest_rung_rule_d1_m": 0.235,
      "wetting_level_d5_m": 1.365,
-     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_median_ground_m": 2.584,
      "wetting_level_rule_d1_m": 1.315
     },
     {
@@ -574,7 +598,7 @@
      "depth_lowest_rung_d5_m": 0.164,
      "depth_lowest_rung_rule_d1_m": 1.424,
      "wetting_level_d5_m": 1.386,
-     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_median_ground_m": 4.789,
      "wetting_level_rule_d1_m": 0.126
     },
     {
@@ -604,7 +628,7 @@
      "depth_lowest_rung_d5_m": 0.0,
      "depth_lowest_rung_rule_d1_m": 0.0,
      "wetting_level_d5_m": 1.539,
-     "wetting_level_median_ground_m": 1.57,
+     "wetting_level_median_ground_m": 1.695,
      "wetting_level_rule_d1_m": 1.539
     },
     {
@@ -617,9 +641,9 @@
      "band_pixels_rule_d1": 90,
      "depth_lowest_rung_d5_m": 0.0,
      "depth_lowest_rung_rule_d1_m": 0.0,
-     "wetting_level_d5_m": 1.558,
-     "wetting_level_median_ground_m": 1.576,
-     "wetting_level_rule_d1_m": 1.558
+     "wetting_level_d5_m": 1.622,
+     "wetting_level_median_ground_m": 1.722,
+     "wetting_level_rule_d1_m": 1.622
     },
     {
      "LocNumber": "B-3424317",
@@ -631,9 +655,9 @@
      "band_pixels_rule_d1": 50,
      "depth_lowest_rung_d5_m": 0.046,
      "depth_lowest_rung_rule_d1_m": 0.046,
-     "wetting_level_d5_m": 1.504,
-     "wetting_level_median_ground_m": 1.577,
-     "wetting_level_rule_d1_m": 1.504
+     "wetting_level_d5_m": 1.506,
+     "wetting_level_median_ground_m": 1.726,
+     "wetting_level_rule_d1_m": 1.506
     }
    ],
    "worst_rule_d1": [
@@ -648,7 +672,7 @@
      "depth_lowest_rung_d5_m": 0.164,
      "depth_lowest_rung_rule_d1_m": 1.424,
      "wetting_level_d5_m": 1.386,
-     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_median_ground_m": 4.789,
      "wetting_level_rule_d1_m": 0.126
     },
     {
@@ -661,8 +685,8 @@
      "band_pixels_rule_d1": 868,
      "depth_lowest_rung_d5_m": 0.0,
      "depth_lowest_rung_rule_d1_m": 1.04,
-     "wetting_level_d5_m": 1.589,
-     "wetting_level_median_ground_m": 3.723,
+     "wetting_level_d5_m": 1.771,
+     "wetting_level_median_ground_m": 3.938,
      "wetting_level_rule_d1_m": 0.51
     },
     {
@@ -676,7 +700,7 @@
      "depth_lowest_rung_d5_m": 0.185,
      "depth_lowest_rung_rule_d1_m": 0.235,
      "wetting_level_d5_m": 1.365,
-     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_median_ground_m": 2.584,
      "wetting_level_rule_d1_m": 1.315
     }
    ]
@@ -747,7 +771,7 @@
     "motf_only_near_c2_miss_patch": 203,
     "outside_motf_window": 0,
     "replay_only": 0,
-    "transfer_at_replay_peak_wet": 149,
+    "transfer_at_replay_peak_wet": 140,
     "wet_both": 136,
     "wet_motf": 428,
     "wet_replay": 136
@@ -868,18 +892,18 @@
   },
   "wetting_level_at_or_below": {
    "central": {
-    "10": 63,
-    "100": 150,
-    "1000": 1109
+    "10": 60,
+    "100": 144,
+    "1000": 1081
    },
    "high": {
-    "10": 120,
-    "100": 600,
-    "1000": 1594
+    "10": 95,
+    "100": 526,
+    "1000": 1593
    },
    "low": {
-    "10": 61,
-    "100": 149,
+    "10": 52,
+    "100": 140,
     "1000": null
    }
   }

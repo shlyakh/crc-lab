@@ -66,7 +66,7 @@ LABELS = {
 HEADLINES = (bl.GAUGE_SOURCE, "central")
 #: buildings listed as the largest contributors
 TOP_N = 10
-WORST_N = 3
+WORST_N = 5
 #: return periods of the plan's drawn-level check, years
 CHECK_Y = (10, 50, 100, 500)
 #: return periods reported for loss
@@ -690,7 +690,7 @@ def main() -> int:  # noqa: C901, PLR0915
         ]
         idx = np.array(keep, dtype=int)
         lv_ = cb.BuildingLadder.from_rungs(
-            lad_all.peaks, lad_all.depths[p[idx]], [locs[j] for j in idx]
+            lad_all.peaks, lad_all.depths[p[idx]], [locs[j] for j in idx], onset=lad_all.onset
         )
         bv = bl.Buildings.of(
             lv_,
@@ -725,6 +725,7 @@ def main() -> int:  # noqa: C901, PLR0915
 
     rule_d1 = by_rule(cb.load(TRANSFER, prefix=cb.PREFIX_D1))
     rule_dp = by_rule(ladder_dp_all)
+    rule_lin = by_rule(cb.load(TRANSFER, onset="linear"))
     rule_d7 = by_rule(ladder_all)
     d7_same = all(
         math.isclose(rule_d7["by_source"][s]["eal_usd"], per_source[s]["eal_usd"], rel_tol=1e-9)
@@ -740,6 +741,10 @@ def main() -> int:  # noqa: C901, PLR0915
         "d7": {s: per_source[s]["eal_usd"] for s in SOURCES},
         "deepest_d5": {s: rule_dp["by_source"][s]["eal_usd"] for s in SOURCES},
         "rule_d1": {s: rule_d1["by_source"][s]["eal_usd"] for s in SOURCES},
+        "d7_linear_onset": {s: rule_lin["by_source"][s]["eal_usd"] for s in SOURCES},
+        "linear_onset_note": "D7 with the plan's first onset rule (depth interpolated linearly "
+        "from the last dry rung to the first wet one), before Q48's one-for-one onset",
+        "steep_onset_buildings": int(lad.steep_onset().sum()),
         "buildings_with_a_loss_on_some_rung": {
             "d7": int(sel.sum()),
             "deepest_d5": rule_dp["buildings_with_a_loss_on_some_rung"],
@@ -752,6 +757,7 @@ def main() -> int:  # noqa: C901, PLR0915
         },
         "worst": {
             "d7": {s: rule_d7["by_source"][s]["worst"] for s in SOURCES},
+            "d7_linear_onset": {s: rule_lin["by_source"][s]["worst"] for s in SOURCES},
             "deepest_d5": {s: rule_dp["by_source"][s]["worst"] for s in SOURCES},
             "rule_d1": {s: rule_d1["by_source"][s]["worst"] for s in SOURCES},
         },
@@ -1249,6 +1255,11 @@ def main() -> int:  # noqa: C901, PLR0915
             f"{depth_rules['rule_d1'][s]:,.0f}"
             for s in SOURCES
         )
+        + ". Onset (Q48): between the last dry and the first wet rung depth rises one for one "
+        "with the level from the dry threshold to the first wet rung's depth; "
+        f"{depth_rules['steep_onset_buildings']} buildings with a loss keep the linear rule there "
+        "(one for one would wet the dry rung). With the plan's first, linear onset D7 gives, USD: "
+        + "; ".join(f"{LABELS[s]} {depth_rules['d7_linear_onset'][s]:,.0f}" for s in SOURCES)
         + ".",
         "Hazard sources (decision D6): the band's three as C1 built them (hazard_band() "
         "unchanged; C5, C6 and the page do not move) and, for buildings only, 'central, gauge "
@@ -1345,6 +1356,7 @@ def main() -> int:  # noqa: C901, PLR0915
             s,
             LABELS[s],
             per_source[s]["eal_usd"],
+            depth_rules["d7_linear_onset"][s],
             depth_rules["deepest_d5"][s],
             depth_rules["rule_d1"][s],
             per_source[s]["eal_crc_integration_usd"],
@@ -1367,6 +1379,7 @@ def main() -> int:  # noqa: C901, PLR0915
                     "hazard_source",
                     "label",
                     "eal_usd",
+                    "eal_d7_linear_onset_usd",
                     "eal_deepest_pixel_d5_usd",
                     "eal_rule_d1_alone_usd",
                     "eal_crc_usd",
@@ -1475,6 +1488,9 @@ def main() -> int:  # noqa: C901, PLR0915
                 "c10": word(passed),
                 "eal": {s: round(per_source[s]["eal_usd"]) for s in SOURCES},
                 "eal_deepest_d5": {s: round(v) for s, v in depth_rules["deepest_d5"].items()},
+                "eal_linear_onset": {
+                    s: round(v) for s, v in depth_rules["d7_linear_onset"].items()
+                },
                 "eal_rule_d1": {s: round(v) for s, v in depth_rules["rule_d1"].items()},
                 "crc": crc_check,
                 "falls": falls,

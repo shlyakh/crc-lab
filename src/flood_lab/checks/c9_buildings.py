@@ -1042,6 +1042,9 @@ def main() -> int:
         reader, sel_cols, locs, ladder_dp, ladder_d1, ladder, g1, g5, fs, band
     )
     wl_h = ladder.wetting_levels()
+    wl_lin = cb.BuildingLadder.from_rungs(
+        ladder.peaks, ladder.depths, ladder.ids, onset="linear"
+    ).wetting_levels()
     order_h = [
         j for j in np.argsort(np.where(np.isfinite(wl_h), wl_h, np.inf)) if np.isfinite(wl_h[j])
     ]
@@ -1115,6 +1118,22 @@ def main() -> int:
         "wet_at_lowest_rung": int(low5.sum()),
         "wet_at_lowest_rung_list": [rule_row(j) for j in np.nonzero(low5)[0]],
         "wet_at_lowest_rung_deepest_d5": int(low_dp.sum()),
+        "onset": "Q48: between the last dry and the first wet rung depth rises one for one with "
+        "the level from the dry threshold to the first wet rung's depth (as below the lowest "
+        "rung); where that would wet the dry rung (steep onset) the linear rule is kept",
+        "steep_onset_buildings": int(ladder.steep_onset().sum()),
+        "linear_onset": {
+            "wetting_level_at_or_below": {
+                k: {
+                    t: int((wl_lin[np.isfinite(wl_lin)] <= v).sum()) if v is not None else None
+                    for t, v in lv.items()
+                }
+                for k, lv in levels.items()
+            },
+            "wetting_level_below_1_7m": int((wl_lin < DIAGNOSIS_LEVEL_M).sum()),
+            "buildings_wetting_level_moved_up_by_q48": int((wl_h - wl_lin > 5e-4).sum()),
+            "largest_move_m": round(float(np.nanmax(wl_h - wl_lin)), 3),
+        },
         "lowest_wetting_levels": [rule_row(j) for j in order_h[:WORST_N]],
         "wetting_level_at_or_below_deepest_d5": lv_dp,
         "wetting_level_below_1_7m": int((wl_h < DIAGNOSIS_LEVEL_M).sum()),
@@ -1295,10 +1314,13 @@ def main() -> int:
         "Transfer function: depth at the walls against the peak still-water level at the river "
         "boundary, linear between rungs, 0 below the wetting level, held at the top rung above "
         "it (no extrapolation). It uses the running maximum over the rungs.",
-        "Wetting level: first level with wall depth at least 0.05 m (the rain study's dry "
-        "threshold [P]), interpolated between the last dry and the first wet rung; for a "
-        "building already wet at the lowest rung, depth is taken to fall one for one with the "
-        "peak below it [P] (coastal_questions.md, Q30).",
+        "Wetting level: first level with depth at least 0.05 m (the rain study's dry threshold "
+        "[P]). Between the last dry and the first wet rung depth rises one for one with the "
+        "level from that point to the first wet rung's own depth (coastal_questions.md Q48, "
+        "decided 1 Dec 2026); buildings whose first wet rung holds more than the rise from the "
+        "dry rung (numbers.depth_rule.steep_onset_buildings) keep the linear interpolation "
+        "there (one for one would wet the dry rung). For a building already wet at the lowest "
+        "rung, depth falls one for one with the peak below it [P] (Q30).",
         "Coastal and rain depths at a building are not the same measure: rain keeps rule D-1 "
         "(the deepest band pixel) for the same buildings; coastal uses D7 (level less the band's "
         "median ground). The page must say so, as it does for the substations (C13).",

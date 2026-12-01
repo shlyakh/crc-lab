@@ -286,6 +286,7 @@ class Buildings:
             self.ladder.depths[idx],
             [self.ladder.ids[i] for i in idx],
             self.ladder.dry_m,
+            self.ladder.onset,
         )
         return Buildings(
             lad,
@@ -384,15 +385,19 @@ class BuildingTransfer:
     wl: float
     floor_m: float | None = None
     design_level_m: float | None = None
+    #: Q48: index of the first wet rung above the lowest, under the one-for-one onset (else -1)
+    onset_k: int = -1
 
     @classmethod
     def of(cls, ladder: cb.BuildingLadder, j: int, floor_m: float | None = None):
         m = ladder.monotone()[j]
+        k = int(ladder.first_wet()[j])
         return cls(
             tuple(float(p) for p in ladder.peaks),
             tuple(float(v) for v in m),
             float(ladder.wetting_levels()[j]),
             floor_m,
+            onset_k=k if ladder.onset == "one_for_one" and k > 0 else -1,
         )
 
     @property
@@ -410,7 +415,10 @@ class BuildingTransfer:
             return m[0]
         k = min(max(bisect.bisect_right(p, xc) - 1, 0), len(p) - 2)
         w = min(max((xc - p[k]) / (p[k + 1] - p[k]), 0.0), 1.0)
-        return m[k] + w * (m[k + 1] - m[k])
+        d = m[k] + w * (m[k + 1] - m[k])
+        if self.onset_k > 0 and xc <= p[self.onset_k]:
+            d = min(d, m[self.onset_k] - (p[self.onset_k] - xc))
+        return d
 
     def wetting_level(self) -> float | None:
         if not np.isfinite(self.wl):

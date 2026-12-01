@@ -92,8 +92,12 @@ the 1 m terrain and building footprints of F1; the Sandy replay run.
    The record defines the rule (`numbers.depth_rule`), states what the foreshore cut and the choice
    of level change, the buildings still wet at the lowest rung with their band's ground, and the
    lowest wetting levels.
-3. Transfer function per building: depth against peak level, linear between rungs, 0 below the first
-   wet rung. Store the wetting level (first level with depth above the dry threshold of 0.05 m) by
+3. Transfer function per building: depth against peak level, linear between wet rungs, 0 below the
+   wetting level. Between the last dry and the first wet rung depth rises one for one with the
+   level from the wetting level to the first wet rung's own depth (Q48, decided 1 Dec 2026), as
+   below the lowest rung; where that would wet the dry rung, the linear interpolation between the
+   two rungs is kept there and counted. The first rule (linear from the dry rung) stays as a
+   comparison row in C10. Store the wetting level (first level with depth above the dry threshold of 0.05 m) by
    interpolation between the last dry and first wet rung.
 4. Above the top rung nothing is extrapolated; a hazard level above it is held at the top rung and
    counted (the high source's 1,000-year level is 6.03 m, inside 6.5 m).

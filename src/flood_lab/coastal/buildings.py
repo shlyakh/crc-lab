@@ -17,9 +17,12 @@ of rule D-1 (``hazard.at_assets.building_wall_depths``).
   depth at the building's walls, linear between rungs.
 * **Dry threshold**: the rain study's, ``catalogue.WET_M`` (0.05 m) [P]. A building is wet at a
   rung when its depth there is at least that.
-* **Wetting level**: the boundary peak at which the depth first reaches the dry threshold,
-  interpolated between the last dry and the first wet rung. Below it the depth is 0, not the
-  interpolated film. A building dry at the top rung has none.
+* **Wetting level**: the boundary peak at which the depth first reaches the dry threshold. Between
+  the last dry and the first wet rung depth rises one for one with the level from that point up
+  to the first wet rung's own depth (Q48, ``ONSET``), as below the lowest rung; where one for one
+  would put water on the dry rung (``steep_onset``) the linear interpolation between the two
+  rungs is kept. The plan's first rule (linear from the dry rung, ``onset="linear"``) is kept as a
+  comparison. Below the wetting level the depth is 0. A building dry at the top rung has none.
 * **Below the lowest rung** [P]: a building already wet at the lowest rung keeps that rung's
   difference between boundary peak and water at its walls, so depth falls one for one with the
   peak (as ``coastal.sites.Transfer`` does for the substations); its wetting level lies below the
@@ -49,6 +52,11 @@ DRY_M = WET_M
 FALL_TOL_M = 0.01
 #: decimals of a depth in the committed table (millimetres)
 DECIMALS = 3
+#: Q48: between the last dry and the first wet rung depth rises one for one with the level from
+#: the point where it reaches the dry threshold ("one_for_one"), as below the lowest rung; the
+#: plan's first rule interpolated linearly from the dry rung ("linear", kept as a comparison)
+ONSET = "one_for_one"
+ONSETS = ("one_for_one", "linear")
 #: files a finished ladder run holds (the rain study's ``f4_catalogue.RUN_FILES`` and the record)
 RUN_FILES = ("zsmax.tif", "balance.json", "run_run.json", "spec.json")
 
@@ -66,9 +74,14 @@ class BuildingLadder:
     depths: np.ndarray
     ids: tuple[str, ...]
     dry_m: float = DRY_M
+    onset: str = ONSET
 
     @classmethod
-    def from_rungs(cls, peaks, depths, ids, dry_m: float = DRY_M) -> BuildingLadder:
+    def from_rungs(
+        cls, peaks, depths, ids, dry_m: float = DRY_M, onset: str = ONSET
+    ) -> BuildingLadder:
+        if onset not in ONSETS:
+            raise ValueError(f"onset must be one of {ONSETS}, got {onset!r}")
         p = np.asarray(peaks, float)
         d = np.asarray(depths, float)
         if d.ndim != 2 or d.shape != (len(ids), p.size):
@@ -84,7 +97,7 @@ class BuildingLadder:
             raise ValueError("a depth below 0")
         p.setflags(write=False)
         d.setflags(write=False)
-        return cls(p, d, tuple(str(i) for i in ids), float(dry_m))
+        return cls(p, d, tuple(str(i) for i in ids), float(dry_m), onset)
 
     # --- per building --------------------------------------------------------------------------
 
@@ -125,7 +138,11 @@ class BuildingLadder:
 
     def wetting_levels(self) -> np.ndarray:
         """The boundary peak at which each building's depth reaches the dry threshold; NaN when
-        dry at the top rung or not read."""
+        dry at the top rung or not read. Below the lowest rung, one for one. Between the last
+        dry and the first wet rung: with ``onset="linear"`` interpolated linearly; with
+        ``"one_for_one"`` (Q48) the first wet rung's depth less the dry threshold below that
+        rung, but never below the linear rule's level (a steep onset, ``steep_onset``: one for
+        one would wet the dry rung, so the linear rule holds)."""
         m = self.monotone()
         first = self.first_wet()
         out = np.full(len(self.ids), np.nan)
@@ -136,7 +153,23 @@ class BuildingLadder:
         j = np.nonzero(mid)[0]
         k = first[mid]
         d0, d1 = m[j, k - 1], m[j, k]
-        out[mid] = p[k - 1] + (self.dry_m - d0) / (d1 - d0) * (p[k] - p[k - 1])
+        lin = p[k - 1] + (self.dry_m - d0) / (d1 - d0) * (p[k] - p[k - 1])
+        if self.onset == "one_for_one":
+            lin = np.maximum(lin, p[k] - (d1 - self.dry_m))
+        out[mid] = lin
+        return out
+
+    def steep_onset(self) -> np.ndarray:
+        """Buildings whose first wet rung (above the lowest) holds more than the rise from the
+        last dry rung plus the dry threshold: one for one from the onset would put water on the
+        dry rung, so the linear rule is kept there."""
+        m = self.monotone()
+        first = self.first_wet()
+        out = np.zeros(len(self.ids), bool)
+        mid = first > 0
+        j = np.nonzero(mid)[0]
+        k = first[mid]
+        out[j] = (m[j, k] - self.dry_m) > (self.peaks[k] - self.peaks[k - 1]) + 1e-12
         return out
 
     def depth(self, peak_m) -> np.ndarray:
@@ -155,6 +188,14 @@ class BuildingLadder:
             inside = m[:, k] + w * (m[:, k + 1] - m[:, k])
         below = m[:, :1] - (p[0] - xc)[None, :]
         d = np.where((xc < p[0])[None, :], below, inside)
+        if self.onset == "one_for_one" and p.size > 1:
+            first = self.first_wet()
+            j = np.nonzero(first > 0)[0]
+            k = first[j]
+            pk = p[k][:, None]
+            line = m[j, k][:, None] - (pk - xc[None, :])
+            seg = xc[None, :] <= pk
+            d[j] = np.where(seg, np.minimum(d[j], line), d[j])
         wl = self.wetting_levels()[:, None]
         d = np.where(np.isnan(wl), np.where(self.read()[:, None], 0.0, np.nan), d)
         d = np.where(np.isfinite(wl) & (x[None, :] < wl), 0.0, d)
@@ -213,7 +254,9 @@ PREFIX_DEEPEST = "deepest_d5_depth_m_at_"
 PREFIX_D1 = "rule_d1_depth_m_at_"
 
 
-def read_table_text(text: str, dry_m: float = DRY_M, prefix: str = PREFIX) -> BuildingLadder:
+def read_table_text(
+    text: str, dry_m: float = DRY_M, prefix: str = PREFIX, onset: str = ONSET
+) -> BuildingLadder:
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
         raise ValueError("the table has no rows")
@@ -222,13 +265,15 @@ def read_table_text(text: str, dry_m: float = DRY_M, prefix: str = PREFIX) -> Bu
         raise ValueError(f"the table has no column {prefix}*")
     peaks = [int(c.rsplit("_", 1)[1]) / 100 for c in cols]
     depths = [[float(r[c]) if r[c] else np.nan for c in cols] for r in rows]
-    return BuildingLadder.from_rungs(peaks, depths, [r["LocNumber"] for r in rows], dry_m)
+    return BuildingLadder.from_rungs(peaks, depths, [r["LocNumber"] for r in rows], dry_m, onset)
 
 
-def load(path: Path, dry_m: float = DRY_M, prefix: str = PREFIX) -> BuildingLadder:
+def load(
+    path: Path, dry_m: float = DRY_M, prefix: str = PREFIX, onset: str = ONSET
+) -> BuildingLadder:
     """The transfer functions of every building from the committed table (``prefix`` picks the
     depth rule: ``PREFIX`` the headline, ``PREFIX_D1`` or ``PREFIX_MEDIAN`` the comparisons)."""
-    return read_table_text(Path(path).read_text(encoding="utf-8"), dry_m, prefix)
+    return read_table_text(Path(path).read_text(encoding="utf-8"), dry_m, prefix, onset)
 
 
 # --- reading runs -----------------------------------------------------------------------------
