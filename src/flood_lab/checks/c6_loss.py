@@ -31,7 +31,7 @@ from flood_lab import paths
 from flood_lab.checks import c5_depth_frequency as c5
 from flood_lab.coastal import depth_frequency as df
 from flood_lab.coastal import hazard, loss
-from flood_lab.records import Check, Input, Parameter, Record
+from flood_lab.records import Check, Input, Parameter, Record, verdict_caption
 from flood_lab.risk import benefit_cost as bc
 from flood_lab.risk import event_loss as el
 from lab_common.io import write_json_atomic, write_text_atomic
@@ -484,6 +484,33 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
         for r in rows
         if r["avoided"] == 0 and r["break_even_7%_main"] != 0
     ]
+    nothing_avoided = sum(1 for r in rows if r["avoided"] == 0)
+
+    def largest(values) -> float:
+        """The largest of ``values`` and 0: how far a rule "at most 0" is exceeded."""
+        return max([0.0, *(float(v) for v in values)])
+
+    judged = {k: r for k, r in by.items() if r["eal"] is not None}
+    order_excess = largest(
+        r["eal"] - by[(k[0], k[1], k[2], "high", k[4])]["eal"]
+        for k, r in judged.items()
+        if k[3] == "low"
+    )
+    prot_excess = largest(
+        r["eal"] - by[(k[0], "unprotected", *k[2:])]["eal"]
+        for k, r in judged.items()
+        if k[1] == "protected"
+    )
+    raise_excess = largest(r["eal_raised"] - r["eal"] for r in judged.values())
+    avoided_range = {
+        "lowest avoided": min((r["avoided"] for r in judged.values()), default=0.0),
+        "largest avoided less full-credit avoided": largest(
+            r["avoided"] - r["avoided_upper"] for r in judged.values()
+        ),
+        "largest full-credit avoided less baseline": largest(
+            r["avoided_upper"] - r["eal"] for r in judged.values()
+        ),
+    }
     sums = [
         abs(
             r["eal"]
@@ -521,15 +548,20 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
             "single_asset.run for the four sites equals coastal/data/rain_regression.json "
             "(wet share, deepest lead depth, EAL and avoided EAL per family, mid value)",
             not fr7,
-            fr7 or "equal",
-            FR7_RTOL,
+            len(fr7),
+            0,
+            unit="figures differing",
+            note=f"a figure differs when its relative difference exceeds {FR7_RTOL:g}"
+            + (": " + "; ".join(map(str, fr7)) if fr7 else ""),
         ),
         Check(
             "rain results on disk unchanged",
             "SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check",
             unchanged["same"],
-            {"files": unchanged["files"], "changed": unchanged["changed"]},
-            "identical",
+            {"files": unchanged["files"], "changed": len(unchanged["changed"])},
+            "0 changed",
+            unit="files",
+            note=", ".join(unchanged["changed"]),
         ),
         Check(
             "FR-8: combined P(wet), analytic against simulated",
@@ -537,7 +569,8 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
             "either, every site, case and hazard source (seed 20261130)",
             all(abs(g) <= PWET_TOL for g in gaps.values()),
             gaps,
-            PWET_TOL,
+            f"absolute value at most {PWET_TOL}",
+            unit="probability",
             note=f"coastal draws {loss.SAMPLING}: the coastal share of wet years is within "
             "1/1000 of the analytic P(wet); the rest of a gap is the pairing with rain years",
         ),
@@ -548,6 +581,7 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
             bool(sums) and max(sums) <= SUM_RTOL and sim_sum <= SUM_RTOL,
             {"largest_relative": max(sums) if sums else None, "simulated": sim_sum},
             SUM_RTOL,
+            unit="relative difference",
         ),
         Check(
             "rain years reproduce the rain EAL",
@@ -555,6 +589,7 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
             rain_years_ok <= SUM_RTOL,
             rain_years_ok,
             SUM_RTOL,
+            unit="relative difference",
         ),
         Check(
             "run weights whole numbers",
@@ -562,50 +597,67 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
             "expand to exactly M = 1,000 years",
             bool(years["weights_whole"]) and len(years["ids"]) == years["m"],
             {"runs": years["runs"], "years": len(years["ids"])},
-            "whole",
+            f"whole weights; years {years['m']}",
         ),
-        Check("expected annual loss non-negative", "every row", not neg, len(neg), 0),
+        Check(
+            "expected annual loss non-negative",
+            "every row",
+            not neg,
+            len(neg),
+            0,
+            unit=f"negative rows of {len(rows)}",
+        ),
         Check(
             "family low not above family high",
             "coastal EAL, every site, case, source and value level (the repo has no Williams max "
             "family, so the plan's ordering test is low <= high)",
             not order,
-            order or "ordered",
-            "low <= high",
+            order_excess,
+            0,
+            unit="USD",
+            note="largest excess of family low over family high; below 1e-9 USD counts as none"
+            + (": " + "; ".join(map(str, order)) if order else ""),
         ),
         Check(
             "protected never loses more than unprotected",
             "Farragut, every source, family and value level",
             not prot,
-            prot or "none",
-            "<=",
+            prot_excess,
+            0,
+            unit="USD",
+            note="largest excess of protected over unprotected; below 1e-9 USD counts as none"
+            + (": " + "; ".join(map(str, prot)) if prot else ""),
         ),
         Check(
-            "raise never raises the loss", "coastal, every row", not raised, raised or "none", "<="
+            "raise never raises the loss",
+            "coastal, every row",
+            not raised,
+            raise_excess,
+            0,
+            unit="USD",
+            note="largest rise of the loss under the raise; below 1e-9 USD counts as none"
+            + (": " + "; ".join(map(str, raised)) if raised else ""),
         ),
         Check(
             "avoided loss within its range",
             "0 <= avoided (no credit beyond the curve's end) <= avoided with full credit <= "
             "baseline expected annual loss, every coastal row",
             not over,
-            over or "none",
-            "<=",
+            avoided_range,
+            "lowest at least 0; the two others at most 0",
+            unit="USD",
+            note="tolerance 1e-9 USD" + (": " + "; ".join(map(str, over)) if over else ""),
         ),
         Check(
             "break-even 0 where nothing is avoided",
             "every row of the long table",
             not be,
-            be or "none",
+            len(be),
             0,
+            unit=f"rows with break-even not 0, of {nothing_avoided} with nothing avoided",
+            note="; ".join(map(str, be)),
         ),
-        Check(
-            "transfer function from the solver's ladder",
-            "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, "
-            "labelled, and this stage is not judged",
-            True if source == "sfincs" else None,
-            source,
-            "sfincs",
-        ),
+        c5.ladder_check(source),
     ]
 
 
@@ -660,7 +712,8 @@ def main() -> int:
     verdict = c5.verdict_word(Record(id="x", stage="C6", title="", checks=checks).passed)
     head = headline(rows, coastal, rain, sim, salt, stress_rows, label, verdict)
     write_json_atomic(HEADLINE, head, indent=1, sort_keys=True, default=str)
-    figures = [fig_eal(rows, band, label, verdict), fig_break_even(rows, band, label, verdict)]
+    lines = verdict_caption(checks, width=190)
+    figures = [fig_eal(rows, band, label, lines), fig_break_even(rows, band, label, lines)]
     flags = sorted({r["flags"] for r in rows if r["flags"]})
     sim_counts = {
         f"{df.SITES[s['site']]} {s['case']} {s['hazard_source']}": {

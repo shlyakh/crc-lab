@@ -703,6 +703,7 @@ def main(argv: list[str] | None = None) -> int:
             "transfer is claimed",
             True,
             {"csi_0.1": scores["block"]["csi_0.1"], "csi_0.3": scores["block"]["csi_0.3"]},
+            "reported whatever the value, with FE5's statement",
         ),
         Check(
             "solver-only figures equal F6",
@@ -715,7 +716,12 @@ def main(argv: list[str] | None = None) -> int:
             "hardware and time recorded (FE6)",
             "device, chip, memory and training seconds of every member are in the record",
             bool(train_seconds) and all(c["device"] for c in configs.values()),
-            {"device": sorted({c["device"] for c in configs.values()}), "seconds": train_seconds},
+            {
+                "devices": len({c["device"] for c in configs.values()}),
+                "training seconds": train_seconds,
+            },
+            "a device and training seconds for every member",
+            note="device: " + ", ".join(sorted({c["device"] for c in configs.values()})),
         ),
     ]
     numbers = {

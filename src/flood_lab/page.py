@@ -556,6 +556,8 @@ def gallery_block(root: Path) -> dict[str, Any]:
     prefix = "second-reader-"
     second = {r["id"].removeprefix(prefix): r for r in records if r["id"].startswith(prefix)}
     verdict = {True: "pass", False: "fail", None: "not judged"}
+    from .page_coastal import conditions
+
     cards = [
         {
             "id": r["id"],
@@ -563,6 +565,8 @@ def gallery_block(root: Path) -> dict[str, Any]:
             "title": r["title"],
             "verdict": verdict[r["passed"]] if r["checks"] else "not judged",
             "checks": len(r["checks"]),
+            # the conditions behind the verdict, for the stage cards the section names
+            **({"conditions": conditions(r["checks"])} if r["id"] in STAGE_CARDS else {}),
         }
         for r in records
         if r["id"] != RERUN_RECORD
@@ -583,6 +587,9 @@ def gallery_block(root: Path) -> dict[str, Any]:
                 if counts["differs"] == 0 and counts["not checked"] == 0
                 else "facts checked",
                 "second_reader": verdict[sr["passed"]] if sr is not None else None,
+                **(
+                    {"second_reader_conditions": conditions(sr["checks"])} if sr is not None else {}
+                ),
             }
         )
     return {"records": cards, "sources": rows, "stage_cards": list(STAGE_CARDS)}

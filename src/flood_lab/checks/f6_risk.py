@@ -353,22 +353,43 @@ def figure_eal(metrics: dict, n: int, m: int, out: Path) -> str:
 HAND_NOTEBOOK = paths.ROOT / "docs" / "flood" / "notebooks" / "F6-hand-recomputation.ipynb"
 
 
+def occurrence_against_aggregate(root: Path) -> dict[str, Any] | None:
+    """Per year of the buildings' main event-loss table (metrics writes it to the cache): how
+    many years' OCCURRENCE and AGGREGATE sums differ, and by how much. None without the table."""
+    from crc_event_loss import AnnualMeasure, EventLossTable
+
+    path = root / mx.WORK / "event_losses_buildings_main.parquet"
+    if not path.exists():
+        return None
+    table = EventLossTable.read(path)
+    occurrence = el.annual(table, AnnualMeasure.OCCURRENCE).totals
+    aggregate = el.annual(table).totals
+    return {
+        "years": int(len(aggregate)),
+        "years differing": int(np.sum(occurrence != aggregate)),
+        "largest difference (USD)": float(np.max(np.abs(occurrence - aggregate)))
+        if len(aggregate)
+        else 0.0,
+    }
+
+
 def hand_recomputation(path: Path = HAND_NOTEBOOK) -> dict:
     """The verdict the notebook states in its findings: passed when it reports 0 differences.
 
     None when the notebook is absent or states no count; False when it reports differences.
     """
     if not path.exists():
-        return {"passed": None, "note": "pending: notebook not found"}
+        return {"passed": None, "note": "pending: notebook not found", "counts": None}
     cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
     text = " ".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
     found = re.search(r"\(([\d,]+) checks, (\d+) differences\)", text)
     if not found:
-        return {"passed": None, "note": f"{path.name} states no count of checks"}
+        return {"passed": None, "note": f"{path.name} states no count of checks", "counts": None}
     checks, differences = found.group(1), int(found.group(2))
     return {
         "passed": differences == 0,
         "note": f"{path.name}: {checks} checks, {differences} differences",
+        "counts": {"checks": int(checks.replace(",", "")), "differences": differences},
     }
 
 
@@ -413,9 +434,11 @@ def main(argv: list[str] | None = None) -> int:
             "a notebook written by an agent that does not see the code recomputes the three "
             "assets of metrics.json 'hand_check' to the cent",
             hand["passed"],
-            metrics["hand_check"],
-            "to the cent",
-            note=hand["note"],
+            hand["counts"],
+            "0 differences, to the cent",
+            note=hand["note"]
+            + "; assets: "
+            + ", ".join(f"{k} {v}" for k, v in metrics["hand_check"].items()),
         )
     ]
     cvar = {
@@ -515,8 +538,10 @@ def main(argv: list[str] | None = None) -> int:
             "occurrence equals aggregate (one storm per synthetic year)",
             "the extension's OCCURRENCE and AGGREGATE sums are equal year by year",
             metrics["catalogue"]["one_storm_per_year_occurrence_equals_aggregate"],
-            metrics["catalogue"]["one_storm_per_year_occurrence_equals_aggregate"],
-            True,
+            occurrence_against_aggregate(root),
+            {"years differing": 0, "largest difference (USD)": 0},
+            note="the verdict is metrics.json's; the counts are read again from the buildings' "
+            "main event-loss table in the cache",
         )
     )
     checks.append(

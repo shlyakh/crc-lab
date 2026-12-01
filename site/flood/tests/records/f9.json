@@ -53,7 +53,7 @@
    "passed": true,
    "proposed": false,
    "rule": "the spatial-block score is reported whatever it is, with the statement that no transfer is claimed",
-   "threshold": null,
+   "threshold": "reported whatever the value, with FE5's statement",
    "value": {
     "csi_0.1": 0.347,
     "csi_0.3": 0.1822
@@ -75,16 +75,14 @@
   },
   {
    "name": "hardware and time recorded (FE6)",
-   "note": "",
+   "note": "device: mps",
    "passed": true,
    "proposed": false,
    "rule": "device, chip, memory and training seconds of every member are in the record",
-   "threshold": null,
+   "threshold": "a device and training seconds for every member",
    "value": {
-    "device": [
-     "mps"
-    ],
-    "seconds": {
+    "devices": 1,
+    "training seconds": {
      "member0": 1106.6
     }
    }
@@ -148,7 +146,8 @@
   "Rule proposed for the next version (not applied here): beat the analogue reference by a stated margin, e.g. CSI at 0.1 m on held-out storms >= analogue + 0.05 (here 0.6085 + 0.05).",
   "Main result: the 1,000-year extended set (150 solver runs + 850 emulated years). The 6,000-year set is a labelled sensitivity, also on the fixed building set (the buildings valid in the solver-only set).",
   "Correction of 2026-11-29 (CH-39, found by the F8 build): the 5,000 further years had the analogue's rain gap read from their own scalars instead of the training storm's; fixed and predicted again. The 1,000 catalogue years were not affected (tested).",
-  "model_sets: every model set predicted (the main one first); 'band' is the lowest and highest value over the members of an ensemble run alone, one pass each."
+  "model_sets: every model set predicted (the main one first); 'band' is the lowest and highest value over the members of an ensemble run alone, one pass each.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 2 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'held-out block reported with FE5's statement' from the check's rule; 'hardware and time recorded (FE6)' from the value. Verdicts and every other field as written."
  ],
  "numbers": {
   "analogue_baseline": {

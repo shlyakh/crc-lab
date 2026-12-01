@@ -1101,10 +1101,12 @@ def main() -> int:
                 "lead-asset rule",
                 lead_rule,
                 verdict,
-                value={"sites_meeting": meeting, "deepest_depth_on_25m2_m": deepest},
+                value={"sites meeting": len(meeting), "deepest_depth_on_25m2_m": deepest},
                 threshold=at_assets.LEAD_DEPTH_M,
                 proposed=True,
-                note=lead_note + extra,
+                note=lead_note
+                + extra
+                + ("; sites_meeting: " + ", ".join(meeting) if meeting else ""),
             )
         )
 

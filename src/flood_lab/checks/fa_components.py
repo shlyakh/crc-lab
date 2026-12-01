@@ -420,10 +420,11 @@ def main(argv: list[str] | None = None) -> int:
             "thirds) the shares sum to 1; one tabulated impact per component in every table",
             fa1,
             {
-                "components": comp.NAMES,
+                "components": len(comp.NAMES),
                 "share_sums": {k: float(v) for k, v in by_set.sum().items()},
             },
             "3 components, shares sum to 1 in each set",
+            note="components: " + ", ".join(comp.NAMES),
         )
     )
     r = metrics["recombination"]
@@ -491,11 +492,13 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     over = []
+    excess = 0.0
     for (fam, rule, sset, h), g in results[results.measure != "baseline"].groupby(
         ["family", "rule", "shares", "raise_m"]
     ):
         site = g[g.target == "site"]["avoided_eal"].iloc[0]
         for row in g[g.target != "site"].itertuples():
+            excess = max(excess, float(row.avoided_eal - site))
             if row.avoided_eal > site + 1e-6:
                 over.append(f"{fam}|{rule}|{sset}|{h}|{row.target}")
     checks.append(
@@ -504,8 +507,11 @@ def main(argv: list[str] | None = None) -> int:
             "avoided EAL of each component raise <= that of the site raise, same height, family, "
             "rule and share set (allowance 1e-6 USD)",
             not over,
-            {"cases_above": over},
-            "none above",
+            excess,
+            1e-6,
+            unit="USD",
+            note="largest excess of a component raise's avoided EAL over the site raise's"
+            + (f"; cases above: {', '.join(over)}" if over else "; no case above"),
         )
     )
 

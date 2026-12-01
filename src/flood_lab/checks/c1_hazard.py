@@ -29,7 +29,7 @@ from flood_lab import paths
 from flood_lab.checks import f3_model
 from flood_lab.checks.f6_risk import AQUA, BLUE, INK, INK2, ORANGE, PURPLE, _style
 from flood_lab.coastal import datums, hazard
-from flood_lab.records import Check, Input, Parameter, Record
+from flood_lab.records import Check, Input, Parameter, Record, verdict_caption
 
 RECORD_ID = "c1"
 REL = "docs/flood/figures/c1"
@@ -76,10 +76,12 @@ def _footer(figure, lines: list[str]) -> None:
     figure.text(0.01, 0.01, "\n".join(lines), fontsize=7.2, color=INK2, va="bottom", ha="left")
 
 
-def common_footer(band: hazard.HazardBand, verdict: str, shift_m: float) -> list[str]:
+def common_footer(band: hazard.HazardBand, verdict: list[str], shift_m: float) -> list[str]:
+    """``verdict``: the verdict lines with their conditions (``records.verdict_caption``)."""
     return [
-        f"Verdict: {verdict}. Screening grade; still water; waves excluded. FEMA levels include "
-        "wave setup; CHS levels do not.",
+        *verdict,
+        "Screening grade; still water; waves excluded. FEMA levels include wave setup; CHS "
+        "levels do not.",
         f"Sea level 2026 (+{shift_m:.2f} m on 1992). Return periods capped at "
         f"{band.cap_y:g} years; no extrapolation.",
         DISCLAIMER,
@@ -90,7 +92,11 @@ def common_footer(band: hazard.HazardBand, verdict: str, shift_m: float) -> list
 
 
 def figure_band(
-    band: hazard.HazardBand, verdict: str, sandy_m: float, planning_rows: list[dict], out: Path
+    band: hazard.HazardBand,
+    verdict: list[str],
+    sandy_m: float,
+    planning_rows: list[dict],
+    out: Path,
 ) -> str:
     plt = f3_model._plt()
     shift = band.shift_m
@@ -271,7 +277,7 @@ def _spread(ys: list[float], gap: float) -> list[float]:
 
 
 def figure_datums(
-    band: hazard.HazardBand, verdict: str, sandy_ft_mllw: float, nws: dict, out: Path
+    band: hazard.HazardBand, verdict: list[str], sandy_ft_mllw: float, nws: dict, out: Path
 ) -> str:
     plt = f3_model._plt()
     off = datums.offsets_ft("8518750")
@@ -334,7 +340,7 @@ def figure_datums(
             "and the verified Sandy peak as quoted in the requirements (planning values).",
             150,
         )
-        + common_footer(band, verdict, band.shift_m)[:1]
+        + common_footer(band, verdict, band.shift_m)[: len(verdict) + 1]
         + [
             f"Sea level 2026 (+{band.shift_m:.2f} m on 1992) applies to the hazard band; datums "
             "here are those of the 1983-2001 epoch.",
@@ -395,14 +401,18 @@ def build(args) -> Record:
             "to_navd88(14.06, MLLW, 8518750) within 0.01 ft of 11.29 ft NAVD88",
             abs(sandy_navd - 11.29) <= 0.01 + 1e-9,
             round(sandy_navd, 4),
-            "11.29 +- 0.01 ft",
+            "11.29 ± 0.01",
+            unit="ft NAVD88",
+            figures=("datum_stick.png",),
         ),
         Check(
             "FR-1: MHHW and MSL in NAVD88 at The Battery",
             "MHHW within 0.005 ft of +2.28 ft NAVD88; MSL within 0.005 ft of -0.20 ft NAVD88",
             abs(mhhw - 2.28) <= 0.005 + 1e-9 and abs(msl + 0.20) <= 0.005 + 1e-9,
-            {"MHHW_ft_navd88": round(mhhw, 4), "MSL_ft_navd88": round(msl, 4)},
-            "+-0.005 ft",
+            {"MHHW": round(mhhw, 4), "MSL": round(msl, 4)},
+            "MHHW 2.28 ± 0.005, MSL -0.20 ± 0.005",
+            unit="ft NAVD88",
+            figures=("datum_stick.png",),
         ),
         Check(
             "FR-1: round trip through every datum, unit and station",
@@ -410,21 +420,26 @@ def build(args) -> Record:
             "ft and m; The Battery and Kings Point; below 0.001 m",
             rt < 0.001,
             rt,
-            "< 0.001 m",
+            "below 0.001",
+            unit="m",
         ),
         Check(
             "NOAA datums agree with requirements section 3",
             "|NOAA - requirement| at most 0.01 ft for MLLW, MHHW and MSL (the plan stops above)",
             all(r["within_0_01_ft"] for r in compare),
             {r["quantity"]: r["difference_ft"] for r in compare},
-            "0.01 ft",
+            "at most 0.01 each",
+            unit="ft",
+            figures=("datum_stick.png",),
         ),
         Check(
             "every hazard curve strictly increasing",
             "level strictly increasing with return period for the band and every source curve",
             all(increasing.values()),
-            increasing,
-            "strictly increasing",
+            sum(1 for v in increasing.values() if not v),
+            0,
+            unit=f"of {len(increasing)} curves",
+            figures=("hazard_band.png",),
         ),
         Check(
             "nothing beyond the 1000-year cap",
@@ -432,6 +447,8 @@ def build(args) -> Record:
             all(c.return_period_y[-1] <= band.cap_y for c in band.curves.values()),
             {k: float(c.return_period_y[-1]) for k, c in band.curves.items()},
             band.cap_y,
+            unit="years",
+            figures=("hazard_band.png",),
         ),
         Check(
             "CHS export available",
@@ -439,15 +456,22 @@ def build(args) -> Record:
             True
             if have_chs and all(hazard.chs_path(s).exists() for s in hazard.SAVE_POINTS)
             else None,
-            {s: hazard.chs_path(s).exists() for s in hazard.SAVE_POINTS},
+            sum(1 for s in hazard.SAVE_POINTS if hazard.chs_path(s).exists()),
+            len(hazard.SAVE_POINTS),
             note=""
             if have_chs
             else "not judged while the export is unavailable (plan C1); the band is in fallback "
             "mode and says so",
+            unit="save points with the export",
         ),
     ]
     if chs_rows:
         flagged = [r for r in chs_rows if r["flag"]]
+        beyond = [
+            r
+            for r in chs_rows
+            if r["difference_ft"] is not None and abs(r["difference_ft"]) > hazard.FLAG_FT
+        ]
         checks.append(
             Check(
                 "CHS against the planning values of section 12.1: differences are flagged",
@@ -455,9 +479,15 @@ def build(args) -> Record:
                 "0.3 ft from a planning value is flagged in this record's table "
                 "chs_versus_planning_ft and on the hazard figure. The rule is that the flag is "
                 "shown, not that the values agree",
-                True,
-                f"{len(flagged)} of {len(chs_rows)} points flagged",
-                "0.3 ft (flag)",
+                len(flagged) == len(beyond),
+                {
+                    "points compared": len(chs_rows),
+                    "differing by more than 0.3 ft": len(beyond),
+                    "flagged": len(flagged),
+                },
+                "flagged equals differing by more than 0.3 ft",
+                unit="points",
+                figures=("hazard_band.png",),
                 note="; ".join(
                     f"{r['save_point']} at {r['return_period_y']} y: CHS "
                     f"{r['download_ft_navd88']:.2f} ft against planning "
@@ -476,13 +506,13 @@ def build(args) -> Record:
                 "0.3 ft (flag)",
             )
         )
-    probe = Record(id=RECORD_ID, stage="C1", title="", checks=checks)
-    verdict = verdict_word(probe.passed)
+    band_lines = verdict_caption(checks, "hazard_band.png", width=200)
+    datum_lines = verdict_caption(checks, "datum_stick.png", width=150)
 
     sandy_obs = sandy_from_record()
     figures = [
-        figure_band(band, verdict, datums.to_m(sandy_navd, "ft"), chs_rows, args.figures),
-        figure_datums(band, verdict, sandy_mllw, plan["nws_thresholds_8518750"], args.figures),
+        figure_band(band, band_lines, datums.to_m(sandy_navd, "ft"), chs_rows, args.figures),
+        figure_datums(band, datum_lines, sandy_mllw, plan["nws_thresholds_8518750"], args.figures),
     ]
 
     table = band.table(NINE)

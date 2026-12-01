@@ -7,7 +7,8 @@
    "proposed": false,
    "rule": "every run exits 0, prints 'Simulation finished' and stays under 20 minutes",
    "threshold": 13,
-   "value": "13 of 13"
+   "unit": "runs",
+   "value": 13
   },
   {
    "name": "water_balance",
@@ -248,7 +249,8 @@
   "Wall time is measured around 'docker run' and includes container start.",
   "Parallel batches: the runs start together; batch wall time is the longest run.",
   "Every toy value is a placeholder [P]; the toy exists to time the solver.",
-  "Catalogue size: plan F0's rule sets 150 runs, since one run at 600,000 cells is estimated at 425 s, under 600 s. Those 150 runs take about 17.7 hours of solver time one after another on this machine, more than the 12 hours used as a yardstick (about 101 runs fit in 12 hours). Running in parallel does not shorten it: 2 runs at once gave 0.96 times the throughput of runs one after another; 4 runs at once gave 0.89 times the throughput of runs one after another. Real terrain with buildings may need a smaller time step than the toy, which would make each run longer."
+  "Catalogue size: plan F0's rule sets 150 runs, since one run at 600,000 cells is estimated at 425 s, under 600 s. Those 150 runs take about 17.7 hours of solver time one after another on this machine, more than the 12 hours used as a yardstick (about 101 runs fit in 12 hours). Running in parallel does not shorten it: 2 runs at once gave 0.96 times the throughput of runs one after another; 4 runs at once gave 0.89 times the throughput of runs one after another. Real terrain with buildings may need a smaller time step than the toy, which would make each run longer.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'runs_completed' from the value's text. Verdicts and every other field as written."
  ],
  "numbers": {
   "catalogue_hours_at_target_sequential": 17.7,

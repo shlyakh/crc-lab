@@ -7,38 +7,38 @@
    "proposed": true,
    "rule": "3-hour annual maximum at the study box (rank M / T of M) within Atlas 14 AMS 3-hr 90% band at 2, 5, 10, 25, 50 and 100 years (plan F4)",
    "threshold": {
-    "2": [
-     35.8,
-     58.2
-    ],
-    "5": [
-     46.7,
-     76.5
-    ],
     "10": [
      54.9,
      90.7
+    ],
+    "100": [
+     75.9,
+     150.6
+    ],
+    "2": [
+     35.8,
+     58.2
     ],
     "25": [
      63.5,
      113.3
     ],
+    "5": [
+     46.7,
+     76.5
+    ],
     "50": [
      70.1,
      130.0
-    ],
-    "100": [
-     75.9,
-     150.6
     ]
    },
    "value": {
-    "2": 31.3,
-    "5": 43.2,
     "10": 53.1,
+    "100": 89.0,
+    "2": 31.3,
     "25": 68.6,
-    "50": 79.2,
-    "100": 89.0
+    "5": 43.2,
+    "50": 79.2
    }
   },
   {
@@ -52,9 +52,9 @@
     "catalogue": 150,
     "design": 12,
     "largest_abs_residual_share": 0.00016773714051645578,
-    "outside_balance": [],
+    "outside_balance": 0,
     "runs": 162,
-    "without_record": []
+    "without_record": 0
    }
   },
   {
@@ -72,41 +72,38 @@
    "passed": true,
    "proposed": false,
    "rule": "every read cell non-decreasing after make_non_decreasing; cells changed reported",
-   "threshold": null,
+   "threshold": "every cell non-decreasing after the clean-up",
+   "unit": "cells",
    "value": {
     "cells_changed": 0
    }
   },
   {
    "name": "grid route read back equal (Dataset.from_raster)",
-   "note": "",
+   "note": "call Dataset.from_raster; equal yes",
    "passed": true,
    "proposed": false,
    "rule": "every delivered cell's knots equal what was written (1e-6 m), same probabilities, same cell count (FH7)",
-   "threshold": null,
+   "threshold": "0 cells differing; cells delivered equal cells written",
    "value": {
-    "call": "Dataset.from_raster",
     "cells_delivered": 379976,
     "cells_differing": 0,
     "cells_with_other_probabilities": 0,
     "cells_written": 379976,
-    "equal": true,
     "largest_difference_m": 0.0
    }
   },
   {
    "name": "point route read back equal (Dataset.from_quantiles)",
-   "note": "full asset set",
+   "note": "full asset set; call Dataset.from_quantiles; equal yes",
    "passed": true,
    "proposed": false,
    "rule": "every asset's knots delivered equal to those written (1e-9) (FH7)",
-   "threshold": null,
+   "threshold": "0 assets differing; assets delivered equal assets written",
    "value": {
     "assets_delivered": 17701,
     "assets_differing": 0,
     "assets_written": 17701,
-    "call": "Dataset.from_quantiles",
-    "equal": true,
     "largest_difference": 0.0
    }
   },
@@ -116,7 +113,7 @@
    "passed": true,
    "proposed": false,
    "rule": "for every asset, CRC's QuantileCurve on the knots at the seven probabilities equals the catalogue's depth_at (1e-9 m)",
-   "threshold": null,
+   "threshold": "0 assets differing (1e-9 m)",
    "value": {
     "assets": 17701,
     "assets_differing": 0,
@@ -1447,7 +1444,8 @@
   "depth_strip.png: Per-cell depth at 10, 100 and 500 years from the catalogue (N = 150 catalogue storms, 1000 of 1000 years covered) beside the 1-hour and 3-hour Atlas 14 design storms of the same return periods.",
   "buildings_wet.png: Buildings of the study area wet at the wall (0.05 m, 0.3 m) at 100 years: the catalogue (N = 150 catalogue storms, 1000 of 1000 years covered; each building's own curve at annual exceedance probability (AEP) 0.01) against each design storm; beside it every design storm with the 5 m cells it wets. Shaded: storms that wet no 5 m cell or whose rain does not exceed the 30 mm/h constant loss rate; since CH-20 and CH-21 (ground never below a cell's lowest sub-grid level) they wet no cell and no building, where before they showed about 2,900 buildings.",
   "wet_runs.png: Number of catalogue runs wetting each read 5 m cell (N = 150 catalogue storms, 1000 of 1000 years covered).",
-  "progress.png: Catalogue runs finished per stratum; solver wall time and water-balance residual per finished run (catalogue and design)."
+  "progress.png: Catalogue runs finished per stratum; solver wall time and water-balance residual per finished run (catalogue and design).",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 5 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'every finished batch run has a record and a water balance within 1%' from the value's lists; 'depth non-decreasing in every cell after the clean-up' from the script's rule; 'grid route read back equal (Dataset.from_raster)' from the value; 'point route read back equal (Dataset.from_quantiles)' from the value; 'point route reads the catalogue's depth (CH-23)' from the script's rule. Verdicts and every other field as written."
  ],
  "numbers": {
   "M_synthetic_years": 1000,

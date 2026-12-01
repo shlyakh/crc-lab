@@ -1,43 +1,39 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "FV3: the Jamaica Bay shapefile matches the publisher's checksums",
-   "note": "",
+   "note": "9 of the 9 files listed by the record match",
    "passed": true,
    "proposed": false,
    "rule": "SHA-256 of .shp, .shx, .dbf, .prj and .cpg equal to the Mendeley record's",
-   "threshold": null,
-   "value": {
-    "Ida_flood_map.cpg": true,
-    "Ida_flood_map.dbf": true,
-    "Ida_flood_map.prj": true,
-    "Ida_flood_map.sbn": true,
-    "Ida_flood_map.sbx": true,
-    "Ida_flood_map.shp": true,
-    "Ida_flood_map.shp.xml": true,
-    "Ida_flood_map.shx": true,
-    "Ida_flood_map.tif": true
-   }
+   "threshold": 5,
+   "unit": "of the 5 shapefile files matching",
+   "value": 5
   },
   {
+   "figures": [],
    "name": "FV3: comparison where the map overlaps the square",
    "note": "Not applicable. No point of the Jamaica Bay map lies in the square (0 of 109,875); the map's cells cover 0 m\u00b2 of it; the nearest point is 2,046 m from the square.",
    "passed": null,
    "proposed": true,
    "rule": "compare depths only where the map overlaps; below 1% of the square [P] the result is 'not applicable'",
    "threshold": 0.01,
+   "unit": "",
    "value": {
     "applicable": false,
     "overlap_share": 0.0
    }
   },
   {
+   "figures": [],
    "name": "FV5: who saw the flood (reported, not judged)",
-   "note": "",
+   "note": "Reported, not judged: the rule gives counts and sets no limit.",
    "passed": null,
    "proposed": false,
    "rule": "for each storm, counts inside the square from Groundsource, Storm Events, 311, FloodNet and the surveyed marks, each by its stated rule; 311 over the storm days and the 1 day after (CH-24)",
    "threshold": null,
+   "unit": "",
    "value": {
     "ida_2021": {
      "floodnet": {
@@ -106,12 +102,14 @@
    }
   },
   {
+   "figures": [],
    "name": "FV5: the two 311 fetches agree on the storm days",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "rows, requests and twin pairs in the square on the storm days are the same in the storm-day fetch and in the fetch of the weeks round the storm, which the main counts read (CH-24)",
-   "threshold": null,
+   "threshold": "storm-day fetch equals the fetch round the storm, every count",
+   "unit": "rows",
    "value": {
     "ida_2021": {
      "context": {
@@ -144,12 +142,14 @@
    }
   },
   {
+   "figures": [],
    "name": "FV5: 311 counts both naming schemes",
    "note": "Reported. The facts row says 'count both'; on 29 Sep 2023 most rows of the current scheme have a twin of the legacy scheme, so counting rows would count most requests twice.",
    "passed": null,
    "proposed": false,
    "rule": "rows of the legacy and the current scheme are both read; rows of one request under both schemes are paired (nyc_311.twins, the strict case of observations.sightings) and counted once",
    "threshold": null,
+   "unit": "",
    "value": {
     "context": 231,
     "current_rows": 109,
@@ -159,12 +159,14 @@
    }
   },
   {
+   "figures": [],
    "name": "FV5: reports of the same flooding combined into sightings",
    "note": "Reported, not judged. Rule accepted in CH-24 (2026-11-27); the limits stay placeholders, to be re-tested in F8 on more storms. The sensitivity table (tables.sightings_sensitivity) gives the count for other thresholds; tables.storm_days_only the counts on the storm days alone.",
    "passed": null,
    "proposed": true,
    "rule": "observations of 311, FloodNet and the marks within 50 m [P] and 12 h [P] of each other, chained, are one sighting; every member kept (observations.sightings); over the 311 window (CH-24)",
    "threshold": null,
+   "unit": "",
    "value": {
     "ida_2021": {
      "requests_311": 87,
@@ -177,19 +179,21 @@
    }
   },
   {
+   "figures": [],
    "name": "FV5: late calls, the day after the storm against dry days",
    "note": "Reported. Ida's day after is clearly above the baseline; on this evidence CH-24 (accepted 2026-11-27) extends every storm's 311 window by 1 day after the storm, for both storms as one rule.",
    "passed": null,
    "proposed": true,
    "rule": "requests on the day after the storm above every dry baseline day and at least 2 times the baseline mean [P]",
    "threshold": null,
+   "unit": "",
    "value": {
     "ida_2021": true,
     "sep29_2023": false
    }
   }
  ],
- "created_at": "2026-11-27T08:46:59Z",
+ "created_at": "2026-12-01T12:07:50Z",
  "figures": [
   "docs/flood/figures/f5/who_saw_counts.png",
   "docs/flood/figures/f5/who_saw_map_ida_2021.png",

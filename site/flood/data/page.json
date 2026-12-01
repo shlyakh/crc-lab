@@ -1680,6 +1680,41 @@
    },
    {
     "checks": 29,
+    "conditions": {
+     "open": [
+      "CSI wet limited: measured 0.3073, limit 0.5: fail",
+      "CSI wet moderate: measured 0.4082, limit 0.5: fail",
+      "monotonicity lim_q20 <= mod_q20: measured max_excess_m 0.001308, over_1mm 3, wet_deeper 21, wet_over_1mm 2, limit 0.001: fail",
+      "monotonicity lim_q25 <= mod_q25: measured max_excess_m 0.003786, over_1mm 4, wet_deeper 30, wet_over_1mm 4, limit 0.001: fail",
+      "monotonicity lim_q35 <= mod_q35: measured max_excess_m 0.001858, over_1mm 2, wet_deeper 15, wet_over_1mm 0, limit 0.001: fail"
+     ],
+     "passed": [
+      "water balance lim_q20: measured -8.04e-05, limit 0.01: pass",
+      "water balance lim_q25: measured -3.64e-05, limit 0.01: pass",
+      "water balance lim_q30: measured -6.16e-05, limit 0.01: pass",
+      "water balance lim_q35: measured -5.01e-05, limit 0.01: pass",
+      "water balance lim_q40: measured -8.87e-05, limit 0.01: pass",
+      "water balance lim_q50: measured 8.25e-06, limit 0.01: pass",
+      "water balance mod_q20: measured 3.01e-05, limit 0.01: pass",
+      "water balance mod_q25: measured 9.8e-05, limit 0.01: pass",
+      "water balance mod_q30: measured -1.65e-05, limit 0.01: pass",
+      "water balance mod_q35: measured -8.51e-06, limit 0.01: pass",
+      "water balance mod_q40: measured 1.5e-04, limit 0.01: pass",
+      "water balance mod_q50: measured -5.41e-05, limit 0.01: pass",
+      "water balance ext_q30: measured 3.28e-05, limit 0.01: pass",
+      "water balance mod_q30_d05: measured -1.87e-04, limit 0.01: pass",
+      "water balance mod_q30_d2: measured -3.63e-05, limit 0.01: pass",
+      "water balance mod_q30_lvl1: measured 6.91e-05, limit 0.01: pass",
+      "water balance ida_q30: measured -6.33e-05, limit 0.01: pass",
+      "water balance sep_q30: measured -7.54e-05, limit 0.01: pass",
+      "water balance lim_q30_noadv: measured -1.67e-04, limit 0.01: pass",
+      "water balance mod_q30_noadv: measured 6.42e-05, limit 0.01: pass",
+      "frozen runs use the frozen value: measured lim_q30 30, mod_q30 30, limit 30: pass",
+      "monotonicity lim_q30 <= mod_q30: measured max_excess_m 8.19e-04, over_1mm 0, wet_deeper 23, wet_over_1mm 0, limit 0.001: pass",
+      "monotonicity lim_q30_noadv <= mod_q30_noadv: measured max_excess_m 8.32e-04, over_1mm 0, wet_deeper 18, wet_over_1mm 0, limit 0.001: pass",
+      "lead-asset rule: measured deepest_depth_on_25m2_m 0.415, sites meeting 2, limit 0.3: pass"
+     ]
+    },
     "id": "f3-model",
     "stage": "F3",
     "title": "Solver model: loss-rate calibration, water balance, monotonicity and two replays",
@@ -1862,6 +1897,16 @@
     "id": "floodnet-flood-events",
     "level": "values recomputed by an independent reader",
     "second_reader": "pass",
+    "second_reader_conditions": {
+     "open": [],
+     "passed": [
+      "events table: measured differences 0, differing, by column (duration_min 0, end_utc 0, latitude 0, local_day 0, longitude 0, peak_depth_m 0), only_in_a 0, only_in_b 0, repeated_keys_a 0, repeated_keys_b 0, rows_a 3611, rows_b 3611 rows, limit 0 differences: pass",
+      "fault, one row dropped: measured not stated, limit not stated: pass",
+      "fault, one depth off by a millimetre: measured not stated, limit not stated: pass",
+      "fault, one event given its GMT date as the local day: measured not stated, limit not stated: pass",
+      "CRC observations read back equal: measured extra 0, missing 0, position_differs 0, rows_back 3611, rows_in 3611, station_is_not_the_sensor 0, value_differs 0 rows, limit 0 differing in every count; rows back equal rows in: pass"
+     ]
+    },
     "stage": "F0",
     "title": "FloodNet: Street Flooding Events Measured by FloodNet Sensors"
    },
@@ -1875,6 +1920,15 @@
     "id": "floodnet-sensors",
     "level": "values recomputed by an independent reader",
     "second_reader": "pass",
+    "second_reader_conditions": {
+     "open": [],
+     "passed": [
+      "2021-09-01: sensors in service and whether each recorded: measured differences 0, differing, by column (borough 0, latitude 0, longitude 0, peak_depth_m 0, recorded 0), only_in_a 0, only_in_b 0, repeated_keys_a 0, repeated_keys_b 0, rows_a 9, rows_b 9 rows, limit 0 differences: pass",
+      "2021-09-01: fault, one sensor's flag flipped: measured not stated, limit not stated: pass",
+      "2023-09-29: sensors in service and whether each recorded: measured differences 0, differing, by column (borough 0, latitude 0, longitude 0, peak_depth_m 0, recorded 0), only_in_a 0, only_in_b 0, repeated_keys_a 0, repeated_keys_b 0, rows_a 68, rows_b 68 rows, limit 0 differences: pass",
+      "2023-09-29: fault, one sensor's flag flipped: measured not stated, limit not stated: pass"
+     ]
+    },
     "stage": "F0",
     "title": "FloodNet: Sensor Deployment Metadata"
    },
@@ -1901,6 +1955,16 @@
     "id": "groundsource",
     "level": "values recomputed by an independent reader",
     "second_reader": "pass",
+    "second_reader_conditions": {
+     "open": [],
+     "passed": [
+      "checksum: measured cd1b5de6508f7aad8e1d1d0dd4cecea6, limit cd1b5de6508f7aad8e1d1d0dd4cecea6: pass",
+      "dated places: measured differences 0, differing, by column (area_km2 0, centroid_in_box 0, centroid_lat 0, centroid_lon 0, end_date 0, geometry_wkb 0, start_date 0), only_in_a 0, only_in_b 0, repeated_keys_a 0, repeated_keys_b 0, rows_a 6785, rows_b 6785 rows, limit 0 differences: pass",
+      "fault, one row dropped: measured not stated, limit not stated: pass",
+      "fault, one end date changed: measured not stated, limit not stated: pass",
+      "fault, one polygon shifted by 0.001 degree: measured not stated, limit not stated: pass"
+     ]
+    },
     "stage": "F0",
     "title": "Groundsource: A Dataset of Flood Events from News"
    },
@@ -2083,6 +2147,39 @@
     "id": "nyc-stormwater-flood-maps",
     "level": "values recomputed by an independent reader",
     "second_reader": "pass",
+    "second_reader_conditions": {
+     "open": [],
+     "passed": [
+      "limited-current: depth class per cell: measured 0, limit 0: pass",
+      "limited-current: tidal mask per cell: measured 0, limit 0: pass",
+      "limited-current: area per class in the square: measured 0, limit 1e-06: pass",
+      "limited-current: fault, polygons shifted by two metres: measured 1520 cells, limit more than 0 (the comparison reports the fault): pass",
+      "limited-current: fault, polygons shifted by one cell: measured 3390 cells, limit more than 0 (the comparison reports the fault): pass",
+      "limited-current: fault, the class-2 row dropped: measured 2424 cells, limit more than 0 (the comparison reports the fault): pass",
+      "limited-current: CRC layer reads back equal: measured extra 0, geometry_bytes_differ 0, geometry_shape_differs 0, label_differs 0, missing 0, rows_back 314, rows_in 314, value_differs 0 rows, limit 0 differing in every count; rows back equal rows in: pass",
+      "moderate-current: depth class per cell: measured 0, limit 0: pass",
+      "moderate-current: tidal mask per cell: measured 0, limit 0: pass",
+      "moderate-current: area per class in the square: measured 0, limit 1e-06: pass",
+      "moderate-current: fault, polygons shifted by two metres: measured 2859 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-current: fault, polygons shifted by one cell: measured 6326 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-current: fault, the class-2 row dropped: measured 5081 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-current: CRC layer reads back equal: measured extra 0, geometry_bytes_differ 0, geometry_shape_differs 0, label_differs 0, missing 0, rows_back 547, rows_in 547, value_differs 0 rows, limit 0 differing in every count; rows back equal rows in: pass",
+      "moderate-2050: depth class per cell: measured 0, limit 0: pass",
+      "moderate-2050: tidal mask per cell: measured 0, limit 0: pass",
+      "moderate-2050: area per class in the square: measured 0, limit 1e-06: pass",
+      "moderate-2050: fault, polygons shifted by two metres: measured 3166 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-2050: fault, polygons shifted by one cell: measured 6999 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-2050: fault, the class-2 row dropped: measured 6355 cells, limit more than 0 (the comparison reports the fault): pass",
+      "moderate-2050: CRC layer reads back equal: measured extra 0, geometry_bytes_differ 0, geometry_shape_differs 0, label_differs 0, missing 0, rows_back 680, rows_in 680, value_differs 0 rows, limit 0 differing in every count; rows back equal rows in: pass",
+      "extreme-2080: depth class per cell: measured 0, limit 0: pass",
+      "extreme-2080: tidal mask per cell: measured 0, limit 0: pass",
+      "extreme-2080: area per class in the square: measured 0, limit 1e-06: pass",
+      "extreme-2080: fault, polygons shifted by two metres: measured 9366 cells, limit more than 0 (the comparison reports the fault): pass",
+      "extreme-2080: fault, polygons shifted by one cell: measured 20,996 cells, limit more than 0 (the comparison reports the fault): pass",
+      "extreme-2080: fault, the class-2 row dropped: measured 26,960 cells, limit more than 0 (the comparison reports the fault): pass",
+      "extreme-2080: CRC layer reads back equal: measured extra 0, geometry_bytes_differ 0, geometry_shape_differs 0, label_differs 0, missing 0, rows_back 1690, rows_in 1690, value_differs 0 rows, limit 0 differing in every count; rows back equal rows in: pass"
+     ]
+    },
     "stage": "F0",
     "title": "NYC Stormwater Flood Maps"
    },
