@@ -152,6 +152,123 @@ def rain_district() -> dict[str, Any]:
     }
 
 
+# --- the largest contributors, read from the data -------------------------------------------------
+
+#: the three largest contributors before D7 (deepest pixel; owner's list of 1 Dec 2026)
+OLD_TOP = ("B-3426946", "B-3425676", "B-3062358")
+PLUTO = Path("nyc-pluto")
+#: window around a footprint on the review figure, m
+REVIEW_WINDOW_M = 70
+
+
+def _pluto_lots(cache: Path, bbls: set[str]) -> dict[str, dict]:
+    """MapPLUTO lots in the cache (``nyc-pluto/lots_*.json``) for the given BBLs."""
+    out = {}
+    for path in sorted((cache / PLUTO).glob("lots_*.json")):
+        for lot in json.loads(path.read_text()):
+            key = str(int(float(lot["bbl"])))
+            if key in bbls:
+                out[key] = lot
+    return out
+
+
+def _masks(cache: Path):
+    """Cells holding water from the start (the rain route's 'standing' mask) on the 1 m pixels,
+    the distance of every pixel to them (m), and the ground of the pixels."""
+    from scipy import ndimage
+
+    from flood_lab.domain import GRID
+    from flood_lab.hazard import at_assets as aa
+    from flood_lab.hazard.calibration import START_LEVEL_M
+
+    zb, _ = aa._read(cache / "f3" / "model" / "zb_5m.tif")
+    dem, _ = aa._read(cache / "f3" / "model" / "dem_model_1m.tif")
+    k = int(round(GRID.cell))
+    water = np.repeat(np.repeat(zb < START_LEVEL_M, k, axis=0), k, axis=1)
+    dist = ndimage.distance_transform_edt(~water)
+    return water, dist, aa.pixel_ground(dem, zb)
+
+
+def review_rows(
+    locs_review, blds, table, footprints, cache, eal_by_src, years_by_src, two_year_level_m
+):
+    """One row per reviewed building: exposure attributes and how they were derived, the lot's
+    MapPLUTO attributes, the footprint's, C9's band ground and the water mask, and the flags of
+    ``building_review``."""
+    from flood_lab.coastal import building_review as br
+    from flood_lab.hazard import at_assets as aa
+
+    water, dist, ground = _masks(cache)
+    ex = blds.set_index("LocNumber")
+    tf = table.set_index("LocNumber")
+    fp = footprints.set_index("doitt_id")
+    bbls = {
+        str(int(float(ex.at[x, "lot_bbl"])))
+        for x in locs_review
+        if x in ex.index and pd.notna(ex.at[x, "lot_bbl"])
+    }
+    lots = _pluto_lots(cache, bbls)
+    rows, shapes = [], {}
+    for loc in locs_review:
+        e = ex.loc[loc]
+        doitt = str(tf.at[loc, "doitt_id"])
+        geom = fp.loc[doitt].geometry
+        foot = aa._rasterize([geom], water.shape)
+        band = aa._rasterize([geom.buffer(aa.BAND_M).difference(geom)], water.shape)
+        bbl = str(int(float(e["lot_bbl"]))) if pd.notna(e["lot_bbl"]) else ""
+        lot = lots.get(bbl, {})
+        row = {
+            "LocNumber": loc,
+            "occupancy": str(e["occupancy"]),
+            "occupancy_source": str(e["occupancy_source"]),
+            "route": str(e["route"]),
+            "lot_bbl": bbl,
+            "lot_footprints": int(e["lot_footprints"]) if pd.notna(e["lot_footprints"]) else None,
+            "pluto_address": lot.get("address"),
+            "pluto_bldgclass": lot.get("bldgclass"),
+            "pluto_landuse": lot.get("landuse"),
+            "pluto_yearbuilt": int(float(lot["yearbuilt"])) if lot.get("yearbuilt") else None,
+            "pluto_numbldgs": int(float(lot["numbldgs"])) if lot.get("numbldgs") else None,
+            "pluto_numfloors": float(lot["numfloors"]) if lot.get("numfloors") else None,
+            "pluto_bldgarea_ft2": float(lot["bldgarea"]) if lot.get("bldgarea") else None,
+            "pluto_lotarea_ft2": float(lot["lotarea"]) if lot.get("lotarea") else None,
+            "footprint_area_m2": round(float(geom.area), 1),
+            "footprint_height_roof_ft": float(fp.at[doitt, "height_roof"])
+            if pd.notna(fp.at[doitt, "height_roof"])
+            else None,
+            "footprint_construction_year": fp.at[doitt, "construction_year"],
+            "storeys": float(e["storeys"]),
+            "storeys_source": str(e["storeys_source"]),
+            "basement": str(e["basement"]),
+            "ffh_m": float(e["ffh_m"]),
+            "value_usd": float(e["value_mid_usd_2026"]),
+            "value_source": str(e["value_source"]),
+            "value_substitute": bool(e["value_substitute"]),
+            "footprint_share_on_water_cells": round(float(water[foot].mean()), 4)
+            if foot.any()
+            else None,
+            "band_share_on_water_cells": round(float(water[band].mean()), 4)
+            if band.any()
+            else None,
+            "distance_to_water_m": round(float(dist[foot].min()), 1) if foot.any() else None,
+            "band_ground_median_m": float(tf.at[loc, "band_ground_median_d5_m"]),
+            "band_ground_lowest_m": float(tf.at[loc, "band_ground_lowest_d5_m"]),
+            "wetting_level_m": float(tf.at[loc, "wetting_level_m"])
+            if pd.notna(tf.at[loc, "wetting_level_m"])
+            else None,
+            "wetting_level_deepest_d5_m": float(tf.at[loc, "wetting_level_deepest_d5_m"])
+            if pd.notna(tf.at[loc, "wetting_level_deepest_d5_m"])
+            else None,
+            **{f"eal_{s}_usd": eal_by_src[s].get(loc, 0.0) for s in eal_by_src},
+            **{f"years_wet_{s}": years_by_src[s].get(loc, 0) for s in years_by_src},
+        }
+        row["reading"] = br.reading(row)
+        row["flags"] = br.flags(row, two_year_level_m=two_year_level_m)
+        rows.append(row)
+        shapes[loc] = geom
+    return rows, shapes, (water, ground)
+
+
 # --- main ----------------------------------------------------------------------------------------
 
 
@@ -299,10 +416,10 @@ def main() -> int:  # noqa: C901, PLR0915
 
     b = bset(coast_ids)
     wl_b = lad.wetting_levels()
-    ladder_d1_all = cb.load(TRANSFER, prefix=cb.PREFIX_D1)
-    wl_d1_all = ladder_d1_all.wetting_levels()
-    row_d1 = {loc: i for i, loc in enumerate(ladder_d1_all.ids)}
-    wl_d1 = np.array([wl_d1_all[row_d1[x]] if x in row_d1 else np.nan for x in locs])
+    ladder_dp_all = cb.load(TRANSFER, prefix=cb.PREFIX_DEEPEST)
+    wl_dp_all = ladder_dp_all.wetting_levels()
+    row_dp = {loc: i for i, loc in enumerate(ladder_dp_all.ids)}
+    wl_dp = np.array([wl_dp_all[row_dp[x]] if x in row_dp else np.nan for x in locs])
     b_rain_curves = bset(rain_ids)
     b_v = bset(v_ids)
     is_coastal_curve = np.array([coast_table[j] == bl.TABLE_COASTAL for j in sel_idx])
@@ -493,10 +610,13 @@ def main() -> int:  # noqa: C901, PLR0915
 
     sandy = {
         "replay": event(sandy_depth),
+        "replay_deepest_d5": event(table["sandy_replay_deepest_d5_m"].to_numpy(float)[sandy_rows]),
         "replay_rule_d1": event(table["sandy_replay_rule_d1_m"].to_numpy(float)[sandy_rows]),
         "motf": event(motf_depth),
         "replay_salt": {},
-        "note": "replay and MOTF depths at the walls by D5 (C9); replay_rule_d1 by rule D-1 "
+        "note": "replay and MOTF depths at the buildings by D7 (C9: level less the band's median "
+        "ground); replay_deepest_d5 by the deepest pixel with the foreshore cut and "
+        "replay_rule_d1 by rule D-1 "
         "alone, for comparison",
     }
     d_s = np.where(np.isfinite(sandy_depth) & (sandy_depth >= cb.DRY_M), sandy_depth, 0.0)
@@ -534,8 +654,8 @@ def main() -> int:  # noqa: C901, PLR0915
                 "LocNumber": locs[sel_idx[k]],
                 "occupancy": occ_all[sel_idx[k]],
                 "wetting_level_m": round(float(wl_b[k]), 3),
-                "wetting_level_rule_d1_m": round(float(wl_d1[sel_idx[k]]), 3)
-                if np.isfinite(wl_d1[sel_idx[k]])
+                "wetting_level_deepest_d5_m": round(float(wl_dp[sel_idx[k]]), 3)
+                if np.isfinite(wl_dp[sel_idx[k]])
                 else None,
                 "value_usd": float(value[sel_idx[k]]),
                 "eal_usd": float(ec[k]),
@@ -549,7 +669,7 @@ def main() -> int:  # noqa: C901, PLR0915
             if ec[k] > 0
         ]
 
-    # --- the depth rule: rule D-1 alone (before D5) and the median-ground sensitivity ---
+    # --- the depth rule: D7 (headline) against the deepest pixel (D5) and rule D-1 ---
     def by_rule(lad_all: cb.BuildingLadder) -> dict[str, Any]:
         """District loss per source with another depth rule, the same curves, years and BD
         rules; buildings in the sums by the same tests as the headline."""
@@ -604,51 +724,69 @@ def main() -> int:  # noqa: C901, PLR0915
         return out
 
     rule_d1 = by_rule(cb.load(TRANSFER, prefix=cb.PREFIX_D1))
-    rule_med = by_rule(cb.load(TRANSFER, prefix=cb.PREFIX_MEDIAN))
-    rule_d5 = by_rule(ladder_all)
-    d5_same = all(
-        math.isclose(rule_d5["by_source"][s]["eal_usd"], per_source[s]["eal_usd"], rel_tol=1e-9)
+    rule_dp = by_rule(ladder_dp_all)
+    rule_d7 = by_rule(ladder_all)
+    d7_same = all(
+        math.isclose(rule_d7["by_source"][s]["eal_usd"], per_source[s]["eal_usd"], rel_tol=1e-9)
         for s in SOURCES
     )
-    if not d5_same:
-        raise ValueError("by_rule does not reproduce the headline on D5's own ladder")
-    worst_d5 = {
-        src: [
-            {
-                "LocNumber": r["LocNumber"],
-                "wetting_level_m": r["wetting_level_m"],
-                "eal_usd": r["eal_usd"],
-                "share_of_eal": r["share_of_eal"],
-            }
-            for r in top_tables[src][:WORST_N]
-        ]
-        if src in top_tables
-        else rule_d5["by_source"][src]["worst"]
-        for src in SOURCES
-    }
+    if not d7_same:
+        raise ValueError("by_rule does not reproduce the headline on D7's own ladder")
     depth_rules = {
-        "note": "district coastal building expected annual loss by depth rule; D5 is the "
-        "headline, rule D-1 alone is the rule before D5 (on the same eleven rungs), the "
-        "median-ground depth is a sensitivity only",
-        "d5": {s: per_source[s]["eal_usd"] for s in SOURCES},
+        "note": "district coastal building expected annual loss by depth rule: D7 (level less "
+        "the wall band's median ground) is the rule; the deepest band pixel with the foreshore "
+        "cut (D5, the rule before D7) and rule D-1 alone (the rain study's) are comparisons, on "
+        "the same eleven rungs, curves and years",
+        "d7": {s: per_source[s]["eal_usd"] for s in SOURCES},
+        "deepest_d5": {s: rule_dp["by_source"][s]["eal_usd"] for s in SOURCES},
         "rule_d1": {s: rule_d1["by_source"][s]["eal_usd"] for s in SOURCES},
-        "median_ground": {s: rule_med["by_source"][s]["eal_usd"] for s in SOURCES},
         "buildings_with_a_loss_on_some_rung": {
-            "d5": int(sel.sum()),
+            "d7": int(sel.sum()),
+            "deepest_d5": rule_dp["buildings_with_a_loss_on_some_rung"],
             "rule_d1": rule_d1["buildings_with_a_loss_on_some_rung"],
-            "median_ground": rule_med["buildings_with_a_loss_on_some_rung"],
         },
         "wet_at_lowest_rung": {
-            "d5": int(low_rung.sum()),
+            "d7": int(low_rung.sum()),
+            "deepest_d5": rule_dp["wet_at_lowest_rung"],
             "rule_d1": rule_d1["wet_at_lowest_rung"],
-            "median_ground": rule_med["wet_at_lowest_rung"],
         },
         "worst": {
-            "d5": worst_d5,
+            "d7": {s: rule_d7["by_source"][s]["worst"] for s in SOURCES},
+            "deepest_d5": {s: rule_dp["by_source"][s]["worst"] for s in SOURCES},
             "rule_d1": {s: rule_d1["by_source"][s]["worst"] for s in SOURCES},
-            "median_ground": {s: rule_med["by_source"][s]["worst"] for s in SOURCES},
         },
     }
+
+    # --- the largest contributors and the old top three, read from the data ---
+    review_locs = []
+    for src in HEADLINES:
+        for r in top_tables[src]:
+            if r["LocNumber"] not in review_locs:
+                review_locs.append(r["LocNumber"])
+    review_locs += [x for x in OLD_TOP if x not in review_locs]
+    sel_locs = [locs[j] for j in sel_idx]
+    eal_by_src = {s: dict(zip(sel_locs, eal_b[s].tolist(), strict=True)) for s in HEADLINES}
+    years_by_src = {
+        s: dict(zip(sel_locs, years_wet_b[s].astype(int).tolist(), strict=True)) for s in HEADLINES
+    }
+    two_year = float(curves[bl.GAUGE_SOURCE].level(2.0))
+    from flood_lab.risk import event_loss as el_
+
+    review, review_shapes, review_masks = review_rows(
+        review_locs,
+        blds,
+        table,
+        el_.study_footprints(cache),
+        cache,
+        eal_by_src,
+        years_by_src,
+        two_year,
+    )
+    for r in review:
+        r["in_top_ten_of"] = [
+            s for s in HEADLINES if any(t["LocNumber"] == r["LocNumber"] for t in top_tables[s])
+        ]
+        r["old_top_three"] = r["LocNumber"] in OLD_TOP
 
     # --- sanity: wetting levels against the foreshore level ---
     below_fs = [locs[sel_idx[k]] for k in np.nonzero(wl_b < fs["level_m"])[0]]
@@ -796,14 +934,15 @@ def main() -> int:  # noqa: C901, PLR0915
         Check(
             "no building in the sums wets below the foreshore level",
             "buildings in the coastal sums whose wetting level lies below the foreshore level "
-            "(NOAA's 1.01-year level at The Battery at 2026 sea level; decision D5)",
+            "(NOAA's 1.01-year level at The Battery at 2026 sea level; decisions D5 and D7)",
             not below_fs,
             len(below_fs),
             0,
             note=(
                 f"unit: buildings, of {len(lad.ids)} with a loss on some rung; foreshore level "
                 f"{fs['level_m']:.3f} m NAVD88; by rule D-1 alone "
-                f"{rule_d1['wetting_level_below_foreshore']}; listed: {below_fs or 'none'}"
+                f"{rule_d1['wetting_level_below_foreshore']}; deepest pixel with the cut "
+                f"{rule_dp['wetting_level_below_foreshore']}; listed: {below_fs or 'none'}"
             ),
         ),
         Check(
@@ -904,14 +1043,15 @@ def main() -> int:  # noqa: C901, PLR0915
             {s: per_source[s]["years_above_top_rung"] for s in SOURCES},
             0,
             note=(
-                "unit: years of 1,000. Not judged: a count, not a rule; with the 6.0 and 6.5 m "
-                "rungs read it falls; share of each source's expected annual loss from them: "
+                f"unit: years of 1,000. Not judged: a count, not a rule; levels above the top rung "
+                f"({top:g} m) are held there; share of each source's expected annual loss from "
+                "them: "
                 + ", ".join(
                     f"{s} {per_source[s]['share_of_eal_from_years_above_top_rung']:.4f}"
                     for s in SOURCES
                 )
-                + ". The 5.5 m rung's water stands above the boundary peak in places "
-                "(coastal_questions.md Q31); not corrected"
+                + ". On the top rungs the solver's water stands above the boundary peak in places "
+                "(coastal_questions.md Q31, Q42, Q47); not corrected"
             ),
         ),
         Check(
@@ -1011,6 +1151,14 @@ def main() -> int:  # noqa: C901, PLR0915
         "drawn_levels": levels_check,
         "top_contributors": contributors,
         "top_ten": top_tables,
+        "review_of_largest_contributors": {
+            "note": "the ten largest contributors under D7 for each central source and the three "
+            "largest before D7, read from the repository and cache only (exposures.csv, "
+            "MapPLUTO lots, NYC footprints, C9's band ground and the water-from-the-start mask); "
+            "nothing excluded; flags by flood_lab.coastal.building_review",
+            "two_year_level_m": two_year,
+            "buildings": review,
+        },
         "sandy": sandy,
         "salt_water_sensitivity": {
             "label": SALT_LABEL,
@@ -1080,24 +1228,28 @@ def main() -> int:  # noqa: C901, PLR0915
                 "rows": "occupancy x rain curve x coastal curve, for buildings whose curve changes",
             },
         },
-        "transfer_functions": f"{rungs_used} of {ALL_RUNGS} rungs; depth at the walls by rule "
-        "D-1 with the foreshore rule D5",
+        "transfer_functions": f"{rungs_used} of {ALL_RUNGS} rungs; depth at a building by "
+        "decision D7 (still-water level at the building less its wall band's median ground)",
         "hazard_sources": GAUGE_NOTE,
     }
     write_json_atomic(METADATA, meta, indent=1, sort_keys=True)
+    figs.append(review_figure(review, review_shapes, review_masks, word(passed)))
 
     notes = [
-        "Depth at the walls (decision D5, 1 Dec 2026) [P]: rule D-1 with band pixels whose "
-        f"ground lies below the foreshore level ({fs['level_m']:.3f} m NAVD88, NOAA's 1.01-year "
-        "level at The Battery at 2026 sea level) not read (C9). District expected annual loss by "
-        "depth rule, per source (D5 / rule D-1 alone / median-ground sensitivity), USD: "
+        "Depth at a building (decision D7, owner, 1 Dec 2026) [P]: the still-water level at the "
+        "building (highest peak level of the wet wall-band pixels) less the median ground of "
+        "its wall band, floored at 0, over the rain route's readable band pixels with the "
+        f"foreshore cut of D5 ({fs['level_m']:.3f} m NAVD88); defined in c9.json "
+        "(numbers.depth_rule). This is not the rain study's rule (D-1, deepest band pixel): rain "
+        "and coastal building depths are not the same measure, and the page must say so (C13). "
+        "District expected annual loss by depth rule, per source (D7 / deepest pixel with the "
+        "cut, D5 / rule D-1 alone), USD: "
         + "; ".join(
-            f"{LABELS[s]} {depth_rules['d5'][s]:,.0f} / {depth_rules['rule_d1'][s]:,.0f} / "
-            f"{depth_rules['median_ground'][s]:,.0f}"
+            f"{LABELS[s]} {depth_rules['d7'][s]:,.0f} / {depth_rules['deepest_d5'][s]:,.0f} / "
+            f"{depth_rules['rule_d1'][s]:,.0f}"
             for s in SOURCES
         )
-        + ". The median-ground depth (band's median wet water level less its median ground) is "
-        "a sensitivity only, to show how much the district figure depends on the depth rule.",
+        + ".",
         "Hazard sources (decision D6): the band's three as C1 built them (hazard_band() "
         "unchanged; C5, C6 and the page do not move) and, for buildings only, 'central, gauge "
         "below 10 years': NOAA's gauge exceedance levels below 10 years (the low source's "
@@ -1134,7 +1286,7 @@ def main() -> int:  # noqa: C901, PLR0915
         )
         + ". On the top rung run the solver's water stands above the boundary peak in places "
         "(C9, coastal_questions.md Q31); top-rung depths carry that rise, not corrected.",
-        "Buildings still wet at the lowest rung under D5 (C9's one-for-one rule below it, Q30): "
+        "Buildings still wet at the lowest rung under D7 (C9's one-for-one rule below it, Q30): "
         f"{int(low_rung.sum())}; share of each source's expected annual loss from them: "
         + ", ".join(
             f"{LABELS[s]} {per_source[s]['share_of_eal_from_buildings_wet_below_lowest_rung']:.1%}"
@@ -1193,8 +1345,8 @@ def main() -> int:  # noqa: C901, PLR0915
             s,
             LABELS[s],
             per_source[s]["eal_usd"],
+            depth_rules["deepest_d5"][s],
             depth_rules["rule_d1"][s],
-            depth_rules["median_ground"][s],
             per_source[s]["eal_crc_integration_usd"],
             per_source[s]["share_of_eal_from_years_beyond_curve_end"],
             per_source[s]["share_of_eal_from_years_above_top_rung"],
@@ -1215,8 +1367,8 @@ def main() -> int:  # noqa: C901, PLR0915
                     "hazard_source",
                     "label",
                     "eal_usd",
+                    "eal_deepest_pixel_d5_usd",
                     "eal_rule_d1_alone_usd",
-                    "eal_median_ground_sensitivity_usd",
                     "eal_crc_usd",
                     "share_beyond_curve_end",
                     "share_above_top_rung",
@@ -1266,6 +1418,35 @@ def main() -> int:  # noqa: C901, PLR0915
                     for s in SOURCES
                 ],
             },
+            "review_of_largest_contributors": {
+                "columns": [
+                    "LocNumber",
+                    "eal_central_gauge_usd",
+                    "eal_central_usd",
+                    "wetting_level_m",
+                    "occupancy",
+                    "value_usd",
+                    "band_ground_median_m",
+                    "distance_to_water_m",
+                    "reading",
+                    "flags",
+                ],
+                "rows": [
+                    [
+                        r["LocNumber"],
+                        r.get(f"eal_{bl.GAUGE_SOURCE}_usd"),
+                        r.get("eal_central_usd"),
+                        r["wetting_level_m"],
+                        r["occupancy"],
+                        r["value_usd"],
+                        r["band_ground_median_m"],
+                        r["distance_to_water_m"],
+                        r["reading"],
+                        "; ".join(r["flags"]) or "none",
+                    ]
+                    for r in review
+                ],
+            },
             **{
                 f"top_ten_{src}": {
                     "columns": list(top_tables[src][0]) if top_tables[src] else [],
@@ -1293,8 +1474,8 @@ def main() -> int:  # noqa: C901, PLR0915
             {
                 "c10": word(passed),
                 "eal": {s: round(per_source[s]["eal_usd"]) for s in SOURCES},
+                "eal_deepest_d5": {s: round(v) for s, v in depth_rules["deepest_d5"].items()},
                 "eal_rule_d1": {s: round(v) for s, v in depth_rules["rule_d1"].items()},
-                "eal_median_ground": {s: round(v) for s, v in depth_rules["median_ground"].items()},
                 "crc": crc_check,
                 "falls": falls,
             }
@@ -1304,6 +1485,80 @@ def main() -> int:  # noqa: C901, PLR0915
 
 
 # --- figures -------------------------------------------------------------------------------------
+
+
+def review_figure(rows, shapes, masks, verdict) -> str:
+    """The reviewed footprints over the model terrain, water cells shaded, one panel each."""
+    plt = _plt()
+    from matplotlib import colors
+
+    from flood_lab.domain import GRID
+
+    water, ground = masks
+    n = len(rows)
+    cols = 5
+    nrow = int(math.ceil(n / cols))
+    fig, axes = plt.subplots(nrow, cols, figsize=(15, 3.6 * nrow + 1.4))
+    axes = np.atleast_1d(axes).ravel()
+    norm = colors.Normalize(vmin=0.0, vmax=6.0)
+    w = REVIEW_WINDOW_M
+    im = None
+    for ax, r in zip(axes, rows, strict=False):
+        geom = shapes[r["LocNumber"]]
+        cx, cy = geom.centroid.x, geom.centroid.y
+        x0, x1 = geom.bounds[0] - w, geom.bounds[2] + w
+        y0, y1 = geom.bounds[1] - w, geom.bounds[3] + w
+        half = max(x1 - x0, y1 - y0) / 2
+        x0, x1, y0, y1 = cx - half, cx + half, cy - half, cy + half
+        c0 = int(max(0, np.floor(x0 - GRID.west)))
+        c1 = int(min(ground.shape[1], np.ceil(x1 - GRID.west)))
+        r0 = int(max(0, np.floor(GRID.north - y1)))
+        r1 = int(min(ground.shape[0], np.ceil(GRID.north - y0)))
+        ext = (GRID.west + c0, GRID.west + c1, GRID.north - r1, GRID.north - r0)
+        im = ax.imshow(ground[r0:r1, c0:c1], cmap="terrain", norm=norm, extent=ext)
+        wat = np.where(water[r0:r1, c0:c1], 1.0, np.nan)
+        ax.imshow(wat, cmap=colors.ListedColormap(["#1f5fbf"]), alpha=0.55, extent=ext)
+        gs = [geom] if geom.geom_type == "Polygon" else list(geom.geoms)
+        for g in gs:
+            xs, ys = g.exterior.xy
+            ax.plot(xs, ys, color="#c0392b", lw=1.4)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        e = r.get(f"eal_{bl.GAUGE_SOURCE}_usd") or 0.0
+        flag = f"{len(r['flags'])} flag(s)" if r["flags"] else "no flag"
+        ax.set_title(
+            f"{r['LocNumber']} {r['occupancy']}, lot class {r.get('pluto_bldgclass') or '?'}\n"
+            f"${e / 1e6:,.2f} M a year (gauge source)\n"
+            f"band median ground {r['band_ground_median_m']:.2f} m; {flag}",
+            fontsize=7.5,
+        )
+    for ax in axes[n:]:
+        ax.set_axis_off()
+    if im is not None:
+        bar = fig.colorbar(im, cax=fig.add_axes((0.93, 0.3, 0.012, 0.45)))
+        bar.set_label("Model ground, m NAVD88", fontsize=8)
+    fig.suptitle(
+        "Largest coastal contributors under D7 and the old top three: footprints (red) over the "
+        "model terrain; blue: cells holding water from the start",
+        fontsize=10.5,
+    )
+    bottom = _footer(
+        fig,
+        [
+            "Sources: F3 model terrain (USGS 3DEP 1 m lidar, CH-21 floor) and 5 m bed level (water "
+            "from the start: zb below 0 m); NYC building footprints; MapPLUTO building class; "
+            "losses from C10 ('central, gauge below 10 years'). Each panel spans the footprint "
+            f"plus {REVIEW_WINDOW_M} m. Flags and readings: "
+            "numbers.review_of_largest_contributors.",
+            f"Verdict C10: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER,
+        ],
+    )
+    fig.subplots_adjust(
+        left=0.01, right=0.91, top=0.92, bottom=bottom + 0.01, hspace=0.42, wspace=0.12
+    )
+    return _save_fig(fig, "largest_contributors.png")
 
 
 def _plt():
@@ -1349,7 +1604,8 @@ def figures(  # noqa: C901, PLR0915
     )
     tail = f"Verdict C10: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER
     source = (
-        "Sources: C9 transfer functions (SFINCS ladder, rule D-1 with the foreshore rule D5); "
+        "Sources: C9 transfer functions (SFINCS ladder; depth at a building = level less the "
+        "wall band's median ground, D7); "
         "hazard_band() (CHS 13850 mean and 95% limit; FEMA preliminary K-49 with NOAA below 10 "
         "years) and, for buildings only, 'central, gauge below 10 years' (NOAA 8518750 below 10 "
         "years, CHS mean above; D6), shifted to 2026; Hazus structure curves (SPHERE copy) as "

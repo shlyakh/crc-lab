@@ -220,3 +220,71 @@ def test_the_fourth_source_leaves_the_bands_three_unchanged_and_matches_the_low_
 def test_years_wet_counts_years_with_water_at_the_walls():
     d = np.array([[0.0, 0.1, 0.2], [0.0, 0.0, 0.0], [0.3, np.nan, 0.4]])
     assert bl.years_wet(d).tolist() == [2, 0, 2]
+
+
+# --- the largest contributors, read from the data (owner's request, 1 Dec 2026) ------------------
+
+
+def _review_row(**kw):
+    row = {
+        "LocNumber": "B-1",
+        "occupancy": "RES5",
+        "occupancy_source": "NSI occtype",
+        "pluto_bldgclass": "D4",
+        "pluto_landuse": "03",
+        "pluto_address": "1 MAIN STREET",
+        "pluto_yearbuilt": 1960,
+        "pluto_numbldgs": 1,
+        "lot_footprints": 1,
+        "storeys": 6.0,
+        "storeys_source": "NSI num_story",
+        "value_source": "NSI val_struct (asset table)",
+        "value_substitute": False,
+        "footprint_share_on_water_cells": 0.0,
+        "band_share_on_water_cells": 0.0,
+        "distance_to_water_m": 80.0,
+        "band_ground_median_m": 3.0,
+    }
+    row.update(kw)
+    return row
+
+
+def test_an_ordinary_building_on_land_carries_no_flag():
+    from flood_lab.coastal import building_review as br
+
+    assert br.flags(_review_row(), two_year_level_m=1.54) == []
+    line = br.reading(_review_row())
+    assert "RES5" in line and "D4" in line and "1 MAIN STREET" in line
+
+
+def test_flags_name_piers_shared_lots_water_and_derived_values():
+    from flood_lab.coastal import building_review as br
+
+    got = br.flags(
+        _review_row(
+            pluto_bldgclass="T2",
+            pluto_landuse="07",
+            lot_footprints=95,
+            storeys=21.0,
+            storeys_source="roof height 263 ft / 12.62 ft per storey (A-7)",
+            value_substitute=True,
+            value_source="Hazus 7 Inventory TM Table 6-2 IND2 cost/ft2 x footprint x 21 storeys",
+            footprint_share_on_water_cells=0.3,
+            band_share_on_water_cells=0.6,
+            distance_to_water_m=0.0,
+            band_ground_median_m=1.5,
+        ),
+        two_year_level_m=1.54,
+    )
+    text = " | ".join(got)
+    for word in (
+        "pier",
+        "95 footprints",
+        "roof height",
+        "cost per area",
+        "over water cells",
+        "band",
+        "touches",
+        "2-year",
+    ):
+        assert word in text, word

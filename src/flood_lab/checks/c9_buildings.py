@@ -150,8 +150,17 @@ class Reader:
         from flood_lab.hazard import at_assets as aa
 
         path = self.cache / STORE / f"{run.name}.npz"
-        key = _key(run, self.key + f"|foreshore {self.foreshore_m!r}")
-        names = ("walls", "wet", "same_mask", "walls_d5", "wet_d5", "level_d5")
+        key = _key(run, self.key + f"|foreshore {self.foreshore_m!r}|levels max and median")
+        names = (
+            "walls",
+            "wet",
+            "same_mask",
+            "walls_d5",
+            "wet_d5",
+            "level_d5",
+            "level_med_d5",
+            "level_d1",
+        )
         if path.exists():
             with np.load(path, allow_pickle=False) as z:
                 if str(z["key"]) == key and all(k in z for k in names):
@@ -163,7 +172,9 @@ class Reader:
             np.array_equal(deepest, walls, equal_nan=True)
         )
         walls5, wet5 = cb.band_stats(depth, self.labels, self.n)
-        level5 = cb.band_level(depth, self.ground, self.labels, self.n)
+        level5 = cb.band_level(depth, self.ground, self.labels, self.n, "max")
+        level5m = cb.band_level(depth, self.ground, self.labels, self.n, "median")
+        level1 = cb.band_level(depth, self.ground, self.labels_d1, self.n, "max")
         out = {
             "walls": walls,
             "wet": wet,
@@ -171,6 +182,8 @@ class Reader:
             "walls_d5": walls5,
             "wet_d5": wet5,
             "level_d5": level5,
+            "level_med_d5": level5m,
+            "level_d1": level1,
         }
         _save(path, key=np.array(key), **out)
         return out
@@ -182,11 +195,11 @@ class Reader:
         return aa.building_wall_depths(depth, bld, self.footprints)
 
     def bathtub(self, level: float) -> np.ndarray:
-        """The connected bathtub's wall depth at ``level`` (C4's rule, at_assets' masks), read
-        by D5 (foreshore pixels not read)."""
+        """The connected bathtub's depth at each building at ``level`` (C4's rule, at_assets'
+        masks), by the headline rule D7 (median ground, foreshore cut)."""
         path = self.cache / STORE / f"bathtub_{round(level * 100):03d}.npz"
         key = json.dumps(
-            {"level": level, "footprints": self.key, "foreshore": self.foreshore_m, "version": 2}
+            {"level": level, "footprints": self.key, "foreshore": self.foreshore_m, "version": 4}
         )
         if path.exists():
             with np.load(path, allow_pickle=False) as z:
@@ -196,7 +209,10 @@ class Reader:
             self.ground, level, self.ground < bathtub.RIVER_BELOW_M
         ).astype("float64")
         depth[self.skip] = np.nan
-        walls, _ = cb.band_stats(depth, self.labels, self.n)
+        walls = cb.median_ground_depth(
+            cb.band_level(depth, self.ground, self.labels, self.n, "max"),
+            self.ground_d5["median_m"],
+        )
         _save(path, key=np.array(key), walls=walls)
         return walls
 
@@ -208,8 +224,10 @@ class Reader:
         return self.shore & (np.nan_to_num(reach, nan=0.0) > 0)
 
     def motf(self) -> tuple[np.ndarray, np.ndarray]:
-        """FEMA's Sandy depth grid (MOTF) at the walls by the same rule (feet to metres; nodata
-        inside its window is dry), and whether a building's whole band lies inside the window."""
+        """FEMA's Sandy depth grid (MOTF) at each building by the headline rule D7 (its level, depth
+        plus ground on the wet band pixels, less the band's median ground; feet to metres; nodata
+        inside its window is dry), whether a building's whole band lies inside the window, and
+        the deepest band pixel (D5) for comparison."""
         from pyproj import Transformer
 
         from flood_lab.domain import GRID
@@ -232,7 +250,9 @@ class Reader:
         inside = np.bincount(lab, weights=covered.astype(float), minlength=self.n + 1)
         whole = (pixels > 0) & (inside == pixels)
         deepest[pixels == 0] = np.nan
-        return deepest[1:], whole[1:]
+        level = cb.band_level(depth, self.ground, self.labels, self.n, "max")
+        median = cb.median_ground_depth(level, self.ground_d5["median_m"])
+        return median, whole[1:], deepest[1:]
 
 
 def _read_raster(path: Path):
@@ -674,26 +694,39 @@ def main() -> int:
     # rule D-1 (the rain study's) is kept as the comparison; D5 is the headline
     walls = stack("walls")
     ladder_d1 = cb.BuildingLadder.from_rungs(peaks, walls, locs)
-    walls5 = stack("walls_d5")
-    ladder = cb.BuildingLadder.from_rungs(peaks, walls5, locs)
+    # the deepest pixel with the foreshore cut (D5), kept as the comparison of D7
+    walls_dp = stack("walls_d5")
+    ladder_dp = cb.BuildingLadder.from_rungs(peaks, walls_dp, locs)
     g5 = {k: v[sel_cols] for k, v in reader.ground_d5.items()}
     g1 = {k: v[sel_cols] for k, v in reader.ground_d1.items()}
-    walls_med = np.stack(
+    # decision D7, the headline: level at the building less the band's median ground
+    walls5 = np.stack(
         [cb.median_ground_depth(per[p]["level_d5"][sel_cols], g5["median_m"]) for p in peaks],
         axis=1,
     )
-    ladder_med = cb.BuildingLadder.from_rungs(peaks, walls_med, locs)
+    ladder = cb.BuildingLadder.from_rungs(peaks, walls5, locs)
+    walls_nocut = np.stack(
+        [cb.median_ground_depth(per[p]["level_d1"][sel_cols], g1["median_m"]) for p in peaks],
+        axis=1,
+    )
+    ladder_nocut = cb.BuildingLadder.from_rungs(peaks, walls_nocut, locs)
+    walls_medlevel = np.stack(
+        [cb.median_ground_depth(per[p]["level_med_d5"][sel_cols], g5["median_m"]) for p in peaks],
+        axis=1,
+    )
+    ladder_medlevel = cb.BuildingLadder.from_rungs(peaks, walls_medlevel, locs)
 
     replay_dir = cache / run_levels.RUNS / "sandy_replay"
     replay_peak = float(
         json.loads((replay_dir / "spec.json").read_text())["coastal"]["boundary_peak_m"]
     )
     replay = reader.run(replay_dir)
-    sandy = replay["walls_d5"][cols[have]].astype("float64")
+    sandy = cb.median_ground_depth(replay["level_d5"][sel_cols], g5["median_m"])
+    sandy_dp = replay["walls_d5"][cols[have]].astype("float64")
     sandy_d1 = replay["walls"][cols[have]].astype("float64")
     tub = {p: reader.bathtub(p)[cols[have]] for p in ALL_RUNGS}
-    motf, motf_whole = reader.motf()
-    motf, motf_whole = motf[cols[have]], motf_whole[cols[have]]
+    motf, motf_whole, motf_dp = reader.motf()
+    motf, motf_whole, motf_dp = motf[cols[have]], motf_whole[cols[have]], motf_dp[cols[have]]
 
     # --- step 1: the rain route and the buildings read ---
     rain = pd.read_csv(RAIN_BUILDINGS, dtype={"failure": str}, low_memory=False)
@@ -770,7 +803,7 @@ def main() -> int:
     falls = ladder.falls(cb.FALL_TOL_M)
     n_falls = int(falls.sum())
     n_read = int(read.sum())
-    sandy_gap = sandy_gap_d1 = None
+    sandy_gap = sandy_gap_d1 = sandy_gap_dp = None
     if REPLAY_RUNG_M in peaks:
         sandy_gap = cb.replay_agreement(
             walls5[:, peaks.index(REPLAY_RUNG_M)],
@@ -781,6 +814,12 @@ def main() -> int:
         sandy_gap_d1 = cb.replay_agreement(
             walls[:, peaks.index(REPLAY_RUNG_M)],
             sandy_d1,
+            rung_peak_m=REPLAY_RUNG_M,
+            replay_peak_m=replay_peak,
+        )
+        sandy_gap_dp = cb.replay_agreement(
+            walls_dp[:, peaks.index(REPLAY_RUNG_M)],
+            sandy_dp,
             rung_peak_m=REPLAY_RUNG_M,
             replay_peak_m=replay_peak,
         )
@@ -799,6 +838,19 @@ def main() -> int:
     low5, low1 = ladder.wet_at_lowest(), ladder_d1.wet_at_lowest()
     n_below_fs = int((ladder.wetting_levels() < fs["level_m"]).sum())
     n_below_fs_d1 = int((ladder_d1.wetting_levels() < fs["level_m"]).sum())
+    n_below_fs_dp = int((ladder_dp.wetting_levels() < fs["level_m"]).sum())
+    low_dp = ladder_dp.wet_at_lowest()
+    cut_changes = int(
+        (
+            ~np.isclose(
+                ladder.wetting_levels(),
+                ladder_nocut.wetting_levels(),
+                rtol=0,
+                atol=5e-4,
+                equal_nan=True,
+            )
+        ).sum()
+    )
 
     checks = [
         Check(
@@ -849,27 +901,28 @@ def main() -> int:
             ),
         ),
         Check(
-            "wetting level not below the foreshore level (D5)",
+            "wetting level not below the foreshore level",
             "buildings read whose wetting level lies below the foreshore level (NOAA's 1.01-year "
-            "level at The Battery at 2026 sea level); decision D5",
+            "level at The Battery at 2026 sea level); decisions D5 and D7",
             n_below_fs == 0,
             n_below_fs,
             0,
             note=(
-                f"unit: buildings, of {n_read} read; foreshore level {fs['level_m']:.3f} m NAVD88. "
-                f"By rule D-1 alone: {n_below_fs_d1}"
+                f"unit: buildings, of {n_read} read; foreshore level {fs['level_m']:.3f} m NAVD88; "
+                "headline rule D7 (median ground). Deepest pixel with the cut (D5): "
+                f"{n_below_fs_dp}; rule D-1 alone: {n_below_fs_d1}"
             ),
         ),
         Check(
-            "buildings wet at the lowest rung (D5)",
-            "buildings already wet on the lowest rung run; the aim of D5 is none",
+            "buildings wet at the lowest rung",
+            "buildings already wet on the lowest rung run (headline rule D7); the aim is none",
             None,
             int(low5.sum()),
             0,
             note=(
-                f"unit: buildings (rule D-1 alone: {int(low1.sum())}). Not judged: decision D5 "
-                "asks for the count and, if any remain, a list with their band's ground "
-                "(numbers.foreshore_rule.wet_at_lowest_rung_d5); reported"
+                f"unit: buildings (deepest pixel with the cut, D5: {int(low_dp.sum())}; rule D-1 "
+                f"alone: {int(low1.sum())}). Not judged: the owner asked for the count and a list "
+                "with the band's ground (numbers.depth_rule.wet_at_lowest_rung_list); reported"
             ),
         ),
         Check(
@@ -952,21 +1005,23 @@ def main() -> int:
     # --- table ---
     motf_col = np.where(motf_whole, motf, np.nan)
     wl_d1 = ladder_d1.wetting_levels()
-    wl_med = ladder_med.wetting_levels()
+    wl_dp = ladder_dp.wetting_levels()
     extra = {
+        "wetting_level_deepest_d5_m": wl_dp,
         "wetting_level_rule_d1_m": wl_d1,
-        "wetting_level_median_ground_m": wl_med,
         "band_pixels_rule_d1": g1["pixels"],
         "band_pixels_d5": g5["pixels"],
         "band_ground_lowest_rule_d1_m": g1["lowest_m"],
         "band_ground_lowest_d5_m": g5["lowest_m"],
         "band_ground_median_d5_m": g5["median_m"],
         "sandy_replay_m": sandy,
+        "sandy_replay_deepest_d5_m": sandy_dp,
         "sandy_replay_rule_d1_m": sandy_d1,
         "motf_sandy_m": motf_col,
+        "motf_sandy_deepest_d5_m": np.where(motf_whole, motf_dp, np.nan),
         **{f"bathtub_m_at_{round(p * 100):03d}": tub[p] for p in ALL_RUNGS},
         **{f"{cb.PREFIX_D1}{round(p * 100):03d}": walls[:, i] for i, p in enumerate(peaks)},
-        **{f"{cb.PREFIX_MEDIAN}{round(p * 100):03d}": walls_med[:, i] for i, p in enumerate(peaks)},
+        **{f"{cb.PREFIX_DEEPEST}{round(p * 100):03d}": walls_dp[:, i] for i, p in enumerate(peaks)},
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     write_text_atomic(OUT, cb.table_text(ladder, doitt, extra))
@@ -984,8 +1039,87 @@ def main() -> int:
 
     # --- the foreshore rule (D5) ---
     shore_numbers = foreshore_numbers(
-        reader, sel_cols, locs, ladder, ladder_d1, ladder_med, g1, g5, fs, band
+        reader, sel_cols, locs, ladder_dp, ladder_d1, ladder, g1, g5, fs, band
     )
+    wl_h = ladder.wetting_levels()
+    order_h = [
+        j for j in np.argsort(np.where(np.isfinite(wl_h), wl_h, np.inf)) if np.isfinite(wl_h[j])
+    ]
+
+    def rule_row(j: int) -> dict:
+        return {
+            "LocNumber": locs[j],
+            "wetting_level_m": _round(wl_h[j]),
+            "wetting_level_deepest_d5_m": _round(wl_dp[j]),
+            "wetting_level_rule_d1_m": _round(wl_d1[j]),
+            "band_pixels": int(g5["pixels"][j]),
+            "band_ground_lowest_m": _round(g5["lowest_m"][j]),
+            "band_ground_median_m": _round(g5["median_m"][j]),
+            "depth_lowest_rung_m": _round(ladder.depths[j, 0]),
+        }
+
+    lv_dp = {
+        k: {
+            t: int((wl_dp[np.isfinite(wl_dp)] <= v).sum()) if v is not None else None
+            for t, v in lv.items()
+        }
+        for k, lv in levels.items()
+    }
+    depth_rule = {
+        "rule": "decision D7 (owner, 1 Dec 2026) [P]: depth at a building = still-water level "
+        "at the building less the median ground of its wall band, floored at 0",
+        "band_pixels": "the rain route's readable pixels of the 2 m wall band (outside every "
+        "footprint, not in a cell mostly under roofs, not in a cell holding water from the "
+        "start; at_assets / band_labels) with the foreshore cut of D5 applied (ground below "
+        f"{fs['level_m']:.3f} m NAVD88 not read)",
+        "ground": "median of the ground (model terrain with CH-21's floor, at_assets.pixel_ground) "
+        "of those pixels",
+        "level_at_the_building": "the highest of the solver's peak water levels (depth + ground, "
+        f"5 m cells read on the 1 m pixels) on the band pixels at least {cb.DRY_M} m deep; a band "
+        "only partly reached is wet only when that level exceeds the median ground by the dry "
+        "threshold; no wet pixel: depth 0. Not the median: on the 6.5 m rung a courtyard filling "
+        "through a sill puts a lower, separate water body in some bands and the median of the "
+        "wet pixels falls as the sea rises",
+        "median_level_alternative": {
+            "buildings_whose_depth_falls": int(ladder_medlevel.falls(cb.FALL_TOL_M).sum()),
+            "largest_fall_m": round(float(ladder_medlevel.largest_fall_m().max()), 3),
+            "buildings_wetting_level_differs": int(
+                (
+                    ~np.isclose(
+                        ladder_medlevel.wetting_levels(),
+                        ladder.wetting_levels(),
+                        rtol=0,
+                        atol=5e-4,
+                        equal_nan=True,
+                    )
+                ).sum()
+            ),
+            "buildings_max_above_median_level_by_0_10m_at_3_5m_rung": int(
+                (
+                    np.nan_to_num(per[REPLAY_RUNG_M]["level_d5"][sel_cols], nan=0.0)
+                    - np.nan_to_num(per[REPLAY_RUNG_M]["level_med_d5"][sel_cols], nan=0.0)
+                    > 0.10
+                ).sum()
+            )
+            if REPLAY_RUNG_M in per
+            else None,
+        },
+        "foreshore_cut_choice": "applied (D5 kept): ground the sea covers in an ordinary year is "
+        "not the building's ground",
+        "buildings_wetting_level_changed_by_the_cut": cut_changes,
+        "not_the_rain_rule": "rain keeps rule D-1 (deepest band pixel) for the same buildings, so "
+        "rain and coastal building depths are not the same measure; the page must say so, as it "
+        "does for the substations (to be written in C13)",
+        "wet_on_some_rung": int(np.isfinite(wl_h).sum()),
+        "wet_on_some_rung_deepest_d5": int(np.isfinite(wl_dp).sum()),
+        "wet_at_lowest_rung": int(low5.sum()),
+        "wet_at_lowest_rung_list": [rule_row(j) for j in np.nonzero(low5)[0]],
+        "wet_at_lowest_rung_deepest_d5": int(low_dp.sum()),
+        "lowest_wetting_levels": [rule_row(j) for j in order_h[:WORST_N]],
+        "wetting_level_at_or_below_deepest_d5": lv_dp,
+        "wetting_level_below_1_7m": int((wl_h < DIAGNOSIS_LEVEL_M).sum()),
+        "falls_largest_m": round(float(ladder.largest_fall_m().max()), 3),
+    }
 
     # --- Sandy at the buildings ---
     replay_wet = np.nan_to_num(sandy, nan=0.0) >= cb.DRY_M
@@ -1060,7 +1194,12 @@ def main() -> int:
         "wetting_level_at_or_below": distribution,
         "hazard_levels_above_top_rung": above_top,
         "solver_level_above_boundary_peak": overshoot,
+        "depth_rule": depth_rule,
         "foreshore_rule": shore_numbers,
+        "sandy_replay_deepest_d5": {
+            "wet": int((np.nan_to_num(sandy_dp, nan=0.0) >= cb.DRY_M).sum()),
+            "against_rung_3_5": sandy_gap_dp,
+        },
         "sandy_replay_rule_d1": {
             "wet": int((np.nan_to_num(sandy_d1, nan=0.0) >= cb.DRY_M).sum()),
             "against_rung_3_5": sandy_gap_d1,
@@ -1088,7 +1227,7 @@ def main() -> int:
         replay_peak,
         sandy_motf,
         word(record_passed),
-        ladder_d1,
+        ladder_dp,
         fs,
         shore_numbers,
     )
@@ -1140,9 +1279,19 @@ def main() -> int:
         f"(group '{FORESHORE_REASON}'). Buildings wet at the lowest rung: "
         f"{shore_numbers['wet_at_lowest_rung_rule_d1']} by rule D-1, "
         f"{shore_numbers['wet_at_lowest_rung_d5']} with D5.",
-        "Sensitivity of D5 (not a result): the substation-style depth, the median peak water "
-        "level of the wet D5 band pixels less the median ground of the D5 band, floored at 0 "
-        f"({cb.PREFIX_MEDIAN}*); C10 carries it to one district figure per hazard source.",
+        "Decision D7 (owner, 1 Dec 2026) [P], the coastal depth rule: depth at a building = "
+        "the still-water level at the building less the median ground of its wall band, "
+        "floored at 0. Band: the rain route's readable pixels of the 2 m band with D5's "
+        "foreshore cut applied (the cut changes the wetting level of "
+        f"{depth_rule['buildings_wetting_level_changed_by_the_cut']} buildings against the same "
+        "rule without it). Level at the building: the highest of the solver's peak levels on the "
+        f"band pixels at least {cb.DRY_M} m deep (not the median: a courtyard filling through a "
+        "sill can put a lower water body in the band; "
+        "numbers.depth_rule.median_level_alternative); a band only partly reached is wet only "
+        "when "
+        "that level exceeds the median ground by the dry threshold. The deepest pixel with the "
+        f"cut (D5, {cb.PREFIX_DEEPEST}*) and rule D-1 alone ({cb.PREFIX_D1}*) stay in the table "
+        "as comparisons.",
         "Transfer function: depth at the walls against the peak still-water level at the river "
         "boundary, linear between rungs, 0 below the wetting level, held at the top rung above "
         "it (no extrapolation). It uses the running maximum over the rungs.",
@@ -1150,11 +1299,12 @@ def main() -> int:
         "threshold [P]), interpolated between the last dry and the first wet rung; for a "
         "building already wet at the lowest rung, depth is taken to fall one for one with the "
         "peak below it [P] (coastal_questions.md, Q30).",
-        "Coastal and rain depths at a building are no longer exactly the same measure: rain keeps "
-        "rule D-1; coastal is rule D-1 with D5's foreshore pixels not read (a rain run's water "
-        "on those pixels is rain on the bank; storm tide's is the sea).",
-        "Sandy: the replay's wall depths by the same rule; FEMA's Sandy depth grid (MOTF) read at "
-        "the same band pixels (feet to metres; nodata inside its window counted dry; buildings "
+        "Coastal and rain depths at a building are not the same measure: rain keeps rule D-1 "
+        "(the deepest band pixel) for the same buildings; coastal uses D7 (level less the band's "
+        "median ground). The page must say so, as it does for the substations (C13).",
+        "Sandy: the replay's depths by the same rule (D7); FEMA's Sandy depth grid (MOTF) read at "
+        "the same band pixels, its level (depth plus ground) less the band's median ground (feet "
+        "to metres; nodata inside its window counted dry; buildings "
         "whose band leaves the window not compared).",
         f"Sandy against MOTF at the buildings: {sandy_motf['wet_both']} wet in both, "
         f"{sandy_motf['motf_only']} wet in MOTF only, {sandy_motf['replay_only']} in the replay "
@@ -1172,6 +1322,12 @@ def main() -> int:
         Parameter("ladder peaks, m NAVD88", list(ALL_RUNGS), "I", "plan C9 and decision D2"),
         Parameter("dry threshold, m", cb.DRY_M, "P"),
         Parameter("wall band, m", 2.0, "I", "rain study rule D-1 (at_assets.BAND_M)"),
+        Parameter(
+            "depth rule",
+            "level at the building less the band's median ground (D7)",
+            "P",
+            "owner's decision D7, 1 Dec 2026",
+        ),
         Parameter(
             "foreshore level, m NAVD88",
             round(fs["level_m"], 4),
@@ -1278,7 +1434,7 @@ def figures(
     replay_peak,
     sandy_motf,
     verdict,
-    ladder_d1,
+    ladder_cmp,
     fs,
     shore,
 ) -> list[str]:
@@ -1289,9 +1445,10 @@ def figures(
     source = (
         "Sources: SFINCS 2.5.0 on the F3 model (USGS 3DEP 1 m lidar, 5 m cells, NYC building "
         "footprints); boundary NOAA 8518750 Sandy series rescaled to each peak; depth at the walls "
-        "by the rain study's rule D-1 with the foreshore rule D5 (band pixels with ground below "
+        "by decision D7: still-water level at the building less the median ground of its 2 m wall "
+        "band (band pixels with ground below "
         f"{fs['level_m']:.2f} m NAVD88, NOAA's 1.01-year level at The Battery at 2026 sea level, "
-        "not read)."
+        "not read; D5). Not the rain study's rule D-1."
     )
     tail = f"Verdict C9: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER
     wl = ladder.wetting_levels()
@@ -1340,7 +1497,8 @@ def figures(
     )
     ax.set_axis_off()
     fig.suptitle(
-        "Wetting level of each building (first level with 0.05 m at its walls)", fontsize=11
+        "Wetting level of each building (first level with 0.05 m at the building, rule D7)",
+        fontsize=11,
     )
     bottom = _footer(
         fig,
@@ -1355,16 +1513,18 @@ def figures(
     out.append(_save_fig(fig, "wetting_map.png"))
 
     # 2. histogram of wetting levels with the hazard levels
-    fig, ax = plt.subplots(figsize=(10, 5.6))
+    fig, ax = plt.subplots(figsize=(12, 5.6))
     v = wl[np.isfinite(wl)]
     lo = np.floor((v.min() if v.size else 1.0) * 10) / 10
     bins = np.round(np.arange(lo, ladder.top_m + 0.1001, 0.1), 1)
-    v1 = ladder_d1.wetting_levels()
+    v1 = ladder_cmp.wetting_levels()
     v1 = v1[np.isfinite(v1)]
     lo = min(lo, np.floor((v1.min() if v1.size else 1.0) * 10) / 10)
     bins = np.round(np.arange(lo, ladder.top_m + 0.1001, 0.1), 1)
-    ax.hist(v, bins=bins, color="#1f5fbf", edgecolor="white", linewidth=0.5, label="D5")
-    ax.hist(v1, bins=bins, histtype="step", color="#555555", lw=1.0, ls="-", label="rule D-1 alone")
+    ax.hist(v, bins=bins, color="#1f5fbf", edgecolor="white", linewidth=0.5, label="D7")
+    ax.hist(
+        v1, bins=bins, histtype="step", color="#555555", lw=1.0, ls="-", label="deepest pixel (D5)"
+    )
     ax.axvline(fs["level_m"], color="#2e8b57", lw=1.4)
     styles = {"low": ":", "central": "-", "high": "--"}
     top = ax.get_ylim()[1]
@@ -1382,8 +1542,14 @@ def figures(
 
     ax.legend(
         handles=[
-            _Patch(color="#1f5fbf", label="wetting levels, D5 (foreshore pixels not read)"),
-            Line2D([], [], color="#555555", lw=1.0, label="wetting levels, rule D-1 alone"),
+            _Patch(color="#1f5fbf", label="wetting levels, D7 (median ground of the band)"),
+            Line2D(
+                [],
+                [],
+                color="#555555",
+                lw=1.0,
+                label="wetting levels, deepest pixel (D5), comparison",
+            ),
             Line2D(
                 [],
                 [],
@@ -1397,14 +1563,15 @@ def figures(
             for k in ("low", "central", "high")
         ],
         fontsize=8,
-        loc="upper left",
+        loc="center left",
+        bbox_to_anchor=(1.01, 0.5),
     )
     ax.set_xlabel("Wetting level, m NAVD88 (peak still-water level at the river boundary)")
     ax.set_ylabel("Buildings per 0.1 m")
     ax.grid(alpha=0.3, axis="y")
     dry = int((read & ~np.isfinite(wl)).sum())
     ax.set_title(
-        f"Wetting levels of {v.size:,} buildings (D5); {dry:,} dry at the top rung, "
+        f"Wetting levels of {v.size:,} buildings (D7); {dry:,} dry at the top rung, "
         f"{int((~read).sum())} not read",
         fontsize=11,
     )
@@ -1518,14 +1685,19 @@ def figures(
         fig.tight_layout(rect=(0, bottom, 1, 0.96))
         out.append(_save_fig(fig, "sandy_buildings.png"))
 
-    # 5. the foreshore rule: wetting level by rule D-1 against D5
+    # 5. the depth rule: wetting level by the deepest pixel (D5) against median ground (D7)
     fig, ax = plt.subplots(figsize=(8.6, 7.4))
-    w1, w5 = ladder_d1.wetting_levels(), ladder.wetting_levels()
+    w1, w5 = ladder_cmp.wetting_levels(), ladder.wetting_levels()
     both = np.isfinite(w1) & np.isfinite(w5)
-    same = both & np.isclose(w1, w5, rtol=0, atol=5e-4)
-    ax.scatter(w1[same], w5[same], s=6, color="#9ecae1", linewidths=0, label="unchanged")
-    moved = both & ~same
-    ax.scatter(w1[moved], w5[moved], s=12, color="#1f5fbf", linewidths=0, label="changed by D5")
+    ax.scatter(
+        w1[both],
+        w5[both],
+        s=7,
+        color="#1f5fbf",
+        linewidths=0,
+        alpha=0.6,
+        label=f"wet on some rung by both ({int(both.sum()):,})",
+    )
     gone = np.isfinite(w1) & ~np.isfinite(w5)
     top_y = ladder.top_m + 0.25
     ax.scatter(
@@ -1534,7 +1706,7 @@ def figures(
         s=14,
         marker="x",
         color="#c0392b",
-        label=f"dry to the top rung or not read under D5 ({int(gone.sum())})",
+        label=f"wet by the deepest pixel, dry to the top rung by D7 ({int(gone.sum()):,})",
     )
     lo = float(np.nanmin(np.r_[w1[np.isfinite(w1)], fs["level_m"], shore["mhhw_battery_m_navd88"]]))
     lo = np.floor(lo * 2) / 2 - 0.25
@@ -1548,26 +1720,25 @@ def figures(
         ax.text(z, top_y - 0.05, f" {lab}", color=col, fontsize=7.5, va="top", rotation=90)
     ax.set_xlim(lo, top_y + 0.15)
     ax.set_ylim(lo, top_y + 0.15)
-    ax.set_xlabel("Wetting level by rule D-1 alone (deepest band pixel), m NAVD88")
-    ax.set_ylabel("Wetting level with the foreshore rule D5, m NAVD88")
+    ax.set_xlabel("Wetting level by the deepest band pixel, foreshore cut (D5), m NAVD88")
+    ax.set_ylabel("Wetting level by median ground (D7, the rule), m NAVD88")
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8, loc="lower right")
     ax.set_title(
-        f"Foreshore rule D5: {shore['band_pixels_removed']:,} band pixels not read, "
-        f"{shore['buildings_wetting_level_changed']:,} wetting levels changed",
-        fontsize=11,
+        "Depth rule: median ground of the wall band against its deepest pixel", fontsize=11
     )
     bottom = _footer(
         fig,
         [
             source,
-            "Crosses at the top: buildings wet on some rung by rule D-1 and dry to the top rung "
-            "or not read under D5. MHHW: NOAA's datum at The Battery (1983-2001 epoch).",
+            "Comparison only: the deepest pixel (rule D-1 with the foreshore cut D5) was the rule "
+            "before D7. Crosses at the top: wet on some rung by the deepest pixel, dry to the top "
+            "rung by D7. MHHW: NOAA's datum at The Battery (1983-2001 epoch).",
             tail,
         ],
     )
     fig.tight_layout(rect=(0, bottom, 1, 1))
-    out.append(_save_fig(fig, "foreshore_rule.png"))
+    out.append(_save_fig(fig, "depth_rule.png"))
     return out
 
 

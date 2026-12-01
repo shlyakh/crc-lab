@@ -1,16 +1,17 @@
 """C9: depth at each building for each ladder rung, and the transfer function per building.
 
-Depth at a building is the rain study's rule D-1, unchanged: the deepest readable 1 m pixel in a
-2 m band around its walls (``hazard.at_assets.building_wall_depths``) on the depth raster that
-``at_assets.masked_depth`` makes from a run's ``zsmax.tif``. A coastal run is read exactly as a
-rain run is (same model, same grid, same masks: cells mostly under roofs and cells holding water
-from the start are not read).
+A coastal run is read through the rain route: the depth raster that ``at_assets.masked_depth``
+makes from a run's ``zsmax.tif`` (same model, same grid, same masks: cells mostly under roofs and
+cells holding water from the start are not read), and the 2 m band around each footprint's walls
+of rule D-1 (``hazard.at_assets.building_wall_depths``).
 
-* **Foreshore rule (decision D5)** [P]: for coastal depth, band pixels whose ground lies below the
-  foreshore level (NOAA's 1.01-year level at The Battery, ``buildings_loss.foreshore_level``) are
-  not read either (``foreshore``); the rain rule alone is kept as a comparison. A building whose
-  band then has no readable pixel is "not read". The median-ground depth (``band_level`` less
-  ``band_ground``'s median, ``median_ground_depth``) is a sensitivity only.
+* **Coastal depth rule (decision D7)** [P]: the still-water level at the building (highest peak
+  level of the wet band pixels) less the median ground of its wall band, floored at 0
+  (``wall_depths``), over the rain route's readable band pixels with the foreshore cut of D5
+  (band pixels whose ground lies below NOAA's 1.01-year level at The Battery,
+  ``buildings_loss.foreshore_level``, are not read). The deepest pixel with the cut (D5) and the
+  rain study's rule D-1 are kept as comparisons. This is not the rain study's rule: rain and
+  coastal depths at a building are not the same measure.
 
 * **Transfer function** (plan C9 step 3): from the peak still-water level at the river boundary to
   depth at the building's walls, linear between rungs.
@@ -203,11 +204,13 @@ def table_text(ladder: BuildingLadder, doitt_ids, extra: dict[str, np.ndarray]) 
     return buffer.getvalue()
 
 
-#: column prefixes of the committed table: the headline rule (D-1 with the foreshore rule D5),
-#: the rain rule D-1 alone (comparison) and the median-ground sensitivity
+#: decision D7: the coastal depth rule at a building
+HEADLINE_RULE = "median_ground"
+#: column prefixes of the committed table: the headline rule (D7, median ground), and two
+#: comparisons: the deepest pixel with the foreshore cut (D5) and the rain rule D-1 alone
 PREFIX = "depth_m_at_"
+PREFIX_DEEPEST = "deepest_d5_depth_m_at_"
 PREFIX_D1 = "rule_d1_depth_m_at_"
-PREFIX_MEDIAN = "median_ground_depth_m_at_"
 
 
 def read_table_text(text: str, dry_m: float = DRY_M, prefix: str = PREFIX) -> BuildingLadder:
@@ -304,9 +307,14 @@ def band_ground(ground: np.ndarray, labels: np.ndarray, n: int) -> dict[str, np.
     return {"pixels": count.astype(np.int64), "lowest_m": low, "median_m": med}
 
 
-def band_level(depth: np.ndarray, ground: np.ndarray, labels: np.ndarray, n: int) -> np.ndarray:
-    """Per footprint, the median peak water level (depth + ground, m NAVD88) of the readable
-    band pixels at least ``DRY_M`` deep; NaN when none is (as ``sites.site_level``)."""
+def band_level(
+    depth: np.ndarray, ground: np.ndarray, labels: np.ndarray, n: int, stat: str = "median"
+) -> np.ndarray:
+    """Per footprint, the median (``stat="median"``, as ``sites.site_level``) or highest
+    (``stat="max"``) peak water level (depth + ground, m NAVD88) of the readable band pixels at
+    least ``DRY_M`` deep; NaN when none is."""
+    if stat not in ("median", "max"):
+        raise ValueError(f"stat must be median or max, got {stat!r}")
     d = np.nan_to_num(np.asarray(depth, float), nan=0.0).ravel()
     flat = labels.ravel()
     wet = (flat > 0) & (d >= DRY_M)
@@ -320,18 +328,60 @@ def band_level(depth: np.ndarray, ground: np.ndarray, labels: np.ndarray, n: int
         ends = np.searchsorted(ls, np.arange(1, n + 1), side="right")
         k = ends - starts
         has = k > 0
-        out[has] = (zs[starts[has] + (k[has] - 1) // 2] + zs[starts[has] + k[has] // 2]) / 2
+        if stat == "max":
+            out[has] = zs[ends[has] - 1]
+        else:
+            out[has] = (zs[starts[has] + (k[has] - 1) // 2] + zs[starts[has] + k[has] // 2]) / 2
     return out
 
 
 def median_ground_depth(level_m: np.ndarray, ground_median_m: np.ndarray) -> np.ndarray:
-    """Sensitivity of D5: the substation-style depth, the band's median wet water level less the
+    """Decision D7: the substation-style depth, the band's median wet water level less the
     band's median ground, floored at 0; 0 when no band pixel is wet, NaN when the band has no
     readable pixel."""
     lv = np.asarray(level_m, float)
     g = np.asarray(ground_median_m, float)
     d = np.where(np.isfinite(lv), np.maximum(lv - g, 0.0), 0.0)
     return np.where(np.isfinite(g), d, np.nan)
+
+
+def wall_depths(
+    depth: np.ndarray, ground: np.ndarray, labels_d1: np.ndarray, n: int, shore: np.ndarray
+) -> dict[str, np.ndarray]:
+    """Depth at each footprint's walls by every rule, from one depth raster.
+
+    ``labels_d1`` are the rain route's band pixels (``band_labels``: readable, outside every
+    footprint); ``shore`` the foreshore pixels (``foreshore``, D5).
+
+    * ``median_ground`` (decision D7, the headline): over the band's readable pixels with the
+      foreshore cut, the highest peak water level of the pixels at least ``DRY_M`` deep (the
+      water standing against the building; a median would mix in a separate, lower water body
+      such as a courtyard filling through a sill), less the median ground of all those pixels,
+      floored at 0. A band only partly reached is dry until that level exceeds the median
+      ground. NaN when the band has no readable pixel.
+    * ``median_ground_median_level``: the same with the median wet level (the alternative).
+    * ``median_ground_no_cut``: the same without the foreshore cut (to count what the cut changes).
+    * ``deepest_d5`` (comparison): the deepest pixel with the foreshore cut (D5).
+    * ``deepest_d1`` (comparison): rule D-1, the rain study's deepest pixel.
+
+    Also ``level_m`` and ``ground_median_m`` of the headline, per footprint."""
+    labels = np.where(shore, 0, labels_d1)
+    g = band_ground(ground, labels, n)
+    g1 = band_ground(ground, labels_d1, n)
+    level = band_level(depth, ground, labels, n, "max")
+    level1 = band_level(depth, ground, labels_d1, n, "max")
+    level_med = band_level(depth, ground, labels, n, "median")
+    deepest5, _ = band_stats(depth, labels, n)
+    deepest1, _ = band_stats(depth, labels_d1, n)
+    return {
+        "median_ground": median_ground_depth(level, g["median_m"]),
+        "median_ground_no_cut": median_ground_depth(level1, g1["median_m"]),
+        "median_ground_median_level": median_ground_depth(level_med, g["median_m"]),
+        "deepest_d5": deepest5,
+        "deepest_d1": deepest1,
+        "level_m": level,
+        "ground_median_m": g["median_m"],
+    }
 
 
 def replay_agreement(

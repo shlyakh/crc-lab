@@ -281,4 +281,60 @@ def test_table_columns_of_the_comparison_rules_are_read_by_prefix():
     np.testing.assert_allclose(g.depths, f.depths, atol=5e-4)
     np.testing.assert_allclose(h.depths, f.depths + 0.5, atol=5e-4)
     with pytest.raises(ValueError, match="no column"):
-        cb.read_table_text(text, prefix=cb.PREFIX_MEDIAN)
+        cb.read_table_text(text, prefix=cb.PREFIX_DEEPEST)
+
+
+# --- decision D7: median ground is the coastal depth rule --------------------------------------
+
+
+def _one_band():
+    labels = np.array([[1, 1, 1, 1, 1, 0]])
+    ground = np.array([[1.0, 2.0, 2.2, 3.0, 4.0, 9.0]])  # 1.0 m is foreshore below 1.29 m
+    return labels, ground
+
+
+def test_wall_depths_headline_is_the_level_less_the_median_ground_of_the_band():
+    labels, ground = _one_band()
+    shore = cb.foreshore(ground, 1.29)
+    depth = np.maximum(2.5 - ground, 0.0)
+    out = cb.wall_depths(depth, ground, labels, 1, shore)
+    # D7: foreshore cut applied, median of 2.0, 2.2, 3.0, 4.0 is 2.6; wet pixels stand at 2.5 m
+    assert out["ground_median_m"][0] == pytest.approx(2.6)
+    assert out["level_m"][0] == pytest.approx(2.5)
+    assert out["median_ground"][0] == 0.0  # level below the median ground: dry
+    assert out["deepest_d5"][0] == pytest.approx(0.5)  # the comparison: deepest pixel, cut
+    assert out["deepest_d1"][0] == pytest.approx(1.5)  # rule D-1: the foreshore pixel
+    depth = np.maximum(3.1 - ground, 0.0)
+    out = cb.wall_depths(depth, ground, labels, 1, shore)
+    assert out["median_ground"][0] == pytest.approx(0.5)
+    # the same rule without the foreshore cut, for the record's count of what the choice changes
+    assert out["median_ground_no_cut"][0] == pytest.approx(3.1 - 2.2)
+
+
+def test_wall_depths_of_a_band_with_no_readable_pixel_are_nan():
+    labels = np.array([[1, 1, 0]])
+    ground = np.array([[0.5, 0.8, 3.0]])  # the whole band is foreshore
+    shore = cb.foreshore(ground, 1.29)
+    out = cb.wall_depths(np.maximum(2.0 - ground, 0.0), ground, labels, 1, shore)
+    assert np.isnan(out["median_ground"][0]) and np.isnan(out["deepest_d5"][0])
+    assert out["deepest_d1"][0] == pytest.approx(1.5)
+
+
+def test_the_table_headline_column_is_the_median_ground_rule():
+    assert cb.HEADLINE_RULE == "median_ground"
+    assert cb.PREFIX == "depth_m_at_"
+    assert cb.PREFIX_DEEPEST == "deepest_d5_depth_m_at_"
+    assert len({cb.PREFIX, cb.PREFIX_DEEPEST, cb.PREFIX_D1}) == 3
+
+
+def test_the_level_at_a_building_is_the_highest_wet_band_level_so_a_courtyard_cannot_lower_it():
+    # a band with street water at 6.41 m on three pixels and a courtyard filling to 4.19 m on five
+    labels = np.array([[1, 1, 1, 1, 1, 1, 1, 1]])
+    ground = np.array([[5.0, 5.5, 6.0, 1.8, 2.0, 2.5, 3.0, 3.5]])
+    level = np.array([[6.41, 6.41, 6.41, 4.19, 4.19, 4.19, 4.19, 4.19]])
+    depth = np.maximum(level - ground, 0.0)
+    shore = cb.foreshore(ground, 1.29)
+    out = cb.wall_depths(depth, ground, labels, 1, shore)
+    assert out["level_m"][0] == pytest.approx(6.41)
+    assert out["median_ground"][0] == pytest.approx(6.41 - 3.25)  # median ground of 8 pixels
+    assert out["median_ground_median_level"][0] == pytest.approx(4.19 - 3.25)  # the alternative

@@ -25,5 +25,5 @@
  },
  "generated_by":"python -m flood_lab.checks.c10_buildings_loss",
  "hazard_sources":"The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
- "transfer_functions":"11 of 11 rungs; depth at the walls by rule D-1 with the foreshore rule D5"
+ "transfer_functions":"11 of 11 rungs; depth at a building by decision D7 (still-water level at the building less its wall band's median ground)"
 }

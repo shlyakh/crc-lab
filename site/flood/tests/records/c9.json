@@ -28,22 +28,22 @@
    "value": 0
   },
   {
-   "name": "wetting level not below the foreshore level (D5)",
-   "note": "unit: buildings, of 17684 read; foreshore level 1.292 m NAVD88. By rule D-1 alone: 2",
+   "name": "wetting level not below the foreshore level",
+   "note": "unit: buildings, of 17684 read; foreshore level 1.292 m NAVD88; headline rule D7 (median ground). Deepest pixel with the cut (D5): 0; rule D-1 alone: 2",
    "passed": true,
    "proposed": false,
-   "rule": "buildings read whose wetting level lies below the foreshore level (NOAA's 1.01-year level at The Battery at 2026 sea level); decision D5",
+   "rule": "buildings read whose wetting level lies below the foreshore level (NOAA's 1.01-year level at The Battery at 2026 sea level); decisions D5 and D7",
    "threshold": 0,
    "value": 0
   },
   {
-   "name": "buildings wet at the lowest rung (D5)",
-   "note": "unit: buildings (rule D-1 alone: 5). Not judged: decision D5 asks for the count and, if any remain, a list with their band's ground (numbers.foreshore_rule.wet_at_lowest_rung_d5); reported",
+   "name": "buildings wet at the lowest rung",
+   "note": "unit: buildings (deepest pixel with the cut, D5: 4; rule D-1 alone: 5). Not judged: the owner asked for the count and a list with the band's ground (numbers.depth_rule.wet_at_lowest_rung_list); reported",
    "passed": null,
    "proposed": false,
-   "rule": "buildings already wet on the lowest rung run; the aim of D5 is none",
+   "rule": "buildings already wet on the lowest rung run (headline rule D7); the aim is none",
    "threshold": 0,
-   "value": 4
+   "value": 0
   },
   {
    "name": "depth does not fall as the peak rises",
@@ -56,12 +56,12 @@
   },
   {
    "name": "3.5 m rung against the Sandy replay",
-   "note": "unit: m; 191 buildings wet in both; median gap 0.063 m, peaks 3.5 and 3.438 m",
+   "note": "unit: m; 136 buildings wet in both; median gap 0.063 m, peaks 3.5 and 3.438 m",
    "passed": true,
    "proposed": false,
    "rule": "at buildings wet in both, the median of the 3.5 m rung's wall depth less the replay's equals the difference of the two boundary peaks within 0.10 m (plan C9, as C3)",
    "threshold": 0.1,
-   "value": 0.0012
+   "value": 0.0013
   },
   {
    "name": "FEMA 1% area (hit rate)",
@@ -83,12 +83,12 @@
   },
   {
    "name": "solver against the bathtub at the buildings",
-   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 1, '4': 5, '4.5': 20, '5': 6, '5.5': 57, '6': 94, '6.5': 145}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 0, '4': 5, '4.5': 6, '5': 3, '5.5': 2, '6': 12, '6.5': 18}",
+   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 0, '2.5': 0, '3': 0, '3.5': 0, '4': 0, '4.5': 4, '5': 0, '5.5': 56, '6': 85, '6.5': 138}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 0, '2.5': 0, '3': 0, '3.5': 0, '4': 0, '4.5': 4, '5': 0, '5.5': 1, '6': 6, '6.5': 15}",
    "passed": null,
    "proposed": true,
    "rule": "share of the buildings wet on some rung whose solver wall depth exceeds the bathtub's by more than 0.10 m (C4's tolerance) on any rung; reported beside a proposed 1% [P]",
    "threshold": 0.01,
-   "value": 0.08964
+   "value": 0.07604
   },
   {
    "name": "table reproducible",
@@ -109,21 +109,21 @@
    "value": 0
   }
  ],
- "created_at": "2026-12-01T13:57:28Z",
+ "created_at": "2026-12-01T14:19:52Z",
  "figures": [
   "docs/flood/figures/c9/wetting_map.png",
   "docs/flood/figures/c9/wetting_histogram.png",
   "docs/flood/figures/c9/wet_per_rung.png",
   "docs/flood/figures/c9/sandy_buildings.png",
-  "docs/flood/figures/c9/foreshore_rule.png",
+  "docs/flood/figures/c9/depth_rule.png",
   "docs/flood/figures/c9/floodplain.png"
  ],
  "id": "c9",
  "inputs": [
   {
-   "bytes": 2869641,
+   "bytes": 2939017,
    "path": "site/flood/data/coastal/buildings/transfer_functions.csv",
-   "sha256": "795250731cb82d890c9700b46483d334271cb69a2353dfdb1c3029e53a9341c7",
+   "sha256": "dbf2769942cae4c052dc25c718c25352f74699cf8fb235e8e68b0d1c66485306",
    "url": ""
   },
   {
@@ -135,7 +135,7 @@
   {
    "bytes": 359826,
    "path": "site/flood/data/page.json",
-   "sha256": "7f65cad2a851cb5c939fa4916af006f01021a351e0a5d8760f2d7beba20d0772",
+   "sha256": "4150e6b5f4946745d58f9525dfe4aa44f8fb5eb2eb31ada2d45e369670cfc86c",
    "url": ""
   },
   {
@@ -187,12 +187,12 @@
   "Rain counts on the page: 17744 buildings, 16827 in the sums, 488 left out by reason {\"BD rule failed (BD-3 unknown basement, BD-4 above 24 ft or BD-5 no height) when wet\": 7, \"no footprint of the hazard's set (F3/F4 select footprints by another rule)\": 7, \"no structure curve (A-12) and wet\": 421, \"wall band has no readable pixel in the runs (F4 'buildings_not_read')\": 53}; the remaining 429 have no structure curve and were dry in every rain run (no loss, not a failure). Two reasons depend only on footprints and masks (no footprint; band not readable) and apply unchanged here; the other two (no curve and wet; a BD rule failed when wet) depend on which runs wet the building and belong to C10.",
   "What the coastal runs needed: nothing beyond the rain route. Every coastal run holds zsmax.tif on the rain runs' 5 m grid, built from the same model files (sfincs.dep, msk, ind, subgrid identical by checksum); masked_depth reads only zsmax.tif and the F3 model rasters. The one difference is the run's start: both start at 0 m NAVD88, so the 'standing water' mask is the same.",
   "Decision D5 (owner, 1 Dec 2026) [P]: for coastal depth at a building, band pixels whose ground lies below the foreshore level (1.292 m NAVD88: NOAA's 99% annual-exceedance still-water level at The Battery, the 1.01-year point of the low source's gauge series, 1.192 m as published plus the band's 0.1 m shift to 2026) are not read, as the rain route does not read cells holding water from the start. Ground the sea covers in an ordinary year is foreshore, not the ground a building's damage curve refers to. Rule D-1 alone is kept in the table as a comparison (rule_d1_depth_m_at_*, wetting_level_rule_d1_m). D5 changes 164 of 880,831 band pixels (109 of them not connected to the river at that level) and the wetting level of 10 buildings; 0 have no readable band pixel left (group 'wall band wholly below the foreshore level (D5)'). Buildings wet at the lowest rung: 5 by rule D-1, 4 with D5.",
-  "Sensitivity of D5 (not a result): the substation-style depth, the median peak water level of the wet D5 band pixels less the median ground of the D5 band, floored at 0 (median_ground_depth_m_at_*); C10 carries it to one district figure per hazard source.",
+  "Decision D7 (owner, 1 Dec 2026) [P], the coastal depth rule: depth at a building = the still-water level at the building less the median ground of its wall band, floored at 0. Band: the rain route's readable pixels of the 2 m band with D5's foreshore cut applied (the cut changes the wetting level of 6 buildings against the same rule without it). Level at the building: the highest of the solver's peak levels on the band pixels at least 0.05 m deep (not the median: a courtyard filling through a sill can put a lower water body in the band; numbers.depth_rule.median_level_alternative); a band only partly reached is wet only when that level exceeds the median ground by the dry threshold. The deepest pixel with the cut (D5, deepest_d5_depth_m_at_*) and rule D-1 alone (rule_d1_depth_m_at_*) stay in the table as comparisons.",
   "Transfer function: depth at the walls against the peak still-water level at the river boundary, linear between rungs, 0 below the wetting level, held at the top rung above it (no extrapolation). It uses the running maximum over the rungs.",
   "Wetting level: first level with wall depth at least 0.05 m (the rain study's dry threshold [P]), interpolated between the last dry and the first wet rung; for a building already wet at the lowest rung, depth is taken to fall one for one with the peak below it [P] (coastal_questions.md, Q30).",
-  "Coastal and rain depths at a building are no longer exactly the same measure: rain keeps rule D-1; coastal is rule D-1 with D5's foreshore pixels not read (a rain run's water on those pixels is rain on the bank; storm tide's is the sea).",
-  "Sandy: the replay's wall depths by the same rule; FEMA's Sandy depth grid (MOTF) read at the same band pixels (feet to metres; nodata inside its window counted dry; buildings whose band leaves the window not compared).",
-  "Sandy against MOTF at the buildings: 184 wet in both, 306 wet in MOTF only, 7 in the replay only; 218 of the MOTF-only buildings lie within 0.6 km of the largest patch C2 found wet in MOTF and never wet in the model (median cell bed level 2.69 m NAVD88). Reported, not judged (the plan sets no limit for it).",
+  "Coastal and rain depths at a building are not the same measure: rain keeps rule D-1 (the deepest band pixel) for the same buildings; coastal uses D7 (level less the band's median ground). The page must say so, as it does for the substations (C13).",
+  "Sandy: the replay's depths by the same rule (D7); FEMA's Sandy depth grid (MOTF) read at the same band pixels, its level (depth plus ground) less the band's median ground (feet to metres; nodata inside its window counted dry; buildings whose band leaves the window not compared).",
+  "Sandy against MOTF at the buildings: 136 wet in both, 292 wet in MOTF only, 0 in the replay only; 203 of the MOTF-only buildings lie within 0.6 km of the largest patch C2 found wet in MOTF and never wet in the model (median cell bed level 2.69 m NAVD88). Reported, not judged (the plan sets no limit for it).",
   "The solver's peak level on the wet land cells read, less the boundary peak, on the top rungs run: 5.5 m: 4246 cells more than 0.10 m above, median 0.026 m, 99th percentile 0.162 m; 6 m: 5597 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.211 m; 6.5 m: 7260 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.206 m. Over these rungs the count of cells more than 0.10 m above rises with every rung, the median does not fall and the 99th percentile does not rise steadily. Lower rungs are in numbers.solver_level_above_boundary_peak (coastal_questions.md, Q31).",
   "Step 6 compares with FEMA's preliminary flood hazard zones (Prelim_NFHL service, layer S_FLD_HAZ_AR, DFIRM_ID 360497, source 360497_STUDY4). The layer's metadata carries no date; that it is the 2015 preliminary map for New York City is an inference from the study id. Base flood elevations (STATIC_BFE) are in NAVD88 Feet; ranges by zone, ft: {'AE': [11.0, 13.0], 'VE': [13.0, 15.0]}.",
   "FEMA's zones include wave effects (VE zones; base flood elevations include wave setup and runup) while the model is still water, so FEMA's 1% area is expected to be the larger. VE is 51.5% of FEMA's 1% area in the square (1422965 of 2760199 m2).",
@@ -203,20 +203,20 @@
  ],
  "numbers": {
   "bathtub_wet_per_rung": {
-   "1.5": 4,
-   "2": 65,
-   "2.5": 87,
-   "3": 119,
-   "3.5": 212,
-   "4": 647,
-   "4.5": 972,
-   "5": 1236,
-   "5.5": 1513,
-   "6": 1771,
-   "6.5": 2071
+   "1.5": 0,
+   "2": 36,
+   "2.5": 63,
+   "3": 86,
+   "3.5": 153,
+   "4": 476,
+   "4.5": 840,
+   "5": 1102,
+   "5.5": 1378,
+   "6": 1625,
+   "6.5": 1926
   },
   "buildings": {
-   "dry_at_top_rung": 15609,
+   "dry_at_top_rung": 15777,
    "in_exposures": 17744,
    "left_out_by_reason": {
     "no footprint of the hazard's set (F3/F4 select footprints by another rule)": 7,
@@ -224,8 +224,8 @@
     "wall band wholly below the foreshore level (D5)": 0
    },
    "loss_stage_groups": {
-    "no structure curve, dry on every rung run": 716,
-    "no structure curve, wet at some rung (C10 leaves out, A-12)": 134
+    "no structure curve, dry on every rung run": 725,
+    "no structure curve, wet at some rung (C10 leaves out, A-12)": 125
    },
    "not_read_by_foreshore_rule": [],
    "rain_page": {
@@ -239,9 +239,80 @@
     }
    },
    "read": 17684,
-   "wet_at_lowest_rung": 4,
+   "wet_at_lowest_rung": 0,
    "wet_at_lowest_rung_rule_d1": 5,
    "with_footprint": 17737
+  },
+  "depth_rule": {
+   "band_pixels": "the rain route's readable pixels of the 2 m wall band (outside every footprint, not in a cell mostly under roofs, not in a cell holding water from the start; at_assets / band_labels) with the foreshore cut of D5 applied (ground below 1.292 m NAVD88 not read)",
+   "buildings_wetting_level_changed_by_the_cut": 6,
+   "falls_largest_m": 0.0,
+   "foreshore_cut_choice": "applied (D5 kept): ground the sea covers in an ordinary year is not the building's ground",
+   "ground": "median of the ground (model terrain with CH-21's floor, at_assets.pixel_ground) of those pixels",
+   "level_at_the_building": "the highest of the solver's peak water levels (depth + ground, 5 m cells read on the 1 m pixels) on the band pixels at least 0.05 m deep; a band only partly reached is wet only when that level exceeds the median ground by the dry threshold; no wet pixel: depth 0. Not the median: on the 6.5 m rung a courtyard filling through a sill puts a lower, separate water body in some bands and the median of the wet pixels falls as the sea rises",
+   "lowest_wetting_levels": [
+    {
+     "LocNumber": "B-3426946",
+     "band_ground_lowest_m": 1.367,
+     "band_ground_median_m": 1.65,
+     "band_pixels": 571,
+     "depth_lowest_rung_m": 0.0,
+     "wetting_level_deepest_d5_m": 1.539,
+     "wetting_level_m": 1.57,
+     "wetting_level_rule_d1_m": 1.539
+    },
+    {
+     "LocNumber": "B-3395494",
+     "band_ground_lowest_m": 1.581,
+     "band_ground_median_m": 1.68,
+     "band_pixels": 90,
+     "depth_lowest_rung_m": 0.0,
+     "wetting_level_deepest_d5_m": 1.558,
+     "wetting_level_m": 1.576,
+     "wetting_level_rule_d1_m": 1.558
+    },
+    {
+     "LocNumber": "B-3424317",
+     "band_ground_lowest_m": 1.46,
+     "band_ground_median_m": 1.68,
+     "band_pixels": 50,
+     "depth_lowest_rung_m": 0.0,
+     "wetting_level_deepest_d5_m": 1.504,
+     "wetting_level_m": 1.577,
+     "wetting_level_rule_d1_m": 1.504
+    }
+   ],
+   "median_level_alternative": {
+    "buildings_max_above_median_level_by_0_10m_at_3_5m_rung": 1,
+    "buildings_wetting_level_differs": 482,
+    "buildings_whose_depth_falls": 3,
+    "largest_fall_m": 1.672
+   },
+   "not_the_rain_rule": "rain keeps rule D-1 (deepest band pixel) for the same buildings, so rain and coastal building depths are not the same measure; the page must say so, as it does for the substations (to be written in C13)",
+   "rule": "decision D7 (owner, 1 Dec 2026) [P]: depth at a building = still-water level at the building less the median ground of its wall band, floored at 0",
+   "wet_at_lowest_rung": 0,
+   "wet_at_lowest_rung_deepest_d5": 4,
+   "wet_at_lowest_rung_list": [],
+   "wet_on_some_rung": 1907,
+   "wet_on_some_rung_deepest_d5": 2075,
+   "wetting_level_at_or_below_deepest_d5": {
+    "central": {
+     "10": 84,
+     "100": 209,
+     "1000": 1259
+    },
+    "high": {
+     "10": 182,
+     "100": 765,
+     "1000": 1764
+    },
+    "low": {
+     "10": 83,
+     "100": 209,
+     "1000": null
+    }
+   },
+   "wetting_level_below_1_7m": 24
   },
   "falls": {
    "buildings": 0,
@@ -468,7 +539,7 @@
    "wet_at_lowest_rung_rule_d1": 5,
    "wet_on_some_rung": {
     "d5": 2075,
-    "median_ground": 1903,
+    "median_ground": 1907,
     "rule_d1": 2075
    },
    "wetting_level_below_1_7m_d5": 61,
@@ -533,7 +604,7 @@
      "depth_lowest_rung_d5_m": 0.0,
      "depth_lowest_rung_rule_d1_m": 0.0,
      "wetting_level_d5_m": 1.539,
-     "wetting_level_median_ground_m": 1.571,
+     "wetting_level_median_ground_m": 1.57,
      "wetting_level_rule_d1_m": 1.539
     },
     {
@@ -591,7 +662,7 @@
      "depth_lowest_rung_d5_m": 0.0,
      "depth_lowest_rung_rule_d1_m": 1.04,
      "wetting_level_d5_m": 1.589,
-     "wetting_level_median_ground_m": 3.724,
+     "wetting_level_median_ground_m": 3.723,
      "wetting_level_rule_d1_m": 0.51
     },
     {
@@ -669,18 +740,30 @@
   "sandy_replay": {
    "against_motf": {
     "buildings_compared": 17684,
-    "false_alarm_share": 0.0366,
-    "hit_rate": 0.3755,
-    "median_replay_less_motf_m": 0.059,
-    "motf_only": 306,
-    "motf_only_near_c2_miss_patch": 218,
+    "false_alarm_share": 0.0,
+    "hit_rate": 0.3178,
+    "median_replay_less_motf_m": -0.261,
+    "motf_only": 292,
+    "motf_only_near_c2_miss_patch": 203,
     "outside_motf_window": 0,
-    "replay_only": 7,
-    "transfer_at_replay_peak_wet": 209,
-    "wet_both": 184,
-    "wet_motf": 490,
-    "wet_replay": 191
+    "replay_only": 0,
+    "transfer_at_replay_peak_wet": 149,
+    "wet_both": 136,
+    "wet_motf": 428,
+    "wet_replay": 136
    },
+   "against_rung_3_5": {
+    "buildings_wet_in_both": 136,
+    "median_gap_less_peak_gap_m": 0.0012611513137819053,
+    "median_gap_m": 0.06326115131378174,
+    "peak_gap_m": 0.062,
+    "wet_in_replay_only": 0,
+    "wet_in_rung_only": 14
+   },
+   "boundary_peak_m": 3.438,
+   "wet": 136
+  },
+  "sandy_replay_deepest_d5": {
    "against_rung_3_5": {
     "buildings_wet_in_both": 191,
     "median_gap_less_peak_gap_m": 0.0012445812225343467,
@@ -689,7 +772,6 @@
     "wet_in_replay_only": 0,
     "wet_in_rung_only": 20
    },
-   "boundary_peak_m": 3.438,
    "wet": 191
   },
   "sandy_replay_rule_d1": {
@@ -772,32 +854,32 @@
    }
   },
   "wet_per_rung": {
-   "1.5": 4,
-   "2": 67,
-   "2.5": 86,
-   "3": 118,
-   "3.5": 211,
-   "4": 338,
-   "4.5": 772,
-   "5": 1131,
-   "5.5": 1428,
-   "6": 1730,
-   "6.5": 2075
+   "1.5": 0,
+   "2": 35,
+   "2.5": 63,
+   "3": 86,
+   "3.5": 150,
+   "4": 266,
+   "4.5": 610,
+   "5": 994,
+   "5.5": 1276,
+   "6": 1574,
+   "6.5": 1907
   },
   "wetting_level_at_or_below": {
    "central": {
-    "10": 84,
-    "100": 209,
-    "1000": 1259
+    "10": 63,
+    "100": 150,
+    "1000": 1109
    },
    "high": {
-    "10": 182,
-    "100": 765,
-    "1000": 1764
+    "10": 120,
+    "100": 600,
+    "1000": 1594
    },
    "low": {
-    "10": 83,
-    "100": 209,
+    "10": 61,
+    "100": 149,
     "1000": null
    }
   }
@@ -832,6 +914,12 @@
    "source": "rain study rule D-1 (at_assets.BAND_M)",
    "tag": "I",
    "value": 2.0
+  },
+  {
+   "name": "depth rule",
+   "source": "owner's decision D7, 1 Dec 2026",
+   "tag": "P",
+   "value": "level at the building less the band's median ground (D7)"
   },
   {
    "name": "foreshore level, m NAVD88",
@@ -877,69 +965,69 @@
    "rows": [
     [
      1.5,
-     4,
-     4,
+     0,
+     0,
      0
     ],
     [
      2.0,
-     67,
-     65,
-     1
+     35,
+     36,
+     0
     ],
     [
      2.5,
-     86,
-     87,
+     63,
+     63,
      0
     ],
     [
      3.0,
-     118,
-     119,
+     86,
+     86,
      0
     ],
     [
      3.5,
-     211,
-     212,
-     1
+     150,
+     153,
+     0
     ],
     [
      4.0,
-     338,
-     647,
-     5
+     266,
+     476,
+     0
     ],
     [
      4.5,
-     772,
-     972,
-     20
+     610,
+     840,
+     4
     ],
     [
      5.0,
-     1131,
-     1236,
-     6
+     994,
+     1102,
+     0
     ],
     [
      5.5,
-     1428,
-     1513,
-     57
+     1276,
+     1378,
+     56
     ],
     [
      6.0,
-     1730,
-     1771,
-     94
+     1574,
+     1625,
+     85
     ],
     [
      6.5,
-     2075,
-     2071,
-     145
+     1907,
+     1926,
+     138
     ]
    ]
   }

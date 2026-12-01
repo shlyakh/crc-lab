@@ -26,13 +26,15 @@ reports for buildings (expected annual loss, VaR, CVaR).
 | D3 | Coastal year losses come from one annual-maximum still-water level per synthetic year, drawn from the hazard curve. | The CHS storm set with rates (see "Future improvements"). |
 | D4 | Damage curves: Hazus as FAST assigns them with flood type "CoastalA"; salt water as a sensitivity. | USACE NACCS prototype curves as a second family (see "Future improvements"). |
 | D5 | Foreshore rule [P] (owner, 1 Dec 2026, restart of C10): for coastal depth at a building, wall-band pixels whose ground lies below the foreshore level are not read, as the rain route does not read cells holding water from the start. Foreshore level: NOAA's 99% annual-exceedance still-water level at The Battery (the 1.01-year point of `hazard_band().low_noaa_used`), read from the data at 2026 sea level with the band's shift. A building whose band has no readable pixel left joins a named "not read" group. Applied in C9 (transfer functions, wetting levels, Sandy, bathtub) and so in C10. Rule D-1 alone is kept in the table as a comparison. | (a) Rule D-1 unchanged (the foreshore read as the building's ground, Q37). (b) The substation-style depth, the band's median wet water level less its median ground: carried through C10 as a sensitivity, one district figure per source. (c) A low percentile of the band's ground, as Scope A takes the 5th percentile of a site's open ground (Q3). (d) Only foreshore pixels connected to the river at that level. |
+| D7 | Coastal depth rule [P] (owner, 1 Dec 2026, after D5 changed little): depth at a building = the still-water level at the building less the **median ground of its wall band**, floored at 0. Band: the rain route's readable pixels of the 2 m band (outside every footprint, not in a cell mostly under roofs, not in a cell holding water from the start) with D5's foreshore cut applied. Level at the building: the highest of the solver's peak levels on the band pixels at least 0.05 m deep (not their median: a courtyard filling through a sill puts a lower, separate water body in some bands on the 6.5 m rung and the median then falls as the sea rises); a band only partly reached is wet only when that level exceeds the median ground by the dry threshold. This is not the rain study's rule for the same buildings: rain and coastal building depths are not the same measure, and the page must say so, as it does for the substations (C13). The deepest pixel with the foreshore cut (D5) and rule D-1 alone stay beside it as comparisons (columns, one figure, one row of district figures). | The deepest band pixel with the foreshore cut (D5, the rule before D7); rule D-1 alone (the rain study's); the median wet level instead of the highest; the median ground without the foreshore cut (the record counts the buildings this changes). |
 | D6 | A fourth hazard source for buildings only [P] (owner, 1 Dec 2026): "central, gauge below 10 years", NOAA's gauge exceedance levels at The Battery below 10 years (the series the low source uses, shifted to 2026 the same way) joined to the CHS mean from 10 years up. The band's three sources stay as C1 built them; `hazard_band()`, C5, C6 and the page do not change. C10 reports all four; tables name "central, gauge below 10 years" first because it agrees with the observed record at the frequent end (a default ordering [P]). The difference between the two central sources is the gauge-against-surge-model disagreement at frequent levels, not a refinement. Which is the headline for buildings is the owner's call. | The CHS mean alone (the substations' central source); a curve fitted to the gauge's annual maxima over the whole range; the low source. |
 
 ## Defaults taken without asking (say if any is wrong)
 
-- Depth at a building: the rain study's rule D-1, the deepest readable 1 m pixel in a 2 m band around
-  the walls (`hazard.at_assets.building_wall_depths`), with the foreshore rule D5 for coastal depth
-  (decided 1 Dec 2026).
+- ~~Depth at a building: the rain study's rule D-1, the deepest readable 1 m pixel in a 2 m band
+  around the walls (`hazard.at_assets.building_wall_depths`).~~ Replaced on 1 Dec 2026 by D7: the
+  level at the building less the median ground of its wall band (foreshore cut of D5 applied); the
+  rain study keeps D-1.
 - First-floor heights, basements and the "BD" rules, replacement values and the list of buildings left
   out: as the rain study has them (`risk.building_depth`, `risk.event_loss.building_cases`,
   `assets/exposures`).
@@ -49,8 +51,9 @@ reports for buildings (expected annual loss, VaR, CVaR).
 - No number is typed: results are read from data. Assumptions carry `[P]`.
 - Rain results must not change. The rain regression of C0 (`coastal/data/rain_regression.json`) and
   the rain building totals on the page are checked at the end of every stage.
-- Coastal and rain depths at a building are nearly the same measure: rain keeps rule D-1, coastal
-  is rule D-1 with D5's foreshore pixels not read. The page says so.
+- ~~Coastal and rain depths at a building are the same measure (rule D-1).~~ Since D7 they are not:
+  rain keeps rule D-1 (deepest band pixel), coastal uses the band's median ground. The page must say
+  so, as it does for the substations (C13).
 - Calls into `crc_framework` or `crc_sdk` live under `src/flood_lab/risk/`.
 - The solver is not run except for the two rungs of D2.
 
@@ -83,10 +86,12 @@ the 1 m terrain and building footprints of F1; the Sandy replay run.
    which 16,827 in the sums), and what each "left out" reason is. Write it into the C9 record's notes.
 2. For each rung, depth on the 1 m grid by the rain study's own function, then the wall-band depth per
    building. Store a table: building, rung, depth, wet pixels in the band.
-2a. Decision D5: the same band read again without the pixels whose ground lies below the
-   foreshore level. Stored beside rule D-1 (comparison columns) and the median-ground sensitivity.
-   The record states how many pixels and buildings the rule changes, the buildings still wet at the
-   lowest rung with their band's ground, and the three lowest wetting levels before and after.
+2a. Decisions D5 and D7: the band read without the pixels whose ground lies below the foreshore
+   level, and depth at the building as the level there less the band's median ground (D7, the
+   rule). The deepest pixel with the cut (D5) and rule D-1 alone are stored as comparison columns.
+   The record defines the rule (`numbers.depth_rule`), states what the foreshore cut and the choice
+   of level change, the buildings still wet at the lowest rung with their band's ground, and the
+   lowest wetting levels.
 3. Transfer function per building: depth against peak level, linear between rungs, 0 below the first
    wet rung. Store the wetting level (first level with depth above the dry threshold of 0.05 m) by
    interpolation between the last dry and first wet rung.
@@ -138,9 +143,13 @@ rain study's by more than the "left out" list explains.
 3. Depth to the curve: first-floor and basement rules as rain (`risk.building_depth.curve_depth`).
 4. Year-loss table (D3): 1,000 synthetic years. One annual-maximum level per year, by the stratified
    draws of C6 (same seed, same pairing with the rain years), from the central curve; the same for the
-   low and high sources and for D6's "central, gauge below 10 years" (buildings only). Depth by D5;
-   the district figure is also given by rule D-1 alone (before D5) and by the median-ground
-   sensitivity, one number per source. Level → depth at each building (C9) → damage ratio → loss. All buildings see
+   low and high sources and for D6's "central, gauge below 10 years" (buildings only). Depth by D7;
+   the district figure is also given by the deepest pixel with the foreshore cut (D5) and by rule
+   D-1 alone, one comparison row each.
+4a. The ten largest contributors for each central source and the old top three, read from the
+   repository and cache only (exposures, MapPLUTO lot, footprint, band ground, water mask): one
+   line each on what the data says it is, and flags for anything that is not an ordinary building
+   on land. Nothing is excluded. Level → depth at each building (C9) → damage ratio → loss. All buildings see
    the same level in a year.
 5. Years rarer than the curve's end are held at the end's level; the share of the loss that comes from
    them is printed, as for the substations. Years more frequent than a curve's first return period
