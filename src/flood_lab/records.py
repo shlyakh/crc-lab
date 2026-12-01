@@ -8,7 +8,9 @@ reports are generated from records and never typed.
 from __future__ import annotations
 
 import hashlib
+import json
 import platform
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from importlib import metadata
@@ -120,3 +122,30 @@ class Record:
             path, self.document(), indent=1, separators=(",", ": "), sort_keys=True, default=str
         )
         return path
+
+
+VERDICT_WORDS = {True: "pass", False: "fail", None: "not judged"}
+
+
+def _shown(value: Any) -> str:
+    if value is None or value == "":
+        return "not stated"
+    if isinstance(value, str):
+        return value
+    if isinstance(value, float):
+        return f"{value:.4g}"
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def condition_line(check: Mapping[str, Any]) -> str:
+    """One check as one sentence: what was measured, against what limit, and the verdict.
+
+    The one wording used by the gallery cards, figure captions and the pages, so a verdict is
+    never shown without the condition behind it. Reads a check as stored in a record
+    (a mapping with ``name``, ``value``, ``threshold``, ``passed`` and optionally ``unit``).
+    """
+    unit = f" {check['unit']}" if check.get("unit") else ""
+    return (
+        f"{check['name']}: measured {_shown(check.get('value'))}{unit}, "
+        f"limit {_shown(check.get('threshold'))}{unit}: {VERDICT_WORDS[check.get('passed')]}"
+    )
