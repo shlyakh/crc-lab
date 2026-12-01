@@ -651,7 +651,9 @@ def captions(page: dict[str, Any]) -> dict[str, str]:
             f"years, and {_range(be_values)} across the placeholder range of replacement values."
         ),
         "answer_limit": (
-            f"Screening-grade: rain only, no river or coastal surge. {storms}. Replacement "
+            "Screening-grade. These figures are for rain only; flooding from the sea (storm tide) is "
+            "in the coastal section below, and river flooding is not a separate hazard here "
+            f"because the East River is a tidal strait. {storms}. Replacement "
             "value, raise height, project life and curve family are placeholders [P]; no "
             "measure cost is assumed (the reader brings one)."
         ),
