@@ -44,6 +44,8 @@ STEP_S = 360.0
 #: target peaks of the ladder, m NAVD88 (plan C3), and the five kept by its cut line
 LADDER_M = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5)
 LADDER_CUT_M = (2.0, 3.0, 3.5, 4.0, 5.0)
+#: two rungs above the plan's ladder, for buildings (plan C9: "add rungs to 6.5 m")
+LADDER_EXTRA_M = (6.0, 6.5)
 
 
 def read_gauge(path: Path) -> tuple[list[datetime], np.ndarray]:

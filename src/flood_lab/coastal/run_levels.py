@@ -68,8 +68,9 @@ def main(argv: list[str] | None = None) -> int:
         [None] if args.what == "replay" else list(b.LADDER_CUT_M if args.cut else b.LADDER_M)
     )
     if args.what == "ladder" and args.levels:
-        if not set(args.levels) <= set(b.LADDER_M):
-            ap.error(f"--levels must be rungs of the ladder {b.LADDER_M}")
+        allowed = b.LADDER_M + b.LADDER_EXTRA_M
+        if not set(args.levels) <= set(allowed):
+            ap.error(f"--levels must be rungs of the ladder {allowed}")
         targets = list(args.levels)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(one, targets):
