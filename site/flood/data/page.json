@@ -1763,6 +1763,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 15,
+    "id": "c10",
+    "stage": "C10",
+    "title": "Coastal damage curves and the coastal year-loss table for buildings",
+    "verdict": "not judged"
+   },
+   {
     "checks": 7,
     "id": "c2",
     "stage": "C2",

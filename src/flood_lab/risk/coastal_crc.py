@@ -61,3 +61,36 @@ def evaluate(impact: Any, depths: np.ndarray) -> np.ndarray:
     if wet.any():
         out[wet] = np.asarray(impact.evaluate(d[wet].tolist()), float)
     return out
+
+
+# --- C10: buildings ------------------------------------------------------------------------------
+
+
+def floor_impacts(points: dict[str, Any]) -> dict[str, cf.Impact]:
+    """Building curves (depth above the first floor, m; ratio) as CRC impacts, by curve id, built
+    as ``crc_adapter.impact`` builds the curves of ``curves.yaml``."""
+    from flood_lab.risk import crc_adapter
+
+    return {
+        cid: crc_adapter.impact({"id": cid, "datum": "above first floor", "points": p})
+        for cid, p in points.items()
+    }
+
+
+def ratios(impact: Any, values: np.ndarray) -> np.ndarray:
+    """Damage ratio at every value (a depth above the first floor may be negative)."""
+    v = np.asarray(values, float)
+    if v.size == 0:
+        return np.zeros(v.shape)
+    return np.asarray(impact.evaluate(v.ravel().tolist()), float).reshape(v.shape)
+
+
+def ground_expectation(points: Any, probabilities: Sequence[float], values: Sequence[float]):
+    """Expected annual damage ratio of one building: its depth-frequency curve (depth above
+    ground at the walls on non-exceedance probability) as a ``QuantileCurve``, completed as the
+    rain pipeline completes its curves, through the building's curve written in depth above
+    ground (``Impact.tabulated``, the dry threshold and BD rules folded in)."""
+    from flood_lab.risk import crc_adapter
+
+    impact = crc_adapter.impact({"id": "building", "datum": "above ground", "points": points})
+    return expectation(impact, completed(quantile_curve(probabilities, values)))

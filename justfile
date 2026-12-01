@@ -288,6 +288,15 @@ flood-c9:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.page2
 
+# Flood lab C10: coastal damage curves and the coastal year-loss table for buildings (reads C9's
+# committed transfer functions; re-run after `just flood-c9` has read further rungs); then the
+# gallery and both pages' generated listings
+flood-c10:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c10_buildings_loss
+    uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.page2
+
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:
     uv run python -m flood_lab.gallery

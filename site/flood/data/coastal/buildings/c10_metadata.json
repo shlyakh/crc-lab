@@ -1,0 +1,28 @@
+{
+ "disclaimer":"Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+ "files":{
+  "coastal_building_eal.csv":{
+   "columns":"eal_<source>_usd: coastal expected annual loss of the 1,000 years; rain_eal_usd: the rain study's (f6/buildings.csv eal_event_table)",
+   "rows":"buildings wet on some rung or left out; every other building in the coastal sums has coastal expected annual loss 0"
+  },
+  "coastal_year_losses.csv":{
+   "columns":{
+    "buildings_wet":"buildings with at least 0.05 m at the walls",
+    "level_m":"annual-maximum still-water level used, m NAVD88 (held as 'held' says)",
+    "loss_coastal_a_curves_usd":"part from buildings whose curve comes from FAST's coastal A table",
+    "loss_riverine_curves_usd":"part from buildings that keep the riverine curve",
+    "loss_usd":"district coastal building loss, 2026 USD, buildings in the coastal sums",
+    "rain_event_id":"its run in site/flood/data/f6/annual_losses.csv (event_id)",
+    "rain_year_id":"the rain year this coastal year is paired with (C6's permutation); run id / repeat, as C6 expands the F4 catalogue",
+    "return_period_y":"1 / (1 - u)",
+    "u":"the year's stratified uniform draw (C6's, seed 20261130)"
+   },
+   "rows":"one per synthetic year (1..1000) and hazard source (low, central, high)"
+  },
+  "curve_changes.csv":{
+   "rows":"occupancy x rain curve x coastal curve, for buildings whose curve changes"
+  }
+ },
+ "generated_by":"python -m flood_lab.checks.c10_buildings_loss",
+ "transfer_functions":"9 of 11 rungs"
+}

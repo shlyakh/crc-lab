@@ -1,0 +1,182 @@
+"""C10: coastal damage curves and the coastal year-loss table for buildings."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from flood_lab.coastal import buildings as cb
+from flood_lab.coastal import buildings_loss as bl
+from flood_lab.coastal import loss
+from flood_lab.coastal.hazard import HazardCurve
+from flood_lab.risk import building_depth
+from flood_lab.risk import metrics as mx
+
+PEAKS = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)
+#: a Hazus-like curve above first floor: -4 ft (basement) to 24 ft, metres and ratios
+FT = 0.3048
+CURVE = [
+    [d * FT, r]
+    for d, r in zip(range(-4, 25), np.r_[np.full(4, 0.08), np.linspace(0.1, 0.8, 25)], strict=True)
+]
+FLAT_START = [
+    [d * FT, r]
+    for d, r in zip(range(-4, 25), np.r_[np.zeros(4), np.linspace(0.0, 0.6, 25)], strict=True)
+]
+POINTS = {"c1": CURVE, "c2": FLAT_START}
+
+
+def hazard() -> HazardCurve:
+    return HazardCurve(
+        "synthetic",
+        "test",
+        "test",
+        np.array([1.0, 10.0, 100.0, 1000.0]),
+        np.array([1.2, 2.2, 3.1, 4.3]),
+    )
+
+
+def ladder() -> cb.BuildingLadder:
+    depths = np.array(
+        [
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],  # dry
+            [0.0, 0.0, 0.03, 0.25, 0.75, 1.30],  # first wet between 2.5 and 3.0 m
+            [0.2, 0.7, 1.2, 1.7, 2.2, 2.7],  # wet at the lowest rung
+            [0.0, 0.0, 0.0, 0.0, 0.10, 0.60],  # first wet near 3.5 m
+        ]
+    )
+    return cb.BuildingLadder.from_rungs(PEAKS, depths, ["B-0", "B-1", "B-2", "B-3"])
+
+
+def buildings() -> bl.Buildings:
+    return bl.Buildings.of(
+        ladder(),
+        ffh_m=np.array([0.3, 0.6, 1.0, 0.2]),
+        basement=np.array(["N", "Y", "N", "Y"], dtype=object),
+        curve_ids=["c1", "c1", "c2", "c2"],
+        value=np.array([1e6, 2e6, 3e6, 4e6]),
+    )
+
+
+# --- curves --------------------------------------------------------------------------------------
+
+
+def test_coastal_assignment_uses_the_coastal_row_where_there_is_one_and_the_rain_curve_else():
+    lut = pd.DataFrame(
+        {"Occupancy": ["RES1", "RES1"], "SpecificOccupId": ["R11N", "R12N"], "DDF_ID": [658, 107]}
+    )
+    frame = pd.DataFrame(
+        {
+            "occupancy": ["RES1", "RES1", "COM1", "RES1", ""],
+            "storeys": [1.0, 2.0, 2.0, 5.0, 1.0],
+            "basement": ["N", "N", "N", "Y", "N"],
+            "curve_id": ["hazus_struct_129", "hazus_struct_107", "hazus_struct_217", "x", ""],
+        }
+    )
+    ids, table = bl.coastal_assignment(frame, lut)
+    assert ids == ["hazus_struct_658", "hazus_struct_107", "hazus_struct_217", "x", ""]
+    assert table == ["coastal A", "coastal A", "riverine", "riverine", "riverine"]
+
+
+def test_ground_points_reproduce_the_rain_rules_bd1_to_bd5():
+    rng = np.random.default_rng(3)
+    depth = np.r_[0.0, 0.049, 0.05, rng.uniform(0, 6, 400)]
+    for cid, ffh, flag in (("c1", 0.6, "Y"), ("c1", 0.6, "N"), ("c2", 1.4, "N"), ("c1", -0.2, "Y")):
+        pts = np.asarray(bl.ground_points(POINTS[cid], ffh, flag, cb.DRY_M))
+        assert np.all(np.diff(pts[:, 0]) > 0)
+        got = np.interp(depth, pts[:, 0], pts[:, 1])
+        p = np.asarray(POINTS[cid])
+        d = np.where(depth < cb.DRY_M, 0.0, depth)
+        at, case = building_depth.curve_depth(
+            d, np.full(d.size, ffh), np.full(d.size, flag, dtype=object), p[0, 0], p[-1, 0]
+        )
+        want = np.where(case == building_depth.Case.READ, np.interp(at, p[:, 0], p[:, 1]), 0.0)
+        near_step = np.abs(depth - (ffh + p[0, 0])) < 1e-5
+        assert np.allclose(got[~near_step], want[~near_step], atol=1e-9)
+
+
+# --- draws and levels ----------------------------------------------------------------------------
+
+
+def test_the_draws_are_c6s():
+    u, perm = bl.draws()
+    u6, perm6 = loss.draws(bl.YEARS, loss.SEED)
+    assert np.array_equal(u, u6) and np.array_equal(perm, perm6)
+
+
+def test_drawn_return_levels_reproduce_the_hazard_curve():
+    cv = hazard()
+    u, _ = bl.draws()
+    lv = bl.year_levels(cv, u)
+    for t in (10, 50, 100, 500):
+        assert bl.empirical_level(lv["level"], t) == pytest.approx(cv.level(t), abs=0.02)
+    w = np.full(u.size, 1.0 / u.size)  # the tools' 1-in-T lies at or above it
+    assert mx.tools_level(lv["level"], w, 100) >= bl.empirical_level(lv["level"], 100) - 1e-9
+
+
+def test_levels_beyond_the_curve_are_held_at_its_end_and_counted():
+    cv = HazardCurve("short", "t", "t", np.array([2.0, 10.0, 100.0]), np.array([1.0, 2.0, 3.0]))
+    u = np.array([0.1, 0.5, 0.995, 0.999])
+    lv = bl.year_levels(cv, u)
+    assert lv["level"][2] == pytest.approx(3.0) and lv["level"][3] == pytest.approx(3.0)
+    assert lv["beyond_end"].tolist() == [False, False, True, True]
+    assert lv["below_start"].tolist() == [True, False, False, False]
+    assert lv["level"][0] == pytest.approx(1.0)
+
+
+# --- losses --------------------------------------------------------------------------------------
+
+
+def test_a_buildings_loss_does_not_fall_as_the_level_rises():
+    b = buildings()
+    levels = np.linspace(0.5, 5.0, 451)
+    loss_ = b.losses(levels, POINTS)
+    assert loss_.shape == (4, levels.size)
+    assert np.all(np.diff(loss_, axis=1) >= -1e-9)
+
+
+def test_loss_is_zero_below_the_wetting_level():
+    b = buildings()
+    wl = b.ladder.wetting_levels()
+    levels = np.linspace(0.5, 5.0, 451)
+    loss_ = b.losses(levels, POINTS)
+    for j in range(4):
+        below = levels < (wl[j] if np.isfinite(wl[j]) else np.inf)
+        assert np.all(loss_[j, below] == 0.0)
+    assert np.all(loss_[0] == 0.0)
+    assert loss_[1, -1] > 0
+
+
+def test_the_table_is_reproducible():
+    b = buildings()
+    cv = hazard()
+    t1 = bl.year_table(b, cv, POINTS)
+    t2 = bl.year_table(b, cv, POINTS)
+    assert np.array_equal(t1["loss"], t2["loss"])
+    assert np.array_equal(t1["levels"]["level"], t2["levels"]["level"])
+
+
+def test_eal_of_the_table_equals_crc_integration_within_sampling_tolerance():
+    b = buildings()
+    cv = hazard()
+    table = bl.year_table(b, cv, POINTS)
+    crc = bl.crc_eal(b, cv, POINTS, cap_y=1000.0)
+    simulated = table["loss"].mean(axis=1)
+    assert crc["eal"].sum() == pytest.approx(simulated.sum(), rel=0.01)
+    assert crc["eal"][0] == 0.0
+
+
+def test_transfer_adapter_is_the_ladders_depth():
+    f = ladder()
+    xs = np.linspace(0.5, 5.0, 181)
+    want = f.depth(xs)
+    for j in range(len(f.ids)):
+        tr = bl.BuildingTransfer.of(f, j)
+        assert np.allclose([tr.depth(float(x)) for x in xs], want[j], atol=1e-12)
+
+
+def test_salt_water_divides_ratios_and_caps_at_one():
+    r = np.array([0.0, 0.1, 0.5, 0.9])
+    assert np.allclose(bl.salt(r, 0.31), [0.0, 0.1 / 0.31, 1.0, 1.0])
+    assert np.allclose(bl.salt(r, 0.8), [0.0, 0.125, 0.625, 1.0])
