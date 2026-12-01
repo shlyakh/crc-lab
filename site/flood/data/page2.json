@@ -89,10 +89,10 @@
    ]
   },
   "lede": [
-   "Every stage writes a check record with its rules, its numbers and a verdict, and every source a facts file read from its publisher: 34 records and 38 sources are in the test gallery.",
+   "Every stage writes a check record with its rules, its numbers and a verdict, and every source a facts file read from its publisher: 35 records and 38 sources are in the test gallery.",
    "The three records behind this page are listed below; the gallery shows each with its figures and the rules it was judged by."
   ],
-  "records": 34,
+  "records": 35,
   "sources": 38
  },
  "depth_scale": {

@@ -312,6 +312,16 @@ flood-c11:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.c11_buildings_combined
     uv run python -m flood_lab.gallery
 
+# C12: C10's coastal building loss run again through Oasis LMF (the rain study's route: oasislmf
+# 2.5.10 in an isolated environment, not a project dependency); re-run after `just flood-c10`
+flood-c12:
+    uv run --extra flood --with matplotlib --with oasislmf==2.5.10 python -m flood_lab.checks.c12_oasis_crosscheck
+    uv run python -m flood_lab.gallery
+
+# C12's tests that need Oasis (skipped in `just test`)
+flood-c12-test:
+    uv run --with oasislmf==2.5.10 pytest -q tests/flood/test_c12_oasis_run.py
+
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:
     uv run python -m flood_lab.gallery

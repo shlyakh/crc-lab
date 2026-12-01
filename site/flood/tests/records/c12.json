@@ -1,0 +1,969 @@
+{
+ "checks": [
+  {
+   "figures": [],
+   "name": "C10 recomputed from its year table's levels",
+   "note": "the table is written at six significant figures; this shows the buildings, curves and values handed to Oasis are C10's. Oasis's events use these levels.",
+   "passed": false,
+   "proposed": true,
+   "rule": "district loss of every year from C10's levels (C9 depth, C10 curve) against C10's year table, largest relative difference over the years and four sources",
+   "threshold": 0.0001,
+   "unit": "USD per USD",
+   "value": 0.00031062076927208446
+  },
+  {
+   "figures": [],
+   "name": "C10 recomputed from its own unrounded levels",
+   "note": "added after the check before failed on its first run, to test the cause (levels rounded to six significant figures in C10's table, coastal_questions.md Q54): largest level rounding 5.00e-06 m",
+   "passed": true,
+   "proposed": true,
+   "rule": "as the check before, with each year's level rebuilt as C10 builds it (C6's draws, the four hazard curves) instead of read from the table at six significant figures; largest relative difference over the years and four sources",
+   "threshold": 0.0001,
+   "unit": "USD per USD",
+   "value": 4.560815118006272e-06
+  },
+  {
+   "figures": [],
+   "name": "every building in the OED export",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "buildings of C10's sums with a loss on some rung that are missing from the rain study's OED export",
+   "threshold": 0,
+   "unit": "buildings",
+   "value": 0
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "expected annual loss within 5%: central, gauge below 10 years",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Oasis's average annual loss (bins: depth 0.1 m, damage 0.01) against C10's, relative",
+   "threshold": [
+    -0.05,
+    0.05
+   ],
+   "unit": "USD per USD",
+   "value": 0.0002780523304004765
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "expected annual loss within 5%: central (CHS mean)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Oasis's average annual loss (bins: depth 0.1 m, damage 0.01) against C10's, relative",
+   "threshold": [
+    -0.05,
+    0.05
+   ],
+   "unit": "USD per USD",
+   "value": 0.0027715533614612107
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "expected annual loss within 5%: low (FEMA K-49, gauge below 10 years)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Oasis's average annual loss (bins: depth 0.1 m, damage 0.01) against C10's, relative",
+   "threshold": [
+    -0.05,
+    0.05
+   ],
+   "unit": "USD per USD",
+   "value": 0.002591007017934896
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "expected annual loss within 5%: high (CHS 95% limit)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Oasis's average annual loss (bins: depth 0.1 m, damage 0.01) against C10's, relative",
+   "threshold": [
+    -0.05,
+    0.05
+   ],
+   "unit": "USD per USD",
+   "value": -0.0028726728907966055
+  },
+  {
+   "figures": [],
+   "name": "Oasis equals the same bins in numpy",
+   "note": "Oasis holds losses in float32; a pass puts the whole difference to C10 on the bins",
+   "passed": true,
+   "proposed": true,
+   "rule": "Oasis's average annual loss and 1-in-10, 100, 1,000-year losses against oasis_model.binned_loss with the same bins, largest relative difference over every Oasis run",
+   "threshold": 1e-05,
+   "unit": "USD per USD",
+   "value": 3.4769596065892946e-07
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "difference shrinks with finer bins",
+   "note": "finest bins: central_gauge 1.30e-04, central 7.97e-05",
+   "passed": true,
+   "proposed": false,
+   "rule": "|Oasis - C10| / C10 for the two central sources at depth bins 0.5, 0.25, 0.1, 0.05, 0.02 m (damage bins 0.1, 0.05, 0.01, 0.005, 0.002): does not grow as the bins get finer",
+   "threshold": "each value at or below the one before",
+   "unit": "USD per USD",
+   "value": {
+    "central": [
+     0.33576994520832104,
+     0.090317464030155,
+     0.0027715533614612107,
+     0.0023659307654914836,
+     7.965693371853444e-05
+    ],
+    "central_gauge": [
+     0.12730197744744143,
+     0.03742375189905822,
+     0.0002780523304004765,
+     0.00014796804400847867,
+     0.00012975006747125364
+    ]
+   }
+  }
+ ],
+ "created_at": "2026-12-01T21:44:11Z",
+ "figures": [
+  "docs/flood/figures/c12/exceedance.png",
+  "docs/flood/figures/c12/eal_and_bins.png"
+ ],
+ "id": "c12",
+ "inputs": [
+  {
+   "bytes": 327243,
+   "path": "site/flood/data/coastal/buildings/coastal_year_losses.csv",
+   "sha256": "9fcf1986e8cb1fa24f1fa5ab06c79cb49474a852a40c8cfc080389b06f58bbb0",
+   "url": ""
+  },
+  {
+   "bytes": 205146,
+   "path": "site/flood/data/coastal/buildings/coastal_building_eal.csv",
+   "sha256": "c0d8c304d1ff1195c173f33e50857a24b6e88b0d75ae2da03a2e6fc36de28b63",
+   "url": ""
+  },
+  {
+   "bytes": 2939017,
+   "path": "site/flood/data/coastal/buildings/transfer_functions.csv",
+   "sha256": "5d7ac697ef61218bf1cdc488446992a9e0baa10d92f1b960c615d4c5155c4a2a",
+   "url": ""
+  },
+  {
+   "bytes": 100048,
+   "path": "site/flood/tests/records/c10.json",
+   "sha256": "7bd182443d513a3728058a1a95eddb8a25eac3de88e31e9832a3df1a0741af6a",
+   "url": ""
+  },
+  {
+   "bytes": 5811602,
+   "path": "site/flood/data/assets_oed.csv",
+   "sha256": "1ea90d67871a479ccbc0d6bad05da7c2dd831ebf8d9ea03ed7d254cef10260f1",
+   "url": ""
+  },
+  {
+   "bytes": 7308548,
+   "path": "site/flood/data/exposures.csv",
+   "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Oasis LMF cross-check of C10's coastal building loss (plan C12), on the rain study's route: oasislmf==2.5.10 in an isolated uv environment (as just event-loss-crosscheck), synthetic years of equal weight. Event i is C10's synthetic year i, alone in period i; intensity is the depth at each building (C9's transfer function at C10's level of the year, dry below 0.05 m); each building has its own vulnerability (its C10 curve with the first-floor and basement rules, read at the middle of each depth bin, probability 1 on one damage bin); exposure is the OED export's buildings with C10's 2026 values. Oasis: evepy | gulmc -S0 (mean only, no sampling) | summarypy, then aalpy and lecpy.",
+  "The bins were fixed before any run (depth 0.1 m, damage 0.01, judged) and a series of bins was run around them; nothing was chosen to reach the 5% rule.",
+  "Cause of the difference: the bins. numpy with the same bins (oasis_model.binned_loss) gives Oasis's numbers to float32 precision, so the difference to C10 is the binning; numbers.by_source.*.decomposition_usd splits it into the depth bins (curve read at the bin middle) and the damage bins (ratio replaced by its bin middle), and the series shows it shrinking as the bins get finer.",
+  "Exceedance: Oasis lists every period with a loss at return period 1000 / k; at 10, 100 and 1,000 years that is the 100th, 10th and 1st largest year, the same rank as the tools' 1-in-T of C10 (risk.metrics.tools_level), so the two are compared directly.",
+  "Exposure: the OED export's BuildingTIV is the NSI value at August 2025 prices and is empty where a value was substituted; Oasis carries C10's 2026 values instead (numbers.buildings).",
+  "The first control (C10 recomputed from its table's levels) failed on the first run: the table writes levels at six significant figures, and in years whose loss is small a few millionths of a metre move a building across the dry threshold or a curve step. With the levels rebuilt as C10 builds them the same recomputation agrees within the table's own rounding (the next check; coastal_questions.md Q54). Oasis's events keep the table's levels; their effect on expected annual loss is in numbers.by_source.*.decomposition_usd.c10_table_rounding_usd.",
+  "The difference does not move smoothly with the bins: for 'central' (same bins in numpy) it is +33.58% at 0.5 m, +9.03% at 0.25 m, +0.28% at 0.1 m, -0.24% at 0.05 m, +0.01% at 0.02 m; a bin middle can lie on either side of a curve step, so the sign can change.",
+  "Still water only; waves excluded. Screening grade.",
+  "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+ ],
+ "numbers": {
+  "bins": {
+   "primary": {
+    "damage": 0.01,
+    "depth_m": 0.1
+   },
+   "rule": "a depth stands for the middle of its bin (0.0 to w is bin 1); the curve is read there (0 if the middle is below the dry threshold); the ratio stands for the middle of its damage bin; bin 1 of damage is no damage",
+   "series": [
+    {
+     "damage": 0.1,
+     "depth_m": 0.5
+    },
+    {
+     "damage": 0.05,
+     "depth_m": 0.25
+    },
+    {
+     "damage": 0.01,
+     "depth_m": 0.1
+    },
+    {
+     "damage": 0.005,
+     "depth_m": 0.05
+    },
+    {
+     "damage": 0.002,
+     "depth_m": 0.02
+    }
+   ]
+  },
+  "buildings": {
+   "buildings": 1782,
+   "c10_value_of_those_buildings_usd": 8397200742.636067,
+   "missing_from_oed_export": 0,
+   "note": "Oasis's coverages carry C10's 2026 values (exposures.csv value_mid_usd_2026); the OED export's BuildingTIV is the same NSI value at August 2025 prices and is empty where the value was substituted, so it is shown here and not used",
+   "oed_building_tiv_buildings": 1241,
+   "oed_building_tiv_usd": 8176670306.0,
+   "value_c10_against_eal_table_largest_relative_difference": 4.8487479331633105e-06,
+   "value_c10_usd": 9674988745.608797
+  },
+  "by_source": {
+   "central": {
+    "c10_eal_usd": 12171716.438390426,
+    "decomposition_usd": {
+     "c10_eal_usd": 12171716.438390426,
+     "c10_recomputed_eal_usd": 12171713.855225971,
+     "c10_table_rounding_usd": -2.583164455369115,
+     "damage_bins_usd": 8444.284289481118,
+     "depth_bins_only_usd": 25292.298135939986,
+     "oasis_beyond_the_bins_usd": 0.5623486079275608
+    },
+    "difference": 0.0027715533614612107,
+    "label": "central (CHS mean)",
+    "not_run_reason": "",
+    "oasis_eal_usd": 12205451.0,
+    "run": true
+   },
+   "central_gauge": {
+    "c10_eal_usd": 9276551.633200308,
+    "decomposition_usd": {
+     "c10_eal_usd": 9276551.633200308,
+     "c10_recomputed_eal_usd": 9276541.504114512,
+     "c10_table_rounding_usd": -10.12908579595387,
+     "damage_bins_usd": -3205.012297907844,
+     "depth_bins_only_usd": 5794.025840261951,
+     "oasis_beyond_the_bins_usd": 0.4823431335389614
+    },
+    "difference": 0.0002780523304004765,
+    "label": "central, gauge below 10 years",
+    "not_run_reason": "",
+    "oasis_eal_usd": 9279131.0,
+    "run": true
+   },
+   "high": {
+    "c10_eal_usd": 62342313.07271354,
+    "decomposition_usd": {
+     "c10_eal_usd": 62342313.07271354,
+     "c10_recomputed_eal_usd": 62342301.91662867,
+     "c10_table_rounding_usd": -11.15608486533165,
+     "damage_bins_usd": -154519.05031632632,
+     "depth_bins_only_usd": -24561.359093397856,
+     "oasis_beyond_the_bins_usd": 2.492781050503254
+    },
+    "difference": -0.0028726728907966055,
+    "label": "high (CHS 95% limit)",
+    "not_run_reason": "",
+    "oasis_eal_usd": 62163224.0,
+    "run": true
+   },
+   "low": {
+    "c10_eal_usd": 7300397.119828812,
+    "decomposition_usd": {
+     "c10_eal_usd": 7300397.119828812,
+     "c10_recomputed_eal_usd": 7300393.581002161,
+     "c10_table_rounding_usd": -3.538826650939882,
+     "damage_bins_usd": 17036.20545143541,
+     "depth_bins_only_usd": 1882.2105099726468,
+     "oasis_beyond_the_bins_usd": 0.5030364310368896
+    },
+    "difference": 0.002591007017934896,
+    "label": "low (FEMA K-49, gauge below 10 years)",
+    "not_run_reason": "",
+    "oasis_eal_usd": 7319312.5,
+    "run": true
+   }
+  },
+  "hazard_sources": {
+   "labels": {
+    "central": "central (CHS mean)",
+    "central_gauge": "central, gauge below 10 years",
+    "high": "high (CHS 95% limit)",
+    "low": "low (FEMA K-49, gauge below 10 years)"
+   },
+   "order": [
+    "central_gauge",
+    "central",
+    "low",
+    "high"
+   ]
+  },
+  "oasis_commands": [
+   "csvtobin footprint -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.bin -x /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.idx -m 7",
+   "csvtobin vulnerability -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/vulnerability.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/vulnerability.bin -d 11",
+   "csvtobin damagebin -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/damage_bin_dict.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/damage_bin_dict.bin",
+   "csvtobin items -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/items.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/items.bin",
+   "csvtobin coverages -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/coverages.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/coverages.bin",
+   "csvtobin eve -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/events.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/events.bin",
+   "csvtobin occurrence -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/occurrence.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/occurrence.bin -P 1000",
+   "csvtobin gul_summary_xref -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/gul_summary_xref.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/gul_summary_xref.bin",
+   "evepy 1 1 -n | gulmc -S0 -a0 -L0 | summarypy -m -t gul -1 work/gul_S1_summary/P1.bin",
+   "aalpy -K gul_S1_summary -a output/aal.csv",
+   "lecpy -K gul_S1_summary -O output/ept.csv -F -f"
+  ],
+  "run_seconds": {
+   "check_total": 154.30621995800175,
+   "per_run": {
+    "central": {
+     "d0.02_g0.002": {
+      "loss": 2.9398295840073843,
+      "prepare": 9.48893875000067
+     },
+     "d0.05_g0.005": {
+      "loss": 2.7917967919784132,
+      "prepare": 9.17340779202641
+     },
+     "d0.1_g0.01": {
+      "loss": 2.8153212499746587,
+      "prepare": 9.416944625001634
+     },
+     "d0.25_g0.05": {
+      "loss": 2.988294125010725,
+      "prepare": 9.421378291997826
+     },
+     "d0.5_g0.1": {
+      "loss": 2.850905416009482,
+      "prepare": 9.288981708989013
+     }
+    },
+    "central_gauge": {
+     "d0.02_g0.002": {
+      "loss": 3.0620989589951932,
+      "prepare": 9.780987833015388
+     },
+     "d0.05_g0.005": {
+      "loss": 2.8670612090209033,
+      "prepare": 9.105082082998706
+     },
+     "d0.1_g0.01": {
+      "loss": 2.757514875003835,
+      "prepare": 9.558535874995869
+     },
+     "d0.25_g0.05": {
+      "loss": 2.7386914580129087,
+      "prepare": 9.432196709007258
+     },
+     "d0.5_g0.1": {
+      "loss": 3.4822306250280235,
+      "prepare": 10.076350708986865
+     }
+    },
+    "high": {
+     "d0.1_g0.01": {
+      "loss": 2.7078702499857172,
+      "prepare": 9.480910250014858
+     }
+    },
+    "low": {
+     "d0.1_g0.01": {
+      "loss": 2.629423082980793,
+      "prepare": 9.201768667000579
+     }
+    }
+   }
+  },
+  "tried": [
+   "import oasislmf in this environment (oasislmf==2.5.10 via uv run --with): ok"
+  ],
+  "years": 1000
+ },
+ "parameters": [
+  {
+   "name": "synthetic years",
+   "source": "C6's FR-8 years (C10's table)",
+   "tag": "I",
+   "value": 1000
+  },
+  {
+   "name": "expected annual loss limit, relative",
+   "source": "plan C12",
+   "tag": "I",
+   "value": 0.05
+  },
+  {
+   "name": "Oasis version",
+   "source": "justfile event-loss-crosscheck",
+   "tag": "I",
+   "value": "oasislmf==2.5.10"
+  },
+  {
+   "name": "judged bins (depth m, damage)",
+   "source": "fixed before the run",
+   "tag": "P",
+   "value": [
+    0.1,
+    0.01
+   ]
+  },
+  {
+   "name": "bin series",
+   "source": "fixed before the run",
+   "tag": "P",
+   "value": [
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.1,
+     0.01
+    ],
+    [
+     0.05,
+     0.005
+    ],
+    [
+     0.02,
+     0.002
+    ]
+   ]
+  },
+  {
+   "name": "float32 tolerance, relative",
+   "source": "Oasis OASIS_FLOAT f4",
+   "tag": "P",
+   "value": 1e-05
+  },
+  {
+   "name": "C10 table rounding, relative",
+   "source": "six significant figures",
+   "tag": "P",
+   "value": 0.0001
+  },
+  {
+   "name": "time box for Oasis runs, s",
+   "source": "C12 brief",
+   "tag": "P",
+   "value": 1200
+  }
+ ],
+ "passed": false,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "oasislmf": "2.5.10",
+  "python": "3.12.11"
+ },
+ "stage": "C12",
+ "tables": {
+  "bins": {
+   "columns": [
+    "hazard_source",
+    "depth_bin_m",
+    "damage_bin",
+    "oasis_eal_usd",
+    "oasis_difference",
+    "same_bins_numpy_eal_usd",
+    "same_bins_numpy_difference",
+    "depth_bins_only_eal_usd",
+    "depth_bins_only_difference",
+    "seconds_prepare",
+    "seconds_loss",
+    "footprint_rows",
+    "vulnerability_rows"
+   ],
+   "note": "differences relative to C10's expected annual loss",
+   "rows": [
+    [
+     "central_gauge",
+     0.5,
+     0.1,
+     10457475.0,
+     0.12730197744744143,
+     10457475.034310648,
+     0.12730198114608396,
+     9407364.92716722,
+     0.014101500119800723,
+     10.076350708986865,
+     3.4822306250280235,
+     11437,
+     12474
+    ],
+    [
+     "central_gauge",
+     0.25,
+     0.05,
+     9623715.0,
+     0.03742375189905822,
+     9623715.17241714,
+     0.03742377048539789,
+     9323538.288877415,
+     0.005065099353184579,
+     9.432196709007258,
+     2.7386914580129087,
+     11437,
+     24948
+    ],
+    [
+     "central_gauge",
+     0.1,
+     0.01,
+     9279131.0,
+     0.0002780523304004765,
+     9279130.517656866,
+     0.0002780003344484664,
+     9282335.529954774,
+     0.0006234964222875366,
+     9.558535874995869,
+     2.757514875003835,
+     11437,
+     62370
+    ],
+    [
+     "central_gauge",
+     0.05,
+     0.005,
+     9275179.0,
+     -0.00014796804400847867,
+     9275179.567787685,
+     -0.00014790683724685532,
+     9283598.479715925,
+     0.0007596407365853596,
+     9.105082082998706,
+     2.8670612090209033,
+     11437,
+     122958
+    ],
+    [
+     "central_gauge",
+     0.02,
+     0.002,
+     9275348.0,
+     -0.00012975006747125364,
+     9275348.286638737,
+     -0.00012971916819444704,
+     9276672.09983882,
+     1.2986144342678239e-05,
+     9.780987833015388,
+     3.0620989589951932,
+     11437,
+     306504
+    ],
+    [
+     "central",
+     0.5,
+     0.1,
+     16258613.0,
+     0.33576994520832104,
+     16258612.939095967,
+     0.33576994020458684,
+     12428153.408622675,
+     0.021068266873473043,
+     9.288981708989013,
+     2.850905416009482,
+     22631,
+     12474
+    ],
+    [
+     "central",
+     0.25,
+     0.05,
+     13271035.0,
+     0.090317464030155,
+     13271035.455169974,
+     0.09031750142586466,
+     12281078.354203155,
+     0.008984921425526638,
+     9.421378291997826,
+     2.988294125010725,
+     22631,
+     24948
+    ],
+    [
+     "central",
+     0.1,
+     0.01,
+     12205451.0,
+     0.0027715533614612107,
+     12205450.437651392,
+     0.0027715071602035023,
+     12197006.153361911,
+     0.0020777443427550716,
+     9.416944625001634,
+     2.8153212499746587,
+     22631,
+     62370
+    ],
+    [
+     "central",
+     0.05,
+     0.005,
+     12142919.0,
+     -0.0023659307654914836,
+     12142919.442397984,
+     -0.002365894419098928,
+     12183985.557639917,
+     0.0010080023891119727,
+     9.17340779202641,
+     2.7917967919784132,
+     22631,
+     122958
+    ],
+    [
+     "central",
+     0.02,
+     0.002,
+     12172686.0,
+     7.965693371853444e-05,
+     12172685.386584776,
+     7.96065369460182e-05,
+     12174783.786411313,
+     0.00025200620113136854,
+     9.48893875000067,
+     2.9398295840073843,
+     22631,
+     306504
+    ],
+    [
+     "low",
+     0.5,
+     0.1,
+     null,
+     null,
+     8728645.020800222,
+     0.19563975459528168,
+     7445999.338760136,
+     0.019944424466423836,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "low",
+     0.25,
+     0.05,
+     null,
+     null,
+     7613248.645878842,
+     0.04285404217262175,
+     7305376.396848344,
+     0.0006820556385909534,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "low",
+     0.1,
+     0.01,
+     7319312.5,
+     0.002591007017934896,
+     7319311.996963569,
+     0.0025909381125832033,
+     7302275.791512134,
+     0.00025733828618980115,
+     9.201768667000579,
+     2.629423082980793,
+     9781,
+     49896
+    ],
+    [
+     "low",
+     0.05,
+     0.005,
+     null,
+     null,
+     7292841.8609628165,
+     -0.001034910668828451,
+     7302903.698092497,
+     0.0003433482073018905,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "low",
+     0.02,
+     0.002,
+     null,
+     null,
+     7298875.613840205,
+     -0.00020841414016705727,
+     7301458.982929458,
+     0.00014545278609048648,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "high",
+     0.5,
+     0.1,
+     null,
+     null,
+     67070337.89500286,
+     0.0758397401260159,
+     62626048.95751482,
+     0.004551256936365923,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "high",
+     0.25,
+     0.05,
+     null,
+     null,
+     61525099.42210916,
+     -0.013108491012375774,
+     62274306.16853557,
+     -0.0010908627034523198,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "high",
+     0.1,
+     0.01,
+     62163224.0,
+     -0.0028726728907966055,
+     62163221.50721895,
+     -0.0028727128761761598,
+     62317740.557535276,
+     -0.0003941546915271303,
+     9.480910250014858,
+     2.7078702499857172,
+     75461,
+     80190
+    ],
+    [
+     "high",
+     0.05,
+     0.005,
+     null,
+     null,
+     62273488.513129,
+     -0.0011039782804379025,
+     62344869.46008152,
+     4.1005654778914375e-05,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "high",
+     0.02,
+     0.002,
+     null,
+     null,
+     62323096.20330298,
+     -0.0003082476164807321,
+     62339259.24466968,
+     -4.898483699656549e-05,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  "exceedance": {
+   "columns": [
+    "hazard_source",
+    "return_period_y",
+    "c10_usd",
+    "oasis_usd",
+    "difference",
+    "same_bins_numpy_usd"
+   ],
+   "note": "aggregate exceedance, mean damage (Oasis EPCalc 1, EPType 3); C10's is the tools' 1-in-T of its year table",
+   "rows": [
+    [
+     "central_gauge",
+     10,
+     34377500.0,
+     34414076.0,
+     0.0010639517126027197,
+     34414079.91535504
+    ],
+    [
+     "central_gauge",
+     100,
+     132838000.0,
+     133125432.0,
+     0.0021637784368930576,
+     133125467.7548581
+    ],
+    [
+     "central_gauge",
+     1000,
+     901752000.0,
+     898068800.0,
+     -0.0040844932974919935,
+     898068750.5020205
+    ],
+    [
+     "central",
+     10,
+     34377500.0,
+     34414076.0,
+     0.0010639517126027197,
+     34414079.91535504
+    ],
+    [
+     "central",
+     100,
+     132838000.0,
+     133125432.0,
+     0.0021637784368930576,
+     133125467.7548581
+    ],
+    [
+     "central",
+     1000,
+     901752000.0,
+     898068800.0,
+     -0.0040844932974919935,
+     898068750.5020205
+    ],
+    [
+     "low",
+     10,
+     18320900.0,
+     17950256.0,
+     -0.0202306655240736,
+     17950256.31104514
+    ],
+    [
+     "low",
+     100,
+     128829000.0,
+     127375072.0,
+     -0.011285719830162463,
+     127375077.30624843
+    ],
+    [
+     "low",
+     1000,
+     375207000.0,
+     375268704.0,
+     0.0001644532218215545,
+     375268604.606516
+    ],
+    [
+     "high",
+     10,
+     97027300.0,
+     96565824.0,
+     -0.004756145950675738,
+     96565820.93045184
+    ],
+    [
+     "high",
+     100,
+     389921000.0,
+     393409408.0,
+     0.008946448126671813,
+     393409403.7300786
+    ],
+    [
+     "high",
+     1000,
+     1897260000.0,
+     1900374272.0,
+     0.0016414576810769215,
+     1900374576.5417943
+    ]
+   ]
+  },
+  "expected_annual_loss": {
+   "columns": [
+    "hazard_source",
+    "label",
+    "c10_eal_usd",
+    "oasis_eal_usd",
+    "difference",
+    "same_bins_numpy_eal_usd",
+    "depth_bins_only_eal_usd",
+    "c10_recomputed_eal_usd",
+    "oasis"
+   ],
+   "note": "bins: depth 0.1 m, damage 0.01; 2026 USD",
+   "rows": [
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     9276551.633200308,
+     9279131.0,
+     0.0002780523304004765,
+     9279130.517656866,
+     9282335.529954774,
+     9276541.504114512,
+     "run"
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     12171716.438390426,
+     12205451.0,
+     0.0027715533614612107,
+     12205450.437651392,
+     12197006.153361911,
+     12171713.855225971,
+     "run"
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     7300397.119828812,
+     7319312.5,
+     0.002591007017934896,
+     7319311.996963569,
+     7302275.791512134,
+     7300393.581002161,
+     "run"
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     62342313.07271354,
+     62163224.0,
+     -0.0028726728907966055,
+     62163221.50721895,
+     62317740.557535276,
+     62342301.91662867,
+     "run"
+    ]
+   ]
+  }
+ },
+ "title": "Oasis LMF cross-check of the coastal building loss"
+}
