@@ -143,7 +143,9 @@ Solver set, per year (5–95%); definitions in `docs/algorithms.md` §31.
   of 40. At 1 of 12 sensors, (c) missed none but paid in 13 years without a loss year. The depth indices agree with loss partly by construction, as both come
   from the same modelled depths.
 - **Coverage ratio** = expected payout in loss years / expected loss (EAL $88.9 M). It falls from 0.77–1.03 at
-  10 years to 0.46–0.66 here: fewer years pay.
+  10 years to 0.46–0.61 here for the four main indices (0.56, 0.46, 0.61 and 0.58 in the table of
+  framings below; an earlier text gave 0.46–0.66, written before index (c) moved to 2 of 12): fewer
+  years pay.
 - **RMSE of payout against loss** ranks payout options in Steinmann et al. (survey §5, unverified). It is a
   labelled comparison only.
 - **10-year sensitivity** (loss year $31.35 M): false-negative rates (a) 0.009, (b) 0.00, (c) 0.50, (d) 0.20;
@@ -437,8 +439,11 @@ line says who would set the value in a real cover, and from what.
 - **Index (d) no longer pays on 2023-09-29.** 36.6 mm is below the 25-year trigger of 39.5 mm. Its recall
   against the fused label halves, from 0.22 to 0.11.
 - **Pure premiums fall** with the rarer trigger. Solver set, (a) to (d): $50.7 M, $43.9 M, $62.3 M and
-  $53.3 M, against $73.8 M, $70.8 M, $62.3 M and $96.9 M at 10 years.
-- **Coverage ratios fall**, from 0.70–1.03 to 0.46–0.66. **Shortfall rises**, from $18–29 M to $29–45 M
+  $53.3 M, against $73.8 M, $70.8 M, $62.3 M and $96.9 M at 10 years. The $62.3 M for (c) is index (c)
+  at 1 of 12 sensors, as it stood at CH-36, which is why it is the same in both lists; since CH-37 the
+  main index (c) is 2 of 12 and its pure premium is $54.8 M (table "Pure premium, solver set" above).
+- **Coverage ratios fall**, from 0.70–1.03 to 0.46–0.66 as written at CH-36 (0.46–0.61 for the main
+  indices since CH-37, see above). **Shortfall rises**, from $18–29 M to $29–45 M
   a year. These are measured against a different loss year ($698 M instead of $31.35 M).
 - **(b) misses more loss years.** Its false-negative rate is 0.20 (0.06–0.33), against 0.00 at 10 years.
 - **(c) cannot sit exactly at the common frequency.** At 2 of 12 sensors it pays in 3.9% of years, against
