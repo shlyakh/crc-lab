@@ -160,6 +160,8 @@ check("the test gallery opens and shows the FP10 record", await ev("!!document.g
 check("the gallery's C2 card lists its failed condition first, with both numbers", c2Ground.test(await ev("document.querySelector('#record-c2 .conditions li').textContent")));
 await ev("document.getElementById('record-c2').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-c2.png`, Buffer.from(s.result.data, "base64")); }
 await ev("document.getElementById('record-f3-model').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-f3-model.png`, Buffer.from(s.result.data, "base64")); }
+// a link to a section that is drawn after load must still land on it
+for (const id of ["coastal", "checks"]) { await send("Page.navigate", { url: "about:blank" }); await sleep(200); await send("Page.navigate", { url: URL + "#" + id }); await sleep(3500); const top = await ev(`document.getElementById('${id}').getBoundingClientRect().top`); check(`the address #${id} opens on that section`, top > -40 && top < 160, top); }
 check("no console messages or script errors", messages.length === 0, messages);
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

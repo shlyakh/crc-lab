@@ -4,6 +4,17 @@
 // above it are drawn exactly as before.
 import { $, esc } from "./charts.js";
 
+// A link such as "#coastal" names a section that is drawn after the page loads, so the browser
+// finds nothing to scroll to. Read the anchor before anything rewrites the address, and scroll
+// to it once both scripts have drawn (and again after the figures above it have taken their height).
+const ANCHOR = /^[A-Za-z][\w-]*$/.test(location.hash.slice(1)) ? location.hash.slice(1) : "";
+async function toAnchor() {
+  if (!ANCHOR) return;
+  for (let i = 0; i < 60 && !document.body.dataset.ready && !document.body.dataset.error; i++) await new Promise((r) => setTimeout(r, 100));
+  const jump = () => document.getElementById(ANCHOR)?.scrollIntoView();
+  jump(); setTimeout(jump, 400); setTimeout(jump, 1200);
+}
+
 const tagged = (t) => esc(t).replaceAll("[P]", '<span class="tag">[P]</span>');
 const badge = (v) => `<span class="badge ${v === "pass" ? "pass" : v === "fail" ? "fail" : "none"}">${esc(v)}</span>`;
 
@@ -86,4 +97,4 @@ async function main() {
     <p class="disclaimer" id="coastal-disclaimer">${esc(D.disclaimer)}</p>`;
   document.body.dataset.coastal = "1";
 }
-main();
+main().finally(toAnchor);
