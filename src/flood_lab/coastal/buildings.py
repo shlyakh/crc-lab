@@ -4,7 +4,13 @@ Depth at a building is the rain study's rule D-1, unchanged: the deepest readabl
 2 m band around its walls (``hazard.at_assets.building_wall_depths``) on the depth raster that
 ``at_assets.masked_depth`` makes from a run's ``zsmax.tif``. A coastal run is read exactly as a
 rain run is (same model, same grid, same masks: cells mostly under roofs and cells holding water
-from the start are not read). Coastal and rain depths at a building are therefore the same measure.
+from the start are not read).
+
+* **Foreshore rule (decision D5)** [P]: for coastal depth, band pixels whose ground lies below the
+  foreshore level (NOAA's 1.01-year level at The Battery, ``buildings_loss.foreshore_level``) are
+  not read either (``foreshore``); the rain rule alone is kept as a comparison. A building whose
+  band then has no readable pixel is "not read". The median-ground depth (``band_level`` less
+  ``band_ground``'s median, ``median_ground_depth``) is a sensitivity only.
 
 * **Transfer function** (plan C9 step 3): from the peak still-water level at the river boundary to
   depth at the building's walls, linear between rungs.
@@ -189,24 +195,37 @@ def table_text(ladder: BuildingLadder, doitt_ids, extra: dict[str, np.ndarray]) 
         row = [ladder.ids[i], doitt_ids[i], str(bool(read[i]))]
         row += [_fmt(v) for v in ladder.depths[i]]
         row += [_fmt(wl[i]), str(bool(low[i])), _fmt(fall[i]) if read[i] else ""]
-        row += [_fmt(v[i]) for v in extra.values()]
+        row += [
+            str(int(v[i])) if np.issubdtype(np.asarray(v).dtype, np.integer) else _fmt(v[i])
+            for v in extra.values()
+        ]
         writer.writerow(row)
     return buffer.getvalue()
 
 
-def read_table_text(text: str, dry_m: float = DRY_M) -> BuildingLadder:
+#: column prefixes of the committed table: the headline rule (D-1 with the foreshore rule D5),
+#: the rain rule D-1 alone (comparison) and the median-ground sensitivity
+PREFIX = "depth_m_at_"
+PREFIX_D1 = "rule_d1_depth_m_at_"
+PREFIX_MEDIAN = "median_ground_depth_m_at_"
+
+
+def read_table_text(text: str, dry_m: float = DRY_M, prefix: str = PREFIX) -> BuildingLadder:
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
         raise ValueError("the table has no rows")
-    cols = [c for c in rows[0] if c.startswith("depth_m_at_")]
+    cols = [c for c in rows[0] if c.startswith(prefix)]
+    if not cols:
+        raise ValueError(f"the table has no column {prefix}*")
     peaks = [int(c.rsplit("_", 1)[1]) / 100 for c in cols]
     depths = [[float(r[c]) if r[c] else np.nan for c in cols] for r in rows]
     return BuildingLadder.from_rungs(peaks, depths, [r["LocNumber"] for r in rows], dry_m)
 
 
-def load(path: Path, dry_m: float = DRY_M) -> BuildingLadder:
-    """The transfer functions of every building from the committed table."""
-    return read_table_text(Path(path).read_text(encoding="utf-8"), dry_m)
+def load(path: Path, dry_m: float = DRY_M, prefix: str = PREFIX) -> BuildingLadder:
+    """The transfer functions of every building from the committed table (``prefix`` picks the
+    depth rule: ``PREFIX`` the headline, ``PREFIX_D1`` or ``PREFIX_MEDIAN`` the comparisons)."""
+    return read_table_text(Path(path).read_text(encoding="utf-8"), dry_m, prefix)
 
 
 # --- reading runs -----------------------------------------------------------------------------
@@ -250,6 +269,69 @@ def band_stats(depth: np.ndarray, labels: np.ndarray, n: int) -> tuple[np.ndarra
         flat, weights=(np.nan_to_num(depth, nan=0.0) >= DRY_M).ravel(), minlength=n + 1
     )
     return best[1:], wet[1:].astype(np.int64)
+
+
+def foreshore(ground: np.ndarray, foreshore_m: float) -> np.ndarray:
+    """Decision D5 [P]: pixels whose ground lies below the foreshore level (ground the sea covers
+    in an ordinary year). They are not read for coastal depth at a building, as the rain route
+    does not read cells holding water from the start. NaN ground is left to the other masks."""
+    g = np.asarray(ground, float)
+    return np.isfinite(g) & (g < float(foreshore_m))
+
+
+def band_ground(ground: np.ndarray, labels: np.ndarray, n: int) -> dict[str, np.ndarray]:
+    """Per footprint, over the readable pixels of its band (``labels``): count, lowest, median
+    ground (m; NaN when the band has none)."""
+    flat = labels.ravel()
+    on = flat > 0
+    lab = flat[on]
+    g = np.asarray(ground, float).ravel()[on]
+    count = np.bincount(lab, minlength=n + 1)[1:]
+    low = np.full(n + 1, np.inf)
+    np.minimum.at(low, lab, g)
+    low = np.where(np.isinf(low), np.nan, low)[1:]
+    med = np.full(n, np.nan)
+    if lab.size:
+        order = np.lexsort((g, lab))
+        ls, gs = lab[order], g[order]
+        starts = np.searchsorted(ls, np.arange(1, n + 1), side="left")
+        ends = np.searchsorted(ls, np.arange(1, n + 1), side="right")
+        k = ends - starts
+        has = k > 0
+        lo = starts[has] + (k[has] - 1) // 2
+        hi = starts[has] + k[has] // 2
+        med[has] = (gs[lo] + gs[hi]) / 2
+    return {"pixels": count.astype(np.int64), "lowest_m": low, "median_m": med}
+
+
+def band_level(depth: np.ndarray, ground: np.ndarray, labels: np.ndarray, n: int) -> np.ndarray:
+    """Per footprint, the median peak water level (depth + ground, m NAVD88) of the readable
+    band pixels at least ``DRY_M`` deep; NaN when none is (as ``sites.site_level``)."""
+    d = np.nan_to_num(np.asarray(depth, float), nan=0.0).ravel()
+    flat = labels.ravel()
+    wet = (flat > 0) & (d >= DRY_M)
+    lab = flat[wet]
+    z = d[wet] + np.asarray(ground, float).ravel()[wet]
+    out = np.full(n, np.nan)
+    if lab.size:
+        order = np.lexsort((z, lab))
+        ls, zs = lab[order], z[order]
+        starts = np.searchsorted(ls, np.arange(1, n + 1), side="left")
+        ends = np.searchsorted(ls, np.arange(1, n + 1), side="right")
+        k = ends - starts
+        has = k > 0
+        out[has] = (zs[starts[has] + (k[has] - 1) // 2] + zs[starts[has] + k[has] // 2]) / 2
+    return out
+
+
+def median_ground_depth(level_m: np.ndarray, ground_median_m: np.ndarray) -> np.ndarray:
+    """Sensitivity of D5: the substation-style depth, the band's median wet water level less the
+    band's median ground, floored at 0; 0 when no band pixel is wet, NaN when the band has no
+    readable pixel."""
+    lv = np.asarray(level_m, float)
+    g = np.asarray(ground_median_m, float)
+    d = np.where(np.isfinite(lv), np.maximum(lv - g, 0.0), 0.0)
+    return np.where(np.isfinite(g), d, np.nan)
 
 
 def replay_agreement(

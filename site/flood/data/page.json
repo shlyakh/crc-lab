@@ -1763,7 +1763,7 @@
     "verdict": "pass"
    },
    {
-    "checks": 15,
+    "checks": 16,
     "id": "c10",
     "stage": "C10",
     "title": "Coastal damage curves and the coastal year-loss table for buildings",
@@ -1812,7 +1812,7 @@
     "verdict": "pass"
    },
    {
-    "checks": 10,
+    "checks": 12,
     "id": "c9",
     "stage": "C9",
     "title": "Building transfer functions: peak still-water level to depth at each building",

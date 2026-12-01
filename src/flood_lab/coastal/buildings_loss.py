@@ -167,6 +167,82 @@ def year_levels(cv: HazardCurve, u) -> dict[str, np.ndarray]:
     }
 
 
+#: decision D6: the gauge's levels are used below this return period, the CHS mean from it up
+GAUGE_BELOW_Y = 10.0
+GAUGE_SOURCE = "central_gauge"
+GAUGE_LABEL = "central, gauge below 10 years"
+
+
+def gauge_joined(
+    central: HazardCurve, gauge_t, gauge_level_m, below_y: float = GAUGE_BELOW_Y
+) -> tuple[HazardCurve, dict[str, Any]]:
+    """Decision D6, buildings only: NOAA's gauge exceedance levels below ``below_y`` years (as
+    published, ``gauge_level_m`` at the gauge's own sea level, the series the low source uses)
+    joined to the central curve from ``below_y`` years up. Both are read with the central curve's
+    sea-level shift (the low source's, ``hazard_band``). A gauge point at or above the central
+    curve's level at ``below_y`` is dropped so the curve stays strictly increasing (as
+    ``hazard.low_curve`` does); the second value lists what was used and dropped."""
+    t = np.asarray(gauge_t, float)
+    z = np.asarray(gauge_level_m, float)
+    up = central.return_period_y >= below_y
+    if not up.any():
+        raise ValueError(f"{central.name}: no point at or above {below_y:g} years")
+    z_join = float(central.level_m[up][0])
+    keep = (t < below_y) & (z < z_join)
+    curve = HazardCurve(
+        name=f"{GAUGE_LABEL}: NOAA gauge levels at The Battery below {below_y:g} years, "
+        f"{central.name} from {below_y:g} years",
+        source=f"NOAA CO-OPS extreme water levels, 8518750 [S] below {below_y:g} years; "
+        f"{central.source} [S] from {below_y:g} years",
+        vintage=central.vintage,
+        return_period_y=np.concatenate([t[keep], central.return_period_y[up]]),
+        level_m=np.concatenate([z[keep], central.level_m[up]]),
+        sea_level_shift_m=central.sea_level_shift_m,
+        tag="P",
+        note="decision D6 (buildings only); the step at the join is the gauge-against-CHS "
+        "disagreement at frequent levels, not a refinement",
+    )
+    used = {
+        "return_period_y": [float(x) for x in t[keep]],
+        "level_m_as_published": [float(x) for x in z[keep]],
+        "dropped_return_period_y": [float(x) for x in t[(t < below_y) & ~keep]],
+        "join_y": float(central.return_period_y[up][0]),
+    }
+    return curve, used
+
+
+def building_curves(band) -> tuple[dict[str, HazardCurve], dict[str, Any]]:
+    """The four hazard sources of the buildings' loss: the band's three, unchanged, and D6's
+    "central, gauge below 10 years" built from the band's own ``low_noaa_used`` series."""
+    used = band.low_noaa_used
+    if not used:
+        raise ValueError("the band carries no NOAA gauge series (low_noaa_used)")
+    gauge, info = gauge_joined(band.central, used["return_period_y"], used["level_m"])
+    return {**band.curves, GAUGE_SOURCE: gauge}, info
+
+
+def foreshore_level(band) -> dict[str, float]:
+    """Decision D5: the foreshore level is NOAA's 99% annual-exceedance still-water level at The
+    Battery, the first (1.01-year) point of ``low_noaa_used``, read at 2026 sea level with the
+    band's shift as every hazard level here is [P]."""
+    used = band.low_noaa_used
+    t = float(used["return_period_y"][0])
+    z = float(used["level_m"][0])
+    return {
+        "return_period_y": t,
+        "annual_exceedance": 1.0 / t,
+        "level_as_published_m": z,
+        "shift_m": float(band.shift_m),
+        "level_m": z + float(band.shift_m),
+    }
+
+
+def years_wet(depths: np.ndarray) -> np.ndarray:
+    """Per building, the number of years (columns) with a depth above 0 at its walls."""
+    d = np.asarray(depths, float)
+    return (np.nan_to_num(d, nan=0.0) > 0).sum(axis=1)
+
+
 def empirical_level(levels, years: float) -> float:
     """The drawn levels' T-year level: the k-th largest of n at Hazen's plotting position
     T_k = n / (k - 0.5), interpolated in log T (one draw per stratum puts the k-th largest in the

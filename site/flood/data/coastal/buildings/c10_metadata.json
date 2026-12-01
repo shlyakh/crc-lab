@@ -17,12 +17,13 @@
     "return_period_y":"1 / (1 - u)",
     "u":"the year's stratified uniform draw (C6's, seed 20261130)"
    },
-   "rows":"one per synthetic year (1..1000) and hazard source (low, central, high)"
+   "rows":"one per synthetic year (1..1000) and hazard source (central_gauge: 'central, gauge below 10 years' (D6, buildings only), central, low, high)"
   },
   "curve_changes.csv":{
    "rows":"occupancy x rain curve x coastal curve, for buildings whose curve changes"
   }
  },
  "generated_by":"python -m flood_lab.checks.c10_buildings_loss",
- "transfer_functions":"9 of 11 rungs"
+ "hazard_sources":"The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+ "transfer_functions":"11 of 11 rungs; depth at the walls by rule D-1 with the foreshore rule D5"
 }

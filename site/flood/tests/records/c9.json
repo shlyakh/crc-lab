@@ -20,12 +20,30 @@
   },
   {
    "name": "buildings read against the rain study",
-   "note": "unit: buildings; read here 17684, rain 17684 (= 17744 less 7 without a footprint and 53 not read); same buildings in both lists: True",
+   "note": "unit: buildings; read here by rule D-1 17684, rain 17684 (= 17744 less 7 without a footprint and 53 not read); same buildings in both lists: True. The foreshore rule (D5) leaves 0 more without a readable band pixel, named group 'wall band wholly below the foreshore level (D5)': none; read by D5: 17684",
    "passed": true,
    "proposed": false,
    "rule": "buildings read differ from the rain study's read count by no more than its 'left out' list explains (the same buildings without a footprint and without a readable band); plan C9's stop",
    "threshold": 0,
    "value": 0
+  },
+  {
+   "name": "wetting level not below the foreshore level (D5)",
+   "note": "unit: buildings, of 17684 read; foreshore level 1.292 m NAVD88. By rule D-1 alone: 2",
+   "passed": true,
+   "proposed": false,
+   "rule": "buildings read whose wetting level lies below the foreshore level (NOAA's 1.01-year level at The Battery at 2026 sea level); decision D5",
+   "threshold": 0,
+   "value": 0
+  },
+  {
+   "name": "buildings wet at the lowest rung (D5)",
+   "note": "unit: buildings (rule D-1 alone: 5). Not judged: decision D5 asks for the count and, if any remain, a list with their band's ground (numbers.foreshore_rule.wet_at_lowest_rung_d5); reported",
+   "passed": null,
+   "proposed": false,
+   "rule": "buildings already wet on the lowest rung run; the aim of D5 is none",
+   "threshold": 0,
+   "value": 4
   },
   {
    "name": "depth does not fall as the peak rises",
@@ -65,12 +83,12 @@
   },
   {
    "name": "solver against the bathtub at the buildings",
-   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 1, '4': 5, '4.5': 20, '5': 6, '5.5': 58, '6': 94, '6.5': 146}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 0, '4': 5, '4.5': 6, '5': 3, '5.5': 3, '6': 12, '6.5': 18}",
+   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 1, '4': 5, '4.5': 20, '5': 6, '5.5': 57, '6': 94, '6.5': 145}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 0, '4': 5, '4.5': 6, '5': 3, '5.5': 2, '6': 12, '6.5': 18}",
    "passed": null,
    "proposed": true,
    "rule": "share of the buildings wet on some rung whose solver wall depth exceeds the bathtub's by more than 0.10 m (C4's tolerance) on any rung; reported beside a proposed 1% [P]",
    "threshold": 0.01,
-   "value": 0.09012
+   "value": 0.08964
   },
   {
    "name": "table reproducible",
@@ -91,20 +109,21 @@
    "value": 0
   }
  ],
- "created_at": "2026-12-01T12:56:52Z",
+ "created_at": "2026-12-01T13:57:28Z",
  "figures": [
   "docs/flood/figures/c9/wetting_map.png",
   "docs/flood/figures/c9/wetting_histogram.png",
   "docs/flood/figures/c9/wet_per_rung.png",
   "docs/flood/figures/c9/sandy_buildings.png",
+  "docs/flood/figures/c9/foreshore_rule.png",
   "docs/flood/figures/c9/floodplain.png"
  ],
  "id": "c9",
  "inputs": [
   {
-   "bytes": 1482027,
+   "bytes": 2869641,
    "path": "site/flood/data/coastal/buildings/transfer_functions.csv",
-   "sha256": "d8bd1f146e06939d74a4a47eb970943f138fbc6204e1ac69f6278d87fa317878",
+   "sha256": "795250731cb82d890c9700b46483d334271cb69a2353dfdb1c3029e53a9341c7",
    "url": ""
   },
   {
@@ -167,9 +186,11 @@
   "Footprints: f3_model.study_footprints (NYC building footprints with their representative point in the study area), in that order; joined to the buildings of site/flood/data/exposures.csv by detail_doitt_id of assets/buildings_detail.csv (event_loss.wall_columns).",
   "Rain counts on the page: 17744 buildings, 16827 in the sums, 488 left out by reason {\"BD rule failed (BD-3 unknown basement, BD-4 above 24 ft or BD-5 no height) when wet\": 7, \"no footprint of the hazard's set (F3/F4 select footprints by another rule)\": 7, \"no structure curve (A-12) and wet\": 421, \"wall band has no readable pixel in the runs (F4 'buildings_not_read')\": 53}; the remaining 429 have no structure curve and were dry in every rain run (no loss, not a failure). Two reasons depend only on footprints and masks (no footprint; band not readable) and apply unchanged here; the other two (no curve and wet; a BD rule failed when wet) depend on which runs wet the building and belong to C10.",
   "What the coastal runs needed: nothing beyond the rain route. Every coastal run holds zsmax.tif on the rain runs' 5 m grid, built from the same model files (sfincs.dep, msk, ind, subgrid identical by checksum); masked_depth reads only zsmax.tif and the F3 model rasters. The one difference is the run's start: both start at 0 m NAVD88, so the 'standing water' mask is the same.",
+  "Decision D5 (owner, 1 Dec 2026) [P]: for coastal depth at a building, band pixels whose ground lies below the foreshore level (1.292 m NAVD88: NOAA's 99% annual-exceedance still-water level at The Battery, the 1.01-year point of the low source's gauge series, 1.192 m as published plus the band's 0.1 m shift to 2026) are not read, as the rain route does not read cells holding water from the start. Ground the sea covers in an ordinary year is foreshore, not the ground a building's damage curve refers to. Rule D-1 alone is kept in the table as a comparison (rule_d1_depth_m_at_*, wetting_level_rule_d1_m). D5 changes 164 of 880,831 band pixels (109 of them not connected to the river at that level) and the wetting level of 10 buildings; 0 have no readable band pixel left (group 'wall band wholly below the foreshore level (D5)'). Buildings wet at the lowest rung: 5 by rule D-1, 4 with D5.",
+  "Sensitivity of D5 (not a result): the substation-style depth, the median peak water level of the wet D5 band pixels less the median ground of the D5 band, floored at 0 (median_ground_depth_m_at_*); C10 carries it to one district figure per hazard source.",
   "Transfer function: depth at the walls against the peak still-water level at the river boundary, linear between rungs, 0 below the wetting level, held at the top rung above it (no extrapolation). It uses the running maximum over the rungs.",
   "Wetting level: first level with wall depth at least 0.05 m (the rain study's dry threshold [P]), interpolated between the last dry and the first wet rung; for a building already wet at the lowest rung, depth is taken to fall one for one with the peak below it [P] (coastal_questions.md, Q30).",
-  "Coastal and rain depths at a building are the same measure here (rule D-1), unlike the substations.",
+  "Coastal and rain depths at a building are no longer exactly the same measure: rain keeps rule D-1; coastal is rule D-1 with D5's foreshore pixels not read (a rain run's water on those pixels is rain on the bank; storm tide's is the sea).",
   "Sandy: the replay's wall depths by the same rule; FEMA's Sandy depth grid (MOTF) read at the same band pixels (feet to metres; nodata inside its window counted dry; buildings whose band leaves the window not compared).",
   "Sandy against MOTF at the buildings: 184 wet in both, 306 wet in MOTF only, 7 in the replay only; 218 of the MOTF-only buildings lie within 0.6 km of the largest patch C2 found wet in MOTF and never wet in the model (median cell bed level 2.69 m NAVD88). Reported, not judged (the plan sets no limit for it).",
   "The solver's peak level on the wet land cells read, less the boundary peak, on the top rungs run: 5.5 m: 4246 cells more than 0.10 m above, median 0.026 m, 99th percentile 0.162 m; 6 m: 5597 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.211 m; 6.5 m: 7260 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.206 m. Over these rungs the count of cells more than 0.10 m above rises with every rung, the median does not fall and the 99th percentile does not rise steadily. Lower rungs are in numbers.solver_level_above_boundary_peak (coastal_questions.md, Q31).",
@@ -182,7 +203,7 @@
  ],
  "numbers": {
   "bathtub_wet_per_rung": {
-   "1.5": 5,
+   "1.5": 4,
    "2": 65,
    "2.5": 87,
    "3": 119,
@@ -199,12 +220,14 @@
    "in_exposures": 17744,
    "left_out_by_reason": {
     "no footprint of the hazard's set (F3/F4 select footprints by another rule)": 7,
-    "wall band has no readable pixel in the runs (F4 'buildings_not_read')": 53
+    "wall band has no readable pixel in the runs (F4 'buildings_not_read')": 53,
+    "wall band wholly below the foreshore level (D5)": 0
    },
    "loss_stage_groups": {
     "no structure curve, dry on every rung run": 716,
     "no structure curve, wet at some rung (C10 leaves out, A-12)": 134
    },
+   "not_read_by_foreshore_rule": [],
    "rain_page": {
     "count": 17744,
     "in_sums": 16827,
@@ -216,7 +239,8 @@
     }
    },
    "read": 17684,
-   "wet_at_lowest_rung": 5,
+   "wet_at_lowest_rung": 4,
+   "wet_at_lowest_rung_rule_d1": 5,
    "with_footprint": 17737
   },
   "falls": {
@@ -358,6 +382,234 @@
     "url": "https://data.cityofnewyork.us/resource/aqw3-vugz.geojson?$where=within_box%28the_geom%2C40.72299088502221%2C-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%29&$limit=50000"
    }
   ],
+  "foreshore_rule": {
+   "at_level_as_published": {
+    "buildings_with_pixels_below": 10,
+    "level_m": 1.1917680000000002,
+    "note": "the same rule at the 1.01-year level as published (no sea-level shift), for comparison only"
+   },
+   "band_pixels_removed": 164,
+   "band_pixels_removed_connected_to_river_at_foreshore_level": 55,
+   "band_pixels_removed_not_connected": 109,
+   "band_pixels_rule_d1": 880831,
+   "buildings_depth_changed_on_some_rung": 10,
+   "buildings_not_read_by_d5_only": 0,
+   "buildings_wetting_level_changed": 10,
+   "buildings_with_pixels_removed": 13,
+   "foreshore_level": {
+    "annual_exceedance": 0.9900990099009901,
+    "level_as_published_m": 1.1917680000000002,
+    "level_m": 1.2917680000000002,
+    "return_period_y": 1.01,
+    "shift_m": 0.1
+   },
+   "mhhw_battery_m_navd88": 0.6949,
+   "rule": "band pixels whose ground lies below the foreshore level are not read for coastal depth at a building (decision D5 [P])",
+   "wet_at_lowest_rung_d5": 4,
+   "wet_at_lowest_rung_d5_list": [
+    {
+     "LocNumber": "B-3062023",
+     "band_ground_lowest_d5_m": 1.43,
+     "band_ground_lowest_rule_d1_m": 1.43,
+     "band_ground_median_d5_m": 2.23,
+     "band_pixels_d5": 115,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 115,
+     "depth_lowest_rung_d5_m": 0.07,
+     "depth_lowest_rung_rule_d1_m": 0.07,
+     "wetting_level_d5_m": 1.48,
+     "wetting_level_median_ground_m": 2.093,
+     "wetting_level_rule_d1_m": 1.48
+    },
+    {
+     "LocNumber": "B-3420822",
+     "band_ground_lowest_d5_m": 1.4,
+     "band_ground_lowest_rule_d1_m": 1.4,
+     "band_ground_median_d5_m": 2.985,
+     "band_pixels_d5": 64,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 64,
+     "depth_lowest_rung_d5_m": 0.102,
+     "depth_lowest_rung_rule_d1_m": 0.102,
+     "wetting_level_d5_m": 1.448,
+     "wetting_level_median_ground_m": 3.033,
+     "wetting_level_rule_d1_m": 1.448
+    },
+    {
+     "LocNumber": "B-3425676",
+     "band_ground_lowest_d5_m": 1.34,
+     "band_ground_lowest_rule_d1_m": 0.08,
+     "band_ground_median_d5_m": 4.75,
+     "band_pixels_d5": 409,
+     "band_pixels_removed": 30,
+     "band_pixels_rule_d1": 439,
+     "depth_lowest_rung_d5_m": 0.164,
+     "depth_lowest_rung_rule_d1_m": 1.424,
+     "wetting_level_d5_m": 1.386,
+     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_rule_d1_m": 0.126
+    },
+    {
+     "LocNumber": "B-3429925",
+     "band_ground_lowest_d5_m": 1.32,
+     "band_ground_lowest_rule_d1_m": 1.27,
+     "band_ground_median_d5_m": 2.54,
+     "band_pixels_d5": 156,
+     "band_pixels_removed": 2,
+     "band_pixels_rule_d1": 158,
+     "depth_lowest_rung_d5_m": 0.185,
+     "depth_lowest_rung_rule_d1_m": 0.235,
+     "wetting_level_d5_m": 1.365,
+     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_rule_d1_m": 1.315
+    }
+   ],
+   "wet_at_lowest_rung_median_ground": 0,
+   "wet_at_lowest_rung_rule_d1": 5,
+   "wet_on_some_rung": {
+    "d5": 2075,
+    "median_ground": 1903,
+    "rule_d1": 2075
+   },
+   "wetting_level_below_1_7m_d5": 61,
+   "wetting_level_below_1_7m_rule_d1": 61,
+   "wetting_level_below_foreshore_d5": 0,
+   "wetting_level_below_foreshore_rule_d1": 2,
+   "wetting_level_below_mhhw_d5": 0,
+   "wetting_level_below_mhhw_rule_d1": 2,
+   "worst_d5": [
+    {
+     "LocNumber": "B-3429925",
+     "band_ground_lowest_d5_m": 1.32,
+     "band_ground_lowest_rule_d1_m": 1.27,
+     "band_ground_median_d5_m": 2.54,
+     "band_pixels_d5": 156,
+     "band_pixels_removed": 2,
+     "band_pixels_rule_d1": 158,
+     "depth_lowest_rung_d5_m": 0.185,
+     "depth_lowest_rung_rule_d1_m": 0.235,
+     "wetting_level_d5_m": 1.365,
+     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_rule_d1_m": 1.315
+    },
+    {
+     "LocNumber": "B-3425676",
+     "band_ground_lowest_d5_m": 1.34,
+     "band_ground_lowest_rule_d1_m": 0.08,
+     "band_ground_median_d5_m": 4.75,
+     "band_pixels_d5": 409,
+     "band_pixels_removed": 30,
+     "band_pixels_rule_d1": 439,
+     "depth_lowest_rung_d5_m": 0.164,
+     "depth_lowest_rung_rule_d1_m": 1.424,
+     "wetting_level_d5_m": 1.386,
+     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_rule_d1_m": 0.126
+    },
+    {
+     "LocNumber": "B-3420822",
+     "band_ground_lowest_d5_m": 1.4,
+     "band_ground_lowest_rule_d1_m": 1.4,
+     "band_ground_median_d5_m": 2.985,
+     "band_pixels_d5": 64,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 64,
+     "depth_lowest_rung_d5_m": 0.102,
+     "depth_lowest_rung_rule_d1_m": 0.102,
+     "wetting_level_d5_m": 1.448,
+     "wetting_level_median_ground_m": 3.033,
+     "wetting_level_rule_d1_m": 1.448
+    }
+   ],
+   "worst_median_ground": [
+    {
+     "LocNumber": "B-3426946",
+     "band_ground_lowest_d5_m": 1.367,
+     "band_ground_lowest_rule_d1_m": 1.367,
+     "band_ground_median_d5_m": 1.65,
+     "band_pixels_d5": 571,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 571,
+     "depth_lowest_rung_d5_m": 0.0,
+     "depth_lowest_rung_rule_d1_m": 0.0,
+     "wetting_level_d5_m": 1.539,
+     "wetting_level_median_ground_m": 1.571,
+     "wetting_level_rule_d1_m": 1.539
+    },
+    {
+     "LocNumber": "B-3395494",
+     "band_ground_lowest_d5_m": 1.581,
+     "band_ground_lowest_rule_d1_m": 1.581,
+     "band_ground_median_d5_m": 1.68,
+     "band_pixels_d5": 90,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 90,
+     "depth_lowest_rung_d5_m": 0.0,
+     "depth_lowest_rung_rule_d1_m": 0.0,
+     "wetting_level_d5_m": 1.558,
+     "wetting_level_median_ground_m": 1.576,
+     "wetting_level_rule_d1_m": 1.558
+    },
+    {
+     "LocNumber": "B-3424317",
+     "band_ground_lowest_d5_m": 1.46,
+     "band_ground_lowest_rule_d1_m": 1.46,
+     "band_ground_median_d5_m": 1.68,
+     "band_pixels_d5": 50,
+     "band_pixels_removed": 0,
+     "band_pixels_rule_d1": 50,
+     "depth_lowest_rung_d5_m": 0.046,
+     "depth_lowest_rung_rule_d1_m": 0.046,
+     "wetting_level_d5_m": 1.504,
+     "wetting_level_median_ground_m": 1.577,
+     "wetting_level_rule_d1_m": 1.504
+    }
+   ],
+   "worst_rule_d1": [
+    {
+     "LocNumber": "B-3425676",
+     "band_ground_lowest_d5_m": 1.34,
+     "band_ground_lowest_rule_d1_m": 0.08,
+     "band_ground_median_d5_m": 4.75,
+     "band_pixels_d5": 409,
+     "band_pixels_removed": 30,
+     "band_pixels_rule_d1": 439,
+     "depth_lowest_rung_d5_m": 0.164,
+     "depth_lowest_rung_rule_d1_m": 1.424,
+     "wetting_level_d5_m": 1.386,
+     "wetting_level_median_ground_m": 4.596,
+     "wetting_level_rule_d1_m": 0.126
+    },
+    {
+     "LocNumber": "B-3062358",
+     "band_ground_lowest_d5_m": 1.72,
+     "band_ground_lowest_rule_d1_m": 0.46,
+     "band_ground_median_d5_m": 3.89,
+     "band_pixels_d5": 845,
+     "band_pixels_removed": 23,
+     "band_pixels_rule_d1": 868,
+     "depth_lowest_rung_d5_m": 0.0,
+     "depth_lowest_rung_rule_d1_m": 1.04,
+     "wetting_level_d5_m": 1.589,
+     "wetting_level_median_ground_m": 3.724,
+     "wetting_level_rule_d1_m": 0.51
+    },
+    {
+     "LocNumber": "B-3429925",
+     "band_ground_lowest_d5_m": 1.32,
+     "band_ground_lowest_rule_d1_m": 1.27,
+     "band_ground_median_d5_m": 2.54,
+     "band_pixels_d5": 156,
+     "band_pixels_removed": 2,
+     "band_pixels_rule_d1": 158,
+     "depth_lowest_rung_d5_m": 0.185,
+     "depth_lowest_rung_rule_d1_m": 0.235,
+     "wetting_level_d5_m": 1.365,
+     "wetting_level_median_ground_m": 2.554,
+     "wetting_level_rule_d1_m": 1.315
+    }
+   ]
+  },
   "grid": {
    "compared_with": "f4/runs/ds_1h_10y",
    "differ": [],
@@ -440,6 +692,17 @@
    "boundary_peak_m": 3.438,
    "wet": 191
   },
+  "sandy_replay_rule_d1": {
+   "against_rung_3_5": {
+    "buildings_wet_in_both": 191,
+    "median_gap_less_peak_gap_m": 0.0012445812225343467,
+    "median_gap_m": 0.06324458122253418,
+    "peak_gap_m": 0.062,
+    "wet_in_replay_only": 0,
+    "wet_in_rung_only": 20
+   },
+   "wet": 191
+  },
   "solver_level_above_boundary_peak": {
    "1.5": {
     "cells_above_0_1m": 0,
@@ -509,7 +772,7 @@
    }
   },
   "wet_per_rung": {
-   "1.5": 5,
+   "1.5": 4,
    "2": 67,
    "2.5": 86,
    "3": 118,
@@ -571,6 +834,12 @@
    "value": 2.0
   },
   {
+   "name": "foreshore level, m NAVD88",
+   "source": "decision D5: NOAA 8518750 1.01-year level (hazard_band().low_noaa_used) + shift",
+   "tag": "P",
+   "value": 1.2918
+  },
+  {
    "name": "fall tolerance, m",
    "source": "plan C9",
    "tag": "I",
@@ -608,8 +877,8 @@
    "rows": [
     [
      1.5,
-     5,
-     5,
+     4,
+     4,
      0
     ],
     [
@@ -658,7 +927,7 @@
      5.5,
      1428,
      1513,
-     58
+     57
     ],
     [
      6.0,
@@ -670,7 +939,7 @@
      6.5,
      2075,
      2071,
-     146
+     145
     ]
    ]
   }

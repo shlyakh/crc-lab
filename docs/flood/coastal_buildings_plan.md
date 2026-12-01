@@ -25,11 +25,14 @@ reports for buildings (expected annual loss, VaR, CVaR).
 | D2 | Two more ladder rungs, 6.0 and 6.5 m, run on 1 Dec. | none |
 | D3 | Coastal year losses come from one annual-maximum still-water level per synthetic year, drawn from the hazard curve. | The CHS storm set with rates (see "Future improvements"). |
 | D4 | Damage curves: Hazus as FAST assigns them with flood type "CoastalA"; salt water as a sensitivity. | USACE NACCS prototype curves as a second family (see "Future improvements"). |
+| D5 | Foreshore rule [P] (owner, 1 Dec 2026, restart of C10): for coastal depth at a building, wall-band pixels whose ground lies below the foreshore level are not read, as the rain route does not read cells holding water from the start. Foreshore level: NOAA's 99% annual-exceedance still-water level at The Battery (the 1.01-year point of `hazard_band().low_noaa_used`), read from the data at 2026 sea level with the band's shift. A building whose band has no readable pixel left joins a named "not read" group. Applied in C9 (transfer functions, wetting levels, Sandy, bathtub) and so in C10. Rule D-1 alone is kept in the table as a comparison. | (a) Rule D-1 unchanged (the foreshore read as the building's ground, Q37). (b) The substation-style depth, the band's median wet water level less its median ground: carried through C10 as a sensitivity, one district figure per source. (c) A low percentile of the band's ground, as Scope A takes the 5th percentile of a site's open ground (Q3). (d) Only foreshore pixels connected to the river at that level. |
+| D6 | A fourth hazard source for buildings only [P] (owner, 1 Dec 2026): "central, gauge below 10 years", NOAA's gauge exceedance levels at The Battery below 10 years (the series the low source uses, shifted to 2026 the same way) joined to the CHS mean from 10 years up. The band's three sources stay as C1 built them; `hazard_band()`, C5, C6 and the page do not change. C10 reports all four; tables name "central, gauge below 10 years" first because it agrees with the observed record at the frequent end (a default ordering [P]). The difference between the two central sources is the gauge-against-surge-model disagreement at frequent levels, not a refinement. Which is the headline for buildings is the owner's call. | The CHS mean alone (the substations' central source); a curve fitted to the gauge's annual maxima over the whole range; the low source. |
 
 ## Defaults taken without asking (say if any is wrong)
 
 - Depth at a building: the rain study's rule D-1, the deepest readable 1 m pixel in a 2 m band around
-  the walls (`hazard.at_assets.building_wall_depths`).
+  the walls (`hazard.at_assets.building_wall_depths`), with the foreshore rule D5 for coastal depth
+  (decided 1 Dec 2026).
 - First-floor heights, basements and the "BD" rules, replacement values and the list of buildings left
   out: as the rain study has them (`risk.building_depth`, `risk.event_loss.building_cases`,
   `assets/exposures`).
@@ -46,8 +49,8 @@ reports for buildings (expected annual loss, VaR, CVaR).
 - No number is typed: results are read from data. Assumptions carry `[P]`.
 - Rain results must not change. The rain regression of C0 (`coastal/data/rain_regression.json`) and
   the rain building totals on the page are checked at the end of every stage.
-- Coastal and rain depths at a building are the same measure here (rule D-1), unlike the substations.
-  The page says so.
+- Coastal and rain depths at a building are nearly the same measure: rain keeps rule D-1, coastal
+  is rule D-1 with D5's foreshore pixels not read. The page says so.
 - Calls into `crc_framework` or `crc_sdk` live under `src/flood_lab/risk/`.
 - The solver is not run except for the two rungs of D2.
 
@@ -80,6 +83,10 @@ the 1 m terrain and building footprints of F1; the Sandy replay run.
    which 16,827 in the sums), and what each "left out" reason is. Write it into the C9 record's notes.
 2. For each rung, depth on the 1 m grid by the rain study's own function, then the wall-band depth per
    building. Store a table: building, rung, depth, wet pixels in the band.
+2a. Decision D5: the same band read again without the pixels whose ground lies below the
+   foreshore level. Stored beside rule D-1 (comparison columns) and the median-ground sensitivity.
+   The record states how many pixels and buildings the rule changes, the buildings still wet at the
+   lowest rung with their band's ground, and the three lowest wetting levels before and after.
 3. Transfer function per building: depth against peak level, linear between rungs, 0 below the first
    wet rung. Store the wetting level (first level with depth above the dry threshold of 0.05 m) by
    interpolation between the last dry and first wet rung.
@@ -97,7 +104,7 @@ the top rung has no wetting level; interpolation returns the rung value at a run
 on a second run.
 
 **Pass:** depth is monotone in the peak for every building (limit: 0 buildings with a fall above
-0.01 m); the 3.5 m rung and the Sandy replay agree at buildings wet in both (median difference within
+0.01 m); no building read has a wetting level below the foreshore level (D5; limit 0); the 3.5 m rung and the Sandy replay agree at buildings wet in both (median difference within
 0.10 m of the difference of the peaks, as C3); hit rate against each floodplain at least 0.7 **[P]**,
 proposed.
 **Not judged:** the floodplain comparison if the City's layers cannot be fetched from an official
@@ -131,10 +138,13 @@ rain study's by more than the "left out" list explains.
 3. Depth to the curve: first-floor and basement rules as rain (`risk.building_depth.curve_depth`).
 4. Year-loss table (D3): 1,000 synthetic years. One annual-maximum level per year, by the stratified
    draws of C6 (same seed, same pairing with the rain years), from the central curve; the same for the
-   low and high sources. Level → depth at each building (C9) → damage ratio → loss. All buildings see
+   low and high sources and for D6's "central, gauge below 10 years" (buildings only). Depth by D5;
+   the district figure is also given by rule D-1 alone (before D5) and by the median-ground
+   sensitivity, one number per source. Level → depth at each building (C9) → damage ratio → loss. All buildings see
    the same level in a year.
 5. Years rarer than the curve's end are held at the end's level; the share of the loss that comes from
-   them is printed, as for the substations.
+   them is printed, as for the substations. Years more frequent than a curve's first return period
+   are held at its first level, as built (Q39, decided 1 Dec 2026).
 6. Salt water, sensitivity only: coastal damage ratios divided by 0.31, 0.17 and 0.8 (requirements
    §12.7), capped at 1, labelled "from an expert elicitation on transit assets, not on buildings"
    **[P]**.
@@ -149,11 +159,17 @@ depth-frequency curve through CRC (`cf.QuantileCurve`, as C5 and C6) within samp
 
 **Pass:** drawn return levels inside the CHS 95% limit at 10, 50, 100, 500 years; table against CRC
 integration within 1% of the total **[P]**, proposed; every building in the rain sums is in the coastal
-sums or in a named "left out" group.
+sums or in a named "left out" group; no building in the sums wets below the foreshore level (D5).
+**Numbers (not judged):** buildings wet in more than half of the synthetic years per source, with
+their share of the loss; the district's Sandy loss at the replay's depths; coastal against rain
+district loss side by side; the top 1% and 10% shares and the ten largest contributors for the two
+central sources. The "no curve" stop is judged on the district's value; the share among buildings
+the water reaches is shown, not judged (Q36, decided 1 Dec 2026).
 **Stop and ask:** a coastal function is missing from the library; more than 5% of value has no curve.
 
-**Visual:** exceedance curve of the district's coastal building loss with the three sources; map of
-expected annual loss per building; table "curve changed between rain and coastal".
+**Visual:** exceedance curve of the district's coastal building loss with the four sources; map of
+expected annual loss per building for the two central sources side by side; the four hazard sources
+at the frequent end with the foreshore level; table "curve changed between rain and coastal".
 
 **Cut:** steps 7 and 8.
 

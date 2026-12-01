@@ -204,3 +204,81 @@ def test_cell_depth_is_interpolated_between_rungs_and_never_extrapolated():
     assert used == [3.5]
     with pytest.raises(ValueError, match="outside"):
         fp.depth_at_level(3.6, [3.0, 3.5], [a, b])
+
+
+# --- decision D5: the foreshore rule, and the median-ground sensitivity ------------------------
+
+
+def _two_footprints():
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    from flood_lab.domain import GRID
+
+    w, n = GRID.west, GRID.north
+    return gpd.GeoDataFrame(
+        geometry=[box(w + 5, n - 11, w + 11, n - 5), box(w + 25, n - 31, w + 31, n - 25)],
+        crs="EPSG:32618",
+    )
+
+
+def test_foreshore_rule_skips_band_pixels_below_the_foreshore_level():
+    pytest.importorskip("rasterio")
+    from flood_lab.hazard import at_assets as aa
+
+    shape = (40, 40)
+    fps = _two_footprints()
+    bld = aa._rasterize(fps.geometry, shape)
+    ground = np.full(shape, 2.0)
+    ground[12, 8] = 0.2  # a foreshore pixel at the first building's south wall
+    ground[20:36, 20:36] = 0.5  # the second building's whole band is foreshore
+    level = 2.3
+    depth = np.maximum(level - ground, 0.0)
+    unread = bld | ~np.isfinite(depth)
+    d1, _ = cb.band_stats(depth, cb.band_labels(shape, unread, fps), len(fps))
+    assert d1[0] == pytest.approx(2.1) and d1[1] == pytest.approx(1.8)  # rule D-1: the foreshore
+    shore = cb.foreshore(ground, 1.3)
+    assert shore[12, 8] and not shore[0, 0]
+    d5, _ = cb.band_stats(depth, cb.band_labels(shape, unread | shore, fps), len(fps))
+    assert d5[0] == pytest.approx(0.3)  # the ground the building stands on
+    assert np.isnan(d5[1])  # no readable pixel left: "not read"
+
+
+def test_foreshore_leaves_nan_ground_to_the_other_masks():
+    g = np.array([np.nan, 0.5, 1.29, 1.31])
+    assert cb.foreshore(g, 1.3).tolist() == [False, True, True, False]
+
+
+def test_band_ground_and_band_level_give_count_lowest_and_median():
+    labels = np.array([[1, 1, 1, 0], [2, 2, 0, 0], [0, 0, 0, 0]])
+    ground = np.array([[1.0, 3.0, 2.0, 9.0], [4.0, 5.0, 9.0, 9.0], [9.0, 9.0, 9.0, 9.0]])
+    out = cb.band_ground(ground, labels, 3)
+    assert out["pixels"].tolist() == [3, 2, 0]
+    np.testing.assert_allclose(out["lowest_m"][:2], [1.0, 4.0])
+    np.testing.assert_allclose(out["median_m"][:2], [2.0, 4.5])
+    assert np.isnan(out["median_m"][2]) and np.isnan(out["lowest_m"][2])
+    depth = np.array([[1.5, 0.0, 0.6, 0.0], [0.02, 0.01, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]])
+    lv = cb.band_level(depth, ground, labels, 3)
+    assert lv[0] == pytest.approx(2.55)  # wet pixels at 2.5 and 2.6 m
+    assert np.isnan(lv[1]) and np.isnan(lv[2])  # films below the dry threshold; nothing
+
+
+def test_median_ground_depth_is_level_less_median_ground_floored():
+    lv = np.array([2.5, np.nan, 1.0, 3.0])
+    g = np.array([2.0, 2.0, 1.5, np.nan])
+    d = cb.median_ground_depth(lv, g)
+    assert d[0] == pytest.approx(0.5) and d[1] == 0.0 and d[2] == 0.0 and np.isnan(d[3])
+
+
+def test_table_columns_of_the_comparison_rules_are_read_by_prefix():
+    f = example()
+    extra = {
+        f"{cb.PREFIX_D1}{round(p * 100):03d}": f.depths[:, k] + 0.5 for k, p in enumerate(f.peaks)
+    }
+    text = cb.table_text(f, ["1", "2", "3", "4", "5"], extra)
+    g = cb.read_table_text(text)
+    h = cb.read_table_text(text, prefix=cb.PREFIX_D1)
+    np.testing.assert_allclose(g.depths, f.depths, atol=5e-4)
+    np.testing.assert_allclose(h.depths, f.depths + 0.5, atol=5e-4)
+    with pytest.raises(ValueError, match="no column"):
+        cb.read_table_text(text, prefix=cb.PREFIX_MEDIAN)

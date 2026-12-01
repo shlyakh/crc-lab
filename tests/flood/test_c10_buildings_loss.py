@@ -180,3 +180,43 @@ def test_salt_water_divides_ratios_and_caps_at_one():
     r = np.array([0.0, 0.1, 0.5, 0.9])
     assert np.allclose(bl.salt(r, 0.31), [0.0, 0.1 / 0.31, 1.0, 1.0])
     assert np.allclose(bl.salt(r, 0.8), [0.0, 0.125, 0.625, 1.0])
+
+
+# --- decision D6: "central, gauge below 10 years" ---------------------------------------------
+
+
+def test_gauge_joined_takes_the_gauge_below_ten_years_and_the_central_curve_from_ten_up():
+    central = HazardCurve(
+        "c", "chs", "v", np.array([1.0, 2.0, 10.0, 100.0]), np.array([1.4, 1.7, 2.3, 3.4]), 0.1
+    )
+    t = [1.01, 2.0, 8.0, 9.5]
+    z = [1.19, 1.43, 1.72, 2.4]  # the last is above the central 10-year level: dropped
+    cv, used = bl.gauge_joined(central, t, z)
+    assert cv.return_period_y.tolist() == [1.01, 2.0, 8.0, 10.0, 100.0]
+    assert cv.level(1.01) == pytest.approx(1.29) and cv.level(8.0) == pytest.approx(1.82)
+    assert cv.level(10.0) == pytest.approx(central.level(10.0))
+    assert cv.level(100.0) == pytest.approx(central.level(100.0))
+    assert np.all(np.diff(cv.level_m) > 0)
+    assert used["dropped_return_period_y"] == [9.5] and used["join_y"] == 10.0
+
+
+def test_the_fourth_source_leaves_the_bands_three_unchanged_and_matches_the_low_source_below_ten():
+    from flood_lab.coastal.hazard import hazard_band
+
+    band = hazard_band()
+    curves, used = bl.building_curves(band)
+    assert list(curves)[:3] == ["low", "central", "high"]
+    assert all(curves[k] is band.curves[k] for k in ("low", "central", "high"))
+    g = curves[bl.GAUGE_SOURCE]
+    for t in used["return_period_y"]:  # the same series, shifted the same way, as the low source
+        assert g.level(t) == pytest.approx(band.low.level(t), abs=1e-9)
+    for t in (10, 50, 100, 500, 1000):
+        assert g.level(t) == pytest.approx(band.central.level(t), abs=1e-9)
+    fs = bl.foreshore_level(band)
+    assert fs["return_period_y"] == pytest.approx(1.01)
+    assert fs["level_m"] == pytest.approx(band.low.level(1.01), abs=1e-9)
+
+
+def test_years_wet_counts_years_with_water_at_the_walls():
+    d = np.array([[0.0, 0.1, 0.2], [0.0, 0.0, 0.0], [0.3, np.nan, 0.4]])
+    assert bl.years_wet(d).tolist() == [2, 0, 2]

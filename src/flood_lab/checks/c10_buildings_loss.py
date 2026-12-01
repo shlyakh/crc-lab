@@ -52,7 +52,21 @@ LUT_V = FAST / "Building_DDF_CoastalV_LUT_Hazus4p0.csv"
 LUT_R = FAST / "Building_DDF_Riverine_LUT_Hazus4p0.csv"
 FAST_LIB = FAST / "flBldgStructDmgFn.csv"
 MANUAL = Path("hazus-flood-functions") / "fema_rsl_hazus-7-fltm_06272025_0.pdf"
-SOURCES = ("low", "central", "high")
+#: the four hazard sources of the buildings' loss; D6's "central, gauge below 10 years" first,
+#: because it agrees with the observed record at the frequent end (a default ordering [P]; which
+#: of the two central sources is the headline is the owner's call)
+SOURCES = (bl.GAUGE_SOURCE, "central", "low", "high")
+LABELS = {
+    bl.GAUGE_SOURCE: bl.GAUGE_LABEL,
+    "central": "central (CHS mean)",
+    "low": "low (FEMA K-49, gauge below 10 years)",
+    "high": "high (CHS 95% limit)",
+}
+#: the two central sources shown side by side (D6)
+HEADLINES = (bl.GAUGE_SOURCE, "central")
+#: buildings listed as the largest contributors
+TOP_N = 10
+WORST_N = 3
 #: return periods of the plan's drawn-level check, years
 CHECK_Y = (10, 50, 100, 500)
 #: return periods reported for loss
@@ -71,8 +85,22 @@ DISCLAIMER = (
     "information from, Con Edison, which is named only as the owner of the assets and as a source "
     "of public regulatory filings."
 )
-COLOURS = {"low": "#9ecae1", "central": "#1f5fbf", "high": "#08306b", "rain": "#777777"}
-STYLES = {"low": ":", "central": "-", "high": "--", "rain": "-."}
+COLOURS = {
+    bl.GAUGE_SOURCE: "#e67e22",
+    "low": "#9ecae1",
+    "central": "#1f5fbf",
+    "high": "#08306b",
+    "rain": "#777777",
+}
+STYLES = {bl.GAUGE_SOURCE: "-", "low": ":", "central": "-", "high": "--", "rain": "-."}
+GAUGE_NOTE = (
+    "The difference between 'central' and 'central, gauge below 10 years' is the disagreement "
+    "between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at "
+    "frequent levels, which the page already states as a limitation; it is not a refinement of "
+    "the central curve. Which of the two is the headline for buildings is the owner's call; "
+    "'central, gauge below 10 years' is named first because it agrees with the observed record "
+    "at the frequent end (a default ordering [P])."
+)
 
 
 def word(v: bool | None) -> str:
@@ -270,6 +298,11 @@ def main() -> int:  # noqa: C901, PLR0915
         )
 
     b = bset(coast_ids)
+    wl_b = lad.wetting_levels()
+    ladder_d1_all = cb.load(TRANSFER, prefix=cb.PREFIX_D1)
+    wl_d1_all = ladder_d1_all.wetting_levels()
+    row_d1 = {loc: i for i, loc in enumerate(ladder_d1_all.ids)}
+    wl_d1 = np.array([wl_d1_all[row_d1[x]] if x in row_d1 else np.nan for x in locs])
     b_rain_curves = bset(rain_ids)
     b_v = bset(v_ids)
     is_coastal_curve = np.array([coast_table[j] == bl.TABLE_COASTAL for j in sel_idx])
@@ -277,6 +310,8 @@ def main() -> int:  # noqa: C901, PLR0915
 
     # --- years ---
     band = hazard_band()
+    curves, gauge_used = bl.building_curves(band)
+    fs = bl.foreshore_level(band)
     u, perm = bl.draws()
     rain_ids_y, rain_runs_y = rain_year_ids()
     if len(rain_ids_y) != bl.YEARS:
@@ -285,8 +320,9 @@ def main() -> int:  # noqa: C901, PLR0915
     low_rung = lad.wet_at_lowest()
     rows, per_source, eal_b, crc_check, levels_check = [], {}, {}, {}, {}
     ratios = {}
+    years_wet_b = {}
     for src in SOURCES:
-        cv = band.curves[src]
+        cv = curves[src]
         yt = bl.year_table(b, cv, points, u)
         lv = yt["levels"]
         loss_m = yt["loss"]
@@ -294,6 +330,8 @@ def main() -> int:  # noqa: C901, PLR0915
         total = loss_m.sum(axis=0)
         eal = float(total.mean())
         eal_b[src] = loss_m.mean(axis=1)
+        years_wet_b[src] = bl.years_wet(b.depths(lv["level"]))
+        often = years_wet_b[src] > bl.YEARS / 2
         above = lv["level"] > top + 1e-9
         beyond, below = lv["beyond_end"], lv["below_start"]
         lc = loss_m[is_coastal_curve].sum(axis=0)
@@ -361,6 +399,13 @@ def main() -> int:  # noqa: C901, PLR0915
             if total.sum()
             else 0.0,
             "years_with_loss": int((total > 0).sum()),
+            "buildings_wet_in_more_than_half_the_years": int(often.sum()),
+            "share_of_eal_from_buildings_wet_in_more_than_half_the_years": float(
+                eal_b[src][often].sum() / eal
+            )
+            if eal
+            else 0.0,
+            "buildings_wet_in_at_least_one_year": int((years_wet_b[src] > 0).sum()),
             "buildings_wet_below_lowest_rung": int(low_rung.sum()),
             "share_of_eal_from_buildings_wet_below_lowest_rung": float(
                 eal_b[src][low_rung].sum() / eal
@@ -387,13 +432,14 @@ def main() -> int:  # noqa: C901, PLR0915
                 "drawn_m": bl.empirical_level(lv["level"], t),
                 "curve_m": float(cv.level(t)) if t <= cv.return_period_y[-1] else None,
             }
-            for t in CHECK_Y
+            for t in (1.01, 2, 5, *CHECK_Y)
+            if t >= cv.return_period_y[0]
         }
         per_source[src]["_total"] = total
 
     # --- the drawn levels against the CHS 95% limit ---
     gaps, half = [], []
-    for t in CHECK_Y:
+    for t in CHECK_Y:  # the plan's check, on the central (CHS mean) curve
         c = levels_check["central"][str(t)]
         h = float(band.high.level(t)) - c["curve_m"]
         half.append(h)
@@ -402,7 +448,11 @@ def main() -> int:  # noqa: C901, PLR0915
     worst = max(gaps)
     inside = all(g <= h for g, h in zip(gaps, half, strict=True))
     other_gaps = {
-        s: max(abs(v["drawn_m"] - v["curve_m"]) for v in levels_check[s].values() if v["curve_m"])
+        s: max(
+            abs(levels_check[s][str(t)]["drawn_m"] - levels_check[s][str(t)]["curve_m"])
+            for t in CHECK_Y
+            if levels_check[s][str(t)]["curve_m"]
+        )
         for s in SOURCES
     }
 
@@ -410,11 +460,10 @@ def main() -> int:  # noqa: C901, PLR0915
     grid = np.round(np.arange(0.0, top + 1.0 + 1e-9, LEVEL_STEP_M), 4)
     lg = b.losses(grid, points)
     falls = int((np.diff(lg, axis=1) < -FALL_TOL_USD).any(axis=1).sum())
-    wl_b = lad.wetting_levels()
     below_wl = grid[None, :] < wl_b[:, None]
     nonzero_below = int(((lg > 0) & below_wl).any(axis=1).sum())
-    again = bl.year_table(b, band.central, points, u)["loss"]
-    first = bl.year_table(b, band.central, points, u)["loss"]
+    again = bl.year_table(b, curves[bl.GAUGE_SOURCE], points, u)["loss"]
+    first = bl.year_table(b, curves[bl.GAUGE_SOURCE], points, u)["loss"]
     repro = int((again != first).any(axis=1).sum())
 
     # --- Sandy ---
@@ -444,8 +493,11 @@ def main() -> int:  # noqa: C901, PLR0915
 
     sandy = {
         "replay": event(sandy_depth),
+        "replay_rule_d1": event(table["sandy_replay_rule_d1_m"].to_numpy(float)[sandy_rows]),
         "motf": event(motf_depth),
         "replay_salt": {},
+        "note": "replay and MOTF depths at the walls by D5 (C9); replay_rule_d1 by rule D-1 "
+        "alone, for comparison",
     }
     d_s = np.where(np.isfinite(sandy_depth) & (sandy_depth >= cb.DRY_M), sandy_depth, 0.0)
     r_s = b_all.ratios_at(d_s[:, None], points)[:, 0]
@@ -457,22 +509,149 @@ def main() -> int:  # noqa: C901, PLR0915
         "(plan C10 step 8)"
     )
 
-    # --- top contributors (central) ---
-    ec = eal_b["central"]
-    full = np.zeros(int(in_sums.sum()))
-    order_in = {j: k for k, j in enumerate(np.nonzero(in_sums)[0])}
-    for k, j in enumerate(sel_idx):
-        full[order_in[j]] = ec[k]
-    contributors = {
-        "of_buildings_in_sums": {
-            "top_1pct": bl.top_share(full, 0.01),
-            "top_10pct": bl.top_share(full, 0.10),
+    # --- top contributors (the two central sources, D6) ---
+    occ_all = blds["occupancy"].fillna("").astype(str).to_numpy()
+    contributors, top_tables = {}, {}
+    for src in HEADLINES:
+        ec = eal_b[src]
+        full = np.zeros(int(in_sums.sum()))
+        order_in = {j: k for k, j in enumerate(np.nonzero(in_sums)[0])}
+        for k, j in enumerate(sel_idx):
+            full[order_in[j]] = ec[k]
+        contributors[src] = {
+            "of_buildings_in_sums": {
+                "top_1pct": bl.top_share(full, 0.01),
+                "top_10pct": bl.top_share(full, 0.10),
+            },
+            "of_buildings_with_loss": {
+                "top_1pct": bl.top_share(ec[ec > 0], 0.01),
+                "top_10pct": bl.top_share(ec[ec > 0], 0.10),
+            },
+        }
+        total_src = float(ec.sum())
+        top_tables[src] = [
+            {
+                "LocNumber": locs[sel_idx[k]],
+                "occupancy": occ_all[sel_idx[k]],
+                "wetting_level_m": round(float(wl_b[k]), 3),
+                "wetting_level_rule_d1_m": round(float(wl_d1[sel_idx[k]]), 3)
+                if np.isfinite(wl_d1[sel_idx[k]])
+                else None,
+                "value_usd": float(value[sel_idx[k]]),
+                "eal_usd": float(ec[k]),
+                "share_of_eal": float(ec[k] / total_src) if total_src else 0.0,
+                "years_wet": int(years_wet_b[src][k]),
+                "curve_id": b.curve_ids[k],
+                "ffh_m": float(ffh[sel_idx[k]]),
+                "basement": str(flags[sel_idx[k]]),
+            }
+            for k in np.argsort(-ec, kind="stable")[:TOP_N]
+            if ec[k] > 0
+        ]
+
+    # --- the depth rule: rule D-1 alone (before D5) and the median-ground sensitivity ---
+    def by_rule(lad_all: cb.BuildingLadder) -> dict[str, Any]:
+        """District loss per source with another depth rule, the same curves, years and BD
+        rules; buildings in the sums by the same tests as the headline."""
+        row = {loc: i for i, loc in enumerate(lad_all.ids)}
+        p = np.array([row.get(x, -1) for x in locs])
+        rd, wlv_all, mono = lad_all.read(), lad_all.wetting_levels(), lad_all.monotone()
+        keep = [
+            j
+            for j in range(n)
+            if p[j] >= 0
+            and rd[p[j]]
+            and np.isfinite(wlv_all[p[j]])
+            and coast_ids[j]
+            and np.isfinite(value[j])
+            and not bl.failure_reason(
+                mono[p[j]], wlv_all[p[j]], coast_ids[j], ffh[j], flags[j], points, cb.DRY_M
+            )
+        ]
+        idx = np.array(keep, dtype=int)
+        lv_ = cb.BuildingLadder.from_rungs(
+            lad_all.peaks, lad_all.depths[p[idx]], [locs[j] for j in idx]
+        )
+        bv = bl.Buildings.of(
+            lv_,
+            ffh_m=ffh[idx],
+            basement=flags[idx],
+            curve_ids=[coast_ids[j] for j in idx],
+            value=value[idx],
+        )
+        wlv = lv_.wetting_levels()
+        out: dict[str, Any] = {
+            "buildings_with_a_loss_on_some_rung": int(idx.size),
+            "wet_at_lowest_rung": int(lv_.wet_at_lowest().sum()),
+            "wetting_level_below_foreshore": int((wlv < fs["level_m"]).sum()),
+            "by_source": {},
+        }
+        for src in SOURCES:
+            e = bl.year_table(bv, curves[src], points, u)["loss"].mean(axis=1)
+            tot = float(e.sum())
+            out["by_source"][src] = {
+                "eal_usd": tot,
+                "worst": [
+                    {
+                        "LocNumber": locs[idx[k]],
+                        "wetting_level_m": round(float(wlv[k]), 3),
+                        "eal_usd": float(e[k]),
+                        "share_of_eal": float(e[k] / tot) if tot else 0.0,
+                    }
+                    for k in np.argsort(-e, kind="stable")[:WORST_N]
+                ],
+            }
+        return out
+
+    rule_d1 = by_rule(cb.load(TRANSFER, prefix=cb.PREFIX_D1))
+    rule_med = by_rule(cb.load(TRANSFER, prefix=cb.PREFIX_MEDIAN))
+    rule_d5 = by_rule(ladder_all)
+    d5_same = all(
+        math.isclose(rule_d5["by_source"][s]["eal_usd"], per_source[s]["eal_usd"], rel_tol=1e-9)
+        for s in SOURCES
+    )
+    if not d5_same:
+        raise ValueError("by_rule does not reproduce the headline on D5's own ladder")
+    worst_d5 = {
+        src: [
+            {
+                "LocNumber": r["LocNumber"],
+                "wetting_level_m": r["wetting_level_m"],
+                "eal_usd": r["eal_usd"],
+                "share_of_eal": r["share_of_eal"],
+            }
+            for r in top_tables[src][:WORST_N]
+        ]
+        if src in top_tables
+        else rule_d5["by_source"][src]["worst"]
+        for src in SOURCES
+    }
+    depth_rules = {
+        "note": "district coastal building expected annual loss by depth rule; D5 is the "
+        "headline, rule D-1 alone is the rule before D5 (on the same eleven rungs), the "
+        "median-ground depth is a sensitivity only",
+        "d5": {s: per_source[s]["eal_usd"] for s in SOURCES},
+        "rule_d1": {s: rule_d1["by_source"][s]["eal_usd"] for s in SOURCES},
+        "median_ground": {s: rule_med["by_source"][s]["eal_usd"] for s in SOURCES},
+        "buildings_with_a_loss_on_some_rung": {
+            "d5": int(sel.sum()),
+            "rule_d1": rule_d1["buildings_with_a_loss_on_some_rung"],
+            "median_ground": rule_med["buildings_with_a_loss_on_some_rung"],
         },
-        "of_buildings_with_loss": {
-            "top_1pct": bl.top_share(ec[ec > 0], 0.01),
-            "top_10pct": bl.top_share(ec[ec > 0], 0.10),
+        "wet_at_lowest_rung": {
+            "d5": int(low_rung.sum()),
+            "rule_d1": rule_d1["wet_at_lowest_rung"],
+            "median_ground": rule_med["wet_at_lowest_rung"],
+        },
+        "worst": {
+            "d5": worst_d5,
+            "rule_d1": {s: rule_d1["by_source"][s]["worst"] for s in SOURCES},
+            "median_ground": {s: rule_med["by_source"][s]["worst"] for s in SOURCES},
         },
     }
+
+    # --- sanity: wetting levels against the foreshore level ---
+    below_fs = [locs[sel_idx[k]] for k in np.nonzero(wl_b < fs["level_m"])[0]]
 
     # --- curve changes ---
     changed = np.array([a != c for a, c in zip(rain_ids, coast_ids, strict=True)])
@@ -615,6 +794,19 @@ def main() -> int:  # noqa: C901, PLR0915
             ),
         ),
         Check(
+            "no building in the sums wets below the foreshore level",
+            "buildings in the coastal sums whose wetting level lies below the foreshore level "
+            "(NOAA's 1.01-year level at The Battery at 2026 sea level; decision D5)",
+            not below_fs,
+            len(below_fs),
+            0,
+            note=(
+                f"unit: buildings, of {len(lad.ids)} with a loss on some rung; foreshore level "
+                f"{fs['level_m']:.3f} m NAVD88; by rule D-1 alone "
+                f"{rule_d1['wetting_level_below_foreshore']}; listed: {below_fs or 'none'}"
+            ),
+        ),
+        Check(
             "coastal functions present in the curve library",
             "functions the coastal A table names that SPHERE's flBldgDmgFn.csv lacks (plan C10 "
             "stop)",
@@ -654,7 +846,8 @@ def main() -> int:  # noqa: C901, PLR0915
             round(share_no_curve_all, 5),
             NO_CURVE_STOP,
             note=(
-                "unit: share of value (all buildings with a value). Left out as "
+                "unit: share of value (all buildings with a value); judged on the district's "
+                "value as decided on 1 Dec 2026 (coastal_questions.md Q36). Left out as "
                 f"'{el.NO_CURVE}': {left[el.NO_CURVE]['buildings']} buildings, "
                 f"{left[el.NO_CURVE]['value_usd'] / 1e6:,.1f} million USD"
             ),
@@ -669,9 +862,10 @@ def main() -> int:  # noqa: C901, PLR0915
             proposed=True,
             note=(
                 "unit: share of value (buildings wet on some rung). Not judged: the plan's stop "
-                "names the share of value, read here as the district's (check above); this "
-                "narrower share is above 5% and is put to the owner (coastal_questions.md Q36). "
-                "The buildings are left out by the rain study's named reason, as rain does"
+                "names the share of value, judged on the district's (check above; decided on 1 Dec "
+                "2026, coastal_questions.md Q36); this narrower share is above 5% and is shown, "
+                "not judged. The buildings are left out by the rain study's named reason, as "
+                "rain does"
                 if share_no_curve_wet > NO_CURVE_STOP
                 else "unit: share of value (buildings wet on some rung). Not judged: the plan's "
                 "stop is judged on the district's value (check above); shown for reference"
@@ -786,9 +980,37 @@ def main() -> int:  # noqa: C901, PLR0915
                 "all": share_no_curve_all,
             },
         },
+        "hazard_sources": {
+            "order": list(SOURCES),
+            "labels": LABELS,
+            "ordering_note": GAUGE_NOTE,
+            "central_gauge_below_10_years": {
+                "rule": "decision D6 (buildings only): NOAA's gauge exceedance levels at The "
+                "Battery below 10 years (hazard_band().low_noaa_used, the low source's series) "
+                "joined to the CHS mean from 10 years up, both read with the band's sea-level "
+                "shift; hazard_band() itself is unchanged",
+                "gauge_points_used": gauge_used,
+                "shift_m": float(band.shift_m),
+                "curve": curves[bl.GAUGE_SOURCE].describe(),
+            },
+            "levels_m": {
+                str(t): {
+                    s: (None if not curves[s].covers_return_period(t) else curves[s].level(t))
+                    for s in SOURCES
+                }
+                for t in (1.01, 2, 5, 8, 10, 100, 1000)
+            },
+        },
+        "foreshore": {
+            **fs,
+            "buildings_in_sums_wetting_below": below_fs,
+            "rule": "decision D5: band pixels with ground below this level are not read (C9)",
+        },
         "by_source": per_source,
+        "depth_rules": depth_rules,
         "drawn_levels": levels_check,
-        "top_contributors_central": contributors,
+        "top_contributors": contributors,
+        "top_ten": top_tables,
         "sandy": sandy,
         "salt_water_sensitivity": {
             "label": SALT_LABEL,
@@ -812,19 +1034,25 @@ def main() -> int:  # noqa: C901, PLR0915
             "rain_in_sums": rain["in_sums"],
             "coastal_eal_usd": {s: per_source[s]["eal_usd"] for s in SOURCES},
             "coastal_one_in_t_usd": {s: per_source[s]["one_in_t_usd"] for s in SOURCES},
+            "coastal_over_rain_eal": {
+                s: per_source[s]["eal_usd"] / rain["eal_usd"] for s in SOURCES
+            }
+            if rain["eal_usd"]
+            else None,
             "note": "sanity comparison only; C11 adds the two year by year",
         },
         "monotone": {"buildings_falling": falls, "nonzero_below_wetting_level": nonzero_below},
     }
     figs = figures(
-        totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, rungs, word(passed)
+        totals, rain, eal_frame, in_sums, table, by_occ, curves, per_source, rungs, word(passed), fs
     )
     meta = {
         "disclaimer": DISCLAIMER,
         "generated_by": "python -m flood_lab.checks.c10_buildings_loss",
         "files": {
             YEAR_TABLE.name: {
-                "rows": "one per synthetic year (1..1000) and hazard source (low, central, high)",
+                "rows": "one per synthetic year (1..1000) and hazard source (central_gauge: "
+                "'central, gauge below 10 years' (D6, buildings only), central, low, high)",
                 "columns": {
                     "u": "the year's stratified uniform draw (C6's, seed 20261130)",
                     "return_period_y": "1 / (1 - u)",
@@ -852,11 +1080,29 @@ def main() -> int:  # noqa: C901, PLR0915
                 "rows": "occupancy x rain curve x coastal curve, for buildings whose curve changes",
             },
         },
-        "transfer_functions": f"{rungs_used} of {ALL_RUNGS} rungs",
+        "transfer_functions": f"{rungs_used} of {ALL_RUNGS} rungs; depth at the walls by rule "
+        "D-1 with the foreshore rule D5",
+        "hazard_sources": GAUGE_NOTE,
     }
     write_json_atomic(METADATA, meta, indent=1, sort_keys=True)
 
     notes = [
+        "Depth at the walls (decision D5, 1 Dec 2026) [P]: rule D-1 with band pixels whose "
+        f"ground lies below the foreshore level ({fs['level_m']:.3f} m NAVD88, NOAA's 1.01-year "
+        "level at The Battery at 2026 sea level) not read (C9). District expected annual loss by "
+        "depth rule, per source (D5 / rule D-1 alone / median-ground sensitivity), USD: "
+        + "; ".join(
+            f"{LABELS[s]} {depth_rules['d5'][s]:,.0f} / {depth_rules['rule_d1'][s]:,.0f} / "
+            f"{depth_rules['median_ground'][s]:,.0f}"
+            for s in SOURCES
+        )
+        + ". The median-ground depth (band's median wet water level less its median ground) is "
+        "a sensitivity only, to show how much the district figure depends on the depth rule.",
+        "Hazard sources (decision D6): the band's three as C1 built them (hazard_band() "
+        "unchanged; C5, C6 and the page do not move) and, for buildings only, 'central, gauge "
+        "below 10 years': NOAA's gauge exceedance levels below 10 years (the low source's "
+        "series, shifted to 2026 the same way) joined to the CHS mean from 10 years up. "
+        + GAUGE_NOTE,
         "Coastal building loss per synthetic year (D3): one annual-maximum still-water level per "
         "year from C6's stratified draws (same seed, same pairing with the rain years), through "
         "each building's C9 transfer function, the rain study's dry threshold and BD rules, and "
@@ -875,8 +1121,9 @@ def main() -> int:  # noqa: C901, PLR0915
         "functions.",
         "Years rarer than a hazard curve's last return period are held at its last level (the "
         "low source ends at 500 years); the share of loss from them is printed. Years more "
-        "frequent than its first return period are held at its first level (an upper bound for "
-        "those years; the low source starts at 1.01 years).",
+        "frequent than its first return period are held at its first level, as built (an upper "
+        "bound for those years; the low source and 'central, gauge below 10 years' start at "
+        "1.01 years); decided on 1 Dec 2026 (coastal_questions.md Q39).",
         f"Transfer functions from {rungs_used} of {ALL_RUNGS} rungs: a level above the top rung "
         f"({top:g} m) is held there. Years and loss affected, per source: "
         + "; ".join(
@@ -887,20 +1134,29 @@ def main() -> int:  # noqa: C901, PLR0915
         )
         + ". On the top rung run the solver's water stands above the boundary peak in places "
         "(C9, coastal_questions.md Q31); top-rung depths carry that rise, not corrected.",
-        "Buildings already wet at the lowest rung (C9's one-for-one rule below it, Q30) are wet "
-        "in every synthetic year; share of each source's expected annual loss from them: "
+        "Buildings still wet at the lowest rung under D5 (C9's one-for-one rule below it, Q30): "
+        f"{int(low_rung.sum())}; share of each source's expected annual loss from them: "
         + ", ".join(
-            f"{s} {per_source[s]['share_of_eal_from_buildings_wet_below_lowest_rung']:.1%}"
+            f"{LABELS[s]} {per_source[s]['share_of_eal_from_buildings_wet_below_lowest_rung']:.1%}"
             for s in SOURCES
         )
-        + " (coastal_questions.md Q37).",
+        + ". Buildings wet in more than half of the synthetic years, and their share: "
+        + ", ".join(
+            f"{LABELS[s]} {per_source[s]['buildings_wet_in_more_than_half_the_years']} "
+            f"({per_source[s]['share_of_eal_from_buildings_wet_in_more_than_half_the_years']:.1%})"
+            for s in SOURCES
+        )
+        + ".",
         f"Salt water, sensitivity only: coastal damage ratios divided by "
         f"{', '.join(f'{f:g}' for f in bl.SALT_FACTORS)}, capped at 1, {SALT_LABEL}.",
         "V-zone table (step 7): an upper comparison for the residential share, not a result.",
         "Sandy (step 8): loss by the same curves at the replay's wall depths and at FEMA's "
         "Sandy depth grid (MOTF) read the same way; no public loss figure for the district is "
         "held in the facts files and none was fetched.",
-        "Rain and coastal are not added here (C11).",
+        "The solver's water stands above the boundary peak over part of the land on the top "
+        "rungs (C9, Q31, Q42); depths there carry that rise. A stated limitation, not corrected.",
+        "Rain and coastal are not added here (C11); the side-by-side table is a sanity "
+        "comparison only.",
         "Still water only; waves excluded. Screening grade.",
         DISCLAIMER,
     ]
@@ -911,6 +1167,18 @@ def main() -> int:  # noqa: C901, PLR0915
         Parameter("table against CRC tolerance, share", CRC_RTOL, "P"),
         Parameter("salt-water factors", list(bl.SALT_FACTORS), "P"),
         Parameter("value without curve stop, share", NO_CURVE_STOP, "I", "plan C10"),
+        Parameter(
+            "foreshore level, m NAVD88",
+            round(fs["level_m"], 4),
+            "P",
+            "decision D5: NOAA 8518750 1.01-year level (hazard_band().low_noaa_used) + shift",
+        ),
+        Parameter(
+            "gauge levels used below, years",
+            bl.GAUGE_BELOW_Y,
+            "P",
+            "decision D6: 'central, gauge below 10 years' (buildings only)",
+        ),
     ]
     inputs = [
         Input.of(TRANSFER, root=paths.ROOT),
@@ -923,7 +1191,10 @@ def main() -> int:  # noqa: C901, PLR0915
     rows_table = [
         [
             s,
+            LABELS[s],
             per_source[s]["eal_usd"],
+            depth_rules["rule_d1"][s],
+            depth_rules["median_ground"][s],
             per_source[s]["eal_crc_integration_usd"],
             per_source[s]["share_of_eal_from_years_beyond_curve_end"],
             per_source[s]["share_of_eal_from_years_above_top_rung"],
@@ -942,13 +1213,65 @@ def main() -> int:  # noqa: C901, PLR0915
             "district": {
                 "columns": [
                     "hazard_source",
+                    "label",
                     "eal_usd",
+                    "eal_rule_d1_alone_usd",
+                    "eal_median_ground_sensitivity_usd",
                     "eal_crc_usd",
                     "share_beyond_curve_end",
                     "share_above_top_rung",
                     *[f"one_in_{t}_usd" for t in REPORT_Y],
                 ],
                 "rows": rows_table,
+            },
+            "coastal_and_rain": {
+                "columns": ["measure", "rain", *SOURCES],
+                "rows": [
+                    ["eal_usd", rain["eal_usd"], *[per_source[s]["eal_usd"] for s in SOURCES]],
+                    *[
+                        [
+                            f"one_in_{t}_usd",
+                            rain["one_in_t_usd"][str(t)],
+                            *[per_source[s]["one_in_t_usd"][str(t)] for s in SOURCES],
+                        ]
+                        for t in REPORT_Y
+                    ],
+                    [
+                        "sandy_replay_loss_usd",
+                        None,
+                        *[sandy["replay"]["loss_usd"] for _ in SOURCES],
+                    ],
+                ],
+                "note": "sanity comparison only; the Sandy row is one event at the replay's "
+                "depths, the same for every source",
+            },
+            "years_wet": {
+                "columns": [
+                    "hazard_source",
+                    "buildings_wet_in_more_than_half_the_years",
+                    "share_of_eal",
+                    "buildings_wet_at_lowest_rung",
+                    "share_of_eal_wet_at_lowest_rung",
+                ],
+                "rows": [
+                    [
+                        s,
+                        per_source[s]["buildings_wet_in_more_than_half_the_years"],
+                        per_source[s][
+                            "share_of_eal_from_buildings_wet_in_more_than_half_the_years"
+                        ],
+                        per_source[s]["buildings_wet_below_lowest_rung"],
+                        per_source[s]["share_of_eal_from_buildings_wet_below_lowest_rung"],
+                    ]
+                    for s in SOURCES
+                ],
+            },
+            **{
+                f"top_ten_{src}": {
+                    "columns": list(top_tables[src][0]) if top_tables[src] else [],
+                    "rows": [list(r.values()) for r in top_tables[src]],
+                }
+                for src in HEADLINES
             },
             "salt_water": {
                 "columns": [
@@ -970,6 +1293,8 @@ def main() -> int:  # noqa: C901, PLR0915
             {
                 "c10": word(passed),
                 "eal": {s: round(per_source[s]["eal_usd"]) for s in SOURCES},
+                "eal_rule_d1": {s: round(v) for s, v in depth_rules["rule_d1"].items()},
+                "eal_median_ground": {s: round(v) for s, v in depth_rules["median_ground"].items()},
                 "crc": crc_check,
                 "falls": falls,
             }
@@ -1011,7 +1336,9 @@ def _footer(fig, lines: list[str], size: float = 6.5) -> float:
     return 0.02 + len(wrapped) * size * 1.3 / 72 / fig.get_figheight()
 
 
-def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, rungs, verdict):
+def figures(  # noqa: C901, PLR0915
+    totals, rain, eal_frame, in_sums, table, by_occ, curves, per_source, rungs, verdict, fs
+):
     plt = _plt()
     from matplotlib import colors
 
@@ -1022,10 +1349,11 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
     )
     tail = f"Verdict C10: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER
     source = (
-        "Sources: C9 transfer functions (SFINCS ladder, rule D-1); hazard_band() (CHS 13850 mean "
-        "and 95% limit; FEMA preliminary K-49 with NOAA below 10 years), shifted to 2026; Hazus "
-        "structure curves (SPHERE copy) as FAST assigns them for coastal A zones; replacement "
-        "values of exposures.csv (2026 USD)."
+        "Sources: C9 transfer functions (SFINCS ladder, rule D-1 with the foreshore rule D5); "
+        "hazard_band() (CHS 13850 mean and 95% limit; FEMA preliminary K-49 with NOAA below 10 "
+        "years) and, for buildings only, 'central, gauge below 10 years' (NOAA 8518750 below 10 "
+        "years, CHS mean above; D6), shifted to 2026; Hazus structure curves (SPHERE copy) as "
+        "FAST assigns them for coastal A zones; replacement values of exposures.csv (2026 USD)."
     )
 
     # 1. exceedance curve
@@ -1040,8 +1368,9 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
             v[pos] / 1e6,
             color=COLOURS[s],
             ls=STYLES[s],
-            lw=2,
-            label=f"coastal, {s} source (expected annual loss "
+            lw=1.4 if s == bl.GAUGE_SOURCE else 2,
+            zorder=3 if s == bl.GAUGE_SOURCE else 2,
+            label=f"coastal, {LABELS[s]} (expected annual loss "
             f"${per_source[s]['eal_usd'] / 1e6:,.2f} M)",
         )
     rv, rw = rain["values"], rain["weights"]
@@ -1063,7 +1392,7 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
     ax.grid(alpha=0.3, which="both")
     ax.legend(fontsize=8, loc="upper left")
     ax.set_title("Coastal building loss of the district: exceedance by hazard source", fontsize=11)
-    bottom = _footer(fig, [source, rung_line, tail])
+    bottom = _footer(fig, [source, rung_line, GAUGE_NOTE, tail])
     fig.tight_layout(rect=(0, bottom, 1, 1))
     out.append(_save_fig(fig, "exceedance.png"))
 
@@ -1079,24 +1408,32 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
     import geopandas as gpd
 
     geo = gpd.GeoDataFrame(frame, geometry=fp.loc[frame["doitt_id"]].geometry.values, crs=fp.crs)
-    fig, ax = plt.subplots(figsize=(9.5, 8.8))
-    fp.plot(ax=ax, color="#e6e6e6", linewidth=0)
-    pos = geo["eal_central_usd"].fillna(0) > 0
+    fig, axes = plt.subplots(1, 2, figsize=(15, 8.6))
     why = geo["left_out_reason"].fillna("")
     left = why.isin([el.NO_CURVE, el.BD_FAILED])
     unread = why == el.NOT_READ
-    lo = max(1.0, float(geo.loc[pos, "eal_central_usd"].min())) if pos.any() else 1.0
-    hi = float(geo.loc[pos, "eal_central_usd"].max()) if pos.any() else 10.0
+    cols = [f"eal_{src}_usd" for src in HEADLINES]
+    allpos = np.concatenate([geo[c].fillna(0).to_numpy() for c in cols])
+    allpos = allpos[allpos > 0]
+    lo = max(1.0, float(allpos.min())) if allpos.size else 1.0
+    hi = float(allpos.max()) if allpos.size else 10.0
     norm = colors.LogNorm(vmin=lo, vmax=hi)
-    geo[pos].plot(ax=ax, column="eal_central_usd", cmap="Blues", norm=norm, linewidth=0)
-    geo[left].plot(ax=ax, color="#c0392b", linewidth=0)
-    geo[unread].plot(ax=ax, color="#555555", linewidth=0)
+    for ax, src, col in zip(axes, HEADLINES, cols, strict=True):
+        fp.plot(ax=ax, color="#e6e6e6", linewidth=0)
+        pos = geo[col].fillna(0) > 0
+        geo[pos].plot(ax=ax, column=col, cmap="Blues", norm=norm, linewidth=0)
+        geo[left].plot(ax=ax, color="#c0392b", linewidth=0)
+        geo[unread].plot(ax=ax, color="#555555", linewidth=0)
+        ax.set_axis_off()
+        ax.set_title(
+            f"{LABELS[src]}: ${per_source[src]['eal_usd'] / 1e6:,.2f} M a year", fontsize=10
+        )
     sm = plt.cm.ScalarMappable(cmap="Blues", norm=norm)
-    bar = fig.colorbar(sm, ax=ax, shrink=0.6, pad=0.01)
-    bar.set_label("Coastal expected annual loss, USD (central source, log scale)")
+    bar = fig.colorbar(sm, cax=fig.add_axes((0.9, 0.3, 0.015, 0.5)))
+    bar.set_label("Coastal expected annual loss, USD (log scale)")
     from matplotlib.patches import Patch
 
-    ax.legend(
+    axes[0].legend(
         handles=[
             Patch(
                 color="#e6e6e6", label="no coastal loss (dry to the top rung, or not in the sums)"
@@ -1107,12 +1444,13 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
         loc="lower left",
         fontsize=8,
     )
-    ax.set_axis_off()
     fig.suptitle(
-        "Coastal expected annual loss of each building (central hazard source)", fontsize=11
+        "Coastal expected annual loss of each building: the two central hazard sources side by "
+        "side",
+        fontsize=11,
     )
-    bottom = _footer(fig, [source, rung_line, tail])
-    fig.tight_layout(rect=(0, bottom, 1, 0.95))
+    bottom = _footer(fig, [source, rung_line, GAUGE_NOTE, tail])
+    fig.subplots_adjust(left=0.01, right=0.87, top=0.92, bottom=bottom + 0.01, wspace=0.02)
     out.append(_save_fig(fig, "eal_map.png"))
 
     # 3. curve changes by occupancy
@@ -1147,6 +1485,49 @@ def figures(totals, rain, eal_frame, in_sums, table, by_occ, band, per_source, r
         )
         fig.tight_layout(rect=(0, bottom, 1, 1))
         out.append(_save_fig(fig, "curve_changes.png"))
+
+    # 4. the four hazard sources at the frequent end, with the foreshore level
+    fig, ax = plt.subplots(figsize=(9.5, 5.8))
+    ts = np.exp(np.linspace(np.log(1.0), np.log(1000.0), 400))
+    for s in SOURCES:
+        cv = curves[s]
+        z = np.asarray(cv.level(ts), float)
+        ax.plot(
+            ts, z, color=COLOURS[s], ls=STYLES[s], lw=2 if s in HEADLINES else 1.3, label=LABELS[s]
+        )
+        if s == bl.GAUGE_SOURCE:
+            pts = cv.return_period_y < bl.GAUGE_BELOW_Y
+            ax.plot(
+                cv.return_period_y[pts],
+                cv.levels_shifted_m[pts],
+                "o",
+                ms=4,
+                color=COLOURS[s],
+                label="NOAA gauge exceedance levels, The Battery (2026 sea level)",
+            )
+    ax.axhline(fs["level_m"], color="#2e8b57", lw=1.0, ls="--")
+    ax.text(
+        1.02,
+        fs["level_m"],
+        f" foreshore level {fs['level_m']:.2f} m (D5)",
+        va="bottom",
+        fontsize=8,
+        color="#2e8b57",
+    )
+    ax.axvline(bl.GAUGE_BELOW_Y, color="#999", lw=0.8, ls=":")
+    ax.set_xscale("log")
+    ax.set_xlim(1.0, 1000.0)
+    ax.set_xlabel("Return period, years")
+    ax.set_ylabel("Annual-maximum still-water level, m NAVD88 (2026 sea level)")
+    ax.grid(alpha=0.3, which="both")
+    ax.legend(fontsize=8, loc="upper left")
+    ax.set_title(
+        "Hazard sources for buildings: the gap below 10 years is gauge against surge model",
+        fontsize=11,
+    )
+    bottom = _footer(fig, [source, GAUGE_NOTE, tail])
+    fig.tight_layout(rect=(0, bottom, 1, 1))
+    out.append(_save_fig(fig, "hazard_sources.png"))
     return out
 
 

@@ -1,5 +1,5 @@
 occupancy,rain_curve_id,coastal_curve_id,buildings,value_usd,buildings_wet_on_some_rung,value_wet_on_some_rung_usd
-RES1,hazus_struct_129,hazus_struct_658,23,9.59268e+06,3,1.33864e+06
+RES1,hazus_struct_129,hazus_struct_658,23,9.59268e+06,4,1.78694e+06
 RES1,hazus_struct_704,hazus_struct_114,5,908466,0,0
-RES3A,hazus_struct_204,hazus_struct_659,675,4.71826e+08,47,3.48069e+07
-RES3B,hazus_struct_204,hazus_struct_660,943,5.5336e+08,56,4.7917e+07
+RES3A,hazus_struct_204,hazus_struct_659,675,4.71826e+08,65,4.27552e+07
+RES3B,hazus_struct_204,hazus_struct_660,943,5.5336e+08,80,5.94433e+07
