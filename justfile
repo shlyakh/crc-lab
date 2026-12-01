@@ -275,6 +275,13 @@ flood-c7:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.page2
 
+# Flood lab C8 (optional): parametric cover on The Battery's annual maximum (table rebuilt from the NOAA cache when present), then gallery and both pages
+flood-c8:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c8_parametric
+    uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.page2
+
 # Flood lab coastal: the re-run after the ladder, no solver run (C3 check, C5, C6, then C7 with gallery, page, page2)
 flood-coastal:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.c3_ladder
