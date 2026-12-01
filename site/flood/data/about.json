@@ -4,7 +4,7 @@
   "lead": "Hudson Avenue",
   "question": "Should a substation on the Brooklyn waterfront (Hudson Avenue leads the rain study, Farragut the coastal one) be raised, and what does flooding from rain and from the sea cost at the four substations of the study square?",
   "rain": "Against rain alone, raising Hudson Avenue by 0.9 m [P] removes all of the modelled loss, and that loss is small: expected annual loss $10.4k to $234.4k at the mid replacement value [P] across the four curve families. The raise pays (benefit-cost ratio 1 or more at 7% (FEMA)) only if it costs less than $128.5k to $2.91 M over 30 years [P], $94.3k to $3.23 M over 15 to 50 years, and $19.9k to $18.79 M across the placeholder range of replacement values.",
-  "rain_limit": "Screening-grade: rain only, no river or coastal surge. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
+  "rain_limit": "Screening-grade. These figures are for rain only; flooding from the sea (storm tide) is in the coastal section below, and river flooding is not a separate hazard here because the East River is a tidal strait. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
  },
  "coastal_stages": [
   {
@@ -70,6 +70,14 @@
    "stage": "C7",
    "title": "Coastal page section, slide and provenance",
    "verdict": "pass"
+  },
+  {
+   "checks": 7,
+   "plan_title": "Optional coastal parametric cover",
+   "record": "c8",
+   "stage": "C8",
+   "title": "Optional coastal parametric cover on The Battery's annual maximum",
+   "verdict": "not judged"
   }
  ],
  "diagrams": {
@@ -873,6 +881,19 @@
      }
     ],
     "stage": "C7"
+   },
+   {
+    "does": "Optional coastal parametric cover",
+    "framework": "flood_lab (gauge record, payout rules); scipy (GEV fit); NOAA CO-OPS hourly heights",
+    "records": [
+     {
+      "href": "../tests/#record-c8",
+      "id": "c8",
+      "title": "Optional coastal parametric cover on The Battery's annual maximum",
+      "verdict": "not judged"
+     }
+    ],
+    "stage": "C8"
    }
   ]
  },
@@ -1068,7 +1089,7 @@
    ],
    "text": [
     "Each stage writes a record: its inputs with checksums, the software, the parameters with source tags, and each rule with the measured value, the limit and the verdict. The test gallery is generated from the records, and a fail stays visible.",
-    "The gallery holds 31 records: 23 pass, 4 fail, 4 not judged. Depth was compared with Ida's high-water marks and FloodNet sensors (rain) and with Sandy's marks and FEMA's depth grid (coastal)."
+    "The gallery holds 32 records: 23 pass, 4 fail, 5 not judged. Depth was compared with Ida's high-water marks and FloodNet sensors (rain) and with Sandy's marks and FEMA's depth grid (coastal)."
    ],
    "title": "Checks",
    "used": [
@@ -1085,7 +1106,7 @@
   {
    "fmt": "text",
    "ref": "page:captions/answer_limit",
-   "shown": "Screening-grade: rain only, no river or coastal surge. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
+   "shown": "Screening-grade. These figures are for rain only; flooding from the sea (storm tide) is in the coastal section below, and river flooding is not a separate hazard here because the East River is a tidal strait. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
   },
   {
    "fmt": "text",

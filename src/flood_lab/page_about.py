@@ -287,6 +287,7 @@ STAGE_FRAMEWORKS = {
     "C5": "CRC (QuantileCurve, TailCompletion)",
     "C6": "CRC (Impact.expectation, evaluate); flood_lab (combination, break-even)",
     "C7": "flood_lab (page section, slide, provenance)",
+    "C8": "flood_lab (gauge record, payout rules); scipy (GEV fit); NOAA CO-OPS hourly heights",
 }
 
 # --- formatting of the values the test re-reads ------------------------------------------------

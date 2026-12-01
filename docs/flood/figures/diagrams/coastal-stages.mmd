@@ -6,20 +6,22 @@ flowchart TD
     C1["<b>C1</b> Datum harness and hazard curve<br/>verdict: pass"]
     C2["<b>C2</b> Boundary and Sandy replay<br/>verdict: fail"]
     C3["<b>C3</b> Ladder runs<br/>verdict: pass"]
+    C4["<b>C4</b> Bathtub cross-check<br/>verdict: pass"]
   end
   subgraph R1[" "]
     direction LR
-    C4["<b>C4</b> Bathtub cross-check<br/>verdict: pass"]
     C5["<b>C5</b> Depth-frequency and threshold cases<br/>verdict: pass"]
     C6["<b>C6</b> Loss, measures, combination<br/>verdict: pass"]
     C7["<b>C7</b> Gallery, page, slide<br/>verdict: pass"]
+    C8["<b>C8</b> Optional coastal parametric cover<br/>verdict: not judged"]
   end
   C0 --> C1
   C1 --> C2
   C2 --> C3
-  C4 --> C5
+  C3 --> C4
   C5 --> C6
   C6 --> C7
+  C7 --> C8
   R0 --> R1
   classDef pass fill:#dcfce7,stroke:#15803d,color:#111,stroke-width:2px
   classDef fail fill:#fde2dd,stroke:#b42318,color:#111,stroke-width:2px
@@ -28,3 +30,4 @@ flowchart TD
   style R1 fill:#ffffff,stroke:#ffffff
   class C0,C1,C3,C4,C5,C6,C7 pass
   class C2 fail
+  class C8 nj
