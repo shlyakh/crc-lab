@@ -186,8 +186,10 @@ def _figure_check(section: dict[str, Any], d: dict[str, Any], root: Path) -> Che
         "its record, the label 'screening grade; still water; waves excluded' and a limit, and "
         "shows the gallery's copy of the record's figure",
         not bad,
-        bad or f"{len(section['figures'])} figures",
-        "none missing",
+        len(bad),
+        0,
+        unit=f"figures missing an item, of {len(section['figures'])}",
+        note="; ".join(bad),
     )
 
 
@@ -210,8 +212,12 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "now, and docs/flood/coastal_slide.md equals what python -m flood_lab.coastal_slide "
             "writes from it",
             current and slide_current,
-            {"section": current, "slide": slide_current},
-            True,
+            int(not current) + int(not slide_current),
+            0,
+            unit="files out of date, of 2",
+            note=", ".join(
+                n for n, ok in (("section.json", current), ("slide", slide_current)) if not ok
+            ),
         )
     )
     out.append(_figure_check(section, d, root))
@@ -224,8 +230,10 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "the disclaimer of the requirements, word for word, is in the section's data (drawn "
             "by coastal.js) and on the slide",
             on_page and text in slide,
-            {"page": on_page, "slide": text in slide},
-            True,
+            int(not on_page) + int(text not in slide),
+            0,
+            unit="places without it, of 2",
+            note=", ".join(n for n, ok in (("page", on_page), ("slide", text in slide)) if not ok),
         )
     )
     # limitations: §10 as written, except the planning note the built band contradicts, which
@@ -251,13 +259,20 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             and absent
             and "D.limitations" in script,
             {
-                "as_written": len(kept),
-                "on_page": sum(x in page_lims for x in kept),
+                "as written on the page": sum(x in page_lims for x in kept),
                 "generated": len(generated),
-                "on_slide": sum(slide_ok),
-                "replaced_sentence_absent": absent,
+                "on the slide": sum(slide_ok),
+                "replaced sentence found": int(not absent),
+                "drawn by coastal.js": int("D.limitations" in script),
             },
-            {"as_written": len(kept), "generated": len(replaced)},
+            {
+                "as written on the page": len(kept),
+                "generated": len(replaced),
+                "on the slide": len(shown),
+                "replaced sentence found": 0,
+                "drawn by coastal.js": 1,
+            },
+            unit="bullets",
         )
     )
     # break-even rows compare one measure and show both ends where they differ
@@ -290,8 +305,10 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "the figure with full credit for years beyond the curve's end differs from the "
             "published one both are shown",
             not be_bad,
-            be_bad or "one measure per row; both ends shown",
-            "none",
+            len(be_bad),
+            0,
+            unit=f"faults over {len(section['table']['groups'])} blocks",
+            note="; ".join(be_bad),
         )
     )
     # numbers
@@ -316,8 +333,13 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, "
             "as 1 in N years, in ft), to the precision it is printed with",
             not bad and not refs_bad,
-            (bad + refs_bad) or f"{len(items)} texts, every number matched",
-            "none differs",
+            {
+                "texts": len(items),
+                "texts with a number that differs": len(bad),
+                "references not found": len(refs_bad),
+            },
+            "0 differ, 0 not found",
+            note="; ".join(bad + refs_bad),
         )
     )
     # stages
@@ -342,8 +364,10 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "one row per stage in 'What the checks say', with the record's verdict and, for fail "
             "or not judged, a reason",
             not stage_bad,
-            stage_bad or {r["stage"]: r["verdict"] for r in section["checks"]},
-            "all shown",
+            {"stages": len(page_coastal.STAGES), "not shown as recorded": len(stage_bad)},
+            "0 not shown as recorded",
+            note="; ".join(stage_bad)
+            or "shown: " + ", ".join(f"{r['stage']} {r['verdict']}" for r in section["checks"]),
         )
     )
     # provenance
@@ -371,8 +395,13 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             "dataset of requirements §5 present or listed as not obtained with a reason, and every "
             "downloaded input of records C0 to C6 has an entry",
             not faults,
-            faults or {"entries": len(prov["entries"]), "not_obtained": len(prov["not_obtained"])},
-            "complete",
+            {
+                "entries": len(prov["entries"]),
+                "not obtained, with a reason": len(prov["not_obtained"]),
+                "faults": len(faults),
+            },
+            "0 faults",
+            note="; ".join(faults),
         )
     )
     return out, {"section": section, "data": d, "slide": slide}

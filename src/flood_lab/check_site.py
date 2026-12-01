@@ -4,11 +4,12 @@
 
 Fails when the gallery is missing, a record lacks a required key, a record names a figure that does
 not exist (or whose copy under ``site/flood/tests/figures/`` is missing or differs), that folder
-holds a file no record names (an orphan copy), a facts file does not load, or the committed
-gallery or data cards differ from what the generators would write now; and, for the flood page
-(F11), when a page file is missing, ``site/flood/data/page.json`` differs from what
-``python -m flood_lab.page`` writes now, or the FP10 card ``site/flood/data/f11/rerun.json`` and its
-record ``f11-rerun`` disagree, or a schematic of the asset classes is missing from
+holds a file no record names (an orphan copy), a judged check lacks a numeric value or a stated
+limit or an unjudged one its reason (``gallery.condition_faults``), a facts file does not load,
+or the committed gallery or data cards differ from what the generators would write now; and,
+for the flood page (F11), when a page file is missing, ``site/flood/data/page.json`` differs from
+what ``python -m flood_lab.page`` writes now, or the FP10 card ``site/flood/data/f11/rerun.json``
+and its record ``f11-rerun`` disagree, or a schematic of the asset classes is missing from
 ``docs/flood/figures/assets/`` or its page copy under ``site/flood/figures/assets/`` differs;
 and, for the Demo 2 page (F11b, ``site/flood/triggers/``), when one of its files is missing,
 ``site/flood/data/page2.json`` differs from what ``python -m flood_lab.page2`` writes now, or a
@@ -36,7 +37,7 @@ from . import (
 )
 from .checks import asset_schematics as schematics
 from .facts import load
-from .gallery import Layout, figure_copy, record_faults, render
+from .gallery import CONDITION_EXEMPT, Layout, condition_faults, figure_copy, record_faults, render
 
 
 def faults(root: Path = paths.ROOT) -> list[str]:
@@ -58,6 +59,7 @@ def faults(root: Path = paths.ROOT) -> list[str]:
             found += problems
             records_ok = False
             continue
+        found += condition_faults(document, f"record {path.name}")
         for figure in document["figures"]:
             try:
                 original, address = figure_copy(figure, layout)
@@ -226,6 +228,10 @@ def main(root: Path = paths.ROOT) -> int:
     records = len(list(layout.records.glob("*.json"))) if layout.records.is_dir() else 0
     sources = len(list(layout.facts.glob("*.toml"))) if layout.facts.is_dir() else 0
     print(f"Flood lab: gallery complete and current, {records} record(s), {sources} source(s)")
+    print(
+        f"Flood lab: every judged check states its value and limit; {len(CONDITION_EXEMPT)} "
+        "record(s) exempt (flood_lab.gallery.CONDITION_EXEMPT)"
+    )
     print("Flood lab: page data current, FP10 card and record agree")
     print("Flood lab: Demo 2 page data current (site/flood/triggers/)")
     print("Flood lab: About page data and diagrams current (site/flood/about/)")

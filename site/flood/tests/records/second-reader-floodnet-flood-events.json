@@ -2,47 +2,22 @@
  "checks": [
   {
    "name": "events table",
-   "note": "",
+   "note": "rule per column: duration_min exact, end_utc exact, latitude abs <= 1e-09, local_day exact, longitude abs <= 1e-09, peak_depth_m abs <= 1e-09",
    "passed": true,
    "proposed": false,
    "rule": "zero rows differ between loader and second reader",
-   "threshold": 0,
+   "threshold": "0 differences",
+   "unit": "rows",
    "value": {
-    "columns": {
-     "duration_min": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "end_utc": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "latitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "local_day": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "longitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "peak_depth_m": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     }
-    },
     "differences": 0,
-    "first_only_in_a": [],
-    "first_only_in_b": [],
+    "differing, by column": {
+     "duration_min": 0,
+     "end_utc": 0,
+     "latitude": 0,
+     "local_day": 0,
+     "longitude": 0,
+     "peak_depth_m": 0
+    },
     "only_in_a": 0,
     "only_in_b": 0,
     "repeated_keys_a": 0,
@@ -84,7 +59,8 @@
    "passed": true,
    "proposed": false,
    "rule": "every sensor, time, depth and position read from CRC equals what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "missing": 0,
@@ -115,7 +91,8 @@
  ],
  "notes": [
   "Peak depth and duration are the publisher's columns, converted; neither reader recomputes them from the depth profile. The consistency table says how often the publisher's profile and its own summary columns disagree.",
-  "Duration and end time are not in CRC: an observation there is one value at one time."
+  "Duration and end time are not in CRC: an observation there is one value at one time.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 2 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'events table' from the value; 'CRC observations read back equal' from the script's rule. Verdicts and every other field as written."
  ],
  "numbers": {
   "events": 3611,

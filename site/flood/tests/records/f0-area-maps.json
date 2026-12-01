@@ -2,12 +2,13 @@
  "checks": [
   {
    "name": "the points drawn inside each area equal the counts of the scoring",
-   "note": "the scoring counts in bins and the map tests each point against the outline, so this compares two ways of counting",
+   "note": "the scoring counts in bins and the map tests each point against the outline, so this compares two ways of counting; counted from tables.areas (drawn_inside against counted_by_f0_area)",
    "passed": true,
    "proposed": false,
    "rule": "for every area: marks, sensors of each storm, substation sites and sites near mapped flooding drawn inside the outline equal the counts in the record f0-area-candidates",
-   "threshold": null,
-   "value": null
+   "threshold": 0,
+   "unit": "counts differing, of 25",
+   "value": 0
   }
  ],
  "created_at": "2026-11-25T18:51:38Z",
@@ -41,7 +42,8 @@
   }
  ],
  "notes": [
-  "Flooded areas are the city's published 2.13 in/hr map with current sea levels, not a result of this study. Neighbourhood names and outlines are the planning department's 2020 tabulation areas. Only points on Brooklyn or Queens land are drawn. Points outside an area's outline are drawn smaller. No streets are drawn."
+  "Flooded areas are the city's published 2.13 in/hr map with current sea levels, not a result of this study. Neighbourhood names and outlines are the planning department's 2020 tabulation areas. Only points on Brooklyn or Queens land are drawn. Points outside an area's outline are drawn smaller. No streets are drawn.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'the points drawn inside each area equal the counts of the scoring' from tables.areas. Verdicts and every other field as written."
  ],
  "numbers": {},
  "parameters": [

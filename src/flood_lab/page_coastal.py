@@ -27,7 +27,8 @@ from typing import Any
 from lab_common.io import write_text_atomic
 
 from . import paths
-from .gallery import load_records
+from .gallery import load_records, ordered_checks
+from .records import condition_line
 
 DATA = paths.SITE / "data" / "coastal"
 OUT = DATA / "section.json"
@@ -638,6 +639,7 @@ def figures_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
                 "alt": f"{f['title']} ({rec['stage']} record figure)",
                 "sources": sources,
                 "verdict": verdict,
+                "conditions": conditions(rec["checks"], Path(f["figure"]).name),
                 "caption": f"Sources: {'; '.join(sources)}. Verdict, stage {rec['stage']}: "
                 f"{verdict}.{transfer} {LABEL} Limit: {f['limit']}",
                 "href": f"tests/#record-{rec['id']}",
@@ -689,21 +691,22 @@ def _phrase(rec: dict[str, Any], c: dict[str, Any]) -> str:
             "lie outside the model square"
         )
     if name.startswith("Bias and RMSE"):
-        n = c["value"]["marks"]
+        n = c["value"].get("marks inside the domain", c["value"].get("marks"))
         return f"with {_word(n)} mark{'s' if n != 1 else ''} inside, bias and RMSE are not judged"
     if name == "ladder rungs run":
-        planned = ", ".join(f"{x:g}" for x in c["threshold"])
+        planned = (
+            c["threshold"].removeprefix("includes ")
+            if isinstance(c["threshold"], str)
+            else ", ".join(f"{x:g}" for x in c["threshold"])
+        )
         if not c["value"]:
             return f"none of the planned solver ladder rungs ({planned} m) has run yet"
         done = ", ".join(f"{x:g}" for x in c["value"])
         return f"{len(c['value'])} of the planned ladder rungs ({planned} m) have run ({done} m)"
     if name == "solver not above the bathtub":
-        return f"the cross-check waits on the solver's ladder ({c['value']})"
+        return "the cross-check waits on the solver's ladder"
     if name == "transfer function from the solver's ladder":
-        return (
-            f"results use the {c['value']} transfer function, not yet the solver's ladder "
-            f"({c['threshold']})"
-        )
+        return f"results do not use the solver's ladder yet ({c['threshold']} needed)"
     return _generic(c)
 
 
@@ -736,6 +739,20 @@ def reason(rec: dict[str, Any]) -> str:
     return text[0].upper() + text[1:] + "."
 
 
+def conditions(checks: list[dict[str, Any]], figure: str = "") -> dict[str, list[str]]:
+    """Condition lines (``records.condition_line``) of a record: ``open`` the failed and not
+    judged, in full; ``passed`` the passed ones, shown folded. For a figure, ``passed`` keeps the
+    checks that name it (by file name) when any does."""
+    ordered = ordered_checks(checks)
+    passed = [c for c in ordered if c["passed"] is True]
+    if figure and any(figure in (c.get("figures") or ()) for c in checks):
+        passed = [c for c in passed if figure in (c.get("figures") or ())]
+    return {
+        "open": [condition_line(c) for c in ordered if c["passed"] is not True],
+        "passed": [condition_line(c) for c in passed],
+    }
+
+
 def checks_block(records: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for sid in STAGES:
@@ -760,6 +777,7 @@ def checks_block(records: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
                 "verdict": VERDICT[rec["passed"]] if rec["checks"] else "not judged",
                 "checks": len(rec["checks"]),
                 "reason": reason(rec),
+                "conditions": conditions(rec["checks"]),
                 "href": f"tests/#record-{rec['id']}",
             }
         )

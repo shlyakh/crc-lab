@@ -11,53 +11,23 @@
   },
   {
    "name": "dated places",
-   "note": "",
+   "note": "rule per column: area_km2 exact, centroid_in_box exact, centroid_lat abs <= 1e-09, centroid_lon abs <= 1e-09, end_date exact, geometry_wkb WKB bytes, else topological equality, start_date exact",
    "passed": true,
    "proposed": false,
    "rule": "zero rows differ between loader and second reader",
-   "threshold": 0,
+   "threshold": "0 differences",
+   "unit": "rows",
    "value": {
-    "columns": {
-     "area_km2": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "centroid_in_box": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "centroid_lat": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "centroid_lon": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "end_date": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "geometry_wkb": {
-      "bytes_differ_equal": 0,
-      "differ": 0,
-      "first": [],
-      "rule": "WKB bytes, else topological equality"
-     },
-     "start_date": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     }
-    },
     "differences": 0,
-    "first_only_in_a": [],
-    "first_only_in_b": [],
+    "differing, by column": {
+     "area_km2": 0,
+     "centroid_in_box": 0,
+     "centroid_lat": 0,
+     "centroid_lon": 0,
+     "end_date": 0,
+     "geometry_wkb": 0,
+     "start_date": 0
+    },
     "only_in_a": 0,
     "only_in_b": 0,
     "repeated_keys_a": 0,
@@ -110,7 +80,8 @@
  ],
  "notes": [
   "A row is a place named in a news report with the days the report gave. area_km2 is the area of that place, not of any flood.",
-  "Not loaded into CRC: 1.0.0 has no record holding a date range and a polygon (D8)."
+  "Not loaded into CRC: 1.0.0 has no record holding a date range and a polygon (D8).",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'dated places' from the value. Verdicts and every other field as written."
  ],
  "numbers": {
   "latest_end_date": "2026-02-03",

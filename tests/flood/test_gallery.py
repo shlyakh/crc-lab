@@ -41,7 +41,7 @@ def layout(tmp_path: Path) -> gallery.Layout:
         id="f1-open",
         stage="F1",
         title="A check not judged",
-        checks=[Check("pending", "needs data", None)],
+        checks=[Check("pending", "needs data", None, note="no data yet")],
     ).write(layout.records)
     return layout
 

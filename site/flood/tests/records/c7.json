@@ -1,120 +1,133 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "section data and slide are current",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "site/flood/data/coastal/section.json equals what python -m flood_lab.page writes now, and docs/flood/coastal_slide.md equals what python -m flood_lab.coastal_slide writes from it",
-   "threshold": true,
-   "value": {
-    "section": true,
-    "slide": true
-   }
+   "threshold": 0,
+   "unit": "files out of date, of 2",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "every figure has a caption with source, vintage and verdict",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "each figure of the section names its sources with their vintage, the current verdict of its record, the label 'screening grade; still water; waves excluded' and a limit, and shows the gallery's copy of the record's figure",
-   "threshold": "none missing",
-   "value": "6 figures"
+   "threshold": 0,
+   "unit": "figures missing an item, of 6",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "disclaimer on the page and on the slide",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the disclaimer of the requirements, word for word, is in the section's data (drawn by coastal.js) and on the slide",
-   "threshold": true,
-   "value": {
-    "page": true,
-    "slide": true
-   }
+   "threshold": 0,
+   "unit": "places without it, of 2",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "the limitations of requirements \u00a710 on the page and the slide",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the bullets of requirements \u00a710 are in the section as written and on the slide in short form (their first sentence), except the planning note on how far the hazard sources disagree, which is replaced on both by a line generated from the C1 record and appears nowhere as written",
    "threshold": {
-    "as_written": 7,
-    "generated": 1
-   },
-   "value": {
-    "as_written": 7,
+    "as written on the page": 7,
+    "drawn by coastal.js": 1,
     "generated": 1,
-    "on_page": 7,
-    "on_slide": 8,
-    "replaced_sentence_absent": true
+    "on the slide": 8,
+    "replaced sentence found": 0
+   },
+   "unit": "bullets",
+   "value": {
+    "as written on the page": 7,
+    "drawn by coastal.js": 1,
+    "generated": 1,
+    "on the slide": 8,
+    "replaced sentence found": 0
    }
   },
   {
+   "figures": [],
    "name": "break-even rows compare one measure and show both ends",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "in each block the break-even row shows one measure across rain, coastal and combined (a column whose figure is for another measure says so instead), and where the figure with full credit for years beyond the curve's end differs from the published one both are shown",
-   "threshold": "none",
-   "value": "one measure per row; both ends shown"
+   "threshold": 0,
+   "unit": "faults over 5 blocks",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "no number in the section differs from the data",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "every number in every text of the section that shows data (the answer, the headline table, the cost benchmarks, Sandy at Farragut) matches a value it references in headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, as 1 in N years, in ft), to the precision it is printed with",
-   "threshold": "none differs",
-   "value": "116 texts, every number matched"
-  },
-  {
-   "name": "every stage C0 to C6 has a record and its verdict is shown",
-   "note": "",
-   "passed": true,
-   "proposed": false,
-   "rule": "one row per stage in 'What the checks say', with the record's verdict and, for fail or not judged, a reason",
-   "threshold": "all shown",
+   "threshold": "0 differ, 0 not found",
+   "unit": "",
    "value": {
-    "C0": "pass",
-    "C1": "pass",
-    "C2": "fail",
-    "C3": "pass",
-    "C4": "pass",
-    "C5": "pass",
-    "C6": "pass"
+    "references not found": 0,
+    "texts": 116,
+    "texts with a number that differs": 0
    }
   },
   {
+   "figures": [],
+   "name": "every stage C0 to C6 has a record and its verdict is shown",
+   "note": "shown: C0 pass, C1 pass, C2 fail, C3 pass, C4 pass, C5 pass, C6 pass",
+   "passed": true,
+   "proposed": false,
+   "rule": "one row per stage in 'What the checks say', with the record's verdict and, for fail or not judged, a reason",
+   "threshold": "0 not shown as recorded",
+   "unit": "",
+   "value": {
+    "not shown as recorded": 0,
+    "stages": 7
+   }
+  },
+  {
+   "figures": [],
    "name": "provenance complete",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "site/flood/data/coastal/provenance.json: required keys, 64-hex checksums, every dataset of requirements \u00a75 present or listed as not obtained with a reason, and every downloaded input of records C0 to C6 has an entry",
-   "threshold": "complete",
+   "threshold": "0 faults",
+   "unit": "",
    "value": {
     "entries": 24,
-    "not_obtained": 3
+    "faults": 0,
+    "not obtained, with a reason": 3
    }
   }
  ],
- "created_at": "2026-12-01T10:49:38Z",
+ "created_at": "2026-12-01T12:23:08Z",
  "figures": [
   "docs/flood/figures/c7/coastal_table.png"
  ],
  "id": "c7",
  "inputs": [
   {
-   "bytes": 60011,
+   "bytes": 73642,
    "path": "site/flood/data/coastal/section.json",
-   "sha256": "cb003d0f0881f3f2972cad66efdeda71518a862bcba3bb46d4eb58dd79f9d605",
+   "sha256": "6be4320e9445ddbc4c56eff3ae37812ff66319aff8acb031793280090da0f4f4",
    "url": ""
   },
   {
-   "bytes": 3532,
+   "bytes": 3534,
    "path": "docs/flood/coastal_slide.md",
-   "sha256": "8a00463341a37befbebb5ac3e8525041a52b591f18f44022c03ef6e0e6418314",
+   "sha256": "a66b457ea3ceef58564cde33bb6bfc627772511a158606ae506fe22fd403200e",
    "url": ""
   },
   {
@@ -142,9 +155,9 @@
    "url": ""
   },
   {
-   "bytes": 5381,
+   "bytes": 5977,
    "path": "site/flood/coastal.js",
-   "sha256": "9266e31a2f8ee791fea96352d528f25ef4686c0a945a880a3e5bfbf2c9c8884b",
+   "sha256": "d1cc11d7482114bc033b476d41b58200752b033d86ad489389b59d1008962384",
    "url": ""
   }
  ],

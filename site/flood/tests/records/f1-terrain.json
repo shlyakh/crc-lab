@@ -59,12 +59,13 @@
   },
   {
    "name": "terrain predates Ida",
-   "note": "",
+   "note": "last lidar flight day 2014-04-21, Ida 2021-09-01",
    "passed": true,
    "proposed": false,
    "rule": "last lidar flight day (facts file usgs-3dep-1m) before 2021-09-01",
-   "threshold": "2021-09-01",
-   "value": "2014-04-21"
+   "threshold": "more than 0",
+   "unit": "days before Ida",
+   "value": 2690
   }
  ],
  "created_at": "2026-11-25T21:24:52Z",
@@ -126,7 +127,8 @@
   "Deep patch 2: 15633 m\u00b2, minimum -13.31 m, median -12.84 m, at 40.70150 N 73.97101 W, near 'Brooklyn Navy Yard' (Brooklyn); 8% of its pixels inside the land outlines, 8% in the study area; fits a rectangle 339.3 m by 49.5 m filled to 93%; 86% of its pixels lie within 0.5 m of its 10th percentile (a flat floor); 0% of the pixels touching it are flattened water; their median is -0.29 m.",
   "Deep patch 3: 1939 m\u00b2, minimum -8.14 m, median -7.33 m, at 40.70140 N 73.97601 W, near 'Brooklyn Navy Yard' (Brooklyn); 100% of its pixels inside the land outlines, 100% in the study area; fits a rectangle 107.4 m by 21.6 m filled to 84%; 44% of its pixels lie within 0.5 m of its 10th percentile (a flat floor); 0% of the pixels touching it are flattened water; their median is -4.27 m.",
   "Deep patches, reading. Evidence: every patch lies in or beside the outline named Brooklyn Navy Yard, is a near-rectangle (fill of its rectangle above), mostly with a flat floor, and no flattened-water pixel touches it, so a rim of terrain closes it off from the flattened river. The two large ones lie in slips that the city's outlines leave out of the land. Guess, not checked against a map or record of the yard: they are the yard's dry docks, drained when the lidar was flown; the two of about 330 m by 50 m look like the two largest docks, the small one on land like an older, smaller dock. For the flood model they are pits 7 to 13 m deep: the parts inside the study area (see share_in_study_area) would hold water that in reality may be held out by a gate, or be already filled; F3 decides how to treat them.",
-  "Sub-grid tables (HydroMT-SFINCS 2.0.0): 640000 active cells of 640000, 215 MB, 45.4 s with 40.1 s for the tables, peak memory 0.98 GiB. Grid only: no forcing, no boundary, no run; roughness uniform [P]. The tables' cell minimum is not the minimum of the 25 pixels of 1 m: 54% of cells agree within 0.01 m and 98.2% within 0.1 m (percentiles 0, 1, 50, 99, 100 of the difference: -4.68, -0.14, -0.00, +0.04, +1.14 m); HydroMT samples the terrain at 0.5 m, and how it interpolates was not read from its code."
+  "Sub-grid tables (HydroMT-SFINCS 2.0.0): 640000 active cells of 640000, 215 MB, 45.4 s with 40.1 s for the tables, peak memory 0.98 GiB. Grid only: no forcing, no boundary, no run; roughness uniform [P]. The tables' cell minimum is not the minimum of the 25 pixels of 1 m: 54% of cells agree within 0.01 m and 98.2% within 0.1 m (percentiles 0, 1, 50, 99, 100 of the difference: -4.68, -0.14, -0.00, +0.04, +1.14 m); HydroMT samples the terrain at 0.5 m, and how it interpolates was not read from its code.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'terrain predates Ida' from the value and limit dates. Verdicts and every other field as written."
  ],
  "numbers": {
   "cache_outputs_bytes": {

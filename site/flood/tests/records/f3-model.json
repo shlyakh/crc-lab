@@ -282,17 +282,14 @@
   },
   {
    "name": "lead-asset rule",
-   "note": "Informational: the plan's stop rule for the lead asset applies to the catalogue (F4), not to the two replays.",
+   "note": "Informational: the plan's stop rule for the lead asset applies to the catalogue (F4), not to the two replays.; sites_meeting: Farragut Substation (ida_2021), Hudson Avenue Substation (ida_2021)",
    "passed": true,
    "proposed": true,
    "rule": "some substation site has depth_on_25m2_m >= 0.3 m in a replay (lead-asset rule, informational)",
    "threshold": 0.3,
    "value": {
     "deepest_depth_on_25m2_m": 0.415,
-    "sites_meeting": [
-     "Farragut Substation (ida_2021)",
-     "Hudson Avenue Substation (ida_2021)"
-    ]
+    "sites meeting": 2
    }
   }
  ],
@@ -892,7 +889,8 @@
   "replays.png: Maximum inundation depth at cell centres for each replay on the compared cells of the study area, in three classes; red: substation sites with the depth exceeded on 25 m\u00b2 of their open ground; right: the radar rain each run was forced with, mean over the 4 km square per step. Limit: radar rain at about 1 km cells, held uniform within each cell and hour; no sewer network, only the constant loss rate; an outflow boundary on land, so no run-on from the contributing area outside the square.",
   "atlas14.png: NOAA Atlas 14 60-minute depth at the study-area centre against return period, partial duration and annual maximum series, with their 90% bounds, and the three map intensities held for one hour. Limit: a point estimate for a 4 km area; the city's storm shape and duration are not a 60-minute block, so a placement is a reading, not the return period of the map.",
   "sensitivity.png: Change in modelled area at 4 in or more (filtered) and in CSI wet against the frozen run of the same scenario, for other durations at the same intensity and other water levels at the water-level boundary. Limit: one run per setting, at the frozen loss rate only.",
-  "Run folders present but not named in the freeze file: lim_q20.oldbase, mod_q20.oldbase."
+  "Run folders present but not named in the freeze file: lim_q20.oldbase, mod_q20.oldbase.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'lead-asset rule' from the value's list. Verdicts and every other field as written."
  ],
  "numbers": {
   "cells_compared": 330615,

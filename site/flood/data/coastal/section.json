@@ -24,6 +24,15 @@
  "checks": [
   {
    "checks": 4,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "lead site wet share: measured 0.033 share of years, limit 0.033 ± 0.0005 share of years: pass",
+     "lead site deepest water: measured 0.504 m, limit 0.50 to two decimals: pass",
+     "F7 reproduces: measured 0 differing figures, limit 0 differing figures: pass",
+     "fixture reproduces: measured 0 differing numbers, limit 0 differing numbers: pass"
+    ]
+   },
    "href": "tests/#record-c0",
    "id": "c0",
    "reason": "",
@@ -33,6 +42,19 @@
   },
   {
    "checks": 8,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-1: Sandy peak 14.06 ft MLLW in NAVD88 at The Battery: measured 11.29 ft NAVD88, limit 11.29 ± 0.01 ft NAVD88: pass",
+     "FR-1: MHHW and MSL in NAVD88 at The Battery: measured MHHW 2.28, MSL -0.2 ft NAVD88, limit MHHW 2.28 ± 0.005, MSL -0.20 ± 0.005 ft NAVD88: pass",
+     "FR-1: round trip through every datum, unit and station: measured 5.41e-16 m, limit below 0.001 m: pass",
+     "NOAA datums agree with requirements section 3: measured MHHW 0, MLLW 0, MSL 0 ft, limit at most 0.01 each: pass",
+     "every hazard curve strictly increasing: measured 0 of 20 curves, limit 0 of 20 curves: pass",
+     "nothing beyond the 1000-year cap: measured central 1000, high 1000, low 500 years, limit 1000 years: pass",
+     "CHS export available: measured 5 save points with the export, limit 5 save points with the export: pass",
+     "CHS against the planning values of section 12.1: differences are flagged: measured differing by more than 0.3 ft 6, flagged 6, points compared 6 points, limit flagged equals differing by more than 0.3 ft: pass"
+    ]
+   },
    "href": "tests/#record-c1",
    "id": "c1",
    "reason": "",
@@ -42,15 +64,38 @@
   },
   {
    "checks": 7,
+   "conditions": {
+    "open": [
+     "Ground at KIN-504 (section 9): measured 2.41 m NAVD88, limit 2.10 ± 0.30 m NAVD88: fail",
+     "Marks agree with requirements section 12.2: measured name not in the database 5 marks, limit 0 marks; said to be in the square but outside it 3 marks, limit 0 marks; with a finding (of 5 planning marks) 5 marks, limit 0 marks: fail",
+     "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)"
+    ],
+    "passed": [
+     "Boundary peak in ft NAVD88 (FR-3, FR-4): measured 11.2795 ft NAVD88, limit 11.285 ± 0.01 ft NAVD88: pass",
+     "Boundary peak equals the gauge peak: measured 3.438 m NAVD88, limit 3.438 ± 0.01 m NAVD88: pass",
+     "Mark id 6249 (KIN-510 by position): level error: measured 0.025 m, limit absolute value at most 0.3 m: pass",
+     "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass"
+    ]
+   },
    "href": "tests/#record-c2",
    "id": "c2",
-   "reason": "The lidar ground at mark KIN-504 is 2.41 m against 2.1 ± 0.3 m NAVD88; three of the four planning marks said to be in the square lie outside the model square; with one mark inside, bias and RMSE are not judged; the one mark inside is matched to 0.025 m, and the flooded extent matches FEMA's Sandy depth grid at 88%.",
+   "reason": "The lidar ground at mark KIN-504 is 2.41 m against 2.10 ± 0.30 m NAVD88; three of the four planning marks said to be in the square lie outside the model square; with one mark inside, bias and RMSE are not judged; the one mark inside is matched to 0.025 m, and the flooded extent matches FEMA's Sandy depth grid at 88%.",
    "stage": "C2",
    "title": "Sandy replay: boundary, marks, extent",
    "verdict": "fail"
   },
   {
    "checks": 5,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "ladder rungs run: measured 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 and 1 more m NAVD88, limit includes 2, 3, 3.5, 4, 5 m NAVD88: pass",
+     "depth does not fall as the peak rises: measured Farragut 0, Hudson Avenue 0, Plymouth 0, Water Street 0 m, limit 0 m: pass",
+     "first wet rung: measured Farragut at 3 m 0.002, Plymouth at 5.5 m 0.03 m, limit absolute value at most 0.3 m: pass",
+     "no site wet at the lowest rung: measured 0 sites wet at the 1.5 m rung, limit 0 sites wet at the 1.5 m rung: pass",
+     "3.5 m rung against the Sandy replay: measured Farragut 0.001 m, limit absolute value at most 0.1 m: pass"
+    ]
+   },
    "href": "tests/#record-c3",
    "id": "c3",
    "reason": "",
@@ -60,6 +105,12 @@
   },
   {
    "checks": 1,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "solver not above the bathtub: measured Farragut 0.017, Hudson Avenue 0, Plymouth 0.03, Water Street 0 m, limit at most 0.1 m: pass"
+    ]
+   },
    "href": "tests/#record-c4",
    "id": "c4",
    "reason": "",
@@ -69,6 +120,18 @@
   },
   {
    "checks": 7,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-6: probability of wet from the CRC curve: measured combinations 7, largest 4.86e-17 probability, limit 1e-06 probability: pass",
+     "CRC curve reproduces the composition: measured 1.06e-05 m, limit 0.001 m: pass",
+     "Farragut protected: wet at the design level: measured Farragut protected central 0, Farragut protected high 0, Farragut protected low 0 probability, limit 1e-06 probability: pass",
+     "depth does not fall as the return period rises: measured 0 m, limit 0 m: pass",
+     "nothing beyond the cap or the ladder: measured 0 combinations of 15, limit 0 combinations of 15: pass",
+     "no wetting level below a hazard curve: measured 0 combinations of 15, limit 0 combinations of 15: pass",
+     "transfer function from the solver's ladder: measured Farragut 5, Hudson Avenue 5, Plymouth 5, S-861227475 5, Water Street 5 cut-line rungs, limit 5 at every site (2, 3, 3.5, 4, 5 m): pass"
+    ]
+   },
    "href": "tests/#record-c5",
    "id": "c5",
    "reason": "",
@@ -78,6 +141,24 @@
   },
   {
    "checks": 13,
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-7: rain-only figures unchanged: measured 0 figures differing, limit 0 figures differing: pass",
+     "rain results on disk unchanged: measured changed 0, files 17 files, limit 0 changed: pass",
+     "FR-8: combined P(wet), analytic against simulated: measured Farragut protected central -8.5e-04, Farragut protected high -1.4e-04, Farragut protected low -2.1e-04, Farragut unprotected central 0.00147, Farragut unprotected high 0.00204, Farragut unprotected low 3.6e-04, Hudson Avenue unprotected central 0, Hudson Avenue unprotected high 0 and 7 more probability, limit absolute value at most 0.005 probability: pass",
+     "FR-8: combined expected annual loss is the sum: measured largest_relative 0, simulated 2.95e-16 relative difference, limit 1e-09 relative difference: pass",
+     "rain years reproduce the rain EAL: measured 2e-16 relative difference, limit 1e-09 relative difference: pass",
+     "run weights whole numbers: measured runs 150, years 1000, limit whole weights; years 1000: pass",
+     "expected annual loss non-negative: measured 0 negative rows of 540, limit 0 negative rows of 540: pass",
+     "family low not above family high: measured 0 USD, limit 0 USD: pass",
+     "protected never loses more than unprotected: measured 0 USD, limit 0 USD: pass",
+     "raise never raises the loss: measured 0 USD, limit 0 USD: pass",
+     "avoided loss within its range: measured largest avoided less full-credit avoided 0, largest full-credit avoided less baseline 0, lowest avoided 0 USD, limit lowest at least 0; the two others at most 0 USD: pass",
+     "break-even 0 where nothing is avoided: measured 0 rows with break-even not 0, of 114 with nothing avoided, limit 0 rows with break-even not 0, of 114 with nothing avoided: pass",
+     "transfer function from the solver's ladder: measured Farragut 5, Hudson Avenue 5, Plymouth 5, S-861227475 5, Water Street 5 cut-line rungs, limit 5 at every site (2, 3, 3.5, 4, 5 m): pass"
+    ]
+   },
    "href": "tests/#record-c6",
    "id": "c6",
    "reason": "",
@@ -95,6 +176,14 @@
   {
    "alt": "Hazard band: still-water level against return period, East River (C1 record figure)",
    "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C1: pass. Screening grade; still water; waves excluded. Limit: the low curve joins NOAA's gauge levels to FEMA's preliminary transect levels, which include wave setup; CHS levels do not. The CHS files state no sea-level epoch, so the shift to 2026 is an assumption [P].",
+   "conditions": {
+    "open": [],
+    "passed": [
+     "every hazard curve strictly increasing: measured 0 of 20 curves, limit 0 of 20 curves: pass",
+     "nothing beyond the 1000-year cap: measured central 1000, high 1000, low 500 years, limit 1000 years: pass",
+     "CHS against the planning values of section 12.1: differences are flagged: measured differing by more than 0.3 ft 6, flagged 6, points compared 6 points, limit flagged equals differing by more than 0.3 ft: pass"
+    ]
+   },
    "href": "tests/#record-c1",
    "id": "hazard-band",
    "original": "docs/flood/figures/c1/hazard_band.png",
@@ -112,6 +201,17 @@
   {
    "alt": "Sandy replay: modelled extent against FEMA's Sandy depth grid and the marks (C2 record figure)",
    "caption": "Sources: NOAA CO-OPS 8518750, 6-minute water levels, Sandy (6-minute water levels, quality 'v' (verified), 2012-10-27 00:00 to 2012-10-31 23:54 GMT; retrieved 2026-12-01); USGS Short-Term Network, high-water marks, event 24, New York, filtered view (STN database as served on the retrieval date; 347 item(s); retrieved 2026-12-01); FEMA MOTF Hurricane Sandy depth grid (MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25; retrieved 2026-12-01); USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C2: fail. Screening grade; still water; waves excluded. Limit: one gauge applied along the river edge without lag; only the river edge is open, so water that came from beyond the square is missing; bare-earth lidar does not show bulkheads or pier decks.",
+   "conditions": {
+    "open": [
+     "Ground at KIN-504 (section 9): measured 2.41 m NAVD88, limit 2.10 ± 0.30 m NAVD88: fail",
+     "Marks agree with requirements section 12.2: measured name not in the database 5 marks, limit 0 marks; said to be in the square but outside it 3 marks, limit 0 marks; with a finding (of 5 planning marks) 5 marks, limit 0 marks: fail",
+     "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)"
+    ],
+    "passed": [
+     "Mark id 6249 (KIN-510 by position): level error: measured 0.025 m, limit absolute value at most 0.3 m: pass",
+     "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass"
+    ]
+   },
    "href": "tests/#record-c2",
    "id": "replay-map",
    "original": "docs/flood/figures/c2/replay_map.png",
@@ -130,6 +230,15 @@
   {
    "alt": "Transfer functions: peak still-water level to depth at each substation (C3 record figure)",
    "caption": "Sources: USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C3: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: one depth per substation (still-water level less the site's ground level, its 5th percentile of open ground [P]); the bathtub knows no wall the lidar does not show.",
+   "conditions": {
+    "open": [],
+    "passed": [
+     "ladder rungs run: measured 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 and 1 more m NAVD88, limit includes 2, 3, 3.5, 4, 5 m NAVD88: pass",
+     "depth does not fall as the peak rises: measured Farragut 0, Hudson Avenue 0, Plymouth 0, Water Street 0 m, limit 0 m: pass",
+     "first wet rung: measured Farragut at 3 m 0.002, Plymouth at 5.5 m 0.03 m, limit absolute value at most 0.3 m: pass",
+     "no site wet at the lowest rung: measured 0 sites wet at the 1.5 m rung, limit 0 sites wet at the 1.5 m rung: pass"
+    ]
+   },
    "href": "tests/#record-c3",
    "id": "transfer",
    "original": "docs/flood/figures/c3/transfer_all.png",
@@ -145,6 +254,18 @@
   {
    "alt": "Depth-frequency at Farragut, protected and unprotected, rain overlaid (C5 record figure)",
    "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF; Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C5: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: rain depth (exceeded on 25 m² of open ground) and coastal depth (still-water level less ground) are different measures; years rarer than the cap are not estimated.",
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-6: probability of wet from the CRC curve: measured combinations 7, largest 4.86e-17 probability, limit 1e-06 probability: pass",
+     "CRC curve reproduces the composition: measured 1.06e-05 m, limit 0.001 m: pass",
+     "Farragut protected: wet at the design level: measured Farragut protected central 0, Farragut protected high 0, Farragut protected low 0 probability, limit 1e-06 probability: pass",
+     "depth does not fall as the return period rises: measured 0 m, limit 0 m: pass",
+     "nothing beyond the cap or the ladder: measured 0 combinations of 15, limit 0 combinations of 15: pass",
+     "no wetting level below a hazard curve: measured 0 combinations of 15, limit 0 combinations of 15: pass",
+     "transfer function from the solver's ladder: measured Farragut 5, Hudson Avenue 5, Plymouth 5, S-861227475 5, Water Street 5 cut-line rungs, limit 5 at every site (2, 3, 3.5, 4, 5 m): pass"
+    ]
+   },
    "href": "tests/#record-c5",
    "id": "depth-frequency",
    "original": "docs/flood/figures/c5/depth_frequency_farragut.png",
@@ -163,6 +284,24 @@
   {
    "alt": "Expected annual loss: rain, coastal and combined (C6 record figure)",
    "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C6: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: replacement values and the four curve families are placeholders [P], not saltwater-specific; rain and coastal are treated as independent, so the joint tail is understated.",
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-7: rain-only figures unchanged: measured 0 figures differing, limit 0 figures differing: pass",
+     "rain results on disk unchanged: measured changed 0, files 17 files, limit 0 changed: pass",
+     "FR-8: combined P(wet), analytic against simulated: measured Farragut protected central -8.5e-04, Farragut protected high -1.4e-04, Farragut protected low -2.1e-04, Farragut unprotected central 0.00147, Farragut unprotected high 0.00204, Farragut unprotected low 3.6e-04, Hudson Avenue unprotected central 0, Hudson Avenue unprotected high 0 and 7 more probability, limit absolute value at most 0.005 probability: pass",
+     "FR-8: combined expected annual loss is the sum: measured largest_relative 0, simulated 2.95e-16 relative difference, limit 1e-09 relative difference: pass",
+     "rain years reproduce the rain EAL: measured 2e-16 relative difference, limit 1e-09 relative difference: pass",
+     "run weights whole numbers: measured runs 150, years 1000, limit whole weights; years 1000: pass",
+     "expected annual loss non-negative: measured 0 negative rows of 540, limit 0 negative rows of 540: pass",
+     "family low not above family high: measured 0 USD, limit 0 USD: pass",
+     "protected never loses more than unprotected: measured 0 USD, limit 0 USD: pass",
+     "raise never raises the loss: measured 0 USD, limit 0 USD: pass",
+     "avoided loss within its range: measured largest avoided less full-credit avoided 0, largest full-credit avoided less baseline 0, lowest avoided 0 USD, limit lowest at least 0; the two others at most 0 USD: pass",
+     "break-even 0 where nothing is avoided: measured 0 rows with break-even not 0, of 114 with nothing avoided, limit 0 rows with break-even not 0, of 114 with nothing avoided: pass",
+     "transfer function from the solver's ladder: measured Farragut 5, Hudson Avenue 5, Plymouth 5, S-861227475 5, Water Street 5 cut-line rungs, limit 5 at every site (2, 3, 3.5, 4, 5 m): pass"
+    ]
+   },
    "href": "tests/#record-c6",
    "id": "eal-bars",
    "original": "docs/flood/figures/c6/eal_bars.png",
@@ -179,6 +318,24 @@
   {
    "alt": "Break-even cost of the raise against real project costs (C6 record figure)",
    "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C6: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: the project costs are totals of other projects, nominal, quoted from the requirements; break-even rests on the placeholder values [P].",
+   "conditions": {
+    "open": [],
+    "passed": [
+     "FR-7: rain-only figures unchanged: measured 0 figures differing, limit 0 figures differing: pass",
+     "rain results on disk unchanged: measured changed 0, files 17 files, limit 0 changed: pass",
+     "FR-8: combined P(wet), analytic against simulated: measured Farragut protected central -8.5e-04, Farragut protected high -1.4e-04, Farragut protected low -2.1e-04, Farragut unprotected central 0.00147, Farragut unprotected high 0.00204, Farragut unprotected low 3.6e-04, Hudson Avenue unprotected central 0, Hudson Avenue unprotected high 0 and 7 more probability, limit absolute value at most 0.005 probability: pass",
+     "FR-8: combined expected annual loss is the sum: measured largest_relative 0, simulated 2.95e-16 relative difference, limit 1e-09 relative difference: pass",
+     "rain years reproduce the rain EAL: measured 2e-16 relative difference, limit 1e-09 relative difference: pass",
+     "run weights whole numbers: measured runs 150, years 1000, limit whole weights; years 1000: pass",
+     "expected annual loss non-negative: measured 0 negative rows of 540, limit 0 negative rows of 540: pass",
+     "family low not above family high: measured 0 USD, limit 0 USD: pass",
+     "protected never loses more than unprotected: measured 0 USD, limit 0 USD: pass",
+     "raise never raises the loss: measured 0 USD, limit 0 USD: pass",
+     "avoided loss within its range: measured largest avoided less full-credit avoided 0, largest full-credit avoided less baseline 0, lowest avoided 0 USD, limit lowest at least 0; the two others at most 0 USD: pass",
+     "break-even 0 where nothing is avoided: measured 0 rows with break-even not 0, of 114 with nothing avoided, limit 0 rows with break-even not 0, of 114 with nothing avoided: pass",
+     "transfer function from the solver's ladder: measured Farragut 5, Hudson Avenue 5, Plymouth 5, S-861227475 5, Water Street 5 cut-line rungs, limit 5 at every site (2, 3, 3.5, 4, 5 m): pass"
+    ]
+   },
    "href": "tests/#record-c6",
    "id": "break-even",
    "original": "docs/flood/figures/c6/break_even.png",

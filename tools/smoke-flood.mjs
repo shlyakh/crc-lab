@@ -129,6 +129,9 @@ check("the coastal answer is the generated one", (await ev("document.getElementB
 await ev("(async () => { for (const i of document.querySelectorAll('#coastal figure.coastal-fig img')) { i.scrollIntoView(); await new Promise((r) => setTimeout(r, 150)); } })()"); await sleep(800);
 const cfigs = await ev("[...document.querySelectorAll('#coastal figure.coastal-fig img')].map((i) => i.complete && i.naturalWidth > 0)");
 check("every coastal figure loads, with source, verdict and a gallery link", cfigs.length === coastal.figures.length && cfigs.every(Boolean) && (await ev("[...document.querySelectorAll('#coastal figure.coastal-fig figcaption')].every((f) => /Sources: /.test(f.textContent) && /Verdict, stage/.test(f.textContent) && f.querySelector('a[href^=\"tests/#record-\"]'))")), cfigs);
+// conditions behind a verdict: C2's failed ground check, with both numbers, in the checks table
+const c2Ground = /Ground at KIN-504[^:]*: measured 2\.41 m NAVD88, limit 2\.10 ± 0\.30 m NAVD88: fail/;
+check("the coastal checks table shows C2's failed condition with both numbers", c2Ground.test(await ev("document.querySelector('#coastal-checks tr[data-stage=\"C2\"]').textContent")));
 check("one row per coastal stage with its verdict", (await ev("[...document.querySelectorAll('#coastal-checks tbody tr')].map((r) => r.dataset.stage + ':' + r.dataset.verdict).join()")) === coastal.checks.map((c) => `${c.stage}:${c.verdict}`).join());
 check("the coastal limitations and the disclaimer are on the page", (await ev("document.querySelectorAll('#coastal-limits li').length")) === coastal.limitations.length && (await ev("document.getElementById('coastal-disclaimer').textContent")) === coastal.disclaimer);
 await ev("document.getElementById('coastal').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-coastal.png`, Buffer.from(s.result.data, "base64")); }
@@ -154,6 +157,9 @@ await aboutChecks({ ev, send, check, sleep, size, open, shot, URL, S });
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);
 check("the test gallery opens and shows the FP10 record", await ev("!!document.getElementById('record-f11-rerun')"));
+check("the gallery's C2 card lists its failed condition first, with both numbers", c2Ground.test(await ev("document.querySelector('#record-c2 .conditions li').textContent")));
+await ev("document.getElementById('record-c2').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-c2.png`, Buffer.from(s.result.data, "base64")); }
+await ev("document.getElementById('record-f3-model').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-f3-model.png`, Buffer.from(s.result.data, "base64")); }
 check("no console messages or script errors", messages.length === 0, messages);
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

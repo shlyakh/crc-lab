@@ -1,35 +1,39 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "FR-6: probability of wet from the CRC curve",
-   "note": "",
+   "note": "largest |difference| over the wet combinations",
    "passed": true,
    "proposed": false,
    "rule": "1 - P(depth <= 0) of CRC's completed QuantileCurve equals the hazard curve's exceedance probability at the wetting level, every wet combination",
    "threshold": 1e-06,
+   "unit": "probability",
    "value": {
     "combinations": 7,
     "largest": 4.85722573273506e-17
    }
   },
   {
+   "figures": [],
    "name": "CRC curve reproduces the composition",
-   "note": "",
+   "note": "largest |difference| over the wet combinations",
    "passed": true,
    "proposed": false,
    "rule": "CRC's QuantileCurve read at 200 random non-exceedance probabilities (seeded) equals the transfer function at the hazard level, every wet combination",
    "threshold": 0.001,
-   "value": {
-    "largest_m": 1.0550308221057847e-05
-   }
+   "unit": "m",
+   "value": 1.0550308221057847e-05
   },
   {
+   "figures": [],
    "name": "Farragut protected: wet at the design level",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "where the design level lies above the natural wetting level, P(wet) equals the hazard exceedance at 14.0 ft x 0.3048 = 4.2672 m",
    "threshold": 1e-06,
+   "unit": "probability",
    "value": {
     "Farragut protected central": 0.0,
     "Farragut protected high": 0.0,
@@ -37,43 +41,57 @@
    }
   },
   {
+   "figures": [],
    "name": "depth does not fall as the return period rises",
-   "note": "",
+   "note": "largest fall in depth between knots over 15 combinations; a fall below 1e-12 m counts as none",
    "passed": true,
    "proposed": false,
    "rule": "every combination's knots",
-   "threshold": "non-decreasing",
-   "value": "all"
+   "threshold": 0,
+   "unit": "m",
+   "value": 0.0
   },
   {
+   "figures": [],
    "name": "nothing beyond the cap or the ladder",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "last knot at or below 1000 years and its depth at most the depth at the top rung",
-   "threshold": "none",
-   "value": "none"
+   "threshold": 0,
+   "unit": "combinations of 15",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "no wetting level below a hazard curve",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "a combination whose wetting level lies below the curve's lowest level is flagged and has no number (a stop for the owner, not a failure of the code)",
-   "threshold": "none",
-   "value": "none"
+   "threshold": 0,
+   "unit": "combinations of 15",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "transfer function from the solver's ladder",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged",
-   "threshold": "sfincs",
-   "value": "sfincs"
+   "threshold": "5 at every site (2, 3, 3.5, 4, 5 m)",
+   "unit": "cut-line rungs",
+   "value": {
+    "Farragut": 5,
+    "Hudson Avenue": 5,
+    "Plymouth": 5,
+    "S-861227475": 5,
+    "Water Street": 5
+   }
   }
  ],
- "created_at": "2026-12-01T10:49:27Z",
+ "created_at": "2026-12-01T12:22:48Z",
  "figures": [
   "docs/flood/figures/c5/depth_frequency_farragut.png",
   "docs/flood/figures/c5/depth_frequency_hudson_avenue.png",

@@ -122,14 +122,16 @@ def main(argv: list[str] | None = None) -> int:
                 "Hudson Avenue is wet in 3.3% of years (plan C0)",
                 abs(lead["wet_share_of_years"] - PLAN_WET_SHARE) < 5e-4,
                 lead["wet_share_of_years"],
-                PLAN_WET_SHARE,
+                f"{PLAN_WET_SHARE} ± 0.0005",
+                unit="share of years",
             ),
             Check(
                 "lead site deepest water",
                 "the deepest lead depth at Hudson Avenue is 0.50 m to two decimals (plan C0)",
                 round(lead["max_lead_depth_m"], 2) == PLAN_DEEPEST_M,
                 lead["max_lead_depth_m"],
-                PLAN_DEEPEST_M,
+                f"{PLAN_DEEPEST_M:.2f} to two decimals",
+                unit="m",
             ),
             Check(
                 "F7 reproduces",
@@ -139,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
                 len(f7),
                 0,
                 note="; ".join(f7),
+                unit="differing figures",
             ),
             Check(
                 "fixture reproduces",
@@ -147,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
                 len(diffs),
                 0,
                 note="; ".join(diffs),
+                unit="differing numbers",
             ),
         ],
         notes=[

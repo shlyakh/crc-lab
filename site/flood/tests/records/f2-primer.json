@@ -6,7 +6,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the events read back from CRC equal what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "missing": 0,
@@ -46,7 +47,8 @@
   }
  ],
  "notes": [
-  "Counts of what was observed and reported. None is a count of floods, and an empty cell of the table is not evidence that nothing happened."
+  "Counts of what was observed and reported. None is a count of floods, and an empty cell of the table is not evidence that nothing happened.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 1 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'FloodNet in CRC' from the script's rule. Verdicts and every other field as written."
  ],
  "numbers": {
   "crc_observation_columns": [

@@ -1,77 +1,112 @@
 {
  "checks": [
   {
+   "figures": [
+    "boundary.png"
+   ],
    "name": "Boundary peak in ft NAVD88 (FR-3, FR-4)",
    "note": "3.438 m = 11.2795 ft; difference -0.0055 ft. Against the rounded verified figure 11.29 ft NAVD88 (14.06 ft MLLW) the difference is -0.0105 ft: the metric product's 3.438 m and the feet product's 14.055 ft differ by the rounding of each to its unit.",
    "passed": true,
    "proposed": false,
    "rule": "peak of sfincs.bzs in ft NAVD88 within 0.01 ft of NOAA's feet reading 14.055 ft MLLW less 2.77 ft (NAVD88 below MLLW)",
-   "threshold": 11.285,
+   "threshold": "11.285 \u00b1 0.01",
+   "unit": "ft NAVD88",
    "value": 11.2795
   },
   {
+   "figures": [
+    "boundary.png"
+   ],
    "name": "Boundary peak equals the gauge peak",
    "note": "gauge peak 3.438 m NAVD88 at 2012-10-30 01:24 GMT",
    "passed": true,
    "proposed": false,
    "rule": "abs(peak in sfincs.bzs \u2212 peak of the gauge record) \u2264 0.01 m",
-   "threshold": 3.438,
+   "threshold": "3.438 \u00b1 0.01",
+   "unit": "m NAVD88",
    "value": 3.438
   },
   {
+   "figures": [
+    "replay_map.png"
+   ],
    "name": "Ground at KIN-504 (section 9)",
    "note": "USGS 3DEP 1 m lidar (terrain/dem_1m.tif) at mark id 6248 (KIN-504 by position; 219 m west of the model domain). Within 3 m: median 2.46 m, range 1.94 to 2.87 m; within 10 m: median 2.18 m, range 1.66 to 2.97 m. The mark's position is good to a few metres; the rule as written reads the pixel. The planning ground (6.9 ft) is not in the STN database (height above ground is empty for every Kings County mark).",
    "passed": false,
    "proposed": false,
    "rule": "lidar ground at the mark's 1 m pixel within \u00b10.3 m of 2.1 m NAVD88",
-   "threshold": "2.1 \u00b1 0.3",
+   "threshold": "2.10 \u00b1 0.30",
+   "unit": "m NAVD88",
    "value": 2.41
   },
   {
+   "figures": [
+    "replay_map.png"
+   ],
    "name": "Mark id 6249 (KIN-510 by position): level error",
    "note": "mark 11.2 ft = 3.414 m NAVD88; model 3.439 m, read from the mark's cell",
    "passed": true,
    "proposed": false,
    "rule": "abs(model \u2212 mark) \u2264 0.3 m (section 9, fewer than 5 marks inside the domain)",
-   "threshold": 0.3,
+   "threshold": "absolute value at most 0.3",
+   "unit": "m",
    "value": 0.025
   },
   {
+   "figures": [
+    "replay_map.png"
+   ],
    "name": "Bias and RMSE at the marks (section 9)",
    "note": "not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above",
    "passed": null,
    "proposed": false,
    "rule": "abs(bias) \u2264 0.15 m and RMSE \u2264 0.3 m, with at least 5 verified marks inside the model domain",
    "threshold": {
-    "bias_m": 0.15,
-    "rmse_m": 0.3
+    "RMSE (m)": "at most 0.3",
+    "bias (m)": "absolute value at most 0.15",
+    "marks inside the domain": "at least 5"
    },
+   "unit": "",
    "value": {
-    "bias_m": 0.025,
-    "marks": 1,
-    "rmse_m": 0.025
+    "RMSE (m)": 0.025,
+    "bias (m)": 0.025,
+    "marks inside the domain": 1
    }
   },
   {
+   "figures": [
+    "replay_map.png"
+   ],
    "name": "Extent hit rate against FEMA MOTF (section 9)",
    "note": "44021 hits, 5957 misses, 4278 false alarms over 381517 cells; false-alarm share 0.0886, critical success index 0.8114",
    "passed": true,
    "proposed": false,
    "rule": "cells wet in both / cells MOTF wet \u2265 70%, land cells read by both, wet at 0.05 m",
-   "threshold": 0.7,
+   "threshold": "at least 0.7",
+   "unit": "share of MOTF-wet cells",
    "value": 0.8808
   },
   {
+   "figures": [],
    "name": "Marks agree with requirements section 12.2",
    "note": "HWM-NY-KIN-504: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 219 m outside the square; planning height above ground 4.4 ft; the database has none | HWM-NY-KIN-604: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 130 m outside the square; planning height above ground 1.6 ft; the database has none | HWM-NY-KIN-605: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 130 m outside the square | HWM-NY-KIN-510: name not in the database (label 'no_label'); matched by position and elevation; planning says 'check'; it lies inside the square | HWM-NY-KIN-724: name not in the database (label 'no_label'); matched by position and elevation",
    "passed": false,
    "proposed": false,
    "rule": "every planning mark found in the STN database under its name, at its position, with the same in-square flag",
-   "threshold": 0,
-   "value": 5
+   "threshold": {
+    "name not in the database": 0,
+    "said to be in the square but outside it": 0,
+    "with a finding (of 5 planning marks)": 0
+   },
+   "unit": "marks",
+   "value": {
+    "name not in the database": 5,
+    "said to be in the square but outside it": 3,
+    "with a finding (of 5 planning marks)": 5
+   }
   }
  ],
- "created_at": "2026-12-01T05:16:39Z",
+ "created_at": "2026-12-01T12:18:37Z",
  "figures": [
   "docs/flood/figures/c2/replay_map.png",
   "docs/flood/figures/c2/boundary.png",

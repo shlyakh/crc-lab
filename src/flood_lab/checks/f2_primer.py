@@ -276,6 +276,8 @@ def main() -> None:
             sum(v for k, v in back.items() if k not in ("rows_in", "rows_back")) == 0
             and back["rows_in"] == back["rows_back"],
             value=back,
+            threshold="0 differing in every count; rows back equal rows in",
+            unit="rows",
         )
     )
     record.numbers["crc_observation_columns"] = list(got.column_names)
