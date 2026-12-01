@@ -69,6 +69,31 @@ def test_layer_check_reports_a_missing_file(tmp_path: Path) -> None:
     assert missing_files(tmp_path, ("layers.json", "nope.css")) == ["nope.css"]
 
 
+SHARED_DESIGN = ("shared/tokens.css", "shared/site-header.js", "shared/site-header.css")
+
+
+@pytest.mark.parametrize("project", ["crc_lab", "crc_data_explorer"])
+@pytest.mark.parametrize("removed", SHARED_DESIGN)
+def test_site_check_reports_a_missing_shared_design_file(
+    project: str, removed: str, tmp_path: Path, monkeypatch, capsys
+) -> None:
+    """The shared tokens and header (docs/design-guide.md) are in every project's file list."""
+    import importlib
+    import shutil
+
+    check = importlib.import_module(f"{project}.check_site")
+    # the registry layers are checked by test_layer_check_reports_a_missing_file
+    monkeypatch.setattr(check, "missing_layer_files", lambda site, origin: ([], 0))
+    video = json.loads((SITE / "layers.json").read_text()).get("demo", {}).get("video")
+    for name in check.SHARED + check.FILES + ((video,) if video else ()):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SITE / name, tmp_path / name)
+    assert check.main(tmp_path) == 0
+    (tmp_path / removed).unlink()
+    assert check.main(tmp_path) == 1
+    assert f"missing: {removed}" in capsys.readouterr().out
+
+
 def test_pages_forward_old_addresses() -> None:
     landing = (SITE / "index.html").read_text()
     assert "validation/explore/" in landing and '"hail/"' in landing and "hashchange" in landing

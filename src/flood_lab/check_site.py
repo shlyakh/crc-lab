@@ -225,6 +225,20 @@ ANALYSE_FILES = (
 )
 
 
+#: what ``page_analyse.render`` raises on a missing or malformed input: a missing file, key or
+#: ``usecols`` column (FileNotFoundError, KeyError, ValueError, with JSON and pandas parse errors),
+#: a column read by attribute from a row (AttributeError), an empty list such as the outline's
+#: features (IndexError), a lookup by ``next`` that finds nothing (StopIteration)
+ANALYSE_ERRORS = (
+    KeyError,
+    ValueError,
+    FileNotFoundError,
+    AttributeError,
+    IndexError,
+    StopIteration,
+)
+
+
 def analyse_faults(root: Path = paths.ROOT) -> list[str]:
     """The Analyse page: its files exist and its data is what ``page_analyse`` writes now."""
     site = root / paths.SITE.relative_to(paths.ROOT)
@@ -233,8 +247,11 @@ def analyse_faults(root: Path = paths.ROOT) -> list[str]:
         return found
     try:
         texts = page_analyse.render(root)
-    except (KeyError, ValueError, FileNotFoundError) as error:
-        return [f"analyse: cannot be generated from the committed files ({error})"]
+    except ANALYSE_ERRORS as error:
+        return [
+            f"analyse: cannot be generated from the committed files "
+            f"({type(error).__name__}: {error})"
+        ]
     for name, text in texts.items():
         if (site / "data" / "analyse" / name).read_text(encoding="utf-8") != text:
             found.append(
