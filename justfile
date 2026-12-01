@@ -31,6 +31,7 @@ regen:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.coastal_slide
     uv run --extra flood python -m flood_lab.page2
+    uv run --extra flood python -m flood_lab.page_about
     uv run python -m data_source_check.build
 
 # Run tools/ci.sh before every push of main from this clone (.githooks/pre-push); undo: git config --unset core.hooksPath
@@ -371,6 +372,12 @@ flood-f4-queue selection queue:
 # Flood lab F4: run a queue into data/cache/flood/f4/runs/ (resumable)
 flood-f4-batch queue:
     FLOOD_RUNS=data/cache/flood/f4/runs caffeinate -i python3 tools/flood/f3_batch.py {{queue}}
+
+# Flood lab About page (site/flood/about/): its data and the two Mermaid sources, the diagrams drawn as PNG and SVG, copies for the page
+flood-about:
+    uv run --extra flood python -m flood_lab.page_about
+    cd docs/flood/figures/diagrams && for f in about-architecture coastal-stages; do mmdc -i "$f.mmd" -o "$f.png" -w 1400 -s 2 -b white && mmdc -i "$f.mmd" -o "$f.svg" -w 1400 -b white; done
+    uv run --extra flood python -m flood_lab.page_about
 
 # Flood lab: redraw the diagrams (Mermaid sources in docs/flood/figures/diagrams/*.mmd) as PNG
 flood-diagrams:

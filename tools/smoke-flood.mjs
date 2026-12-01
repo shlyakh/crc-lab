@@ -5,6 +5,7 @@
 // F11 first part: there is no storm player yet (FP2), so "plays one storm" is not checked.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { aboutChecks } from "./smoke-about.mjs";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const [S, URL = "http://127.0.0.1:8770/flood/"] = process.argv.slice(2);
@@ -149,6 +150,7 @@ await ev("document.getElementById('assets').scrollIntoView({ behavior: 'instant'
 check("the coastal section fits at phone width", await ev("[...document.querySelectorAll('#coastal, #coastal img, #coastal .sandy-item, #coastal-table')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
 for (const [id, name] of [["coastal", "flood-390-coastal"], ["coastal-table", "flood-390-coastal-table"], ["coastal-sandy-items", "flood-390-coastal-sandy"]]) { await ev(`document.getElementById('${id}').scrollIntoView({ behavior: 'instant' })`); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); }
 if (A.comparison) { await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-comparison.png`, Buffer.from(s.result.data, "base64")); }
+await aboutChecks({ ev, send, check, sleep, size, open, shot, URL, S });
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);
 check("the test gallery opens and shows the FP10 record", await ev("!!document.getElementById('record-f11-rerun')"));

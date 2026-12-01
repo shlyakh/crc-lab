@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood lab: about this study (draft)</title>
+<meta name="description" content="Draft. How the flood lab's rain and coastal studies were built: the question and the answer, who does each step, a walkthrough, the Sandy replay and every stage's record.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../flood.css">
+<link rel="stylesheet" href="about.css">
+</head>
+<body>
+<!-- Every number and verdict on this page comes from ../data/about.json (python -m flood_lab.page_about),
+     which reads page.json, coastal/section.json and the gallery's records; none is typed here. -->
+<header class="top">
+  <div class="brand"><b>Flood Loss &amp; Trigger Lab</b><small>rain and coastal flooding, Brooklyn waterfront, on Climate Risk Commons</small></div>
+  <span class="draft-badge" id="draft-badge" hidden>Draft</span>
+  <nav><a href="../../">crc-lab</a><a href="../">Loss page</a><a href="../triggers/">Demo 2 page</a><a href="../tests/">Test gallery</a><a href="./" aria-current="page">About</a></nav>
+</header>
+<main class="about">
+  <nav class="jump" aria-label="On this page">
+    <a href="#answer">The question</a><a href="#architecture">Who does what</a><a href="#walkthrough">Walkthrough</a><a href="#sandy">Sandy replay</a><a href="#stages">Stages</a><a href="#limits">Limitations</a>
+  </nav>
+
+  <section id="answer" class="intro">
+    <h1>About this study</h1>
+    <p id="question" class="lead"></p>
+    <p id="answer-rain"></p>
+    <p id="answer-coastal"></p>
+    <p id="answer-limit" class="limit"></p>
+  </section>
+
+  <section id="architecture" aria-labelledby="architecture-title">
+    <div class="sec-head"><h2 id="architecture-title">Architecture: both hazards, and who does each step</h2></div>
+    <div class="legend" id="legend"></div>
+    <figure class="fig diagram" id="fig-architecture"></figure>
+    <details class="owners"><summary>Who does each box, and the evidence</summary>
+      <div class="scroll"><table class="data" id="owners-table"></table></div>
+    </details>
+    <h3 class="sub">The coastal addition, stage by stage</h3>
+    <figure class="fig diagram" id="fig-stages"></figure>
+  </section>
+
+  <section id="walkthrough" aria-labelledby="walkthrough-title">
+    <div class="sec-head"><h2 id="walkthrough-title">Walkthrough in seven steps</h2></div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section id="sandy" aria-labelledby="sandy-title">
+    <div class="sec-head"><h2 id="sandy-title">The Sandy replay</h2><a id="sandy-record" href="../tests/#record-c2">C2 record in the gallery</a></div>
+    <p id="sandy-run"></p>
+    <p class="caption" id="sandy-boundary"></p>
+    <div class="grid2" id="sandy-figs"></div>
+    <h3 class="sub">High-water marks</h3>
+    <div class="scroll"><table class="data" id="marks-table"></table></div>
+    <p class="caption" id="marks-caption"></p>
+    <h3 class="sub">Flooded extent against FEMA's Sandy depth grid</h3>
+    <p id="extent-text"></p>
+    <p class="caption" id="extent-condition"></p>
+    <h3 class="sub" id="accounts-title"></h3>
+    <div class="sandy-grid" id="accounts"></div>
+    <p class="caption inference" id="inference"></p>
+    <h3 class="sub">Why the record reads "<span id="sandy-verdict"></span>"</h3>
+    <p id="why-text"></p>
+    <ul class="conditions" id="why-failed"></ul>
+    <p class="caption" id="why-nj-lead" hidden>Not judged:</p>
+    <ul class="conditions" id="why-nj"></ul>
+  </section>
+
+  <section id="stages" aria-labelledby="stages-title">
+    <div class="sec-head"><h2 id="stages-title">What was built and what was reused</h2></div>
+    <div class="scroll"><table class="data stage-table" id="stage-table"></table></div>
+    <p class="caption" id="stages-missing"></p>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <div class="sec-head"><h2 id="limits-title">Limitations</h2></div>
+    <h3 class="sub">Rain</h3>
+    <ul class="coastal-limits" id="limits-rain"></ul>
+    <h3 class="sub">Coastal</h3>
+    <ul class="coastal-limits" id="limits-coastal"></ul>
+    <p class="disclaimer" id="disclaimer"></p>
+  </section>
+  <footer class="foot" id="foot"></footer>
+</main>
+<script type="module" src="about.js"></script>
+</body>
+</html>

@@ -1,0 +1,1263 @@
+{
+ "answer": {
+  "coastal": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.1%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 284 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years).",
+  "lead": "Hudson Avenue",
+  "question": "Should a substation on the Brooklyn waterfront (Hudson Avenue leads the rain study, Farragut the coastal one) be raised, and what does flooding from rain and from the sea cost at the four substations of the study square?",
+  "rain": "Against rain alone, raising Hudson Avenue by 0.9 m [P] removes all of the modelled loss, and that loss is small: expected annual loss $10.4k to $234.4k at the mid replacement value [P] across the four curve families. The raise pays (benefit-cost ratio 1 or more at 7% (FEMA)) only if it costs less than $128.5k to $2.91 M over 30 years [P], $94.3k to $3.23 M over 15 to 50 years, and $19.9k to $18.79 M across the placeholder range of replacement values.",
+  "rain_limit": "Screening-grade: rain only, no river or coastal surge. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
+ },
+ "coastal_stages": [
+  {
+   "checks": 4,
+   "plan_title": "Inspect the repo",
+   "record": "c0",
+   "stage": "C0",
+   "title": "Coastal C0: inventory of the repo and the rain-only regression",
+   "verdict": "pass"
+  },
+  {
+   "checks": 8,
+   "plan_title": "Datum harness and hazard curve",
+   "record": "c1",
+   "stage": "C1",
+   "title": "Coastal datum harness and hazard band (East River)",
+   "verdict": "pass"
+  },
+  {
+   "checks": 7,
+   "plan_title": "Boundary and Sandy replay",
+   "record": "c2",
+   "stage": "C2",
+   "title": "Sandy replay: boundary, marks, extent",
+   "verdict": "fail"
+  },
+  {
+   "checks": 5,
+   "plan_title": "Ladder runs",
+   "record": "c3",
+   "stage": "C3",
+   "title": "Ladder runs: peak still-water level to depth at each substation",
+   "verdict": "pass"
+  },
+  {
+   "checks": 1,
+   "plan_title": "Bathtub cross-check",
+   "record": "c4",
+   "stage": "C4",
+   "title": "Bathtub cross-check of the ladder",
+   "verdict": "pass"
+  },
+  {
+   "checks": 7,
+   "plan_title": "Depth-frequency and threshold cases",
+   "record": "c5",
+   "stage": "C5",
+   "title": "Depth-frequency curves and threshold cases (coastal)",
+   "verdict": "pass"
+  },
+  {
+   "checks": 13,
+   "plan_title": "Loss, measures, combination",
+   "record": "c6",
+   "stage": "C6",
+   "title": "Coastal loss, the raise, and the combination with rain",
+   "verdict": "pass"
+  },
+  {
+   "checks": 8,
+   "plan_title": "Gallery, page, slide",
+   "record": "c7",
+   "stage": "C7",
+   "title": "Coastal page section, slide and provenance",
+   "verdict": "pass"
+  }
+ ],
+ "diagrams": {
+  "architecture": {
+   "alt": "Architecture of the study: a rain lane and a coastal lane join at depth at each asset and continue through CRC to loss, measures, break-even and the combined rain-plus-coastal figures; each box coloured by who does the work.",
+   "caption": "Each box is coloured by who does the work, read from the code: which modules import crc-sdk or crc-framework, what runs in Docker or in its own environment, and which data are downloaded. The dashed arrow: the Sandy replay is compared with the marks and FEMA's grid. The table under the diagram names the evidence for each box.",
+   "png": "figures/about-architecture.png",
+   "source": "docs/flood/figures/diagrams/about-architecture.mmd",
+   "svg": "figures/about-architecture.svg"
+  },
+  "boxes": [
+   {
+    "evidence": "hazard/aorc_rainyday.py (AORC to RainyDay's input); record f3-model (MRMS replays)",
+    "id": "RS",
+    "label": "Rain record: NOAA AORC hourly rain; MRMS radar rain for the two storm replays",
+    "lane": "Rain (pluvial)",
+    "owner": "public"
+   },
+   {
+    "evidence": "records f1-terrain, second-reader-nyc-stormwater-flood-maps",
+    "id": "GS",
+    "label": "Ground and drainage: USGS 3DEP lidar, building footprints, NYC stormwater flood maps",
+    "lane": "Rain (pluvial)",
+    "owner": "public"
+   },
+   {
+    "evidence": "hazard/rainyday_run.py starts RainyDay at a pinned commit; facts/rainyday.toml",
+    "id": "RC",
+    "label": "Storm catalogue: RainyDay stochastic storm transposition into synthetic years",
+    "lane": "Rain (pluvial)",
+    "owner": "framework"
+   },
+   {
+    "evidence": "hazard/sfincs_model.py (uv run --no-project --with hydromt-sfincs); record f0-solver-timing (builder:hydromt-sfincs)",
+    "id": "MB",
+    "label": "Model build: HydroMT-SFINCS, in its own builder environment",
+    "lane": "Rain (pluvial)",
+    "owner": "framework"
+   },
+   {
+    "evidence": "hazard/run_sfincs.py (IMAGE deltares/sfincs-cpu); record f0-solver-timing (sfincs_image)",
+    "id": "RR",
+    "label": "Solver runs: SFINCS in Docker, the catalogue storms and the two replays",
+    "lane": "Rain (pluvial)",
+    "owner": "framework"
+   },
+   {
+    "evidence": "emulator/train.py (import torch); record f9 (software torch)",
+    "id": "EM",
+    "label": "Emulator: a U-Net trained here on PyTorch, corrects the nearest solver run",
+    "lane": "Rain (pluvial)",
+    "owner": "here"
+   },
+   {
+    "evidence": "record c1 inputs; section.json figures (hazard band sources)",
+    "id": "HS",
+    "label": "Hazard sources: USACE CHS/NACCS, NOAA CO-OPS extreme water levels, FEMA flood studies",
+    "lane": "Coastal (storm tide)",
+    "owner": "public"
+   },
+   {
+    "evidence": "coastal/hazard.py, coastal/datums.py (no CRC import)",
+    "id": "HC",
+    "label": "Hazard curve: still-water level against annual exceedance probability, datum harness",
+    "lane": "Coastal (storm tide)",
+    "owner": "here"
+   },
+   {
+    "evidence": "record c2 inputs (api.tidesandcurrents.noaa.gov)",
+    "id": "BT",
+    "label": "The Battery: NOAA CO-OPS observed water levels during Sandy",
+    "lane": "Coastal (storm tide)",
+    "owner": "public"
+   },
+   {
+    "evidence": "coastal/sandy_replay.py, coastal/boundary.py (hazard.sfincs_model); record c2 (numbers.run.solver)",
+    "id": "SR",
+    "label": "Sandy replay: SFINCS on the rain study's grid, the observed record at the river boundary",
+    "lane": "Coastal (storm tide)",
+    "owner": "framework"
+   },
+   {
+    "evidence": "record c2 inputs (api.waterdata.usgs.gov, arcgis.com item)",
+    "id": "OB",
+    "label": "Sandy evidence: USGS STN high-water marks, FEMA MOTF depth grid",
+    "lane": "Coastal (storm tide)",
+    "owner": "public"
+   },
+   {
+    "evidence": "coastal/run_levels.py (hazard.run_sfincs.run); record c3",
+    "id": "LD",
+    "label": "Ladder: SFINCS runs at fixed peak still-water levels at the river boundary",
+    "lane": "Coastal (storm tide)",
+    "owner": "framework"
+   },
+   {
+    "evidence": "coastal/sites.py, coastal/bathtub.py; records c3, c4",
+    "id": "TF",
+    "label": "Transfer function: boundary level to depth at each substation; bathtub cross-check",
+    "lane": "Coastal (storm tide)",
+    "owner": "here"
+   },
+   {
+    "evidence": "record f1-assets; curves/curves.yaml",
+    "id": "AS",
+    "label": "Assets and curves: OpenStreetMap substations, NSI, PLUTO; published damage curves",
+    "lane": "Both hazards",
+    "owner": "public"
+   },
+   {
+    "evidence": "hazard/at_assets.py; coastal/sites.py",
+    "id": "DA",
+    "label": "Depth at each asset: per storm (rain), per still-water level (coastal)",
+    "lane": "Both hazards",
+    "owner": "here"
+   },
+   {
+    "evidence": "risk/crc_load.py (crc_sdk), risk/coastal_crc.py and risk/metrics.py (crc_framework)",
+    "id": "DF",
+    "label": "Depth-frequency curves: Dataset.from_quantiles, QuantileCurve, TailCompletion",
+    "lane": "Through CRC",
+    "owner": "crc"
+   },
+   {
+    "evidence": "risk/crc_adapter.py, risk/coastal_crc.py (crc_framework)",
+    "id": "IM",
+    "label": "Damage curves as Impact.tabulated; damage ratio per storm by Impact.evaluate",
+    "lane": "Through CRC",
+    "owner": "crc"
+   },
+   {
+    "evidence": "src/crc_event_loss (imports crc_framework); risk/event_loss.py",
+    "id": "EL",
+    "label": "Event-loss table and sums per year: crc_event_loss, an extension of CRC written here",
+    "lane": "Through CRC",
+    "owner": "here"
+   },
+   {
+    "evidence": "risk/metrics.py, risk/coastal_crc.py (crc_framework)",
+    "id": "LS",
+    "label": "Loss statistics: Distribution, Impact.expectation, expected annual loss, VaR, CVaR",
+    "lane": "Through CRC",
+    "owner": "crc"
+   },
+   {
+    "evidence": "risk/measures.py (curves go back to CRC by Impact.tabulated)",
+    "id": "ME",
+    "label": "Measures: modified damage curves (raise, wall, dry floodproofing), back through CRC",
+    "lane": "Measures and results",
+    "owner": "here"
+   },
+   {
+    "evidence": "risk/benefit_cost.py (numpy; the ratio's distribution from CRC's Distribution.empirical)",
+    "id": "BE",
+    "label": "Break-even cost and benefit-cost ratio",
+    "lane": "Measures and results",
+    "owner": "here"
+   },
+   {
+    "evidence": "coastal/loss.py (CRC impacts through risk/coastal_crc.py)",
+    "id": "CO",
+    "label": "Rain plus coastal: independent hazards, chances combined, losses added year by year",
+    "lane": "Measures and results",
+    "owner": "here"
+   }
+  ],
+  "legend": [
+   {
+    "fill": "#dcfce7",
+    "id": "crc",
+    "label": "CRC 1.1.0 (crc-sdk, crc-framework)",
+    "stroke": "#15803d"
+   },
+   {
+    "fill": "#ffedd5",
+    "id": "framework",
+    "label": "Other frameworks",
+    "stroke": "#c2410c"
+   },
+   {
+    "fill": "#dbeafe",
+    "id": "public",
+    "label": "Public data sources",
+    "stroke": "#1d4ed8"
+   },
+   {
+    "fill": "#e5e7eb",
+    "id": "here",
+    "label": "Built here (flood_lab and crc_event_loss)",
+    "stroke": "#4b5563"
+   }
+  ],
+  "stages": {
+   "alt": "The coastal addition stage by stage, each with the verdict of its record.",
+   "caption": "Stage titles from the coastal implementation plan; each verdict is read from the stage's record when the page data is built.",
+   "png": "figures/coastal-stages.png",
+   "source": "docs/flood/figures/diagrams/coastal-stages.mmd",
+   "svg": "figures/coastal-stages.svg"
+  }
+ },
+ "disclaimer": "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+ "draft": true,
+ "generated_by": "python -m flood_lab.page_about",
+ "limitations": {
+  "coastal": [
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Still water only; waves are excluded."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Rain and coastal flooding are treated as independent. Evidence for New York shows they are not, so the joint tail is understated."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Present-day (2026) sea level."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "One depth per substation."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Replacement values and damage curves are placeholders; the curves are not saltwater-specific."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Completion of the Farragut flood wall is not confirmed."
+   },
+   {
+    "generated": true,
+    "refs": [
+     "record:c1:numbers/band_2026_m_and_ft_navd88/5",
+     "record:c1:tables/chs_versus_planning_ft",
+     "quote:about 4 ft"
+    ],
+    "source": "C1 record, in place of a planning note of requirements §10",
+    "text": "At the 100-year level the built hazard band is low 11.23 ft (3.42 m), central 11.36 ft (3.46 m) and high 14.40 ft (4.39 m) NAVD88: low and central differ by 0.13 ft (0.04 m) and low to high spans 3.17 ft (0.97 m); the requirement's planning note of about 4 ft between sources is not found in the downloaded data (its planning CHS values were 0.84 to 2.04 ft above the download)."
+   },
+   {
+    "refs": [],
+    "source": "requirements §10",
+    "text": "Tidal (high-tide) flooding is not modelled; it is frequent, shallow, and below these sites' ground."
+   },
+   {
+    "refs": [],
+    "source": "headline.json",
+    "text": "Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m) (source 'sfincs')."
+   },
+   {
+    "refs": [],
+    "source": "C2 record",
+    "text": "Each solver run covers 10 hours: from 8 hours before the peak to 2 after, the first 2 hours a ramp; a longer storm could fill low ground the short window does not."
+   },
+   {
+    "refs": [],
+    "source": "headline.json",
+    "text": "Return periods are capped at 1,000 years and nothing is extrapolated; years rarer than a hazard curve's end are counted at the end's depth, which understates their loss (their share of each loss is given under the table)."
+   },
+   {
+    "refs": [],
+    "source": "requirements §2",
+    "text": "Buildings and the existing rain parametric triggers stay rain-only in Scope A and are labelled so."
+   }
+  ],
+  "rain": [
+   "Depths are screening-grade: a reduced-physics model with sewers represented by a calibrated constant loss rate. Production would use a licensed model or an observed record.",
+   "The catalogue rests on about two decades of radar rainfall; anything rarer than about 1 in 100 years is extrapolation.",
+   "Substation damage is an envelope of curves that disagree by a factor of three to five at 3 m. Replacement values, measure costs and customers served are placeholders unless marked otherwise.",
+   "Claims cover insured homes; complaints and news follow people and newsrooms; sensors are few before 2023.",
+   "Two real storms test whether an index discriminates. They cannot set a frequency.",
+   "The emulator is trained and tested in one neighbourhood only.",
+   "CRC Open data, where used, is CC BY-NC 4.0 and excluded from any commercial output.",
+   "CRC computes the damage ratios, the per-asset distributions and the statistics of every loss distribution. The event-loss table and the sums of losses per event and per year, which carry the dependence between assets, come from an extension written here (crc_event_loss); it is not part of CRC and has not been reviewed by CRC's authors.",
+   "A source marked \"facts confirmed\" has had its identity, licence, fields and coverage read from the publisher; only a source marked \"values recomputed\" has been read a second time by independent code."
+  ]
+ },
+ "sandy": {
+  "accounts": {
+   "inference": {
+    "label": "Inference, not a record (requirements §12.3)",
+    "text": "Sandy marks two blocks from Farragut (3.35–3.44 m) are above Farragut's lowest ground (2.93 m). Water on the low part of the yard, with critical equipment on higher ground staying dry, would be consistent with all three accounts. This is an inference, not a record."
+   },
+   "items": [
+    {
+     "label": "The replay (SFINCS, driven by the observed Battery record)",
+     "refs": [
+      "record:c2:tables/substations/0/model_level_m",
+      "record:c2:tables/substations/0/depth_above_ground_m",
+      "record:c2:tables/substations/0/ground_m",
+      "record:c2:tables/substations/0/wet_m2",
+      "record:c2:numbers/boundary/hours"
+     ],
+     "text": "Still-water level at the site 3.44 m (11.29 ft) NAVD88; 0.55 m above the site's ground level (2.89 m (9.48 ft) NAVD88, 5th percentile of its open ground [P]); 33,533 m² of the outline wet. Run window 10 hours."
+    },
+    {
+     "label": "FEMA's Sandy depth grid (MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25)",
+     "refs": [
+      "record:c2:tables/substations/0/motf_share_wet",
+      "record:c2:tables/substations/0/motf_pixels_1m",
+      "record:c2:tables/substations/0/motf_median_m"
+     ],
+     "text": "82.3% of the 39,013 one-metre pixels read inside the outline are wet; median depth of the wet pixels 0.19 m."
+    },
+    {
+     "label": "The owner's filings, as quoted in requirements §12.3 (not re-read)",
+     "refs": [],
+     "text": "Company filings: \"not impacted\" / \"not directly impacted\". The June 2013 plan records sinkholes on site. The City's 2013 resilience report says it came close to flooding. Not among the stations shut down by flooding."
+    }
+   ],
+   "site": "Farragut",
+   "verdict": "fail"
+  },
+  "boundary_note": "One gauge, no lag: The Battery's 6-minute record is applied at all eight river boundary points at the time it was observed; The Battery is about 3 km from the square's river edge. Window: 10 hours, 8 h before the observed peak to 2 h after, the first 2 h a straight ramp from 0 m (the model's start level). No rain, no drainage.",
+  "extent": {
+   "condition": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808, limit 0.7: pass",
+   "text": "Of the 49,978 cells FEMA's grid shows wet, the replay wets 44,021: a hit rate of 88.1%. It also wets 4,278 cells FEMA shows dry (false alarms, 8.9% of the 48,299 cells the model wets). Critical success index 0.811, over 381,517 land cells read by both."
+  },
+  "figures": [
+   {
+    "alt": "Sandy replay map: modelled extent against FEMA's Sandy depth grid and the high-water marks",
+    "caption": "Modelled extent against FEMA's MOTF depth grid, with the marks.",
+    "href": "../tests/#record-c2",
+    "src": "../tests/figures/c2/replay_map.png"
+   },
+   {
+    "alt": "Boundary series: The Battery's observed water level as applied at the river boundary",
+    "caption": "The water level applied at the river boundary.",
+    "href": "../tests/#record-c2",
+    "src": "../tests/figures/c2/boundary.png"
+   }
+  ],
+  "marks": {
+   "caption": "The marks of requirements §12.2 said to be in or near the square. The USGS STN database carries no names for them, so each is matched by position and elevation. One lies inside the model square; three the planning list puts in the square lie west of it, outside the model domain, so the model has no cell there and the river level at the model's boundary is shown beside them.",
+   "columns": [
+    "Mark (planning name)",
+    "STN id",
+    "Where",
+    "Mark level, NAVD88",
+    "Position",
+    "Model level, NAVD88",
+    "Difference"
+   ],
+   "rows": [
+    {
+     "difference": "error 0.025 m",
+     "in_square": true,
+     "inside": "inside the model square",
+     "level": "3.414 m (11.2 ft)",
+     "mark": "HWM-NY-KIN-510",
+     "model": "3.439 m",
+     "stn_id": "6249",
+     "where": "Williamsburg"
+    },
+    {
+     "difference": "not compared (outside the model)",
+     "in_square": false,
+     "inside": "219 m outside the model square",
+     "level": "3.444 m (11.3 ft)",
+     "mark": "HWM-NY-KIN-504",
+     "model": "no model cell; river boundary peak 3.438 m",
+     "stn_id": "6248",
+     "where": "DUMBO"
+    },
+    {
+     "difference": "not compared (outside the model)",
+     "in_square": false,
+     "inside": "130 m outside the model square",
+     "level": "3.353 m (11.0 ft)",
+     "mark": "HWM-NY-KIN-604",
+     "model": "no model cell; river boundary peak 3.438 m",
+     "stn_id": "6251",
+     "where": "DUMBO"
+    },
+    {
+     "difference": "not compared (outside the model)",
+     "in_square": false,
+     "inside": "130 m outside the model square",
+     "level": "3.322 m (10.9 ft)",
+     "mark": "HWM-NY-KIN-605",
+     "model": "no model cell; river boundary peak 3.438 m",
+     "stn_id": "6252",
+     "where": "DUMBO, same point"
+    }
+   ]
+  },
+  "record": "c2",
+  "run": "SFINCS 2.5.0 was run on the study's grid for 10 hours of Sandy's storm tide, from 2012-10-29 17:24 GMT, through the peak at 2012-10-30 01:24 GMT. The river boundary carried The Battery's observed 6-minute water levels; there was no rain and no drainage. The boundary peak was 3.438 m NAVD88. The run finished with exit code 0 after 1,262 s.",
+  "title": "Sandy replay: boundary, marks, extent",
+  "verdict": "fail",
+  "why": {
+   "failed": [
+    "Ground at KIN-504 (section 9): measured 2.41, limit 2.1 ± 0.3: fail",
+    "Marks agree with requirements section 12.2: measured 5, limit 0: fail"
+   ],
+   "not_judged": [
+    "Bias and RMSE at the marks (section 9): measured {\"bias_m\": 0.025, \"marks\": 1, \"rmse_m\": 0.025}, limit {\"bias_m\": 0.15, \"rmse_m\": 0.3}: not judged"
+   ],
+   "text": "The replay ran. \"fail\" is the verdict of the record's checks against the coastal requirements (§9 verdict rules, and the list of marks in §12.2), not a failed run. These conditions failed:"
+  }
+ },
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stages": {
+  "missing": [
+   {
+    "stage": "F10",
+    "title": "Engine agreement: FloodAdapt, CLIMADA, Oasis"
+   }
+  ],
+  "rows": [
+   {
+    "does": "De-risk, CRC 1.0.0 calls, source facts, time the solver, choose the area, gallery skeleton",
+    "framework": "CRC (calls on toy data); SFINCS and HydroMT-SFINCS stood up and timed",
+    "records": [
+     {
+      "href": "../tests/#record-f0-area-candidates",
+      "id": "f0-area-candidates",
+      "title": "Candidate study areas scored by what was observed in them",
+      "verdict": "fail"
+     },
+     {
+      "href": "../tests/#record-f0-area-maps",
+      "id": "f0-area-maps",
+      "title": "Maps of the five candidate study areas",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-f0-crc-calls",
+      "id": "f0-crc-calls",
+      "title": "CRC 1.0.0 calls the flood lab relies on, run once on toy data",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-f0-solver-timing",
+      "id": "f0-solver-timing",
+      "title": "SFINCS and HydroMT-SFINCS stood up; toy model timed at three sizes",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F0"
+   },
+   {
+    "does": "Terrain and assets",
+    "framework": "Public data (lidar, footprints, OSM, NSI, PLUTO); flood_lab",
+    "records": [
+     {
+      "href": "../tests/#record-f1-assets",
+      "id": "f1-assets",
+      "title": "Assets of the study area: substations and buildings in one table",
+      "verdict": "not judged"
+     },
+     {
+      "href": "../tests/#record-f1-terrain",
+      "id": "f1-terrain",
+      "title": "Terrain: 1 m lidar, 5 m grid, water, deep patches and a check on datum and units",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F1"
+   },
+   {
+    "does": "Sources: what goes into CRC and what does not, with second readers",
+    "framework": "CRC loaders (crc-sdk); second readers written in flood_lab",
+    "records": [
+     {
+      "href": "../tests/#record-f2-primer",
+      "id": "f2-primer",
+      "title": "Primer on point observations: its figures and numbers",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-second-reader-floodnet-flood-events",
+      "id": "second-reader-floodnet-flood-events",
+      "title": "FloodNet events: loader against the second reader, and the CRC observations",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-second-reader-floodnet-sensors",
+      "id": "second-reader-floodnet-sensors",
+      "title": "FloodNet sensors in service on the two storm days",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-second-reader-groundsource",
+      "id": "second-reader-groundsource",
+      "title": "Groundsource dated places: loader against the second reader",
+      "verdict": "pass"
+     },
+     {
+      "href": "../tests/#record-second-reader-nyc-stormwater-flood-maps",
+      "id": "second-reader-nyc-stormwater-flood-maps",
+      "title": "City flood maps: loader against the second reader, and the CRC layer",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F2"
+   },
+   {
+    "does": "Solver model, loss-rate calibration, two storm replays",
+    "framework": "HydroMT-SFINCS, SFINCS (Docker); MRMS radar rain",
+    "records": [
+     {
+      "href": "../tests/#record-f3-model",
+      "id": "f3-model",
+      "title": "Solver model: loss-rate calibration, water balance, monotonicity and two replays",
+      "verdict": "fail"
+     },
+     {
+      "href": "../tests/#record-f3-sites",
+      "id": "f3-sites",
+      "title": "The two lead substation sites: maps, asset details, depth by storm, return period",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F3"
+   },
+   {
+    "does": "Storm catalogue and batch runs",
+    "framework": "RainyDay, SFINCS; CRC (Dataset.from_quantiles, from_raster)",
+    "records": [
+     {
+      "href": "../tests/#record-f4",
+      "id": "f4",
+      "title": "Storm catalogue, batch runs and depth frequency into CRC by both routes",
+      "verdict": "fail"
+     },
+     {
+      "href": "../tests/#record-f4-ring",
+      "id": "f4-ring",
+      "title": "Run-on from a 500 m ring around the square: ring model against the square model",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F4"
+   },
+   {
+    "does": "Validation against observations; who saw the flood",
+    "framework": "flood_lab comparisons; USGS marks, FloodNet sensors, 311, Storm Events",
+    "records": [
+     {
+      "href": "../tests/#record-f5",
+      "id": "f5",
+      "title": "Validation against observations: Ida high-water marks and FloodNet sensors",
+      "verdict": "not judged"
+     },
+     {
+      "href": "../tests/#record-f5-who-saw",
+      "id": "f5-who-saw",
+      "title": "Jamaica Bay map overlap (FV3) and who saw the flood (FV5)",
+      "verdict": "not judged"
+     }
+    ],
+    "stage": "F5"
+   },
+   {
+    "does": "Curves, the event-loss extension of CRC, and risk",
+    "framework": "CRC (Impact.tabulated, evaluate, Distribution); crc_event_loss (extension written here)",
+    "records": [
+     {
+      "href": "../tests/#record-f6",
+      "id": "f6",
+      "title": "Curves, the event-loss table and risk: portfolio and substation figures from CRC",
+      "verdict": "not judged"
+     }
+    ],
+    "stage": "F6"
+   },
+   {
+    "does": "Resilience measures, outage cost, benefit-cost",
+    "framework": "flood_lab (measures, benefit-cost); CRC (Impact.tabulated, Distribution.empirical)",
+    "records": [
+     {
+      "href": "../tests/#record-f7",
+      "id": "f7",
+      "title": "Measures as curve modifications, outage, break-even benefit-cost",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F7"
+   },
+   {
+    "does": "Triggers, fused labels, basis risk",
+    "framework": "flood_lab (trigger indices, label fusion)",
+    "records": [
+     {
+      "href": "../tests/#record-f8",
+      "id": "f8",
+      "title": "Trigger indices, payout structure, fused labels and basis risk",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F8"
+   },
+   {
+    "does": "Emulator and extended catalogue",
+    "framework": "PyTorch (emulator written in flood_lab); crc_event_loss",
+    "records": [
+     {
+      "href": "../tests/#record-f9",
+      "id": "f9",
+      "title": "Solver emulator: scores on held-out storms and block, and the extended event-loss table",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F9"
+   },
+   {
+    "does": "Component prototype: Hudson Avenue as three components through CRC",
+    "framework": "CRC (Impact.tabulated); flood_lab",
+    "records": [
+     {
+      "href": "../tests/#record-fa",
+      "id": "fa",
+      "title": "Component prototype: Hudson Avenue as three components through CRC",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "FA"
+   },
+   {
+    "does": "The page",
+    "framework": "flood_lab (page); CRC (re-run of one asset)",
+    "records": [
+     {
+      "href": "../tests/#record-f11-rerun",
+      "id": "f11-rerun",
+      "title": "FP10 single-asset re-run: Hudson Avenue, raise 0.6 m",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "F11"
+   },
+   {
+    "does": "Inspect the repo",
+    "framework": "flood_lab (inventory and rain-only regression)",
+    "records": [
+     {
+      "href": "../tests/#record-c0",
+      "id": "c0",
+      "title": "Coastal C0: inventory of the repo and the rain-only regression",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C0"
+   },
+   {
+    "does": "Datum harness and hazard curve",
+    "framework": "Public data (USACE CHS/NACCS, NOAA CO-OPS, FEMA); flood_lab datum harness",
+    "records": [
+     {
+      "href": "../tests/#record-c1",
+      "id": "c1",
+      "title": "Coastal datum harness and hazard band (East River)",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C1"
+   },
+   {
+    "does": "Boundary and Sandy replay",
+    "framework": "SFINCS (Docker); NOAA CO-OPS, USGS STN, FEMA MOTF",
+    "records": [
+     {
+      "href": "../tests/#record-c2",
+      "id": "c2",
+      "title": "Sandy replay: boundary, marks, extent",
+      "verdict": "fail"
+     }
+    ],
+    "stage": "C2"
+   },
+   {
+    "does": "Ladder runs",
+    "framework": "SFINCS (Docker); flood_lab transfer function",
+    "records": [
+     {
+      "href": "../tests/#record-c3",
+      "id": "c3",
+      "title": "Ladder runs: peak still-water level to depth at each substation",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C3"
+   },
+   {
+    "does": "Bathtub cross-check",
+    "framework": "flood_lab (bathtub, scipy)",
+    "records": [
+     {
+      "href": "../tests/#record-c4",
+      "id": "c4",
+      "title": "Bathtub cross-check of the ladder",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C4"
+   },
+   {
+    "does": "Depth-frequency and threshold cases",
+    "framework": "CRC (QuantileCurve, TailCompletion)",
+    "records": [
+     {
+      "href": "../tests/#record-c5",
+      "id": "c5",
+      "title": "Depth-frequency curves and threshold cases (coastal)",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C5"
+   },
+   {
+    "does": "Loss, measures, combination",
+    "framework": "CRC (Impact.expectation, evaluate); flood_lab (combination, break-even)",
+    "records": [
+     {
+      "href": "../tests/#record-c6",
+      "id": "c6",
+      "title": "Coastal loss, the raise, and the combination with rain",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C6"
+   },
+   {
+    "does": "Gallery, page, slide",
+    "framework": "flood_lab (page section, slide, provenance)",
+    "records": [
+     {
+      "href": "../tests/#record-c7",
+      "id": "c7",
+      "title": "Coastal page section, slide and provenance",
+      "verdict": "pass"
+     }
+    ],
+    "stage": "C7"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "links": [
+    {
+     "href": "../#checks",
+     "label": "Sources table on the main page"
+    },
+    {
+     "href": "../tests/#record-f2-primer",
+     "label": "F2 primer record"
+    },
+    {
+     "href": "../tests/#record-c1",
+     "label": "C1 record (coastal sources)"
+    }
+   ],
+   "text": [
+    "Every input is a public dataset. Rain comes from NOAA's AORC hourly record and MRMS radar; ground from USGS 3DEP lidar; coastal water levels from the USACE Coastal Hazards System, NOAA's gauge at The Battery and FEMA flood studies; assets from OpenStreetMap, the National Structure Inventory and PLUTO.",
+    "Each source has a data card in the gallery. Where a source is read through CRC's loaders, a second reader written without seeing the loader checks it."
+   ],
+   "title": "Sources",
+   "used": [
+    "public data",
+    "CRC loaders (crc-sdk)"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../tests/#record-f4",
+     "label": "F4 record (catalogue and runs)"
+    },
+    {
+     "href": "../tests/#record-f9",
+     "label": "F9 record (emulator)"
+    },
+    {
+     "href": "../tests/#record-c1",
+     "label": "C1 record (hazard band)"
+    },
+    {
+     "href": "../tests/#record-c3",
+     "label": "C3 record (ladder)"
+    }
+   ],
+   "text": [
+    "Rain: RainyDay transposes observed storms into a catalogue of synthetic years; 150 catalogue storms, weighted to 1,000 synthetic years, were run through SFINCS on a model built with HydroMT-SFINCS. A U-Net emulator trained on those runs predicts depth for storms without a solver run.",
+    "Coastal: a still-water hazard curve (storm tide, waves excluded) is assembled from CHS, NOAA and FEMA levels. SFINCS was run first on Sandy and then on a ladder of fixed peak still-water levels at the river boundary."
+   ],
+   "title": "Hazard",
+   "used": [
+    "RainyDay",
+    "HydroMT-SFINCS",
+    "SFINCS",
+    "PyTorch",
+    "public data"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../#card",
+     "label": "Lead-asset card"
+    },
+    {
+     "href": "../tests/#record-f3-sites",
+     "label": "F3 sites record"
+    },
+    {
+     "href": "../tests/#record-c3",
+     "label": "C3 record (transfer function)"
+    },
+    {
+     "href": "../tests/#record-c4",
+     "label": "C4 record (bathtub cross-check)"
+    }
+   ],
+   "text": [
+    "Rain: the depth each storm leaves at each asset is read from the solver's grid (the point route); a grid route through CRC's raster loader is kept for comparison.",
+    "Coastal: depth at a substation is the still-water level at the site less its ground level from lidar, floored at zero. Between the ladder's rungs the level is interpolated; above the top rung nothing is returned, and a site the runs left dry stays dry."
+   ],
+   "title": "Depth at assets",
+   "used": [
+    "flood_lab",
+    "SFINCS output",
+    "CRC (Dataset.from_raster, comparison)"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../#card",
+     "label": "Curve families on the lead-asset card"
+    },
+    {
+     "href": "../#assets",
+     "label": "Two asset classes"
+    },
+    {
+     "href": "../tests/#record-f6",
+     "label": "F6 record"
+    }
+   ],
+   "text": [
+    "Depth becomes a damage ratio through published curves: 4 curve families for substations, whose spread is shown rather than averaged, and Hazus curves for buildings.",
+    "Each curve is handed to CRC as Impact.tabulated, linear between points; a depth outside the table is refused, not extrapolated."
+   ],
+   "title": "Damage curves",
+   "used": [
+    "CRC (Impact.tabulated)",
+    "published curves"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../#flow",
+     "label": "What CRC did and what was added"
+    },
+    {
+     "href": "../#loss-curves",
+     "label": "Loss curves"
+    },
+    {
+     "href": "../tests/#record-c5",
+     "label": "C5 record"
+    },
+    {
+     "href": "../tests/#record-c6",
+     "label": "C6 record"
+    }
+   ],
+   "text": [
+    "Rain: CRC evaluates the damage ratio per storm and asset. The event-loss table and the sums per synthetic year, which carry the dependence between assets, come from crc_event_loss, an extension of CRC written here and not reviewed by CRC's authors; CRC's Distribution then gives expected annual loss, VaR and CVaR.",
+    "Coastal: the depth-frequency curve of each substation goes into CRC as a QuantileCurve, and the expected annual damage ratio is Impact.expectation of the completed distribution."
+   ],
+   "title": "Loss through CRC",
+   "used": [
+    "CRC (Impact, Distribution, QuantileCurve)",
+    "crc_event_loss (extension)"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../#breakeven",
+     "label": "Break-even"
+    },
+    {
+     "href": "../#rerun",
+     "label": "Live re-run"
+    },
+    {
+     "href": "../#coastal",
+     "label": "Coastal section"
+    },
+    {
+     "href": "../tests/#record-f7",
+     "label": "F7 record"
+    }
+   ],
+   "text": [
+    "A measure changes the damage curve, not the depth: raising equipment shifts the curve, a wall holds it at zero up to its crest. No measure cost is assumed; the result is the break-even cost, the present value of the avoided expected annual loss over the project life.",
+    "Rain and coastal are combined as independent hazards: the chances of a wet year combine, expected annual losses add, and tail figures come from pairing rain years with coastal years."
+   ],
+   "title": "Measures and break-even",
+   "used": [
+    "flood_lab (measures, benefit-cost, combination)",
+    "CRC (Impact.tabulated)"
+   ]
+  },
+  {
+   "links": [
+    {
+     "href": "../#checks",
+     "label": "How it was checked"
+    },
+    {
+     "href": "../tests/",
+     "label": "Test gallery"
+    },
+    {
+     "href": "../tests/#record-f5",
+     "label": "F5 record"
+    },
+    {
+     "href": "../tests/#record-c2",
+     "label": "C2 record (Sandy)"
+    }
+   ],
+   "text": [
+    "Each stage writes a record: its inputs with checksums, the software, the parameters with source tags, and each rule with the measured value, the limit and the verdict. The test gallery is generated from the records, and a fail stays visible.",
+    "The gallery holds 31 records: 23 pass, 4 fail, 4 not judged. Depth was compared with Ida's high-water marks and FloodNet sensors (rain) and with Sandy's marks and FEMA's depth grid (coastal)."
+   ],
+   "title": "Checks",
+   "used": [
+    "flood_lab (records, gallery)"
+   ]
+  }
+ ],
+ "values": [
+  {
+   "fmt": "text",
+   "ref": "page:captions/answer",
+   "shown": "Against rain alone, raising Hudson Avenue by 0.9 m [P] removes all of the modelled loss, and that loss is small: expected annual loss $10.4k to $234.4k at the mid replacement value [P] across the four curve families. The raise pays (benefit-cost ratio 1 or more at 7% (FEMA)) only if it costs less than $128.5k to $2.91 M over 30 years [P], $94.3k to $3.23 M over 15 to 50 years, and $19.9k to $18.79 M across the placeholder range of replacement values."
+  },
+  {
+   "fmt": "text",
+   "ref": "page:captions/answer_limit",
+   "shown": "Screening-grade: rain only, no river or coastal surge. N = 150 catalogue storms, one per synthetic year, M = 1,000 years. Replacement value, raise height, project life and curve family are placeholders [P]; no measure cost is assumed (the reader brings one)."
+  },
+  {
+   "fmt": "text",
+   "ref": "section:answer/text",
+   "shown": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.1%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 284 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:numbers/run/solver",
+   "shown": "SFINCS 2.5.0"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/boundary/hours",
+   "shown": "10"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:numbers/boundary/window_start_gmt",
+   "shown": "2012-10-29 17:24"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:numbers/boundary/gauge_peak_gmt",
+   "shown": "2012-10-30 01:24"
+  },
+  {
+   "fmt": "m3",
+   "ref": "record:c2:numbers/boundary/peak_m_navd88",
+   "shown": "3.438 m"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/run/exit_code",
+   "shown": "0"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/run/wall_time_s",
+   "shown": "1,262"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:notes/1",
+   "shown": "One gauge, no lag: The Battery's 6-minute record is applied at all eight river boundary points at the time it was observed; The Battery is about 3 km from the square's river edge. Window: 10 hours, 8 h before the observed peak to 2 h after, the first 2 h a straight ramp from 0 m (the model's start level). No rain, no drainage."
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/marks_inside/0/planning_name",
+   "shown": "HWM-NY-KIN-510"
+  },
+  {
+   "fmt": "text",
+   "ref": "csv:6249:id",
+   "shown": "6249"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/3/planning_location",
+   "shown": "Williamsburg"
+  },
+  {
+   "fmt": "m3",
+   "ref": "record:c2:tables/marks_inside/0/mark_m",
+   "shown": "3.414 m"
+  },
+  {
+   "fmt": "ft1",
+   "ref": "record:c2:tables/marks_inside/0/mark_ft",
+   "shown": "11.2 ft"
+  },
+  {
+   "fmt": "m3",
+   "ref": "record:c2:tables/marks_inside/0/model_m",
+   "shown": "3.439 m"
+  },
+  {
+   "fmt": "m3",
+   "ref": "record:c2:tables/marks_inside/0/error_m",
+   "shown": "0.025 m"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/0/planning_name",
+   "shown": "HWM-NY-KIN-504"
+  },
+  {
+   "fmt": "text",
+   "ref": "csv:6248:id",
+   "shown": "6248"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/0/planning_location",
+   "shown": "DUMBO"
+  },
+  {
+   "fmt": "m3",
+   "ref": "csv:6248:elev_m",
+   "shown": "3.444 m"
+  },
+  {
+   "fmt": "ft1",
+   "ref": "csv:6248:elev_ft",
+   "shown": "11.3 ft"
+  },
+  {
+   "fmt": "dist",
+   "ref": "record:c2:tables/planning_vs_database/0/database_outside_square_m",
+   "shown": "219 m"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/1/planning_name",
+   "shown": "HWM-NY-KIN-604"
+  },
+  {
+   "fmt": "text",
+   "ref": "csv:6251:id",
+   "shown": "6251"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/1/planning_location",
+   "shown": "DUMBO"
+  },
+  {
+   "fmt": "m3",
+   "ref": "csv:6251:elev_m",
+   "shown": "3.353 m"
+  },
+  {
+   "fmt": "ft1",
+   "ref": "csv:6251:elev_ft",
+   "shown": "11.0 ft"
+  },
+  {
+   "fmt": "dist",
+   "ref": "record:c2:tables/planning_vs_database/1/database_outside_square_m",
+   "shown": "130 m"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/2/planning_name",
+   "shown": "HWM-NY-KIN-605"
+  },
+  {
+   "fmt": "text",
+   "ref": "csv:6252:id",
+   "shown": "6252"
+  },
+  {
+   "fmt": "text",
+   "ref": "record:c2:tables/planning_vs_database/2/planning_location",
+   "shown": "DUMBO, same point"
+  },
+  {
+   "fmt": "m3",
+   "ref": "csv:6252:elev_m",
+   "shown": "3.322 m"
+  },
+  {
+   "fmt": "ft1",
+   "ref": "csv:6252:elev_ft",
+   "shown": "10.9 ft"
+  },
+  {
+   "fmt": "dist",
+   "ref": "record:c2:tables/planning_vs_database/2/database_outside_square_m",
+   "shown": "130 m"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/extent/motf_wet",
+   "shown": "49,978"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/extent/hits",
+   "shown": "44,021"
+  },
+  {
+   "fmt": "pct1",
+   "ref": "record:c2:numbers/extent/hit_rate",
+   "shown": "88.1%"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/extent/false_alarms",
+   "shown": "4,278"
+  },
+  {
+   "fmt": "pct1",
+   "ref": "record:c2:numbers/extent/false_alarm_share",
+   "shown": "8.9%"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/extent/model_wet",
+   "shown": "48,299"
+  },
+  {
+   "fmt": "dec3",
+   "ref": "record:c2:numbers/extent/csi",
+   "shown": "0.811"
+  },
+  {
+   "fmt": "int",
+   "ref": "record:c2:numbers/extent/cells_read",
+   "shown": "381,517"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/2",
+   "shown": "Ground at KIN-504 (section 9): measured 2.41, limit 2.1 ± 0.3: fail"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/6",
+   "shown": "Marks agree with requirements section 12.2: measured 5, limit 0: fail"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/4",
+   "shown": "Bias and RMSE at the marks (section 9): measured {\"bias_m\": 0.025, \"marks\": 1, \"rmse_m\": 0.025}, limit {\"bias_m\": 0.15, \"rmse_m\": 0.3}: not judged"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/5",
+   "shown": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808, limit 0.7: pass"
+  }
+ ]
+}

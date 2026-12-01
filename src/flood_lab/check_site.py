@@ -24,7 +24,16 @@ import json
 import sys
 from pathlib import Path
 
-from . import coastal_provenance, coastal_slide, data_cards, page, page2, page_coastal, paths
+from . import (
+    coastal_provenance,
+    coastal_slide,
+    data_cards,
+    page,
+    page2,
+    page_about,
+    page_coastal,
+    paths,
+)
 from .checks import asset_schematics as schematics
 from .facts import load
 from .gallery import Layout, figure_copy, record_faults, render
@@ -207,6 +216,7 @@ def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
     found += page2_faults(root) if not found else []
+    found += page_about.faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -218,6 +228,7 @@ def main(root: Path = paths.ROOT) -> int:
     print(f"Flood lab: gallery complete and current, {records} record(s), {sources} source(s)")
     print("Flood lab: page data current, FP10 card and record agree")
     print("Flood lab: Demo 2 page data current (site/flood/triggers/)")
+    print("Flood lab: About page data and diagrams current (site/flood/about/)")
     return 0
 
 
