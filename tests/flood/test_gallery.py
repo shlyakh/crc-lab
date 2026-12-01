@@ -97,7 +97,10 @@ def test_no_absolute_paths_no_markup_from_data_no_verified(layout: gallery.Layou
     assert str(layout.root) not in page and str(gallery.paths.ROOT) not in page
     assert not re.search(r'(src|href)="/', page)
     assert "verified" not in page.lower()
-    assert "<script" not in page.lower()
+    # the one script is the shared site header; nothing from the data becomes a script
+    header = '<script src="../../shared/site-header.js"></script>'
+    assert page.count(header) == 1
+    assert "<script" not in page.replace(header, "").lower()
     assert "&lt;script&gt;" in page and "&lt;b&gt;x&lt;/b&gt;" in page
 
 

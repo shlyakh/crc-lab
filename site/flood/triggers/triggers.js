@@ -34,6 +34,7 @@ const tiles = (id, t) => { $(id).innerHTML = t.map(([k, v, n]) => `<div class="t
 function opening() {
   $("opening-text").innerHTML = D.opening.sentences.map((s) => `<p>${esc(s)}</p>`).join("");
   $("opening-result").textContent = D.opening.result;
+  $("opening-figs").innerHTML = (D.opening.figures || []).map((f) => `<div class="fig-tile"><div class="k">${esc(f.label)}</div><div class="v">${esc(f.value)}</div><div class="n">${esc(f.note)}</div></div>`).join("");
 }
 
 // ------------------------------------------------------------------------------- 1. the storm

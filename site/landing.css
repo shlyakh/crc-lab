@@ -1,20 +1,27 @@
-/* Landing page of crc-lab. Tokens and the header come from shared/style.css. */
-body.landing { height: auto; overflow: auto; }
-.landing .top { border-bottom: 2px solid var(--ink); }
-.landing main { max-width: 1040px; margin: 0 auto; padding: var(--s5) var(--s4) 64px; }
-.landing h1 { font-size: 26px; font-weight: 650; letter-spacing: -.015em; margin: var(--s4) 0 var(--s2); text-wrap: balance; }
-.landing .lead { font-size: var(--f-l); max-width: 70ch; color: var(--ink-2); margin: 0 0 var(--s5); }
-.landing code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--hover); padding: 0 3px; border-radius: 2px; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
-.card { background: var(--surface); border: 1px solid var(--rule-2); border-top: 2px solid var(--ink); padding: var(--s4) var(--s4) var(--s3); display: flex; flex-direction: column; }
-.card h2 { font-size: var(--f-xl); font-weight: 650; letter-spacing: -.01em; margin: var(--s1) 0 var(--s2); }
-.card h2 a { color: var(--ink); } .card h2 a::after { content: " →"; color: var(--accent); }
-.card p { margin: 0 0 var(--s2); color: var(--ink-2); max-width: 60ch; }
-.card ul, .more ul { margin: var(--s1) 0 var(--s3); padding-left: 18px; } .card li, .more li { margin: 3px 0; color: var(--ink-2); }
-.card .foot { margin-top: auto; padding-top: var(--s2); border-top: 1px solid var(--rule); font-size: var(--f-s); color: var(--mute); }
-.more { margin-top: var(--s5); } .more h3 { font-size: var(--f-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; margin: 0 0 var(--s1); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule-2); }
-.more p { font-size: var(--f-s); max-width: 74ch; }
-@media (max-width: 760px) {
-  .cards { grid-template-columns: minmax(0, 1fr); }
-  .landing .top { height: auto; flex-wrap: wrap; } .landing .projects { flex-wrap: wrap; margin-left: 0; } .landing .proj { padding: var(--s2) var(--s3); }
-}
+/* Landing page of crc-lab (design step 5). Tokens: shared/tokens.css; header: shared/site-header.css.
+   Reading type scale (--t-*). One card per project: its question, the Analyse link first, then Evidence and Method. */
+body.landing { height: auto; overflow: auto; font-size: var(--t-m); }
+.landing main { max-width: 1120px; margin: 0 auto; padding: var(--s6) var(--s4) 64px; display: flex; flex-direction: column; gap: var(--s6); }
+.landing h1 { font-size: var(--t-xxl); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 0; max-width: 24ch; text-wrap: balance; }
+.landing .lead { font-size: var(--t-l); line-height: 1.45; color: var(--ink-2); margin: var(--s3) 0 0; max-width: 62ch; }
+.landing code { font: 13px/1.4 var(--font-mono); background: var(--hover); padding: 0 3px; border-radius: 2px; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.card { background: var(--surface); border: 1px solid var(--rule-2); border-radius: var(--radius-l); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
+.card .label { margin: 0; font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.card .draft { color: var(--warn); }
+.card h2 { font-size: var(--t-xl); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.card h2 a { color: var(--ink); }
+.card .q { margin: 0; color: var(--ink-2); line-height: 1.45; }
+.card .go { align-self: flex-start; background: var(--ink); color: var(--page); font-weight: 600; font-size: var(--t-s); padding: 8px 14px; border-radius: 999px; }
+.card .go::after { content: " →"; }
+.card .go:hover { background: var(--accent); text-decoration: none; }
+.card dl { margin: var(--s1) 0 0; display: grid; gap: 3px; font-size: var(--t-s); }
+.card dt { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 600; margin-top: var(--s2); }
+.card dd { margin: 0; }
+.card .foot { margin: auto 0 0; padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: var(--t-xs); color: var(--mute); }
+
+.more h3 { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 600; margin: 0 0 var(--s2); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule-2); }
+.more ul { margin: 0 0 var(--s3); padding-left: 18px; font-size: var(--t-s); } .more li { margin: 3px 0; color: var(--ink-2); }
+.more p { font-size: var(--t-xs); max-width: 74ch; margin: 0; }
+@media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } .landing h1 { font-size: var(--t-xl); } }

@@ -7,25 +7,22 @@
 <meta name="description" content="Hail risk at Texas utility-scale solar plants: expected loss, the hail record behind it, and how the figures are produced.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css">
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/tokens.css">
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="../shared/sources.css">
+<link rel="stylesheet" href="../shared/site-header.css">
 <!-- No build step. Pinned 2026-11-10: h3-js 4.5.0, deck.gl 9.4.0 (global `deck`, needs the global `h3` first), maplibre-gl 6.16.0 (ESM). -->
 <script src="https://cdn.jsdelivr.net/npm/h3-js@4.5.0/dist/h3-js.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.0/dist.min.js"></script>
 </head>
 <body>
-<header class="top">
-  <!-- One project per page since V5. The links lead to the landing page and to the other project. -->
-  <nav class="projects" aria-label="Projects">
-    <a class="proj home" href="../"><b>crc-lab</b><small>all projects</small></a>
-    <a class="proj" href="./" aria-current="page"><b>Texas hail risk</b><small>new work, built on Climate Risk Commons</small></a>
-    <a class="proj" href="../validation/"><b>Source validation</b><small>crc-sdk's data sources, checked and explored</small></a>
-  </nav>
+<header class="top" data-project="hail">
   <div class="top-right">
     <button id="demo-start" class="btn" title="A guided tour of this page, about 40 seconds; it ends in the storm player of the data explorer">▶ Tour</button>
     <span id="build" class="mute"></span>
   </div>
 </header>
+<script src="../shared/site-header.js"></script>
 <!-- Second row: the tabs of this project. -->
 <nav class="tabs subnav" role="tablist" aria-label="View">
   <button class="tab" role="tab" data-tab="risk">Risk</button>

@@ -32,6 +32,7 @@ from . import (
     page,
     page2,
     page_about,
+    page_analyse,
     page_coastal,
     paths,
 )
@@ -214,11 +215,41 @@ def page2_faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
+#: the Analyse page's own files (design step 2, docs/design-guide.md)
+ANALYSE_FILES = (
+    "analyse/index.html",
+    "analyse/analyse.js",
+    "analyse/analyse.css",
+    "data/analyse/area.json",
+    "data/analyse/buildings.json",
+)
+
+
+def analyse_faults(root: Path = paths.ROOT) -> list[str]:
+    """The Analyse page: its files exist and its data is what ``page_analyse`` writes now."""
+    site = root / paths.SITE.relative_to(paths.ROOT)
+    found = [f"missing: site/flood/{name}" for name in ANALYSE_FILES if not (site / name).is_file()]
+    if found:
+        return found
+    try:
+        texts = page_analyse.render(root)
+    except (KeyError, ValueError, FileNotFoundError) as error:
+        return [f"analyse: cannot be generated from the committed files ({error})"]
+    for name, text in texts.items():
+        if (site / "data" / "analyse" / name).read_text(encoding="utf-8") != text:
+            found.append(
+                f"stale: site/flood/data/analyse/{name} differs from what "
+                "`python -m flood_lab.page_analyse` writes now"
+            )
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
     found += page2_faults(root) if not found else []
     found += page_about.faults(root) if not found else []
+    found += analyse_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -233,6 +264,7 @@ def main(root: Path = paths.ROOT) -> int:
         "record(s) exempt (flood_lab.gallery.CONDITION_EXEMPT)"
     )
     print("Flood lab: page data current, FP10 card and record agree")
+    print("Flood lab: Analyse page data current (site/flood/data/analyse/)")
     print("Flood lab: Demo 2 page data current (site/flood/triggers/)")
     print("Flood lab: About page data and diagrams current (site/flood/about/)")
     return 0

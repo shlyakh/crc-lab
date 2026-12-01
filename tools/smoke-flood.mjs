@@ -62,8 +62,11 @@ await shot("flood-1440");
 // Demo 1 opening: two asset classes, both schematics loaded, numbers equal to page.json
 const A = data.assets;
 check("the asset-classes section comes before the lead-asset card, with a nav link", await ev("(() => { const a = document.getElementById('assets'), c = document.getElementById('card'); return !!a && !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('nav.jump a[href=\"#assets\"]'); })()"));
+// the schematics load lazily; since the answer-first opening (design step 3) they sit below the first screen
+await ev("document.getElementById('assets').scrollIntoView()"); await sleep(1500);
 const imgs = await ev("[...document.querySelectorAll('#assets figure.schematic img')].map((i) => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])");
 check("both schematics are on the page and load", imgs.length === 2 && imgs.every(([, ok]) => ok) && imgs[0][0] === A.schematics.files.substation.svg && imgs[1][0] === A.schematics.files.building.svg, imgs);
+await ev("window.scrollTo(0, 0)"); await sleep(300);
 check("each schematic caption is the generated one, marked not to scale", await ev(`['fig-sub-schematic','fig-bld-schematic'].every((id, i) => { const t = document.querySelector('#' + id + ' figcaption').textContent; return t.includes(${JSON.stringify(A.schematics.captions.substation.slice(0, 60))}) || t.includes(${JSON.stringify(A.schematics.captions.building.slice(0, 60))}); }) && [...document.querySelectorAll('#assets figure.schematic figcaption')].every((f) => /not to scale/.test(f.textContent))`));
 check("class counts equal page.json", (await ev("+document.querySelector('#class-substations .count').dataset.n")) === A.substations.in_sums && (await ev("+document.querySelector('#class-buildings .count').dataset.n")) === A.buildings.in_sums);
 check("one row per building route, counts as in page.json", (await ev("[...document.querySelectorAll('#route-table tbody tr td:nth-child(2)')].map((t) => t.textContent).join('|')")) === A.buildings.routes.map((r) => r.count.toLocaleString("en-US")).join("|"));

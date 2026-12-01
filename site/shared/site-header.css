@@ -1,0 +1,34 @@
+/* The site header, filled by site-header.js. One row of var(--top) at every width: the map pages size their panes from it.
+   Rules: docs/design-guide.md, "Header". */
+.site-header { height: var(--top); display: flex; align-items: center; gap: var(--s5); padding: 0 var(--s4);
+  background: var(--page); border-bottom: 1px solid var(--rule-2); font-family: var(--font-ui); white-space: nowrap;
+  overflow-x: auto; scrollbar-width: none; }
+.site-header::-webkit-scrollbar { display: none; }
+.site-header a { text-decoration: none; }
+.site-header .home { display: flex; align-items: center; align-self: stretch; font-size: var(--f-l); font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.site-header nav { display: flex; align-items: stretch; align-self: stretch; gap: var(--s4); }
+.site-header nav a { display: flex; align-items: center; border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+.site-header .projects a { font-size: var(--f-m); font-weight: 600; color: var(--ink-2); }
+.site-header .projects a:hover, .site-header .pages a:hover { color: var(--ink); }
+.site-header .projects a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.site-header .pages { padding-left: var(--s5); border-left: 1px solid var(--rule-2); margin: 10px 0; gap: var(--s4); }
+.site-header .pages a { font-size: var(--f-s); color: var(--ink-2); border: 0; }
+.site-header .pages a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.site-header .top-right { margin-left: auto; display: flex; align-items: center; gap: var(--s4); font-size: var(--f-s); }
+.site-header .draft-badge { background: var(--warn); color: #fff; font-size: var(--f-xs); font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 2px 8px; border-radius: var(--radius); }
+/* Phone width: row 1 is home, the current project and the page's own items; the project's pages get row 2 and
+   scroll sideways. Other projects are reached through crc-lab (the landing page, which lists them all).
+   site-header.js writes the header's real height to --top, so panes sized from it still fit. */
+@media (max-width: 760px) {
+  .site-header { height: auto; min-height: var(--top); flex-wrap: wrap; gap: 0 var(--s4); padding: 0 var(--s3); overflow: visible; }
+  .site-header .home, .site-header .projects { height: 44px; align-self: auto; }
+  .site-header .projects { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .site-header .projects a { flex: none; }
+  .site-header:has(.proj[aria-current]) .projects a:not([aria-current]) { display: none; }
+  .site-header .top-right { order: 2; }
+  .site-header .pages { order: 3; flex: 0 0 calc(100% + 2 * var(--s3)); margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3);
+    height: 36px; border-left: 0; border-top: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+  .site-header .pages::-webkit-scrollbar { display: none; }
+  .site-header .pages a { flex: none; }
+}

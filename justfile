@@ -32,6 +32,7 @@ regen:
     uv run --extra flood python -m flood_lab.coastal_slide
     uv run --extra flood python -m flood_lab.page2
     uv run --extra flood python -m flood_lab.page_about
+    uv run --extra flood python -m flood_lab.page_analyse
     uv run python -m data_source_check.build
 
 # Run tools/ci.sh before every push of main from this clone (.githooks/pre-push); undo: git config --unset core.hooksPath
@@ -440,6 +441,10 @@ flood-assets-figures:
 # Flood lab F11b: the Demo 2 page's data (site/flood/data/page2.json) from committed records and F8/F9 outputs
 flood-page2:
     uv run --extra flood python -m flood_lab.page2
+
+# Flood lab, Analyse page (design step 2): one file of the area and substations, one of the buildings
+flood-analyse:
+    uv run --extra flood python -m flood_lab.page_analyse
 
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":

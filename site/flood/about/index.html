@@ -6,17 +6,18 @@
 <title>Flood lab: about this study (draft)</title>
 <meta name="description" content="Draft. How the flood lab's rain and coastal studies were built: the question and the answer, who does each step, a walkthrough, the Sandy replay and every stage's record.">
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/tokens.css">
 <link rel="stylesheet" href="../flood.css">
 <link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="../../shared/site-header.css">
 </head>
 <body>
 <!-- Every number and verdict on this page comes from ../data/about.json (python -m flood_lab.page_about),
      which reads page.json, coastal/section.json and the gallery's records; none is typed here. -->
-<header class="top">
-  <div class="brand"><b>Flood Loss &amp; Trigger Lab</b><small>rain and coastal flooding, Brooklyn waterfront, on Climate Risk Commons</small></div>
-  <span class="draft-badge" id="draft-badge" hidden>Draft</span>
-  <nav><a href="../../">crc-lab</a><a href="../">Loss page</a><a href="../triggers/">Demo 2 page</a><a href="../tests/">Test gallery</a><a href="./" aria-current="page">About</a></nav>
+<header class="top" data-project="flood">
+  <div class="top-right"><span class="draft-badge" id="draft-badge" hidden>Draft</span></div>
 </header>
+<script src="../../shared/site-header.js"></script>
 <main class="about">
   <nav class="jump" aria-label="On this page">
     <a href="#answer">The question</a><a href="#architecture">Who does what</a><a href="#walkthrough">Walkthrough</a><a href="#sandy">Sandy replay</a><a href="#stages">Stages</a><a href="#limits">Limitations</a>
