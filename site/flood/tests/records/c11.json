@@ -1,0 +1,2243 @@
+{
+ "checks": [
+  {
+   "figures": [
+    "side_by_side.png"
+   ],
+   "name": "sum rule: combined expected annual loss is rain plus coastal",
+   "note": "per source: central_gauge 3.8e-17, central 5.54e-17, low 2.91e-17, high 9.86e-17",
+   "passed": true,
+   "proposed": false,
+   "rule": "|combined EAL - (rain EAL + coastal EAL)| over the combined EAL, each EAL CRC's mean of its own 1,000 years (risk.metrics.figures), largest over the four hazard sources (plan C11 pass rule: within 1 USD per million)",
+   "threshold": 1e-06,
+   "unit": "share (USD per USD)",
+   "value": 9.860366409742341e-17
+  },
+  {
+   "figures": [
+    "side_by_side.png"
+   ],
+   "name": "rain figures unchanged",
+   "note": "rain EAL of the expanded years against metrics.json: 0 USD; rain EAL of the study's runs against metrics.json: 0 USD; rain figures of the expanded years against the study's runs: 0 USD. Rain runs read from data/cache/flood/f6/event_losses_buildings_main.parquet. The rain study publishes no VaR or CVaR for buildings alone (its VaR and CVaR are of buildings and substations together), so these are compared with its own function on its own runs",
+   "passed": true,
+   "proposed": false,
+   "rule": "largest absolute difference between the rain building figures used here and the rain study's: expected annual loss against site/flood/data/f6/metrics.json (results.main.buildings_eal), and EAL, VaR, CVaR and the tools' 1-in-T at 10, 100 and 500 years of the 1,000 paired years against the same function on the study's 150 weighted runs (plan C11 pass rule: difference 0; stop and ask otherwise)",
+   "threshold": 0.0,
+   "unit": "USD",
+   "value": 0.0
+  },
+  {
+   "figures": [],
+   "name": "rain building figure on the page equals the rain study's",
+   "note": "the page rounds to 0.1 USD",
+   "passed": true,
+   "proposed": false,
+   "rule": "the page's rain building expected annual loss (page.json) against metrics.json",
+   "threshold": 0.1,
+   "unit": "USD",
+   "value": 0.0037
+  },
+  {
+   "figures": [
+    "exceedance.png"
+   ],
+   "name": "combined VaR not below either part's",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "levels (10, 100, 500 years) and sources at which the combined VaR (CRC) lies below the rain or the coastal VaR (plan C11 test)",
+   "threshold": 0,
+   "unit": "level-part pairs, of 24",
+   "value": 0
+  },
+  {
+   "figures": [],
+   "name": "every rain year used once",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "rain years used more or fewer times than their run's weight in C10's pairing, summed over runs and the four sources (C6's permutation: each of the 1,000 rain years meets one coastal year)",
+   "threshold": 0,
+   "unit": "year mismatches",
+   "value": 0
+  },
+  {
+   "figures": [],
+   "name": "coastal years reproduce C10's expected annual loss",
+   "note": "per source: central_gauge 1.72e-07, central 1.51e-07, low 8.93e-08, high 1.1e-07",
+   "passed": true,
+   "proposed": true,
+   "rule": "|EAL of C10's year table (written at six significant figures) - C10's recorded EAL| over C10's EAL, largest over the four sources",
+   "threshold": 1e-06,
+   "unit": "share (USD per USD)",
+   "value": 1.7241317190791514e-07
+  },
+  {
+   "figures": [],
+   "name": "rain results on disk unchanged",
+   "note": "of 17; changed: none",
+   "passed": true,
+   "proposed": false,
+   "rule": "SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check (plan: rain results must not change)",
+   "threshold": 0,
+   "unit": "files changed",
+   "value": 0
+  }
+ ],
+ "created_at": "2026-12-01T21:18:44Z",
+ "figures": [
+  "docs/flood/figures/c11/exceedance.png",
+  "docs/flood/figures/c11/side_by_side.png",
+  "docs/flood/figures/c11/concentration.png"
+ ],
+ "id": "c11",
+ "inputs": [
+  {
+   "bytes": 327243,
+   "path": "site/flood/data/coastal/buildings/coastal_year_losses.csv",
+   "sha256": "9fcf1986e8cb1fa24f1fa5ab06c79cb49474a852a40c8cfc080389b06f58bbb0",
+   "url": ""
+  },
+  {
+   "bytes": 205146,
+   "path": "site/flood/data/coastal/buildings/coastal_building_eal.csv",
+   "sha256": "c0d8c304d1ff1195c173f33e50857a24b6e88b0d75ae2da03a2e6fc36de28b63",
+   "url": ""
+  },
+  {
+   "bytes": 100048,
+   "path": "site/flood/tests/records/c10.json",
+   "sha256": "7bd182443d513a3728058a1a95eddb8a25eac3de88e31e9832a3df1a0741af6a",
+   "url": ""
+  },
+  {
+   "bytes": 51360,
+   "path": "site/flood/data/f6/annual_losses.csv",
+   "sha256": "2f7d9deab4a2af3848c013f5a818c13bc9d0be03fffc1492583f73628b1684bc",
+   "url": ""
+  },
+  {
+   "bytes": 62560,
+   "path": "site/flood/data/f6/metrics.json",
+   "sha256": "1d0b8adc57d0684ee3e3f6b32b0e63c9959f7044dabeb1a6aa2dc6ee4444d24a",
+   "url": ""
+  },
+  {
+   "bytes": 2161395,
+   "path": "site/flood/data/f6/buildings.csv",
+   "sha256": "d6af26037c8eb30b76860fe27b561ba43c6cf42e4aaec556fd533d4d5efaac15",
+   "url": ""
+  },
+  {
+   "bytes": 368843,
+   "path": "site/flood/data/page.json",
+   "sha256": "0dd1e4aef753ab280ee73d8183e7dc00ebb5ecb69c7e1649530a590a0c09b663",
+   "url": ""
+  },
+  {
+   "bytes": 7308548,
+   "path": "site/flood/data/exposures.csv",
+   "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  },
+  {
+   "bytes": 4835579,
+   "path": "data/cache/flood/f6/event_losses_buildings_main.parquet",
+   "sha256": "7c0b6a09d84abac7b7d618d82d76f23824e026718b1767176d12ed8294c84fd1",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Rain plus coastal for buildings, year by year (plan C11): each of C10's 1,000 coastal years is added to the rain year C6's permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study's levels (1 in 10, 100, 500 years) are CRC's, by the rain study's risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).",
+  "Rain and coastal building depths are not the same measure: rain keeps rule D-1 (deepest 1 m pixel of the wall band), coastal uses decision D7 (level at the building less the band's median ground). Their losses are added, not their depths.",
+  "Coastal year losses are read from C10's year table, written at six significant figures; the coastal VaR and CVaR carry that rounding (its expected annual loss is checked against C10's record). Rain year losses are the rain study's event-loss table at full precision.",
+  "Joint tail understated: rain and surge are drawn independently, so years in which one storm brings both are too rare in the table (plan, future improvements).",
+  "The coastal loss is concentrated on one MapPLUTO lot (3020230001; coastal_questions.md Q49 to Q53); its share per source is in numbers.concentration and the 'lot' table, read from the data. Occupancy is the exposures' (NSI) label: 40 buildings on that lot carry RES5 although the lot is class T2 (coastal_questions.md Q52), so the RES5 share mostly measures that lot.",
+  "The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+  "Still water only; waves excluded. Screening grade.",
+  "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+ ],
+ "numbers": {
+  "by_source": {
+   "central": {
+    "brackets": {
+     "components_left_out_all_zero": 0,
+     "components_with_loss": 2,
+     "independence": "resampled",
+     "levels": {
+      "10": {
+       "events": [
+        104786684.48356144,
+        923334961.2192998
+       ],
+       "full_dependence": [
+        65273057.51636311,
+        973155616.7772297
+       ],
+       "independence": [
+        109601000.0,
+        897654702.2625325
+       ],
+       "q": 0.9
+      },
+      "100": {
+       "events": [
+        2297940945.1186085,
+        3166152621.7026467
+       ],
+       "full_dependence": [
+        2428560681.1186085,
+        3408398987.502647
+       ],
+       "independence": [
+        2298045844.1186085,
+        3003390720.159361
+       ],
+       "q": 0.99
+      },
+      "500": {
+       "events": [
+        3776560026.7207093,
+        3942393874.701712
+       ],
+       "full_dependence": [
+        3650264126.0250115,
+        4598962204.158096
+       ],
+       "independence": [
+        3224534326.0250115,
+        3752865237.321091
+       ],
+       "q": 0.998
+      }
+     },
+     "samples": 20000,
+     "seed": 20261128
+    },
+    "coastal": {
+     "cvar_crc_10": 89243191.00000001,
+     "cvar_crc_100": 336674899.9999998,
+     "cvar_crc_500": 743567499.9999996,
+     "eal_usd": 12171718.282,
+     "one_in_t_tools_10": 34377500.0,
+     "one_in_t_tools_100": 132838000.0,
+     "one_in_t_tools_500": 585383000.0,
+     "var_crc_10": 33922200.0,
+     "var_crc_100": 131341000.0,
+     "var_crc_500": 441429000.0
+    },
+    "coastal_eal_c10_record_usd": 12171716.438390426,
+    "combined": {
+     "cvar_crc_10": 923334961.2192998,
+     "cvar_crc_100": 3166152621.7026467,
+     "cvar_crc_500": 3942393874.701712,
+     "eal_usd": 100951191.68569565,
+     "one_in_t_tools_10": 109601000.0,
+     "one_in_t_tools_100": 2384123005.112473,
+     "one_in_t_tools_500": 3938916792.80794,
+     "var_crc_10": 104786684.48356144,
+     "var_crc_100": 2297940945.1186085,
+     "var_crc_500": 3776560026.7207093
+    },
+    "label": "central (CHS mean)",
+    "rain": {
+     "cvar_crc_10": 883912425.7772297,
+     "cvar_crc_100": 3071724087.502647,
+     "cvar_crc_500": 3855394704.1580963,
+     "eal_usd": 88779473.40369564,
+     "one_in_t_tools_10": 31350857.516363107,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765145026.7207093,
+     "var_crc_10": 31350857.516363107,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "sum_rule_gap": 5.535284283805693e-17,
+    "years_with_both": 73,
+    "years_with_coastal_loss": 613,
+    "years_with_rain_loss": 131
+   },
+   "central_gauge": {
+    "brackets": {
+     "components_left_out_all_zero": 0,
+     "components_with_loss": 2,
+     "independence": "resampled",
+     "levels": {
+      "10": {
+       "events": [
+        104786684.48356144,
+        920665240.850274
+       ],
+       "full_dependence": [
+        64420857.51636311,
+        973155616.7772297
+       ],
+       "independence": [
+        105165857.48356144,
+        895362679.8369645
+       ],
+       "q": 0.9
+      },
+      "100": {
+       "events": [
+        2297219681.1186085,
+        3161950319.1026464
+       ],
+       "full_dependence": [
+        2428560681.1186085,
+        3408398987.502647
+       ],
+       "independence": [
+        2297219681.1186085,
+        2999924600.5718613
+       ],
+       "q": 0.99
+      },
+      "500": {
+       "events": [
+        3765313459.7207093,
+        3942280587.2017126
+       ],
+       "full_dependence": [
+        3650264126.0250115,
+        4598962204.158096
+       ],
+       "independence": [
+        3209153555.0250115,
+        3749511306.2460914
+       ],
+       "q": 0.998
+      }
+     },
+     "samples": 20000,
+     "seed": 20261128
+    },
+    "coastal": {
+     "cvar_crc_10": 89243191.00000001,
+     "cvar_crc_100": 336674899.9999998,
+     "cvar_crc_500": 743567499.9999996,
+     "eal_usd": 9276553.2326,
+     "one_in_t_tools_10": 34377500.0,
+     "one_in_t_tools_100": 132838000.0,
+     "one_in_t_tools_500": 585383000.0,
+     "var_crc_10": 33070000.0,
+     "var_crc_100": 131341000.0,
+     "var_crc_500": 441429000.0
+    },
+    "coastal_eal_c10_record_usd": 9276551.633200308,
+    "combined": {
+     "cvar_crc_10": 920665240.850274,
+     "cvar_crc_100": 3161950319.1026464,
+     "cvar_crc_500": 3942280587.2017126,
+     "eal_usd": 98056026.63629565,
+     "one_in_t_tools_10": 104786684.48356144,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3938916792.80794,
+     "var_crc_10": 104786684.48356144,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3765313459.7207093
+    },
+    "label": "central, gauge below 10 years",
+    "rain": {
+     "cvar_crc_10": 883912425.7772297,
+     "cvar_crc_100": 3071724087.502647,
+     "cvar_crc_500": 3855394704.1580963,
+     "eal_usd": 88779473.40369564,
+     "one_in_t_tools_10": 31350857.516363107,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765145026.7207093,
+     "var_crc_10": 31350857.516363107,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "sum_rule_gap": 3.7991446586751557e-17,
+    "years_with_both": 26,
+    "years_with_coastal_loss": 231,
+    "years_with_rain_loss": 131
+   },
+   "high": {
+    "brackets": {
+     "components_left_out_all_zero": 0,
+     "components_with_loss": 2,
+     "independence": "resampled",
+     "levels": {
+      "10": {
+       "events": [
+        173698752.32049954,
+        1038020898.7095037
+       ],
+       "full_dependence": [
+        127895957.51636311,
+        1110541364.7772298
+       ],
+       "independence": [
+        166706000.0,
+        1016553768.3463331
+       ],
+       "q": 0.9
+      },
+      "100": {
+       "events": [
+        2345458981.1186085,
+        3305821917.5026464
+       ],
+       "full_dependence": [
+        2680286681.1186085,
+        3998420087.5026464
+       ],
+       "independence": [
+        2352567981.1186085,
+        3058571121.0951023
+       ],
+       "q": 0.99
+      },
+      "500": {
+       "events": [
+        3836226526.7207093,
+        4459493087.201712
+       ],
+       "full_dependence": [
+        4486265126.025011,
+        5559279704.158096
+       ],
+       "independence": [
+        3284564826.0250115,
+        3813908018.4210916
+       ],
+       "q": 0.998
+      }
+     },
+     "samples": 20000,
+     "seed": 20261128
+    },
+    "coastal": {
+     "cvar_crc_10": 226628939.00000003,
+     "cvar_crc_100": 926695999.9999995,
+     "cvar_crc_500": 1703884999.9999998,
+     "eal_usd": 62342306.2,
+     "one_in_t_tools_10": 97027300.0,
+     "one_in_t_tools_100": 389921000.0,
+     "one_in_t_tools_500": 1510510000.0,
+     "var_crc_10": 96545100.0,
+     "var_crc_100": 383067000.0,
+     "var_crc_500": 1277430000.0
+    },
+    "coastal_eal_c10_record_usd": 62342313.07271354,
+    "combined": {
+     "cvar_crc_10": 1038020898.7095037,
+     "cvar_crc_100": 3305821917.5026464,
+     "cvar_crc_500": 4459493087.201712,
+     "eal_usd": 151121779.60369563,
+     "one_in_t_tools_10": 174340052.32049954,
+     "one_in_t_tools_100": 2442873445.112473,
+     "one_in_t_tools_500": 3984561381.5954847,
+     "var_crc_10": 173698752.32049954,
+     "var_crc_100": 2345458981.1186085,
+     "var_crc_500": 3836226526.7207093
+    },
+    "label": "high (CHS 95% limit)",
+    "rain": {
+     "cvar_crc_10": 883912425.7772297,
+     "cvar_crc_100": 3071724087.502647,
+     "cvar_crc_500": 3855394704.1580963,
+     "eal_usd": 88779473.40369564,
+     "one_in_t_tools_10": 31350857.516363107,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765145026.7207093,
+     "var_crc_10": 31350857.516363107,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "sum_rule_gap": 9.860366409742341e-17,
+    "years_with_both": 131,
+    "years_with_coastal_loss": 1000,
+    "years_with_rain_loss": 131
+   },
+   "low": {
+    "brackets": {
+     "components_left_out_all_zero": 0,
+     "components_with_loss": 2,
+     "independence": "resampled",
+     "levels": {
+      "10": {
+       "events": [
+        102635391.38613214,
+        910048123.6951097
+       ],
+       "full_dependence": [
+        48697657.51636311,
+        954904369.7772297
+       ],
+       "independence": [
+        104786684.48356144,
+        885189361.1142639
+       ],
+       "q": 0.9
+      },
+      "100": {
+       "events": [
+        2297219681.1186085,
+        3109295819.102647
+       ],
+       "full_dependence": [
+        2425073681.1186085,
+        3310395987.502647
+       ],
+       "independence": [
+        2297219681.1186085,
+        2998718990.145657
+       ],
+       "q": 0.99
+      },
+      "500": {
+       "events": [
+        3412371792.80794,
+        3855478920.6580963
+       ],
+       "full_dependence": [
+        3555917126.0250115,
+        4230601704.1580963
+       ],
+       "independence": [
+        3209153555.0250115,
+        3747971885.5960917
+       ],
+       "q": 0.998
+      }
+     },
+     "samples": 20000,
+     "seed": 20261128
+    },
+    "coastal": {
+     "cvar_crc_10": 70991944.00000001,
+     "cvar_crc_100": 238671899.99999988,
+     "cvar_crc_500": 375206999.99999994,
+     "eal_usd": 7300396.4676,
+     "one_in_t_tools_10": 18320900.0,
+     "one_in_t_tools_100": 128829000.0,
+     "one_in_t_tools_500": 375207000.0,
+     "var_crc_10": 17346800.0,
+     "var_crc_100": 127854000.0,
+     "var_crc_500": 347082000.0
+    },
+    "coastal_eal_c10_record_usd": 7300397.119828812,
+    "combined": {
+     "cvar_crc_10": 910048123.6951097,
+     "cvar_crc_100": 3109295819.102647,
+     "cvar_crc_500": 3855478920.6580963,
+     "eal_usd": 96079869.87129565,
+     "one_in_t_tools_10": 104786684.48356144,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765313459.7207093,
+     "var_crc_10": 102635391.38613214,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3412371792.80794
+    },
+    "label": "low (FEMA K-49, gauge below 10 years)",
+    "rain": {
+     "cvar_crc_10": 883912425.7772297,
+     "cvar_crc_100": 3071724087.502647,
+     "cvar_crc_500": 3855394704.1580963,
+     "eal_usd": 88779473.40369564,
+     "one_in_t_tools_10": 31350857.516363107,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765145026.7207093,
+     "var_crc_10": 31350857.516363107,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "sum_rule_gap": 2.9079636843691725e-17,
+    "years_with_both": 26,
+    "years_with_coastal_loss": 231,
+    "years_with_rain_loss": 131
+   }
+  },
+  "concentration": {
+   "central": {
+    "by_basement": {
+     "basement": {
+      "buildings": 807,
+      "buildings_with_loss": 283,
+      "eal_usd": 321075.38332,
+      "share": 0.026378815971043416
+     },
+     "no basement": {
+      "buildings": 975,
+      "buildings_with_loss": 468,
+      "eal_usd": 11850637.845675997,
+      "share": 0.9736211840289566
+     }
+    },
+    "by_occupancy": {
+     "COM1": {
+      "buildings": 90,
+      "buildings_with_loss": 41,
+      "eal_usd": 132715.994485,
+      "share": 0.010903641253134198
+     },
+     "COM10": {
+      "buildings": 5,
+      "buildings_with_loss": 1,
+      "eal_usd": 131.522,
+      "share": 1.0805545408897937e-05
+     },
+     "COM2": {
+      "buildings": 16,
+      "buildings_with_loss": 8,
+      "eal_usd": 68019.849,
+      "share": 0.005588354549625774
+     },
+     "COM3": {
+      "buildings": 18,
+      "buildings_with_loss": 9,
+      "eal_usd": 44865.27128,
+      "share": 0.003686027631107834
+     },
+     "COM4": {
+      "buildings": 62,
+      "buildings_with_loss": 27,
+      "eal_usd": 95594.03970000002,
+      "share": 0.007853786718559195
+     },
+     "COM5": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 63185.7,
+      "share": 0.005191191972012305
+     },
+     "COM7": {
+      "buildings": 19,
+      "buildings_with_loss": 5,
+      "eal_usd": 78619.39,
+      "share": 0.0064591884906316545
+     },
+     "COM8": {
+      "buildings": 12,
+      "buildings_with_loss": 4,
+      "eal_usd": 507.65971,
+      "share": 4.1708155659683996e-05
+     },
+     "COM9": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU1": {
+      "buildings": 27,
+      "buildings_with_loss": 9,
+      "eal_usd": 32448.5765,
+      "share": 0.0026659005096094078
+     },
+     "EDU2": {
+      "buildings": 6,
+      "buildings_with_loss": 5,
+      "eal_usd": 60272.973999999995,
+      "share": 0.004951889094496166
+     },
+     "GOV1": {
+      "buildings": 3,
+      "buildings_with_loss": 1,
+      "eal_usd": 252.9,
+      "share": 2.0777683078954766e-05
+     },
+     "GOV2": {
+      "buildings": 2,
+      "buildings_with_loss": 1,
+      "eal_usd": 546.697,
+      "share": 4.491536973592461e-05
+     },
+     "IND1": {
+      "buildings": 8,
+      "buildings_with_loss": 4,
+      "eal_usd": 11557.75477,
+      "share": 0.0009495585832951273
+     },
+     "IND2": {
+      "buildings": 130,
+      "buildings_with_loss": 71,
+      "eal_usd": 4586427.511491,
+      "share": 0.37681034914337347
+     },
+     "IND3": {
+      "buildings": 16,
+      "buildings_with_loss": 16,
+      "eal_usd": 206144.2391,
+      "share": 0.016936337163195238
+     },
+     "IND5": {
+      "buildings": 13,
+      "buildings_with_loss": 10,
+      "eal_usd": 62680.36,
+      "share": 0.005149674398397758
+     },
+     "REL1": {
+      "buildings": 31,
+      "buildings_with_loss": 13,
+      "eal_usd": 18960.112699999998,
+      "share": 0.00155771930732252
+     },
+     "RES1": {
+      "buildings": 27,
+      "buildings_with_loss": 9,
+      "eal_usd": 4265.4402,
+      "share": 0.00035043876895149634
+     },
+     "RES3A": {
+      "buildings": 337,
+      "buildings_with_loss": 78,
+      "eal_usd": 872335.6461499999,
+      "share": 0.07166909289909025
+     },
+     "RES3B": {
+      "buildings": 378,
+      "buildings_with_loss": 144,
+      "eal_usd": 102977.84816,
+      "share": 0.008460423460740232
+     },
+     "RES3C": {
+      "buildings": 210,
+      "buildings_with_loss": 92,
+      "eal_usd": 106091.27862999999,
+      "share": 0.00871621575648567
+     },
+     "RES3D": {
+      "buildings": 124,
+      "buildings_with_loss": 75,
+      "eal_usd": 141755.1722,
+      "share": 0.01164627933085907
+     },
+     "RES3E": {
+      "buildings": 94,
+      "buildings_with_loss": 42,
+      "eal_usd": 113977.46542,
+      "share": 0.009364126748277128
+     },
+     "RES3F": {
+      "buildings": 110,
+      "buildings_with_loss": 45,
+      "eal_usd": 628257.1738,
+      "share": 0.05161616626847055
+     },
+     "RES4": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 7858.05,
+      "share": 0.0006455993377563483
+     },
+     "RES5": {
+      "buildings": 40,
+      "buildings_with_loss": 39,
+      "eal_usd": 4731264.602700001,
+      "share": 0.38870983186072533
+     },
+     "RES6": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     }
+    },
+    "eal_from_building_table_usd": 12171713.228995997,
+    "lot": {
+     "buildings": 87,
+     "buildings_with_loss": 85,
+     "eal_usd": 10277148.463100001,
+     "lot_bbl": "3020230001",
+     "share": 0.8443469107222573,
+     "total_usd": 12171713.228995997
+    },
+    "lot_combined": {
+     "eal_usd": 11242575.403183881,
+     "note": "rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss",
+     "share": 0.11136644566006551
+    },
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 0.9749597404028604
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 75,
+      "of": 751,
+      "share": 0.9310145726243618
+     },
+     "top_1pct": {
+      "buildings": 8,
+      "of": 751,
+      "share": 0.6393872295200258
+     }
+    }
+   },
+   "central_gauge": {
+    "by_basement": {
+     "basement": {
+      "buildings": 807,
+      "buildings_with_loss": 283,
+      "eal_usd": 321075.38332,
+      "share": 0.03461149440333477
+     },
+     "no basement": {
+      "buildings": 975,
+      "buildings_with_loss": 468,
+      "eal_usd": 8955478.225676,
+      "share": 0.9653885055966652
+     }
+    },
+    "by_occupancy": {
+     "COM1": {
+      "buildings": 90,
+      "buildings_with_loss": 41,
+      "eal_usd": 132715.994485,
+      "share": 0.014306605672638788
+     },
+     "COM10": {
+      "buildings": 5,
+      "buildings_with_loss": 1,
+      "eal_usd": 131.522,
+      "share": 1.4177894673346753e-05
+     },
+     "COM2": {
+      "buildings": 16,
+      "buildings_with_loss": 8,
+      "eal_usd": 68019.849,
+      "share": 0.007332448220213733
+     },
+     "COM3": {
+      "buildings": 18,
+      "buildings_with_loss": 9,
+      "eal_usd": 44865.27128,
+      "share": 0.004836415890109405
+     },
+     "COM4": {
+      "buildings": 62,
+      "buildings_with_loss": 27,
+      "eal_usd": 95594.03970000002,
+      "share": 0.010304908884189173
+     },
+     "COM5": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 63185.7,
+      "share": 0.006811333461030748
+     },
+     "COM7": {
+      "buildings": 19,
+      "buildings_with_loss": 5,
+      "eal_usd": 65850.69,
+      "share": 0.007098615798020167
+     },
+     "COM8": {
+      "buildings": 12,
+      "buildings_with_loss": 4,
+      "eal_usd": 507.65971,
+      "share": 5.472503382157934e-05
+     },
+     "COM9": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU1": {
+      "buildings": 27,
+      "buildings_with_loss": 9,
+      "eal_usd": 32448.5765,
+      "share": 0.003497912896070883
+     },
+     "EDU2": {
+      "buildings": 6,
+      "buildings_with_loss": 5,
+      "eal_usd": 60272.973999999995,
+      "share": 0.006497345516501934
+     },
+     "GOV1": {
+      "buildings": 3,
+      "buildings_with_loss": 1,
+      "eal_usd": 252.9,
+      "share": 2.7262279792653656e-05
+     },
+     "GOV2": {
+      "buildings": 2,
+      "buildings_with_loss": 1,
+      "eal_usd": 546.697,
+      "share": 5.893320116964957e-05
+     },
+     "IND1": {
+      "buildings": 8,
+      "buildings_with_loss": 4,
+      "eal_usd": 11557.75477,
+      "share": 0.0012459104164279059
+     },
+     "IND2": {
+      "buildings": 130,
+      "buildings_with_loss": 71,
+      "eal_usd": 3064910.191491,
+      "share": 0.330393195649598
+     },
+     "IND3": {
+      "buildings": 16,
+      "buildings_with_loss": 16,
+      "eal_usd": 146528.73909999998,
+      "share": 0.01579560096088948
+     },
+     "IND5": {
+      "buildings": 13,
+      "buildings_with_loss": 10,
+      "eal_usd": 62680.36,
+      "share": 0.006756858488826637
+     },
+     "REL1": {
+      "buildings": 31,
+      "buildings_with_loss": 13,
+      "eal_usd": 18960.112699999998,
+      "share": 0.002043874643446603
+     },
+     "RES1": {
+      "buildings": 27,
+      "buildings_with_loss": 9,
+      "eal_usd": 4265.4402,
+      "share": 0.0004598087155841541
+     },
+     "RES3A": {
+      "buildings": 337,
+      "buildings_with_loss": 78,
+      "eal_usd": 520083.64615000004,
+      "share": 0.056064317425562595
+     },
+     "RES3B": {
+      "buildings": 378,
+      "buildings_with_loss": 144,
+      "eal_usd": 102977.84816,
+      "share": 0.011100873503295075
+     },
+     "RES3C": {
+      "buildings": 210,
+      "buildings_with_loss": 92,
+      "eal_usd": 106091.27862999999,
+      "share": 0.011436497119697261
+     },
+     "RES3D": {
+      "buildings": 124,
+      "buildings_with_loss": 75,
+      "eal_usd": 141755.1722,
+      "share": 0.015281016870589954
+     },
+     "RES3E": {
+      "buildings": 94,
+      "buildings_with_loss": 42,
+      "eal_usd": 113977.46542,
+      "share": 0.012286617446965388
+     },
+     "RES3F": {
+      "buildings": 110,
+      "buildings_with_loss": 45,
+      "eal_usd": 628257.1738,
+      "share": 0.06772527818852288
+     },
+     "RES4": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 7858.05,
+      "share": 0.0008470872191564336
+     },
+     "RES5": {
+      "buildings": 40,
+      "buildings_with_loss": 39,
+      "eal_usd": 3782258.5027000005,
+      "share": 0.4077223786032056
+     },
+     "RES6": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     }
+    },
+    "eal_from_building_table_usd": 9276553.608996,
+    "lot": {
+     "buildings": 87,
+     "buildings_with_loss": 85,
+     "eal_usd": 7394757.5431,
+     "lot_bbl": "3020230001",
+     "share": 0.7971449155351061,
+     "total_usd": 9276553.608996
+    },
+    "lot_combined": {
+     "eal_usd": 8360184.483183879,
+     "note": "rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss",
+     "share": 0.08525926217868325
+    },
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0000000000000002
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 0.9674113769252807
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 75,
+      "of": 751,
+      "share": 0.9122059890640632
+     },
+     "top_1pct": {
+      "buildings": 8,
+      "of": 751,
+      "share": 0.580189715583664
+     }
+    }
+   },
+   "high": {
+    "by_basement": {
+     "basement": {
+      "buildings": 807,
+      "buildings_with_loss": 494,
+      "eal_usd": 1739723.300381,
+      "share": 0.02790598106746511
+     },
+     "no basement": {
+      "buildings": 975,
+      "buildings_with_loss": 735,
+      "eal_usd": 60602585.90477,
+      "share": 0.9720940189325348
+     }
+    },
+    "by_occupancy": {
+     "COM1": {
+      "buildings": 90,
+      "buildings_with_loss": 59,
+      "eal_usd": 823899.4900100001,
+      "share": 0.013215735838381901
+     },
+     "COM10": {
+      "buildings": 5,
+      "buildings_with_loss": 4,
+      "eal_usd": 1774.4406000000001,
+      "share": 2.8462862903599147e-05
+     },
+     "COM2": {
+      "buildings": 16,
+      "buildings_with_loss": 9,
+      "eal_usd": 392994.3269,
+      "share": 0.006303814085659967
+     },
+     "COM3": {
+      "buildings": 18,
+      "buildings_with_loss": 14,
+      "eal_usd": 215611.48477,
+      "share": 0.0034585097587656443
+     },
+     "COM4": {
+      "buildings": 62,
+      "buildings_with_loss": 39,
+      "eal_usd": 491190.94139999995,
+      "share": 0.007878934028311796
+     },
+     "COM5": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 287579.0,
+      "share": 0.004612902596431877
+     },
+     "COM7": {
+      "buildings": 19,
+      "buildings_with_loss": 13,
+      "eal_usd": 497475.0869,
+      "share": 0.007979734681674197
+     },
+     "COM8": {
+      "buildings": 12,
+      "buildings_with_loss": 8,
+      "eal_usd": 13101.1118,
+      "share": 0.00021014800329079768
+     },
+     "COM9": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU1": {
+      "buildings": 27,
+      "buildings_with_loss": 14,
+      "eal_usd": 155971.25249999997,
+      "share": 0.0025018523453589512
+     },
+     "EDU2": {
+      "buildings": 6,
+      "buildings_with_loss": 5,
+      "eal_usd": 242251.34999999998,
+      "share": 0.0038858257432014417
+     },
+     "GOV1": {
+      "buildings": 3,
+      "buildings_with_loss": 2,
+      "eal_usd": 1743.6311,
+      "share": 2.7968664013747077e-05
+     },
+     "GOV2": {
+      "buildings": 2,
+      "buildings_with_loss": 2,
+      "eal_usd": 4429.554,
+      "share": 7.105213227542765e-05
+     },
+     "IND1": {
+      "buildings": 8,
+      "buildings_with_loss": 6,
+      "eal_usd": 54694.0249,
+      "share": 0.0008773179177565808
+     },
+     "IND2": {
+      "buildings": 130,
+      "buildings_with_loss": 105,
+      "eal_usd": 22390551.05709,
+      "share": 0.35915498387153083
+     },
+     "IND3": {
+      "buildings": 16,
+      "buildings_with_loss": 16,
+      "eal_usd": 1013592.5020000001,
+      "share": 0.016258501087352287
+     },
+     "IND5": {
+      "buildings": 13,
+      "buildings_with_loss": 12,
+      "eal_usd": 306935.231,
+      "share": 0.004923385657563028
+     },
+     "REL1": {
+      "buildings": 31,
+      "buildings_with_loss": 22,
+      "eal_usd": 76516.7863,
+      "share": 0.0012273652881256737
+     },
+     "RES1": {
+      "buildings": 27,
+      "buildings_with_loss": 18,
+      "eal_usd": 20384.67873,
+      "share": 0.0003269798470717495
+     },
+     "RES3A": {
+      "buildings": 337,
+      "buildings_with_loss": 171,
+      "eal_usd": 3812576.3421839997,
+      "share": 0.06115552007606717
+     },
+     "RES3B": {
+      "buildings": 378,
+      "buildings_with_loss": 275,
+      "eal_usd": 536344.066167,
+      "share": 0.008603211414611584
+     },
+     "RES3C": {
+      "buildings": 210,
+      "buildings_with_loss": 143,
+      "eal_usd": 502123.21499999997,
+      "share": 0.008054292845451934
+     },
+     "RES3D": {
+      "buildings": 124,
+      "buildings_with_loss": 104,
+      "eal_usd": 740803.2309000001,
+      "share": 0.0118828327077559
+     },
+     "RES3E": {
+      "buildings": 94,
+      "buildings_with_loss": 66,
+      "eal_usd": 742462.0262,
+      "share": 0.0119094405655839
+     },
+     "RES3F": {
+      "buildings": 110,
+      "buildings_with_loss": 79,
+      "eal_usd": 3293708.0716999993,
+      "share": 0.05283262865450383
+     },
+     "RES4": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 36209.7,
+      "share": 0.0005808206410969484
+     },
+     "RES5": {
+      "buildings": 40,
+      "buildings_with_loss": 40,
+      "eal_usd": 25685967.963,
+      "share": 0.41201502303154514
+     },
+     "RES6": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 1418.64,
+      "share": 2.2755653713943364e-05
+     }
+    },
+    "eal_from_building_table_usd": 62342309.20515101,
+    "lot": {
+     "buildings": 87,
+     "buildings_with_loss": 86,
+     "eal_usd": 52220233.67,
+     "lot_bbl": "3020230001",
+     "share": 0.8376371413859229,
+     "total_usd": 62342309.20515101
+    },
+    "lot_combined": {
+     "eal_usd": 53185660.61008388,
+     "note": "rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss",
+     "share": 0.3519390834964945
+    },
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0000000000000002
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 0.9658228507683358
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 123,
+      "of": 1229,
+      "share": 0.9496652474834583
+     },
+     "top_1pct": {
+      "buildings": 12,
+      "of": 1229,
+      "share": 0.7092780579315869
+     }
+    }
+   },
+   "low": {
+    "by_basement": {
+     "basement": {
+      "buildings": 807,
+      "buildings_with_loss": 99,
+      "eal_usd": 142161.99885,
+      "share": 0.019473190167378637
+     },
+     "no basement": {
+      "buildings": 975,
+      "buildings_with_loss": 238,
+      "eal_usd": 7158233.962370001,
+      "share": 0.9805268098326215
+     }
+    },
+    "by_occupancy": {
+     "COM1": {
+      "buildings": 90,
+      "buildings_with_loss": 15,
+      "eal_usd": 70073.82785,
+      "share": 0.009598633857976338
+     },
+     "COM10": {
+      "buildings": 5,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "COM2": {
+      "buildings": 16,
+      "buildings_with_loss": 5,
+      "eal_usd": 54141.025,
+      "share": 0.00741617650434296
+     },
+     "COM3": {
+      "buildings": 18,
+      "buildings_with_loss": 4,
+      "eal_usd": 2728.6211999999996,
+      "share": 0.0003737634526256584
+     },
+     "COM4": {
+      "buildings": 62,
+      "buildings_with_loss": 12,
+      "eal_usd": 44579.95342,
+      "share": 0.006106511709338853
+     },
+     "COM5": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 54466.0,
+      "share": 0.007460691213096606
+     },
+     "COM7": {
+      "buildings": 19,
+      "buildings_with_loss": 4,
+      "eal_usd": 52561.0,
+      "share": 0.0071997464629598405
+     },
+     "COM8": {
+      "buildings": 12,
+      "buildings_with_loss": 2,
+      "eal_usd": 402.526,
+      "share": 5.513755721446268e-05
+     },
+     "COM9": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU1": {
+      "buildings": 27,
+      "buildings_with_loss": 5,
+      "eal_usd": 21055.323,
+      "share": 0.0028841343828261826
+     },
+     "EDU2": {
+      "buildings": 6,
+      "buildings_with_loss": 5,
+      "eal_usd": 34987.513,
+      "share": 0.0047925500460324465
+     },
+     "GOV1": {
+      "buildings": 3,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "GOV2": {
+      "buildings": 2,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "IND1": {
+      "buildings": 8,
+      "buildings_with_loss": 2,
+      "eal_usd": 6693.65,
+      "share": 0.0009168886229674308
+     },
+     "IND2": {
+      "buildings": 130,
+      "buildings_with_loss": 46,
+      "eal_usd": 2650342.5732,
+      "share": 0.36304093466693144
+     },
+     "IND3": {
+      "buildings": 16,
+      "buildings_with_loss": 14,
+      "eal_usd": 126151.685,
+      "share": 0.0172801154444393
+     },
+     "IND5": {
+      "buildings": 13,
+      "buildings_with_loss": 8,
+      "eal_usd": 45937.486,
+      "share": 0.006292464990121329
+     },
+     "REL1": {
+      "buildings": 31,
+      "buildings_with_loss": 7,
+      "eal_usd": 13178.2855,
+      "share": 0.0018051466756054861
+     },
+     "RES1": {
+      "buildings": 27,
+      "buildings_with_loss": 2,
+      "eal_usd": 2794.691,
+      "share": 0.0003828136192674359
+     },
+     "RES3A": {
+      "buildings": 337,
+      "buildings_with_loss": 24,
+      "eal_usd": 411889.26590000006,
+      "share": 0.05642012681065145
+     },
+     "RES3B": {
+      "buildings": 378,
+      "buildings_with_loss": 59,
+      "eal_usd": 34123.32703,
+      "share": 0.004674174827127803
+     },
+     "RES3C": {
+      "buildings": 210,
+      "buildings_with_loss": 34,
+      "eal_usd": 27957.32982,
+      "share": 0.0038295634878588052
+     },
+     "RES3D": {
+      "buildings": 124,
+      "buildings_with_loss": 30,
+      "eal_usd": 60515.0993,
+      "share": 0.008289290008577435
+     },
+     "RES3E": {
+      "buildings": 94,
+      "buildings_with_loss": 10,
+      "eal_usd": 49748.269,
+      "share": 0.0068144617448512145
+     },
+     "RES3F": {
+      "buildings": 110,
+      "buildings_with_loss": 11,
+      "eal_usd": 409905.80000000005,
+      "share": 0.056148433890084365
+     },
+     "RES4": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 6285.06,
+      "share": 0.0008609204258764175
+     },
+     "RES5": {
+      "buildings": 40,
+      "buildings_with_loss": 36,
+      "eal_usd": 3119877.65,
+      "share": 0.4273573195992268
+     },
+     "RES6": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     }
+    },
+    "eal_from_building_table_usd": 7300395.96122,
+    "lot": {
+     "buildings": 87,
+     "buildings_with_loss": 79,
+     "eal_usd": 6268726.567,
+     "lot_bbl": "3020230001",
+     "share": 0.858683090656963,
+     "total_usd": 7300395.96122
+    },
+    "lot_combined": {
+     "eal_usd": 7234153.50708388,
+     "note": "rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss",
+     "share": 0.07529312348959706
+    },
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 0.993540122827513
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 34,
+      "of": 337,
+      "share": 0.9017808533908381
+     },
+     "top_1pct": {
+      "buildings": 3,
+      "of": 337,
+      "share": 0.4407333543401809
+     }
+    }
+   }
+  },
+  "hazard_sources": {
+   "labels": {
+    "central": "central (CHS mean)",
+    "central_gauge": "central, gauge below 10 years",
+    "high": "high (CHS 95% limit)",
+    "low": "low (FEMA K-49, gauge below 10 years)"
+   },
+   "note": "The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+   "order": [
+    "central_gauge",
+    "central",
+    "low",
+    "high"
+   ]
+  },
+  "lot": {
+   "lot_bbl": "3020230001",
+   "rain": {
+    "buildings": 87,
+    "buildings_with_loss": 50,
+    "eal_usd": 965426.9400838795,
+    "lot_bbl": "3020230001",
+    "share": 0.010874438685773655,
+    "total_usd": 88779473.40370652
+   },
+   "why": "coastal_questions.md Q49 to Q53: most of the largest coastal contributors stand on this MapPLUTO lot (class T2); its share is read from the data here"
+  },
+  "pairing": "C10's table: coastal year i meets rain year perm[i] of C6's permutation (seed 20261130); rain and coastal independent year by year (plan default)",
+  "rain": {
+   "buildings_in_sums": 16827,
+   "event_table_against_annual_losses_csv_largest_relative_difference": 4.441681040415429e-12,
+   "figures_of_the_studys_runs": {
+    "eal": 88779473.40369564,
+    "levels": {
+     "10": {
+      "cvar_crc": 883912425.7772297,
+      "one_in_t_tools": 31350857.516363107,
+      "q": 0.9,
+      "var_crc": 31350857.516363107
+     },
+     "100": {
+      "cvar_crc": 3071724087.502647,
+      "one_in_t_tools": 2376757045.112473,
+      "q": 0.99,
+      "var_crc": 2297219681.1186085
+     },
+     "500": {
+      "cvar_crc": 3855394704.1580963,
+      "one_in_t_tools": 3765145026.7207093,
+      "q": 0.998,
+      "var_crc": 3208835126.0250115
+     }
+    }
+   },
+   "note": "the rain study publishes expected annual loss for buildings alone; its VaR and CVaR (metrics.json results.main.families) are of buildings and substations together, so the buildings' own are computed here by its function on its runs",
+   "page_buildings_eal_usd": 88779473.4,
+   "published_buildings_eal_usd": 88779473.40369564,
+   "source": "data/cache/flood/f6/event_losses_buildings_main.parquet"
+  },
+  "years": 1000
+ },
+ "parameters": [
+  {
+   "name": "synthetic years",
+   "source": "C6's FR-8 years",
+   "tag": "I",
+   "value": 1000
+  },
+  {
+   "name": "risk levels, return periods in years",
+   "source": "risk.metrics.RETURN_PERIODS (the rain study's)",
+   "tag": "I",
+   "value": [
+    10,
+    100,
+    500
+   ]
+  },
+  {
+   "name": "sum rule, USD per USD",
+   "source": "plan C11",
+   "tag": "I",
+   "value": 1e-06
+  },
+  {
+   "name": "rain figures, largest difference, USD",
+   "source": "plan C11",
+   "tag": "I",
+   "value": 0.0
+  },
+  {
+   "name": "bracket samples",
+   "source": "risk.metrics (the rain study's)",
+   "tag": "P",
+   "value": 20000
+  },
+  {
+   "name": "lot named by Q49 to Q53 (MapPLUTO BBL)",
+   "source": "coastal_questions.md Q50",
+   "tag": "I",
+   "value": "3020230001"
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C11",
+ "tables": {
+  "brackets": {
+   "columns": [
+    "hazard_source",
+    "return_period_y",
+    "var_this_pairing_usd",
+    "cvar_this_pairing_usd",
+    "var_full_dependence_usd",
+    "cvar_full_dependence_usd",
+    "var_independence_usd",
+    "cvar_independence_usd"
+   ],
+   "rows": [
+    [
+     "central_gauge",
+     10,
+     104786684.48356144,
+     920665240.850274,
+     64420857.51636311,
+     973155616.7772297,
+     105165857.48356144,
+     895362679.8369645
+    ],
+    [
+     "central_gauge",
+     100,
+     2297219681.1186085,
+     3161950319.1026464,
+     2428560681.1186085,
+     3408398987.502647,
+     2297219681.1186085,
+     2999924600.5718613
+    ],
+    [
+     "central_gauge",
+     500,
+     3765313459.7207093,
+     3942280587.2017126,
+     3650264126.0250115,
+     4598962204.158096,
+     3209153555.0250115,
+     3749511306.2460914
+    ],
+    [
+     "central",
+     10,
+     104786684.48356144,
+     923334961.2192998,
+     65273057.51636311,
+     973155616.7772297,
+     109601000.0,
+     897654702.2625325
+    ],
+    [
+     "central",
+     100,
+     2297940945.1186085,
+     3166152621.7026467,
+     2428560681.1186085,
+     3408398987.502647,
+     2298045844.1186085,
+     3003390720.159361
+    ],
+    [
+     "central",
+     500,
+     3776560026.7207093,
+     3942393874.701712,
+     3650264126.0250115,
+     4598962204.158096,
+     3224534326.0250115,
+     3752865237.321091
+    ],
+    [
+     "low",
+     10,
+     102635391.38613214,
+     910048123.6951097,
+     48697657.51636311,
+     954904369.7772297,
+     104786684.48356144,
+     885189361.1142639
+    ],
+    [
+     "low",
+     100,
+     2297219681.1186085,
+     3109295819.102647,
+     2425073681.1186085,
+     3310395987.502647,
+     2297219681.1186085,
+     2998718990.145657
+    ],
+    [
+     "low",
+     500,
+     3412371792.80794,
+     3855478920.6580963,
+     3555917126.0250115,
+     4230601704.1580963,
+     3209153555.0250115,
+     3747971885.5960917
+    ],
+    [
+     "high",
+     10,
+     173698752.32049954,
+     1038020898.7095037,
+     127895957.51636311,
+     1110541364.7772298,
+     166706000.0,
+     1016553768.3463331
+    ],
+    [
+     "high",
+     100,
+     2345458981.1186085,
+     3305821917.5026464,
+     2680286681.1186085,
+     3998420087.5026464,
+     2352567981.1186085,
+     3058571121.0951023
+    ],
+    [
+     "high",
+     500,
+     3836226526.7207093,
+     4459493087.201712,
+     4486265126.025011,
+     5559279704.158096,
+     3284564826.0250115,
+     3813908018.4210916
+    ]
+   ]
+  },
+  "coastal_share_by_basement": {
+   "columns": [
+    "basement (exposures.csv)",
+    "central_gauge",
+    "central",
+    "low",
+    "high"
+   ],
+   "rows": [
+    [
+     "no basement",
+     0.9653885055966652,
+     0.9736211840289566,
+     0.9805268098326215,
+     0.9720940189325348
+    ],
+    [
+     "basement",
+     0.03461149440333477,
+     0.026378815971043416,
+     0.019473190167378637,
+     0.02790598106746511
+    ]
+   ]
+  },
+  "coastal_share_by_occupancy": {
+   "columns": [
+    "occupancy",
+    "central_gauge",
+    "central",
+    "low",
+    "high"
+   ],
+   "rows": [
+    [
+     "RES5",
+     0.4077223786032056,
+     0.38870983186072533,
+     0.4273573195992268,
+     0.41201502303154514
+    ],
+    [
+     "IND2",
+     0.330393195649598,
+     0.37681034914337347,
+     0.36304093466693144,
+     0.35915498387153083
+    ],
+    [
+     "RES3F",
+     0.06772527818852288,
+     0.05161616626847055,
+     0.056148433890084365,
+     0.05283262865450383
+    ],
+    [
+     "RES3A",
+     0.056064317425562595,
+     0.07166909289909025,
+     0.05642012681065145,
+     0.06115552007606717
+    ],
+    [
+     "IND3",
+     0.01579560096088948,
+     0.016936337163195238,
+     0.0172801154444393,
+     0.016258501087352287
+    ],
+    [
+     "RES3D",
+     0.015281016870589954,
+     0.01164627933085907,
+     0.008289290008577435,
+     0.0118828327077559
+    ],
+    [
+     "COM1",
+     0.014306605672638788,
+     0.010903641253134198,
+     0.009598633857976338,
+     0.013215735838381901
+    ],
+    [
+     "RES3E",
+     0.012286617446965388,
+     0.009364126748277128,
+     0.0068144617448512145,
+     0.0119094405655839
+    ],
+    [
+     "RES3C",
+     0.011436497119697261,
+     0.00871621575648567,
+     0.0038295634878588052,
+     0.008054292845451934
+    ],
+    [
+     "RES3B",
+     0.011100873503295075,
+     0.008460423460740232,
+     0.004674174827127803,
+     0.008603211414611584
+    ],
+    [
+     "COM4",
+     0.010304908884189173,
+     0.007853786718559195,
+     0.006106511709338853,
+     0.007878934028311796
+    ],
+    [
+     "COM2",
+     0.007332448220213733,
+     0.005588354549625774,
+     0.00741617650434296,
+     0.006303814085659967
+    ],
+    [
+     "COM7",
+     0.007098615798020167,
+     0.0064591884906316545,
+     0.0071997464629598405,
+     0.007979734681674197
+    ],
+    [
+     "COM5",
+     0.006811333461030748,
+     0.005191191972012305,
+     0.007460691213096606,
+     0.004612902596431877
+    ],
+    [
+     "IND5",
+     0.006756858488826637,
+     0.005149674398397758,
+     0.006292464990121329,
+     0.004923385657563028
+    ],
+    [
+     "EDU2",
+     0.006497345516501934,
+     0.004951889094496166,
+     0.0047925500460324465,
+     0.0038858257432014417
+    ],
+    [
+     "COM3",
+     0.004836415890109405,
+     0.003686027631107834,
+     0.0003737634526256584,
+     0.0034585097587656443
+    ],
+    [
+     "EDU1",
+     0.003497912896070883,
+     0.0026659005096094078,
+     0.0028841343828261826,
+     0.0025018523453589512
+    ],
+    [
+     "REL1",
+     0.002043874643446603,
+     0.00155771930732252,
+     0.0018051466756054861,
+     0.0012273652881256737
+    ],
+    [
+     "IND1",
+     0.0012459104164279059,
+     0.0009495585832951273,
+     0.0009168886229674308,
+     0.0008773179177565808
+    ],
+    [
+     "RES4",
+     0.0008470872191564336,
+     0.0006455993377563483,
+     0.0008609204258764175,
+     0.0005808206410969484
+    ],
+    [
+     "RES1",
+     0.0004598087155841541,
+     0.00035043876895149634,
+     0.0003828136192674359,
+     0.0003269798470717495
+    ],
+    [
+     "GOV2",
+     5.893320116964957e-05,
+     4.491536973592461e-05,
+     0.0,
+     7.105213227542765e-05
+    ],
+    [
+     "COM8",
+     5.472503382157934e-05,
+     4.1708155659683996e-05,
+     5.513755721446268e-05,
+     0.00021014800329079768
+    ],
+    [
+     "GOV1",
+     2.7262279792653656e-05,
+     2.0777683078954766e-05,
+     0.0,
+     2.7968664013747077e-05
+    ],
+    [
+     "COM10",
+     1.4177894673346753e-05,
+     1.0805545408897937e-05,
+     0.0,
+     2.8462862903599147e-05
+    ],
+    [
+     "RES6",
+     0.0,
+     0.0,
+     0.0,
+     2.2755653713943364e-05
+    ],
+    [
+     "COM9",
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "concentration": {
+   "columns": [
+    "hazard_source",
+    "label",
+    "top_1pct_of_buildings_in_sums",
+    "top_10pct_of_buildings_in_sums",
+    "top_1pct_of_buildings_with_loss",
+    "top_10pct_of_buildings_with_loss",
+    "share_on_lot_3020230001"
+   ],
+   "note": "shares of coastal expected annual loss",
+   "rows": [
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     0.9674113769252807,
+     1.0000000000000002,
+     0.580189715583664,
+     0.9122059890640632,
+     0.7971449155351061
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     0.9749597404028604,
+     1.0,
+     0.6393872295200258,
+     0.9310145726243618,
+     0.8443469107222573
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     0.993540122827513,
+     1.0,
+     0.4407333543401809,
+     0.9017808533908381,
+     0.858683090656963
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     0.9658228507683358,
+     1.0000000000000002,
+     0.7092780579315869,
+     0.9496652474834583,
+     0.8376371413859229
+    ]
+   ]
+  },
+  "lot": {
+   "columns": [
+    "hazard_source",
+    "label",
+    "buildings_in_sums_on_lot",
+    "coastal_eal_on_lot_usd",
+    "coastal_share",
+    "rain_eal_on_lot_usd",
+    "rain_share",
+    "combined_eal_on_lot_usd",
+    "combined_share"
+   ],
+   "note": "MapPLUTO lot 3020230001 (coastal_questions.md Q49 to Q53)",
+   "rows": [
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     87,
+     7394757.5431,
+     0.7971449155351061,
+     965426.9400838795,
+     0.010874438685773655,
+     8360184.483183879,
+     0.08525926217868325
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     87,
+     10277148.463100001,
+     0.8443469107222573,
+     965426.9400838795,
+     0.010874438685773655,
+     11242575.403183881,
+     0.11136644566006551
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     87,
+     6268726.567,
+     0.858683090656963,
+     965426.9400838795,
+     0.010874438685773655,
+     7234153.50708388,
+     0.07529312348959706
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     87,
+     52220233.67,
+     0.8376371413859229,
+     965426.9400838795,
+     0.010874438685773655,
+     53185660.61008388,
+     0.3519390834964945
+    ]
+   ]
+  },
+  "side_by_side": {
+   "columns": [
+    "hazard_source",
+    "label",
+    "hazard",
+    "eal_usd",
+    "var_crc_10_usd",
+    "cvar_crc_10_usd",
+    "var_crc_100_usd",
+    "cvar_crc_100_usd",
+    "var_crc_500_usd",
+    "cvar_crc_500_usd",
+    "one_in_10_tools_usd",
+    "one_in_100_tools_usd",
+    "one_in_500_tools_usd"
+   ],
+   "note": "buildings as a class, district totals, 2026 USD; VaR and CVaR are CRC's (risk.metrics.figures); one_in_T_tools the tools' convention",
+   "rows": [
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     "rain",
+     88779473.40369564,
+     31350857.516363107,
+     883912425.7772297,
+     2297219681.1186085,
+     3071724087.502647,
+     3208835126.0250115,
+     3855394704.1580963,
+     31350857.516363107,
+     2376757045.112473,
+     3765145026.7207093
+    ],
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     "coastal",
+     9276553.2326,
+     33070000.0,
+     89243191.00000001,
+     131341000.0,
+     336674899.9999998,
+     441429000.0,
+     743567499.9999996,
+     34377500.0,
+     132838000.0,
+     585383000.0
+    ],
+    [
+     "central_gauge",
+     "central, gauge below 10 years",
+     "combined",
+     98056026.63629565,
+     104786684.48356144,
+     920665240.850274,
+     2297219681.1186085,
+     3161950319.1026464,
+     3765313459.7207093,
+     3942280587.2017126,
+     104786684.48356144,
+     2376757045.112473,
+     3938916792.80794
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     "rain",
+     88779473.40369564,
+     31350857.516363107,
+     883912425.7772297,
+     2297219681.1186085,
+     3071724087.502647,
+     3208835126.0250115,
+     3855394704.1580963,
+     31350857.516363107,
+     2376757045.112473,
+     3765145026.7207093
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     "coastal",
+     12171718.282,
+     33922200.0,
+     89243191.00000001,
+     131341000.0,
+     336674899.9999998,
+     441429000.0,
+     743567499.9999996,
+     34377500.0,
+     132838000.0,
+     585383000.0
+    ],
+    [
+     "central",
+     "central (CHS mean)",
+     "combined",
+     100951191.68569565,
+     104786684.48356144,
+     923334961.2192998,
+     2297940945.1186085,
+     3166152621.7026467,
+     3776560026.7207093,
+     3942393874.701712,
+     109601000.0,
+     2384123005.112473,
+     3938916792.80794
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     "rain",
+     88779473.40369564,
+     31350857.516363107,
+     883912425.7772297,
+     2297219681.1186085,
+     3071724087.502647,
+     3208835126.0250115,
+     3855394704.1580963,
+     31350857.516363107,
+     2376757045.112473,
+     3765145026.7207093
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     "coastal",
+     7300396.4676,
+     17346800.0,
+     70991944.00000001,
+     127854000.0,
+     238671899.99999988,
+     347082000.0,
+     375206999.99999994,
+     18320900.0,
+     128829000.0,
+     375207000.0
+    ],
+    [
+     "low",
+     "low (FEMA K-49, gauge below 10 years)",
+     "combined",
+     96079869.87129565,
+     102635391.38613214,
+     910048123.6951097,
+     2297219681.1186085,
+     3109295819.102647,
+     3412371792.80794,
+     3855478920.6580963,
+     104786684.48356144,
+     2376757045.112473,
+     3765313459.7207093
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     "rain",
+     88779473.40369564,
+     31350857.516363107,
+     883912425.7772297,
+     2297219681.1186085,
+     3071724087.502647,
+     3208835126.0250115,
+     3855394704.1580963,
+     31350857.516363107,
+     2376757045.112473,
+     3765145026.7207093
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     "coastal",
+     62342306.2,
+     96545100.0,
+     226628939.00000003,
+     383067000.0,
+     926695999.9999995,
+     1277430000.0,
+     1703884999.9999998,
+     97027300.0,
+     389921000.0,
+     1510510000.0
+    ],
+    [
+     "high",
+     "high (CHS 95% limit)",
+     "combined",
+     151121779.60369563,
+     173698752.32049954,
+     1038020898.7095037,
+     2345458981.1186085,
+     3305821917.5026464,
+     3836226526.7207093,
+     4459493087.201712,
+     174340052.32049954,
+     2442873445.112473,
+     3984561381.5954847
+    ]
+   ]
+  }
+ },
+ "title": "Rain plus coastal for buildings: year-loss table, VaR and CVaR"
+}

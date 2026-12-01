@@ -1,0 +1,18 @@
+{
+ "disclaimer":"Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+ "files":{
+  "combined_year_losses.csv":{
+   "columns":{
+    "coastal_loss_usd":"C10's district coastal building loss of the year",
+    "combined_loss_usd":"rain plus coastal",
+    "level_m":"C10's annual-maximum still-water level, m NAVD88",
+    "rain_event_id":"its run in site/flood/data/f6/annual_losses.csv",
+    "rain_loss_usd":"the rain study's district building loss of that run, 2026 USD (its event-loss table)",
+    "rain_year_id":"the rain year this coastal year is paired with (C10, C6)"
+   },
+   "rows":"one per synthetic year (1..1000) and hazard source, as C10's table"
+  }
+ },
+ "generated_by":"python -m flood_lab.checks.c11_buildings_combined",
+ "hazard_sources":"The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P])."
+}

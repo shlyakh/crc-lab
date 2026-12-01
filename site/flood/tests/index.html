@@ -96,7 +96,7 @@ src/flood_lab/facts/; do not edit -->
   (docs/flood/requirements.md, section 4). Sources list the outcome of each fact read from the
   primary source (FS6), with the level of check named as in FS7.</p>
 </section>
-<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>34</b><span>records</span></div><div class="tile" data-count="pass"><b>23</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>7</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
+<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>35</b><span>records</span></div><div class="tile" data-count="pass"><b>24</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>7</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
 <section id="records"><div class="sec-head"><h2>Records</h2></div>
 <article class="card" id="record-f0-area-candidates">
 <header class="card-head">
@@ -33030,6 +33030,703 @@ src/flood_lab/facts/; do not edit -->
  ]
 }</pre></details>
 <details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Depth at a building (decision D7, owner, 1 Dec 2026) [P]: the still-water level at the building (highest peak level of the wet wall-band pixels) less the median ground of its wall band, floored at 0, over the rain route&#x27;s readable band pixels with the foreshore cut of D5 (1.292 m NAVD88); defined in c9.json (numbers.depth_rule). This is not the rain study&#x27;s rule (D-1, deepest band pixel): rain and coastal building depths are not the same measure, and the page must say so (C13). District expected annual loss by depth rule, per source (D7 / deepest pixel with the cut, D5 / rule D-1 alone), USD: central, gauge below 10 years 9,276,552 / 20,933,918 / 29,365,573; central (CHS mean) 12,171,716 / 31,344,678 / 40,750,676; low (FEMA K-49, gauge below 10 years) 7,300,397 / 18,010,824 / 26,182,045; high (CHS 95% limit) 62,342,313 / 123,595,064 / 146,493,150. Onset (Q48): between the last dry and the first wet rung depth rises one for one with the level from the dry threshold to the first wet rung&#x27;s depth; 346 buildings with a loss keep the linear rule there (one for one would wet the dry rung). With the plan&#x27;s first, linear onset D7 gives, USD: central, gauge below 10 years 9,756,750; central (CHS mean) 12,959,955; low (FEMA K-49, gauge below 10 years) 7,808,290; high (CHS 95% limit) 63,533,459.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/buildings/transfer_functions.csv</td><td>2939017</td><td class="l"><code>5d7ac697ef61218bf1cdc488446992a9e0baa10d92f1b960c615d4c5155c4a2a</code></td></tr><tr><td class="l">site/flood/data/exposures.csv</td><td>7308548</td><td class="l"><code>899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc</code></td></tr><tr><td class="l">src/flood_lab/curves/curves.yaml</td><td>70724</td><td class="l"><code>153eb5588480a836cc5278d0e07931c46e6855eb188ad2c712c2b2ba4af87c92</code></td></tr><tr><td class="l">site/flood/data/f6/buildings.csv</td><td>2161395</td><td class="l"><code>d6af26037c8eb30b76860fe27b561ba43c6cf42e4aaec556fd533d4d5efaac15</code></td></tr><tr><td class="l">site/flood/data/f6/annual_losses.csv</td><td>51360</td><td class="l"><code>2f7d9deab4a2af3848c013f5a818c13bc9d0be03fffc1492583f73628b1684bc</code></td></tr><tr><td class="l">site/flood/data/f6/metrics.json</td><td>62560</td><td class="l"><code>1d0b8adc57d0684ee3e3f6b32b0e63c9959f7044dabeb1a6aa2dc6ee4444d24a</code></td></tr><tr><td class="l">data/cache/flood/hazus-flood-functions/fast/Building_DDF_CoastalA_LUT_Hazus4p0.csv</td><td>11582</td><td class="l"><code>e949a4a6a9b11c19f35fb1faa038ede769ad72bc56e9e5cc73224db5b8881552</code></td></tr><tr><td class="l">data/cache/flood/hazus-flood-functions/fast/Building_DDF_CoastalV_LUT_Hazus4p0.csv</td><td>11571</td><td class="l"><code>b5b56c1dcd2eb9f0326e1e8a5f58abe806cd8ca393871f676a3ea8f169422459</code></td></tr><tr><td class="l">data/cache/flood/hazus-flood-functions/fast/Building_DDF_Riverine_LUT_Hazus4p0.csv</td><td>33699</td><td class="l"><code>941d41388451290530a05a295ab5c6c7c480e8474ed2f5d062a69b3439e0f633</code></td></tr><tr><td class="l">data/cache/flood/hazus-flood-functions/fast/flBldgStructDmgFn.csv</td><td>98616</td><td class="l"><code>b7fc0e12c618165c641f1a3ba08b0cca57c70168945024597be16396245510a8</code></td></tr><tr><td class="l">data/cache/flood/hazus-flood-functions/sphere/flBldgDmgFn.csv</td><td>132144</td><td class="l"><code>250e3a45a3938f5a115fb9c89d0589a04a6077401555e212d3bf1d6292b45e67</code></td></tr></tbody></table></div></details>
+<p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
+</article>
+<article class="card" id="record-c11">
+<header class="card-head">
+<h3>Rain plus coastal for buildings: year-loss table, VaR and CVaR</h3>
+<span class="stage">C11</span>
+<span class="badge pass">pass</span>
+</header>
+<div class="conditions"><b>Conditions</b><details class="cond"><summary>7 conditions passed</summary><ul class="cond"><li class="c-pass">sum rule: combined expected annual loss is rain plus coastal: measured 9.86e-17 share (USD per USD), limit 1e-06 share (USD per USD): pass</li><li class="c-pass">rain figures unchanged: measured 0 USD, limit 0 USD: pass</li><li class="c-pass">rain building figure on the page equals the rain study&#x27;s: measured 0.0037 USD, limit 0.1 USD: pass</li><li class="c-pass">combined VaR not below either part&#x27;s: measured 0 level-part pairs, of 24, limit 0 level-part pairs, of 24: pass</li><li class="c-pass">every rain year used once: measured 0 year mismatches, limit 0 year mismatches: pass</li><li class="c-pass">coastal years reproduce C10&#x27;s expected annual loss: measured 1.72e-07 share (USD per USD), limit 1e-06 share (USD per USD): pass</li><li class="c-pass">rain results on disk unchanged: measured 0 files changed, limit 0 files changed: pass</li></ul></details></div>
+<p class="mute small">Record <code>c11</code>, written 2026-12-01T21:18:44Z.</p>
+<ul class="notes"><li>Rain and coastal building depths are not the same measure: rain keeps rule D-1 (deepest 1 m pixel of the wall band), coastal uses decision D7 (level at the building less the band&#x27;s median ground). Their losses are added, not their depths.</li><li>Coastal year losses are read from C10&#x27;s year table, written at six significant figures; the coastal VaR and CVaR carry that rounding (its expected annual loss is checked against C10&#x27;s record). Rain year losses are the rain study&#x27;s event-loss table at full precision.</li><li>Joint tail understated: rain and surge are drawn independently, so years in which one storm brings both are too rare in the table (plan, future improvements).</li><li>The coastal loss is concentrated on one MapPLUTO lot (3020230001; coastal_questions.md Q49 to Q53); its share per source is in numbers.concentration and the &#x27;lot&#x27; table, read from the data. Occupancy is the exposures&#x27; (NSI) label: 40 buildings on that lot carry RES5 although the lot is class T2 (coastal_questions.md Q52), so the RES5 share mostly measures that lot.</li><li>The difference between &#x27;central&#x27; and &#x27;central, gauge below 10 years&#x27; is the disagreement between The Battery&#x27;s gauge record (NOAA&#x27;s exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner&#x27;s call; &#x27;central, gauge below 10 years&#x27; is named first because it agrees with the observed record at the frequent end (a default ordering [P]).</li><li>Still water only; waves excluded. Screening grade.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
+<figure><img src="figures/c11/exceedance.png" alt="exceedance.png" loading="lazy"><figcaption><b>exceedance.png.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling). <a href="figures/c11/exceedance.png">Open</a><ul class="cond"><li>combined VaR not below either part&#x27;s: measured 0 level-part pairs, of 24, limit 0 level-part pairs, of 24: pass</li></ul></figcaption></figure>
+<figure><img src="figures/c11/side_by_side.png" alt="side_by_side.png" loading="lazy"><figcaption><b>side_by_side.png.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling). <a href="figures/c11/side_by_side.png">Open</a><ul class="cond"><li>sum rule: combined expected annual loss is rain plus coastal: measured 9.86e-17 share (USD per USD), limit 1e-06 share (USD per USD): pass</li><li>rain figures unchanged: measured 0 USD, limit 0 USD: pass</li></ul></figcaption></figure>
+<figure><img src="figures/c11/concentration.png" alt="concentration.png" loading="lazy"><figcaption><b>concentration.png.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling). <a href="figures/c11/concentration.png">Open</a><ul class="cond"><li>7 conditions passed</li></ul></figcaption></figure>
+<p class="caption"><b>Checks.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">sum rule: combined expected annual loss is rain plus coastal</td><td class="l">|combined EAL - (rain EAL + coastal EAL)| over the combined EAL, each EAL CRC&#x27;s mean of its own 1,000 years (risk.metrics.figures), largest over the four hazard sources (plan C11 pass rule: within 1 USD per million)</td><td>9.860366409742341e-17 share (USD per USD)</td><td>1e-06 share (USD per USD)</td><td><span class="badge pass">pass</span></td><td class='l mute'>per source: central_gauge 3.8e-17, central 5.54e-17, low 2.91e-17, high 9.86e-17</td></tr><tr><td class="l">rain figures unchanged</td><td class="l">largest absolute difference between the rain building figures used here and the rain study&#x27;s: expected annual loss against site/flood/data/f6/metrics.json (results.main.buildings_eal), and EAL, VaR, CVaR and the tools&#x27; 1-in-T at 10, 100 and 500 years of the 1,000 paired years against the same function on the study&#x27;s 150 weighted runs (plan C11 pass rule: difference 0; stop and ask otherwise)</td><td>0.0 USD</td><td>0.0 USD</td><td><span class="badge pass">pass</span></td><td class='l mute'>rain EAL of the expanded years against metrics.json: 0 USD; rain EAL of the study&#x27;s runs against metrics.json: 0 USD; rain figures of the expanded years against the study&#x27;s runs: 0 USD. Rain runs read from data/cache/flood/f6/event_losses_buildings_main.parquet. The rain study publishes no VaR or CVaR for buildings alone (its VaR and CVaR are of buildings and substations together), so these are compared with its own function on its own runs</td></tr><tr><td class="l">rain building figure on the page equals the rain study&#x27;s</td><td class="l">the page&#x27;s rain building expected annual loss (page.json) against metrics.json</td><td>0.0037 USD</td><td>0.1 USD</td><td><span class="badge pass">pass</span></td><td class='l mute'>the page rounds to 0.1 USD</td></tr><tr><td class="l">combined VaR not below either part&#x27;s</td><td class="l">levels (10, 100, 500 years) and sources at which the combined VaR (CRC) lies below the rain or the coastal VaR (plan C11 test)</td><td>0 level-part pairs, of 24</td><td>0 level-part pairs, of 24</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">every rain year used once</td><td class="l">rain years used more or fewer times than their run&#x27;s weight in C10&#x27;s pairing, summed over runs and the four sources (C6&#x27;s permutation: each of the 1,000 rain years meets one coastal year)</td><td>0 year mismatches</td><td>0 year mismatches</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">coastal years reproduce C10&#x27;s expected annual loss</td><td class="l">|EAL of C10&#x27;s year table (written at six significant figures) - C10&#x27;s recorded EAL| over C10&#x27;s EAL, largest over the four sources</td><td>1.7241317190791514e-07 share (USD per USD)</td><td>1e-06 share (USD per USD) <span class="proposed">proposed</span></td><td><span class="badge pass">pass</span></td><td class='l mute'>per source: central_gauge 1.72e-07, central 1.51e-07, low 8.93e-08, high 1.1e-07</td></tr><tr><td class="l">rain results on disk unchanged</td><td class="l">SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check (plan: rain results must not change)</td><td>0 files changed</td><td>0 files changed</td><td><span class="badge pass">pass</span></td><td class='l mute'>of 17; changed: none</td></tr></tbody></table></div>
+<p class="caption"><b>Numbers.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">by_source</td><td>{&quot;central&quot;: {&quot;brackets&quot;: {&quot;components_left_out_all_zero&quot;: 0, &quot;components_with_loss&quot;: 2, &quot;independence&quot;: &quot;resampled&quot;, &quot;levels&quot;: {&quot;10&quot;: {&quot;events&quot;: [104786684.48356144, 923334961.2192998], &quot;full_dependence&quot;: [65273057.51636311, 973155616.7772297], &quot;independence&quot;: [109601000.0, 897654702.2625325], &quot;q&quot;: 0.9}, &quot;100&quot;: {&quot;events&quot;: [2297940945.1186085, 3166152621.7026467], &quot;full_dependence&quot;: [2428560681.1186085, 3408398987.502647], &quot;independence&quot;: [2298045844.1186085, 3003390720.159361], &quot;q&quot;: 0.99}, &quot;500&quot;: {&quot;events&quot;: [3776560026.7207093, 3942393874.701712], &quot;full_dependence&quot;: [3650264126.0250115, 4598962204.158096], &quot;independence&quot;: [3224534326.0250115, 3752865237.321091], &quot;q&quot;: 0.998}}, &quot;samples&quot;: 20000, &quot;seed&quot;: 20261128}, &quot;coastal&quot;: {&quot;cvar_crc_10&quot;: 89243191.00000001, &quot;cvar_crc_100&quot;: 336674899.9999998, &quot;cvar_crc_500&quot;: 743567499.9999996, &quot;eal_usd&quot;: 12171718.282, &quot;one_in_t_tools_10&quot;: 34377500.0, &quot;one_in_t_tools_100&quot;: 132838000.0, &quot;one_in_t_tools_500&quot;: 585383000.0, &quot;var_crc_10&quot;: 33922200.0, &quot;var_crc_100&quot;: 131341000.0, &quot;var_crc_500&quot;: 441429000.0}, &quot;coastal_eal_c10_record_usd&quot;: 12171716.438390426, &quot;combined&quot;: {&quot;cvar_crc_10&quot;: 923334961.2192998, &quot;cvar_crc_100&quot;: 3166152621.7026467, &quot;cvar_crc_500&quot;: 3942393874.701712, &quot;eal_usd&quot;: 100951191.68569565, &quot;one_in_t_tools_10&quot;: 109601000.0, &quot;one_in_t_tools_100&quot;: 2384123005.112473, &quot;one_in_t_tools_500&quot;: 3938916792.80794, &quot;var_crc_10&quot;: 104786684.48356144, &quot;var_crc_100&quot;: 2297940945.1186085, &quot;var_crc_500&quot;: 3776560026.7207093}, &quot;label&quot;: &quot;central (CHS mean)&quot;, &quot;rain&quot;: {&quot;cvar_crc_10&quot;: 883912425.7772297, &quot;cvar_crc_100&quot;: 3071724087.502647, &quot;cvar_crc_500&quot;: 3855394704.1580963, &quot;eal_usd&quot;: 88779473.40369564, &quot;one_in_t_tools_10&quot;: 31350857.516363107, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3765145026.7207093, &quot;var_crc_10&quot;: 31350857.516363107, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3208835126.0250115}, &quot;sum_rule_gap&quot;: 5.535284283805693e-17, &quot;years_with_both&quot;: 73, &quot;years_with_coastal_loss&quot;: 613, &quot;years_with_rain_loss&quot;: 131}, &quot;central_gauge&quot;: {&quot;brackets&quot;: {&quot;components_left_out_all_zero&quot;: 0, &quot;components_with_loss&quot;: 2, &quot;independence&quot;: &quot;resampled&quot;, &quot;levels&quot;: {&quot;10&quot;: {&quot;events&quot;: [104786684.48356144, 920665240.850274], &quot;full_dependence&quot;: [64420857.51636311, 973155616.7772297], &quot;independence&quot;: [105165857.48356144, 895362679.8369645], &quot;q&quot;: 0.9}, &quot;100&quot;: {&quot;events&quot;: [2297219681.1186085, 3161950319.1026464], &quot;full_dependence&quot;: [2428560681.1186085, 3408398987.502647], &quot;independence&quot;: [2297219681.1186085, 2999924600.5718613], &quot;q&quot;: 0.99}, &quot;500&quot;: {&quot;events&quot;: [3765313459.7207093, 3942280587.2017126], &quot;full_dependence&quot;: [3650264126.0250115, 4598962204.158096], &quot;independence&quot;: [3209153555.0250115, 3749511306.2460914], &quot;q&quot;: 0.998}}, &quot;samples&quot;: 20000, &quot;seed&quot;: 20261128}, &quot;coastal&quot;: {&quot;cvar_crc_10&quot;: 89243191.00000001, &quot;cvar_crc_100&quot;: 336674899.9999998, &quot;cvar_crc_500&quot;: 743567499.9999996, &quot;eal_usd&quot;: 9276553.2326, &quot;one_in_t_tools_10&quot;: 34377500.0, &quot;one_in_t_tools_100&quot;: 132838000.0, &quot;one_in_t_tools_500&quot;: 585383000.0, &quot;var_crc_10&quot;: 33070000.0, &quot;var_crc_100&quot;: 131341000.0, &quot;var_crc_500&quot;: 441429000.0}, &quot;coastal_eal_c10_record_usd&quot;: 9276551.633200308, &quot;combined&quot;: {&quot;cvar_crc_10&quot;: 920665240.850274, &quot;cvar_crc_100&quot;: 3161950319.1026464, &quot;cvar_crc_500&quot;: 3942280587.2017126, &quot;eal_usd&quot;: 98056026.63629565, &quot;one_in_t_tools_10&quot;: 104786684.48356144, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3938916792.80794, &quot;var_crc_10&quot;: 104786684.48356144, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3765313459.7207093}, &quot;label&quot;: &quot;central, gauge below 10 years&quot;, &quot;rain&quot;: {&quot;cvar_crc_10&quot;: 883912425.7772297, &quot;cvar_crc_100&quot;: 3071724087.502647, &quot;cvar_crc_500&quot;: 3855394704.1580963, &quot;eal_usd&quot;: 88779473.40369564, &quot;one_in_t_tools_10&quot;: 31350857.516363107, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3765145026.7207093, &quot;var_crc_10&quot;: 31350857.516363107, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3208835126.0250115}, &quot;sum_rule_gap&quot;: 3.7991446586751557e-17, &quot;years_with_both&quot;: 26, &quot;years_with_coastal_loss&quot;: 231, &quot;years_with_rain_loss&quot;: 131}, &quot;high&quot;: {&quot;brackets&quot;: {&quot;components_left_out_all_zero&quot;: 0, &quot;components_with_loss&quot;: 2, &quot;independence&quot;: &quot;resampled&quot;, &quot;levels&quot;: {&quot;10&quot;: {&quot;events&quot;: [173698752.32049954, 1038020898.7095037], &quot;full_dependence&quot;: [127895957.51636311, 1110541364.7772298], &quot;independence&quot;: [166706000.0, 1016553768.3463331], &quot;q&quot;: 0.9}, &quot;100&quot;: {&quot;events&quot;: [2345458981.1186085, 3305821917.5026464], &quot;full_dependence&quot;: [2680286681.1186085, 3998420087.5026464], &quot;independence&quot;: [2352567981.1186085, 3058571121.0951023], &quot;q&quot;: 0.99}, &quot;500&quot;: {&quot;events&quot;: [3836226526.7207093, 4459493087.201712], &quot;full_dependence&quot;: [4486265126.025011, 5559279704.158096], &quot;independence&quot;: [3284564826.0250115, 3813908018.4210916], &quot;q&quot;: 0.998}}, &quot;samples&quot;: 20000, &quot;seed&quot;: 20261128}, &quot;coastal&quot;: {&quot;cvar_crc_10&quot;: 226628939.00000003, &quot;cvar_crc_100&quot;: 926695999.9999995, &quot;cvar_crc_500&quot;: 1703884999.9999998, &quot;eal_usd&quot;: 62342306.2, &quot;one_in_t_tools_10&quot;: 97027300.0, &quot;one_in_t_tools_100&quot;: 389921000.0, &quot;one_in_t_tools_500&quot;: 1510510000.0, &quot;var_crc_10&quot;: 96545100.0, &quot;var_crc_100&quot;: 383067000.0, &quot;var_crc_500&quot;: 1277430000.0}, &quot;coastal_eal_c10_record_usd&quot;: 62342313.07271354, &quot;combined&quot;: {&quot;cvar_crc_10&quot;: 1038020898.7095037, &quot;cvar_crc_100&quot;: 3305821917.5026464, &quot;cvar_crc_500&quot;: 4459493087.201712, &quot;eal_usd&quot;: 151121779.60369563, &quot;one_in_t_tools_10&quot;: 174340052.32049954, &quot;one_in_t_tools_100&quot;: 2442873445.112473, &quot;one_in_t_tools_500&quot;: 3984561381.5954847, &quot;var_crc_10&quot;: 173698752.32049954, &quot;var_crc_100&quot;: 2345458981.1186085, &quot;var_crc_500&quot;: 3836226526.7207093}, &quot;label&quot;: &quot;high (CHS 95% limit)&quot;, &quot;rain&quot;: {&quot;cvar_crc_10&quot;: 883912425.7772297, &quot;cvar_crc_100&quot;: 3071724087.502647, &quot;cvar_crc_500&quot;: 3855394704.1580963, &quot;eal_usd&quot;: 88779473.40369564, &quot;one_in_t_tools_10&quot;: 31350857.516363107, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3765145026.7207093, &quot;var_crc_10&quot;: 31350857.516363107, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3208835126.0250115}, &quot;sum_rule_gap&quot;: 9.860366409742341e-17, &quot;years_with_both&quot;: 131, &quot;years_with_coastal_loss&quot;: 1000, &quot;years_with_rain_loss&quot;: 131}, &quot;low&quot;: {&quot;brackets&quot;: {&quot;components_left_out_all_zero&quot;: 0, &quot;components_with_loss&quot;: 2, &quot;independence&quot;: &quot;resampled&quot;, &quot;levels&quot;: {&quot;10&quot;: {&quot;events&quot;: [102635391.38613214, 910048123.6951097], &quot;full_dependence&quot;: [48697657.51636311, 954904369.7772297], &quot;independence&quot;: [104786684.48356144, 885189361.1142639], &quot;q&quot;: 0.9}, &quot;100&quot;: {&quot;events&quot;: [2297219681.1186085, 3109295819.102647], &quot;full_dependence&quot;: [2425073681.1186085, 3310395987.502647], &quot;independence&quot;: [2297219681.1186085, 2998718990.145657], &quot;q&quot;: 0.99}, &quot;500&quot;: {&quot;events&quot;: [3412371792.80794, 3855478920.6580963], &quot;full_dependence&quot;: [3555917126.0250115, 4230601704.1580963], &quot;independence&quot;: [3209153555.0250115, 3747971885.5960917], &quot;q&quot;: 0.998}}, &quot;samples&quot;: 20000, &quot;seed&quot;: 20261128}, &quot;coastal&quot;: {&quot;cvar_crc_10&quot;: 70991944.00000001, &quot;cvar_crc_100&quot;: 238671899.99999988, &quot;cvar_crc_500&quot;: 375206999.99999994, &quot;eal_usd&quot;: 7300396.4676, &quot;one_in_t_tools_10&quot;: 18320900.0, &quot;one_in_t_tools_100&quot;: 128829000.0, &quot;one_in_t_tools_500&quot;: 375207000.0, &quot;var_crc_10&quot;: 17346800.0, &quot;var_crc_100&quot;: 127854000.0, &quot;var_crc_500&quot;: 347082000.0}, &quot;coastal_eal_c10_record_usd&quot;: 7300397.119828812, &quot;combined&quot;: {&quot;cvar_crc_10&quot;: 910048123.6951097, &quot;cvar_crc_100&quot;: 3109295819.102647, &quot;cvar_crc_500&quot;: 3855478920.6580963, &quot;eal_usd&quot;: 96079869.87129565, &quot;one_in_t_tools_10&quot;: 104786684.48356144, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3765313459.7207093, &quot;var_crc_10&quot;: 102635391.38613214, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3412371792.80794}, &quot;label&quot;: &quot;low (FEMA K-49, gauge below 10 years)&quot;, &quot;rain&quot;: {&quot;cvar_crc_10&quot;: 883912425.7772297, &quot;cvar_crc_100&quot;: 3071724087.502647, &quot;cvar_crc_500&quot;: 3855394704.1580963, &quot;eal_usd&quot;: 88779473.40369564, &quot;one_in_t_tools_10&quot;: 31350857.516363107, &quot;one_in_t_tools_100&quot;: 2376757045.112473, &quot;one_in_t_tools_500&quot;: 3765145026.7207093, &quot;var_crc_10&quot;: 31350857.516363107, &quot;var_crc_100&quot;: 2297219681.1186085, &quot;var_crc_500&quot;: 3208835126.0250115}, &quot;sum_rule_gap&quot;: 2.9079636843691725e-17, &quot;years_with_both&quot;: 26, &quot;years_with_coastal_loss&quot;: 231, &quot;years_with_rain_loss&quot;: 131}}</td></tr><tr><td class="l">concentration</td><td>{&quot;central&quot;: {&quot;by_basement&quot;: {&quot;basement&quot;: {&quot;buildings&quot;: 807, &quot;buildings_with_loss&quot;: 283, &quot;eal_usd&quot;: 321075.38332, &quot;share&quot;: 0.026378815971043416}, &quot;no basement&quot;: {&quot;buildings&quot;: 975, &quot;buildings_with_loss&quot;: 468, &quot;eal_usd&quot;: 11850637.845675997, &quot;share&quot;: 0.9736211840289566}}, &quot;by_occupancy&quot;: {&quot;COM1&quot;: {&quot;buildings&quot;: 90, &quot;buildings_with_loss&quot;: 41, &quot;eal_usd&quot;: 132715.994485, &quot;share&quot;: 0.010903641253134198}, &quot;COM10&quot;: {&quot;buildings&quot;: 5, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 131.522, &quot;share&quot;: 1.0805545408897937e-05}, &quot;COM2&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 8, &quot;eal_usd&quot;: 68019.849, &quot;share&quot;: 0.005588354549625774}, &quot;COM3&quot;: {&quot;buildings&quot;: 18, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 44865.27128, &quot;share&quot;: 0.003686027631107834}, &quot;COM4&quot;: {&quot;buildings&quot;: 62, &quot;buildings_with_loss&quot;: 27, &quot;eal_usd&quot;: 95594.03970000002, &quot;share&quot;: 0.007853786718559195}, &quot;COM5&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 63185.7, &quot;share&quot;: 0.005191191972012305}, &quot;COM7&quot;: {&quot;buildings&quot;: 19, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 78619.39, &quot;share&quot;: 0.0064591884906316545}, &quot;COM8&quot;: {&quot;buildings&quot;: 12, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 507.65971, &quot;share&quot;: 4.1708155659683996e-05}, &quot;COM9&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;EDU1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 32448.5765, &quot;share&quot;: 0.0026659005096094078}, &quot;EDU2&quot;: {&quot;buildings&quot;: 6, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 60272.973999999995, &quot;share&quot;: 0.004951889094496166}, &quot;GOV1&quot;: {&quot;buildings&quot;: 3, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 252.9, &quot;share&quot;: 2.0777683078954766e-05}, &quot;GOV2&quot;: {&quot;buildings&quot;: 2, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 546.697, &quot;share&quot;: 4.491536973592461e-05}, &quot;IND1&quot;: {&quot;buildings&quot;: 8, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 11557.75477, &quot;share&quot;: 0.0009495585832951273}, &quot;IND2&quot;: {&quot;buildings&quot;: 130, &quot;buildings_with_loss&quot;: 71, &quot;eal_usd&quot;: 4586427.511491, &quot;share&quot;: 0.37681034914337347}, &quot;IND3&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 16, &quot;eal_usd&quot;: 206144.2391, &quot;share&quot;: 0.016936337163195238}, &quot;IND5&quot;: {&quot;buildings&quot;: 13, &quot;buildings_with_loss&quot;: 10, &quot;eal_usd&quot;: 62680.36, &quot;share&quot;: 0.005149674398397758}, &quot;REL1&quot;: {&quot;buildings&quot;: 31, &quot;buildings_with_loss&quot;: 13, &quot;eal_usd&quot;: 18960.112699999998, &quot;share&quot;: 0.00155771930732252}, &quot;RES1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 4265.4402, &quot;share&quot;: 0.00035043876895149634}, &quot;RES3A&quot;: {&quot;buildings&quot;: 337, &quot;buildings_with_loss&quot;: 78, &quot;eal_usd&quot;: 872335.6461499999, &quot;share&quot;: 0.07166909289909025}, &quot;RES3B&quot;: {&quot;buildings&quot;: 378, &quot;buildings_with_loss&quot;: 144, &quot;eal_usd&quot;: 102977.84816, &quot;share&quot;: 0.008460423460740232}, &quot;RES3C&quot;: {&quot;buildings&quot;: 210, &quot;buildings_with_loss&quot;: 92, &quot;eal_usd&quot;: 106091.27862999999, &quot;share&quot;: 0.00871621575648567}, &quot;RES3D&quot;: {&quot;buildings&quot;: 124, &quot;buildings_with_loss&quot;: 75, &quot;eal_usd&quot;: 141755.1722, &quot;share&quot;: 0.01164627933085907}, &quot;RES3E&quot;: {&quot;buildings&quot;: 94, &quot;buildings_with_loss&quot;: 42, &quot;eal_usd&quot;: 113977.46542, &quot;share&quot;: 0.009364126748277128}, &quot;RES3F&quot;: {&quot;buildings&quot;: 110, &quot;buildings_with_loss&quot;: 45, &quot;eal_usd&quot;: 628257.1738, &quot;share&quot;: 0.05161616626847055}, &quot;RES4&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 7858.05, &quot;share&quot;: 0.0006455993377563483}, &quot;RES5&quot;: {&quot;buildings&quot;: 40, &quot;buildings_with_loss&quot;: 39, &quot;eal_usd&quot;: 4731264.602700001, &quot;share&quot;: 0.38870983186072533}, &quot;RES6&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}}, &quot;eal_from_building_table_usd&quot;: 12171713.228995997, &quot;lot&quot;: {&quot;buildings&quot;: 87, &quot;buildings_with_loss&quot;: 85, &quot;eal_usd&quot;: 10277148.463100001, &quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;share&quot;: 0.8443469107222573, &quot;total_usd&quot;: 12171713.228995997}, &quot;lot_combined&quot;: {&quot;eal_usd&quot;: 11242575.403183881, &quot;note&quot;: &quot;rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss&quot;, &quot;share&quot;: 0.11136644566006551}, &quot;of_buildings_in_sums&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 1683, &quot;of&quot;: 16834, &quot;share&quot;: 1.0}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 168, &quot;of&quot;: 16834, &quot;share&quot;: 0.9749597404028604}}, &quot;of_buildings_with_loss&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 75, &quot;of&quot;: 751, &quot;share&quot;: 0.9310145726243618}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 8, &quot;of&quot;: 751, &quot;share&quot;: 0.6393872295200258}}}, &quot;central_gauge&quot;: {&quot;by_basement&quot;: {&quot;basement&quot;: {&quot;buildings&quot;: 807, &quot;buildings_with_loss&quot;: 283, &quot;eal_usd&quot;: 321075.38332, &quot;share&quot;: 0.03461149440333477}, &quot;no basement&quot;: {&quot;buildings&quot;: 975, &quot;buildings_with_loss&quot;: 468, &quot;eal_usd&quot;: 8955478.225676, &quot;share&quot;: 0.9653885055966652}}, &quot;by_occupancy&quot;: {&quot;COM1&quot;: {&quot;buildings&quot;: 90, &quot;buildings_with_loss&quot;: 41, &quot;eal_usd&quot;: 132715.994485, &quot;share&quot;: 0.014306605672638788}, &quot;COM10&quot;: {&quot;buildings&quot;: 5, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 131.522, &quot;share&quot;: 1.4177894673346753e-05}, &quot;COM2&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 8, &quot;eal_usd&quot;: 68019.849, &quot;share&quot;: 0.007332448220213733}, &quot;COM3&quot;: {&quot;buildings&quot;: 18, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 44865.27128, &quot;share&quot;: 0.004836415890109405}, &quot;COM4&quot;: {&quot;buildings&quot;: 62, &quot;buildings_with_loss&quot;: 27, &quot;eal_usd&quot;: 95594.03970000002, &quot;share&quot;: 0.010304908884189173}, &quot;COM5&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 63185.7, &quot;share&quot;: 0.006811333461030748}, &quot;COM7&quot;: {&quot;buildings&quot;: 19, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 65850.69, &quot;share&quot;: 0.007098615798020167}, &quot;COM8&quot;: {&quot;buildings&quot;: 12, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 507.65971, &quot;share&quot;: 5.472503382157934e-05}, &quot;COM9&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;EDU1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 32448.5765, &quot;share&quot;: 0.003497912896070883}, &quot;EDU2&quot;: {&quot;buildings&quot;: 6, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 60272.973999999995, &quot;share&quot;: 0.006497345516501934}, &quot;GOV1&quot;: {&quot;buildings&quot;: 3, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 252.9, &quot;share&quot;: 2.7262279792653656e-05}, &quot;GOV2&quot;: {&quot;buildings&quot;: 2, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 546.697, &quot;share&quot;: 5.893320116964957e-05}, &quot;IND1&quot;: {&quot;buildings&quot;: 8, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 11557.75477, &quot;share&quot;: 0.0012459104164279059}, &quot;IND2&quot;: {&quot;buildings&quot;: 130, &quot;buildings_with_loss&quot;: 71, &quot;eal_usd&quot;: 3064910.191491, &quot;share&quot;: 0.330393195649598}, &quot;IND3&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 16, &quot;eal_usd&quot;: 146528.73909999998, &quot;share&quot;: 0.01579560096088948}, &quot;IND5&quot;: {&quot;buildings&quot;: 13, &quot;buildings_with_loss&quot;: 10, &quot;eal_usd&quot;: 62680.36, &quot;share&quot;: 0.006756858488826637}, &quot;REL1&quot;: {&quot;buildings&quot;: 31, &quot;buildings_with_loss&quot;: 13, &quot;eal_usd&quot;: 18960.112699999998, &quot;share&quot;: 0.002043874643446603}, &quot;RES1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 4265.4402, &quot;share&quot;: 0.0004598087155841541}, &quot;RES3A&quot;: {&quot;buildings&quot;: 337, &quot;buildings_with_loss&quot;: 78, &quot;eal_usd&quot;: 520083.64615000004, &quot;share&quot;: 0.056064317425562595}, &quot;RES3B&quot;: {&quot;buildings&quot;: 378, &quot;buildings_with_loss&quot;: 144, &quot;eal_usd&quot;: 102977.84816, &quot;share&quot;: 0.011100873503295075}, &quot;RES3C&quot;: {&quot;buildings&quot;: 210, &quot;buildings_with_loss&quot;: 92, &quot;eal_usd&quot;: 106091.27862999999, &quot;share&quot;: 0.011436497119697261}, &quot;RES3D&quot;: {&quot;buildings&quot;: 124, &quot;buildings_with_loss&quot;: 75, &quot;eal_usd&quot;: 141755.1722, &quot;share&quot;: 0.015281016870589954}, &quot;RES3E&quot;: {&quot;buildings&quot;: 94, &quot;buildings_with_loss&quot;: 42, &quot;eal_usd&quot;: 113977.46542, &quot;share&quot;: 0.012286617446965388}, &quot;RES3F&quot;: {&quot;buildings&quot;: 110, &quot;buildings_with_loss&quot;: 45, &quot;eal_usd&quot;: 628257.1738, &quot;share&quot;: 0.06772527818852288}, &quot;RES4&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 7858.05, &quot;share&quot;: 0.0008470872191564336}, &quot;RES5&quot;: {&quot;buildings&quot;: 40, &quot;buildings_with_loss&quot;: 39, &quot;eal_usd&quot;: 3782258.5027000005, &quot;share&quot;: 0.4077223786032056}, &quot;RES6&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}}, &quot;eal_from_building_table_usd&quot;: 9276553.608996, &quot;lot&quot;: {&quot;buildings&quot;: 87, &quot;buildings_with_loss&quot;: 85, &quot;eal_usd&quot;: 7394757.5431, &quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;share&quot;: 0.7971449155351061, &quot;total_usd&quot;: 9276553.608996}, &quot;lot_combined&quot;: {&quot;eal_usd&quot;: 8360184.483183879, &quot;note&quot;: &quot;rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss&quot;, &quot;share&quot;: 0.08525926217868325}, &quot;of_buildings_in_sums&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 1683, &quot;of&quot;: 16834, &quot;share&quot;: 1.0000000000000002}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 168, &quot;of&quot;: 16834, &quot;share&quot;: 0.9674113769252807}}, &quot;of_buildings_with_loss&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 75, &quot;of&quot;: 751, &quot;share&quot;: 0.9122059890640632}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 8, &quot;of&quot;: 751, &quot;share&quot;: 0.580189715583664}}}, &quot;high&quot;: {&quot;by_basement&quot;: {&quot;basement&quot;: {&quot;buildings&quot;: 807, &quot;buildings_with_loss&quot;: 494, &quot;eal_usd&quot;: 1739723.300381, &quot;share&quot;: 0.02790598106746511}, &quot;no basement&quot;: {&quot;buildings&quot;: 975, &quot;buildings_with_loss&quot;: 735, &quot;eal_usd&quot;: 60602585.90477, &quot;share&quot;: 0.9720940189325348}}, &quot;by_occupancy&quot;: {&quot;COM1&quot;: {&quot;buildings&quot;: 90, &quot;buildings_with_loss&quot;: 59, &quot;eal_usd&quot;: 823899.4900100001, &quot;share&quot;: 0.013215735838381901}, &quot;COM10&quot;: {&quot;buildings&quot;: 5, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 1774.4406000000001, &quot;share&quot;: 2.8462862903599147e-05}, &quot;COM2&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 9, &quot;eal_usd&quot;: 392994.3269, &quot;share&quot;: 0.006303814085659967}, &quot;COM3&quot;: {&quot;buildings&quot;: 18, &quot;buildings_with_loss&quot;: 14, &quot;eal_usd&quot;: 215611.48477, &quot;share&quot;: 0.0034585097587656443}, &quot;COM4&quot;: {&quot;buildings&quot;: 62, &quot;buildings_with_loss&quot;: 39, &quot;eal_usd&quot;: 491190.94139999995, &quot;share&quot;: 0.007878934028311796}, &quot;COM5&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 287579.0, &quot;share&quot;: 0.004612902596431877}, &quot;COM7&quot;: {&quot;buildings&quot;: 19, &quot;buildings_with_loss&quot;: 13, &quot;eal_usd&quot;: 497475.0869, &quot;share&quot;: 0.007979734681674197}, &quot;COM8&quot;: {&quot;buildings&quot;: 12, &quot;buildings_with_loss&quot;: 8, &quot;eal_usd&quot;: 13101.1118, &quot;share&quot;: 0.00021014800329079768}, &quot;COM9&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;EDU1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 14, &quot;eal_usd&quot;: 155971.25249999997, &quot;share&quot;: 0.0025018523453589512}, &quot;EDU2&quot;: {&quot;buildings&quot;: 6, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 242251.34999999998, &quot;share&quot;: 0.0038858257432014417}, &quot;GOV1&quot;: {&quot;buildings&quot;: 3, &quot;buildings_with_loss&quot;: 2, &quot;eal_usd&quot;: 1743.6311, &quot;share&quot;: 2.7968664013747077e-05}, &quot;GOV2&quot;: {&quot;buildings&quot;: 2, &quot;buildings_with_loss&quot;: 2, &quot;eal_usd&quot;: 4429.554, &quot;share&quot;: 7.105213227542765e-05}, &quot;IND1&quot;: {&quot;buildings&quot;: 8, &quot;buildings_with_loss&quot;: 6, &quot;eal_usd&quot;: 54694.0249, &quot;share&quot;: 0.0008773179177565808}, &quot;IND2&quot;: {&quot;buildings&quot;: 130, &quot;buildings_with_loss&quot;: 105, &quot;eal_usd&quot;: 22390551.05709, &quot;share&quot;: 0.35915498387153083}, &quot;IND3&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 16, &quot;eal_usd&quot;: 1013592.5020000001, &quot;share&quot;: 0.016258501087352287}, &quot;IND5&quot;: {&quot;buildings&quot;: 13, &quot;buildings_with_loss&quot;: 12, &quot;eal_usd&quot;: 306935.231, &quot;share&quot;: 0.004923385657563028}, &quot;REL1&quot;: {&quot;buildings&quot;: 31, &quot;buildings_with_loss&quot;: 22, &quot;eal_usd&quot;: 76516.7863, &quot;share&quot;: 0.0012273652881256737}, &quot;RES1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 18, &quot;eal_usd&quot;: 20384.67873, &quot;share&quot;: 0.0003269798470717495}, &quot;RES3A&quot;: {&quot;buildings&quot;: 337, &quot;buildings_with_loss&quot;: 171, &quot;eal_usd&quot;: 3812576.3421839997, &quot;share&quot;: 0.06115552007606717}, &quot;RES3B&quot;: {&quot;buildings&quot;: 378, &quot;buildings_with_loss&quot;: 275, &quot;eal_usd&quot;: 536344.066167, &quot;share&quot;: 0.008603211414611584}, &quot;RES3C&quot;: {&quot;buildings&quot;: 210, &quot;buildings_with_loss&quot;: 143, &quot;eal_usd&quot;: 502123.21499999997, &quot;share&quot;: 0.008054292845451934}, &quot;RES3D&quot;: {&quot;buildings&quot;: 124, &quot;buildings_with_loss&quot;: 104, &quot;eal_usd&quot;: 740803.2309000001, &quot;share&quot;: 0.0118828327077559}, &quot;RES3E&quot;: {&quot;buildings&quot;: 94, &quot;buildings_with_loss&quot;: 66, &quot;eal_usd&quot;: 742462.0262, &quot;share&quot;: 0.0119094405655839}, &quot;RES3F&quot;: {&quot;buildings&quot;: 110, &quot;buildings_with_loss&quot;: 79, &quot;eal_usd&quot;: 3293708.0716999993, &quot;share&quot;: 0.05283262865450383}, &quot;RES4&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 36209.7, &quot;share&quot;: 0.0005808206410969484}, &quot;RES5&quot;: {&quot;buildings&quot;: 40, &quot;buildings_with_loss&quot;: 40, &quot;eal_usd&quot;: 25685967.963, &quot;share&quot;: 0.41201502303154514}, &quot;RES6&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 1418.64, &quot;share&quot;: 2.2755653713943364e-05}}, &quot;eal_from_building_table_usd&quot;: 62342309.20515101, &quot;lot&quot;: {&quot;buildings&quot;: 87, &quot;buildings_with_loss&quot;: 86, &quot;eal_usd&quot;: 52220233.67, &quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;share&quot;: 0.8376371413859229, &quot;total_usd&quot;: 62342309.20515101}, &quot;lot_combined&quot;: {&quot;eal_usd&quot;: 53185660.61008388, &quot;note&quot;: &quot;rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss&quot;, &quot;share&quot;: 0.3519390834964945}, &quot;of_buildings_in_sums&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 1683, &quot;of&quot;: 16834, &quot;share&quot;: 1.0000000000000002}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 168, &quot;of&quot;: 16834, &quot;share&quot;: 0.9658228507683358}}, &quot;of_buildings_with_loss&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 123, &quot;of&quot;: 1229, &quot;share&quot;: 0.9496652474834583}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 12, &quot;of&quot;: 1229, &quot;share&quot;: 0.7092780579315869}}}, &quot;low&quot;: {&quot;by_basement&quot;: {&quot;basement&quot;: {&quot;buildings&quot;: 807, &quot;buildings_with_loss&quot;: 99, &quot;eal_usd&quot;: 142161.99885, &quot;share&quot;: 0.019473190167378637}, &quot;no basement&quot;: {&quot;buildings&quot;: 975, &quot;buildings_with_loss&quot;: 238, &quot;eal_usd&quot;: 7158233.962370001, &quot;share&quot;: 0.9805268098326215}}, &quot;by_occupancy&quot;: {&quot;COM1&quot;: {&quot;buildings&quot;: 90, &quot;buildings_with_loss&quot;: 15, &quot;eal_usd&quot;: 70073.82785, &quot;share&quot;: 0.009598633857976338}, &quot;COM10&quot;: {&quot;buildings&quot;: 5, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;COM2&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 54141.025, &quot;share&quot;: 0.00741617650434296}, &quot;COM3&quot;: {&quot;buildings&quot;: 18, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 2728.6211999999996, &quot;share&quot;: 0.0003737634526256584}, &quot;COM4&quot;: {&quot;buildings&quot;: 62, &quot;buildings_with_loss&quot;: 12, &quot;eal_usd&quot;: 44579.95342, &quot;share&quot;: 0.006106511709338853}, &quot;COM5&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 54466.0, &quot;share&quot;: 0.007460691213096606}, &quot;COM7&quot;: {&quot;buildings&quot;: 19, &quot;buildings_with_loss&quot;: 4, &quot;eal_usd&quot;: 52561.0, &quot;share&quot;: 0.0071997464629598405}, &quot;COM8&quot;: {&quot;buildings&quot;: 12, &quot;buildings_with_loss&quot;: 2, &quot;eal_usd&quot;: 402.526, &quot;share&quot;: 5.513755721446268e-05}, &quot;COM9&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;EDU1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 21055.323, &quot;share&quot;: 0.0028841343828261826}, &quot;EDU2&quot;: {&quot;buildings&quot;: 6, &quot;buildings_with_loss&quot;: 5, &quot;eal_usd&quot;: 34987.513, &quot;share&quot;: 0.0047925500460324465}, &quot;GOV1&quot;: {&quot;buildings&quot;: 3, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;GOV2&quot;: {&quot;buildings&quot;: 2, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}, &quot;IND1&quot;: {&quot;buildings&quot;: 8, &quot;buildings_with_loss&quot;: 2, &quot;eal_usd&quot;: 6693.65, &quot;share&quot;: 0.0009168886229674308}, &quot;IND2&quot;: {&quot;buildings&quot;: 130, &quot;buildings_with_loss&quot;: 46, &quot;eal_usd&quot;: 2650342.5732, &quot;share&quot;: 0.36304093466693144}, &quot;IND3&quot;: {&quot;buildings&quot;: 16, &quot;buildings_with_loss&quot;: 14, &quot;eal_usd&quot;: 126151.685, &quot;share&quot;: 0.0172801154444393}, &quot;IND5&quot;: {&quot;buildings&quot;: 13, &quot;buildings_with_loss&quot;: 8, &quot;eal_usd&quot;: 45937.486, &quot;share&quot;: 0.006292464990121329}, &quot;REL1&quot;: {&quot;buildings&quot;: 31, &quot;buildings_with_loss&quot;: 7, &quot;eal_usd&quot;: 13178.2855, &quot;share&quot;: 0.0018051466756054861}, &quot;RES1&quot;: {&quot;buildings&quot;: 27, &quot;buildings_with_loss&quot;: 2, &quot;eal_usd&quot;: 2794.691, &quot;share&quot;: 0.0003828136192674359}, &quot;RES3A&quot;: {&quot;buildings&quot;: 337, &quot;buildings_with_loss&quot;: 24, &quot;eal_usd&quot;: 411889.26590000006, &quot;share&quot;: 0.05642012681065145}, &quot;RES3B&quot;: {&quot;buildings&quot;: 378, &quot;buildings_with_loss&quot;: 59, &quot;eal_usd&quot;: 34123.32703, &quot;share&quot;: 0.004674174827127803}, &quot;RES3C&quot;: {&quot;buildings&quot;: 210, &quot;buildings_with_loss&quot;: 34, &quot;eal_usd&quot;: 27957.32982, &quot;share&quot;: 0.0038295634878588052}, &quot;RES3D&quot;: {&quot;buildings&quot;: 124, &quot;buildings_with_loss&quot;: 30, &quot;eal_usd&quot;: 60515.0993, &quot;share&quot;: 0.008289290008577435}, &quot;RES3E&quot;: {&quot;buildings&quot;: 94, &quot;buildings_with_loss&quot;: 10, &quot;eal_usd&quot;: 49748.269, &quot;share&quot;: 0.0068144617448512145}, &quot;RES3F&quot;: {&quot;buildings&quot;: 110, &quot;buildings_with_loss&quot;: 11, &quot;eal_usd&quot;: 409905.80000000005, &quot;share&quot;: 0.056148433890084365}, &quot;RES4&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 1, &quot;eal_usd&quot;: 6285.06, &quot;share&quot;: 0.0008609204258764175}, &quot;RES5&quot;: {&quot;buildings&quot;: 40, &quot;buildings_with_loss&quot;: 36, &quot;eal_usd&quot;: 3119877.65, &quot;share&quot;: 0.4273573195992268}, &quot;RES6&quot;: {&quot;buildings&quot;: 1, &quot;buildings_with_loss&quot;: 0, &quot;eal_usd&quot;: 0.0, &quot;share&quot;: 0.0}}, &quot;eal_from_building_table_usd&quot;: 7300395.96122, &quot;lot&quot;: {&quot;buildings&quot;: 87, &quot;buildings_with_loss&quot;: 79, &quot;eal_usd&quot;: 6268726.567, &quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;share&quot;: 0.858683090656963, &quot;total_usd&quot;: 7300395.96122}, &quot;lot_combined&quot;: {&quot;eal_usd&quot;: 7234153.50708388, &quot;note&quot;: &quot;rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss&quot;, &quot;share&quot;: 0.07529312348959706}, &quot;of_buildings_in_sums&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 1683, &quot;of&quot;: 16834, &quot;share&quot;: 1.0}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 168, &quot;of&quot;: 16834, &quot;share&quot;: 0.993540122827513}}, &quot;of_buildings_with_loss&quot;: {&quot;top_10pct&quot;: {&quot;buildings&quot;: 34, &quot;of&quot;: 337, &quot;share&quot;: 0.9017808533908381}, &quot;top_1pct&quot;: {&quot;buildings&quot;: 3, &quot;of&quot;: 337, &quot;share&quot;: 0.4407333543401809}}}}</td></tr><tr><td class="l">hazard_sources</td><td>{&quot;labels&quot;: {&quot;central&quot;: &quot;central (CHS mean)&quot;, &quot;central_gauge&quot;: &quot;central, gauge below 10 years&quot;, &quot;high&quot;: &quot;high (CHS 95% limit)&quot;, &quot;low&quot;: &quot;low (FEMA K-49, gauge below 10 years)&quot;}, &quot;note&quot;: &quot;The difference between &#x27;central&#x27; and &#x27;central, gauge below 10 years&#x27; is the disagreement between The Battery&#x27;s gauge record (NOAA&#x27;s exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner&#x27;s call; &#x27;central, gauge below 10 years&#x27; is named first because it agrees with the observed record at the frequent end (a default ordering [P]).&quot;, &quot;order&quot;: [&quot;central_gauge&quot;, &quot;central&quot;, &quot;low&quot;, &quot;high&quot;]}</td></tr><tr><td class="l">lot</td><td>{&quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;rain&quot;: {&quot;buildings&quot;: 87, &quot;buildings_with_loss&quot;: 50, &quot;eal_usd&quot;: 965426.9400838795, &quot;lot_bbl&quot;: &quot;3020230001&quot;, &quot;share&quot;: 0.010874438685773655, &quot;total_usd&quot;: 88779473.40370652}, &quot;why&quot;: &quot;coastal_questions.md Q49 to Q53: most of the largest coastal contributors stand on this MapPLUTO lot (class T2); its share is read from the data here&quot;}</td></tr><tr><td class="l">pairing</td><td>C10&#x27;s table: coastal year i meets rain year perm[i] of C6&#x27;s permutation (seed 20261130); rain and coastal independent year by year (plan default)</td></tr><tr><td class="l">rain</td><td>{&quot;buildings_in_sums&quot;: 16827, &quot;event_table_against_annual_losses_csv_largest_relative_difference&quot;: 4.441681040415429e-12, &quot;figures_of_the_studys_runs&quot;: {&quot;eal&quot;: 88779473.40369564, &quot;levels&quot;: {&quot;10&quot;: {&quot;cvar_crc&quot;: 883912425.7772297, &quot;one_in_t_tools&quot;: 31350857.516363107, &quot;q&quot;: 0.9, &quot;var_crc&quot;: 31350857.516363107}, &quot;100&quot;: {&quot;cvar_crc&quot;: 3071724087.502647, &quot;one_in_t_tools&quot;: 2376757045.112473, &quot;q&quot;: 0.99, &quot;var_crc&quot;: 2297219681.1186085}, &quot;500&quot;: {&quot;cvar_crc&quot;: 3855394704.1580963, &quot;one_in_t_tools&quot;: 3765145026.7207093, &quot;q&quot;: 0.998, &quot;var_crc&quot;: 3208835126.0250115}}}, &quot;note&quot;: &quot;the rain study publishes expected annual loss for buildings alone; its VaR and CVaR (metrics.json results.main.families) are of buildings and substations together, so the buildings&#x27; own are computed here by its function on its runs&quot;, &quot;page_buildings_eal_usd&quot;: 88779473.4, &quot;published_buildings_eal_usd&quot;: 88779473.40369564, &quot;source&quot;: &quot;data/cache/flood/f6/event_losses_buildings_main.parquet&quot;}</td></tr><tr><td class="l">years</td><td>1000</td></tr></tbody></table></div>
+<p class="caption"><b>Parameters.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">synthetic years</td><td>1000</td><td><span class="tag">[I]</span></td><td class="l mute">C6&#x27;s FR-8 years</td></tr><tr><td class="l">risk levels, return periods in years</td><td>[10, 100, 500]</td><td><span class="tag">[I]</span></td><td class="l mute">risk.metrics.RETURN_PERIODS (the rain study&#x27;s)</td></tr><tr><td class="l">sum rule, USD per USD</td><td>1e-06</td><td><span class="tag">[I]</span></td><td class="l mute">plan C11</td></tr><tr><td class="l">rain figures, largest difference, USD</td><td>0.0</td><td><span class="tag">[I]</span></td><td class="l mute">plan C11</td></tr><tr><td class="l">bracket samples</td><td>20000</td><td><span class="tag">[P]</span></td><td class="l mute">risk.metrics (the rain study&#x27;s)</td></tr><tr><td class="l">lot named by Q49 to Q53 (MapPLUTO BBL)</td><td>3020230001</td><td><span class="tag">[I]</span></td><td class="l mute">coastal_questions.md Q50</td></tr></tbody></table></div>
+<details class="table"><summary>Table <code>brackets</code></summary><p class="caption"><b>Table brackets.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;hazard_source&quot;,
+  &quot;return_period_y&quot;,
+  &quot;var_this_pairing_usd&quot;,
+  &quot;cvar_this_pairing_usd&quot;,
+  &quot;var_full_dependence_usd&quot;,
+  &quot;cvar_full_dependence_usd&quot;,
+  &quot;var_independence_usd&quot;,
+  &quot;cvar_independence_usd&quot;
+ ],
+ &quot;rows&quot;: [
+  [
+   &quot;central_gauge&quot;,
+   10,
+   104786684.48356144,
+   920665240.850274,
+   64420857.51636311,
+   973155616.7772297,
+   105165857.48356144,
+   895362679.8369645
+  ],
+  [
+   &quot;central_gauge&quot;,
+   100,
+   2297219681.1186085,
+   3161950319.1026464,
+   2428560681.1186085,
+   3408398987.502647,
+   2297219681.1186085,
+   2999924600.5718613
+  ],
+  [
+   &quot;central_gauge&quot;,
+   500,
+   3765313459.7207093,
+   3942280587.2017126,
+   3650264126.0250115,
+   4598962204.158096,
+   3209153555.0250115,
+   3749511306.2460914
+  ],
+  [
+   &quot;central&quot;,
+   10,
+   104786684.48356144,
+   923334961.2192998,
+   65273057.51636311,
+   973155616.7772297,
+   109601000.0,
+   897654702.2625325
+  ],
+  [
+   &quot;central&quot;,
+   100,
+   2297940945.1186085,
+   3166152621.7026467,
+   2428560681.1186085,
+   3408398987.502647,
+   2298045844.1186085,
+   3003390720.159361
+  ],
+  [
+   &quot;central&quot;,
+   500,
+   3776560026.7207093,
+   3942393874.701712,
+   3650264126.0250115,
+   4598962204.158096,
+   3224534326.0250115,
+   3752865237.321091
+  ],
+  [
+   &quot;low&quot;,
+   10,
+   102635391.38613214,
+   910048123.6951097,
+   48697657.51636311,
+   954904369.7772297,
+   104786684.48356144,
+   885189361.1142639
+  ],
+  [
+   &quot;low&quot;,
+   100,
+   2297219681.1186085,
+   3109295819.102647,
+   2425073681.1186085,
+   3310395987.502647,
+   2297219681.1186085,
+   2998718990.145657
+  ],
+  [
+   &quot;low&quot;,
+   500,
+   3412371792.80794,
+   3855478920.6580963,
+   3555917126.0250115,
+   4230601704.1580963,
+   3209153555.0250115,
+   3747971885.5960917
+  ],
+  [
+   &quot;high&quot;,
+   10,
+   173698752.32049954,
+   1038020898.7095037,
+   127895957.51636311,
+   1110541364.7772298,
+   166706000.0,
+   1016553768.3463331
+  ],
+  [
+   &quot;high&quot;,
+   100,
+   2345458981.1186085,
+   3305821917.5026464,
+   2680286681.1186085,
+   3998420087.5026464,
+   2352567981.1186085,
+   3058571121.0951023
+  ],
+  [
+   &quot;high&quot;,
+   500,
+   3836226526.7207093,
+   4459493087.201712,
+   4486265126.025011,
+   5559279704.158096,
+   3284564826.0250115,
+   3813908018.4210916
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Table <code>coastal_share_by_basement</code></summary><p class="caption"><b>Table coastal_share_by_basement.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;basement (exposures.csv)&quot;,
+  &quot;central_gauge&quot;,
+  &quot;central&quot;,
+  &quot;low&quot;,
+  &quot;high&quot;
+ ],
+ &quot;rows&quot;: [
+  [
+   &quot;no basement&quot;,
+   0.9653885055966652,
+   0.9736211840289566,
+   0.9805268098326215,
+   0.9720940189325348
+  ],
+  [
+   &quot;basement&quot;,
+   0.03461149440333477,
+   0.026378815971043416,
+   0.019473190167378637,
+   0.02790598106746511
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Table <code>coastal_share_by_occupancy</code></summary><p class="caption"><b>Table coastal_share_by_occupancy.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;occupancy&quot;,
+  &quot;central_gauge&quot;,
+  &quot;central&quot;,
+  &quot;low&quot;,
+  &quot;high&quot;
+ ],
+ &quot;rows&quot;: [
+  [
+   &quot;RES5&quot;,
+   0.4077223786032056,
+   0.38870983186072533,
+   0.4273573195992268,
+   0.41201502303154514
+  ],
+  [
+   &quot;IND2&quot;,
+   0.330393195649598,
+   0.37681034914337347,
+   0.36304093466693144,
+   0.35915498387153083
+  ],
+  [
+   &quot;RES3F&quot;,
+   0.06772527818852288,
+   0.05161616626847055,
+   0.056148433890084365,
+   0.05283262865450383
+  ],
+  [
+   &quot;RES3A&quot;,
+   0.056064317425562595,
+   0.07166909289909025,
+   0.05642012681065145,
+   0.06115552007606717
+  ],
+  [
+   &quot;IND3&quot;,
+   0.01579560096088948,
+   0.016936337163195238,
+   0.0172801154444393,
+   0.016258501087352287
+  ],
+  [
+   &quot;RES3D&quot;,
+   0.015281016870589954,
+   0.01164627933085907,
+   0.008289290008577435,
+   0.0118828327077559
+  ],
+  [
+   &quot;COM1&quot;,
+   0.014306605672638788,
+   0.010903641253134198,
+   0.009598633857976338,
+   0.013215735838381901
+  ],
+  [
+   &quot;RES3E&quot;,
+   0.012286617446965388,
+   0.009364126748277128,
+   0.0068144617448512145,
+   0.0119094405655839
+  ],
+  [
+   &quot;RES3C&quot;,
+   0.011436497119697261,
+   0.00871621575648567,
+   0.0038295634878588052,
+   0.008054292845451934
+  ],
+  [
+   &quot;RES3B&quot;,
+   0.011100873503295075,
+   0.008460423460740232,
+   0.004674174827127803,
+   0.008603211414611584
+  ],
+  [
+   &quot;COM4&quot;,
+   0.010304908884189173,
+   0.007853786718559195,
+   0.006106511709338853,
+   0.007878934028311796
+  ],
+  [
+   &quot;COM2&quot;,
+   0.007332448220213733,
+   0.005588354549625774,
+   0.00741617650434296,
+   0.006303814085659967
+  ],
+  [
+   &quot;COM7&quot;,
+   0.007098615798020167,
+   0.0064591884906316545,
+   0.0071997464629598405,
+   0.007979734681674197
+  ],
+  [
+   &quot;COM5&quot;,
+   0.006811333461030748,
+   0.005191191972012305,
+   0.007460691213096606,
+   0.004612902596431877
+  ],
+  [
+   &quot;IND5&quot;,
+   0.006756858488826637,
+   0.005149674398397758,
+   0.006292464990121329,
+   0.004923385657563028
+  ],
+  [
+   &quot;EDU2&quot;,
+   0.006497345516501934,
+   0.004951889094496166,
+   0.0047925500460324465,
+   0.0038858257432014417
+  ],
+  [
+   &quot;COM3&quot;,
+   0.004836415890109405,
+   0.003686027631107834,
+   0.0003737634526256584,
+   0.0034585097587656443
+  ],
+  [
+   &quot;EDU1&quot;,
+   0.003497912896070883,
+   0.0026659005096094078,
+   0.0028841343828261826,
+   0.0025018523453589512
+  ],
+  [
+   &quot;REL1&quot;,
+   0.002043874643446603,
+   0.00155771930732252,
+   0.0018051466756054861,
+   0.0012273652881256737
+  ],
+  [
+   &quot;IND1&quot;,
+   0.0012459104164279059,
+   0.0009495585832951273,
+   0.0009168886229674308,
+   0.0008773179177565808
+  ],
+  [
+   &quot;RES4&quot;,
+   0.0008470872191564336,
+   0.0006455993377563483,
+   0.0008609204258764175,
+   0.0005808206410969484
+  ],
+  [
+   &quot;RES1&quot;,
+   0.0004598087155841541,
+   0.00035043876895149634,
+   0.0003828136192674359,
+   0.0003269798470717495
+  ],
+  [
+   &quot;GOV2&quot;,
+   5.893320116964957e-05,
+   4.491536973592461e-05,
+   0.0,
+   7.105213227542765e-05
+  ],
+  [
+   &quot;COM8&quot;,
+   5.472503382157934e-05,
+   4.1708155659683996e-05,
+   5.513755721446268e-05,
+   0.00021014800329079768
+  ],
+  [
+   &quot;GOV1&quot;,
+   2.7262279792653656e-05,
+   2.0777683078954766e-05,
+   0.0,
+   2.7968664013747077e-05
+  ],
+  [
+   &quot;COM10&quot;,
+   1.4177894673346753e-05,
+   1.0805545408897937e-05,
+   0.0,
+   2.8462862903599147e-05
+  ],
+  [
+   &quot;RES6&quot;,
+   0.0,
+   0.0,
+   0.0,
+   2.2755653713943364e-05
+  ],
+  [
+   &quot;COM9&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Table <code>concentration</code></summary><p class="caption"><b>Table concentration.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;hazard_source&quot;,
+  &quot;label&quot;,
+  &quot;top_1pct_of_buildings_in_sums&quot;,
+  &quot;top_10pct_of_buildings_in_sums&quot;,
+  &quot;top_1pct_of_buildings_with_loss&quot;,
+  &quot;top_10pct_of_buildings_with_loss&quot;,
+  &quot;share_on_lot_3020230001&quot;
+ ],
+ &quot;note&quot;: &quot;shares of coastal expected annual loss&quot;,
+ &quot;rows&quot;: [
+  [
+   &quot;central_gauge&quot;,
+   &quot;central, gauge below 10 years&quot;,
+   0.9674113769252807,
+   1.0000000000000002,
+   0.580189715583664,
+   0.9122059890640632,
+   0.7971449155351061
+  ],
+  [
+   &quot;central&quot;,
+   &quot;central (CHS mean)&quot;,
+   0.9749597404028604,
+   1.0,
+   0.6393872295200258,
+   0.9310145726243618,
+   0.8443469107222573
+  ],
+  [
+   &quot;low&quot;,
+   &quot;low (FEMA K-49, gauge below 10 years)&quot;,
+   0.993540122827513,
+   1.0,
+   0.4407333543401809,
+   0.9017808533908381,
+   0.858683090656963
+  ],
+  [
+   &quot;high&quot;,
+   &quot;high (CHS 95% limit)&quot;,
+   0.9658228507683358,
+   1.0000000000000002,
+   0.7092780579315869,
+   0.9496652474834583,
+   0.8376371413859229
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Table <code>lot</code></summary><p class="caption"><b>Table lot.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;hazard_source&quot;,
+  &quot;label&quot;,
+  &quot;buildings_in_sums_on_lot&quot;,
+  &quot;coastal_eal_on_lot_usd&quot;,
+  &quot;coastal_share&quot;,
+  &quot;rain_eal_on_lot_usd&quot;,
+  &quot;rain_share&quot;,
+  &quot;combined_eal_on_lot_usd&quot;,
+  &quot;combined_share&quot;
+ ],
+ &quot;note&quot;: &quot;MapPLUTO lot 3020230001 (coastal_questions.md Q49 to Q53)&quot;,
+ &quot;rows&quot;: [
+  [
+   &quot;central_gauge&quot;,
+   &quot;central, gauge below 10 years&quot;,
+   87,
+   7394757.5431,
+   0.7971449155351061,
+   965426.9400838795,
+   0.010874438685773655,
+   8360184.483183879,
+   0.08525926217868325
+  ],
+  [
+   &quot;central&quot;,
+   &quot;central (CHS mean)&quot;,
+   87,
+   10277148.463100001,
+   0.8443469107222573,
+   965426.9400838795,
+   0.010874438685773655,
+   11242575.403183881,
+   0.11136644566006551
+  ],
+  [
+   &quot;low&quot;,
+   &quot;low (FEMA K-49, gauge below 10 years)&quot;,
+   87,
+   6268726.567,
+   0.858683090656963,
+   965426.9400838795,
+   0.010874438685773655,
+   7234153.50708388,
+   0.07529312348959706
+  ],
+  [
+   &quot;high&quot;,
+   &quot;high (CHS 95% limit)&quot;,
+   87,
+   52220233.67,
+   0.8376371413859229,
+   965426.9400838795,
+   0.010874438685773655,
+   53185660.61008388,
+   0.3519390834964945
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Table <code>side_by_side</code></summary><p class="caption"><b>Table side_by_side.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><pre>{
+ &quot;columns&quot;: [
+  &quot;hazard_source&quot;,
+  &quot;label&quot;,
+  &quot;hazard&quot;,
+  &quot;eal_usd&quot;,
+  &quot;var_crc_10_usd&quot;,
+  &quot;cvar_crc_10_usd&quot;,
+  &quot;var_crc_100_usd&quot;,
+  &quot;cvar_crc_100_usd&quot;,
+  &quot;var_crc_500_usd&quot;,
+  &quot;cvar_crc_500_usd&quot;,
+  &quot;one_in_10_tools_usd&quot;,
+  &quot;one_in_100_tools_usd&quot;,
+  &quot;one_in_500_tools_usd&quot;
+ ],
+ &quot;note&quot;: &quot;buildings as a class, district totals, 2026 USD; VaR and CVaR are CRC&#x27;s (risk.metrics.figures); one_in_T_tools the tools&#x27; convention&quot;,
+ &quot;rows&quot;: [
+  [
+   &quot;central_gauge&quot;,
+   &quot;central, gauge below 10 years&quot;,
+   &quot;rain&quot;,
+   88779473.40369564,
+   31350857.516363107,
+   883912425.7772297,
+   2297219681.1186085,
+   3071724087.502647,
+   3208835126.0250115,
+   3855394704.1580963,
+   31350857.516363107,
+   2376757045.112473,
+   3765145026.7207093
+  ],
+  [
+   &quot;central_gauge&quot;,
+   &quot;central, gauge below 10 years&quot;,
+   &quot;coastal&quot;,
+   9276553.2326,
+   33070000.0,
+   89243191.00000001,
+   131341000.0,
+   336674899.9999998,
+   441429000.0,
+   743567499.9999996,
+   34377500.0,
+   132838000.0,
+   585383000.0
+  ],
+  [
+   &quot;central_gauge&quot;,
+   &quot;central, gauge below 10 years&quot;,
+   &quot;combined&quot;,
+   98056026.63629565,
+   104786684.48356144,
+   920665240.850274,
+   2297219681.1186085,
+   3161950319.1026464,
+   3765313459.7207093,
+   3942280587.2017126,
+   104786684.48356144,
+   2376757045.112473,
+   3938916792.80794
+  ],
+  [
+   &quot;central&quot;,
+   &quot;central (CHS mean)&quot;,
+   &quot;rain&quot;,
+   88779473.40369564,
+   31350857.516363107,
+   883912425.7772297,
+   2297219681.1186085,
+   3071724087.502647,
+   3208835126.0250115,
+   3855394704.1580963,
+   31350857.516363107,
+   2376757045.112473,
+   3765145026.7207093
+  ],
+  [
+   &quot;central&quot;,
+   &quot;central (CHS mean)&quot;,
+   &quot;coastal&quot;,
+   12171718.282,
+   33922200.0,
+   89243191.00000001,
+   131341000.0,
+   336674899.9999998,
+   441429000.0,
+   743567499.9999996,
+   34377500.0,
+   132838000.0,
+   585383000.0
+  ],
+  [
+   &quot;central&quot;,
+   &quot;central (CHS mean)&quot;,
+   &quot;combined&quot;,
+   100951191.68569565,
+   104786684.48356144,
+   923334961.2192998,
+   2297940945.1186085,
+   3166152621.7026467,
+   3776560026.7207093,
+   3942393874.701712,
+   109601000.0,
+   2384123005.112473,
+   3938916792.80794
+  ],
+  [
+   &quot;low&quot;,
+   &quot;low (FEMA K-49, gauge below 10 years)&quot;,
+   &quot;rain&quot;,
+   88779473.40369564,
+   31350857.516363107,
+   883912425.7772297,
+   2297219681.1186085,
+   3071724087.502647,
+   3208835126.0250115,
+   3855394704.1580963,
+   31350857.516363107,
+   2376757045.112473,
+   3765145026.7207093
+  ],
+  [
+   &quot;low&quot;,
+   &quot;low (FEMA K-49, gauge below 10 years)&quot;,
+   &quot;coastal&quot;,
+   7300396.4676,
+   17346800.0,
+   70991944.00000001,
+   127854000.0,
+   238671899.99999988,
+   347082000.0,
+   375206999.99999994,
+   18320900.0,
+   128829000.0,
+   375207000.0
+  ],
+  [
+   &quot;low&quot;,
+   &quot;low (FEMA K-49, gauge below 10 years)&quot;,
+   &quot;combined&quot;,
+   96079869.87129565,
+   102635391.38613214,
+   910048123.6951097,
+   2297219681.1186085,
+   3109295819.102647,
+   3412371792.80794,
+   3855478920.6580963,
+   104786684.48356144,
+   2376757045.112473,
+   3765313459.7207093
+  ],
+  [
+   &quot;high&quot;,
+   &quot;high (CHS 95% limit)&quot;,
+   &quot;rain&quot;,
+   88779473.40369564,
+   31350857.516363107,
+   883912425.7772297,
+   2297219681.1186085,
+   3071724087.502647,
+   3208835126.0250115,
+   3855394704.1580963,
+   31350857.516363107,
+   2376757045.112473,
+   3765145026.7207093
+  ],
+  [
+   &quot;high&quot;,
+   &quot;high (CHS 95% limit)&quot;,
+   &quot;coastal&quot;,
+   62342306.2,
+   96545100.0,
+   226628939.00000003,
+   383067000.0,
+   926695999.9999995,
+   1277430000.0,
+   1703884999.9999998,
+   97027300.0,
+   389921000.0,
+   1510510000.0
+  ],
+  [
+   &quot;high&quot;,
+   &quot;high (CHS 95% limit)&quot;,
+   &quot;combined&quot;,
+   151121779.60369563,
+   173698752.32049954,
+   1038020898.7095037,
+   2345458981.1186085,
+   3305821917.5026464,
+   3836226526.7207093,
+   4459493087.201712,
+   174340052.32049954,
+   2442873445.112473,
+   3984561381.5954847
+  ]
+ ]
+}</pre></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Rain plus coastal for buildings, year by year (plan C11): each of C10&#x27;s 1,000 coastal years is added to the rain year C6&#x27;s permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study&#x27;s levels (1 in 10, 100, 500 years) are CRC&#x27;s, by the rain study&#x27;s risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/buildings/coastal_year_losses.csv</td><td>327243</td><td class="l"><code>9fcf1986e8cb1fa24f1fa5ab06c79cb49474a852a40c8cfc080389b06f58bbb0</code></td></tr><tr><td class="l">site/flood/data/coastal/buildings/coastal_building_eal.csv</td><td>205146</td><td class="l"><code>c0d8c304d1ff1195c173f33e50857a24b6e88b0d75ae2da03a2e6fc36de28b63</code></td></tr><tr><td class="l">site/flood/tests/records/c10.json</td><td>100048</td><td class="l"><code>7bd182443d513a3728058a1a95eddb8a25eac3de88e31e9832a3df1a0741af6a</code></td></tr><tr><td class="l">site/flood/data/f6/annual_losses.csv</td><td>51360</td><td class="l"><code>2f7d9deab4a2af3848c013f5a818c13bc9d0be03fffc1492583f73628b1684bc</code></td></tr><tr><td class="l">site/flood/data/f6/metrics.json</td><td>62560</td><td class="l"><code>1d0b8adc57d0684ee3e3f6b32b0e63c9959f7044dabeb1a6aa2dc6ee4444d24a</code></td></tr><tr><td class="l">site/flood/data/f6/buildings.csv</td><td>2161395</td><td class="l"><code>d6af26037c8eb30b76860fe27b561ba43c6cf42e4aaec556fd533d4d5efaac15</code></td></tr><tr><td class="l">site/flood/data/page.json</td><td>368843</td><td class="l"><code>0dd1e4aef753ab280ee73d8183e7dc00ebb5ecb69c7e1649530a590a0c09b663</code></td></tr><tr><td class="l">site/flood/data/exposures.csv</td><td>7308548</td><td class="l"><code>899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc</code></td></tr><tr><td class="l">data/cache/flood/f6/event_losses_buildings_main.parquet</td><td>4835579</td><td class="l"><code>7c0b6a09d84abac7b7d618d82d76f23824e026718b1767176d12ed8294c84fd1</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-c2">

@@ -306,6 +306,12 @@ flood-c10:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.page2
 
+# Flood lab C11: rain plus coastal for buildings, year by year (reads C10's coastal year table and
+# the rain study's event-loss table in the cache; re-run after `just flood-c10`); then the gallery
+flood-c11:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c11_buildings_combined
+    uv run python -m flood_lab.gallery
+
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:
     uv run python -m flood_lab.gallery

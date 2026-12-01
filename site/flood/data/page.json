@@ -1806,6 +1806,13 @@
    },
    {
     "checks": 7,
+    "id": "c11",
+    "stage": "C11",
+    "title": "Rain plus coastal for buildings: year-loss table, VaR and CVaR",
+    "verdict": "pass"
+   },
+   {
+    "checks": 7,
     "id": "c2",
     "stage": "C2",
     "title": "Sandy replay: boundary, marks, extent",
