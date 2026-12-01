@@ -105,8 +105,8 @@ From the design review of 2026-12-01. One step at a time, each its own branch, m
 |---|---|---|
 | 1 | `tokens.css` and one header for all eight pages | done 2026-12-01, branch `design/tokens-header` |
 | 2 | Analyse page for Brooklyn flood (`site/flood/analyse/`, `flood_lab.page_analyse`, `tools/smoke-analyse.mjs`) | done 2026-12-01, branch `design/flood-analyse` |
-| 3 (next) | Lead with the answer: first screens of the flood, triggers and validation pages as question, figure, chart; IDs and sources move down a layer; type scale up for reading pages (body 15 px) | |
-| 4 | Phone layouts for the hail and explorer map pages and the gallery (no sideways scroll at 390 px) | |
+| 3 | Lead with the answer: the question, a one-line answer and three figures open the page; the generated full answer follows; reading type scale for the flood pages. Done 2026-12-01 for the flood loss and triggers pages (branch `design/landing-and-answer`); the source validation page is still to do | partly done |
+| 4 (next) | Phone layouts for the hail and explorer map pages and the gallery (no sideways scroll at 390 px) | |
 | 5 | Landing page as the front door: one card per project, its Analyse link first; fix out-of-date card text | done 2026-12-01, branch `design/landing-and-answer` |
 
 Step 1 kept today's sizes on purpose: the map pages are dense and their smoke checks measure overlap. The larger

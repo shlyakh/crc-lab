@@ -689,6 +689,23 @@
   }
  ],
  "opening": {
+  "figures": [
+   {
+    "label": "Neural model's skill on held-out storms",
+    "note": "critical success index; copying the nearest solver run scores 0.609",
+    "value": "0.614"
+   },
+   {
+    "label": "Triggers pay",
+    "note": "of years, set on the solver runs",
+    "value": "3.9% to 4.0%"
+   },
+   {
+    "label": "On 2023-09-29",
+    "note": "indices would have paid; the rain index (unpaid) turns on the rain record named",
+    "value": "3 of 4"
+   }
+  ],
   "result": "Result: on held-out storms the emulator is level with copying the nearest solver run (critical success index 0.614 against 0.609); triggers set on the solver runs pay in 3.9% to 4.0% of years; on 2023-09-29, 3 of 4 indices would have paid, and the rain index (unpaid) turns on which rain record the contract names.",
   "sentences": [
    "This draft shows a neural flood model built and tested for one Brooklyn neighbourhood (Williamsburg and Greenpoint) and tied to the payout of a parametric flood cover.",

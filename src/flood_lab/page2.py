@@ -915,7 +915,26 @@ def opening(page: dict[str, Any]) -> dict[str, Any]:
         f"{_pc(lo)} to {_pc(hi)} of years; on {sd['day']}, {paid} of {len(sd['rows'])} indices "
         f"would have paid, and {rain_name} turns on which rain record the contract names."
     )
-    return {"sentences": sentences, "result": result}
+    # the answer in three figures beside the opening (design step 3), the same numbers as the result
+    figures = [
+        {
+            "label": "Neural model's skill on held-out storms",
+            "value": _f(test["emulator"]["csi_0.1"], 3),
+            "note": f"critical success index; copying the nearest solver run scores "
+            f"{_f(test['copy']['csi_0.1'], 3)}",
+        },
+        {
+            "label": "Triggers pay",
+            "value": f"{_pc(lo)} to {_pc(hi)}",
+            "note": "of years, set on the solver runs",
+        },
+        {
+            "label": f"On {sd['day']}",
+            "value": f"{paid} of {len(sd['rows'])}",
+            "note": f"indices would have paid; {rain_name} turns on the rain record named",
+        },
+    ]
+    return {"sentences": sentences, "result": result, "figures": figures}
 
 
 # --- the whole file ------------------------------------------------------------------------------
