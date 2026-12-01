@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>crc-lab: projects built on Climate Risk Commons</title>
-<meta name="description" content="crc-lab holds separate projects built on Climate Risk Commons: hail risk at Texas solar plants, a validation tool for the data sources of climate-risk frameworks, and a draft flood-loss study.">
+<title>crc-lab: climate risk screening on Climate Risk Commons</title>
+<meta name="description" content="Climate risk screening built on Climate Risk Commons: rain-flood loss on the Brooklyn waterfront (draft), hail risk at Texas solar plants, and a validation of the framework's data sources.">
 <link rel="icon" href="data:,">
 <!-- Addresses from before the split (V5) carried the tab in the fragment. Send them to the page that now holds that tab,
      before anything is drawn. A bare address shows this landing page. -->
@@ -28,42 +28,54 @@ window.addEventListener("hashchange", forward);
 <header class="top"></header>
 <script src="shared/site-header.js"></script>
 <main>
-  <h1>Projects built on Climate Risk Commons</h1>
-  <p class="lead">crc-lab holds separate projects. Each has its own page, code, documents and reports. They share one repository and the pinned versions of <code>crc-sdk</code> and <code>crc-framework</code>.</p>
+  <section class="hero">
+    <h1>Climate risk screening built on Climate Risk Commons, with every step checked</h1>
+    <p class="lead">Each project starts from a question an asset owner would ask, answers it on an open framework, and publishes the checks behind the answer. Pick a project and start with its Analyse view.</p>
+  </section>
 
   <section class="cards" aria-label="Projects">
+    <article class="card" id="card-flood">
+      <p class="label">Brooklyn · rain flooding · <span class="draft">draft</span></p>
+      <h2><a href="flood/analyse/">Brooklyn flood</a></h2>
+      <p class="q">Which buildings and substations lose most to rain flooding, and when does protecting them pay?</p>
+      <a class="go" href="flood/analyse/">Analyse an asset</a>
+      <dl>
+        <dt>Evidence</dt>
+        <dd><a href="flood/">Loss and break-even for one substation</a></dd>
+        <dd><a href="flood/triggers/">A parametric trigger, priced and scored</a></dd>
+        <dd><a href="flood/tests/">Test gallery: every check</a></dd>
+        <dt>Method</dt>
+        <dd><a href="flood/about/">How the study was built</a></dd>
+      </dl>
+      <p class="foot">Draft, not reviewed. Screening grade; placeholders are marked [P].</p>
+    </article>
+
     <article class="card" id="card-hail">
-      <span class="label">Project</span>
+      <p class="label">Texas · solar plants · hail</p>
       <h2><a href="hail/">Texas hail risk</a></h2>
-      <p>Expected hail loss at Texas utility-scale solar plants, from NOAA storm reports, radar and hail impact functions. New and experimental work that uses Climate Risk Commons' formats and curves.</p>
-      <ul>
-        <li><a href="hail/#tab=risk">Risk</a>: loss per plant, with and without a correction for where people report</li>
-        <li><a href="hail/#tab=evidence">Hail evidence</a>: the reports, curves and radar behind it</li>
-        <li><a href="hail/#tab=methods">Methods</a>: how a report becomes a loss, and the limits</li>
-      </ul>
+      <p class="q">How much hail damage should a utility-scale solar plant in Texas expect each year?</p>
+      <a class="go" href="hail/#tab=risk">Analyse a plant</a>
+      <dl>
+        <dt>Evidence</dt>
+        <dd><a href="hail/#tab=evidence">Storm reports, curves and radar</a></dd>
+        <dt>Method</dt>
+        <dd><a href="hail/#tab=methods">How a report becomes a loss, and the limits</a></dd>
+      </dl>
       <p class="foot">Regional screening, not site engineering.</p>
     </article>
 
     <article class="card" id="card-validation">
-      <span class="label">Project</span>
+      <p class="label">crc-sdk · data sources</p>
       <h2><a href="validation/">Source validation</a></h2>
-      <p>What does a climate-risk framework do to each data source between the publisher's files and its output? Each source of <code>crc-sdk</code> is explored, then verified by recomputing from the publisher's files, and later validated for a stated use.</p>
-      <ul>
-        <li><a href="validation/">Assessments</a>: the inventory of sources, the checks and the findings</li>
-        <li><a href="validation/explore/">CRC data explorer</a>: a map of what crc-sdk already reaches, for Texas and, for river flood, Fremont (California) and the Rhine</li>
-      </ul>
+      <p class="q">What does the framework do to each data source between the publisher's files and its output?</p>
+      <a class="go" href="validation/">See the assessments</a>
+      <dl>
+        <dt>Evidence</dt>
+        <dd><a href="validation/explore/">Data explorer: what crc-sdk reaches, on a map</a></dd>
+        <dt>Method</dt>
+        <dd><a href="https://github.com/shlyakh/crc-lab/blob/main/docs/validation/method.md">How a source is assessed ↗</a></dd>
+      </dl>
       <p class="foot">Assessments are drafts until a person has reviewed them.</p>
-    </article>
-
-    <article class="card" id="card-flood">
-      <span class="label">Project · draft</span>
-      <h2><a href="flood/">Flood loss and the case for a measure</a></h2>
-      <p>Should a substation on the Brooklyn waterfront be raised against flooding from rain? A storm catalogue, a depth model and published damage curves, run through Climate Risk Commons 1.0 with an event-loss extension built here, and every step written up as a check.</p>
-      <ul>
-        <li><a href="flood/">The page</a>: the lead substation, its loss before and after, and the break-even view</li>
-        <li><a href="flood/tests/">Test gallery</a>: one card per check, and the facts read for each source</li>
-      </ul>
-      <p class="foot">Draft, not reviewed. Screening-grade; placeholders are marked [P].</p>
     </article>
   </section>
 

@@ -455,7 +455,7 @@ if (!process.argv.includes("--no-demo")) {
 
 // ---------- landing page, and addresses from before the split ----------
 await open(URL); await sleep(300);
-check("landing page lists the projects and does not forward a bare address", (await ev("location.href")).split("#")[0] === URL && (await ev("[...document.querySelectorAll('.card h2 a')].map((a) => a.getAttribute('href')).join()")) === "hail/,validation/,flood/" && (await ev("/draft/i.test(document.getElementById('card-flood').textContent)")) && (await ev("!!document.querySelector('.card a[href=\"validation/explore/\"]')")) === true);
+check("landing page lists the projects and does not forward a bare address", (await ev("location.href")).split("#")[0] === URL && (await ev("[...document.querySelectorAll('.card h2 a')].map((a) => a.getAttribute('href')).join()")) === "flood/analyse/,hail/,validation/" && (await ev("/draft/i.test(document.getElementById('card-flood').textContent)")) && (await ev("!!document.querySelector('.card a[href=\"validation/explore/\"]')")) === true);
 check("landing page fits the window width", (await ev("document.documentElement.scrollWidth <= innerWidth")) === true);
 await shot("p-landing");
 await open(`${URL}#tab=risk&plant=${other.id}&measure=p2in&basis=1`); await sleep(1500); d = await data();

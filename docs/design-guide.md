@@ -107,7 +107,7 @@ From the design review of 2026-12-01. One step at a time, each its own branch, m
 | 2 | Analyse page for Brooklyn flood (`site/flood/analyse/`, `flood_lab.page_analyse`, `tools/smoke-analyse.mjs`) | done 2026-12-01, branch `design/flood-analyse` |
 | 3 (next) | Lead with the answer: first screens of the flood, triggers and validation pages as question, figure, chart; IDs and sources move down a layer; type scale up for reading pages (body 15 px) | |
 | 4 | Phone layouts for the hail and explorer map pages and the gallery (no sideways scroll at 390 px) | |
-| 5 | Landing page as the front door: one card per project, its Analyse link first; fix out-of-date card text | |
+| 5 | Landing page as the front door: one card per project, its Analyse link first; fix out-of-date card text | done 2026-12-01, branch `design/landing-and-answer` |
 
 Step 1 kept today's sizes on purpose: the map pages are dense and their smoke checks measure overlap. The larger
 type scale (12 / 13 / 15 / 18 / 24 / 34 px) arrives page by page from step 3, through new tokens, not by editing pages.
