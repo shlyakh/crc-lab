@@ -70,16 +70,17 @@ DISCLAIMER = (
     "information from, Con Edison, which is named only as the owner of the assets and as a source "
     "of public regulatory filings."
 )
-FLOODPLAIN_FETCH = [
-    "NYC Open Data: 'Sea Level Rise Maps (2020s 100-year Floodplain)', NYC Office of Long Term "
-    "Planning and Sustainability / NYC Mayor's Office of Climate and Environmental Justice "
-    "(the City's FEMA 2015 preliminary FIRM 1% annual-chance floodplain)",
-    "NYC Open Data: 'Sea Level Rise Maps (2020s 500-year Floodplain)', same publisher (the 0.2% "
-    "annual-chance floodplain)",
-    "or FEMA: the 2015 Preliminary FIRM database for New York City (Kings and New York counties, "
-    "S_FLD_HAZ_AR zones A, AE, VE and shaded X), FEMA Map Service Center, as the official source "
-    "behind both",
-]
+FLOODPLAIN = Path("coastal") / "floodplain"
+PRELIM = FLOODPLAIN / "floodplain_prelim_nfhl_flood_haz_zones_square.geojson"
+EFFECTIVE = FLOODPLAIN / "floodplain_effective_nfhl_flood_haz_zones_square.geojson"
+NYC_500 = FLOODPLAIN / "floodplain_nyc2020s500_square.geojson"
+PROVENANCE = FLOODPLAIN / "provenance.json"
+#: raw files behind the clipped ones (their provenance rows carry the address)
+RAW = {
+    PRELIM.name: "raw_fema_prelim_nfhl_flood_haz_zones_bbox.geojson",
+    EFFECTIVE.name: "raw_fema_effective_nfhl_flood_haz_zones_bbox.geojson",
+    NYC_500.name: "raw_nyc_aqw3-vugz_2020s_500yr_bbox.geojson",
+}
 
 
 # --- reading ----------------------------------------------------------------------------------
@@ -271,6 +272,251 @@ def level_above_peak(runs: dict[float, Path], peaks: list[float], skip_1m: np.nd
     return out
 
 
+def floodplain_comparison(cache: Path, runs: dict[float, Path], peaks: list[float], band) -> dict:
+    """Plan C9 step 6: the model's wet cells at the low source's 100- and 500-year levels against
+    FEMA's preliminary 1% and 0.2% areas, scored as C2 scores the Sandy extent."""
+    import geopandas as gpd
+
+    from flood_lab.coastal import floodplain as fpl
+    from flood_lab.domain import GRID
+    from flood_lab.hazard import at_assets as aa
+    from flood_lab.hazard.calibration import START_LEVEL_M
+
+    if not (cache / PRELIM).exists():
+        return {"available": False}
+    zb, _ = aa._read(cache / "f3" / "model" / "zb_5m.tif")
+    bld, _ = aa._read(cache / "f3" / "model" / "buildings_1m.tif")
+    off, k = int(round(aa.TERRAIN_MARGIN_M)), int(round(GRID.cell))
+    bld = bld[off : off + GRID.height * k, off : off + GRID.width * k].astype(bool)
+    roofed = sr.roof_share(bld, k) >= aa.MAX_ROOF_SHARE
+    standing = zb < START_LEVEL_M
+
+    def cells(geoms):
+        return fpl.rasterize_cells(geoms, zb.shape, GRID.west, GRID.north, GRID.cell)
+
+    zones = gpd.read_file(cache / PRELIM).to_crs("EPSG:32618")
+    one, two, water = fpl.zone_sets(zones)
+    one_c, two_c, water_c = (
+        cells(zones.geometry[one]),
+        cells(zones.geometry[two]),
+        cells(zones.geometry[water]),
+    )
+    read = ~roofed & ~standing & ~water_c
+    area = zones.geometry.area.to_numpy()
+    ve = zones["FLD_ZONE"].astype(str).to_numpy() == "VE"
+    bfe = zones["STATIC_BFE"].astype(float).to_numpy()
+    bfe_by_zone = {
+        z: (
+            [round(float(bfe[m].min()), 1), round(float(bfe[m].max()), 1)]
+            if (m := (zones["FLD_ZONE"].astype(str).to_numpy() == z) & (bfe > -9000)).any()
+            else None
+        )
+        for z in fpl.ONE_PCT_ZONES
+    }
+    units = sorted(
+        {
+            f"{a} {b}"
+            for a, b in zip(zones["V_DATUM"].fillna(""), zones["LEN_UNIT"].fillna(""), strict=True)
+            if a or b
+        }
+    )
+    depths = []
+    for p in peaks:
+        z, _, _ = _read_raster(runs[p] / "zsmax.tif")
+        depths.append(sr.cell_depth(z, zb))
+    out: dict[str, Any] = {
+        "available": True,
+        "layer": str(PRELIM),
+        "dfirm_id": sorted(set(zones["DFIRM_ID"].astype(str))),
+        "source_cit": sorted(set(zones["SOURCE_CIT"].astype(str))),
+        "bfe_units": units,
+        "bfe_range_ft_by_zone": bfe_by_zone,
+        "area_m2": {
+            "one_pct": round(float(area[one].sum())),
+            "one_pct_ve": round(float(area[one & ve].sum())),
+            "point_two_pct": round(float(area[two].sum())),
+            "open_water": round(float(area[water].sum())),
+        },
+        "ve_share_of_one_pct_area": round(float(area[one & ve].sum() / area[one].sum()), 4)
+        if area[one].sum()
+        else None,
+        "cells_read": int(read.sum()),
+        "compared": {},
+    }
+    maps = {}
+    for key, t, fema in (("one_pct", 100, one_c), ("point_two_pct", 500, two_c)):
+        level = float(band.low.level(t))
+        if not np.isfinite(level):
+            out["compared"][key] = {"level_m": None, "reason": f"low curve has no {t}-year level"}
+            continue
+        d, used = fpl.depth_at_level(level, peaks, depths)
+        wet = d >= sr.WET_M
+        scores = {
+            ("fema_wet" if n == "motf_wet" else n): v
+            for n, v in sr.extent_scores(wet, fema, read).items()
+        }
+        out["compared"][key] = {
+            "return_period_y": t,
+            "level_m": round(level, 3),
+            "rungs_interpolated": used,
+            **scores,
+        }
+        maps[key] = (wet & read, fema & read, read)
+    # the map in force (effective NFHL), only to state its 1% area in the square
+    if (cache / EFFECTIVE).exists():
+        eff = gpd.read_file(cache / EFFECTIVE).to_crs("EPSG:32618")
+        e_one, _, _ = fpl.zone_sets(eff)
+        out["effective"] = {
+            "layer": str(EFFECTIVE),
+            "one_pct_area_m2": round(float(eff.geometry.area.to_numpy()[e_one].sum())),
+            "zones": sorted(set(eff["FLD_ZONE"].astype(str))),
+            "v_datum": sorted({str(x) for x in eff["V_DATUM"].dropna() if str(x).strip()}),
+            "source_cit": sorted(set(eff["SOURCE_CIT"].astype(str))),
+        }
+    out["_maps"] = maps
+    return out
+
+
+def floodplain_inputs(cache: Path) -> tuple[list[Input], list[dict]]:
+    """The layer files as record inputs (path, checksum, size, address) and their provenance."""
+    path = cache / PROVENANCE
+    if not path.exists():
+        return [], []
+    prov = {f["file"]: f for f in json.loads(path.read_text())["files"]}
+    inputs, rows = [Input.of(path, root=paths.ROOT)], []
+    for layer in (PRELIM, EFFECTIVE, NYC_500):
+        for name in (layer.name, RAW[layer.name]):
+            f = cache / FLOODPLAIN / name
+            if not f.exists():
+                continue
+            row = prov.get(name, {})
+            inputs.append(Input.of(f, root=paths.ROOT, url=row.get("url", "")))
+            rows.append(
+                {
+                    k: row[k]
+                    for k in (
+                        "file",
+                        "url",
+                        "retrieved_utc",
+                        "sha256",
+                        "bytes",
+                        "label",
+                        "publisher",
+                        "layer_name",
+                        "title",
+                        "dataset_id",
+                        "rowsUpdatedAt_utc",
+                    )
+                    if k in row
+                }
+                | {"file": name}
+            )
+    return inputs, rows
+
+
+def overshoot_note(overshoot: dict, peaks: list[float]) -> str:
+    top = [f"{p:g}" for p in peaks[-3:]]
+    parts = [
+        f"{k} m: {overshoot[k]['cells_above_0_1m']} cells more than 0.10 m above, median "
+        f"{overshoot[k]['median_m']} m, 99th percentile {overshoot[k]['p99_m']} m"
+        for k in top
+    ]
+
+    def trend(values) -> str:
+        if all(b > a for a, b in zip(values, values[1:], strict=False)):
+            return "rises with every rung"
+        if all(b >= a for a, b in zip(values, values[1:], strict=False)):
+            return "does not fall"
+        return "does not rise steadily"
+
+    counts = [overshoot[k]["cells_above_0_1m"] for k in top]
+    median = [overshoot[k]["median_m"] for k in top]
+    p99 = [overshoot[k]["p99_m"] for k in top]
+    return (
+        "The solver's peak level on the wet land cells read, less the boundary peak, on the "
+        "top rungs run: "
+        + "; ".join(parts)
+        + f". Over these rungs the count of cells more than 0.10 m above {trend(counts)}, the "
+        f"median {trend(median)} and the 99th percentile {trend(p99)}."
+        + " Lower rungs are in numbers.solver_level_above_boundary_peak (coastal_questions.md, "
+        "Q31)."
+    )
+
+
+def floodplain_notes(cmp: dict) -> list[str]:
+    if not cmp.get("available"):
+        return ["FEMA's flood hazard zones are not in the cache; step 6 is not judged."]
+    eff = cmp.get("effective", {})
+    a = cmp["area_m2"]
+    return [
+        "Step 6 compares with FEMA's preliminary flood hazard zones (Prelim_NFHL service, layer "
+        "S_FLD_HAZ_AR, DFIRM_ID "
+        f"{', '.join(cmp['dfirm_id'])}, source {', '.join(cmp['source_cit'])}). The layer's "
+        "metadata carries no date; that it is the 2015 preliminary map for New York City "
+        "is an inference from the study id. Base flood elevations (STATIC_BFE) are in "
+        f"{', '.join(cmp['bfe_units'])}; ranges by zone, ft: {cmp['bfe_range_ft_by_zone']}.",
+        "FEMA's zones include wave effects (VE zones; base flood elevations include wave setup "
+        "and runup) while the model is still water, so FEMA's 1% area is expected to be the "
+        f"larger. VE is {cmp['ve_share_of_one_pct_area']:.1%} of FEMA's 1% area in the square "
+        f"({a['one_pct_ve']} of {a['one_pct']} m2).",
+        "The effective map (NFHL, the map in force) has "
+        f"{eff.get('one_pct_area_m2', 'n/a')} m2 of 1% annual-chance area (zones "
+        f"{eff.get('zones', 'n/a')}, vertical datum {eff.get('v_datum', 'n/a')}) in the square; "
+        "it is read only to state that, not compared.",
+        "The City's 'Future Floodplain 2020s' 500-year layer (NYC Open Data aqw3-vugz, 2013, with "
+        "11 inches of sea-level rise) is in the cache for reference only and is not judged "
+        "against. The City's '2020s 100-year' layer is no longer in the NYC Open Data catalogue.",
+    ]
+
+
+def floodplain_checks(cmp: dict) -> list[Check]:
+    out = []
+    for key, name, t in (("one_pct", "1%", 100), ("point_two_pct", "0.2%", 500)):
+        rule = (
+            f"hit rate of the model's wet cells at the low source's {t}-year level against "
+            f"FEMA's preliminary {name} annual-chance area, at least {FLOODPLAIN_HIT_RATE} "
+            "(plan C9 [P])"
+        )
+        c = cmp.get("compared", {}).get(key) if cmp.get("available") else None
+        if not c or c.get("level_m") is None:
+            reason = (
+                "the FEMA preliminary flood hazard zones are not in the cache"
+                if not cmp.get("available")
+                else (c or {}).get("reason", "no level")
+            )
+            out.append(
+                Check(
+                    f"FEMA {name} area (hit rate)",
+                    rule,
+                    None,
+                    None,
+                    FLOODPLAIN_HIT_RATE,
+                    proposed=True,
+                    note=f"unit: share of FEMA's wet cells. Not judged: {reason}",
+                )
+            )
+            continue
+        out.append(
+            Check(
+                f"FEMA {name} area (hit rate)",
+                rule,
+                c["hit_rate"] is not None and c["hit_rate"] >= FLOODPLAIN_HIT_RATE,
+                c["hit_rate"],
+                FLOODPLAIN_HIT_RATE,
+                proposed=True,
+                note=(
+                    f"unit: share of FEMA's wet cells (5 m cells read as C2 reads them, open "
+                    f"water excluded); level {c['level_m']} m NAVD88, depth interpolated "
+                    f"between rungs {c['rungs_interpolated']} m; false-alarm share "
+                    f"{c['false_alarm_share']}, critical success index {c['csi']}; cells "
+                    f"wet in the model {c['model_wet']}, in FEMA's area {c['fema_wet']}, "
+                    f"both {c['hits']}"
+                ),
+            )
+        )
+    return out
+
+
 # --- the check --------------------------------------------------------------------------------
 
 
@@ -377,7 +623,12 @@ def main() -> int:
         k: [t for t, v in lv.items() if v is not None and v > ladder.top_m]
         for k, lv in levels.items()
     }
-    low_100, low_500 = band.low.level(100), band.low.level(500)
+    fpl_cmp = floodplain_comparison(cache, runs, peaks, band)
+    fpl_maps = fpl_cmp.pop("_maps", {})
+    fpl_inputs, fpl_prov = floodplain_inputs(cache)
+    for row, inp in zip(fpl_prov, fpl_inputs[1:], strict=True):
+        if "sha256" in row:
+            row["sha256_matches_file"] = row["sha256"] == inp.sha256
 
     # --- checks ---
     falls = ladder.falls(cb.FALL_TOL_M)
@@ -482,24 +733,7 @@ def main() -> int:
                 )
             ),
         ),
-        Check(
-            "City 1% and 0.2% floodplains",
-            "hit rate of the model's wet area at the rungs nearest the low source's 100- and "
-            "500-year levels (FEMA preliminary) against the City's 1% and 0.2% annual-chance "
-            "floodplains, at least 0.7 each (plan C9)",
-            None,
-            None,
-            FLOODPLAIN_HIT_RATE,
-            proposed=True,
-            note=(
-                "unit: share of the floodplain's area. Not judged: neither floodplain layer is in "
-                "the cache (searched data/cache/flood, src/flood_lab/facts, src/flood_lab/sources; "
-                "site/flood/data/city_flood_maps holds the City's stormwater maps, rain only) and "
-                "this stage fetches nothing. Levels to compare at: "
-                f"{low_100:.3f} m and {low_500:.3f} m NAVD88. Needed: "
-                + "; ".join(FLOODPLAIN_FETCH)
-            ),
-        ),
+        *floodplain_checks(fpl_cmp),
         Check(
             "solver against the bathtub at the buildings",
             "share of the buildings wet on some rung whose solver wall depth exceeds the "
@@ -635,6 +869,8 @@ def main() -> int:
         "wetting_level_at_or_below": distribution,
         "hazard_levels_above_top_rung": above_top,
         "solver_level_above_boundary_peak": overshoot,
+        "floodplain": fpl_cmp,
+        "floodplain_sources": fpl_prov,
         "falls": {
             "buildings": n_falls,
             "largest_m": round(float(ladder.largest_fall_m().max()), 3),
@@ -657,6 +893,8 @@ def main() -> int:
         sandy_motf,
         word(record_passed),
     )
+    if fpl_maps:
+        figs.append(floodplain_figure(fpl_maps, fpl_cmp, peaks, word(record_passed)))
 
     inventory = [
         "Rain route (step 1). A run's peak water level on the 5 m cells (zsmax.tif) becomes "
@@ -705,11 +943,8 @@ def main() -> int:
         "wet in MOTF and never wet in the model "
         f"(median cell bed level {patch['zb_median_m'] if patch else 'n/a'} "
         "m NAVD88). Reported, not judged (the plan sets no limit for it).",
-        "The solver's peak level on the wet land cells read stands above the boundary peak by "
-        "a median of "
-        + ", ".join(f"{v['median_m']} m at {k} m" for k, v in overshoot.items())
-        + f"; on the top rung run, {overshoot[f'{peaks[-1]:g}']['cells_above_0_1m']} cells stand "
-        "more than 0.10 m above it (coastal_questions.md, Q31).",
+        overshoot_note(overshoot, peaks),
+        *floodplain_notes(fpl_cmp),
         "Still water only; waves excluded. Screening grade.",
         DISCLAIMER,
     ]
@@ -729,6 +964,7 @@ def main() -> int:
             Input.of(OUT, root=paths.ROOT),
             Input.of(RAIN_BUILDINGS, root=paths.ROOT),
             Input.of(RAIN_PAGE, root=paths.ROOT),
+            *fpl_inputs,
         ],
         parameters=params,
         numbers=numbers,
@@ -903,7 +1139,7 @@ def figures(
             if k == "central":
                 ax.text(z, top * 0.97, f" {t}-y\n {z:.2f} m", fontsize=8, color="#c0392b", va="top")
     ax.axvline(ladder.top_m, color="#555", lw=0.8)
-    ax.text(ladder.top_m, top * 0.55, "top rung ", ha="right", fontsize=8, color="#555")
+    ax.text(ladder.top_m, top * 0.75, " top\n rung", ha="left", fontsize=8, color="#555")
     from matplotlib.lines import Line2D
 
     ax.legend(
@@ -1033,6 +1269,75 @@ def figures(
         fig.tight_layout(rect=(0, bottom, 1, 0.96))
         out.append(_save_fig(fig, "sandy_buildings.png"))
     return out
+
+
+def floodplain_figure(maps: dict, cmp: dict, peaks: list[float], verdict: str) -> str:
+    """Two panels (1% and 0.2%): model wet only, FEMA's area only, both; cells not read pale."""
+    plt = _plt()
+    from matplotlib import colors
+    from matplotlib.patches import Patch
+
+    from flood_lab.domain import GRID
+
+    palette = ["#ffffff", "#ececec", "#e67e22", "#9ccf9a", "#1f5fbf"]
+    cmap = colors.ListedColormap(palette)
+    names = {"one_pct": "1%", "point_two_pct": "0.2%"}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 7.6))
+    extent = (0, GRID.width * GRID.cell / 1000, 0, GRID.height * GRID.cell / 1000)
+    for ax, key in zip(axes, ("one_pct", "point_two_pct"), strict=True):
+        if key not in maps:
+            ax.set_axis_off()
+            continue
+        model, fema, read = maps[key]
+        cls = np.where(~read, 1, 0)
+        cls = np.where(model & ~fema, 2, cls)
+        cls = np.where(fema & ~model, 3, cls)
+        cls = np.where(model & fema, 4, cls)
+        ax.imshow(cls, cmap=cmap, vmin=-0.5, vmax=4.5, extent=extent, interpolation="nearest")
+        c = cmp["compared"][key]
+        ax.set_title(
+            f"FEMA preliminary {names[key]} area against the model at {c['level_m']:.2f} m\n"
+            f"(low source, {c['return_period_y']}-year): hit rate {c['hit_rate']:.2f}, "
+            f"false-alarm share {c['false_alarm_share']:.2f}, CSI {c['csi']:.2f}",
+            fontsize=9.5,
+        )
+        ax.set_xlabel("km east of the square's west edge")
+        ax.set_aspect("equal")
+    axes[0].set_ylabel("km north of the square's south edge")
+    fig.legend(
+        handles=[
+            Patch(color=palette[4], label="wet in both"),
+            Patch(color=palette[2], label="model wet only"),
+            Patch(color=palette[3], label="FEMA's area only"),
+            Patch(
+                color=palette[1], label="not read (mostly roofed, water from the start, open water)"
+            ),
+        ],
+        loc="upper center",
+        ncol=4,
+        fontsize=8.5,
+        bbox_to_anchor=(0.5, 0.95),
+        frameon=False,
+    )
+    fig.suptitle(
+        "Model wet area (still water) against FEMA's preliminary flood hazard zones", fontsize=11
+    )
+    bottom = _footer(
+        fig,
+        [
+            "Sources: SFINCS 2.5.0 on the F3 model (USGS 3DEP 1 m lidar, 5 m cells); FEMA "
+            "Prelim_NFHL flood hazard zones (S_FLD_HAZ_AR, DFIRM_ID "
+            f"{', '.join(cmp['dfirm_id'])}; 2015 preliminary map by inference from the study id); "
+            "hazard levels from hazard_band() (low: FEMA preliminary K-49). Depth per 5 m cell "
+            "interpolated between rungs; wet at 0.05 m.",
+            _rungs_line(peaks) + ". FEMA's levels include waves (VE zones, wave setup and "
+            f"runup; VE is {cmp['ve_share_of_one_pct_area']:.0%} of the 1% area); the model is "
+            "still water.",
+            f"Verdict C9: {verdict}. Screening grade. " + DISCLAIMER,
+        ],
+    )
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=bottom + 0.07, wspace=0.15)
+    return _save_fig(fig, "floodplain.png")
 
 
 if __name__ == "__main__":

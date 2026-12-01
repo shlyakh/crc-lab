@@ -2,12 +2,12 @@
  "checks": [
   {
    "name": "rungs used (count of 11)",
-   "note": "unit: rungs; used 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m NAVD88; not finished: 6, 6.5 m (re-run `just flood-c9` when they are in)",
-   "passed": null,
+   "note": "unit: rungs; used 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5 m NAVD88",
+   "passed": true,
    "proposed": false,
    "rule": "the eleven rungs of the plan (nine of Scope A, 1.5 to 5.5 m, and the two of D2, 6.0 and 6.5 m) have finished; with fewer, the transfer functions hold at the top rung run and this check is not judged (plan C9)",
    "threshold": 11,
-   "value": 9
+   "value": 11
   },
   {
    "name": "rain route takes coastal runs unchanged",
@@ -46,22 +46,31 @@
    "value": 0.0012
   },
   {
-   "name": "City 1% and 0.2% floodplains",
-   "note": "unit: share of the floodplain's area. Not judged: neither floodplain layer is in the cache (searched data/cache/flood, src/flood_lab/facts, src/flood_lab/sources; site/flood/data/city_flood_maps holds the City's stormwater maps, rain only) and this stage fetches nothing. Levels to compare at: 3.422 m and 4.367 m NAVD88. Needed: NYC Open Data: 'Sea Level Rise Maps (2020s 100-year Floodplain)', NYC Office of Long Term Planning and Sustainability / NYC Mayor's Office of Climate and Environmental Justice (the City's FEMA 2015 preliminary FIRM 1% annual-chance floodplain); NYC Open Data: 'Sea Level Rise Maps (2020s 500-year Floodplain)', same publisher (the 0.2% annual-chance floodplain); or FEMA: the 2015 Preliminary FIRM database for New York City (Kings and New York counties, S_FLD_HAZ_AR zones A, AE, VE and shaded X), FEMA Map Service Center, as the official source behind both",
-   "passed": null,
+   "name": "FEMA 1% area (hit rate)",
+   "note": "unit: share of FEMA's wet cells (5 m cells read as C2 reads them, open water excluded); level 3.422 m NAVD88, depth interpolated between rungs [3.0, 3.5] m; false-alarm share 0.0999, critical success index 0.8805; cells wet in the model 49718, in FEMA's area 45855, both 44749",
+   "passed": true,
    "proposed": true,
-   "rule": "hit rate of the model's wet area at the rungs nearest the low source's 100- and 500-year levels (FEMA preliminary) against the City's 1% and 0.2% annual-chance floodplains, at least 0.7 each (plan C9)",
+   "rule": "hit rate of the model's wet cells at the low source's 100-year level against FEMA's preliminary 1% annual-chance area, at least 0.7 (plan C9 [P])",
    "threshold": 0.7,
-   "value": null
+   "value": 0.9759
+  },
+  {
+   "name": "FEMA 0.2% area (hit rate)",
+   "note": "unit: share of FEMA's wet cells (5 m cells read as C2 reads them, open water excluded); level 4.367 m NAVD88, depth interpolated between rungs [4.0, 4.5] m; false-alarm share 0.0762, critical success index 0.7605; cells wet in the model 72006, in FEMA's area 81988, both 66522",
+   "passed": true,
+   "proposed": true,
+   "rule": "hit rate of the model's wet cells at the low source's 500-year level against FEMA's preliminary 0.2% annual-chance area, at least 0.7 (plan C9 [P])",
+   "threshold": 0.7,
+   "value": 0.8114
   },
   {
    "name": "solver against the bathtub at the buildings",
-   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 1, '4': 5, '4.5': 20, '5': 6, '5.5': 58}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 0, '4': 5, '4.5': 6, '5': 3, '5.5': 3}",
+   "note": "unit: share of buildings. Not judged: the plan sets no limit for buildings (step 7 is a cross-check) and the measure mixes two effects the bathtub cannot bound at 1 m: pixels the 1 m bathtub does not reach (cut off by a curb or wall narrower than a 5 m cell) and the solver's level standing above the boundary peak on the high rungs (coastal_questions.md, Q31). Count per rung: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 1, '4': 5, '4.5': 20, '5': 6, '5.5': 58, '6': 94, '6.5': 146}; of which the bathtub is dry at the walls: {'1.5': 0, '2': 1, '2.5': 0, '3': 0, '3.5': 0, '4': 5, '4.5': 6, '5': 3, '5.5': 3, '6': 12, '6.5': 18}",
    "passed": null,
    "proposed": true,
    "rule": "share of the buildings wet on some rung whose solver wall depth exceeds the bathtub's by more than 0.10 m (C4's tolerance) on any rung; reported beside a proposed 1% [P]",
    "threshold": 0.01,
-   "value": 0.06092
+   "value": 0.09012
   },
   {
    "name": "table reproducible",
@@ -82,19 +91,20 @@
    "value": 0
   }
  ],
- "created_at": "2026-12-01T12:13:58Z",
+ "created_at": "2026-12-01T12:56:52Z",
  "figures": [
   "docs/flood/figures/c9/wetting_map.png",
   "docs/flood/figures/c9/wetting_histogram.png",
   "docs/flood/figures/c9/wet_per_rung.png",
-  "docs/flood/figures/c9/sandy_buildings.png"
+  "docs/flood/figures/c9/sandy_buildings.png",
+  "docs/flood/figures/c9/floodplain.png"
  ],
  "id": "c9",
  "inputs": [
   {
-   "bytes": 1392520,
+   "bytes": 1482027,
    "path": "site/flood/data/coastal/buildings/transfer_functions.csv",
-   "sha256": "4f3c28d144a8c97daca457683f2f4624dc8f65a3910c310abba05d231543a4f4",
+   "sha256": "d8bd1f146e06939d74a4a47eb970943f138fbc6204e1ac69f6278d87fa317878",
    "url": ""
   },
   {
@@ -104,10 +114,52 @@
    "url": ""
   },
   {
-   "bytes": 359647,
+   "bytes": 359826,
    "path": "site/flood/data/page.json",
-   "sha256": "6c45e68a2e8be5dcafe807023b30e68ff25b4bad67b4af5d010e3b3027a4a212",
+   "sha256": "7f65cad2a851cb5c939fa4916af006f01021a351e0a5d8760f2d7beba20d0772",
    "url": ""
+  },
+  {
+   "bytes": 7014,
+   "path": "data/cache/flood/coastal/floodplain/provenance.json",
+   "sha256": "6860e7de0fd77bb9ea084ef8165ee27daa686434150937624dc40d936bf01716",
+   "url": ""
+  },
+  {
+   "bytes": 1003261,
+   "path": "data/cache/flood/coastal/floodplain/floodplain_prelim_nfhl_flood_haz_zones_square.geojson",
+   "sha256": "f072e962a7bb3dea61e9bfc79292c17f6de70f09e1ff3916830e96f01b6d5f77",
+   "url": ""
+  },
+  {
+   "bytes": 8849978,
+   "path": "data/cache/flood/coastal/floodplain/raw_fema_prelim_nfhl_flood_haz_zones_bbox.geojson",
+   "sha256": "f74e934dfb0a688b7c23e17535cddee2056e611db70a152b10caae161a020dd7",
+   "url": "https://hazards.fema.gov/arcgis/rest/services/PrelimPending/Prelim_NFHL/MapServer/21/query?where=1%3D1&geometry=-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%2C40.72299088502221&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson&resultRecordCount=1000"
+  },
+  {
+   "bytes": 288322,
+   "path": "data/cache/flood/coastal/floodplain/floodplain_effective_nfhl_flood_haz_zones_square.geojson",
+   "sha256": "2cf6b2472cc89023688e5fcc2289050ac87306d0bf207b86c8aecce90b08bb6e",
+   "url": ""
+  },
+  {
+   "bytes": 2633095,
+   "path": "data/cache/flood/coastal/floodplain/raw_fema_effective_nfhl_flood_haz_zones_bbox.geojson",
+   "sha256": "41a6aa9eef38c864b0f1d6c498c43f5f28aba2b52b54ef0cd0b8e203e31c7646",
+   "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?where=1%3D1&geometry=-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%2C40.72299088502221&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson&resultRecordCount=1000"
+  },
+  {
+   "bytes": 257551,
+   "path": "data/cache/flood/coastal/floodplain/floodplain_nyc2020s500_square.geojson",
+   "sha256": "010d4b4c604e2e15647ddcc1b654dc36cdb847d7908ff7f00231db527ec496b3",
+   "url": ""
+  },
+  {
+   "bytes": 191900,
+   "path": "data/cache/flood/coastal/floodplain/raw_nyc_aqw3-vugz_2020s_500yr_bbox.geojson",
+   "sha256": "1e68052937b805a79742d8f2d5b4e14bb97338f9fbb8530f7e0c008b2ae4ecda",
+   "url": "https://data.cityofnewyork.us/resource/aqw3-vugz.geojson?$where=within_box%28the_geom%2C40.72299088502221%2C-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%29&$limit=50000"
   }
  ],
  "notes": [
@@ -120,7 +172,11 @@
   "Coastal and rain depths at a building are the same measure here (rule D-1), unlike the substations.",
   "Sandy: the replay's wall depths by the same rule; FEMA's Sandy depth grid (MOTF) read at the same band pixels (feet to metres; nodata inside its window counted dry; buildings whose band leaves the window not compared).",
   "Sandy against MOTF at the buildings: 184 wet in both, 306 wet in MOTF only, 7 in the replay only; 218 of the MOTF-only buildings lie within 0.6 km of the largest patch C2 found wet in MOTF and never wet in the model (median cell bed level 2.69 m NAVD88). Reported, not judged (the plan sets no limit for it).",
-  "The solver's peak level on the wet land cells read stands above the boundary peak by a median of 0.004 m at 1.5 m, 0.004 m at 2 m, 0.008 m at 2.5 m, 0.006 m at 3 m, 0.006 m at 3.5 m, 0.007 m at 4 m, 0.006 m at 4.5 m, 0.006 m at 5 m, 0.026 m at 5.5 m; on the top rung run, 4246 cells stand more than 0.10 m above it (coastal_questions.md, Q31).",
+  "The solver's peak level on the wet land cells read, less the boundary peak, on the top rungs run: 5.5 m: 4246 cells more than 0.10 m above, median 0.026 m, 99th percentile 0.162 m; 6 m: 5597 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.211 m; 6.5 m: 7260 cells more than 0.10 m above, median 0.034 m, 99th percentile 0.206 m. Over these rungs the count of cells more than 0.10 m above rises with every rung, the median does not fall and the 99th percentile does not rise steadily. Lower rungs are in numbers.solver_level_above_boundary_peak (coastal_questions.md, Q31).",
+  "Step 6 compares with FEMA's preliminary flood hazard zones (Prelim_NFHL service, layer S_FLD_HAZ_AR, DFIRM_ID 360497, source 360497_STUDY4). The layer's metadata carries no date; that it is the 2015 preliminary map for New York City is an inference from the study id. Base flood elevations (STATIC_BFE) are in NAVD88 Feet; ranges by zone, ft: {'AE': [11.0, 13.0], 'VE': [13.0, 15.0]}.",
+  "FEMA's zones include wave effects (VE zones; base flood elevations include wave setup and runup) while the model is still water, so FEMA's 1% area is expected to be the larger. VE is 51.5% of FEMA's 1% area in the square (1422965 of 2760199 m2).",
+  "The effective map (NFHL, the map in force) has 3178765 m2 of 1% annual-chance area (zones ['AE', 'X'], vertical datum ['NGVD29']) in the square; it is read only to state that, not compared.",
+  "The City's 'Future Floodplain 2020s' 500-year layer (NYC Open Data aqw3-vugz, 2013, with 11 inches of sea-level rise) is in the cache for reference only and is not judged against. The City's '2020s 100-year' layer is no longer in the NYC Open Data catalogue.",
   "Still water only; waves excluded. Screening grade.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
@@ -139,15 +195,15 @@
    "6.5": 2071
   },
   "buildings": {
-   "dry_at_top_rung": 16256,
+   "dry_at_top_rung": 15609,
    "in_exposures": 17744,
    "left_out_by_reason": {
     "no footprint of the hazard's set (F3/F4 select footprints by another rule)": 7,
     "wall band has no readable pixel in the runs (F4 'buildings_not_read')": 53
    },
    "loss_stage_groups": {
-    "no structure curve, dry on every rung run": 749,
-    "no structure curve, wet at some rung (C10 leaves out, A-12)": 101
+    "no structure curve, dry on every rung run": 716,
+    "no structure curve, wet at some rung (C10 leaves out, A-12)": 134
    },
    "rain_page": {
     "count": 17744,
@@ -167,6 +223,141 @@
    "buildings": 0,
    "largest_m": 0.0
   },
+  "floodplain": {
+   "area_m2": {
+    "one_pct": 2760199,
+    "one_pct_ve": 1422965,
+    "open_water": 504882,
+    "point_two_pct": 4061977
+   },
+   "available": true,
+   "bfe_range_ft_by_zone": {
+    "AE": [
+     11.0,
+     13.0
+    ],
+    "VE": [
+     13.0,
+     15.0
+    ]
+   },
+   "bfe_units": [
+    "NAVD88 Feet"
+   ],
+   "cells_read": 381517,
+   "compared": {
+    "one_pct": {
+     "cells_read": 381517,
+     "csi": 0.8805,
+     "false_alarm_share": 0.0999,
+     "false_alarms": 4969,
+     "fema_wet": 45855,
+     "hit_rate": 0.9759,
+     "hits": 44749,
+     "level_m": 3.422,
+     "misses": 1106,
+     "model_wet": 49718,
+     "return_period_y": 100,
+     "rungs_interpolated": [
+      3.0,
+      3.5
+     ]
+    },
+    "point_two_pct": {
+     "cells_read": 381517,
+     "csi": 0.7605,
+     "false_alarm_share": 0.0762,
+     "false_alarms": 5484,
+     "fema_wet": 81988,
+     "hit_rate": 0.8114,
+     "hits": 66522,
+     "level_m": 4.367,
+     "misses": 15466,
+     "model_wet": 72006,
+     "return_period_y": 500,
+     "rungs_interpolated": [
+      4.0,
+      4.5
+     ]
+    }
+   },
+   "dfirm_id": [
+    "360497"
+   ],
+   "effective": {
+    "layer": "coastal/floodplain/floodplain_effective_nfhl_flood_haz_zones_square.geojson",
+    "one_pct_area_m2": 3178765,
+    "source_cit": [
+     "360497_FIS1"
+    ],
+    "v_datum": [
+     "NGVD29"
+    ],
+    "zones": [
+     "AE",
+     "X"
+    ]
+   },
+   "layer": "coastal/floodplain/floodplain_prelim_nfhl_flood_haz_zones_square.geojson",
+   "source_cit": [
+    "360497_STUDY4"
+   ],
+   "ve_share_of_one_pct_area": 0.5155
+  },
+  "floodplain_sources": [
+   {
+    "bytes": 1003261,
+    "file": "floodplain_prelim_nfhl_flood_haz_zones_square.geojson",
+    "sha256": "f072e962a7bb3dea61e9bfc79292c17f6de70f09e1ff3916830e96f01b6d5f77",
+    "sha256_matches_file": true
+   },
+   {
+    "bytes": 8849978,
+    "file": "raw_fema_prelim_nfhl_flood_haz_zones_bbox.geojson",
+    "label": "PRELIMINARY (Prelim_NFHL service)",
+    "layer_name": "Preliminary Flood Hazard Zones",
+    "publisher": "FEMA (hazards.fema.gov ArcGIS services)",
+    "retrieved_utc": "2026-12-01T12:19:25Z",
+    "sha256": "f74e934dfb0a688b7c23e17535cddee2056e611db70a152b10caae161a020dd7",
+    "sha256_matches_file": true,
+    "url": "https://hazards.fema.gov/arcgis/rest/services/PrelimPending/Prelim_NFHL/MapServer/21/query?where=1%3D1&geometry=-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%2C40.72299088502221&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson&resultRecordCount=1000"
+   },
+   {
+    "bytes": 288322,
+    "file": "floodplain_effective_nfhl_flood_haz_zones_square.geojson",
+    "sha256": "2cf6b2472cc89023688e5fcc2289050ac87306d0bf207b86c8aecce90b08bb6e",
+    "sha256_matches_file": true
+   },
+   {
+    "bytes": 2633095,
+    "file": "raw_fema_effective_nfhl_flood_haz_zones_bbox.geojson",
+    "label": "EFFECTIVE NFHL - not preliminary",
+    "layer_name": "Flood Hazard Zones",
+    "publisher": "FEMA (hazards.fema.gov ArcGIS services)",
+    "retrieved_utc": "2026-12-01T12:19:28Z",
+    "sha256": "41a6aa9eef38c864b0f1d6c498c43f5f28aba2b52b54ef0cd0b8e203e31c7646",
+    "sha256_matches_file": true,
+    "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?where=1%3D1&geometry=-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%2C40.72299088502221&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson&resultRecordCount=1000"
+   },
+   {
+    "bytes": 257551,
+    "file": "floodplain_nyc2020s500_square.geojson",
+    "sha256": "010d4b4c604e2e15647ddcc1b654dc36cdb847d7908ff7f00231db527ec496b3",
+    "sha256_matches_file": true
+   },
+   {
+    "bytes": 191900,
+    "dataset_id": "aqw3-vugz",
+    "file": "raw_nyc_aqw3-vugz_2020s_500yr_bbox.geojson",
+    "publisher": "Mayor's Office of Climate and Environmental Justice (MOCEJ)",
+    "retrieved_utc": "2026-12-01T12:19:18Z",
+    "rowsUpdatedAt_utc": "2013-07-23T21:20:31+00:00",
+    "sha256": "1e68052937b805a79742d8f2d5b4e14bb97338f9fbb8530f7e0c008b2ae4ecda",
+    "sha256_matches_file": true,
+    "title": "Future Floodplain 2020s",
+    "url": "https://data.cityofnewyork.us/resource/aqw3-vugz.geojson?$where=within_box%28the_geom%2C40.72299088502221%2C-73.98815178745112%2C40.686537163466184%2C-73.94025040581458%29&$limit=50000"
+   }
+  ],
   "grid": {
    "compared_with": "f4/runs/ds_1h_10y",
    "differ": [],
@@ -185,13 +376,11 @@
      4508500.0
     ]
    },
-   "runs": 10
+   "runs": 12
   },
   "hazard_levels_above_top_rung": {
    "central": [],
-   "high": [
-    "1000"
-   ],
+   "high": [],
    "low": []
   },
   "hazard_levels_m": {
@@ -220,9 +409,11 @@
    4.0,
    4.5,
    5.0,
-   5.5
+   5.5,
+   6.0,
+   6.5
   ],
-  "rungs_used_of": "9 of 11 rungs",
+  "rungs_used_of": "11 of 11 rungs",
   "sandy_replay": {
    "against_motf": {
     "buildings_compared": 17684,
@@ -303,6 +494,18 @@
     "median_m": 0.026,
     "p99_m": 0.162,
     "wet_cells": 98401
+   },
+   "6": {
+    "cells_above_0_1m": 5597,
+    "median_m": 0.034,
+    "p99_m": 0.211,
+    "wet_cells": 108928
+   },
+   "6.5": {
+    "cells_above_0_1m": 7260,
+    "median_m": 0.034,
+    "p99_m": 0.206,
+    "wet_cells": 117789
    }
   },
   "wet_per_rung": {
@@ -314,7 +517,9 @@
    "4": 338,
    "4.5": 772,
    "5": 1131,
-   "5.5": 1428
+   "5.5": 1428,
+   "6": 1730,
+   "6.5": 2075
   },
   "wetting_level_at_or_below": {
    "central": {
@@ -325,7 +530,7 @@
    "high": {
     "10": 182,
     "100": 765,
-    "1000": 1428
+    "1000": 1764
    },
    "low": {
     "10": 83,
@@ -457,15 +662,15 @@
     ],
     [
      6.0,
-     null,
+     1730,
      1771,
-     null
+     94
     ],
     [
      6.5,
-     null,
+     2075,
      2071,
-     null
+     146
     ]
    ]
   }

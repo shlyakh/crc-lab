@@ -162,3 +162,45 @@ def test_wet_counts_in_the_band_use_the_rain_rule_and_agree_with_its_deepest_pix
     np.testing.assert_allclose(deepest, aa.building_wall_depths(depth, bld, fps))
     assert wet[0] == 1
     assert wet[1] == int(((labels == 2) & (depth >= cb.DRY_M)).sum()) > 20
+
+
+# --- step 6: FEMA's flood hazard areas ---------------------------------------------------------
+
+
+def test_fema_zone_sets_follow_the_one_and_point_two_percent_rules():
+    import pandas as pd
+
+    from flood_lab.coastal import floodplain as fp
+
+    frame = pd.DataFrame(
+        {
+            "FLD_ZONE": ["AE", "VE", "X", "X", "OPEN WATER", "AE"],
+            "SFHA_TF": ["T", "T", "F", "F", "F", "F"],
+            "ZONE_SUBTY": [
+                None,
+                None,
+                fp.POINT_TWO_SUBTYPE,
+                "AREA OF MINIMAL FLOOD HAZARD",
+                None,
+                None,
+            ],
+        }
+    )
+    one, two, water = fp.zone_sets(frame)
+    assert one.tolist() == [True, True, False, False, False, False]
+    assert two.tolist() == [True, True, True, False, False, False]
+    assert water.tolist() == [False, False, False, False, True, False]
+
+
+def test_cell_depth_is_interpolated_between_rungs_and_never_extrapolated():
+    from flood_lab.coastal import floodplain as fp
+
+    a, b = np.array([0.0, 0.2]), np.array([0.1, 0.6])
+    d, used = fp.depth_at_level(3.25, [3.0, 3.5], [a, b])
+    np.testing.assert_allclose(d, [0.05, 0.4])
+    assert used == [3.0, 3.5]
+    d, used = fp.depth_at_level(3.5, [3.0, 3.5], [a, b])
+    np.testing.assert_allclose(d, b)
+    assert used == [3.5]
+    with pytest.raises(ValueError, match="outside"):
+        fp.depth_at_level(3.6, [3.0, 3.5], [a, b])
