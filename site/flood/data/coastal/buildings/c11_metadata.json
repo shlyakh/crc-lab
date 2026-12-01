@@ -14,5 +14,5 @@
   }
  },
  "generated_by":"python -m flood_lab.checks.c11_buildings_combined",
- "hazard_sources":"The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P])."
+ "hazard_sources":"The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another."
 }

@@ -1,156 +1,189 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "rungs used (count of 11)",
    "note": "unit: rungs; used 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5 m NAVD88",
    "passed": true,
    "proposed": false,
    "rule": "C9's transfer functions use all eleven rungs (nine of Scope A and the two of D2); with fewer, levels above the top rung run are held there and counted",
    "threshold": 11,
+   "unit": "rungs",
    "value": 11
   },
   {
+   "figures": [],
    "name": "drawn return levels inside the CHS 95% limit",
-   "note": "unit: m (largest gap; limit the smallest half-width, CHS 95% limit less mean); largest gap on each source: central_gauge 0.0053 m, central 0.0053 m, low 0.0406 m, high 0.0065 m",
+   "note": "unit: m (largest gap; limit the smallest half-width, CHS 95% limit less mean); largest gap on each source: gauge_record 0.0018 m, central_gauge 0.0053 m, central 0.0053 m, low 0.0406 m, high 0.0065 m",
    "passed": true,
    "proposed": false,
    "rule": "the drawn years' T-year level (Hazen plotting position) on the central curve differs from the curve by less than the CHS 95% limit's distance from the mean at 10, 50, 100 and 500 years (plan C10)",
    "threshold": 0.7201,
+   "unit": "m",
    "value": 0.0053
   },
   {
+   "figures": [],
    "name": "table against CRC integration",
-   "note": "unit: share of the total; per source: central_gauge +0.00023, central +0.00021, low +0.00748, high +0.00171",
+   "note": "unit: share of the total; per source: gauge_record +0.00319, central_gauge +0.00023, central +0.00021, low +0.00748, high +0.00171",
    "passed": true,
    "proposed": true,
    "rule": "expected annual loss of the year table equals the sum over buildings of the expectation of each building's depth-frequency curve (cf.QuantileCurve, completed) through its curve, within 1% of the total, for each hazard source (plan C10)",
    "threshold": 0.01,
+   "unit": "share of the total (USD per USD)",
    "value": 0.00748
   },
   {
+   "figures": [],
    "name": "every building of the rain sums is in the coastal sums or a named group",
    "note": "unit: buildings; rain sums 16827, coastal sums 16834; rain-sum buildings left out of the coastal sums by reason: none",
    "passed": true,
    "proposed": false,
    "rule": "buildings in the rain study's sums that are neither in the coastal sums nor in a named 'left out' group (plan C10)",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "no building in the sums wets below the foreshore level",
    "note": "unit: buildings, of 1782 with a loss on some rung; foreshore level 1.292 m NAVD88; by rule D-1 alone 2; deepest pixel with the cut 0; listed: none",
    "passed": true,
    "proposed": false,
    "rule": "buildings in the coastal sums whose wetting level lies below the foreshore level (NOAA's 1.01-year level at The Battery at 2026 sea level; decisions D5 and D7)",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "coastal functions present in the curve library",
    "note": "unit: functions, of 16 named; the coastal V table (step 7) lacks 0 of 16",
    "passed": true,
    "proposed": false,
    "rule": "functions the coastal A table names that SPHERE's flBldgDmgFn.csv lacks (plan C10 stop)",
    "threshold": 0,
+   "unit": "functions",
    "value": 0
   },
   {
+   "figures": [],
    "name": "SPHERE and FEMA's library agree",
    "note": "unit: functions or rows; compared 22 functions",
    "passed": true,
    "proposed": false,
    "rule": "functions the coastal A and V tables name, present in both SPHERE's flBldgDmgFn.csv and FEMA's flBldgStructDmgFn.csv, whose 1 ft values differ; and table rows whose values differ from FEMA's library",
    "threshold": 0,
+   "unit": "functions or rows",
    "value": 0
   },
   {
+   "figures": [],
    "name": "rain curves reproduced by FAST's riverine rule",
    "note": "unit: buildings, of 17744; curves.yaml points equal SPHERE's for 32 of 32 shared curves",
    "passed": true,
    "proposed": false,
    "rule": "buildings whose curve_id in exposures.csv differs from FAST's riverine assignment re-run here (the rain study's rule C-2, which the coastal rule extends)",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "value without a curve",
    "note": "unit: share of value (all buildings with a value); judged on the district's value as decided on 1 Dec 2026 (coastal_questions.md Q36). Left out as 'no structure curve (A-12) and wet': 125 buildings, 916.1 million USD",
    "passed": true,
    "proposed": false,
    "rule": "share of the replacement value of the district's buildings that has no structure curve (plan C10 stop above 5%)",
    "threshold": 0.05,
+   "unit": "share of value",
    "value": 0.04186
   },
   {
+   "figures": [],
    "name": "value without a curve among buildings the water reaches",
    "note": "unit: share of value (buildings wet on some rung). Not judged: the plan's stop names the share of value, judged on the district's (check above; decided on 1 Dec 2026, coastal_questions.md Q36); this narrower share is above 5% and is shown, not judged. The buildings are left out by the rain study's named reason, as rain does",
    "passed": null,
    "proposed": true,
    "rule": "share of the replacement value of the buildings wet on some rung that has no structure curve, beside the plan's 5%",
    "threshold": 0.05,
+   "unit": "share of value",
    "value": 0.0865
   },
   {
+   "figures": [],
    "name": "loss does not fall as the level rises",
    "note": "unit: buildings, of 1782 with a loss",
    "passed": true,
    "proposed": false,
    "rule": "buildings whose loss falls by more than 1e-06 USD between levels 0.01 m apart from 0 m to the top rung + 1 m (plan C10 test)",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "loss is 0 below the wetting level",
    "note": "unit: buildings; grid step 0.01 m",
    "passed": true,
    "proposed": false,
    "rule": "buildings with a loss at a level below their wetting level (plan C10 test)",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "table reproducible",
    "note": "unit: buildings that differ",
    "passed": true,
    "proposed": false,
    "rule": "the central year table computed twice is identical at every building and year",
    "threshold": 0,
+   "unit": "buildings",
    "value": 0
   },
   {
+   "figures": [],
    "name": "levels above the top rung (held, counted)",
-   "note": "unit: years of 1,000. Not judged: a count, not a rule; levels above the top rung (6.5 m) are held there; share of each source's expected annual loss from them: central_gauge 0.0000, central 0.0000, low 0.0000, high 0.0000. On the top rungs the solver's water stands above the boundary peak in places (coastal_questions.md Q31, Q42, Q47); not corrected",
+   "note": "unit: years of 1,000. Not judged: a count, not a rule; levels above the top rung (6.5 m) are held there; share of each source's expected annual loss from them: gauge_record 0.0000, central_gauge 0.0000, central 0.0000, low 0.0000, high 0.0000. On the top rungs the solver's water stands above the boundary peak in places (coastal_questions.md Q31, Q42, Q47); not corrected",
    "passed": null,
    "proposed": false,
    "rule": "drawn years whose level lies above the top rung run; their depths are held at the top rung (plan C9 step 4)",
    "threshold": 0,
+   "unit": "years of 1,000",
    "value": {
     "central": 0,
     "central_gauge": 0,
+    "gauge_record": 0,
     "high": 0,
     "low": 0
    }
   },
   {
+   "figures": [],
    "name": "rain building figure on the page equals the rain study's",
    "note": "unit: USD (the page rounds to 0.1 USD)",
    "passed": true,
    "proposed": false,
    "rule": "the page's rain building expected annual loss against site/flood/data/f6/metrics.json (rain results must not change)",
    "threshold": 0.1,
+   "unit": "USD",
    "value": 0.0037
   },
   {
+   "figures": [],
    "name": "rain results on disk unchanged",
    "note": "unit: files changed, of 17; changed: none",
    "passed": true,
    "proposed": false,
    "rule": "SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check (plan: rain results must not change)",
    "threshold": 0,
+   "unit": "files changed",
    "value": 0
   }
  ],
- "created_at": "2026-12-01T14:29:02Z",
+ "created_at": "2026-12-01T22:08:37Z",
  "figures": [
   "docs/flood/figures/c10/exceedance.png",
   "docs/flood/figures/c10/eal_map.png",
@@ -170,6 +203,12 @@
    "bytes": 7308548,
    "path": "site/flood/data/exposures.csv",
    "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  },
+  {
+   "bytes": 101,
+   "path": "src/flood_lab/coastal/data/building_overrides.csv",
+   "sha256": "67e52e357a999696b82342278aa696b23619035ddd9cdec49e3485f76b3682db",
    "url": ""
   },
   {
@@ -228,18 +267,21 @@
   }
  ],
  "notes": [
-  "Depth at a building (decision D7, owner, 1 Dec 2026) [P]: the still-water level at the building (highest peak level of the wet wall-band pixels) less the median ground of its wall band, floored at 0, over the rain route's readable band pixels with the foreshore cut of D5 (1.292 m NAVD88); defined in c9.json (numbers.depth_rule). This is not the rain study's rule (D-1, deepest band pixel): rain and coastal building depths are not the same measure, and the page must say so (C13). District expected annual loss by depth rule, per source (D7 / deepest pixel with the cut, D5 / rule D-1 alone), USD: central, gauge below 10 years 9,276,552 / 20,933,918 / 29,365,573; central (CHS mean) 12,171,716 / 31,344,678 / 40,750,676; low (FEMA K-49, gauge below 10 years) 7,300,397 / 18,010,824 / 26,182,045; high (CHS 95% limit) 62,342,313 / 123,595,064 / 146,493,150. Onset (Q48): between the last dry and the first wet rung depth rises one for one with the level from the dry threshold to the first wet rung's depth; 346 buildings with a loss keep the linear rule there (one for one would wet the dry rung). With the plan's first, linear onset D7 gives, USD: central, gauge below 10 years 9,756,750; central (CHS mean) 12,959,955; low (FEMA K-49, gauge below 10 years) 7,808,290; high (CHS 95% limit) 63,533,459.",
-  "Hazard sources (decision D6): the band's three as C1 built them (hazard_band() unchanged; C5, C6 and the page do not move) and, for buildings only, 'central, gauge below 10 years': NOAA's gauge exceedance levels below 10 years (the low source's series, shifted to 2026 the same way) joined to the CHS mean from 10 years up. The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+  "District figure (decision D9): The district's coastal expected annual loss for buildings lies between 2.19 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 12.17 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 9.28 million. No reading is a headline (decision D9). The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another.",
+  "Gauge record alone (decision D9): decision D9 (buildings only): the GEV fitted to The Battery's annual maxima of 1927 to 2025 (99 years), each moved to 2026 sea level along the gauge's least-squares trend of annual means (stage C8's functions parametric.record_rows, sea_level_trend, at_sea_level, fit_gev; no new fit); GEV shape xi 0.150, 10-year level 1.93 m, 100-year 2.58 m NAVD88. Range 1.01 to 1,000 years: the first return period of the gauge-based sources (NOAA's first exceedance point, as the low source and 'central, gauge below 10 years'), the last of the central curve (the band's cap); a year more frequent than the first is held at the first level, one rarer than the last at the last level, as for every source (year_levels); 9 drawn years lie before its first return period and 1 beyond its last. Tabulated on 1200 nodes; largest gap to the fit at the drawn years 2.5e-06 m. Sanity check: with the read-only probe's convention (return periods clipped to 1.01 to 10,000 years) the district figure would be 2.71 million USD a year; recomputed here as a sanity check only. The difference to C10's figure comes from the drawn years rarer than C10's last return period (held at the 1,000-year level here, read up to 10,000 years by the probe) and from the tabulation.",
+  "Depth at a building (decision D7, owner, 1 Dec 2026) [P]: the still-water level at the building (highest peak level of the wet wall-band pixels) less the median ground of its wall band, floored at 0, over the rain route's readable band pixels with the foreshore cut of D5 (1.292 m NAVD88); defined in c9.json (numbers.depth_rule). This is not the rain study's rule (D-1, deepest band pixel): rain and coastal building depths are not the same measure, and the page must say so (C13). District expected annual loss by depth rule, per source (D7 / deepest pixel with the cut, D5 / rule D-1 alone), USD: gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025) 2,189,856 / 8,975,663 / 16,084,807; central, gauge below 10 years 9,276,552 / 20,933,918 / 29,365,573; central (CHS mean) 12,171,716 / 31,344,678 / 40,750,676; low (FEMA K-49, gauge below 10 years) 7,300,397 / 18,010,824 / 26,182,045; high (CHS 95% limit) 62,342,313 / 123,595,064 / 146,493,150. Onset (Q48): between the last dry and the first wet rung depth rises one for one with the level from the dry threshold to the first wet rung's depth; 346 buildings with a loss keep the linear rule there (one for one would wet the dry rung). With the plan's first, linear onset D7 gives, USD: gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025) 2,582,893; central, gauge below 10 years 9,756,750; central (CHS mean) 12,959,955; low (FEMA K-49, gauge below 10 years) 7,808,290; high (CHS 95% limit) 63,533,459.",
+  "Hazard sources (decision D6): the band's three as C1 built them (hazard_band() unchanged; C5, C6 and the page do not move) and, for buildings only, 'central, gauge below 10 years': NOAA's gauge exceedance levels below 10 years (the low source's series, shifted to 2026 the same way) joined to the CHS mean from 10 years up. The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another.",
   "Coastal building loss per synthetic year (D3): one annual-maximum still-water level per year from C6's stratified draws (same seed, same pairing with the rain years), through each building's C9 transfer function, the rain study's dry threshold and BD rules, and its Hazus structure curve as FAST assigns it for coastal A zones (D4). Every building sees the same level in a year.",
   "Curves: FAST's coastal A table holds residential occupancies only (RES1 to RES6, read from the file); other occupancies keep their riverine curve, as the Hazus 7.0 Flood Technical Manual's notes to Tables 5-3 and 5-4 say (pages 5-7 to 5-9 of the copy in the cache). FAST's own switching code (hazpy UDF.py) is not in the cache and was not read. Every function the coastal A table names is in SPHERE's library; 4 of them are not among the rain study's curves and are read from SPHERE as curves.build reads the others. The coastal A table gives RES1 of two or three storeys the riverine FIA functions (107 to 110, 112), RES1 one storey and split level without basement BCAR 658, RES1 one storey with basement the V-zone FIA function 114, RES3A/B of one or two storeys without basement BCAR 659/660, and RES3 to RES6 otherwise their riverine functions.",
-  "Years rarer than a hazard curve's last return period are held at its last level (the low source ends at 500 years); the share of loss from them is printed. Years more frequent than its first return period are held at its first level, as built (an upper bound for those years; the low source and 'central, gauge below 10 years' start at 1.01 years); decided on 1 Dec 2026 (coastal_questions.md Q39).",
-  "Transfer functions from 11 of 11 rungs: a level above the top rung (6.5 m) is held there. Years and loss affected, per source: central_gauge 0 years, 0.0% of its expected annual loss; central 0 years, 0.0% of its expected annual loss; low 0 years, 0.0% of its expected annual loss; high 0 years, 0.0% of its expected annual loss. On the top rung run the solver's water stands above the boundary peak in places (C9, coastal_questions.md Q31); top-rung depths carry that rise, not corrected.",
-  "Buildings still wet at the lowest rung under D7 (C9's one-for-one rule below it, Q30): 0; share of each source's expected annual loss from them: central, gauge below 10 years 0.0%, central (CHS mean) 0.0%, low (FEMA K-49, gauge below 10 years) 0.0%, high (CHS 95% limit) 0.0%. Buildings wet in more than half of the synthetic years, and their share: central, gauge below 10 years 0 (0.0%), central (CHS mean) 7 (33.3%), low (FEMA K-49, gauge below 10 years) 0 (0.0%), high (CHS 95% limit) 59 (82.3%).",
+  "Years rarer than a hazard curve's last return period are held at its last level (the low source ends at 500 years, the others at 1,000); the share of loss from them is printed. Years more frequent than its first return period are held at its first level, as built (an upper bound for those years; the low source, 'central, gauge below 10 years' and the gauge record alone start at 1.01 years); decided on 1 Dec 2026 (coastal_questions.md Q39).",
+  "Transfer functions from 11 of 11 rungs: a level above the top rung (6.5 m) is held there. Years and loss affected, per source: gauge_record 0 years, 0.0% of its expected annual loss; central_gauge 0 years, 0.0% of its expected annual loss; central 0 years, 0.0% of its expected annual loss; low 0 years, 0.0% of its expected annual loss; high 0 years, 0.0% of its expected annual loss. On the top rung run the solver's water stands above the boundary peak in places (C9, coastal_questions.md Q31); top-rung depths carry that rise, not corrected.",
+  "Buildings still wet at the lowest rung under D7 (C9's one-for-one rule below it, Q30): 0; share of each source's expected annual loss from them: gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025) 0.0%, central, gauge below 10 years 0.0%, central (CHS mean) 0.0%, low (FEMA K-49, gauge below 10 years) 0.0%, high (CHS 95% limit) 0.0%. Buildings wet in more than half of the synthetic years, and their share: gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025) 0 (0.0%), central, gauge below 10 years 0 (0.0%), central (CHS mean) 7 (33.3%), low (FEMA K-49, gauge below 10 years) 0 (0.0%), high (CHS 95% limit) 59 (82.3%).",
   "Salt water, sensitivity only: coastal damage ratios divided by 0.31, 0.17, 0.8, capped at 1, from an expert elicitation on transit assets, not on buildings [P].",
   "V-zone table (step 7): an upper comparison for the residential share, not a result.",
   "Sandy (step 8): loss by the same curves at the replay's wall depths and at FEMA's Sandy depth grid (MOTF) read the same way; no public loss figure for the district is held in the facts files and none was fetched.",
   "The solver's water stands above the boundary peak over part of the land on the top rungs (C9, Q31, Q42); depths there carry that rise. A stated limitation, not corrected.",
   "Rain and coastal are not added here (C11); the side-by-side table is a sanity comparison only.",
+  "Per-building overrides (decision D10): 0 overrides applied from src/flood_lab/coastal/data/building_overrides.csv; no primary source for any building has been read yet. The rain study and exposures.csv are not touched.",
   "Still water only; waves excluded. Screening grade.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
@@ -382,6 +424,61 @@
     "years_beyond_curve_end": 1,
     "years_with_loss": 231
    },
+   "gauge_record": {
+    "buildings_wet_below_lowest_rung": 0,
+    "buildings_wet_in_at_least_one_year": 126,
+    "buildings_wet_in_more_than_half_the_years": 0,
+    "crc_flagged_buildings": 0,
+    "crc_relative_difference": 0.003192154422488822,
+    "crc_wetting_level_at_curve_start_buildings": 0,
+    "curve": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+    "curve_end_y": 1000.0,
+    "eal_coastal_a_curves_usd": 1090721.4665576047,
+    "eal_crc_integration_usd": 2182887.9625695115,
+    "eal_from_years_above_top_rung_usd": 0.0,
+    "eal_riverine_curves_usd": 1099134.6114754207,
+    "eal_se_stratified_usd": 25410.49931691515,
+    "eal_usd": 2189856.0780330254,
+    "eal_with_rain_curves_usd": 2122194.935702991,
+    "loss_at_t_year_level": {
+     "10": {
+      "held_at_top_rung": false,
+      "level_m": 1.9314167430284812,
+      "loss_usd": 2908306.0918983994
+     },
+     "100": {
+      "held_at_top_rung": false,
+      "level_m": 2.5800812471183825,
+      "loss_usd": 51293399.81953445
+     },
+     "1000": {
+      "held_at_top_rung": false,
+      "level_m": 3.4832492222476477,
+      "loss_usd": 134069330.43393548
+     }
+    },
+    "one_in_t_usd": {
+     "10": 2947908.7617975185,
+     "100": 51765194.852826506,
+     "1000": 134069330.43393546
+    },
+    "res_eal_a_zone_usd": 1090721.4665576047,
+    "res_eal_v_zone_usd": 1090721.4665576047,
+    "salt": {
+     "0.17": 12219211.569670167,
+     "0.31": 6926441.649755821,
+     "0.8": 2731604.9885488544
+    },
+    "share_of_eal_from_buildings_wet_below_lowest_rung": 0.0,
+    "share_of_eal_from_buildings_wet_in_more_than_half_the_years": 0.0,
+    "share_of_eal_from_years_above_top_rung": 0.0,
+    "share_of_eal_from_years_before_curve_start": 0.0,
+    "share_of_eal_from_years_beyond_curve_end": 0.06122289577786288,
+    "years_above_top_rung": 0,
+    "years_before_curve_start": 9,
+    "years_beyond_curve_end": 1,
+    "years_with_loss": 275
+   },
    "high": {
     "buildings_wet_below_lowest_rung": 0,
     "buildings_wet_in_at_least_one_year": 1490,
@@ -493,6 +590,22 @@
     "years_with_loss": 231
    }
   },
+  "central_range": {
+   "eal_usd": {
+    "central": 12171716.438390426,
+    "central_gauge": 9276551.633200308,
+    "gauge_record": 2189856.0780330254
+   },
+   "highest": "central",
+   "lowest": "gauge_record",
+   "rule": "decision D9 (owner, 1 Dec 2026): the district's coastal figure for buildings is the range across the central readings, not one headline",
+   "sentence": "The district's coastal expected annual loss for buildings lies between 2.19 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 12.17 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 9.28 million. No reading is a headline (decision D9).",
+   "sources": [
+    "gauge_record",
+    "central_gauge",
+    "central"
+   ]
+  },
   "curves": {
    "assigned_from": {
     "coastal A": 14507,
@@ -589,18 +702,21 @@
    "d7": {
     "central": 12171716.438390426,
     "central_gauge": 9276551.633200308,
+    "gauge_record": 2189856.0780330254,
     "high": 62342313.07271354,
     "low": 7300397.119828812
    },
    "d7_linear_onset": {
     "central": 12959955.258541908,
     "central_gauge": 9756750.35164263,
+    "gauge_record": 2582892.917884066,
     "high": 63533459.1099194,
     "low": 7808290.469776185
    },
    "deepest_d5": {
     "central": 31344677.9904517,
     "central_gauge": 20933917.876163352,
+    "gauge_record": 8975662.634347761,
     "high": 123595064.42709434,
     "low": 18010824.155165374
    },
@@ -609,6 +725,7 @@
    "rule_d1": {
     "central": 40750675.68761462,
     "central_gauge": 29365572.93330991,
+    "gauge_record": 16084807.150232997,
     "high": 146493150.07352987,
     "low": 26182044.748156205
    },
@@ -682,6 +799,38 @@
        "eal_usd": 343315.4885700177,
        "share_of_eal": 0.037008955713813844,
        "wetting_level_m": 1.926
+      }
+     ],
+     "gauge_record": [
+      {
+       "LocNumber": "B-3426946",
+       "eal_usd": 922961.90931502,
+       "share_of_eal": 0.4214714923841223,
+       "wetting_level_m": 1.695
+      },
+      {
+       "LocNumber": "B-3395503",
+       "eal_usd": 208920.91698941216,
+       "share_of_eal": 0.09540394872756632,
+       "wetting_level_m": 1.858
+      },
+      {
+       "LocNumber": "B-3335134",
+       "eal_usd": 170197.84328213162,
+       "share_of_eal": 0.07772101782826155,
+       "wetting_level_m": 1.892
+      },
+      {
+       "LocNumber": "B-3335178",
+       "eal_usd": 152655.48337111593,
+       "share_of_eal": 0.06971028137531043,
+       "wetting_level_m": 1.785
+      },
+      {
+       "LocNumber": "B-3335158",
+       "eal_usd": 79471.04440664036,
+       "share_of_eal": 0.03629053306463086,
+       "wetting_level_m": 1.936
       }
      ],
      "high": [
@@ -814,6 +963,38 @@
        "wetting_level_m": 1.594
       }
      ],
+     "gauge_record": [
+      {
+       "LocNumber": "B-3426946",
+       "eal_usd": 1020092.8965423888,
+       "share_of_eal": 0.3949420006842793,
+       "wetting_level_m": 1.57
+      },
+      {
+       "LocNumber": "B-3395503",
+       "eal_usd": 392043.14385519264,
+       "share_of_eal": 0.15178451307085494,
+       "wetting_level_m": 1.63
+      },
+      {
+       "LocNumber": "B-3335178",
+       "eal_usd": 176185.81486186304,
+       "share_of_eal": 0.06821258970588544,
+       "wetting_level_m": 1.594
+      },
+      {
+       "LocNumber": "B-3335134",
+       "eal_usd": 170197.84328213162,
+       "share_of_eal": 0.0658942699883817,
+       "wetting_level_m": 1.658
+      },
+      {
+       "LocNumber": "B-3335123",
+       "eal_usd": 89224.24854111431,
+       "share_of_eal": 0.034544308021181074,
+       "wetting_level_m": 1.609
+      }
+     ],
      "high": [
       {
        "LocNumber": "B-3426946",
@@ -944,6 +1125,38 @@
        "wetting_level_m": 2.99
       }
      ],
+     "gauge_record": [
+      {
+       "LocNumber": "B-3425676",
+       "eal_usd": 2646062.5635575685,
+       "share_of_eal": 0.2948041466522712,
+       "wetting_level_m": 1.386
+      },
+      {
+       "LocNumber": "B-3426946",
+       "eal_usd": 2326296.4795206087,
+       "share_of_eal": 0.2591782439124234,
+       "wetting_level_m": 1.539
+      },
+      {
+       "LocNumber": "B-3335134",
+       "eal_usd": 454951.55171758734,
+       "share_of_eal": 0.0506872383969284,
+       "wetting_level_m": 1.624
+      },
+      {
+       "LocNumber": "B-3395503",
+       "eal_usd": 451180.5364527708,
+       "share_of_eal": 0.05026710058444136,
+       "wetting_level_m": 1.668
+      },
+      {
+       "LocNumber": "B-3335178",
+       "eal_usd": 447437.06094394525,
+       "share_of_eal": 0.04985003104190974,
+       "wetting_level_m": 1.545
+      }
+     ],
      "high": [
       {
        "LocNumber": "B-3426946",
@@ -1071,6 +1284,38 @@
        "LocNumber": "B-3335134",
        "eal_usd": 914662.4230126272,
        "share_of_eal": 0.031147440068336238,
+       "wetting_level_m": 1.624
+      }
+     ],
+     "gauge_record": [
+      {
+       "LocNumber": "B-3425676",
+       "eal_usd": 8914141.361570591,
+       "share_of_eal": 0.5541963467955825,
+       "wetting_level_m": 0.126
+      },
+      {
+       "LocNumber": "B-3426946",
+       "eal_usd": 2326296.4795206087,
+       "share_of_eal": 0.14462694254229283,
+       "wetting_level_m": 1.539
+      },
+      {
+       "LocNumber": "B-3335178",
+       "eal_usd": 666113.8348369566,
+       "share_of_eal": 0.04141260934093994,
+       "wetting_level_m": 1.531
+      },
+      {
+       "LocNumber": "B-3062358",
+       "eal_usd": 545718.3024405537,
+       "share_of_eal": 0.033927562658570554,
+       "wetting_level_m": 0.51
+      },
+      {
+       "LocNumber": "B-3335134",
+       "eal_usd": 454951.55171758734,
+       "share_of_eal": 0.02828455122080821,
        "wetting_level_m": 1.624
       }
      ],
@@ -1204,6 +1449,36 @@
     "500": {
      "curve_m": 4.5658630559242726,
      "drawn_m": 4.5681144642821145
+    }
+   },
+   "gauge_record": {
+    "1.01": {
+     "curve_m": 1.2673333105255364,
+     "drawn_m": 1.2684564231715472
+    },
+    "10": {
+     "curve_m": 1.9314167430284812,
+     "drawn_m": 1.9319357875079943
+    },
+    "100": {
+     "curve_m": 2.5800812471183825,
+     "drawn_m": 2.5815389317554476
+    },
+    "2": {
+     "curve_m": 1.5536326126634032,
+     "drawn_m": 1.5535539704243717
+    },
+    "5": {
+     "curve_m": 1.768024311509373,
+     "drawn_m": 1.7683480981261568
+    },
+    "50": {
+     "curve_m": 2.3629305653060673,
+     "drawn_m": 2.3646836114295335
+    },
+    "500": {
+     "curve_m": 3.1781383170336346,
+     "drawn_m": 3.179769771268917
     }
    },
    "high": {
@@ -1359,9 +1634,55 @@
     "rule": "decision D6 (buildings only): NOAA's gauge exceedance levels at The Battery below 10 years (hazard_band().low_noaa_used, the low source's series) joined to the CHS mean from 10 years up, both read with the band's sea-level shift; hazard_band() itself is unchanged",
     "shift_m": 0.1
    },
+   "gauge_record_alone": {
+    "first_return_period_y": 1.01,
+    "gev": {
+     "loc_m": 1.4917537230200013,
+     "n": 99,
+     "scale_m": 0.16423051864615928,
+     "scipy_c": -0.15010366979920392,
+     "xi": 0.15010366979920392
+    },
+    "label": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+    "last_return_period_y": 1000.0,
+    "levels_m": {
+     "1.01": 1.2673333105255364,
+     "10": 1.9314166661232313,
+     "100": 2.580081126014757,
+     "1000": 3.4832492222476477,
+     "2": 1.5536328620606972,
+     "25": 2.166006888662145,
+     "5": 1.7680242678043325,
+     "500": 3.1781379418718023
+    },
+    "node_spacing": "even in the Gumbel reduced variate -ln(-ln(1 - 1/T))",
+    "nodes": 1200,
+    "probe_convention": {
+     "clip_y": [
+      1.01,
+      10000.0
+     ],
+     "eal_usd": 2709751.630241294,
+     "note": "the read-only probe tools/probes/c10_navy_yard_lot.py read the fit itself with return periods clipped to 1.01 to 10,000 years; recomputed here as a sanity check only. The difference to C10's figure comes from the drawn years rarer than C10's last return period (held at the 1,000-year level here, read up to 10,000 years by the probe) and from the tabulation"
+    },
+    "range": "1.01 to 1,000 years: the first return period of the gauge-based sources (NOAA's first exceedance point, as the low source and 'central, gauge below 10 years'), the last of the central curve (the band's cap); a year more frequent than the first is held at the first level, one rarer than the last at the last level, as for every source (year_levels)",
+    "record_years": [
+     1927,
+     2025
+    ],
+    "rule": "decision D9 (buildings only): the GEV fitted to The Battery's annual maxima of 1927 to 2025 (99 years), each moved to 2026 sea level along the gauge's least-squares trend of annual means (stage C8's functions parametric.record_rows, sea_level_trend, at_sea_level, fit_gev; no new fit)",
+    "sea_level_shift_m": 0.0,
+    "sea_level_trend_mm_per_y": 3.393458223887997,
+    "tabulation_largest_gap_at_drawn_years_m": 2.5403455341521664e-06,
+    "target_year": 2026,
+    "years_before_first_return_period": 9,
+    "years_beyond_last_return_period": 1,
+    "years_fitted": 99
+   },
    "labels": {
     "central": "central (CHS mean)",
     "central_gauge": "central, gauge below 10 years",
+    "gauge_record": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
     "high": "high (CHS 95% limit)",
     "low": "low (FEMA K-49, gauge below 10 years)"
    },
@@ -1369,62 +1690,78 @@
     "1.01": {
      "central": 1.5026247719729648,
      "central_gauge": 1.2917680000000002,
+     "gauge_record": 1.2673333105255364,
      "high": 2.2105829785549496,
      "low": 1.2917680000000002
     },
     "10": {
      "central": 2.3926363592158517,
      "central_gauge": 2.3926363592158517,
+     "gauge_record": 1.9314167430284812,
      "high": 3.112742442388346,
      "low": 2.20312
     },
     "100": {
      "central": 3.4621375424961,
      "central_gauge": 3.4621375424961,
+     "gauge_record": 2.5800812471183825,
      "high": 4.388176851696843,
      "low": 3.4223200000000005
     },
     "1000": {
      "central": 5.060494380189756,
      "central_gauge": 5.060494380189756,
+     "gauge_record": 3.4832492222476477,
      "high": 6.024852281920322,
      "low": null
     },
     "2": {
      "central": 1.7760663039053899,
      "central_gauge": 1.5356080000000005,
+     "gauge_record": 1.5536326126634032,
      "high": 2.4930812938784643,
      "low": 1.5356080000000005
     },
     "5": {
      "central": 2.1285096723533536,
      "central_gauge": 1.7245840000000001,
+     "gauge_record": 1.768024311509373,
      "high": 2.8477659344710853,
      "low": 1.7245840000000001
     },
     "8": {
      "central": 2.307606558105297,
      "central_gauge": 1.8251680000000001,
+     "gauge_record": 1.8778238633329407,
      "high": 3.027439060004636,
      "low": 1.8251680000000001
     }
    },
    "order": [
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
     "high"
    ],
-   "ordering_note": "The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P])."
+   "ordering_note": "The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another."
   },
   "monotone": {
    "buildings_falling": 0,
    "nonzero_below_wetting_level": 0
   },
+  "overrides": {
+   "applied": [],
+   "count": 0,
+   "file": "src/flood_lab/coastal/data/building_overrides.csv",
+   "rule": "decision D10 (owner, 1 Dec 2026): per-building first-floor height (m above ground) and storeys from a primary source, each row with its source and URL; applied after reading the exposures; the rain study and exposures.csv are not touched",
+   "sentence": "0 overrides applied"
+  },
   "rain_side_by_side": {
    "coastal_eal_usd": {
     "central": 12171716.438390426,
     "central_gauge": 9276551.633200308,
+    "gauge_record": 2189856.0780330254,
     "high": 62342313.07271354,
     "low": 7300397.119828812
    },
@@ -1438,6 +1775,11 @@
      "10": 34377486.47046269,
      "100": 132837539.90551627,
      "1000": 901751573.8649629
+    },
+    "gauge_record": {
+     "10": 2947908.7617975185,
+     "100": 51765194.852826506,
+     "1000": 134069330.43393546
     },
     "high": {
      "10": 97027340.74610427,
@@ -1453,6 +1795,7 @@
    "coastal_over_rain_eal": {
     "central": 0.13710057034291614,
     "central_gauge": 0.104489824928542,
+    "gauge_record": 0.0246662431537003,
     "high": 0.7022153959984899,
     "low": 0.0822306873417985
    },
@@ -1477,6 +1820,7 @@
      "distance_to_water_m": 7.1,
      "eal_central_gauge_usd": 2535425.940362427,
      "eal_central_usd": 3976223.083260849,
+     "eal_gauge_record_usd": 922961.90931502,
      "ffh_m": 0.342,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
@@ -1490,6 +1834,7 @@
      "footprint_height_roof_ft": 263.0,
      "footprint_share_on_water_cells": 0.0,
      "in_top_ten_of": [
+      "gauge_record",
       "central_gauge",
       "central"
      ],
@@ -1516,54 +1861,8 @@
      "wetting_level_deepest_d5_m": 1.539,
      "wetting_level_m": 1.695,
      "years_wet_central": 613,
-     "years_wet_central_gauge": 231
-    },
-    {
-     "LocNumber": "B-3335134",
-     "band_ground_lowest_m": 1.58,
-     "band_ground_median_m": 1.85,
-     "band_share_on_water_cells": 0.0,
-     "basement": "N",
-     "distance_to_water_m": 32.8,
-     "eal_central_gauge_usd": 703448.9337999339,
-     "eal_central_usd": 888907.2273014308,
-     "ffh_m": 0.261,
-     "flags": [
-      "lot is a pier, dock or bulkhead (PLUTO class T2)",
-      "lot holds 95 footprints: lot attributes describe a campus, not this building"
-     ],
-     "footprint_area_m2": 10326.0,
-     "footprint_construction_year": "1958",
-     "footprint_height_roof_ft": 45.0,
-     "footprint_share_on_water_cells": 0.0,
-     "in_top_ten_of": [
-      "central_gauge",
-      "central"
-     ],
-     "lot_bbl": "3020230001",
-     "lot_footprints": 95,
-     "occupancy": "RES5",
-     "occupancy_source": "NSI occtype",
-     "old_top_three": false,
-     "pluto_address": "652 KENT AVENUE",
-     "pluto_bldgarea_ft2": 7058736.0,
-     "pluto_bldgclass": "T2",
-     "pluto_landuse": "7",
-     "pluto_lotarea_ft2": 6429961.0,
-     "pluto_numbldgs": 95,
-     "pluto_numfloors": 15.0,
-     "pluto_yearbuilt": 1958,
-     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "route": "nsi",
-     "storeys": 3.0,
-     "storeys_source": "NSI num_story",
-     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "value_substitute": false,
-     "value_usd": 62850988.235504314,
-     "wetting_level_deepest_d5_m": 1.624,
-     "wetting_level_m": 1.892,
-     "years_wet_central": 370,
-     "years_wet_central_gauge": 122
+     "years_wet_central_gauge": 231,
+     "years_wet_gauge_record": 275
     },
     {
      "LocNumber": "B-3395503",
@@ -1574,6 +1873,7 @@
      "distance_to_water_m": 1.0,
      "eal_central_gauge_usd": 456715.1927451952,
      "eal_central_usd": 808966.9821983329,
+     "eal_gauge_record_usd": 208920.91698941216,
      "ffh_m": 0.069,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
@@ -1585,6 +1885,7 @@
      "footprint_height_roof_ft": 30.57,
      "footprint_share_on_water_cells": 0.0,
      "in_top_ten_of": [
+      "gauge_record",
       "central_gauge",
       "central"
      ],
@@ -1611,27 +1912,30 @@
      "wetting_level_deepest_d5_m": 1.668,
      "wetting_level_m": 1.858,
      "years_wet_central": 404,
-     "years_wet_central_gauge": 123
+     "years_wet_central_gauge": 123,
+     "years_wet_gauge_record": 135
     },
     {
-     "LocNumber": "B-3335158",
-     "band_ground_lowest_m": 1.69,
-     "band_ground_median_m": 1.89,
+     "LocNumber": "B-3335134",
+     "band_ground_lowest_m": 1.58,
+     "band_ground_median_m": 1.85,
      "band_share_on_water_cells": 0.0,
      "basement": "N",
-     "distance_to_water_m": 71.6,
-     "eal_central_gauge_usd": 406344.33368587564,
-     "eal_central_usd": 451912.8691942359,
-     "ffh_m": 0.322,
+     "distance_to_water_m": 32.8,
+     "eal_central_gauge_usd": 703448.9337999339,
+     "eal_central_usd": 888907.2273014308,
+     "eal_gauge_record_usd": 170197.84328213162,
+     "ffh_m": 0.261,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
       "lot holds 95 footprints: lot attributes describe a campus, not this building"
      ],
-     "footprint_area_m2": 5430.4,
+     "footprint_area_m2": 10326.0,
      "footprint_construction_year": "1958",
-     "footprint_height_roof_ft": 39.0,
+     "footprint_height_roof_ft": 45.0,
      "footprint_share_on_water_cells": 0.0,
      "in_top_ten_of": [
+      "gauge_record",
       "central_gauge",
       "central"
      ],
@@ -1648,64 +1952,18 @@
      "pluto_numbldgs": 95,
      "pluto_numfloors": 15.0,
      "pluto_yearbuilt": 1958,
-     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 2 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
      "route": "nsi",
-     "storeys": 2.0,
+     "storeys": 3.0,
      "storeys_source": "NSI num_story",
      "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
      "value_substitute": false,
-     "value_usd": 41308334.992980815,
-     "wetting_level_deepest_d5_m": 1.737,
-     "wetting_level_m": 1.936,
-     "years_wet_central": 330,
-     "years_wet_central_gauge": 120
-    },
-    {
-     "LocNumber": "B-3335140",
-     "band_ground_lowest_m": 1.7,
-     "band_ground_median_m": 1.88,
-     "band_share_on_water_cells": 0.0,
-     "basement": "N",
-     "distance_to_water_m": 47.2,
-     "eal_central_gauge_usd": 343315.4885700177,
-     "eal_central_usd": 346303.5277329153,
-     "ffh_m": 0.47,
-     "flags": [
-      "lot is a pier, dock or bulkhead (PLUTO class T2)",
-      "lot holds 95 footprints: lot attributes describe a campus, not this building"
-     ],
-     "footprint_area_m2": 2823.0,
-     "footprint_construction_year": "1958",
-     "footprint_height_roof_ft": 94.0,
-     "footprint_share_on_water_cells": 0.0,
-     "in_top_ten_of": [
-      "central_gauge",
-      "central"
-     ],
-     "lot_bbl": "3020230001",
-     "lot_footprints": 95,
-     "occupancy": "RES5",
-     "occupancy_source": "NSI occtype",
-     "old_top_three": false,
-     "pluto_address": "652 KENT AVENUE",
-     "pluto_bldgarea_ft2": 7058736.0,
-     "pluto_bldgclass": "T2",
-     "pluto_landuse": "7",
-     "pluto_lotarea_ft2": 6429961.0,
-     "pluto_numbldgs": 95,
-     "pluto_numfloors": 15.0,
-     "pluto_yearbuilt": 1958,
-     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "route": "nsi",
-     "storeys": 4.0,
-     "storeys_source": "NSI num_story",
-     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "value_substitute": false,
-     "value_usd": 44441324.74539499,
-     "wetting_level_deepest_d5_m": 1.747,
-     "wetting_level_m": 1.926,
-     "years_wet_central": 339,
-     "years_wet_central_gauge": 120
+     "value_usd": 62850988.235504314,
+     "wetting_level_deepest_d5_m": 1.624,
+     "wetting_level_m": 1.892,
+     "years_wet_central": 370,
+     "years_wet_central_gauge": 122,
+     "years_wet_gauge_record": 118
     },
     {
      "LocNumber": "B-3335178",
@@ -1716,6 +1974,7 @@
      "distance_to_water_m": 15.7,
      "eal_central_gauge_usd": 338956.29133624135,
      "eal_central_usd": 617558.2545505227,
+     "eal_gauge_record_usd": 152655.48337111593,
      "ffh_m": 0.133,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
@@ -1727,6 +1986,7 @@
      "footprint_height_roof_ft": 64.0,
      "footprint_share_on_water_cells": 0.0,
      "in_top_ten_of": [
+      "gauge_record",
       "central_gauge",
       "central"
      ],
@@ -1753,7 +2013,58 @@
      "wetting_level_deepest_d5_m": 1.545,
      "wetting_level_m": 1.785,
      "years_wet_central": 489,
-     "years_wet_central_gauge": 150
+     "years_wet_central_gauge": 150,
+     "years_wet_gauge_record": 186
+    },
+    {
+     "LocNumber": "B-3335158",
+     "band_ground_lowest_m": 1.69,
+     "band_ground_median_m": 1.89,
+     "band_share_on_water_cells": 0.0,
+     "basement": "N",
+     "distance_to_water_m": 71.6,
+     "eal_central_gauge_usd": 406344.33368587564,
+     "eal_central_usd": 451912.8691942359,
+     "eal_gauge_record_usd": 79471.04440664036,
+     "ffh_m": 0.322,
+     "flags": [
+      "lot is a pier, dock or bulkhead (PLUTO class T2)",
+      "lot holds 95 footprints: lot attributes describe a campus, not this building"
+     ],
+     "footprint_area_m2": 5430.4,
+     "footprint_construction_year": "1958",
+     "footprint_height_roof_ft": 39.0,
+     "footprint_share_on_water_cells": 0.0,
+     "in_top_ten_of": [
+      "gauge_record",
+      "central_gauge",
+      "central"
+     ],
+     "lot_bbl": "3020230001",
+     "lot_footprints": 95,
+     "occupancy": "RES5",
+     "occupancy_source": "NSI occtype",
+     "old_top_three": false,
+     "pluto_address": "652 KENT AVENUE",
+     "pluto_bldgarea_ft2": 7058736.0,
+     "pluto_bldgclass": "T2",
+     "pluto_landuse": "7",
+     "pluto_lotarea_ft2": 6429961.0,
+     "pluto_numbldgs": 95,
+     "pluto_numfloors": 15.0,
+     "pluto_yearbuilt": 1958,
+     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 2 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "route": "nsi",
+     "storeys": 2.0,
+     "storeys_source": "NSI num_story",
+     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "value_substitute": false,
+     "value_usd": 41308334.992980815,
+     "wetting_level_deepest_d5_m": 1.737,
+     "wetting_level_m": 1.936,
+     "years_wet_central": 330,
+     "years_wet_central_gauge": 120,
+     "years_wet_gauge_record": 99
     },
     {
      "LocNumber": "B-3335126",
@@ -1764,6 +2075,7 @@
      "distance_to_water_m": 16.5,
      "eal_central_gauge_usd": 316813.35145487345,
      "eal_central_usd": 381454.88884738856,
+     "eal_gauge_record_usd": 70738.12908196253,
      "ffh_m": 0.0762,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
@@ -1774,6 +2086,7 @@
      "footprint_height_roof_ft": 72.0,
      "footprint_share_on_water_cells": 0.0,
      "in_top_ten_of": [
+      "gauge_record",
       "central_gauge",
       "central"
      ],
@@ -1800,7 +2113,209 @@
      "wetting_level_deepest_d5_m": 1.856,
      "wetting_level_m": 2.111,
      "years_wet_central": 209,
-     "years_wet_central_gauge": 112
+     "years_wet_central_gauge": 112,
+     "years_wet_gauge_record": 49
+    },
+    {
+     "LocNumber": "B-3335123",
+     "band_ground_lowest_m": 1.553,
+     "band_ground_median_m": 1.78,
+     "band_share_on_water_cells": 0.0,
+     "basement": "N",
+     "distance_to_water_m": 96.0,
+     "eal_central_gauge_usd": 142637.938472013,
+     "eal_central_usd": 269094.654187858,
+     "eal_gauge_record_usd": 68389.40133455713,
+     "ffh_m": 0.0762,
+     "flags": [
+      "lot is a pier, dock or bulkhead (PLUTO class T2)",
+      "lot holds 95 footprints: lot attributes describe a campus, not this building",
+      "band median ground 1.78 m, within 0.25 m of the 2-year level (1.54 m)"
+     ],
+     "footprint_area_m2": 1246.6,
+     "footprint_construction_year": "1958",
+     "footprint_height_roof_ft": 34.58,
+     "footprint_share_on_water_cells": 0.0,
+     "in_top_ten_of": [
+      "gauge_record",
+      "central"
+     ],
+     "lot_bbl": "3020230001",
+     "lot_footprints": 95,
+     "occupancy": "RES5",
+     "occupancy_source": "NSI occtype",
+     "old_top_three": false,
+     "pluto_address": "652 KENT AVENUE",
+     "pluto_bldgarea_ft2": 7058736.0,
+     "pluto_bldgclass": "T2",
+     "pluto_landuse": "7",
+     "pluto_lotarea_ft2": 6429961.0,
+     "pluto_numbldgs": 95,
+     "pluto_numfloors": 15.0,
+     "pluto_yearbuilt": 1958,
+     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "route": "nsi",
+     "storeys": 3.0,
+     "storeys_source": "NSI num_story",
+     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "value_substitute": false,
+     "value_usd": 9917192.017824478,
+     "wetting_level_deepest_d5_m": 1.595,
+     "wetting_level_m": 1.821,
+     "years_wet_central": 445,
+     "years_wet_central_gauge": 127,
+     "years_wet_gauge_record": 159
+    },
+    {
+     "LocNumber": "B-3335140",
+     "band_ground_lowest_m": 1.7,
+     "band_ground_median_m": 1.88,
+     "band_share_on_water_cells": 0.0,
+     "basement": "N",
+     "distance_to_water_m": 47.2,
+     "eal_central_gauge_usd": 343315.4885700177,
+     "eal_central_usd": 346303.5277329153,
+     "eal_gauge_record_usd": 55299.9430729204,
+     "ffh_m": 0.47,
+     "flags": [
+      "lot is a pier, dock or bulkhead (PLUTO class T2)",
+      "lot holds 95 footprints: lot attributes describe a campus, not this building"
+     ],
+     "footprint_area_m2": 2823.0,
+     "footprint_construction_year": "1958",
+     "footprint_height_roof_ft": 94.0,
+     "footprint_share_on_water_cells": 0.0,
+     "in_top_ten_of": [
+      "gauge_record",
+      "central_gauge",
+      "central"
+     ],
+     "lot_bbl": "3020230001",
+     "lot_footprints": 95,
+     "occupancy": "RES5",
+     "occupancy_source": "NSI occtype",
+     "old_top_three": false,
+     "pluto_address": "652 KENT AVENUE",
+     "pluto_bldgarea_ft2": 7058736.0,
+     "pluto_bldgclass": "T2",
+     "pluto_landuse": "7",
+     "pluto_lotarea_ft2": 6429961.0,
+     "pluto_numbldgs": 95,
+     "pluto_numfloors": 15.0,
+     "pluto_yearbuilt": 1958,
+     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "route": "nsi",
+     "storeys": 4.0,
+     "storeys_source": "NSI num_story",
+     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "value_substitute": false,
+     "value_usd": 44441324.74539499,
+     "wetting_level_deepest_d5_m": 1.747,
+     "wetting_level_m": 1.926,
+     "years_wet_central": 339,
+     "years_wet_central_gauge": 120,
+     "years_wet_gauge_record": 102
+    },
+    {
+     "LocNumber": "B-3335160",
+     "band_ground_lowest_m": 1.683,
+     "band_ground_median_m": 1.96,
+     "band_share_on_water_cells": 0.0,
+     "basement": "N",
+     "distance_to_water_m": 130.9,
+     "eal_central_gauge_usd": 273664.0385108464,
+     "eal_central_usd": 311113.584924694,
+     "eal_gauge_record_usd": 53965.98757039504,
+     "ffh_m": 0.296,
+     "flags": [
+      "lot is a pier, dock or bulkhead (PLUTO class T2)",
+      "lot holds 95 footprints: lot attributes describe a campus, not this building",
+      "storeys derived from roof height (roof height 41 ft / 12.62 ft per storey (A-7))",
+      "value derived from Hazus cost per area x footprint x storeys, not observed"
+     ],
+     "footprint_area_m2": 4557.4,
+     "footprint_construction_year": "1958",
+     "footprint_height_roof_ft": 41.0,
+     "footprint_share_on_water_cells": 0.0,
+     "in_top_ten_of": [
+      "gauge_record",
+      "central_gauge",
+      "central"
+     ],
+     "lot_bbl": "3020230001",
+     "lot_footprints": 95,
+     "occupancy": "IND2",
+     "occupancy_source": "PLUTO T2 (pier, dock, bulkhead) (A-2)",
+     "old_top_three": false,
+     "pluto_address": "652 KENT AVENUE",
+     "pluto_bldgarea_ft2": 7058736.0,
+     "pluto_bldgclass": "T2",
+     "pluto_landuse": "7",
+     "pluto_lotarea_ft2": 6429961.0,
+     "pluto_numbldgs": 95,
+     "pluto_numfloors": 15.0,
+     "pluto_yearbuilt": 1958,
+     "reading": "IND2 (PLUTO T2 (pier, dock, bulkhead) (A-2)); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (roof height 41 ft / 12.62 ft per storey (A-7)); value: Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
+     "route": "pluto",
+     "storeys": 3.0,
+     "storeys_source": "roof height 41 ft / 12.62 ft per storey (A-7)",
+     "value_source": "Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
+     "value_substitute": true,
+     "value_usd": 21036134.271324642,
+     "wetting_level_deepest_d5_m": 1.731,
+     "wetting_level_m": 2.006,
+     "years_wet_central": 275,
+     "years_wet_central_gauge": 116,
+     "years_wet_gauge_record": 74
+    },
+    {
+     "LocNumber": "B-3335161",
+     "band_ground_lowest_m": 1.57,
+     "band_ground_median_m": 1.77,
+     "band_share_on_water_cells": 0.0,
+     "basement": "N",
+     "distance_to_water_m": 43.3,
+     "eal_central_gauge_usd": 105693.96767663119,
+     "eal_central_usd": 202404.51316371636,
+     "eal_gauge_record_usd": 52069.508586061835,
+     "ffh_m": 0.0762,
+     "flags": [
+      "lot is a pier, dock or bulkhead (PLUTO class T2)",
+      "lot holds 95 footprints: lot attributes describe a campus, not this building",
+      "band median ground 1.77 m, within 0.25 m of the 2-year level (1.54 m)"
+     ],
+     "footprint_area_m2": 3089.6,
+     "footprint_construction_year": "1958",
+     "footprint_height_roof_ft": 23.0,
+     "footprint_share_on_water_cells": 0.0,
+     "in_top_ten_of": [
+      "gauge_record"
+     ],
+     "lot_bbl": "3020230001",
+     "lot_footprints": 95,
+     "occupancy": "RES5",
+     "occupancy_source": "NSI occtype",
+     "old_top_three": false,
+     "pluto_address": "652 KENT AVENUE",
+     "pluto_bldgarea_ft2": 7058736.0,
+     "pluto_bldgclass": "T2",
+     "pluto_landuse": "7",
+     "pluto_lotarea_ft2": 6429961.0,
+     "pluto_numbldgs": 95,
+     "pluto_numfloors": 15.0,
+     "pluto_yearbuilt": 1958,
+     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 1 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "route": "nsi",
+     "storeys": 1.0,
+     "storeys_source": "NSI num_story",
+     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "value_substitute": false,
+     "value_usd": 7288668.753605309,
+     "wetting_level_deepest_d5_m": 1.613,
+     "wetting_level_m": 1.812,
+     "years_wet_central": 456,
+     "years_wet_central_gauge": 133,
+     "years_wet_gauge_record": 166
     },
     {
      "LocNumber": "B-3335122",
@@ -1811,6 +2326,7 @@
      "distance_to_water_m": 44.2,
      "eal_central_gauge_usd": 281138.9523059083,
      "eal_central_usd": 281138.9523059083,
+     "eal_gauge_record_usd": 42310.762432419644,
      "ffh_m": 0.292,
      "flags": [
       "lot is a pier, dock or bulkhead (PLUTO class T2)",
@@ -1847,56 +2363,8 @@
      "wetting_level_deepest_d5_m": 1.83,
      "wetting_level_m": 2.183,
      "years_wet_central": 173,
-     "years_wet_central_gauge": 108
-    },
-    {
-     "LocNumber": "B-3335160",
-     "band_ground_lowest_m": 1.683,
-     "band_ground_median_m": 1.96,
-     "band_share_on_water_cells": 0.0,
-     "basement": "N",
-     "distance_to_water_m": 130.9,
-     "eal_central_gauge_usd": 273664.0385108464,
-     "eal_central_usd": 311113.584924694,
-     "ffh_m": 0.296,
-     "flags": [
-      "lot is a pier, dock or bulkhead (PLUTO class T2)",
-      "lot holds 95 footprints: lot attributes describe a campus, not this building",
-      "storeys derived from roof height (roof height 41 ft / 12.62 ft per storey (A-7))",
-      "value derived from Hazus cost per area x footprint x storeys, not observed"
-     ],
-     "footprint_area_m2": 4557.4,
-     "footprint_construction_year": "1958",
-     "footprint_height_roof_ft": 41.0,
-     "footprint_share_on_water_cells": 0.0,
-     "in_top_ten_of": [
-      "central_gauge",
-      "central"
-     ],
-     "lot_bbl": "3020230001",
-     "lot_footprints": 95,
-     "occupancy": "IND2",
-     "occupancy_source": "PLUTO T2 (pier, dock, bulkhead) (A-2)",
-     "old_top_three": false,
-     "pluto_address": "652 KENT AVENUE",
-     "pluto_bldgarea_ft2": 7058736.0,
-     "pluto_bldgclass": "T2",
-     "pluto_landuse": "7",
-     "pluto_lotarea_ft2": 6429961.0,
-     "pluto_numbldgs": 95,
-     "pluto_numfloors": 15.0,
-     "pluto_yearbuilt": 1958,
-     "reading": "IND2 (PLUTO T2 (pier, dock, bulkhead) (A-2)); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (roof height 41 ft / 12.62 ft per storey (A-7)); value: Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
-     "route": "pluto",
-     "storeys": 3.0,
-     "storeys_source": "roof height 41 ft / 12.62 ft per storey (A-7)",
-     "value_source": "Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
-     "value_substitute": true,
-     "value_usd": 21036134.271324642,
-     "wetting_level_deepest_d5_m": 1.731,
-     "wetting_level_m": 2.006,
-     "years_wet_central": 275,
-     "years_wet_central_gauge": 116
+     "years_wet_central_gauge": 108,
+     "years_wet_gauge_record": 38
     },
     {
      "LocNumber": "B-3398150",
@@ -1907,6 +2375,7 @@
      "distance_to_water_m": 3.6,
      "eal_central_gauge_usd": 181090.4543979391,
      "eal_central_usd": 181090.4543979391,
+     "eal_gauge_record_usd": 0.0,
      "ffh_m": 0.031,
      "flags": [],
      "footprint_area_m2": 2767.3,
@@ -1939,54 +2408,8 @@
      "wetting_level_deepest_d5_m": 2.99,
      "wetting_level_m": 3.838,
      "years_wet_central": 6,
-     "years_wet_central_gauge": 6
-    },
-    {
-     "LocNumber": "B-3335123",
-     "band_ground_lowest_m": 1.553,
-     "band_ground_median_m": 1.78,
-     "band_share_on_water_cells": 0.0,
-     "basement": "N",
-     "distance_to_water_m": 96.0,
-     "eal_central_gauge_usd": 142637.938472013,
-     "eal_central_usd": 269094.654187858,
-     "ffh_m": 0.0762,
-     "flags": [
-      "lot is a pier, dock or bulkhead (PLUTO class T2)",
-      "lot holds 95 footprints: lot attributes describe a campus, not this building",
-      "band median ground 1.78 m, within 0.25 m of the 2-year level (1.54 m)"
-     ],
-     "footprint_area_m2": 1246.6,
-     "footprint_construction_year": "1958",
-     "footprint_height_roof_ft": 34.58,
-     "footprint_share_on_water_cells": 0.0,
-     "in_top_ten_of": [
-      "central"
-     ],
-     "lot_bbl": "3020230001",
-     "lot_footprints": 95,
-     "occupancy": "RES5",
-     "occupancy_source": "NSI occtype",
-     "old_top_three": false,
-     "pluto_address": "652 KENT AVENUE",
-     "pluto_bldgarea_ft2": 7058736.0,
-     "pluto_bldgclass": "T2",
-     "pluto_landuse": "7",
-     "pluto_lotarea_ft2": 6429961.0,
-     "pluto_numbldgs": 95,
-     "pluto_numfloors": 15.0,
-     "pluto_yearbuilt": 1958,
-     "reading": "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "route": "nsi",
-     "storeys": 3.0,
-     "storeys_source": "NSI num_story",
-     "value_source": "NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "value_substitute": false,
-     "value_usd": 9917192.017824478,
-     "wetting_level_deepest_d5_m": 1.595,
-     "wetting_level_m": 1.821,
-     "years_wet_central": 445,
-     "years_wet_central_gauge": 127
+     "years_wet_central_gauge": 6,
+     "years_wet_gauge_record": 0
     },
     {
      "LocNumber": "B-3425676",
@@ -1997,6 +2420,7 @@
      "distance_to_water_m": 0.0,
      "eal_central_gauge_usd": 3201.6117282081777,
      "eal_central_usd": 3201.6117282081777,
+     "eal_gauge_record_usd": 0.0,
      "ffh_m": 0.6096,
      "flags": [
       "footprint touches the water cells (bulkhead or pier edge)"
@@ -2029,7 +2453,8 @@
      "wetting_level_deepest_d5_m": 1.386,
      "wetting_level_m": 4.789,
      "years_wet_central": 1,
-     "years_wet_central_gauge": 1
+     "years_wet_central_gauge": 1,
+     "years_wet_gauge_record": 0
     },
     {
      "LocNumber": "B-3062358",
@@ -2040,6 +2465,7 @@
      "distance_to_water_m": 0.0,
      "eal_central_gauge_usd": 0.0,
      "eal_central_usd": 0.0,
+     "eal_gauge_record_usd": 0.0,
      "ffh_m": 1.937,
      "flags": [
       "footprint touches the water cells (bulkhead or pier edge)"
@@ -2072,7 +2498,8 @@
      "wetting_level_deepest_d5_m": 1.771,
      "wetting_level_m": 3.938,
      "years_wet_central": 5,
-     "years_wet_central_gauge": 5
+     "years_wet_central_gauge": 5,
+     "years_wet_gauge_record": 0
     }
    ],
    "note": "the ten largest contributors under D7 for each central source and the three largest before D7, read from the repository and cache only (exposures.csv, MapPLUTO lots, NYC footprints, C9's band ground and the water-from-the-start mask); nothing excluded; flags by flood_lab.coastal.building_review",
@@ -2103,6 +2530,11 @@
      "0.17": 48769475.49938626,
      "0.31": 28987483.027468912,
      "0.8": 11555262.20034822
+    },
+    "gauge_record": {
+     "0.17": 12219211.569670167,
+     "0.31": 6926441.649755821,
+     "0.8": 2731604.9885488544
     },
     "high": {
      "0.17": 328933496.3067261,
@@ -2207,6 +2639,32 @@
       "buildings": 8,
       "of": 751,
       "share": 0.5801895679638109
+     }
+    }
+   },
+   "gauge_record": {
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 1.0
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 10,
+      "of": 101,
+      "share": 0.8378039933373871
+     },
+     "top_1pct": {
+      "buildings": 1,
+      "of": 101,
+      "share": 0.4214714923841223
      }
     }
    }
@@ -2475,6 +2933,138 @@
      "wetting_level_m": 3.838,
      "years_wet": 6
     }
+   ],
+   "gauge_record": [
+    {
+     "LocNumber": "B-3426946",
+     "basement": "N",
+     "curve_id": "hazus_struct_559",
+     "eal_usd": 922961.90931502,
+     "ffh_m": 0.342,
+     "occupancy": "IND2",
+     "share_of_eal": 0.4214714923841223,
+     "value_usd": 139947707.47598755,
+     "wetting_level_deepest_d5_m": 1.539,
+     "wetting_level_m": 1.695,
+     "years_wet": 275
+    },
+    {
+     "LocNumber": "B-3395503",
+     "basement": "N",
+     "curve_id": "hazus_struct_659",
+     "eal_usd": 208920.91698941216,
+     "ffh_m": 0.069,
+     "occupancy": "RES3A",
+     "share_of_eal": 0.09540394872756632,
+     "value_usd": 6037304.9683498535,
+     "wetting_level_deepest_d5_m": 1.668,
+     "wetting_level_m": 1.858,
+     "years_wet": 135
+    },
+    {
+     "LocNumber": "B-3335134",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 170197.84328213162,
+     "ffh_m": 0.261,
+     "occupancy": "RES5",
+     "share_of_eal": 0.07772101782826155,
+     "value_usd": 62850988.235504314,
+     "wetting_level_deepest_d5_m": 1.624,
+     "wetting_level_m": 1.892,
+     "years_wet": 118
+    },
+    {
+     "LocNumber": "B-3335178",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 152655.48337111593,
+     "ffh_m": 0.133,
+     "occupancy": "RES5",
+     "share_of_eal": 0.06971028137531043,
+     "value_usd": 23983100.175564725,
+     "wetting_level_deepest_d5_m": 1.545,
+     "wetting_level_m": 1.785,
+     "years_wet": 186
+    },
+    {
+     "LocNumber": "B-3335158",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 79471.04440664036,
+     "ffh_m": 0.322,
+     "occupancy": "RES5",
+     "share_of_eal": 0.03629053306463086,
+     "value_usd": 41308334.992980815,
+     "wetting_level_deepest_d5_m": 1.737,
+     "wetting_level_m": 1.936,
+     "years_wet": 99
+    },
+    {
+     "LocNumber": "B-3335126",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 70738.12908196253,
+     "ffh_m": 0.0762,
+     "occupancy": "RES5",
+     "share_of_eal": 0.03230263842064955,
+     "value_usd": 29528657.687710047,
+     "wetting_level_deepest_d5_m": 1.856,
+     "wetting_level_m": 2.111,
+     "years_wet": 49
+    },
+    {
+     "LocNumber": "B-3335123",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 68389.40133455713,
+     "ffh_m": 0.0762,
+     "occupancy": "RES5",
+     "share_of_eal": 0.03123008951162943,
+     "value_usd": 9917192.017824478,
+     "wetting_level_deepest_d5_m": 1.595,
+     "wetting_level_m": 1.821,
+     "years_wet": 159
+    },
+    {
+     "LocNumber": "B-3335140",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 55299.9430729204,
+     "ffh_m": 0.47,
+     "occupancy": "RES5",
+     "share_of_eal": 0.025252775115062347,
+     "value_usd": 44441324.74539499,
+     "wetting_level_deepest_d5_m": 1.747,
+     "wetting_level_m": 1.926,
+     "years_wet": 102
+    },
+    {
+     "LocNumber": "B-3335160",
+     "basement": "N",
+     "curve_id": "hazus_struct_559",
+     "eal_usd": 53965.98757039504,
+     "ffh_m": 0.296,
+     "occupancy": "IND2",
+     "share_of_eal": 0.024643622981318676,
+     "value_usd": 21036134.271324642,
+     "wetting_level_deepest_d5_m": 1.731,
+     "wetting_level_m": 2.006,
+     "years_wet": 74
+    },
+    {
+     "LocNumber": "B-3335161",
+     "basement": "N",
+     "curve_id": "hazus_struct_214",
+     "eal_usd": 52069.508586061835,
+     "ffh_m": 0.0762,
+     "occupancy": "RES5",
+     "share_of_eal": 0.02377759392883562,
+     "value_usd": 7288668.753605309,
+     "wetting_level_deepest_d5_m": 1.613,
+     "wetting_level_m": 1.812,
+     "years_wet": 166
+    }
    ]
   },
   "v_zone_comparison": {
@@ -2487,6 +3077,10 @@
     "central_gauge": {
      "a_zone": 5407526.678099165,
      "v_zone": 5407151.915654047
+    },
+    "gauge_record": {
+     "a_zone": 1090721.4665576047,
+     "v_zone": 1090721.4665576047
     },
     "high": {
      "a_zone": 35371993.59277063,
@@ -2567,6 +3161,7 @@
    "columns": [
     "measure",
     "rain",
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
@@ -2577,6 +3172,7 @@
     [
      "eal_usd",
      88779473.40369564,
+     2189856.0780330254,
      9276551.633200308,
      12171716.438390426,
      7300397.119828812,
@@ -2585,6 +3181,7 @@
     [
      "one_in_10_usd",
      31350857.5164,
+     2947908.7617975185,
      34377486.47046269,
      34377486.47046269,
      18320931.955307607,
@@ -2593,6 +3190,7 @@
     [
      "one_in_100_usd",
      2376757045.11,
+     51765194.852826506,
      132837539.90551627,
      132837539.90551627,
      128829495.92707284,
@@ -2601,6 +3199,7 @@
     [
      "one_in_1000_usd",
      3945644381.6,
+     134069330.43393546,
      901751573.8649629,
      901751573.8649629,
      375206655.77022994,
@@ -2609,6 +3208,7 @@
     [
      "sandy_replay_loss_usd",
      null,
+     128834478.481375,
      128834478.481375,
      128834478.481375,
      128834478.481375,
@@ -2632,6 +3232,20 @@
     "one_in_1000_usd"
    ],
    "rows": [
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     2189856.0780330254,
+     2582892.917884066,
+     8975662.634347761,
+     16084807.150232997,
+     2182887.9625695115,
+     0.06122289577786288,
+     0.0,
+     2947908.7617975185,
+     51765194.852826506,
+     134069330.43393546
+    ],
     [
      "central_gauge",
      "central, gauge below 10 years",
@@ -2693,6 +3307,7 @@
   "review_of_largest_contributors": {
    "columns": [
     "LocNumber",
+    "eal_gauge_record_usd",
     "eal_central_gauge_usd",
     "eal_central_usd",
     "wetting_level_m",
@@ -2706,6 +3321,7 @@
    "rows": [
     [
      "B-3426946",
+     922961.90931502,
      2535425.940362427,
      3976223.083260849,
      1.695,
@@ -2717,19 +3333,8 @@
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; storeys derived from roof height (roof height 263 ft / 12.62 ft per storey (A-7)); value derived from Hazus cost per area x footprint x storeys, not observed; band median ground 1.65 m, within 0.25 m of the 2-year level (1.54 m)"
     ],
     [
-     "B-3335134",
-     703448.9337999339,
-     888907.2273014308,
-     1.892,
-     "RES5",
-     62850988.235504314,
-     1.85,
-     32.8,
-     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
-    ],
-    [
      "B-3395503",
+     208920.91698941216,
      456715.1927451952,
      808966.9821983329,
      1.858,
@@ -2741,31 +3346,21 @@
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; footprint touches the water cells (bulkhead or pier edge)"
     ],
     [
-     "B-3335158",
-     406344.33368587564,
-     451912.8691942359,
-     1.936,
+     "B-3335134",
+     170197.84328213162,
+     703448.9337999339,
+     888907.2273014308,
+     1.892,
      "RES5",
-     41308334.992980815,
-     1.89,
-     71.6,
-     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 2 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
-    ],
-    [
-     "B-3335140",
-     343315.4885700177,
-     346303.5277329153,
-     1.926,
-     "RES5",
-     44441324.74539499,
-     1.88,
-     47.2,
-     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     62850988.235504314,
+     1.85,
+     32.8,
+     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
     ],
     [
      "B-3335178",
+     152655.48337111593,
      338956.29133624135,
      617558.2545505227,
      1.785,
@@ -2777,7 +3372,21 @@
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; band median ground 1.74 m, within 0.25 m of the 2-year level (1.54 m)"
     ],
     [
+     "B-3335158",
+     79471.04440664036,
+     406344.33368587564,
+     451912.8691942359,
+     1.936,
+     "RES5",
+     41308334.992980815,
+     1.89,
+     71.6,
+     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 2 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
+    ],
+    [
      "B-3335126",
+     70738.12908196253,
      316813.35145487345,
      381454.88884738856,
      2.111,
@@ -2789,43 +3398,8 @@
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
     ],
     [
-     "B-3335122",
-     281138.9523059083,
-     281138.9523059083,
-     2.183,
-     "RES5",
-     44059271.10945676,
-     2.14,
-     44.2,
-     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
-    ],
-    [
-     "B-3335160",
-     273664.0385108464,
-     311113.584924694,
-     2.006,
-     "IND2",
-     21036134.271324642,
-     1.96,
-     130.9,
-     "IND2 (PLUTO T2 (pier, dock, bulkhead) (A-2)); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (roof height 41 ft / 12.62 ft per storey (A-7)); value: Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
-     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; storeys derived from roof height (roof height 41 ft / 12.62 ft per storey (A-7)); value derived from Hazus cost per area x footprint x storeys, not observed"
-    ],
-    [
-     "B-3398150",
-     181090.4543979391,
-     181090.4543979391,
-     3.838,
-     "RES3F",
-     135978538.39617985,
-     3.79,
-     3.6,
-     "RES3F (NSI occtype); lot D8 (multi-family elevator), 1 NORTH 4 PLACE, built 2016; 14 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
-     "none"
-    ],
-    [
      "B-3335123",
+     68389.40133455713,
      142637.938472013,
      269094.654187858,
      1.821,
@@ -2837,7 +3411,73 @@
      "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; band median ground 1.78 m, within 0.25 m of the 2-year level (1.54 m)"
     ],
     [
+     "B-3335140",
+     55299.9430729204,
+     343315.4885700177,
+     346303.5277329153,
+     1.926,
+     "RES5",
+     44441324.74539499,
+     1.88,
+     47.2,
+     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
+    ],
+    [
+     "B-3335160",
+     53965.98757039504,
+     273664.0385108464,
+     311113.584924694,
+     2.006,
+     "IND2",
+     21036134.271324642,
+     1.96,
+     130.9,
+     "IND2 (PLUTO T2 (pier, dock, bulkhead) (A-2)); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 3 storeys (roof height 41 ft / 12.62 ft per storey (A-7)); value: Hazus 7 Inventory TM Table 6-2 IND2 cost/ft\u00b2 (2022) x footprint 4557.4 m\u00b2 x 3 storeys, V-6 4Q22 to 4Q26; no location factor, not depreciated (A-8)",
+     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; storeys derived from roof height (roof height 41 ft / 12.62 ft per storey (A-7)); value derived from Hazus cost per area x footprint x storeys, not observed"
+    ],
+    [
+     "B-3335161",
+     52069.508586061835,
+     105693.96767663119,
+     202404.51316371636,
+     1.812,
+     "RES5",
+     7288668.753605309,
+     1.77,
+     43.3,
+     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 1 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building; band median ground 1.77 m, within 0.25 m of the 2-year level (1.54 m)"
+    ],
+    [
+     "B-3335122",
+     42310.762432419644,
+     281138.9523059083,
+     281138.9523059083,
+     2.183,
+     "RES5",
+     44059271.10945676,
+     2.14,
+     44.2,
+     "RES5 (NSI occtype); lot T2 (transportation and utility), 652 KENT AVENUE, built 1958; 4 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "lot is a pier, dock or bulkhead (PLUTO class T2); lot holds 95 footprints: lot attributes describe a campus, not this building"
+    ],
+    [
+     "B-3398150",
+     0.0,
+     181090.4543979391,
+     181090.4543979391,
+     3.838,
+     "RES3F",
+     135978538.39617985,
+     3.79,
+     3.6,
+     "RES3F (NSI occtype); lot D8 (multi-family elevator), 1 NORTH 4 PLACE, built 2016; 14 storeys (NSI num_story); value: NSI val_struct (asset table), August 2025 prices, V-2 4Q25 to 4Q26",
+     "none"
+    ],
+    [
      "B-3425676",
+     0.0,
      3201.6117282081777,
      3201.6117282081777,
      4.789,
@@ -2850,6 +3490,7 @@
     ],
     [
      "B-3062358",
+     0.0,
      0.0,
      0.0,
      3.938,
@@ -2870,6 +3511,12 @@
     "eal_ratio_div_0.8_usd"
    ],
    "rows": [
+    [
+     "gauge_record",
+     6926441.649755821,
+     12219211.569670167,
+     2731604.9885488544
+    ],
     [
      "central_gauge",
      28987483.027468912,
@@ -3190,6 +3837,153 @@
     ]
    ]
   },
+  "top_ten_gauge_record": {
+   "columns": [
+    "LocNumber",
+    "occupancy",
+    "wetting_level_m",
+    "wetting_level_deepest_d5_m",
+    "value_usd",
+    "eal_usd",
+    "share_of_eal",
+    "years_wet",
+    "curve_id",
+    "ffh_m",
+    "basement"
+   ],
+   "rows": [
+    [
+     "B-3426946",
+     "IND2",
+     1.695,
+     1.539,
+     139947707.47598755,
+     922961.90931502,
+     0.4214714923841223,
+     275,
+     "hazus_struct_559",
+     0.342,
+     "N"
+    ],
+    [
+     "B-3395503",
+     "RES3A",
+     1.858,
+     1.668,
+     6037304.9683498535,
+     208920.91698941216,
+     0.09540394872756632,
+     135,
+     "hazus_struct_659",
+     0.069,
+     "N"
+    ],
+    [
+     "B-3335134",
+     "RES5",
+     1.892,
+     1.624,
+     62850988.235504314,
+     170197.84328213162,
+     0.07772101782826155,
+     118,
+     "hazus_struct_214",
+     0.261,
+     "N"
+    ],
+    [
+     "B-3335178",
+     "RES5",
+     1.785,
+     1.545,
+     23983100.175564725,
+     152655.48337111593,
+     0.06971028137531043,
+     186,
+     "hazus_struct_214",
+     0.133,
+     "N"
+    ],
+    [
+     "B-3335158",
+     "RES5",
+     1.936,
+     1.737,
+     41308334.992980815,
+     79471.04440664036,
+     0.03629053306463086,
+     99,
+     "hazus_struct_214",
+     0.322,
+     "N"
+    ],
+    [
+     "B-3335126",
+     "RES5",
+     2.111,
+     1.856,
+     29528657.687710047,
+     70738.12908196253,
+     0.03230263842064955,
+     49,
+     "hazus_struct_214",
+     0.0762,
+     "N"
+    ],
+    [
+     "B-3335123",
+     "RES5",
+     1.821,
+     1.595,
+     9917192.017824478,
+     68389.40133455713,
+     0.03123008951162943,
+     159,
+     "hazus_struct_214",
+     0.0762,
+     "N"
+    ],
+    [
+     "B-3335140",
+     "RES5",
+     1.926,
+     1.747,
+     44441324.74539499,
+     55299.9430729204,
+     0.025252775115062347,
+     102,
+     "hazus_struct_214",
+     0.47,
+     "N"
+    ],
+    [
+     "B-3335160",
+     "IND2",
+     2.006,
+     1.731,
+     21036134.271324642,
+     53965.98757039504,
+     0.024643622981318676,
+     74,
+     "hazus_struct_559",
+     0.296,
+     "N"
+    ],
+    [
+     "B-3335161",
+     "RES5",
+     1.812,
+     1.613,
+     7288668.753605309,
+     52069.508586061835,
+     0.02377759392883562,
+     166,
+     "hazus_struct_214",
+     0.0762,
+     "N"
+    ]
+   ]
+  },
   "years_wet": {
    "columns": [
     "hazard_source",
@@ -3199,6 +3993,13 @@
     "share_of_eal_wet_at_lowest_rung"
    ],
    "rows": [
+    [
+     "gauge_record",
+     0,
+     0.0,
+     0,
+     0.0
+    ],
     [
      "central_gauge",
      0,
