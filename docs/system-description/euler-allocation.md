@@ -69,4 +69,4 @@ The allocation is implemented and tested in `crc_event_loss` (format version 0.1
 - `src/crc_event_loss/_aggregate.py` (`_shares`, `AnnualLosses.risk`)
 - `tests/event_loss/test_aggregate.py`
 - `docs/crc-event-loss-for-reviewers.md` (the attribution row and the comparison table)
-- `docs/briefs/crc-event-loss.md`
+- `docs/briefs/crc-event-loss.md` (a one-page summary of the package)

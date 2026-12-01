@@ -8,4 +8,4 @@ Short briefs written on 2026-12-01 as source material for backup slides. Each is
 - [review-parametric-pr.md](review-parametric-pr.md): a review summary of crc-sdk pull request #41 (parametric covers) and how it relates to the lab's trigger study.
 - [study-answers.md](study-answers.md): plain answers to the study's questions on raising substations and on parametric triggers for rain and sea.
 - [how-crc-is-used.md](how-crc-is-used.md): which crc-sdk and crc-framework calls the flood study makes, on what data, what comes back and which record checks it; what CRC does not do here.
-- [euler-allocation.md](euler-allocation.md): how a portfolio's tail loss (CVaR) is split among components so the shares add up, with a worked example.
+- [euler-allocation.md](../system-description/euler-allocation.md) (now in `docs/system-description/`): how a portfolio's tail loss (CVaR) is split among components so the shares add up, with a worked example.
