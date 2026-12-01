@@ -1774,7 +1774,7 @@
     "id": "c3",
     "stage": "C3",
     "title": "Ladder runs: peak still-water level to depth at each substation",
-    "verdict": "not judged"
+    "verdict": "pass"
    },
    {
     "checks": 1,
@@ -1788,14 +1788,14 @@
     "id": "c5",
     "stage": "C5",
     "title": "Depth-frequency curves and threshold cases (coastal)",
-    "verdict": "not judged"
+    "verdict": "pass"
    },
    {
     "checks": 13,
     "id": "c6",
     "stage": "C6",
     "title": "Coastal loss, the raise, and the combination with rain",
-    "verdict": "not judged"
+    "verdict": "pass"
    },
    {
     "checks": 8,

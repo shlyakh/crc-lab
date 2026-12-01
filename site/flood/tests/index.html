@@ -102,7 +102,7 @@ src/flood_lab/facts/; do not edit -->
   (docs/flood/requirements.md, section 4). Sources list the outcome of each fact read from the
   primary source (FS6), with the level of check named as in FS7.</p>
 </section>
-<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>31</b><span>records</span></div><div class="tile" data-count="pass"><b>20</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>7</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
+<section class="tiles" aria-label="Counts"><div class="tile-row"><span class="row-label">Records and sources</span><div class="tile" data-count="records"><b>31</b><span>records</span></div><div class="tile" data-count="pass"><b>23</b><span>pass</span></div><div class="tile" data-count="fail"><b>4</b><span>fail</span></div><div class="tile" data-count="not judged"><b>4</b><span>not judged</span></div><div class="tile" data-count="sources"><b>38</b><span>sources</span></div></div><div class="tile-row"><span class="row-label">Required facts (FS6, 8 per source), by outcome</span><div class="tile" data-count="required confirmed"><b>218</b><span>confirmed</span></div><div class="tile" data-count="required differs"><b>8</b><span>differs</span></div><div class="tile" data-count="required not checked"><b>15</b><span>not checked</span></div><div class="tile" data-count="required not applicable"><b>63</b><span>not applicable</span></div></div><div class="tile-row"><span class="row-label">Further facts, by outcome</span><div class="tile" data-count="further confirmed"><b>163</b><span>confirmed</span></div><div class="tile" data-count="further differs"><b>11</b><span>differs</span></div><div class="tile" data-count="further not checked"><b>14</b><span>not checked</span></div><div class="tile" data-count="further not applicable"><b>21</b><span>not applicable</span></div></div></section>
 <section id="records"><div class="sec-head"><h2>Records</h2></div>
 <article class="card" id="record-f0-area-candidates">
 <header class="card-head">
@@ -32662,18 +32662,18 @@ src/flood_lab/facts/; do not edit -->
 <header class="card-head">
 <h3>Ladder runs: peak still-water level to depth at each substation</h3>
 <span class="stage">C3</span>
-<span class="badge none">not judged</span>
+<span class="badge pass">pass</span>
 </header>
-<p class="mute small">Record <code>c3</code>, written 2026-12-01T08:41:07Z.</p>
+<p class="mute small">Record <code>c3</code>, written 2026-12-01T10:49:21Z.</p>
 <ul class="notes"><li>Depth is the water level at the site less the site&#x27;s ground level (5th percentile of its open ground [P]); the rain study&#x27;s lead depth (25 m2 rule) and the deepest pixel are in the table beside it. By the 25 m2 rule Farragut reads wet at 1.5 m, on the bank inside its outline (coastal_questions.md, Q3).</li><li>Each run is 10 simulated hours (low water before the peak to 2 h after), no rain, no drainage; the river bed is the lidar&#x27;s water surface, CUDEM not merged [P].</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
-<figure><img src="figures/c3/transfer_all.png" alt="transfer_all.png" loading="lazy"><figcaption><b>transfer_all.png.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them. <a href="figures/c3/transfer_all.png">Open</a></figcaption></figure>
-<p class="caption"><b>Checks.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">ladder rungs run</td><td class="l">at least the five rungs of the plan&#x27;s cut line (2.0, 3.0, 3.5, 4.0, 5.0 m) have run; the plan&#x27;s nine are the aim</td><td>[3.5, 4.0]</td><td>[2.0, 3.0, 3.5, 4.0, 5.0]</td><td><span class="badge none">not judged</span></td><td class='l mute'>wall time per rung, s: {&#x27;3.5&#x27;: 1233.58, &#x27;4&#x27;: 1193.95}</td></tr><tr><td class="l">depth does not fall as the peak rises</td><td class="l">at every site, over the rungs run (FR-5)</td><td>all four sites</td><td>non-decreasing</td><td><span class="badge none">not judged</span></td><td class='l mute'></td></tr><tr><td class="l">first wet rung</td><td class="l">at the first rung with depth above 0, depth is within 0.3 m of peak less the site&#x27;s ground level (plan C3)</td><td>within tolerance, or dry on every rung</td><td>0.3</td><td><span class="badge none">not judged</span></td><td class='l mute'></td></tr><tr><td class="l">no site wet at the lowest rung</td><td class="l">plan&#x27;s stop: a substation wet below 1.5 m, by the requirement&#x27;s depth (level at the site less the site&#x27;s ground level)</td><td>none</td><td>none</td><td><span class="badge none">not judged</span></td><td class='l mute'></td></tr><tr><td class="l">3.5 m rung against the Sandy replay</td><td class="l">water level at each wet site on the 3.5 m rung, less the replay&#x27;s (peak 3.438 m), equals the difference of the two peaks (0.062 m) within 0.10 m (plan C3)</td><td>{&quot;Farragut&quot;: 0.001}</td><td>0.1</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
-<p class="caption"><b>Numbers.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.</p>
-<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">rungs_run</td><td>[3.5, 4.0]</td></tr><tr><td class="l">sites</td><td>{&quot;Farragut&quot;: {&quot;ground_lowest_m&quot;: -1.61, &quot;ground_m&quot;: 2.89, &quot;ground_median_m&quot;: 3.18, &quot;name&quot;: &quot;Farragut Substation&quot;, &quot;open_ground_m2&quot;: 37930, &quot;outline_m2&quot;: 39013}, &quot;Hudson Avenue&quot;: {&quot;ground_lowest_m&quot;: 5.508, &quot;ground_m&quot;: 6.17, &quot;ground_median_m&quot;: 7.315, &quot;name&quot;: &quot;Hudson Avenue Substation&quot;, &quot;open_ground_m2&quot;: 5763, &quot;outline_m2&quot;: 6998}, &quot;Plymouth&quot;: {&quot;ground_lowest_m&quot;: 4.58, &quot;ground_m&quot;: 5.14, &quot;ground_median_m&quot;: 6.2, &quot;name&quot;: &quot;Plymouth Substation&quot;, &quot;open_ground_m2&quot;: 5568, &quot;outline_m2&quot;: 7470}, &quot;Water Street&quot;: {&quot;ground_lowest_m&quot;: 8.44, &quot;ground_m&quot;: 8.71, &quot;ground_median_m&quot;: 8.99, &quot;name&quot;: &quot;Water Street Substation&quot;, &quot;open_ground_m2&quot;: 838, &quot;outline_m2&quot;: 2202}}</td></tr><tr><td class="l">wall_time_s</td><td>{&quot;3.5&quot;: 1233.58, &quot;4&quot;: 1193.95}</td></tr></tbody></table></div>
-<p class="caption"><b>Parameters.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.</p>
+<figure><img src="figures/c3/transfer_all.png" alt="transfer_all.png" loading="lazy"><figcaption><b>transfer_all.png.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them. <a href="figures/c3/transfer_all.png">Open</a></figcaption></figure>
+<p class="caption"><b>Checks.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">ladder rungs run</td><td class="l">at least the five rungs of the plan&#x27;s cut line (2.0, 3.0, 3.5, 4.0, 5.0 m) have run; the plan&#x27;s nine are the aim</td><td>[1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5]</td><td>[2.0, 3.0, 3.5, 4.0, 5.0]</td><td><span class="badge pass">pass</span></td><td class='l mute'>wall time per rung, s: {&#x27;1.5&#x27;: 628.75, &#x27;2&#x27;: 799.29, &#x27;2.5&#x27;: 926.58, &#x27;3&#x27;: 1071.24, &#x27;3.5&#x27;: 1233.58, &#x27;4&#x27;: 1193.95, &#x27;4.5&#x27;: 1245.11, &#x27;5&#x27;: 1307.99, &#x27;5.5&#x27;: 1350.35}</td></tr><tr><td class="l">depth does not fall as the peak rises</td><td class="l">at every site, over the rungs run (FR-5)</td><td>all four sites</td><td>non-decreasing</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">first wet rung</td><td class="l">at the first rung with depth above 0, depth is within 0.3 m of peak less the site&#x27;s ground level (plan C3)</td><td>within tolerance, or dry on every rung</td><td>0.3</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">no site wet at the lowest rung</td><td class="l">plan&#x27;s stop: a substation wet below 1.5 m, by the requirement&#x27;s depth (level at the site less the site&#x27;s ground level)</td><td>none</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">3.5 m rung against the Sandy replay</td><td class="l">water level at each wet site on the 3.5 m rung, less the replay&#x27;s (peak 3.438 m), equals the difference of the two peaks (0.062 m) within 0.10 m (plan C3)</td><td>{&quot;Farragut&quot;: 0.001}</td><td>0.1</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
+<p class="caption"><b>Numbers.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them.</p>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">rungs_run</td><td>[1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5]</td></tr><tr><td class="l">sites</td><td>{&quot;Farragut&quot;: {&quot;ground_lowest_m&quot;: -1.61, &quot;ground_m&quot;: 2.89, &quot;ground_median_m&quot;: 3.18, &quot;name&quot;: &quot;Farragut Substation&quot;, &quot;open_ground_m2&quot;: 37930, &quot;outline_m2&quot;: 39013}, &quot;Hudson Avenue&quot;: {&quot;ground_lowest_m&quot;: 5.508, &quot;ground_m&quot;: 6.17, &quot;ground_median_m&quot;: 7.315, &quot;name&quot;: &quot;Hudson Avenue Substation&quot;, &quot;open_ground_m2&quot;: 5763, &quot;outline_m2&quot;: 6998}, &quot;Plymouth&quot;: {&quot;ground_lowest_m&quot;: 4.58, &quot;ground_m&quot;: 5.14, &quot;ground_median_m&quot;: 6.2, &quot;name&quot;: &quot;Plymouth Substation&quot;, &quot;open_ground_m2&quot;: 5568, &quot;outline_m2&quot;: 7470}, &quot;Water Street&quot;: {&quot;ground_lowest_m&quot;: 8.44, &quot;ground_m&quot;: 8.71, &quot;ground_median_m&quot;: 8.99, &quot;name&quot;: &quot;Water Street Substation&quot;, &quot;open_ground_m2&quot;: 838, &quot;outline_m2&quot;: 2202}}</td></tr><tr><td class="l">wall_time_s</td><td>{&quot;1.5&quot;: 628.75, &quot;2&quot;: 799.29, &quot;2.5&quot;: 926.58, &quot;3&quot;: 1071.24, &quot;3.5&quot;: 1233.58, &quot;4&quot;: 1193.95, &quot;4.5&quot;: 1245.11, &quot;5&quot;: 1307.99, &quot;5.5&quot;: 1350.35}</td></tr></tbody></table></div>
+<p class="caption"><b>Parameters.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them.</p>
 <div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">ladder peaks, m NAVD88</td><td>[1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5]</td><td><span class="tag">[I]</span></td><td class="l mute">plan C3</td></tr><tr><td class="l">ground percentile</td><td>5.0</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">window before/after the peak, h</td><td>[8.0, 2.0]</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">ramp, h</td><td>2.0</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">site ground levels, m NAVD88</td><td>{&quot;Farragut&quot;: 2.89, &quot;Hudson Avenue&quot;: 6.17, &quot;Plymouth&quot;: 5.14, &quot;Water Street&quot;: 8.71}</td><td><span class="tag">[I]</span></td><td class="l mute">USGS 3DEP 1 m lidar, model terrain of F3</td></tr></tbody></table></div>
-<details class="table"><summary>Table <code>transfer_functions</code></summary><p class="caption"><b>Table transfer_functions.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.</p><pre>{
+<details class="table"><summary>Table <code>transfer_functions</code></summary><p class="caption"><b>Table transfer_functions.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them.</p><pre>{
  &quot;columns&quot;: [
   &quot;source&quot;,
   &quot;LocNumber&quot;,
@@ -32687,6 +32687,198 @@ src/flood_lab/facts/; do not edit -->
   &quot;wet_m2&quot;
  ],
  &quot;rows&quot;: [
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   1.5,
+   1.503,
+   0.0,
+   0.127,
+   0.802,
+   47
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   2.0,
+   2.001,
+   0.0,
+   0.625,
+   1.3,
+   96
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   2.5,
+   2.502,
+   0.0,
+   1.126,
+   1.801,
+   164
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   3.0,
+   3.002,
+   0.112,
+   1.627,
+   2.301,
+   388
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
   [
    &quot;sfincs&quot;,
    &quot;S-250386730&quot;,
@@ -32782,6 +32974,150 @@ src/flood_lab/facts/; do not edit -->
    0.0,
    0.0,
    0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   4.5,
+   4.502,
+   1.612,
+   3.127,
+   3.802,
+   36599
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   5.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   5.0,
+   5.004,
+   2.114,
+   3.63,
+   4.304,
+   36732
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   5.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   5.0,
+   5.005,
+   0.0,
+   0.275,
+   0.425,
+   185
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   5.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   5.5,
+   5.517,
+   2.627,
+   4.142,
+   4.818,
+   36752
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   5.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   5.5,
+   5.53,
+   0.39,
+   0.786,
+   0.934,
+   804
   ],
   [
    &quot;bathtub&quot;,
@@ -33217,7 +33553,7 @@ src/flood_lab/facts/; do not edit -->
   ]
  ]
 }</pre></details>
-<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>3784</td><td class="l"><code>32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0</code></td></tr></tbody></table></div></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Sites dry at the top rung (5.5 m), one of the plan&#x27;s stops: Hudson Avenue, Water Street. They stay in every table as dry; no depth is made up for them.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>6135</td><td class="l"><code>2425b59ae2fbc8956a67e337d49481111e26ba74da331d6e0ed41985b1c84ef4</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-c4">
@@ -33226,13 +33562,13 @@ src/flood_lab/facts/; do not edit -->
 <span class="stage">C4</span>
 <span class="badge pass">pass</span>
 </header>
-<p class="mute small">Record <code>c4</code>, written 2026-12-01T08:41:07Z.</p>
-<ul class="notes"><li>Until the ladder is complete the bathtub is also the transfer function used downstream, labelled as such.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
+<p class="mute small">Record <code>c4</code>, written 2026-12-01T10:49:21Z.</p>
+<ul class="notes"><li>The solver&#x27;s still water stands up to 0.03 m above the boundary peak at the top rung (5.517 m at Farragut on the 5.5 m rung), so it is not always below the bathtub; the plan&#x27;s tolerance is 0.10 m.</li><li>Downstream stages use the solver&#x27;s ladder when its five cut-line rungs have run, the bathtub otherwise; each output names which.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
 <figure><img src="figures/c3/transfer_all.png" alt="transfer_all.png" loading="lazy"><figcaption><b>transfer_all.png.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show. <a href="figures/c3/transfer_all.png">Open</a></figcaption></figure>
 <p class="caption"><b>Checks.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">solver not above the bathtub</td><td class="l">at each site and rung, SFINCS depth is at most the bathtub&#x27;s depth + 0.10 m (plan C4)</td><td>{&quot;Farragut&quot;: 0.003, &quot;Hudson Avenue&quot;: 0.0, &quot;Plymouth&quot;: 0.0, &quot;Water Street&quot;: 0.0}</td><td>0.1</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">solver not above the bathtub</td><td class="l">at each site and rung, SFINCS depth is at most the bathtub&#x27;s depth + 0.10 m (plan C4)</td><td>{&quot;Farragut&quot;: 0.017, &quot;Hudson Avenue&quot;: 0.0, &quot;Plymouth&quot;: 0.03, &quot;Water Street&quot;: 0.0}</td><td>0.1</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
 <p class="caption"><b>Numbers.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p>
-<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">largest_solver_minus_bathtub_m</td><td>{&quot;Farragut&quot;: 0.003, &quot;Hudson Avenue&quot;: 0.0, &quot;Plymouth&quot;: 0.0, &quot;Water Street&quot;: 0.0}</td></tr></tbody></table></div>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">largest_solver_minus_bathtub_m</td><td>{&quot;Farragut&quot;: 0.017, &quot;Hudson Avenue&quot;: 0.0, &quot;Plymouth&quot;: 0.03, &quot;Water Street&quot;: 0.0}</td></tr></tbody></table></div>
 <p class="caption"><b>Parameters.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p>
 <div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">ladder peaks, m NAVD88</td><td>[1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5]</td><td><span class="tag">[I]</span></td><td class="l mute">plan C3</td></tr><tr><td class="l">ground percentile</td><td>5.0</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">window before/after the peak, h</td><td>[8.0, 2.0]</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">ramp, h</td><td>2.0</td><td><span class="tag">[P]</span></td><td class="l mute"></td></tr><tr><td class="l">site ground levels, m NAVD88</td><td>{&quot;Farragut&quot;: 2.89, &quot;Hudson Avenue&quot;: 6.17, &quot;Plymouth&quot;: 5.14, &quot;Water Street&quot;: 8.71}</td><td><span class="tag">[I]</span></td><td class="l mute">USGS 3DEP 1 m lidar, model terrain of F3</td></tr></tbody></table></div>
 <details class="table"><summary>Table <code>transfer_functions</code></summary><p class="caption"><b>Table transfer_functions.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p><pre>{
@@ -33254,6 +33590,198 @@ src/flood_lab/facts/; do not edit -->
    &quot;S-250386730&quot;,
    &quot;Water Street Substation&quot;,
    8.71,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   1.5,
+   1.503,
+   0.0,
+   0.127,
+   0.802,
+   47
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   1.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   2.0,
+   2.001,
+   0.0,
+   0.625,
+   1.3,
+   96
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   2.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   2.5,
+   2.502,
+   0.0,
+   1.126,
+   1.801,
+   164
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   2.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   3.0,
+   3.002,
+   0.112,
+   1.627,
+   2.301,
+   388
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   3.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
    3.5,
    &quot;&quot;,
    0.0,
@@ -33344,6 +33872,150 @@ src/flood_lab/facts/; do not edit -->
    0.0,
    0.0,
    0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   4.5,
+   4.502,
+   1.612,
+   3.127,
+   3.802,
+   36599
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   4.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   5.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   5.0,
+   5.004,
+   2.114,
+   3.63,
+   4.304,
+   36732
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   5.0,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   5.0,
+   5.005,
+   0.0,
+   0.275,
+   0.425,
+   185
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-250386730&quot;,
+   &quot;Water Street Substation&quot;,
+   8.71,
+   5.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-339711332&quot;,
+   &quot;Farragut Substation&quot;,
+   2.89,
+   5.5,
+   5.517,
+   2.627,
+   4.142,
+   4.818,
+   36752
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383102724&quot;,
+   &quot;Hudson Avenue Substation&quot;,
+   6.17,
+   5.5,
+   &quot;&quot;,
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  [
+   &quot;sfincs&quot;,
+   &quot;S-383110539&quot;,
+   &quot;Plymouth Substation&quot;,
+   5.14,
+   5.5,
+   5.53,
+   0.39,
+   0.786,
+   0.934,
+   804
   ],
   [
    &quot;bathtub&quot;,
@@ -33779,28 +34451,28 @@ src/flood_lab/facts/; do not edit -->
   ]
  ]
 }</pre></details>
-<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>3784</td><td class="l"><code>32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0</code></td></tr></tbody></table></div></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> The bathtub floods every pixel below the level that is joined to the river; nothing flows and there is no time. It is an upper bound behind narrow openings and knows no wall the lidar does not show.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>6135</td><td class="l"><code>2425b59ae2fbc8956a67e337d49481111e26ba74da331d6e0ed41985b1c84ef4</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-c5">
 <header class="card-head">
 <h3>Depth-frequency curves and threshold cases (coastal)</h3>
 <span class="stage">C5</span>
-<span class="badge none">not judged</span>
+<span class="badge pass">pass</span>
 </header>
-<p class="mute small">Record <code>c5</code>, written 2026-12-01T08:54:10Z.</p>
+<p class="mute small">Record <code>c5</code>, written 2026-12-01T10:49:27Z.</p>
 <ul class="notes"><li>Dry years are an exact point mass at depth 0 (a flat step of knots from 0 to P(dry)); a jump at the wetting level (the protected case: the yard fills once the wall is overtopped) is a step of width 1e-9 in probability, as the rain pipeline writes a step.</li><li>Years rarer than each curve&#x27;s end are not estimated; the loss of C6 counts them at the depth of the curve&#x27;s end (the rain pipeline&#x27;s completion): a lower bound.</li><li>The rain depth on the figures is the rain study&#x27;s lead depth (exceeded on 25 m2 of the site&#x27;s open ground); the coastal depth is still-water level less the site&#x27;s ground level (5th percentile of its open ground). They are different measures (coastal_questions Q3).</li><li>Design level: 14.0 ft x 0.3048 = 4.2672 m exactly; the requirement rounds to 4.27 m.</li><li>share_of_eal_from_years_beyond_curve_end (coastal_depth_curves.json): per curve family, the part of C6&#x27;s coastal expected annual loss from years rarer than the curve&#x27;s end (central: beyond 1000 y; low: beyond 500 y; high: beyond the ladder&#x27;s top).</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
-<figure><img src="figures/c5/depth_frequency_farragut.png" alt="depth_frequency_farragut.png" loading="lazy"><figcaption><b>depth_frequency_farragut.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_farragut.png">Open</a></figcaption></figure>
-<figure><img src="figures/c5/depth_frequency_hudson_avenue.png" alt="depth_frequency_hudson_avenue.png" loading="lazy"><figcaption><b>depth_frequency_hudson_avenue.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_hudson_avenue.png">Open</a></figcaption></figure>
-<figure><img src="figures/c5/depth_frequency_plymouth.png" alt="depth_frequency_plymouth.png" loading="lazy"><figcaption><b>depth_frequency_plymouth.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_plymouth.png">Open</a></figcaption></figure>
-<figure><img src="figures/c5/depth_frequency_water_street.png" alt="depth_frequency_water_street.png" loading="lazy"><figcaption><b>depth_frequency_water_street.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_water_street.png">Open</a></figcaption></figure>
-<p class="caption"><b>Checks.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">FR-6: probability of wet from the CRC curve</td><td class="l">1 - P(depth &lt;= 0) of CRC&#x27;s completed QuantileCurve equals the hazard curve&#x27;s exceedance probability at the wetting level, every wet combination</td><td>{&quot;combinations&quot;: 7, &quot;largest&quot;: 4.380176776841438e-17}</td><td>1e-06</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">CRC curve reproduces the composition</td><td class="l">CRC&#x27;s QuantileCurve read at 200 random non-exceedance probabilities (seeded) equals the transfer function at the hazard level, every wet combination</td><td>{&quot;largest_m&quot;: 1.1709468168863424e-05}</td><td>0.001</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">Farragut protected: wet at the design level</td><td class="l">where the design level lies above the natural wetting level, P(wet) equals the hazard exceedance at 14.0 ft x 0.3048 = 4.2672 m</td><td>{&quot;Farragut protected central&quot;: 0.0, &quot;Farragut protected high&quot;: 0.0, &quot;Farragut protected low&quot;: 0.0}</td><td>1e-06</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">depth does not fall as the return period rises</td><td class="l">every combination&#x27;s knots</td><td>all</td><td>non-decreasing</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">nothing beyond the cap or the ladder</td><td class="l">last knot at or below 1000 years and its depth at most the depth at the top rung</td><td>none</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">no wetting level below a hazard curve</td><td class="l">a combination whose wetting level lies below the curve&#x27;s lowest level is flagged and has no number (a stop for the owner, not a failure of the code)</td><td>none</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">transfer function from the solver&#x27;s ladder</td><td class="l">the SFINCS ladder has the plan&#x27;s five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged</td><td>bathtub</td><td>sfincs</td><td><span class="badge none">not judged</span></td><td class='l mute'></td></tr></tbody></table></div>
-<p class="caption"><b>Numbers.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table.</p>
-<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">combinations</td><td>15</td></tr><tr><td class="l">dry_to_cap</td><td>8</td></tr><tr><td class="l">flagged</td><td>0</td></tr><tr><td class="l">fr6</td><td>{&quot;Farragut protected central&quot;: 4.380176776841438e-17, &quot;Farragut protected high&quot;: 6.938893903907228e-18, &quot;Farragut protected low&quot;: 3.9898639947466563e-17, &quot;Farragut unprotected central&quot;: 1.0408340855860843e-17, &quot;Farragut unprotected high&quot;: 2.7755575615628914e-17, &quot;Farragut unprotected low&quot;: 4.163336342344337e-17, &quot;Plymouth unprotected high&quot;: 1.9081958235744878e-17}</td></tr><tr><td class="l">readback_m</td><td>{&quot;Farragut protected central&quot;: 0.0, &quot;Farragut protected high&quot;: 9.072082039374152e-06, &quot;Farragut protected low&quot;: 0.0, &quot;Farragut unprotected central&quot;: 8.865676386971e-06, &quot;Farragut unprotected high&quot;: 1.1709468168863424e-05, &quot;Farragut unprotected low&quot;: 8.72398531980012e-06, &quot;Plymouth unprotected high&quot;: 0.0}</td></tr><tr><td class="l">transfer_function</td><td>transfer function: bathtub (solver ladder not finished)</td></tr><tr><td class="l">wet</td><td>7</td></tr></tbody></table></div>
-<p class="caption"><b>Parameters.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">transfer source</td><td>bathtub</td><td><span class="tag">[I]</span></td><td class="l mute">transfer function: bathtub (solver ladder not finished)</td></tr><tr><td class="l">hazard save point</td><td>13850</td><td><span class="tag">[I]</span></td><td class="l mute">C1, coastal_questions.md Q7</td></tr><tr><td class="l">sea-level shift 1992 to 2026, m</td><td>0.1</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 2</td></tr><tr><td class="l">return-period cap, years</td><td>1000.0</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 8</td></tr><tr><td class="l">Farragut design level, m NAVD88</td><td>4.2672</td><td><span class="tag">[S]</span></td><td class="l mute">+14.0 ft NAVD88, owner&#x27;s 2015 capital filing Appendix I via requirements 12.3; 14.0 x 0.3048 exactly</td></tr><tr><td class="l">knots per decade of return period</td><td>200</td><td><span class="tag">[I]</span></td><td class="l mute">this stage</td></tr><tr><td class="l">step width in probability</td><td>1e-09</td><td><span class="tag">[I]</span></td><td class="l mute">crc_load.STEP_GAP</td></tr><tr><td class="l">out-of-service depths, m</td><td>[1.25, 0.5]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 3, 6</td></tr><tr><td class="l">read-back seed</td><td>20261201</td><td><span class="tag">[I]</span></td><td class="l mute">this stage</td></tr></tbody></table></div>
-<details class="table"><summary>Table <code>depth_curves</code></summary><p class="caption"><b>Table depth_curves.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table.</p><pre>{
+<figure><img src="figures/c5/depth_frequency_farragut.png" alt="depth_frequency_farragut.png" loading="lazy"><figcaption><b>depth_frequency_farragut.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_farragut.png">Open</a></figcaption></figure>
+<figure><img src="figures/c5/depth_frequency_hudson_avenue.png" alt="depth_frequency_hudson_avenue.png" loading="lazy"><figcaption><b>depth_frequency_hudson_avenue.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_hudson_avenue.png">Open</a></figcaption></figure>
+<figure><img src="figures/c5/depth_frequency_plymouth.png" alt="depth_frequency_plymouth.png" loading="lazy"><figcaption><b>depth_frequency_plymouth.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_plymouth.png">Open</a></figcaption></figure>
+<figure><img src="figures/c5/depth_frequency_water_street.png" alt="depth_frequency_water_street.png" loading="lazy"><figcaption><b>depth_frequency_water_street.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table. <a href="figures/c5/depth_frequency_water_street.png">Open</a></figcaption></figure>
+<p class="caption"><b>Checks.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">FR-6: probability of wet from the CRC curve</td><td class="l">1 - P(depth &lt;= 0) of CRC&#x27;s completed QuantileCurve equals the hazard curve&#x27;s exceedance probability at the wetting level, every wet combination</td><td>{&quot;combinations&quot;: 7, &quot;largest&quot;: 4.85722573273506e-17}</td><td>1e-06</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">CRC curve reproduces the composition</td><td class="l">CRC&#x27;s QuantileCurve read at 200 random non-exceedance probabilities (seeded) equals the transfer function at the hazard level, every wet combination</td><td>{&quot;largest_m&quot;: 1.0550308221057847e-05}</td><td>0.001</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">Farragut protected: wet at the design level</td><td class="l">where the design level lies above the natural wetting level, P(wet) equals the hazard exceedance at 14.0 ft x 0.3048 = 4.2672 m</td><td>{&quot;Farragut protected central&quot;: 0.0, &quot;Farragut protected high&quot;: 0.0, &quot;Farragut protected low&quot;: 0.0}</td><td>1e-06</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">depth does not fall as the return period rises</td><td class="l">every combination&#x27;s knots</td><td>all</td><td>non-decreasing</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">nothing beyond the cap or the ladder</td><td class="l">last knot at or below 1000 years and its depth at most the depth at the top rung</td><td>none</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">no wetting level below a hazard curve</td><td class="l">a combination whose wetting level lies below the curve&#x27;s lowest level is flagged and has no number (a stop for the owner, not a failure of the code)</td><td>none</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">transfer function from the solver&#x27;s ladder</td><td class="l">the SFINCS ladder has the plan&#x27;s five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged</td><td>sfincs</td><td>sfincs</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
+<p class="caption"><b>Numbers.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table.</p>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">combinations</td><td>15</td></tr><tr><td class="l">dry_to_cap</td><td>8</td></tr><tr><td class="l">flagged</td><td>0</td></tr><tr><td class="l">fr6</td><td>{&quot;Farragut protected central&quot;: 4.380176776841438e-17, &quot;Farragut protected high&quot;: 6.938893903907228e-18, &quot;Farragut protected low&quot;: 3.9898639947466563e-17, &quot;Farragut unprotected central&quot;: 2.42861286636753e-17, &quot;Farragut unprotected high&quot;: 2.7755575615628914e-17, &quot;Farragut unprotected low&quot;: 4.85722573273506e-17, &quot;Plymouth unprotected high&quot;: 4.0332320816460765e-17}</td></tr><tr><td class="l">readback_m</td><td>{&quot;Farragut protected central&quot;: 0.0, &quot;Farragut protected high&quot;: 9.1083703672723e-06, &quot;Farragut protected low&quot;: 0.0, &quot;Farragut unprotected central&quot;: 7.255348920098825e-06, &quot;Farragut unprotected high&quot;: 1.0550308221057847e-05, &quot;Farragut unprotected low&quot;: 8.271231410067123e-06, &quot;Plymouth unprotected high&quot;: 0.0}</td></tr><tr><td class="l">transfer_function</td><td>transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr><tr><td class="l">wet</td><td>7</td></tr></tbody></table></div>
+<p class="caption"><b>Parameters.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">transfer source</td><td>sfincs</td><td><span class="tag">[I]</span></td><td class="l mute">transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr><tr><td class="l">hazard save point</td><td>13850</td><td><span class="tag">[I]</span></td><td class="l mute">C1, coastal_questions.md Q7</td></tr><tr><td class="l">sea-level shift 1992 to 2026, m</td><td>0.1</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 2</td></tr><tr><td class="l">return-period cap, years</td><td>1000.0</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 8</td></tr><tr><td class="l">Farragut design level, m NAVD88</td><td>4.2672</td><td><span class="tag">[S]</span></td><td class="l mute">+14.0 ft NAVD88, owner&#x27;s 2015 capital filing Appendix I via requirements 12.3; 14.0 x 0.3048 exactly</td></tr><tr><td class="l">knots per decade of return period</td><td>200</td><td><span class="tag">[I]</span></td><td class="l mute">this stage</td></tr><tr><td class="l">step width in probability</td><td>1e-09</td><td><span class="tag">[I]</span></td><td class="l mute">crc_load.STEP_GAP</td></tr><tr><td class="l">out-of-service depths, m</td><td>[1.25, 0.5]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 3, 6</td></tr><tr><td class="l">read-back seed</td><td>20261201</td><td><span class="tag">[I]</span></td><td class="l mute">this stage</td></tr></tbody></table></div>
+<details class="table"><summary>Table <code>depth_curves</code></summary><p class="caption"><b>Table depth_curves.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table.</p><pre>{
  &quot;columns&quot;: [
   &quot;site&quot;,
   &quot;case&quot;,
@@ -33829,76 +34501,76 @@ src/flood_lab/facts/; do not edit -->
    &quot;Farragut&quot;,
    &quot;unprotected&quot;,
    &quot;low&quot;,
-   &quot;bathtub&quot;,
-   2.89,
-   36.52,
-   &quot;0.02738 (1 in 37 years)&quot;,
+   &quot;sfincs&quot;,
+   2.888,
+   36.38,
+   &quot;0.02748 (1 in 36 years)&quot;,
    500.0,
    &quot;last return period of the hazard curve&quot;,
    0.0,
    0.0,
    0.0,
    0.0,
-   0.1666,
-   0.5323,
-   1.0703,
-   1.4772,
+   0.1687,
+   0.5352,
+   1.0733,
+   1.4795,
    null,
-   0.002945138712639017,
-   0.010631809804570569,
+   0.0029588172731438434,
+   0.010687788954710231,
    &quot;&quot;
   ],
   [
    &quot;Farragut&quot;,
    &quot;unprotected&quot;,
    &quot;central&quot;,
-   &quot;bathtub&quot;,
-   2.89,
-   32.85,
-   &quot;0.03045 (1 in 33 years)&quot;,
+   &quot;sfincs&quot;,
+   2.888,
+   32.7,
+   &quot;0.03058 (1 in 33 years)&quot;,
    1000.0,
    &quot;1000-year cap&quot;,
    0.0,
    0.0,
    0.0,
    0.0,
-   0.1877,
-   0.5721,
-   1.1867,
-   1.6759,
-   2.1705,
-   0.003656844070870524,
-   0.011389394445414092,
+   0.1899,
+   0.5751,
+   1.1895,
+   1.6781,
+   2.1761,
+   0.003670997264529574,
+   0.01144650689553628,
    &quot;&quot;
   ],
   [
    &quot;Farragut&quot;,
    &quot;unprotected&quot;,
    &quot;high&quot;,
-   &quot;bathtub&quot;,
-   2.89,
-   5.58,
-   &quot;0.1791 (1 in 6 years)&quot;,
+   &quot;sfincs&quot;,
+   2.888,
+   5.55,
+   &quot;0.18 (1 in 6 years)&quot;,
    479.1,
    &quot;top of the ladder&quot;,
    0.0,
    0.0,
-   0.2227,
-   0.6464,
-   1.0261,
-   1.4982,
-   2.1487,
+   0.225,
+   0.6494,
+   1.0291,
+   1.5004,
+   2.1538,
    null,
    null,
-   0.014396947364606838,
-   0.05285781725912064,
+   0.01445481006978333,
+   0.053196267060116154,
    &quot;&quot;
   ],
   [
    &quot;Farragut&quot;,
    &quot;protected&quot;,
    &quot;low&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    4.2672,
    421.69,
    &quot;0.002371 (1 in 422 years)&quot;,
@@ -33911,17 +34583,17 @@ src/flood_lab/facts/; do not edit -->
    0.0,
    0.0,
    0.0,
-   1.4772,
+   1.4795,
    null,
-   0.0023713972005757755,
-   0.002371397745158932,
+   0.0023713972021978114,
+   0.002371397745807746,
    &quot;&quot;
   ],
   [
    &quot;Farragut&quot;,
    &quot;protected&quot;,
    &quot;central&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    4.2672,
    327.47,
    &quot;0.003054 (1 in 327 years)&quot;,
@@ -33934,17 +34606,17 @@ src/flood_lab/facts/; do not edit -->
    0.0,
    0.0,
    0.0,
-   1.6759,
-   2.1705,
-   0.0030536791160550303,
-   0.0030536796606381866,
+   1.6781,
+   2.1761,
+   0.003053679117677066,
+   0.003053679661287001,
    &quot;&quot;
   ],
   [
    &quot;Farragut&quot;,
    &quot;protected&quot;,
    &quot;high&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    4.2672,
    83.72,
    &quot;0.01194 (1 in 84 years)&quot;,
@@ -33955,19 +34627,19 @@ src/flood_lab/facts/; do not edit -->
    0.0,
    0.0,
    0.0,
-   1.4982,
-   2.1487,
+   1.5004,
+   2.1538,
    null,
    null,
-   0.011943985250848943,
-   0.0119439857954321,
+   0.011943985252470979,
+   0.011943985796080914,
    &quot;&quot;
   ],
   [
    &quot;Hudson Avenue&quot;,
    &quot;unprotected&quot;,
    &quot;low&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/500 (dry to the end of the curve)&quot;,
@@ -33990,7 +34662,7 @@ src/flood_lab/facts/; do not edit -->
    &quot;Hudson Avenue&quot;,
    &quot;unprotected&quot;,
    &quot;central&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/1,000 (dry to the end of the curve)&quot;,
@@ -34013,7 +34685,7 @@ src/flood_lab/facts/; do not edit -->
    &quot;Hudson Avenue&quot;,
    &quot;unprotected&quot;,
    &quot;high&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/479 (dry to the end of the curve)&quot;,
@@ -34036,8 +34708,8 @@ src/flood_lab/facts/; do not edit -->
    &quot;Plymouth&quot;,
    &quot;unprotected&quot;,
    &quot;low&quot;,
-   &quot;bathtub&quot;,
-   5.14,
+   &quot;sfincs&quot;,
+   5.1286,
    null,
    &quot;below 1/500 (dry to the end of the curve)&quot;,
    500.0,
@@ -34059,8 +34731,8 @@ src/flood_lab/facts/; do not edit -->
    &quot;Plymouth&quot;,
    &quot;unprotected&quot;,
    &quot;central&quot;,
-   &quot;bathtub&quot;,
-   5.14,
+   &quot;sfincs&quot;,
+   5.1286,
    null,
    &quot;below 1/1,000 (dry to the end of the curve)&quot;,
    1000.0,
@@ -34082,10 +34754,10 @@ src/flood_lab/facts/; do not edit -->
    &quot;Plymouth&quot;,
    &quot;unprotected&quot;,
    &quot;high&quot;,
-   &quot;bathtub&quot;,
-   5.14,
-   288.37,
-   &quot;0.003468 (1 in 288 years)&quot;,
+   &quot;sfincs&quot;,
+   5.1286,
+   283.76,
+   &quot;0.003524 (1 in 284 years)&quot;,
    479.1,
    &quot;top of the ladder&quot;,
    0.0,
@@ -34105,7 +34777,7 @@ src/flood_lab/facts/; do not edit -->
    &quot;Water Street&quot;,
    &quot;unprotected&quot;,
    &quot;low&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/500 (dry to the end of the curve)&quot;,
@@ -34128,7 +34800,7 @@ src/flood_lab/facts/; do not edit -->
    &quot;Water Street&quot;,
    &quot;unprotected&quot;,
    &quot;central&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/1,000 (dry to the end of the curve)&quot;,
@@ -34151,7 +34823,7 @@ src/flood_lab/facts/; do not edit -->
    &quot;Water Street&quot;,
    &quot;unprotected&quot;,
    &quot;high&quot;,
-   &quot;bathtub&quot;,
+   &quot;sfincs&quot;,
    null,
    null,
    &quot;below 1/479 (dry to the end of the curve)&quot;,
@@ -34172,26 +34844,26 @@ src/flood_lab/facts/; do not edit -->
   ]
  ]
 }</pre></details>
-<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in; the source is chosen from the table.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>3784</td><td class="l"><code>32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/chs_swl_13850.csv</td><td>1232</td><td class="l"><code>3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/planning_values.toml</td><td>3329</td><td class="l"><code>bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/ewl_levels_8518750.json</td><td>4015</td><td class="l"><code>42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d</code></td></tr></tbody></table></div></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in; the source is chosen from the table.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>6135</td><td class="l"><code>2425b59ae2fbc8956a67e337d49481111e26ba74da331d6e0ed41985b1c84ef4</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/chs_swl_13850.csv</td><td>1232</td><td class="l"><code>3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/planning_values.toml</td><td>3329</td><td class="l"><code>bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/ewl_levels_8518750.json</td><td>4015</td><td class="l"><code>42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-c6">
 <header class="card-head">
 <h3>Coastal loss, the raise, and the combination with rain</h3>
 <span class="stage">C6</span>
-<span class="badge none">not judged</span>
+<span class="badge pass">pass</span>
 </header>
-<p class="mute small">Record <code>c6</code>, written 2026-12-01T08:54:20Z.</p>
+<p class="mute small">Record <code>c6</code>, written 2026-12-01T10:49:32Z.</p>
 <ul class="notes"><li>Coastal expected annual loss: CRC&#x27;s completed depth curve (years rarer than the curve&#x27;s end held at its end&#x27;s depth: a lower bound) through each family&#x27;s impact, times the replacement value [P]. Rain: single_asset.run, unchanged.</li><li>Coastal years: stratified: one draw per 1/1000 of annual probability, then shuffled (u_i = (i + U_i) / 1000, then an independent permutation by the same generator pairs them with the rain years); inverse transform through the hazard curve. The sampling error of the simulated coastal mean is given by the iid formula and by the collapsed-strata estimator (pairs of adjacent strata).</li><li>Combined: P(wet) = 1 - (1 - p_rain)(1 - p_coast); expected annual losses added. Tails from 1,000 paired years (seed 20261130): 1,000 synthetic years: about 10 years lie beyond 1-in-100, so the 1-in-100 figures rest on about ten years each. Separate 1-in-100 losses are never added.</li><li>Rain wet: lead depth at least 0.05 m; coastal wet: depth above 0 by the still-water level less the site&#x27;s ground level. Rain out-of-service probabilities are read at 1.25 m and 0.5 m from the rain card&#x27;s exceedance points (the rain study&#x27;s own Hazus figure, 1.2497 m, is kept in the card).</li><li>Farragut protected: the raise is the wall crest +14.0 to +16.95 ft; rain is taken to gain nothing from it [P], so its combined break-even is the coastal one.</li><li>Avoided loss and break-even of a measure take no credit for years beyond the hazard curve&#x27;s end (where the raised wall lies beyond it, the raised case counts those years at the baseline&#x27;s end depth); the full-credit figure is kept beside it as the upper end. Out-of-service probabilities given as a bound read &#x27;below 1/T_end inside the curve; not estimated beyond it&#x27;.</li><li>The simulated coastal mean is reported beside the analytic one with its sampling error; it is not a pass rule.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
-<figure><img src="figures/c6/eal_bars.png" alt="eal_bars.png" loading="lazy"><figcaption><b>eal_bars.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in. <a href="figures/c6/eal_bars.png">Open</a></figcaption></figure>
-<figure><img src="figures/c6/break_even.png" alt="break_even.png" loading="lazy"><figcaption><b>break_even.png.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in. <a href="figures/c6/break_even.png">Open</a></figcaption></figure>
-<p class="caption"><b>Checks.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">FR-7: rain-only figures unchanged</td><td class="l">single_asset.run for the four sites equals coastal/data/rain_regression.json (wet share, deepest lead depth, EAL and avoided EAL per family, mid value)</td><td>equal</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">rain results on disk unchanged</td><td class="l">SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check</td><td>{&quot;changed&quot;: [], &quot;files&quot;: 17}</td><td>identical</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">FR-8: combined P(wet), analytic against simulated</td><td class="l">1 - (1 - p_rain)(1 - p_coast) against the share of the 1,000 paired years wet from either, every site, case and hazard source (seed 20261130)</td><td>{&quot;Farragut protected central&quot;: -0.00085, &quot;Farragut protected high&quot;: -0.00014, &quot;Farragut protected low&quot;: -0.00021, &quot;Farragut unprotected central&quot;: 0.00159, &quot;Farragut unprotected high&quot;: 0.00192, &quot;Farragut unprotected low&quot;: 0.00045, &quot;Hudson Avenue unprotected central&quot;: 0.0, &quot;Hudson Avenue unprotected high&quot;: 0.0, &quot;Hudson Avenue unprotected low&quot;: 0.0, &quot;Plymouth unprotected central&quot;: 0.0, &quot;Plymouth unprotected high&quot;: -0.00032, &quot;Plymouth unprotected low&quot;: 0.0, &quot;Water Street unprotected central&quot;: 0.0, &quot;Water Street unprotected high&quot;: 0.0, &quot;Water Street unprotected low&quot;: 0.0}</td><td>0.005</td><td><span class="badge pass">pass</span></td><td class='l mute'>coastal draws stratified: one draw per 1/1000 of annual probability, then shuffled: the coastal share of wet years is within 1/1000 of the analytic P(wet); the rest of a gap is the pairing with rain years</td></tr><tr><td class="l">FR-8: combined expected annual loss is the sum</td><td class="l">combined EAL equals rain EAL + coastal EAL (analytic), and the simulated combined mean equals the simulated rain mean + coastal mean</td><td>{&quot;largest_relative&quot;: 0.0, &quot;simulated&quot;: 2.4200937871899286e-16}</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">rain years reproduce the rain EAL</td><td class="l">mean of the 1,000 expanded synthetic years&#x27; rain loss equals single_asset&#x27;s EAL</td><td>2.0009420110079075e-16</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">run weights whole numbers</td><td class="l">each catalogue run&#x27;s weight (years it stands for) is a whole number, so the runs expand to exactly M = 1,000 years</td><td>{&quot;runs&quot;: 150, &quot;years&quot;: 1000}</td><td>whole</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">expected annual loss non-negative</td><td class="l">every row</td><td>0</td><td>0</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">family low not above family high</td><td class="l">coastal EAL, every site, case, source and value level (the repo has no Williams max family, so the plan&#x27;s ordering test is low &lt;= high)</td><td>ordered</td><td>low &lt;= high</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">protected never loses more than unprotected</td><td class="l">Farragut, every source, family and value level</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">raise never raises the loss</td><td class="l">coastal, every row</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">avoided loss within its range</td><td class="l">0 &lt;= avoided (no credit beyond the curve&#x27;s end) &lt;= avoided with full credit &lt;= baseline expected annual loss, every coastal row</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">break-even 0 where nothing is avoided</td><td class="l">every row of the long table</td><td>none</td><td>0</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">transfer function from the solver&#x27;s ladder</td><td class="l">the SFINCS ladder has the plan&#x27;s five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged</td><td>bathtub</td><td>sfincs</td><td><span class="badge none">not judged</span></td><td class='l mute'></td></tr></tbody></table></div>
-<p class="caption"><b>Numbers.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p>
-<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">coastal_mean_analytic_vs_simulated_mid_central</td><td>[{&quot;analytic&quot;: 98478.63701053192, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 23853.83866148291, &quot;sampling_se_stratified&quot;: 2129.692176391838, &quot;simulated&quot;: 98924.34062971303, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 798310.9575894607, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 176650.4430595827, &quot;sampling_se_stratified&quot;: 9884.591954762405, &quot;simulated&quot;: 800930.8414188124, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 379963.54341305187, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 89873.34549679856, &quot;sampling_se_stratified&quot;: 7805.631853307658, &quot;simulated&quot;: 382012.07523583446, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 256071.672433017, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 93725.74776883486, &quot;sampling_se_stratified&quot;: 15817.462282458648, &quot;simulated&quot;: 260679.17186808857, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 28586.018756296267, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 16244.966130293522, &quot;sampling_se_stratified&quot;: 8540.794726137772, &quot;simulated&quot;: 28044.917227520607, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 182679.88533077147, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 103647.97557373151, &quot;sampling_se_stratified&quot;: 56250.979958268865, &quot;simulated&quot;: 179428.24155242174, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 107750.6246274001, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 61279.6518922977, &quot;sampling_se_stratified&quot;: 31886.622938507076, &quot;simulated&quot;: 105744.3557002986, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 142393.10762509512, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 81685.94083086228, &quot;sampling_se_stratified&quot;: 40166.702630079926, &quot;simulated&quot;: 139952.86755694903, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}]</td></tr><tr><td class="l">draw_counts</td><td>{&quot;Farragut protected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Farragut protected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut protected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Farragut unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Hudson Avenue unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Hudson Avenue unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Hudson Avenue unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Plymouth unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Plymouth unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Plymouth unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Water Street unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Water Street unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Water Street unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}}</td></tr><tr><td class="l">flags</td><td>none</td></tr><tr><td class="l">seed</td><td>20261130</td></tr><tr><td class="l">simulated_years</td><td>1000</td></tr><tr><td class="l">transfer_function</td><td>transfer function: bathtub (solver ladder not finished)</td></tr></tbody></table></div>
-<p class="caption"><b>Parameters.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">transfer source</td><td>bathtub</td><td><span class="tag">[I]</span></td><td class="l mute">transfer function: bathtub (solver ladder not finished)</td></tr><tr><td class="l">raise of equipment, m</td><td>0.9</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 5</td></tr><tr><td class="l">raised wall crest, m NAVD88</td><td>5.16636</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 5: +16.95 ft x 0.3048</td></tr><tr><td class="l">discount rate</td><td>0.07</td><td><span class="tag">[S]</span></td><td class="l mute">fema-bca discount_rate</td></tr><tr><td class="l">rate sensitivity (not a FEMA rate)</td><td>0.031</td><td><span class="tag">[P]</span></td><td class="l mute">OMB A-94 2023</td></tr><tr><td class="l">life FM1 y</td><td>[30, 15, 50]</td><td><span class="tag">[P]</span></td><td class="l mute">assumption pending Yuri&#x27;s reading of the BCA Reference Guide Appendix D and P-1037</td></tr><tr><td class="l">life FM2 y</td><td>[50, 30, 50]</td><td><span class="tag">[P]</span></td><td class="l mute">assumption pending Yuri&#x27;s reading of the BCA Reference Guide Appendix D and P-1037</td></tr><tr><td class="l">out-of-service depths, m</td><td>[1.25, 0.5]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 3</td></tr><tr><td class="l">pairing seed</td><td>20261130</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 9</td></tr><tr><td class="l">coastal sampling design</td><td>stratified: one draw per 1/1000 of annual probability, then shuffled</td><td><span class="tag">[I]</span></td><td class="l mute">coordinator, 1 Dec 2026</td></tr><tr><td class="l">saltwater factors</td><td>[0.17, 0.31, 0.8, 1.0]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 12.7</td></tr><tr><td class="l">stress shifts on the curves&#x27; 1992 sea level, m</td><td>[0.41, 0.51]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 2 (+16 in, 0.41 m, by 2050; baseline not named): read as +0.41 m on 1992 (+0.31 m on 2026) and as +0.51 m on 1992 (+0.41 m on 2026)</td></tr><tr><td class="l">replacement value</td><td>exposures.csv low/mid/high</td><td><span class="tag">[P]</span></td><td class="l mute">F6 FD4</td></tr></tbody></table></div>
-<details class="table"><summary>Table <code>cost_benchmarks</code></summary><p class="caption"><b>Table cost_benchmarks.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><pre>{
+<figure><img src="figures/c6/eal_bars.png" alt="eal_bars.png" loading="lazy"><figcaption><b>eal_bars.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in. <a href="figures/c6/eal_bars.png">Open</a></figcaption></figure>
+<figure><img src="figures/c6/break_even.png" alt="break_even.png" loading="lazy"><figcaption><b>break_even.png.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in. <a href="figures/c6/break_even.png">Open</a></figcaption></figure>
+<p class="caption"><b>Checks.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">FR-7: rain-only figures unchanged</td><td class="l">single_asset.run for the four sites equals coastal/data/rain_regression.json (wet share, deepest lead depth, EAL and avoided EAL per family, mid value)</td><td>equal</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">rain results on disk unchanged</td><td class="l">SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check</td><td>{&quot;changed&quot;: [], &quot;files&quot;: 17}</td><td>identical</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">FR-8: combined P(wet), analytic against simulated</td><td class="l">1 - (1 - p_rain)(1 - p_coast) against the share of the 1,000 paired years wet from either, every site, case and hazard source (seed 20261130)</td><td>{&quot;Farragut protected central&quot;: -0.00085, &quot;Farragut protected high&quot;: -0.00014, &quot;Farragut protected low&quot;: -0.00021, &quot;Farragut unprotected central&quot;: 0.00147, &quot;Farragut unprotected high&quot;: 0.00204, &quot;Farragut unprotected low&quot;: 0.00036, &quot;Hudson Avenue unprotected central&quot;: 0.0, &quot;Hudson Avenue unprotected high&quot;: 0.0, &quot;Hudson Avenue unprotected low&quot;: 0.0, &quot;Plymouth unprotected central&quot;: 0.0, &quot;Plymouth unprotected high&quot;: -0.00038, &quot;Plymouth unprotected low&quot;: 0.0, &quot;Water Street unprotected central&quot;: 0.0, &quot;Water Street unprotected high&quot;: 0.0, &quot;Water Street unprotected low&quot;: 0.0}</td><td>0.005</td><td><span class="badge pass">pass</span></td><td class='l mute'>coastal draws stratified: one draw per 1/1000 of annual probability, then shuffled: the coastal share of wet years is within 1/1000 of the analytic P(wet); the rest of a gap is the pairing with rain years</td></tr><tr><td class="l">FR-8: combined expected annual loss is the sum</td><td class="l">combined EAL equals rain EAL + coastal EAL (analytic), and the simulated combined mean equals the simulated rain mean + coastal mean</td><td>{&quot;largest_relative&quot;: 0.0, &quot;simulated&quot;: 2.9467712811782093e-16}</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">rain years reproduce the rain EAL</td><td class="l">mean of the 1,000 expanded synthetic years&#x27; rain loss equals single_asset&#x27;s EAL</td><td>2.0009420110079075e-16</td><td>1e-09</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">run weights whole numbers</td><td class="l">each catalogue run&#x27;s weight (years it stands for) is a whole number, so the runs expand to exactly M = 1,000 years</td><td>{&quot;runs&quot;: 150, &quot;years&quot;: 1000}</td><td>whole</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">expected annual loss non-negative</td><td class="l">every row</td><td>0</td><td>0</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">family low not above family high</td><td class="l">coastal EAL, every site, case, source and value level (the repo has no Williams max family, so the plan&#x27;s ordering test is low &lt;= high)</td><td>ordered</td><td>low &lt;= high</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">protected never loses more than unprotected</td><td class="l">Farragut, every source, family and value level</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">raise never raises the loss</td><td class="l">coastal, every row</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">avoided loss within its range</td><td class="l">0 &lt;= avoided (no credit beyond the curve&#x27;s end) &lt;= avoided with full credit &lt;= baseline expected annual loss, every coastal row</td><td>none</td><td>&lt;=</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">break-even 0 where nothing is avoided</td><td class="l">every row of the long table</td><td>none</td><td>0</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">transfer function from the solver&#x27;s ladder</td><td class="l">the SFINCS ladder has the plan&#x27;s five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged</td><td>sfincs</td><td>sfincs</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
+<p class="caption"><b>Numbers.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">coastal_mean_analytic_vs_simulated_mid_central</td><td>[{&quot;analytic&quot;: 98956.74160584236, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 23920.265512881197, &quot;sampling_se_stratified&quot;: 2148.2406311590394, &quot;simulated&quot;: 99405.10768381838, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 801922.572171126, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 177036.0096883233, &quot;sampling_se_stratified&quot;: 9885.477664902983, &quot;simulated&quot;: 804535.8741449491, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 381720.3761896315, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 90088.82592074995, &quot;sampling_se_stratified&quot;: 7821.2939992046, &quot;simulated&quot;: 383768.60241698136, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 257335.33616141116, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 93997.35390395323, &quot;sampling_se_stratified&quot;: 15859.5697104472, &quot;simulated&quot;: 261916.06804643729, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 28643.120195514362, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 16277.903370836795, &quot;sampling_se_stratified&quot;: 8552.24170998983, &quot;simulated&quot;: 28098.493315660446, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 182809.92590805585, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 103720.9884161829, &quot;sampling_se_stratified&quot;: 56283.866800825715, &quot;simulated&quot;: 179553.87782870053, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 107900.37478114164, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 61363.396054556426, &quot;sampling_se_stratified&quot;: 31921.601729597223, &quot;simulated&quot;: 105885.51248862942, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 142719.6658686962, &quot;case&quot;: &quot;protected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 81868.7670157033, &quot;sampling_se_stratified&quot;: 40250.376917908325, &quot;simulated&quot;: 140256.98296208092, &quot;site&quot;: &quot;Farragut&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Hudson Avenue&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Plymouth&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;low&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;high&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;williams_min&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}, {&quot;analytic&quot;: 0.0, &quot;case&quot;: &quot;unprotected&quot;, &quot;family&quot;: &quot;bor&quot;, &quot;sampling_se_iid_formula&quot;: 0.0, &quot;sampling_se_stratified&quot;: 0.0, &quot;simulated&quot;: 0.0, &quot;site&quot;: &quot;Water Street&quot;}]</td></tr><tr><td class="l">draw_counts</td><td>{&quot;Farragut protected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Farragut protected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut protected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Farragut unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Farragut unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Hudson Avenue unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Hudson Avenue unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Hudson Avenue unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Plymouth unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Plymouth unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Plymouth unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Water Street unprotected central&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 1}, &quot;Water Street unprotected high&quot;: {&quot;below_curve&quot;: 0, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}, &quot;Water Street unprotected low&quot;: {&quot;below_curve&quot;: 9, &quot;below_curve_wet&quot;: 0, &quot;beyond_end&quot;: 2}}</td></tr><tr><td class="l">flags</td><td>none</td></tr><tr><td class="l">seed</td><td>20261130</td></tr><tr><td class="l">simulated_years</td><td>1000</td></tr><tr><td class="l">transfer_function</td><td>transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr></tbody></table></div>
+<p class="caption"><b>Parameters.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">transfer source</td><td>sfincs</td><td><span class="tag">[I]</span></td><td class="l mute">transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr><tr><td class="l">raise of equipment, m</td><td>0.9</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 5</td></tr><tr><td class="l">raised wall crest, m NAVD88</td><td>5.16636</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 5: +16.95 ft x 0.3048</td></tr><tr><td class="l">discount rate</td><td>0.07</td><td><span class="tag">[S]</span></td><td class="l mute">fema-bca discount_rate</td></tr><tr><td class="l">rate sensitivity (not a FEMA rate)</td><td>0.031</td><td><span class="tag">[P]</span></td><td class="l mute">OMB A-94 2023</td></tr><tr><td class="l">life FM1 y</td><td>[30, 15, 50]</td><td><span class="tag">[P]</span></td><td class="l mute">assumption pending Yuri&#x27;s reading of the BCA Reference Guide Appendix D and P-1037</td></tr><tr><td class="l">life FM2 y</td><td>[50, 30, 50]</td><td><span class="tag">[P]</span></td><td class="l mute">assumption pending Yuri&#x27;s reading of the BCA Reference Guide Appendix D and P-1037</td></tr><tr><td class="l">out-of-service depths, m</td><td>[1.25, 0.5]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 3</td></tr><tr><td class="l">pairing seed</td><td>20261130</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 9</td></tr><tr><td class="l">coastal sampling design</td><td>stratified: one draw per 1/1000 of annual probability, then shuffled</td><td><span class="tag">[I]</span></td><td class="l mute">coordinator, 1 Dec 2026</td></tr><tr><td class="l">saltwater factors</td><td>[0.17, 0.31, 0.8, 1.0]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 12.7</td></tr><tr><td class="l">stress shifts on the curves&#x27; 1992 sea level, m</td><td>[0.41, 0.51]</td><td><span class="tag">[P]</span></td><td class="l mute">requirements 6 item 2 (+16 in, 0.41 m, by 2050; baseline not named): read as +0.41 m on 1992 (+0.31 m on 2026) and as +0.51 m on 1992 (+0.41 m on 2026)</td></tr><tr><td class="l">replacement value</td><td>exposures.csv low/mid/high</td><td><span class="tag">[P]</span></td><td class="l mute">F6 FD4</td></tr></tbody></table></div>
+<details class="table"><summary>Table <code>cost_benchmarks</code></summary><p class="caption"><b>Table cost_benchmarks.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><pre>{
  &quot;final&quot;: [
   &quot;East 13th Street&quot;
  ],
@@ -34211,57 +34883,57 @@ src/flood_lab/facts/; do not edit -->
   &quot;Vernon&quot;: 1300000.0
  }
 }</pre></details>
-<details class="table"><summary>Table <code>headline</code></summary><p class="caption"><b>Table headline.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><pre>[
+<details class="table"><summary>Table <code>headline</code></summary><p class="caption"><b>Table headline.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><pre>[
  {
   &quot;cases&quot;: {
    &quot;protected&quot;: {
     &quot;coastal&quot;: {
      &quot;avoided_mid_usd&quot;: {
-      &quot;bor&quot;: 86246.80344801009,
-      &quot;high&quot;: 118580.26733351311,
-      &quot;low&quot;: 18078.992588832636,
-      &quot;williams_min&quot;: 67984.92251808348
+      &quot;bor&quot;: 86421.46067301348,
+      &quot;high&quot;: 118660.56990320247,
+      &quot;low&quot;: 18098.578992896866,
+      &quot;williams_min&quot;: 68065.49682218135
      },
      &quot;avoided_mid_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 142393.10762509512,
-      &quot;high&quot;: 182679.88533077147,
-      &quot;low&quot;: 28586.018756296267,
-      &quot;williams_min&quot;: 107750.6246274001
+      &quot;bor&quot;: 142719.6658686962,
+      &quot;high&quot;: 182809.92590805585,
+      &quot;low&quot;: 28643.120195514362,
+      &quot;williams_min&quot;: 107900.37478114164
      },
      &quot;break_even_raise_7pct_main_usd&quot;: {
-      &quot;bor&quot;: 1190270.253057402,
-      &quot;high&quot;: 1636496.1849485391,
-      &quot;low&quot;: 249503.5899701997,
-      &quot;williams_min&quot;: 938242.6674916275
+      &quot;bor&quot;: 1192680.653108094,
+      &quot;high&quot;: 1637604.420339581,
+      &quot;low&quot;: 249773.8969635026,
+      &quot;williams_min&quot;: 939354.6530203006
      },
      &quot;break_even_raise_7pct_main_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 1965131.1523530125,
-      &quot;high&quot;: 2521118.750473196,
-      &quot;low&quot;: 394508.39241214143,
-      &quot;williams_min&quot;: 1487039.0335064381
+      &quot;bor&quot;: 1969637.8998231764,
+      &quot;high&quot;: 2522913.4074882274,
+      &quot;low&quot;: 395296.43488781457,
+      &quot;williams_min&quot;: 1489105.6973857176
      },
      &quot;depth_100y_m&quot;: 0.0,
-     &quot;depth_500y_m&quot;: 1.6758630559242724,
+     &quot;depth_500y_m&quot;: 1.6781265081479693,
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 142393.10762509512,
-       &quot;high_source&quot;: 588452.193780348,
-       &quot;low_source&quot;: 81968.39935799681
+       &quot;central&quot;: 142719.6658686962,
+       &quot;high_source&quot;: 590443.1605262962,
+       &quot;low_source&quot;: 82155.82444527399
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 182679.88533077147,
-       &quot;high_source&quot;: 725434.038984539,
-       &quot;low_source&quot;: 128380.10986324932
+       &quot;central&quot;: 182809.92590805585,
+       &quot;high_source&quot;: 726237.2159782337,
+       &quot;low_source&quot;: 128466.1471899597
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 28586.018756296267,
-       &quot;high_source&quot;: 120260.10534169512,
-       &quot;low_source&quot;: 19024.159733872693
+       &quot;central&quot;: 28643.120195514362,
+       &quot;high_source&quot;: 120704.90177581215,
+       &quot;low_source&quot;: 19042.376533670424
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 107750.6246274001,
-       &quot;high_source&quot;: 436792.4008375048,
-       &quot;low_source&quot;: 70297.6404650625
+       &quot;central&quot;: 107900.37478114164,
+       &quot;high_source&quot;: 437787.19515847357,
+       &quot;low_source&quot;: 70379.23714664494
       }
      },
      &quot;end_bound&quot;: [
@@ -34270,13 +34942,13 @@ src/flood_lab/facts/; do not edit -->
      &quot;measure&quot;: &quot;FM2: wall crest +14.0 ft to +16.95 ft NAVD88&quot;,
      &quot;out_of_service&quot;: {
       &quot;0.5&quot;: {
-       &quot;baseline&quot;: 0.0030536796606381866,
+       &quot;baseline&quot;: 0.003053679661287001,
        &quot;raised&quot;: {
         &quot;below&quot;: 0.001
        }
       },
       &quot;1.25&quot;: {
-       &quot;baseline&quot;: 0.0030536791160550303,
+       &quot;baseline&quot;: 0.003053679117677066,
        &quot;raised&quot;: {
         &quot;below&quot;: 0.001
        }
@@ -34286,24 +34958,24 @@ src/flood_lab/facts/; do not edit -->
      &quot;p_wet_text&quot;: &quot;0.00305368&quot;,
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 0.3943049288938328,
-       &quot;high&quot;: 0.2386185268003136,
-       &quot;low&quot;: 0.8502416686978347
+       &quot;central&quot;: 0.39446704736176824,
+       &quot;high&quot;: 0.23920824633007726,
+       &quot;low&quot;: 0.8502076106236112
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 0.3508849257333156,
-       &quot;high&quot;: 0.19571431936660225,
-       &quot;low&quot;: 0.8453790597093989
+       &quot;central&quot;: 0.35090740115018304,
+       &quot;high&quot;: 0.19593393507160015,
+       &quot;low&quot;: 0.8453737372731791
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 0.36755821987800896,
-       &quot;high&quot;: 0.23370749165893098,
-       &quot;low&quot;: 0.84623372231096
+       &quot;central&quot;: 0.3681352146917575,
+       &quot;high&quot;: 0.23482517054913865,
+       &quot;low&quot;: 0.8462253421153747
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 0.3690531005906069,
-       &quot;high&quot;: 0.21609141662513978,
-       &quot;low&quot;: 0.8468391016606384
+       &quot;central&quot;: 0.3691820166496999,
+       &quot;high&quot;: 0.2166064666351072,
+       &quot;low&quot;: 0.8468281951848041
       }
      },
      &quot;status&quot;: &quot;wet&quot;,
@@ -34313,65 +34985,65 @@ src/flood_lab/facts/; do not edit -->
     },
     &quot;combined&quot;: {
      &quot;avoided_mid_usd&quot;: {
-      &quot;bor&quot;: 86246.80344801012,
-      &quot;high&quot;: 118580.26733351313,
-      &quot;low&quot;: 18078.99258883264,
-      &quot;williams_min&quot;: 67984.92251808353
+      &quot;bor&quot;: 86421.46067301348,
+      &quot;high&quot;: 118660.56990320247,
+      &quot;low&quot;: 18098.578992896873,
+      &quot;williams_min&quot;: 68065.49682218133
      },
      &quot;avoided_mid_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 142393.10762509512,
-      &quot;high&quot;: 182679.88533077147,
-      &quot;low&quot;: 28586.018756296267,
-      &quot;williams_min&quot;: 107750.6246274001
+      &quot;bor&quot;: 142719.6658686962,
+      &quot;high&quot;: 182809.92590805585,
+      &quot;low&quot;: 28643.120195514362,
+      &quot;williams_min&quot;: 107900.37478114164
      },
      &quot;break_even_raise_7pct_main_usd&quot;: {
-      &quot;bor&quot;: 1190270.2530574023,
-      &quot;high&quot;: 1636496.1849485394,
-      &quot;low&quot;: 249503.58997019977,
-      &quot;williams_min&quot;: 938242.6674916283
+      &quot;bor&quot;: 1192680.653108094,
+      &quot;high&quot;: 1637604.420339581,
+      &quot;low&quot;: 249773.8969635027,
+      &quot;williams_min&quot;: 939354.6530203004
      },
      &quot;break_even_raise_7pct_main_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 1965131.1523530125,
-      &quot;high&quot;: 2521118.750473196,
-      &quot;low&quot;: 394508.39241214143,
-      &quot;williams_min&quot;: 1487039.0335064381
+      &quot;bor&quot;: 1969637.8998231764,
+      &quot;high&quot;: 2522913.4074882274,
+      &quot;low&quot;: 395296.43488781457,
+      &quot;williams_min&quot;: 1489105.6973857176
      },
      &quot;depth_100y_m&quot;: null,
      &quot;depth_500y_m&quot;: null,
      &quot;depth_note&quot;: &quot;depths not combined: rain and coastal are different measures&quot;,
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 160856.71000027968,
-       &quot;high_source&quot;: 606915.7961555326,
-       &quot;low_source&quot;: 100432.00173318136
+       &quot;central&quot;: 161183.26824388077,
+       &quot;high_source&quot;: 608906.7629014808,
+       &quot;low_source&quot;: 100619.42682045854
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 1029386.5884059446,
-       &quot;high_source&quot;: 1572140.7420597123,
-       &quot;low_source&quot;: 975086.8129384225
+       &quot;central&quot;: 1029516.628983229,
+       &quot;high_source&quot;: 1572943.919053407,
+       &quot;low_source&quot;: 975172.8502651328
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 110050.33048451958,
-       &quot;high_source&quot;: 201724.41706991842,
-       &quot;low_source&quot;: 100488.471462096
+       &quot;central&quot;: 110107.43192373768,
+       &quot;high_source&quot;: 202169.21350403546,
+       &quot;low_source&quot;: 100506.68826189374
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 455372.14495151816,
-       &quot;high_source&quot;: 784413.9211616229,
-       &quot;low_source&quot;: 417919.16078918055
+       &quot;central&quot;: 455521.89510525967,
+       &quot;high_source&quot;: 785408.7154825917,
+       &quot;low_source&quot;: 418000.75747076294
       }
      },
      &quot;measure&quot;: &quot;FM2: wall crest +14.0 ft to +16.95 ft NAVD88; rain: no benefit from a wall [P]&quot;,
      &quot;out_of_service&quot;: {
       &quot;0.5&quot;: {
-       &quot;baseline&quot;: 0.0030536796606381866,
+       &quot;baseline&quot;: 0.003053679661287001,
        &quot;raised&quot;: {
         &quot;at_least&quot;: 0.0,
         &quot;below&quot;: 0.0010000000000000009
        }
       },
       &quot;1.25&quot;: {
-       &quot;baseline&quot;: 0.0030536791160550303,
+       &quot;baseline&quot;: 0.003053679117677066,
        &quot;raised&quot;: {
         &quot;at_least&quot;: 0.0,
         &quot;below&quot;: 0.0010000000000000009
@@ -34382,24 +35054,24 @@ src/flood_lab/facts/; do not edit -->
      &quot;p_wet_text&quot;: &quot;0.0698491&quot;,
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 0.3490454590112367,
-       &quot;high&quot;: 0.2313592700366879,
-       &quot;low&quot;: 0.6939316895802559
+       &quot;central&quot;: 0.34928070269986017,
+       &quot;high&quot;: 0.2319548436513845,
+       &quot;low&quot;: 0.6941950417295266
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 0.06226972326938875,
-       &quot;high&quot;: 0.09030859985169935,
-       &quot;low&quot;: 0.1113027631196534
+       &quot;central&quot;: 0.06231016983980974,
+       &quot;high&quot;: 0.09046381997375427,
+       &quot;low&quot;: 0.11136682787419229
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 0.09547473525253629,
-       &quot;high&quot;: 0.13932714727491238,
-       &quot;low&quot;: 0.1602062930323886
+       &quot;central&quot;: 0.09576593530871583,
+       &quot;high&quot;: 0.14020210423906276,
+       &quot;low&quot;: 0.1603290475048373
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 0.08732572369693437,
-       &quot;high&quot;: 0.12032816619100328,
-       &quot;low&quot;: 0.14244570789212127
+       &quot;central&quot;: 0.08744887652382868,
+       &quot;high&quot;: 0.1207365485155135,
+       &quot;low&quot;: 0.14258137409127858
       }
      }
     },
@@ -34493,51 +35165,51 @@ src/flood_lab/facts/; do not edit -->
    &quot;unprotected&quot;: {
     &quot;coastal&quot;: {
      &quot;avoided_mid_usd&quot;: {
-      &quot;bor&quot;: 203405.34453036345,
-      &quot;high&quot;: 617462.5522986605,
-      &quot;low&quot;: 76175.0995964418,
-      &quot;williams_min&quot;: 295683.7272602218
+      &quot;bor&quot;: 204258.3949391874,
+      &quot;high&quot;: 620244.6951276504,
+      &quot;low&quot;: 76545.85836159786,
+      &quot;williams_min&quot;: 297013.086298398
      },
      &quot;avoided_mid_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 203405.34453036345,
-      &quot;high&quot;: 617462.5522986605,
-      &quot;low&quot;: 76175.0995964418,
-      &quot;williams_min&quot;: 295683.7272602218
+      &quot;bor&quot;: 204258.3949391874,
+      &quot;high&quot;: 620244.6951276504,
+      &quot;low&quot;: 76545.85836159786,
+      &quot;williams_min&quot;: 297013.086298398
      },
      &quot;break_even_raise_7pct_main_usd&quot;: {
-      &quot;bor&quot;: 2524065.297222479,
-      &quot;high&quot;: 7662118.24074672,
-      &quot;low&quot;: 945259.948049907,
-      &quot;williams_min&quot;: 3669151.548864607
+      &quot;bor&quot;: 2534650.8348771813,
+      &quot;high&quot;: 7696641.965690051,
+      &quot;low&quot;: 949860.7088358743,
+      &quot;williams_min&quot;: 3685647.619917001
      },
      &quot;break_even_raise_7pct_main_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 2524065.297222479,
-      &quot;high&quot;: 7662118.24074672,
-      &quot;low&quot;: 945259.948049907,
-      &quot;williams_min&quot;: 3669151.548864607
+      &quot;bor&quot;: 2534650.8348771813,
+      &quot;high&quot;: 7696641.965690051,
+      &quot;low&quot;: 949860.7088358743,
+      &quot;williams_min&quot;: 3685647.619917001
      },
-     &quot;depth_100y_m&quot;: 0.5721375424960997,
-     &quot;depth_500y_m&quot;: 1.6758630559242724,
+     &quot;depth_100y_m&quot;: 0.575061817581092,
+     &quot;depth_500y_m&quot;: 1.6781265081479693,
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 256071.672433017,
-       &quot;high_source&quot;: 1129539.0452329344,
-       &quot;low_source&quot;: 194304.52210197606
+       &quot;central&quot;: 257335.33616141116,
+       &quot;high_source&quot;: 1136383.2250896,
+       &quot;low_source&quot;: 195421.21214092177
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 798310.9575894607,
-       &quot;high_source&quot;: 4142435.804181055,
-       &quot;low_source&quot;: 726318.4600673482
+       &quot;central&quot;: 801922.572171126,
+       &quot;high_source&quot;: 4165379.6551301763,
+       &quot;low_source&quot;: 729551.2527053404
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 98478.63701053192,
-       &quot;high_source&quot;: 498718.3106544839,
-       &quot;low_source&quot;: 87119.05274052575
+       &quot;central&quot;: 98956.74160584236,
+       &quot;high_source&quot;: 501729.1518606311,
+       &quot;low_source&quot;: 87525.57423699785
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 379963.54341305187,
-       &quot;high_source&quot;: 1928716.1765890096,
-       &quot;low_source&quot;: 335019.1680893199
+       &quot;central&quot;: 381720.3761896315,
+       &quot;high_source&quot;: 1939667.2430636063,
+       &quot;low_source&quot;: 336568.86199085426
       }
      },
      &quot;end_bound&quot;: [
@@ -34546,126 +35218,126 @@ src/flood_lab/facts/; do not edit -->
      &quot;measure&quot;: &quot;FM1: equipment raised 0.9 m&quot;,
      &quot;out_of_service&quot;: {
       &quot;0.5&quot;: {
-       &quot;baseline&quot;: 0.011389394445414092,
-       &quot;raised&quot;: 0.002956637804337414
+       &quot;baseline&quot;: 0.01144650689553628,
+       &quot;raised&quot;: 0.0029668140689860234
       },
       &quot;1.25&quot;: {
-       &quot;baseline&quot;: 0.003656844070870524,
-       &quot;raised&quot;: 0.0010291530180362995
+       &quot;baseline&quot;: 0.003670997264529574,
+       &quot;raised&quot;: 0.0010362510540549152
       }
      },
-     &quot;p_wet&quot;: 0.030445079183200063,
-     &quot;p_wet_text&quot;: &quot;0.0304451&quot;,
+     &quot;p_wet&quot;: 0.03058166163340201,
+     &quot;p_wet_text&quot;: &quot;0.0305817&quot;,
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 0.219260114340729,
-       &quot;high&quot;: 0.12431229904347635,
-       &quot;low&quot;: 0.3586789843936677
+       &quot;central&quot;: 0.21877370607342556,
+       &quot;high&quot;: 0.12428806574115647,
+       &quot;low&quot;: 0.35743052883153503
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 0.0802940475611287,
-       &quot;high&quot;: 0.03427399624199916,
-       &quot;low&quot;: 0.14942461541115112
+       &quot;central&quot;: 0.07999445112409713,
+       &quot;high&quot;: 0.03416123554231263,
+       &quot;low&quot;: 0.14886124389526056
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 0.1066934564329921,
-       &quot;high&quot;: 0.056355836482447144,
-       &quot;low&quot;: 0.18479178777783642
+       &quot;central&quot;: 0.106557077683679,
+       &quot;high&quot;: 0.056493725828981906,
+       &quot;low&quot;: 0.18410780777355293
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 0.10465662508597043,
-       &quot;high&quot;: 0.04893778038145488,
-       &quot;low&quot;: 0.17769368552794115
+       &quot;central&quot;: 0.10435617390037118,
+       &quot;high&quot;: 0.04888855953023972,
+       &quot;low&quot;: 0.17707853905093626
       }
      },
      &quot;status&quot;: &quot;wet&quot;,
      &quot;t_end_y&quot;: 1000.0,
-     &quot;t_wet_y&quot;: 32.84603051884363,
-     &quot;wetting_level_m&quot;: 2.8900000000000006
+     &quot;t_wet_y&quot;: 32.69933504554169,
+     &quot;wetting_level_m&quot;: 2.888000000000001
     },
     &quot;combined&quot;: {
      &quot;avoided_mid_usd&quot;: {
-      &quot;bor&quot;: 221868.94690554801,
-      &quot;high&quot;: 1464169.2553738337,
-      &quot;low&quot;: 157639.41132466512,
-      &quot;williams_min&quot;: 643305.2475843397
+      &quot;bor&quot;: 222721.99731437193,
+      &quot;high&quot;: 1466951.3982028235,
+      &quot;low&quot;: 158010.17008982116,
+      &quot;williams_min&quot;: 644634.6066225161
      },
      &quot;avoided_mid_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 221868.94690554801,
-      &quot;high&quot;: 1464169.2553738337,
-      &quot;low&quot;: 157639.41132466512,
-      &quot;williams_min&quot;: 643305.2475843398
+      &quot;bor&quot;: 222721.99731437195,
+      &quot;high&quot;: 1466951.3982028235,
+      &quot;low&quot;: 158010.17008982116,
+      &quot;williams_min&quot;: 644634.606622516
      },
      &quot;break_even_raise_7pct_main_usd&quot;: {
-      &quot;bor&quot;: 2753180.8994920207,
-      &quot;high&quot;: 18168936.589557014,
-      &quot;low&quot;: 1956153.94727139,
-      &quot;williams_min&quot;: 7982801.310839506
+      &quot;bor&quot;: 2763766.4371467233,
+      &quot;high&quot;: 18203460.314500343,
+      &quot;low&quot;: 1960754.7080573568,
+      &quot;williams_min&quot;: 7999297.381891903
      },
      &quot;break_even_raise_7pct_main_usd_upper_full_tail_credit&quot;: {
-      &quot;bor&quot;: 2753180.8994920207,
-      &quot;high&quot;: 18168936.589557014,
-      &quot;low&quot;: 1956153.94727139,
-      &quot;williams_min&quot;: 7982801.310839508
+      &quot;bor&quot;: 2763766.4371467233,
+      &quot;high&quot;: 18203460.314500343,
+      &quot;low&quot;: 1960754.7080573568,
+      &quot;williams_min&quot;: 7999297.381891901
      },
      &quot;depth_100y_m&quot;: null,
      &quot;depth_500y_m&quot;: null,
      &quot;depth_note&quot;: &quot;depths not combined: rain and coastal are different measures&quot;,
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 274535.27480820153,
-       &quot;high_source&quot;: 1148002.647608119,
-       &quot;low_source&quot;: 212768.12447716063
+       &quot;central&quot;: 275798.9385365957,
+       &quot;high_source&quot;: 1154846.8274647847,
+       &quot;low_source&quot;: 213884.81451610633
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 1645017.6606646338,
-       &quot;high_source&quot;: 4989142.5072562285,
-       &quot;low_source&quot;: 1573025.1631425214
+       &quot;central&quot;: 1648629.2752462993,
+       &quot;high_source&quot;: 5012086.358205349,
+       &quot;low_source&quot;: 1576257.9557805136
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 179942.94873875525,
-       &quot;high_source&quot;: 580182.6223827072,
-       &quot;low_source&quot;: 168583.36446874906
+       &quot;central&quot;: 180421.05333406565,
+       &quot;high_source&quot;: 583193.4635888544,
+       &quot;low_source&quot;: 168989.88596522115
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 727585.0637371698,
-       &quot;high_source&quot;: 2276337.696913128,
-       &quot;low_source&quot;: 682640.6884134379
+       &quot;central&quot;: 729341.8965137496,
+       &quot;high_source&quot;: 2287288.7633877243,
+       &quot;low_source&quot;: 684190.3823149723
       }
      },
      &quot;measure&quot;: &quot;FM1: equipment raised 0.9 m; rain: the same raise&quot;,
      &quot;out_of_service&quot;: {
       &quot;0.5&quot;: {
-       &quot;baseline&quot;: 0.011389394445414092,
-       &quot;raised&quot;: 0.002956637804337414
+       &quot;baseline&quot;: 0.01144650689553628,
+       &quot;raised&quot;: 0.0029668140689860234
       },
       &quot;1.25&quot;: {
-       &quot;baseline&quot;: 0.003656844070870524,
-       &quot;raised&quot;: 0.0010291530180362995
+       &quot;baseline&quot;: 0.003670997264529574,
+       &quot;raised&quot;: 0.0010362510540549152
       }
      },
-     &quot;p_wet&quot;: 0.09540525887792561,
-     &quot;p_wet_text&quot;: &quot;0.0954053&quot;,
+     &quot;p_wet&quot;: 0.09553269030396405,
+     &quot;p_wet_text&quot;: &quot;0.0955327&quot;,
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
-       &quot;central&quot;: 0.20451398901766077,
-       &quot;high&quot;: 0.122312954473439,
-       &quot;low&quot;: 0.32755352251138
+       &quot;central&quot;: 0.2041277080122356,
+       &quot;high&quot;: 0.1223009576924958,
+       &quot;low&quot;: 0.32657534551228895
       },
       &quot;high&quot;: {
-       &quot;central&quot;: 0.03896591479228271,
-       &quot;high&quot;: 0.028457360955060143,
-       &quot;low&quot;: 0.06899435502021264
+       &quot;central&quot;: 0.0389107223607137,
+       &quot;high&quot;: 0.028390276095124893,
+       &quot;low&quot;: 0.06889856229736603
       },
       &quot;low&quot;: {
-       &quot;central&quot;: 0.05839087466949283,
-       &quot;high&quot;: 0.0484428290020499,
-       &quot;low&quot;: 0.09549510152538024
+       &quot;central&quot;: 0.058444072949143784,
+       &quot;high&quot;: 0.048602309379799126,
+       &quot;low&quot;: 0.09535565696642577
       },
       &quot;williams_min&quot;: {
-       &quot;central&quot;: 0.054654368391049646,
-       &quot;high&quot;: 0.04146444914393315,
-       &quot;low&quot;: 0.0872066252579447
+       &quot;central&quot;: 0.05461756434036053,
+       &quot;high&quot;: 0.04145848963159384,
+       &quot;low&quot;: 0.08710897421522032
       }
      }
     },
@@ -35092,22 +35764,22 @@ src/flood_lab/facts/; do not edit -->
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high_source&quot;: 1595.234064404331,
+       &quot;high_source&quot;: 2148.337344842812,
        &quot;low_source&quot;: 0.0
       },
       &quot;high&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high_source&quot;: 40790.6148707575,
+       &quot;high_source&quot;: 44578.10153485753,
        &quot;low_source&quot;: 0.0
       },
       &quot;low&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high_source&quot;: 4006.8371731498837,
+       &quot;high_source&quot;: 4378.890595448281,
        &quot;low_source&quot;: 0.0
       },
       &quot;williams_min&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high_source&quot;: 17464.24528897701,
+       &quot;high_source&quot;: 19085.833890672533,
        &quot;low_source&quot;: 0.0
       }
      },
@@ -35140,29 +35812,29 @@ src/flood_lab/facts/; do not edit -->
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
        &quot;central&quot;: null,
-       &quot;high&quot;: 0.9091698600067186,
+       &quot;high&quot;: 0.9010803884163866,
        &quot;low&quot;: null
       },
       &quot;high&quot;: {
        &quot;central&quot;: null,
-       &quot;high&quot;: 0.7675434421126971,
+       &quot;high&quot;: 0.7608582507547085,
        &quot;low&quot;: null
       },
       &quot;low&quot;: {
        &quot;central&quot;: null,
-       &quot;high&quot;: 0.7675433299568,
+       &quot;high&quot;: 0.7608587195142765,
        &quot;low&quot;: null
       },
       &quot;williams_min&quot;: {
        &quot;central&quot;: null,
-       &quot;high&quot;: 0.7675434421126971,
+       &quot;high&quot;: 0.7608582507547085,
        &quot;low&quot;: null
       }
      },
      &quot;status&quot;: &quot;dry_to_cap&quot;,
      &quot;t_end_y&quot;: 1000.0,
      &quot;t_wet_y&quot;: null,
-     &quot;wetting_level_m&quot;: 5.140000000000001
+     &quot;wetting_level_m&quot;: 5.128571428571429
     },
     &quot;combined&quot;: {
      &quot;avoided_mid_usd&quot;: {
@@ -35195,22 +35867,22 @@ src/flood_lab/facts/; do not edit -->
      &quot;eal_mid_usd&quot;: {
       &quot;bor&quot;: {
        &quot;central&quot;: 91.66714660887843,
-       &quot;high_source&quot;: 1686.9012110132096,
+       &quot;high_source&quot;: 2240.0044914516902,
        &quot;low_source&quot;: 91.66714660887843
       },
       &quot;high&quot;: {
        &quot;central&quot;: 185084.3055020639,
-       &quot;high_source&quot;: 225874.9203728214,
+       &quot;high_source&quot;: 229662.40703692142,
        &quot;low_source&quot;: 185084.3055020639
       },
       &quot;low&quot;: {
        &quot;central&quot;: 18181.33052871034,
-       &quot;high_source&quot;: 22188.167701860224,
+       &quot;high_source&quot;: 22560.22112415862,
        &quot;low_source&quot;: 18181.33052871034
       },
       &quot;williams_min&quot;: {
        &quot;central&quot;: 79242.6816969914,
-       &quot;high_source&quot;: 96706.92698596841,
+       &quot;high_source&quot;: 98328.51558766395,
        &quot;low_source&quot;: 79242.6816969914
       }
      },
@@ -35245,22 +35917,22 @@ src/flood_lab/facts/; do not edit -->
      &quot;share_of_eal_from_years_beyond_curve_end&quot;: {
       &quot;bor&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high&quot;: 0.8597650659941801,
+       &quot;high&quot;: 0.8642056998224279,
        &quot;low&quot;: 0.0
       },
       &quot;high&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high&quot;: 0.13861020467486043,
+       &quot;high&quot;: 0.14768466808903888,
        &quot;low&quot;: 0.0
       },
       &quot;low&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high&quot;: 0.1386063593802887,
+       &quot;high&quot;: 0.1476810476728048,
        &quot;low&quot;: 0.0
       },
       &quot;williams_min&quot;: {
        &quot;central&quot;: 0.0,
-       &quot;high&quot;: 0.13861020467486046,
+       &quot;high&quot;: 0.14768466808903888,
        &quot;low&quot;: 0.0
       }
      }
@@ -35656,7 +36328,7 @@ src/flood_lab/facts/; do not edit -->
   &quot;site&quot;: &quot;S-250386730&quot;
  }
 ]</pre></details>
-<details class="table"><summary>Table <code>saltwater</code></summary><p class="caption"><b>Table saltwater.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><pre>{
+<details class="table"><summary>Table <code>saltwater</code></summary><p class="caption"><b>Table saltwater.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><pre>{
  &quot;default&quot;: 0.31,
  &quot;factors&quot;: [
   0.17,
@@ -35668,10 +36340,10 @@ src/flood_lab/facts/; do not edit -->
  &quot;rows&quot;: [
   {
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;combined_x0.17&quot;: 112327.57000432989,
-   &quot;combined_x0.31&quot;: 123732.57364628115,
-   &quot;combined_x0.8&quot;: 163650.08639311057,
-   &quot;combined_x1&quot;: 179942.94873875525,
+   &quot;combined_x0.17&quot;: 112805.67459964032,
+   &quot;combined_x0.31&quot;: 124210.67824159158,
+   &quot;combined_x0.8&quot;: 164128.190988421,
+   &quot;combined_x1&quot;: 180421.05333406565,
    &quot;family&quot;: &quot;low&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 13848.932993797964,
@@ -35682,10 +36354,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;combined_x0.17&quot;: 942251.09711224,
-   &quot;combined_x0.31&quot;: 1060790.0355427642,
-   &quot;combined_x0.8&quot;: 1475676.3200495993,
-   &quot;combined_x1&quot;: 1645017.6606646338,
+   &quot;combined_x0.17&quot;: 945862.7116939055,
+   &quot;combined_x0.31&quot;: 1064401.6501244297,
+   &quot;combined_x0.8&quot;: 1479287.9346312648,
+   &quot;combined_x1&quot;: 1648629.2752462993,
    &quot;family&quot;: &quot;high&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 143940.13952277944,
@@ -35696,10 +36368,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;combined_x0.17&quot;: 439059.20186815195,
-   &quot;combined_x0.31&quot;: 487726.21471352846,
-   &quot;combined_x0.8&quot;: 658060.7596723463,
-   &quot;combined_x1&quot;: 727585.0637371698,
+   &quot;combined_x0.17&quot;: 440816.0346447316,
+   &quot;combined_x0.31&quot;: 489483.0474901081,
+   &quot;combined_x0.8&quot;: 659817.592448926,
+   &quot;combined_x1&quot;: 729341.8965137496,
    &quot;family&quot;: &quot;williams_min&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 59095.65845510007,
@@ -35710,10 +36382,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;combined_x0.17&quot;: 259210.48483679836,
-   &quot;combined_x0.31&quot;: 261795.38916932422,
-   &quot;combined_x0.8&quot;: 270842.55433316465,
-   &quot;combined_x1&quot;: 274535.27480820153,
+   &quot;combined_x0.17&quot;: 260474.14856519253,
+   &quot;combined_x0.31&quot;: 263059.0528977184,
+   &quot;combined_x0.8&quot;: 272106.2180615588,
+   &quot;combined_x1&quot;: 275798.9385365957,
    &quot;family&quot;: &quot;bor&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 3138.812403781374,
@@ -35724,10 +36396,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;protected&quot;,
-   &quot;combined_x0.17&quot;: 42434.95175009423,
-   &quot;combined_x0.31&quot;: 53839.95539204549,
-   &quot;combined_x0.8&quot;: 93757.46813887492,
-   &quot;combined_x1&quot;: 110050.33048451958,
+   &quot;combined_x0.17&quot;: 42492.053189312326,
+   &quot;combined_x0.31&quot;: 53897.05683126359,
+   &quot;combined_x0.8&quot;: 93814.56957809301,
+   &quot;combined_x1&quot;: 110107.43192373768,
    &quot;family&quot;: &quot;low&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 13848.932993797964,
@@ -35738,10 +36410,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;protected&quot;,
-   &quot;combined_x0.17&quot;: 326620.02485355095,
-   &quot;combined_x0.31&quot;: 445158.96328407514,
-   &quot;combined_x0.8&quot;: 860045.2477909101,
-   &quot;combined_x1&quot;: 1029386.5884059446,
+   &quot;combined_x0.17&quot;: 326750.0654308353,
+   &quot;combined_x0.31&quot;: 445289.00386135955,
+   &quot;combined_x0.8&quot;: 860175.2883681945,
+   &quot;combined_x1&quot;: 1029516.628983229,
    &quot;family&quot;: &quot;high&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 143940.13952277944,
@@ -35752,10 +36424,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;protected&quot;,
-   &quot;combined_x0.17&quot;: 166846.28308250016,
-   &quot;combined_x0.31&quot;: 215513.2959278767,
-   &quot;combined_x0.8&quot;: 385847.8408866945,
-   &quot;combined_x1&quot;: 455372.14495151816,
+   &quot;combined_x0.17&quot;: 166996.03323624172,
+   &quot;combined_x0.31&quot;: 215663.04608161823,
+   &quot;combined_x0.8&quot;: 385997.59104043606,
+   &quot;combined_x1&quot;: 455521.89510525967,
    &quot;family&quot;: &quot;williams_min&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 59095.65845510007,
@@ -35766,10 +36438,10 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;case&quot;: &quot;protected&quot;,
-   &quot;combined_x0.17&quot;: 145531.92002887648,
-   &quot;combined_x0.31&quot;: 148116.82436140234,
-   &quot;combined_x0.8&quot;: 157163.98952524277,
-   &quot;combined_x1&quot;: 160856.71000027968,
+   &quot;combined_x0.17&quot;: 145858.47827247757,
+   &quot;combined_x0.31&quot;: 148443.38260500343,
+   &quot;combined_x0.8&quot;: 157490.54776884386,
+   &quot;combined_x1&quot;: 161183.26824388077,
    &quot;family&quot;: &quot;bor&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
    &quot;rain_x0.17&quot;: 3138.812403781374,
@@ -35949,34 +36621,34 @@ src/flood_lab/facts/; do not edit -->
  ],
  &quot;tag&quot;: &quot;P&quot;
 }</pre></details>
-<details class="table"><summary>Table <code>stress</code></summary><p class="caption"><b>Table stress.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><pre>{
+<details class="table"><summary>Table <code>stress</code></summary><p class="caption"><b>Table stress.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><pre>{
  &quot;rows&quot;: [
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 339638.96461860614,
-    &quot;high&quot;: 1224995.2566815391,
-    &quot;low&quot;: 147679.78432386983,
-    &quot;williams_min&quot;: 572200.4759066305
+    &quot;bor&quot;: 341211.14839679195,
+    &quot;high&quot;: 1231356.3255200945,
+    &quot;low&quot;: 148519.9269600597,
+    &quot;williams_min&quot;: 575151.1724125438
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 339638.96461860614,
-    &quot;high&quot;: 1224995.2566815391,
-    &quot;low&quot;: 147679.78432386983,
-    &quot;williams_min&quot;: 572200.4759066305
+    &quot;bor&quot;: 341211.14839679195,
+    &quot;high&quot;: 1231356.3255200945,
+    &quot;low&quot;: 148519.9269600597,
+    &quot;williams_min&quot;: 575151.1724125438
    },
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;depth_100y_m&quot;: 0.8821375424960998,
+   &quot;depth_100y_m&quot;: 0.8851375424960999,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 435014.54947615956,
-    &quot;high&quot;: 1516410.9343729916,
-    &quot;low&quot;: 184031.92794458385,
-    &quot;williams_min&quot;: 710700.8537954328
+    &quot;bor&quot;: 437542.61912311846,
+    &quot;high&quot;: 1524279.246167234,
+    &quot;low&quot;: 185078.31404795774,
+    &quot;williams_min&quot;: 714491.3233863137
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet&quot;: 0.06243426435106786,
-   &quot;p_wet_text&quot;: &quot;0.06243 (1 in 16 years)&quot;,
+   &quot;p_wet&quot;: 0.06274899026496057,
+   &quot;p_wet_text&quot;: &quot;0.06275 (1 in 16 years)&quot;,
    &quot;shift_on_1992_m&quot;: 0.41,
    &quot;shift_on_2026_m&quot;: 0.31,
    &quot;site&quot;: &quot;S-339711332&quot;,
@@ -35984,32 +36656,32 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.14753231149050317,
-    &quot;high&quot;: 0.04409516076956491,
-    &quot;low&quot;: 0.0684324991160853,
-    &quot;williams_min&quot;: 0.06136721614411765
+    &quot;bor&quot;: 0.14744125525126248,
+    &quot;high&quot;: 0.0439473659662762,
+    &quot;low&quot;: 0.06854145887980728,
+    &quot;williams_min&quot;: 0.06127850139815834
    }
   },
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 146391.09710753715,
-    &quot;high&quot;: 198167.23144066802,
-    &quot;low&quot;: 30428.207358998294,
-    &quot;williams_min&quot;: 114337.10428981067
+    &quot;bor&quot;: 146702.09101881227,
+    &quot;high&quot;: 198305.31109530447,
+    &quot;low&quot;: 30468.561005034248,
+    &quot;williams_min&quot;: 114480.68947318579
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 146391.09710753715,
-    &quot;high&quot;: 198167.23144066802,
-    &quot;low&quot;: 30428.207358998294,
-    &quot;williams_min&quot;: 114337.10428981067
+    &quot;bor&quot;: 146702.09101881227,
+    &quot;high&quot;: 198305.31109530447,
+    &quot;low&quot;: 30468.561005034248,
+    &quot;williams_min&quot;: 114480.68947318579
    },
    &quot;case&quot;: &quot;protected&quot;,
    &quot;depth_100y_m&quot;: 0.0,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 230933.93684147112,
-    &quot;high&quot;: 286862.03238886705,
-    &quot;low&quot;: 46954.35045819525,
-    &quot;williams_min&quot;: 171955.0598809899
+    &quot;bor&quot;: 231669.18553790633,
+    &quot;high&quot;: 287153.86462614423,
+    &quot;low&quot;: 47110.67071218778,
+    &quot;williams_min&quot;: 172312.4848229181
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
@@ -36023,10 +36695,10 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.2779093575158437,
-    &quot;high&quot;: 0.23309597086469733,
-    &quot;low&quot;: 0.2682129477568172,
-    &quot;williams_min&quot;: 0.2536344841428822
+    &quot;bor&quot;: 0.27846531613451037,
+    &quot;high&quot;: 0.23328280102837953,
+    &quot;low&quot;: 0.2692710050629854,
+    &quot;williams_min&quot;: 0.25409045435155236
    }
   },
   {
@@ -36070,30 +36742,30 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 87.46822146328333,
-    &quot;high&quot;: 11336.55161104667,
-    &quot;low&quot;: 1113.5620816643923,
-    &quot;williams_min&quot;: 4853.673294549922
+    &quot;bor&quot;: 151.7677504779637,
+    &quot;high&quot;: 12599.587408353867,
+    &quot;low&quot;: 1237.6326579679571,
+    &quot;williams_min&quot;: 5394.43412992396
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 87.46822146328333,
-    &quot;high&quot;: 11336.55161104667,
-    &quot;low&quot;: 1113.5620816643923,
-    &quot;williams_min&quot;: 4853.673294549922
+    &quot;bor&quot;: 151.7677504779637,
+    &quot;high&quot;: 12599.587408353867,
+    &quot;low&quot;: 1237.6326579679571,
+    &quot;williams_min&quot;: 5394.43412992396
    },
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;depth_100y_m&quot;: 0.0,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 87.46822146328333,
-    &quot;high&quot;: 11336.55161104667,
-    &quot;low&quot;: 1113.5620816643923,
-    &quot;williams_min&quot;: 4853.673294549922
+    &quot;bor&quot;: 151.7677504779637,
+    &quot;high&quot;: 12599.587408353867,
+    &quot;low&quot;: 1237.6326579679571,
+    &quot;williams_min&quot;: 5394.43412992396
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
    &quot;name&quot;: &quot;Plymouth&quot;,
-   &quot;p_wet&quot;: 0.0013812670599975573,
-   &quot;p_wet_text&quot;: &quot;0.001381 (1 in 724 years)&quot;,
+   &quot;p_wet&quot;: 0.0014035665932084058,
+   &quot;p_wet_text&quot;: &quot;0.001404 (1 in 712 years)&quot;,
    &quot;shift_on_1992_m&quot;: 0.41,
    &quot;shift_on_2026_m&quot;: 0.31,
    &quot;site&quot;: &quot;S-383110539&quot;,
@@ -36101,10 +36773,10 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.9571132207208942,
-    &quot;high&quot;: 0.8471696931681049,
-    &quot;low&quot;: 0.8471649810688324,
-    &quot;williams_min&quot;: 0.8471696931681046
+    &quot;bor&quot;: 0.9521652270372462,
+    &quot;high&quot;: 0.8400421680875914,
+    &quot;low&quot;: 0.8400388244028614,
+    &quot;williams_min&quot;: 0.8400421680875914
    }
   },
   {
@@ -36148,30 +36820,30 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 408072.0183114062,
-    &quot;high&quot;: 1560047.097859277,
-    &quot;low&quot;: 186337.4762824501,
-    &quot;williams_min&quot;: 722780.551678271
+    &quot;bor&quot;: 410051.97101967887,
+    &quot;high&quot;: 1568378.2584683464,
+    &quot;low&quot;: 187435.18592527835,
+    &quot;williams_min&quot;: 726631.0490078767
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 408072.0183114062,
-    &quot;high&quot;: 1560047.097859277,
-    &quot;low&quot;: 186337.4762824501,
-    &quot;williams_min&quot;: 722780.551678271
+    &quot;bor&quot;: 410051.97101967887,
+    &quot;high&quot;: 1568378.2584683464,
+    &quot;low&quot;: 187435.18592527835,
+    &quot;williams_min&quot;: 726631.0490078767
    },
    &quot;case&quot;: &quot;unprotected&quot;,
-   &quot;depth_100y_m&quot;: 0.9821375424960999,
+   &quot;depth_100y_m&quot;: 0.9851375424961,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 521640.06544239435,
-    &quot;high&quot;: 1900944.7952558086,
-    &quot;low&quot;: 228912.91779504658,
-    &quot;williams_min&quot;: 885378.0161302764
+    &quot;bor&quot;: 524796.4164896865,
+    &quot;high&quot;: 1911133.0390241568,
+    &quot;low&quot;: 230265.15959839642,
+    &quot;williams_min&quot;: 890269.5659747387
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet&quot;: 0.08028051301168503,
-   &quot;p_wet_text&quot;: &quot;0.08028 (1 in 12 years)&quot;,
+   &quot;p_wet&quot;: 0.08068520037507423,
+   &quot;p_wet_text&quot;: &quot;0.08069 (1 in 12 years)&quot;,
    &quot;shift_on_1992_m&quot;: 0.51,
    &quot;shift_on_2026_m&quot;: 0.41,
    &quot;site&quot;: &quot;S-339711332&quot;,
@@ -36179,32 +36851,32 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.12764061665079235,
-    &quot;high&quot;: 0.03564484842331465,
-    &quot;low&quot;: 0.057956271947348446,
-    &quot;williams_min&quot;: 0.0506620136815439
+    &quot;bor&quot;: 0.12759935912010034,
+    &quot;high&quot;: 0.03553063379544127,
+    &quot;low&quot;: 0.05809048482884867,
+    &quot;williams_min&quot;: 0.05060998752027424
    }
   },
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 169893.43335013688,
-    &quot;high&quot;: 230279.7801599195,
-    &quot;low&quot;: 35347.59710743597,
-    &quot;williams_min&quot;: 132802.57557065733
+    &quot;bor&quot;: 170254.85304425558,
+    &quot;high&quot;: 230440.24818369237,
+    &quot;low&quot;: 35394.3805329048,
+    &quot;williams_min&quot;: 132969.33941890232
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 169893.43335013688,
-    &quot;high&quot;: 230279.7801599195,
-    &quot;low&quot;: 35347.59710743597,
-    &quot;williams_min&quot;: 132802.57557065733
+    &quot;bor&quot;: 170254.85304425558,
+    &quot;high&quot;: 230440.24818369237,
+    &quot;low&quot;: 35394.3805329048,
+    &quot;williams_min&quot;: 132969.33941890232
    },
    &quot;case&quot;: &quot;protected&quot;,
    &quot;depth_100y_m&quot;: 0.0,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 269735.41444276634,
-    &quot;high&quot;: 333274.8473774703,
-    &quot;low&quot;: 55082.36807994683,
-    &quot;williams_min&quot;: 200420.38759890964
+    &quot;bor&quot;: 270636.6151732791,
+    &quot;high&quot;: 333637.10665661097,
+    &quot;low&quot;: 55281.35116746944,
+    &quot;williams_min&quot;: 200867.80361260776
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
@@ -36218,10 +36890,10 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.24684359582658605,
-    &quot;high&quot;: 0.20331234001357995,
-    &quot;low&quot;: 0.24085637162031662,
-    &quot;williams_min&quot;: 0.22380474214178342
+    &quot;bor&quot;: 0.24743025392087012,
+    &quot;high&quot;: 0.20352582728103025,
+    &quot;low&quot;: 0.24196613284181734,
+    &quot;williams_min&quot;: 0.2243093756854991
    }
   },
   {
@@ -36265,30 +36937,30 @@ src/flood_lab/facts/; do not edit -->
   },
   {
    &quot;avoided_mid&quot;: {
-    &quot;bor&quot;: 538.9220205090796,
-    &quot;high&quot;: 17514.70344752832,
-    &quot;low&quot;: 1720.4536194918335,
-    &quot;williams_min&quot;: 7498.810158672303
+    &quot;bor&quot;: 752.370176417966,
+    &quot;high&quot;: 19191.37600307678,
+    &quot;low&quot;: 1885.1569112952018,
+    &quot;williams_min&quot;: 8216.66697137718
    },
    &quot;avoided_upper_mid&quot;: {
-    &quot;bor&quot;: 538.9220205090796,
-    &quot;high&quot;: 17514.70344752832,
-    &quot;low&quot;: 1720.4536194918335,
-    &quot;williams_min&quot;: 7498.810158672303
+    &quot;bor&quot;: 752.370176417966,
+    &quot;high&quot;: 19191.37600307678,
+    &quot;low&quot;: 1885.1569112952018,
+    &quot;williams_min&quot;: 8216.66697137718
    },
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;depth_100y_m&quot;: 0.0,
    &quot;eal_mid&quot;: {
-    &quot;bor&quot;: 538.9220205090796,
-    &quot;high&quot;: 17514.70344752832,
-    &quot;low&quot;: 1720.4536194918335,
-    &quot;williams_min&quot;: 7498.810158672303
+    &quot;bor&quot;: 752.370176417966,
+    &quot;high&quot;: 19191.37600307678,
+    &quot;low&quot;: 1885.1569112952018,
+    &quot;williams_min&quot;: 8216.66697137718
    },
    &quot;end_bound&quot;: &quot;1000-year cap&quot;,
    &quot;label&quot;: &quot;stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]&quot;,
    &quot;name&quot;: &quot;Plymouth&quot;,
-   &quot;p_wet&quot;: 0.0015890483937881842,
-   &quot;p_wet_text&quot;: &quot;0.001589 (1 in 629 years)&quot;,
+   &quot;p_wet&quot;: 0.0016147024026740456,
+   &quot;p_wet_text&quot;: &quot;0.001615 (1 in 619 years)&quot;,
    &quot;shift_on_1992_m&quot;: 0.51,
    &quot;shift_on_2026_m&quot;: 0.41,
    &quot;site&quot;: &quot;S-383110539&quot;,
@@ -36296,10 +36968,10 @@ src/flood_lab/facts/; do not edit -->
    &quot;t_end_note&quot;: &quot;&quot;,
    &quot;t_end_y&quot;: 1000.0,
    &quot;tail_share_mid&quot;: {
-    &quot;bor&quot;: 0.921790839687574,
-    &quot;high&quot;: 0.7862349221101381,
-    &quot;low&quot;: 0.7862341195958812,
-    &quot;williams_min&quot;: 0.7862349221101382
+    &quot;bor&quot;: 0.9143446354128474,
+    &quot;high&quot;: 0.7794755154401646,
+    &quot;low&quot;: 0.7794754049818945,
+    &quot;williams_min&quot;: 0.7794755154401649
    }
   },
   {
@@ -36343,7 +37015,7 @@ src/flood_lab/facts/; do not edit -->
   }
  ]
 }</pre></details>
-<details class="table"><summary>Table <code>tails_mid_central</code></summary><p class="caption"><b>Table tails_mid_central.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><pre>{
+<details class="table"><summary>Table <code>tails_mid_central</code></summary><p class="caption"><b>Table tails_mid_central.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><pre>{
  &quot;note&quot;: &quot;1,000 synthetic years: about 10 years lie beyond 1-in-100, so the 1-in-100 figures rest on about ten years each&quot;,
  &quot;rows&quot;: [
   {
@@ -36352,20 +37024,20 @@ src/flood_lab/facts/; do not edit -->
    &quot;beyond_end_draws&quot;: 1,
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;coastal_1in10&quot;: 0.0,
-   &quot;coastal_1in100&quot;: 3921180.4643513532,
-   &quot;coastal_1in50&quot;: 1454661.3491366256,
-   &quot;coastal_eal_analytic&quot;: 98478.63701053192,
-   &quot;coastal_eal_simulated&quot;: 98924.34062971303,
-   &quot;coastal_eal_simulated_se&quot;: 23853.83866148291,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 2129.692176391838,
+   &quot;coastal_1in100&quot;: 3941005.7429659795,
+   &quot;coastal_1in50&quot;: 1469553.3843472234,
+   &quot;coastal_eal_analytic&quot;: 98956.74160584236,
+   &quot;coastal_eal_simulated&quot;: 99405.10768381838,
+   &quot;coastal_eal_simulated_se&quot;: 23920.265512881197,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 2148.2406311590394,
    &quot;combined_1in10&quot;: 0.0,
-   &quot;combined_1in100&quot;: 3921180.4643513532,
+   &quot;combined_1in100&quot;: 3941005.7429659795,
    &quot;combined_1in50&quot;: 2557960.745550184,
-   &quot;combined_eal_simulated&quot;: 180388.6523579363,
+   &quot;combined_eal_simulated&quot;: 180869.41941204167,
    &quot;family&quot;: &quot;low&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet_analytic_combined&quot;: 0.09540525887792561,
+   &quot;p_wet_analytic_combined&quot;: 0.09553269030396405,
    &quot;p_wet_simulated_coastal&quot;: 0.031,
    &quot;p_wet_simulated_combined&quot;: 0.097,
    &quot;rain_1in10&quot;: 0.0,
@@ -36381,20 +37053,20 @@ src/flood_lab/facts/; do not edit -->
    &quot;beyond_end_draws&quot;: 1,
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;coastal_1in10&quot;: 0.0,
-   &quot;coastal_1in100&quot;: 36912255.38593189,
-   &quot;coastal_1in50&quot;: 15119612.988532929,
-   &quot;coastal_eal_analytic&quot;: 798310.9575894607,
-   &quot;coastal_eal_simulated&quot;: 800930.8414188124,
-   &quot;coastal_eal_simulated_se&quot;: 176650.4430595827,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 9884.591954762405,
+   &quot;coastal_1in100&quot;: 36981139.31650388,
+   &quot;coastal_1in50&quot;: 15274388.484016435,
+   &quot;coastal_eal_analytic&quot;: 801922.572171126,
+   &quot;coastal_eal_simulated&quot;: 804535.8741449491,
+   &quot;coastal_eal_simulated_se&quot;: 177036.0096883233,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 9885.477664902983,
    &quot;combined_1in10&quot;: 0.0,
-   &quot;combined_1in100&quot;: 36912255.38593189,
+   &quot;combined_1in100&quot;: 36981139.31650388,
    &quot;combined_1in50&quot;: 26586394.280121572,
-   &quot;combined_eal_simulated&quot;: 1647637.5444939854,
+   &quot;combined_eal_simulated&quot;: 1651242.577220122,
    &quot;family&quot;: &quot;high&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet_analytic_combined&quot;: 0.09540525887792561,
+   &quot;p_wet_analytic_combined&quot;: 0.09553269030396405,
    &quot;p_wet_simulated_coastal&quot;: 0.031,
    &quot;p_wet_simulated_combined&quot;: 0.097,
    &quot;rain_1in10&quot;: 0.0,
@@ -36410,20 +37082,20 @@ src/flood_lab/facts/; do not edit -->
    &quot;beyond_end_draws&quot;: 1,
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;coastal_1in10&quot;: 0.0,
-   &quot;coastal_1in100&quot;: 15716648.03149268,
-   &quot;coastal_1in50&quot;: 6207465.743092699,
-   &quot;coastal_eal_analytic&quot;: 379963.54341305187,
-   &quot;coastal_eal_simulated&quot;: 382012.07523583446,
-   &quot;coastal_eal_simulated_se&quot;: 89873.34549679856,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 7805.631853307658,
+   &quot;coastal_1in100&quot;: 15764987.631894086,
+   &quot;coastal_1in50&quot;: 6271009.934786807,
+   &quot;coastal_eal_analytic&quot;: 381720.3761896315,
+   &quot;coastal_eal_simulated&quot;: 383768.60241698136,
+   &quot;coastal_eal_simulated_se&quot;: 90088.82592074995,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 7821.2939992046,
    &quot;combined_1in10&quot;: 0.0,
-   &quot;combined_1in100&quot;: 15716648.03149268,
+   &quot;combined_1in100&quot;: 15764987.631894086,
    &quot;combined_1in50&quot;: 10915235.188319707,
-   &quot;combined_eal_simulated&quot;: 729633.5955599525,
+   &quot;combined_eal_simulated&quot;: 731390.1227410993,
    &quot;family&quot;: &quot;williams_min&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet_analytic_combined&quot;: 0.09540525887792561,
+   &quot;p_wet_analytic_combined&quot;: 0.09553269030396405,
    &quot;p_wet_simulated_coastal&quot;: 0.031,
    &quot;p_wet_simulated_combined&quot;: 0.097,
    &quot;rain_1in10&quot;: 0.0,
@@ -36439,20 +37111,20 @@ src/flood_lab/facts/; do not edit -->
    &quot;beyond_end_draws&quot;: 1,
    &quot;case&quot;: &quot;unprotected&quot;,
    &quot;coastal_1in10&quot;: 0.0,
-   &quot;coastal_1in100&quot;: 4966313.910248152,
-   &quot;coastal_1in50&quot;: 93936.43544051252,
-   &quot;coastal_eal_analytic&quot;: 256071.672433017,
-   &quot;coastal_eal_simulated&quot;: 260679.17186808857,
-   &quot;coastal_eal_simulated_se&quot;: 93725.74776883486,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 15817.462282458648,
+   &quot;coastal_1in100&quot;: 5031360.885038292,
+   &quot;coastal_1in50&quot;: 99723.49575551166,
+   &quot;coastal_eal_analytic&quot;: 257335.33616141116,
+   &quot;coastal_eal_simulated&quot;: 261916.06804643729,
+   &quot;coastal_eal_simulated_se&quot;: 93997.35390395323,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 15859.5697104472,
    &quot;combined_1in10&quot;: 0.0,
-   &quot;combined_1in100&quot;: 4966313.910248152,
+   &quot;combined_1in100&quot;: 5031360.885038292,
    &quot;combined_1in50&quot;: 1392410.5507573157,
-   &quot;combined_eal_simulated&quot;: 279142.77424327313,
+   &quot;combined_eal_simulated&quot;: 280379.6704216219,
    &quot;family&quot;: &quot;bor&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
-   &quot;p_wet_analytic_combined&quot;: 0.09540525887792561,
+   &quot;p_wet_analytic_combined&quot;: 0.09553269030396405,
    &quot;p_wet_simulated_coastal&quot;: 0.031,
    &quot;p_wet_simulated_combined&quot;: 0.097,
    &quot;rain_1in10&quot;: 0.0,
@@ -36470,14 +37142,14 @@ src/flood_lab/facts/; do not edit -->
    &quot;coastal_1in10&quot;: 0.0,
    &quot;coastal_1in100&quot;: 0.0,
    &quot;coastal_1in50&quot;: 0.0,
-   &quot;coastal_eal_analytic&quot;: 28586.018756296267,
-   &quot;coastal_eal_simulated&quot;: 28044.917227520607,
-   &quot;coastal_eal_simulated_se&quot;: 16244.966130293522,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 8540.794726137772,
+   &quot;coastal_eal_analytic&quot;: 28643.120195514362,
+   &quot;coastal_eal_simulated&quot;: 28098.493315660446,
+   &quot;coastal_eal_simulated_se&quot;: 16277.903370836795,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 8552.24170998983,
    &quot;combined_1in10&quot;: 0.0,
    &quot;combined_1in100&quot;: 2180983.0250982847,
    &quot;combined_1in50&quot;: 1689565.4962080184,
-   &quot;combined_eal_simulated&quot;: 109509.22895574392,
+   &quot;combined_eal_simulated&quot;: 109562.80504388377,
    &quot;family&quot;: &quot;low&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
@@ -36499,14 +37171,14 @@ src/flood_lab/facts/; do not edit -->
    &quot;coastal_1in10&quot;: 0.0,
    &quot;coastal_1in100&quot;: 0.0,
    &quot;coastal_1in50&quot;: 0.0,
-   &quot;coastal_eal_analytic&quot;: 182679.88533077147,
-   &quot;coastal_eal_simulated&quot;: 179428.24155242174,
-   &quot;coastal_eal_simulated_se&quot;: 103647.97557373151,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 56250.979958268865,
+   &quot;coastal_eal_analytic&quot;: 182809.92590805585,
+   &quot;coastal_eal_simulated&quot;: 179553.87782870053,
+   &quot;coastal_eal_simulated_se&quot;: 103720.9884161829,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 56283.866800825715,
    &quot;combined_1in10&quot;: 0.0,
    &quot;combined_1in100&quot;: 22668399.684751324,
    &quot;combined_1in50&quot;: 17561012.383575443,
-   &quot;combined_eal_simulated&quot;: 1026134.9446275949,
+   &quot;combined_eal_simulated&quot;: 1026260.5809038737,
    &quot;family&quot;: &quot;high&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
@@ -36528,14 +37200,14 @@ src/flood_lab/facts/; do not edit -->
    &quot;coastal_1in10&quot;: 0.0,
    &quot;coastal_1in100&quot;: 0.0,
    &quot;coastal_1in50&quot;: 0.0,
-   &quot;coastal_eal_analytic&quot;: 107750.6246274001,
-   &quot;coastal_eal_simulated&quot;: 105744.3557002986,
-   &quot;coastal_eal_simulated_se&quot;: 61279.6518922977,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 31886.622938507076,
+   &quot;coastal_eal_analytic&quot;: 107900.37478114164,
+   &quot;coastal_eal_simulated&quot;: 105885.51248862942,
+   &quot;coastal_eal_simulated_se&quot;: 61363.396054556426,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 31921.601729597223,
    &quot;combined_1in10&quot;: 0.0,
    &quot;combined_1in100&quot;: 9306674.35737591,
    &quot;combined_1in50&quot;: 7209799.805573496,
-   &quot;combined_eal_simulated&quot;: 453365.87602441665,
+   &quot;combined_eal_simulated&quot;: 453507.0328127474,
    &quot;family&quot;: &quot;williams_min&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
@@ -36557,14 +37229,14 @@ src/flood_lab/facts/; do not edit -->
    &quot;coastal_1in10&quot;: 0.0,
    &quot;coastal_1in100&quot;: 0.0,
    &quot;coastal_1in50&quot;: 0.0,
-   &quot;coastal_eal_analytic&quot;: 142393.10762509512,
-   &quot;coastal_eal_simulated&quot;: 139952.86755694903,
-   &quot;coastal_eal_simulated_se&quot;: 81685.94083086228,
-   &quot;coastal_eal_simulated_se_stratified&quot;: 40166.702630079926,
+   &quot;coastal_eal_analytic&quot;: 142719.6658686962,
+   &quot;coastal_eal_simulated&quot;: 140256.98296208092,
+   &quot;coastal_eal_simulated_se&quot;: 81868.7670157033,
+   &quot;coastal_eal_simulated_se_stratified&quot;: 40250.376917908325,
    &quot;combined_1in10&quot;: 0.0,
    &quot;combined_1in100&quot;: 753151.2467782635,
    &quot;combined_1in50&quot;: 222428.63081058618,
-   &quot;combined_eal_simulated&quot;: 158416.4699321336,
+   &quot;combined_eal_simulated&quot;: 158720.58533726548,
    &quot;family&quot;: &quot;bor&quot;,
    &quot;hazard_source&quot;: &quot;central&quot;,
    &quot;name&quot;: &quot;Farragut&quot;,
@@ -36930,7 +37602,7 @@ src/flood_lab/facts/; do not edit -->
  &quot;sampling&quot;: &quot;stratified: one draw per 1/1000 of annual probability, then shuffled&quot;,
  &quot;seed&quot;: 20261130
 }</pre></details>
-<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>3784</td><td class="l"><code>32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/chs_swl_13850.csv</td><td>1232</td><td class="l"><code>3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/planning_values.toml</td><td>3329</td><td class="l"><code>bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038</code></td></tr><tr><td class="l">site/flood/data/exposures.csv</td><td>7308548</td><td class="l"><code>899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/rain_regression.json</td><td>1676</td><td class="l"><code>20af2e25be95fdfd3f631aa08a0ef227633e29d8cf7e02386c19fcfee75f00d5</code></td></tr><tr><td class="l">f4/selection.json</td><td>85422</td><td class="l"><code>a1fbeede2cd01b3f2915243e46731e9966538a33c540258ca7d09b02c39a03f6</code></td></tr></tbody></table></div></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Transfer function used: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run this check when the ladder is in.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/transfer_functions.csv</td><td>6135</td><td class="l"><code>2425b59ae2fbc8956a67e337d49481111e26ba74da331d6e0ed41985b1c84ef4</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/chs_swl_13850.csv</td><td>1232</td><td class="l"><code>3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/planning_values.toml</td><td>3329</td><td class="l"><code>bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038</code></td></tr><tr><td class="l">site/flood/data/exposures.csv</td><td>7308548</td><td class="l"><code>899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc</code></td></tr><tr><td class="l">src/flood_lab/coastal/data/rain_regression.json</td><td>1676</td><td class="l"><code>20af2e25be95fdfd3f631aa08a0ef227633e29d8cf7e02386c19fcfee75f00d5</code></td></tr><tr><td class="l">f4/selection.json</td><td>85422</td><td class="l"><code>a1fbeede2cd01b3f2915243e46731e9966538a33c540258ca7d09b02c39a03f6</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-c7">
@@ -36939,25 +37611,25 @@ src/flood_lab/facts/; do not edit -->
 <span class="stage">C7</span>
 <span class="badge pass">pass</span>
 </header>
-<p class="mute small">Record <code>c7</code>, written 2026-12-01T09:00:22Z.</p>
-<ul class="notes"><li>Water level to depth: transfer function: bathtub (solver ladder not finished). Re-run with `just flood-coastal` when the solver&#x27;s ladder is in.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
+<p class="mute small">Record <code>c7</code>, written 2026-12-01T10:49:38Z.</p>
+<ul class="notes"><li>Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Re-run with `just flood-coastal` when the solver&#x27;s ladder is in.</li><li>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</li></ul>
 <figure><img src="figures/c7/coastal_table.png" alt="coastal_table.png" loading="lazy"><figcaption><b>coastal_table.png.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md. <a href="figures/c7/coastal_table.png">Open</a></figcaption></figure>
 <p class="caption"><b>Checks.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p>
-<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">section data and slide are current</td><td class="l">site/flood/data/coastal/section.json equals what python -m flood_lab.page writes now, and docs/flood/coastal_slide.md equals what python -m flood_lab.coastal_slide writes from it</td><td>{&quot;section&quot;: true, &quot;slide&quot;: true}</td><td>true</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">every figure has a caption with source, vintage and verdict</td><td class="l">each figure of the section names its sources with their vintage, the current verdict of its record, the label &#x27;screening grade; still water; waves excluded&#x27; and a limit, and shows the gallery&#x27;s copy of the record&#x27;s figure</td><td>6 figures</td><td>none missing</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">disclaimer on the page and on the slide</td><td class="l">the disclaimer of the requirements, word for word, is in the section&#x27;s data (drawn by coastal.js) and on the slide</td><td>{&quot;page&quot;: true, &quot;slide&quot;: true}</td><td>true</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">the limitations of requirements §10 on the page and the slide</td><td class="l">the bullets of requirements §10 are in the section as written and on the slide in short form (their first sentence), except the planning note on how far the hazard sources disagree, which is replaced on both by a line generated from the C1 record and appears nowhere as written</td><td>{&quot;as_written&quot;: 7, &quot;generated&quot;: 1, &quot;on_page&quot;: 7, &quot;on_slide&quot;: 8, &quot;replaced_sentence_absent&quot;: true}</td><td>{&quot;as_written&quot;: 7, &quot;generated&quot;: 1}</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">break-even rows compare one measure and show both ends</td><td class="l">in each block the break-even row shows one measure across rain, coastal and combined (a column whose figure is for another measure says so instead), and where the figure with full credit for years beyond the curve&#x27;s end differs from the published one both are shown</td><td>one measure per row; both ends shown</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">no number in the section differs from the data</td><td class="l">every number in every text of the section that shows data (the answer, the headline table, the cost benchmarks, Sandy at Farragut) matches a value it references in headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, as 1 in N years, in ft), to the precision it is printed with</td><td>116 texts, every number matched</td><td>none differs</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">every stage C0 to C6 has a record and its verdict is shown</td><td class="l">one row per stage in &#x27;What the checks say&#x27;, with the record&#x27;s verdict and, for fail or not judged, a reason</td><td>{&quot;C0&quot;: &quot;pass&quot;, &quot;C1&quot;: &quot;pass&quot;, &quot;C2&quot;: &quot;fail&quot;, &quot;C3&quot;: &quot;not judged&quot;, &quot;C4&quot;: &quot;pass&quot;, &quot;C5&quot;: &quot;not judged&quot;, &quot;C6&quot;: &quot;not judged&quot;}</td><td>all shown</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">provenance complete</td><td class="l">site/flood/data/coastal/provenance.json: required keys, 64-hex checksums, every dataset of requirements §5 present or listed as not obtained with a reason, and every downloaded input of records C0 to C6 has an entry</td><td>{&quot;entries&quot;: 24, &quot;not_obtained&quot;: 3}</td><td>complete</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
+<div class="scroll"><table class="data"><thead><tr><th class="l">Check</th><th class="l">Rule</th><th>Value</th><th>Threshold</th><th>Verdict</th><th class="l">Note</th></tr></thead><tbody><tr><td class="l">section data and slide are current</td><td class="l">site/flood/data/coastal/section.json equals what python -m flood_lab.page writes now, and docs/flood/coastal_slide.md equals what python -m flood_lab.coastal_slide writes from it</td><td>{&quot;section&quot;: true, &quot;slide&quot;: true}</td><td>true</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">every figure has a caption with source, vintage and verdict</td><td class="l">each figure of the section names its sources with their vintage, the current verdict of its record, the label &#x27;screening grade; still water; waves excluded&#x27; and a limit, and shows the gallery&#x27;s copy of the record&#x27;s figure</td><td>6 figures</td><td>none missing</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">disclaimer on the page and on the slide</td><td class="l">the disclaimer of the requirements, word for word, is in the section&#x27;s data (drawn by coastal.js) and on the slide</td><td>{&quot;page&quot;: true, &quot;slide&quot;: true}</td><td>true</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">the limitations of requirements §10 on the page and the slide</td><td class="l">the bullets of requirements §10 are in the section as written and on the slide in short form (their first sentence), except the planning note on how far the hazard sources disagree, which is replaced on both by a line generated from the C1 record and appears nowhere as written</td><td>{&quot;as_written&quot;: 7, &quot;generated&quot;: 1, &quot;on_page&quot;: 7, &quot;on_slide&quot;: 8, &quot;replaced_sentence_absent&quot;: true}</td><td>{&quot;as_written&quot;: 7, &quot;generated&quot;: 1}</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">break-even rows compare one measure and show both ends</td><td class="l">in each block the break-even row shows one measure across rain, coastal and combined (a column whose figure is for another measure says so instead), and where the figure with full credit for years beyond the curve&#x27;s end differs from the published one both are shown</td><td>one measure per row; both ends shown</td><td>none</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">no number in the section differs from the data</td><td class="l">every number in every text of the section that shows data (the answer, the headline table, the cost benchmarks, Sandy at Farragut) matches a value it references in headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, as 1 in N years, in ft), to the precision it is printed with</td><td>116 texts, every number matched</td><td>none differs</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">every stage C0 to C6 has a record and its verdict is shown</td><td class="l">one row per stage in &#x27;What the checks say&#x27;, with the record&#x27;s verdict and, for fail or not judged, a reason</td><td>{&quot;C0&quot;: &quot;pass&quot;, &quot;C1&quot;: &quot;pass&quot;, &quot;C2&quot;: &quot;fail&quot;, &quot;C3&quot;: &quot;pass&quot;, &quot;C4&quot;: &quot;pass&quot;, &quot;C5&quot;: &quot;pass&quot;, &quot;C6&quot;: &quot;pass&quot;}</td><td>all shown</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr><tr><td class="l">provenance complete</td><td class="l">site/flood/data/coastal/provenance.json: required keys, 64-hex checksums, every dataset of requirements §5 present or listed as not obtained with a reason, and every downloaded input of records C0 to C6 has an entry</td><td>{&quot;entries&quot;: 24, &quot;not_obtained&quot;: 3}</td><td>complete</td><td><span class="badge pass">pass</span></td><td class='l mute'></td></tr></tbody></table></div>
 <p class="caption"><b>Numbers.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p>
-<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">answer</td><td>Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.0%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources&#x27; curves (479 to 500 years).</td></tr><tr><td class="l">figures</td><td>6</td></tr><tr><td class="l">limitations</td><td>12</td></tr><tr><td class="l">stages</td><td>{&quot;C0&quot;: &quot;pass&quot;, &quot;C1&quot;: &quot;pass&quot;, &quot;C2&quot;: &quot;fail&quot;, &quot;C3&quot;: &quot;not judged&quot;, &quot;C4&quot;: &quot;pass&quot;, &quot;C5&quot;: &quot;not judged&quot;, &quot;C6&quot;: &quot;not judged&quot;}</td></tr><tr><td class="l">texts_with_numbers</td><td>116</td></tr><tr><td class="l">transfer_function</td><td>transfer function: bathtub (solver ladder not finished)</td></tr></tbody></table></div>
+<div class="scroll"><table class="data kv"><thead><tr><th class="l">Number</th><th>Value</th></tr></thead><tbody><tr><td class="l">answer</td><td>Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.1%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 284 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources&#x27; curves (479 to 500 years).</td></tr><tr><td class="l">figures</td><td>6</td></tr><tr><td class="l">limitations</td><td>12</td></tr><tr><td class="l">stages</td><td>{&quot;C0&quot;: &quot;pass&quot;, &quot;C1&quot;: &quot;pass&quot;, &quot;C2&quot;: &quot;fail&quot;, &quot;C3&quot;: &quot;pass&quot;, &quot;C4&quot;: &quot;pass&quot;, &quot;C5&quot;: &quot;pass&quot;, &quot;C6&quot;: &quot;pass&quot;}</td></tr><tr><td class="l">texts_with_numbers</td><td>116</td></tr><tr><td class="l">transfer_function</td><td>transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)</td></tr></tbody></table></div>
 <p class="caption"><b>Parameters.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p>
 <div class="scroll"><table class="data"><thead><tr><th class="l">Parameter</th><th>Value</th><th>Tag</th><th class="l">Source</th></tr></thead><tbody><tr><td class="l">figures shown</td><td>[&quot;docs/flood/figures/c1/hazard_band.png&quot;, &quot;docs/flood/figures/c2/replay_map.png&quot;, &quot;docs/flood/figures/c3/transfer_all.png&quot;, &quot;docs/flood/figures/c5/depth_frequency_farragut.png&quot;, &quot;docs/flood/figures/c6/eal_bars.png&quot;, &quot;docs/flood/figures/c6/break_even.png&quot;]</td><td><span class="tag">[P]</span></td><td class="l mute">the plan&#x27;s C7 list: hazard band, Sandy replay map, transfer functions, depth-frequency at Farragut, loss bars and break-even</td></tr><tr><td class="l">disclaimer</td><td>Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.</td><td><span class="tag">[S]</span></td><td class="l mute">coastal_requirements.md, header</td></tr></tbody></table></div>
 <details class="table"><summary>Table <code>headline</code></summary><p class="caption"><b>Table headline.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p><pre>[
  {
-  &quot;be|Coastal&quot;: &quot;$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them&quot;,
-  &quot;be|Combined&quot;: &quot;$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them&quot;,
+  &quot;be|Coastal&quot;: &quot;$249.8k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $395.3k to $2.52 M with full credit for them&quot;,
+  &quot;be|Combined&quot;: &quot;$249.8k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $395.3k to $2.52 M with full credit for them&quot;,
   &quot;be|Rain&quot;: &quot;no break-even for the wall here (rain: no benefit from a wall [P]); the break-even against rain of the other measure (equipment raised 0.9 m) is in the unprotected block&quot;,
   &quot;case&quot;: &quot;protected&quot;,
   &quot;depth|Coastal&quot;: &quot;dry at the 100-year level&quot;,
   &quot;depth|Combined&quot;: &quot;depths not combined: rain and coastal are different measures&quot;,
   &quot;depth|Rain&quot;: &quot;0.32 m&quot;,
-  &quot;eal|Coastal&quot;: &quot;$28.6k to $182.7k&quot;,
+  &quot;eal|Coastal&quot;: &quot;$28.6k to $182.8k&quot;,
   &quot;eal|Combined&quot;: &quot;$110.1k to $1.03 M&quot;,
   &quot;eal|Rain&quot;: &quot;$18.5k to $846.7k&quot;,
   &quot;oos|Coastal&quot;: &quot;1 in 327 years (0.31%); at 0.5 m: 1 in 327 years (0.31%)&quot;,
@@ -36969,22 +37641,22 @@ src/flood_lab/facts/; do not edit -->
   &quot;wet|Rain&quot;: &quot;1 in 15 years (6.7%)&quot;
  },
  {
-  &quot;be|Coastal&quot;: &quot;$945.3k to $7.66 M&quot;,
-  &quot;be|Combined&quot;: &quot;$1.96 M to $18.17 M&quot;,
+  &quot;be|Coastal&quot;: &quot;$949.9k to $7.70 M&quot;,
+  &quot;be|Combined&quot;: &quot;$1.96 M to $18.20 M&quot;,
   &quot;be|Rain&quot;: &quot;$229.1k to $10.51 M&quot;,
   &quot;case&quot;: &quot;unprotected&quot;,
-  &quot;depth|Coastal&quot;: &quot;0.57 m&quot;,
+  &quot;depth|Coastal&quot;: &quot;0.58 m&quot;,
   &quot;depth|Combined&quot;: &quot;depths not combined: rain and coastal are different measures&quot;,
   &quot;depth|Rain&quot;: &quot;0.32 m&quot;,
-  &quot;eal|Coastal&quot;: &quot;$98.5k to $798.3k&quot;,
-  &quot;eal|Combined&quot;: &quot;$179.9k to $1.65 M&quot;,
+  &quot;eal|Coastal&quot;: &quot;$99.0k to $801.9k&quot;,
+  &quot;eal|Combined&quot;: &quot;$180.4k to $1.65 M&quot;,
   &quot;eal|Rain&quot;: &quot;$18.5k to $846.7k&quot;,
-  &quot;oos|Coastal&quot;: &quot;1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)&quot;,
-  &quot;oos|Combined&quot;: &quot;1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)&quot;,
+  &quot;oos|Coastal&quot;: &quot;1 in 272 years (0.37%); at 0.5 m: 1 in 87 years (1.1%)&quot;,
+  &quot;oos|Combined&quot;: &quot;1 in 272 years (0.37%); at 0.5 m: 1 in 87 years (1.1%)&quot;,
   &quot;oos|Rain&quot;: &quot;none in the rain catalogue; at 0.5 m: none in the rain catalogue&quot;,
   &quot;site&quot;: &quot;Farragut&quot;,
-  &quot;wet|Coastal&quot;: &quot;1 in 33 years (3.0%)&quot;,
-  &quot;wet|Combined&quot;: &quot;1 in 10 years (9.5%)&quot;,
+  &quot;wet|Coastal&quot;: &quot;1 in 33 years (3.1%)&quot;,
+  &quot;wet|Combined&quot;: &quot;1 in 10 years (9.6%)&quot;,
   &quot;wet|Rain&quot;: &quot;1 in 15 years (6.7%)&quot;
  },
  {
@@ -37045,7 +37717,7 @@ src/flood_lab/facts/; do not edit -->
   &quot;wet|Rain&quot;: &quot;1 in 500 years (0.20%)&quot;
  }
 ]</pre></details>
-<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/section.json</td><td>59224</td><td class="l"><code>336c1850c1942b639017a754699cb4e5119cae295c4bc973772e7290f031c028</code></td></tr><tr><td class="l">docs/flood/coastal_slide.md</td><td>3550</td><td class="l"><code>99ee86d1fe517ebba49c15b0db240806d1e53e2c35f3cb5df08402159f83a849</code></td></tr><tr><td class="l">site/flood/data/coastal/headline.json</td><td>76291</td><td class="l"><code>83fb7cf060cbed133198ee7794f5b91e5ce7c20df036feb50a013db4a1ae17ee</code></td></tr><tr><td class="l">site/flood/data/coastal/coastal_depth_curves.json</td><td>81477</td><td class="l"><code>e9fabbe43f242628a5adde087ac46d735e4e5eea248d917dbea0ef939b2f8a31</code></td></tr><tr><td class="l">site/flood/data/coastal/provenance.json</td><td>29276</td><td class="l"><code>820f86d7748203b00ce772beb4aad11027d328ad8ceb9709b838ca861519398b</code></td></tr><tr><td class="l">docs/flood/coastal_requirements.md</td><td>20812</td><td class="l"><code>baa921b0722bf290dd6fcbea30b499410f97c8ebcc01c1e0191ddfc9bbcfe4d0</code></td></tr><tr><td class="l">site/flood/coastal.js</td><td>5381</td><td class="l"><code>9266e31a2f8ee791fea96352d528f25ef4686c0a945a880a3e5bfbf2c9c8884b</code></td></tr></tbody></table></div></details>
+<details class="table"><summary>Inputs</summary><p class="caption"><b>Inputs.</b> Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.</p><div class="scroll"><table class="data"><thead><tr><th class="l">Path</th><th>Bytes</th><th class="l">SHA-256</th></tr></thead><tbody><tr><td class="l">site/flood/data/coastal/section.json</td><td>60011</td><td class="l"><code>cb003d0f0881f3f2972cad66efdeda71518a862bcba3bb46d4eb58dd79f9d605</code></td></tr><tr><td class="l">docs/flood/coastal_slide.md</td><td>3532</td><td class="l"><code>8a00463341a37befbebb5ac3e8525041a52b591f18f44022c03ef6e0e6418314</code></td></tr><tr><td class="l">site/flood/data/coastal/headline.json</td><td>76324</td><td class="l"><code>a70e5c07ca9ee16502d5157625a22d26fbb2cd527d56e3e2c883109b523c11ae</code></td></tr><tr><td class="l">site/flood/data/coastal/coastal_depth_curves.json</td><td>81533</td><td class="l"><code>c33013b78b8e34a320484ca5ab76661e640c365ff593406ad0fa0cc55ee65c9a</code></td></tr><tr><td class="l">site/flood/data/coastal/provenance.json</td><td>29276</td><td class="l"><code>820f86d7748203b00ce772beb4aad11027d328ad8ceb9709b838ca861519398b</code></td></tr><tr><td class="l">docs/flood/coastal_requirements.md</td><td>20812</td><td class="l"><code>baa921b0722bf290dd6fcbea30b499410f97c8ebcc01c1e0191ddfc9bbcfe4d0</code></td></tr><tr><td class="l">site/flood/coastal.js</td><td>5381</td><td class="l"><code>9266e31a2f8ee791fea96352d528f25ef4686c0a945a880a3e5bfbf2c9c8884b</code></td></tr></tbody></table></div></details>
 <p class="mute small">Software: crc-framework 1.1.0, crc-sdk 1.1.0, python 3.12.11</p>
 </article>
 <article class="card" id="record-fa">

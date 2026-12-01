@@ -44,7 +44,9 @@ check("the curve envelope draws the four families and the measure", (await ev("d
 check("the depth chart uses the one depth scale (FP7)", await ev(`(() => { const fills = [...document.querySelectorAll('#fig-depth svg.chart rect')].map((r) => r.getAttribute('fill')); return ${JSON.stringify(data.depth_scale.colours)}.every((c) => fills.includes(c)); })()`));
 const rows = await ev("document.querySelectorAll('#family-table tbody tr').length");
 check("one table row per curve family", rows === data.families.length, rows);
-check("3.1% is labelled 'not a FEMA rate' wherever it appears", await ev("(() => { const t = document.body.innerText; const hits = t.match(/3\\.1%[^\\n]{0,40}/g) || []; return hits.length > 0 && hits.every((h) => /not a FEMA rate/i.test(h)); })()"), await ev("(document.body.innerText.match(/3\\.1%[^\\n]{0,40}/g) || []).filter((h) => !/not a FEMA rate/i.test(h))"));
+// "3.1%" as a discount rate must carry its label; "1 in 33 years (3.1%)" is an annual probability, not a rate
+const RATE_31 = "[...document.body.innerText.matchAll(/3\\.1%[^\\n]{0,40}/g)].filter((m) => !/\\b(1|year) in [\\d,]+( years)? \\($/.test(document.body.innerText.slice(Math.max(0, m.index - 24), m.index))).map((m) => m[0])";
+check("3.1% is labelled 'not a FEMA rate' wherever it appears as a rate", await ev(`(() => { const hits = ${RATE_31}; return hits.length > 0 && hits.every((h) => /not a FEMA rate/i.test(h)); })()`), await ev(`${RATE_31}.filter((h) => !/not a FEMA rate/i.test(h))`));
 check("every figure has a caption that states a limit", await ev("[...document.querySelectorAll('figure.fig')].every((f) => /Limit|limit|\\[P\\]/.test(f.querySelector('figcaption').textContent))"));
 check("dollar figures on a placeholder are marked [P]", await ev("[...document.querySelectorAll('#tiles .tile')].filter((t) => /\\$/.test(t.querySelector('.v').textContent)).every((t) => /\\[P\\]/.test(t.textContent))"));
 // break-even: the marks the page draws equal the points computed in Python (benefit_cost)

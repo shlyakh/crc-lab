@@ -19,7 +19,7 @@
    "curves:curves/12/t_end_y",
    "curves:curves/14/t_end_y"
   ],
-  "text": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.0%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
+  "text": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.1%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 284 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
  },
  "checks": [
   {
@@ -53,10 +53,10 @@
    "checks": 5,
    "href": "tests/#record-c3",
    "id": "c3",
-   "reason": "2 of the planned ladder rungs (2, 3, 3.5, 4, 5 m) have run (3.5, 4 m); the other three checks wait on it.",
+   "reason": "",
    "stage": "C3",
    "title": "Ladder runs: peak still-water level to depth at each substation",
-   "verdict": "not judged"
+   "verdict": "pass"
   },
   {
    "checks": 1,
@@ -71,19 +71,19 @@
    "checks": 7,
    "href": "tests/#record-c5",
    "id": "c5",
-   "reason": "Results use the bathtub transfer function, not yet the solver's ladder (sfincs).",
+   "reason": "",
    "stage": "C5",
    "title": "Depth-frequency curves and threshold cases (coastal)",
-   "verdict": "not judged"
+   "verdict": "pass"
   },
   {
    "checks": 13,
    "href": "tests/#record-c6",
    "id": "c6",
-   "reason": "Results use the bathtub transfer function, not yet the solver's ladder (sfincs).",
+   "reason": "",
    "stage": "C6",
    "title": "Coastal loss, the raise, and the combination with rain",
-   "verdict": "not judged"
+   "verdict": "pass"
   }
  ],
  "design_level": {
@@ -129,7 +129,7 @@
   },
   {
    "alt": "Transfer functions: peak still-water level to depth at each substation (C3 record figure)",
-   "caption": "Sources: USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C3: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: one depth per substation (still-water level less the site's ground level, its 5th percentile of open ground [P]); the bathtub knows no wall the lidar does not show.",
+   "caption": "Sources: USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C3: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: one depth per substation (still-water level less the site's ground level, its 5th percentile of open ground [P]); the bathtub knows no wall the lidar does not show.",
    "href": "tests/#record-c3",
    "id": "transfer",
    "original": "docs/flood/figures/c3/transfer_all.png",
@@ -140,11 +140,11 @@
    "src": "tests/figures/c3/transfer_all.png",
    "stage": "C3",
    "title": "Transfer functions: peak still-water level to depth at each substation",
-   "verdict": "not judged"
+   "verdict": "pass"
   },
   {
    "alt": "Depth-frequency at Farragut, protected and unprotected, rain overlaid (C5 record figure)",
-   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF; Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C5: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: rain depth (exceeded on 25 m² of open ground) and coastal depth (still-water level less ground) are different measures; years rarer than the cap are not estimated.",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF; Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C5: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: rain depth (exceeded on 25 m² of open ground) and coastal depth (still-water level less ground) are different measures; years rarer than the cap are not estimated.",
    "href": "tests/#record-c5",
    "id": "depth-frequency",
    "original": "docs/flood/figures/c5/depth_frequency_farragut.png",
@@ -158,11 +158,11 @@
    "src": "tests/figures/c5/depth_frequency_farragut.png",
    "stage": "C5",
    "title": "Depth-frequency at Farragut, protected and unprotected, rain overlaid",
-   "verdict": "not judged"
+   "verdict": "pass"
   },
   {
    "alt": "Expected annual loss: rain, coastal and combined (C6 record figure)",
-   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C6: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: replacement values and the four curve families are placeholders [P], not saltwater-specific; rain and coastal are treated as independent, so the joint tail is understated.",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C6: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: replacement values and the four curve families are placeholders [P], not saltwater-specific; rain and coastal are treated as independent, so the joint tail is understated.",
    "href": "tests/#record-c6",
    "id": "eal-bars",
    "original": "docs/flood/figures/c6/eal_bars.png",
@@ -174,11 +174,11 @@
    "src": "tests/figures/c6/eal_bars.png",
    "stage": "C6",
    "title": "Expected annual loss: rain, coastal and combined",
-   "verdict": "not judged"
+   "verdict": "pass"
   },
   {
    "alt": "Break-even cost of the raise against real project costs (C6 record figure)",
-   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C6: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: the project costs are totals of other projects, nominal, quoted from the requirements; break-even rests on the placeholder values [P].",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C6: pass. Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m). Screening grade; still water; waves excluded. Limit: the project costs are totals of other projects, nominal, quoted from the requirements; break-even rests on the placeholder values [P].",
    "href": "tests/#record-c6",
    "id": "break-even",
    "original": "docs/flood/figures/c6/break_even.png",
@@ -190,7 +190,7 @@
    "src": "tests/figures/c6/break_even.png",
    "stage": "C6",
    "title": "Break-even cost of the raise against real project costs",
-   "verdict": "not judged"
+   "verdict": "pass"
   }
  ],
  "generated_by": "python -m flood_lab.page_coastal",
@@ -248,7 +248,7 @@
   {
    "refs": [],
    "source": "headline.json",
-   "text": "Water level to depth: transfer function: bathtub (solver ladder not finished) (source 'bathtub')."
+   "text": "Water level to depth: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m) (source 'sfincs')."
   },
   {
    "refs": [],
@@ -318,13 +318,13 @@
         "refs": [
          "stress/rows/0/p_wet"
         ],
-        "text": "1 in 16 years (6.2%)"
+        "text": "1 in 16 years (6.3%)"
        },
        {
         "refs": [
          "stress/rows/0/depth_100y_m"
         ],
-        "text": "0.88 m"
+        "text": "0.89 m"
        },
        {
         "refs": [
@@ -333,7 +333,7 @@
          "stress/rows/0/eal_mid/williams_min",
          "stress/rows/0/eal_mid/bor"
         ],
-        "text": "$184.0k to $1.52 M"
+        "text": "$185.1k to $1.52 M"
        }
       ],
       "name": "Farragut"
@@ -360,7 +360,7 @@
          "stress/rows/1/eal_mid/williams_min",
          "stress/rows/1/eal_mid/bor"
         ],
-        "text": "$47.0k to $286.9k"
+        "text": "$47.1k to $287.2k"
        }
       ],
       "name": "Farragut"
@@ -396,7 +396,7 @@
         "refs": [
          "stress/rows/3/p_wet"
         ],
-        "text": "1 in 724 years (0.14%)"
+        "text": "1 in 712 years (0.14%)"
        },
        {
         "refs": [
@@ -411,7 +411,7 @@
          "stress/rows/3/eal_mid/williams_min",
          "stress/rows/3/eal_mid/bor"
         ],
-        "text": "$87 to $11.3k"
+        "text": "$152 to $12.6k"
        }
       ],
       "name": "Plymouth"
@@ -452,13 +452,13 @@
         "refs": [
          "stress/rows/5/p_wet"
         ],
-        "text": "1 in 12 years (8.0%)"
+        "text": "1 in 12 years (8.1%)"
        },
        {
         "refs": [
          "stress/rows/5/depth_100y_m"
         ],
-        "text": "0.98 m"
+        "text": "0.99 m"
        },
        {
         "refs": [
@@ -467,7 +467,7 @@
          "stress/rows/5/eal_mid/williams_min",
          "stress/rows/5/eal_mid/bor"
         ],
-        "text": "$228.9k to $1.90 M"
+        "text": "$230.3k to $1.91 M"
        }
       ],
       "name": "Farragut"
@@ -494,7 +494,7 @@
          "stress/rows/6/eal_mid/williams_min",
          "stress/rows/6/eal_mid/bor"
         ],
-        "text": "$55.1k to $333.3k"
+        "text": "$55.3k to $333.6k"
        }
       ],
       "name": "Farragut"
@@ -530,7 +530,7 @@
         "refs": [
          "stress/rows/8/p_wet"
         ],
-        "text": "1 in 629 years (0.16%)"
+        "text": "1 in 619 years (0.16%)"
        },
        {
         "refs": [
@@ -545,7 +545,7 @@
          "stress/rows/8/eal_mid/williams_min",
          "stress/rows/8/eal_mid/bor"
         ],
-        "text": "$539 to $17.5k"
+        "text": "$752 to $19.2k"
        }
       ],
       "name": "Plymouth"
@@ -691,7 +691,7 @@
          "sites/0/cases/protected/coastal/eal_mid_usd/williams_min/central",
          "sites/0/cases/protected/coastal/eal_mid_usd/bor/central"
         ],
-        "text": "$28.6k to $182.7k"
+        "text": "$28.6k to $182.8k"
        },
        {
         "refs": [
@@ -728,7 +728,7 @@
          "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/bor",
          "sites/0/cases/protected/coastal/t_end_y"
         ],
-        "text": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them"
+        "text": "$249.8k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $395.3k to $2.52 M with full credit for them"
        },
        {
         "measure": "FM2",
@@ -743,7 +743,7 @@
          "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd_upper_full_tail_credit/bor",
          "sites/0/cases/protected/coastal/t_end_y"
         ],
-        "text": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them"
+        "text": "$249.8k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $395.3k to $2.52 M with full credit for them"
        }
       ],
       "key": "be",
@@ -807,13 +807,13 @@
         "refs": [
          "sites/0/cases/unprotected/coastal/p_wet"
         ],
-        "text": "1 in 33 years (3.0%)"
+        "text": "1 in 33 years (3.1%)"
        },
        {
         "refs": [
          "sites/0/cases/unprotected/combined/p_wet"
         ],
-        "text": "1 in 10 years (9.5%)"
+        "text": "1 in 10 years (9.6%)"
        }
       ],
       "key": "wet",
@@ -831,7 +831,7 @@
         "refs": [
          "sites/0/cases/unprotected/coastal/depth_100y_m"
         ],
-        "text": "0.57 m"
+        "text": "0.58 m"
        },
        {
         "refs": [],
@@ -859,7 +859,7 @@
          "sites/0/cases/unprotected/coastal/eal_mid_usd/williams_min/central",
          "sites/0/cases/unprotected/coastal/eal_mid_usd/bor/central"
         ],
-        "text": "$98.5k to $798.3k"
+        "text": "$99.0k to $801.9k"
        },
        {
         "refs": [
@@ -868,7 +868,7 @@
          "sites/0/cases/unprotected/combined/eal_mid_usd/williams_min/central",
          "sites/0/cases/unprotected/combined/eal_mid_usd/bor/central"
         ],
-        "text": "$179.9k to $1.65 M"
+        "text": "$180.4k to $1.65 M"
        }
       ],
       "key": "eal",
@@ -894,7 +894,7 @@
          "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/williams_min",
          "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/bor"
         ],
-        "text": "$945.3k to $7.66 M"
+        "text": "$949.9k to $7.70 M"
        },
        {
         "measure": "FM1",
@@ -904,7 +904,7 @@
          "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/williams_min",
          "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/bor"
         ],
-        "text": "$1.96 M to $18.17 M"
+        "text": "$1.96 M to $18.20 M"
        }
       ],
       "key": "be",
@@ -924,14 +924,14 @@
          "sites/0/cases/unprotected/coastal/out_of_service/1.25/baseline",
          "sites/0/cases/unprotected/coastal/out_of_service/0.5/baseline"
         ],
-        "text": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)"
+        "text": "1 in 272 years (0.37%); at 0.5 m: 1 in 87 years (1.1%)"
        },
        {
         "refs": [
          "sites/0/cases/unprotected/combined/out_of_service/1.25/baseline",
          "sites/0/cases/unprotected/combined/out_of_service/0.5/baseline"
         ],
-        "text": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)"
+        "text": "1 in 272 years (0.37%); at 0.5 m: 1 in 87 years (1.1%)"
        }
       ],
       "key": "oos",
@@ -1461,7 +1461,7 @@
      "sites/0/cases/protected/coastal/t_end_y",
      "sites/0/cases/protected/coastal/measure"
     ],
-    "text": "Break-even of the raise at Farragut, protected (FM2: wall crest +14.0 ft to +16.95 ft NAVD88): the published figure, $249.5k to $1.64 M over the four curve families, takes no credit for years rarer than the 1,000-year level, where the raised wall's benefit lies beyond the end of the hazard curve; with full credit for those years it is $394.5k to $2.52 M. The benefit lies between the two."
+    "text": "Break-even of the raise at Farragut, protected (FM2: wall crest +14.0 ft to +16.95 ft NAVD88): the published figure, $249.8k to $1.64 M over the four curve families, takes no credit for years rarer than the 1,000-year level, where the raised wall's benefit lies beyond the end of the hazard curve; with full credit for those years it is $395.3k to $2.52 M. The benefit lies between the two."
    },
    {
     "refs": [
@@ -1486,13 +1486,23 @@
    {
     "refs": [
      "record:c3:numbers/rungs_run",
-     "record:c4:tables/transfer_functions/rows/1",
+     "record:c4:tables/transfer_functions/rows/13",
+     "record:c4:tables/transfer_functions/rows/49",
+     "record:c4:tables/transfer_functions/rows/17",
+     "record:c4:tables/transfer_functions/rows/53",
+     "record:c4:tables/transfer_functions/rows/21",
+     "record:c4:tables/transfer_functions/rows/57",
      "record:c4:tables/transfer_functions/rows/25",
-     "record:c4:tables/transfer_functions/rows/5",
+     "record:c4:tables/transfer_functions/rows/61",
      "record:c4:tables/transfer_functions/rows/29",
+     "record:c4:tables/transfer_functions/rows/65",
+     "record:c4:tables/transfer_functions/rows/33",
+     "record:c4:tables/transfer_functions/rows/69",
+     "record:c4:tables/transfer_functions/rows/35",
+     "record:c4:tables/transfer_functions/rows/71",
      "record:c4:numbers/largest_solver_minus_bathtub_m"
     ],
-    "text": "While the bathtub is the transfer function (now: transfer function: bathtub (solver ladder not finished)), it overstates depth behind narrow openings: it fills every pixel below the level that is joined to the river, at once. Solver rungs run so far: 3.5, 4 m NAVD88; Farragut Substation at 3.5 m: solver 0.613 m, bathtub 0.610 m; Farragut Substation at 4 m: solver 1.113 m, bathtub 1.110 m; Hudson Avenue Substation, Plymouth Substation and Water Street Substation dry on these rungs in both. Largest solver-minus-bathtub depth at any site: 0.003 m (C4 record: pass)."
+    "text": "The bathtub, kept as a cross-check of the solver (transfer function now: transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)), it overstates depth behind narrow openings: it fills every pixel below the level that is joined to the river, at once. Solver rungs run so far: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m NAVD88; Farragut Substation at 3 m: solver 0.112 m, bathtub 0.110 m; Farragut Substation at 3.5 m: solver 0.613 m, bathtub 0.610 m; Farragut Substation at 4 m: solver 1.113 m, bathtub 1.110 m; Farragut Substation at 4.5 m: solver 1.612 m, bathtub 1.610 m; Farragut Substation at 5 m: solver 2.114 m, bathtub 2.110 m; Farragut Substation at 5.5 m: solver 2.627 m, bathtub 2.610 m; Plymouth Substation at 5.5 m: solver 0.390 m, bathtub 0.360 m; Farragut Substation, Hudson Avenue Substation, Plymouth Substation and Water Street Substation dry on these rungs in both. Largest solver-minus-bathtub depth at any site: 0.030 m (C4 record: pass)."
    },
    {
     "refs": [
@@ -1511,6 +1521,6 @@
   "value_level": "mid [P]"
  },
  "title": "Coastal (surge + tide)",
- "transfer_function": "transfer function: bathtub (solver ladder not finished)",
- "verdict": "not judged"
+ "transfer_function": "transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)",
+ "verdict": "pass"
 }

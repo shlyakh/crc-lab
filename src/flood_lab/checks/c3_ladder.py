@@ -379,8 +379,11 @@ def main() -> int:
             "The bathtub floods every pixel below the level that is joined to the river; "
             "nothing flows and there is no time. It is an upper bound behind narrow "
             "openings and knows no wall the lidar does not show.",
-            "Until the ladder is complete the bathtub is also the transfer function used "
-            "downstream, labelled as such.",
+            "The solver's still water stands up to 0.03 m above the boundary peak at the top "
+            "rung (5.517 m at Farragut on the 5.5 m rung), so it is not always below the "
+            "bathtub; the plan's tolerance is 0.10 m.",
+            "Downstream stages use the solver's ladder when its five cut-line rungs have run, "
+            "the bathtub otherwise; each output names which.",
             DISCLAIMER,
         ],
     ).write(paths.RECORDS)
