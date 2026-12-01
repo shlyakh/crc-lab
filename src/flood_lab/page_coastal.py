@@ -918,7 +918,64 @@ def limits_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
         }
     )
     out.append({"text": rain_only_line(req), "source": "requirements §2", "refs": []})
+    gauge = gauge_line(root, h)
+    if gauge:
+        out.append(gauge)
     return out
+
+
+#: The Battery's annual maxima, hourly record (NOAA CO-OPS 8518750); the years used are those
+#: after the gap of 1922 to 1925
+GAUGE_TABLE = "src/flood_lab/coastal/data/battery_annual_8518750.csv"
+GAUGE_FIRST_YEAR = 1927
+TRANSFER_TABLE = "site/flood/data/coastal/transfer_functions.csv"
+RESULTS_TABLE = "site/flood/data/coastal/substation_coastal_results.csv"
+
+
+def gauge_line(root: Path, h: dict[str, Any]) -> dict[str, Any] | None:
+    """How often the gauge record reached the lead coastal site's ground level, beside what the
+    hazard curves say: the two disagree, and the page's figures follow the curves."""
+    import csv
+
+    table = root / GAUGE_TABLE
+    if not table.exists():
+        return None
+    with table.open() as handle:
+        rows = list(csv.DictReader(x for x in handle if not x.startswith("#")))
+    used = [
+        (int(r["year"]), float(r["max_m"]))
+        for r in rows
+        if int(r["year"]) >= GAUGE_FIRST_YEAR and r["max_m"]
+    ]
+    site = h["sites"][0]
+    with (root / TRANSFER_TABLE).open() as handle:
+        ground = next(
+            float(r["ground_m"])
+            for r in csv.DictReader(handle)
+            if r["LocNumber"] == site["site"] and r["source"] == "sfincs"
+        )
+    with (root / RESULTS_TABLE).open() as handle:
+        p_wet = {
+            r["hazard_source"]: float(r["p_wet"])
+            for r in csv.DictReader(handle)
+            if r["site"] == site["site"] and r["case"] == "unprotected" and r["hazard"] == "coastal"
+        }
+    reached = sorted(x for x in used if x[1] >= ground)
+    below = max((x for x in used if x[1] < ground), key=lambda x: x[1])
+    names = ", ".join(f"{y}, {metres(v)}" for y, v in reached) or "none"
+    return {
+        "text": f"The gauge record and the hazard curves disagree on how often the sea reaches "
+        f"{site['name']}'s ground level ({metres(ground)} NAVD88). In The Battery's hourly record, "
+        f"{used[0][0]} to {used[-1][0]} ({len(used)} years with data, as recorded, not adjusted "
+        f"for the rise in sea level since), the annual maximum reached that level in "
+        f"{len(reached)} of them ({names}); the next highest was {metres(below[1])} ({below[0]}). "
+        f"The hazard curves, built from surge models of synthetic storms, give "
+        f"{one_in(p_wet['central'])} on the central curve and {one_in(p_wet['low'])} on the low "
+        "one. The figures on this page follow the hazard curves.",
+        "source": "NOAA CO-OPS 8518750 hourly heights, retrieved 2026-12-01; "
+        "substation_coastal_results.csv",
+        "refs": [],
+    }
 
 
 # --- notes under the table (items with numbers carry references) -----------------------------

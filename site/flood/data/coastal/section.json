@@ -421,6 +421,11 @@
    "refs": [],
    "source": "requirements §2",
    "text": "Buildings and the existing rain parametric triggers stay rain-only in Scope A and are labelled so."
+  },
+  {
+   "refs": [],
+   "source": "NOAA CO-OPS 8518750 hourly heights, retrieved 2026-12-01; substation_coastal_results.csv",
+   "text": "The gauge record and the hazard curves disagree on how often the sea reaches Farragut's ground level (2.89 m NAVD88). In The Battery's hourly record, 1927 to 2025 (99 years with data, as recorded, not adjusted for the rise in sea level since), the annual maximum reached that level in 1 of them (2012, 3.42 m); the next highest was 2.21 m (1960). The hazard curves, built from surge models of synthetic storms, give 1 in 33 years (3.1%) on the central curve and 1 in 36 years (2.7%) on the low one. The figures on this page follow the hazard curves."
   }
  ],
  "sandy": {

@@ -112,16 +112,16 @@
    }
   }
  ],
- "created_at": "2026-12-01T12:23:08Z",
+ "created_at": "2026-12-01T13:22:00Z",
  "figures": [
   "docs/flood/figures/c7/coastal_table.png"
  ],
  "id": "c7",
  "inputs": [
   {
-   "bytes": 73642,
+   "bytes": 74334,
    "path": "site/flood/data/coastal/section.json",
-   "sha256": "6be4320e9445ddbc4c56eff3ae37812ff66319aff8acb031793280090da0f4f4",
+   "sha256": "1d62b6cbd9c90763b5c8d573116e8ca42b33dfde5fc2952c3f409ee1b2b00d91",
    "url": ""
   },
   {
@@ -169,7 +169,7 @@
  "numbers": {
   "answer": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.1%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 284 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years).",
   "figures": 6,
-  "limitations": 12,
+  "limitations": 13,
   "stages": {
    "C0": "pass",
    "C1": "pass",
