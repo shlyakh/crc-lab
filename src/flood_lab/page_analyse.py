@@ -81,6 +81,26 @@ BUILDING_COLUMNS = (
 )  # fmt: skip
 
 
+#: columns the page draws as numbers: a blank in one would be written as null (buildings) or NaN
+#: (substations) and drawn as 0, so the generator stops instead
+REQUIRED = (
+    "value_mid_usd_2026",
+    "depth_10y_point", "depth_100y_point", "depth_500y_point",
+    "loss_10y_point", "loss_100y_point", "loss_500y_point",
+)  # fmt: skip
+
+
+def require_values(table: pd.DataFrame, name: str) -> None:
+    """Fail on the first row with a blank depth, loss or value, naming the row and the column."""
+    for column in REQUIRED:
+        blank = table.index[table[column].isna()]
+        if len(blank):
+            raise ValueError(
+                f"{name}: row {table.at[blank[0], 'LocNumber']} has no {column} "
+                f"({len(blank)} row(s) blank in that column)"
+            )
+
+
 def _num(x: Any, digits: int) -> float | None:
     return None if pd.isna(x) else round(float(x), digits)
 
@@ -88,6 +108,7 @@ def _num(x: Any, digits: int) -> float | None:
 def buildings(data: Path) -> dict[str, Any]:
     b = pd.read_csv(data / "f6" / "buildings.csv")
     b = b[b.eal_event_table.notna()]
+    require_values(b, "site/flood/data/f6/buildings.csv")
     oed = pd.read_csv(data / "assets_oed.csv", usecols=["LocNumber", "Latitude", "Longitude"])
     exp = pd.read_csv(
         data / "exposures.csv", usecols=["LocNumber", "occupancy", "storeys", "value_tag"]
@@ -126,6 +147,7 @@ def buildings(data: Path) -> dict[str, Any]:
 
 def substations(data: Path, page: dict[str, Any]) -> list[dict[str, Any]]:
     s = pd.read_csv(data / "f6" / "substations.csv")
+    require_values(s, "site/flood/data/f6/substations.csv")
     oed = pd.read_csv(
         data / "assets_oed.csv",
         usecols=["LocNumber", "Latitude", "Longitude", "lab_voltage_kv", "lab_substation_kind"],
@@ -179,9 +201,15 @@ def area(root: Path = paths.ROOT) -> dict[str, Any]:
     main = metrics["results"]["main"]
     b = pd.read_csv(data / "f6" / "buildings.csv", usecols=["eal_event_table"])
     subs = substations(data, page)
-    ref_site = next(s for s in subs if s["id"] == REFERENCE[0])
+    ref_site = next((s for s in subs if s["id"] == REFERENCE[0]), None)
+    if ref_site is None:
+        raise ValueError(
+            f"reference site {REFERENCE[0]} is not in site/flood/data/f6/substations.csv"
+        )
     ref = ref_site["families"][REFERENCE[1]]["measures"][REFERENCE[2]]
     lab_ref = page["sites"][REFERENCE[0]]["families"][REFERENCE[1]]["measures"][REFERENCE[2]]
+    if not outline.get("features"):
+        raise ValueError("site/flood/data/study_area.geojson has no feature")
     feature = outline["features"][0]
     shape = feature["geometry"]
     return _round(
