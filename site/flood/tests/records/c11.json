@@ -5,10 +5,10 @@
     "side_by_side.png"
    ],
    "name": "sum rule: combined expected annual loss is rain plus coastal",
-   "note": "per source: central_gauge 3.8e-17, central 5.54e-17, low 2.91e-17, high 9.86e-17",
+   "note": "per source: gauge_record 5.12e-18, central_gauge 3.8e-17, central 5.54e-17, low 2.91e-17, high 9.86e-17",
    "passed": true,
    "proposed": false,
-   "rule": "|combined EAL - (rain EAL + coastal EAL)| over the combined EAL, each EAL CRC's mean of its own 1,000 years (risk.metrics.figures), largest over the four hazard sources (plan C11 pass rule: within 1 USD per million)",
+   "rule": "|combined EAL - (rain EAL + coastal EAL)| over the combined EAL, each EAL CRC's mean of its own 1,000 years (risk.metrics.figures), largest over the 5 hazard sources (plan C11 pass rule: within 1 USD per million)",
    "threshold": 1e-06,
    "unit": "share (USD per USD)",
    "value": 9.860366409742341e-17
@@ -47,7 +47,7 @@
    "proposed": false,
    "rule": "levels (10, 100, 500 years) and sources at which the combined VaR (CRC) lies below the rain or the coastal VaR (plan C11 test)",
    "threshold": 0,
-   "unit": "level-part pairs, of 24",
+   "unit": "level-part pairs, of 30",
    "value": 0
   },
   {
@@ -56,7 +56,7 @@
    "note": "",
    "passed": true,
    "proposed": false,
-   "rule": "rain years used more or fewer times than their run's weight in C10's pairing, summed over runs and the four sources (C6's permutation: each of the 1,000 rain years meets one coastal year)",
+   "rule": "rain years used more or fewer times than their run's weight in C10's pairing, summed over runs and the 5 sources (C6's permutation: each of the 1,000 rain years meets one coastal year)",
    "threshold": 0,
    "unit": "year mismatches",
    "value": 0
@@ -64,10 +64,10 @@
   {
    "figures": [],
    "name": "coastal years reproduce C10's expected annual loss",
-   "note": "per source: central_gauge 1.72e-07, central 1.51e-07, low 8.93e-08, high 1.1e-07",
+   "note": "per source: gauge_record 2.19e-08, central_gauge 1.72e-07, central 1.51e-07, low 8.93e-08, high 1.1e-07",
    "passed": true,
    "proposed": true,
-   "rule": "|EAL of C10's year table (written at six significant figures) - C10's recorded EAL| over C10's EAL, largest over the four sources",
+   "rule": "|EAL of C10's year table (losses written at six significant figures) - C10's recorded EAL| over C10's EAL, largest over the 5 sources",
    "threshold": 1e-06,
    "unit": "share (USD per USD)",
    "value": 1.7241317190791514e-07
@@ -84,7 +84,7 @@
    "value": 0
   }
  ],
- "created_at": "2026-12-01T21:18:44Z",
+ "created_at": "2026-12-01T22:08:40Z",
  "figures": [
   "docs/flood/figures/c11/exceedance.png",
   "docs/flood/figures/c11/side_by_side.png",
@@ -93,21 +93,21 @@
  "id": "c11",
  "inputs": [
   {
-   "bytes": 327243,
+   "bytes": 460349,
    "path": "site/flood/data/coastal/buildings/coastal_year_losses.csv",
-   "sha256": "9fcf1986e8cb1fa24f1fa5ab06c79cb49474a852a40c8cfc080389b06f58bbb0",
+   "sha256": "68f5e6ebb469247770307b0564de2b201c21bf8243b007a71cd7c2afcaff3c19",
    "url": ""
   },
   {
-   "bytes": 205146,
+   "bytes": 211476,
    "path": "site/flood/data/coastal/buildings/coastal_building_eal.csv",
-   "sha256": "c0d8c304d1ff1195c173f33e50857a24b6e88b0d75ae2da03a2e6fc36de28b63",
+   "sha256": "db8951cb780c344671a3b978afa95e7e7dd39c88c7a0a906489da27241a0ada4",
    "url": ""
   },
   {
-   "bytes": 100048,
+   "bytes": 125437,
    "path": "site/flood/tests/records/c10.json",
-   "sha256": "7bd182443d513a3728058a1a95eddb8a25eac3de88e31e9832a3df1a0741af6a",
+   "sha256": "518483ba9afe9b61beac844608022d09b0e81c0ca1add75c39c3c46e4b1f02bd",
    "url": ""
   },
   {
@@ -129,9 +129,9 @@
    "url": ""
   },
   {
-   "bytes": 368843,
+   "bytes": 369163,
    "path": "site/flood/data/page.json",
-   "sha256": "0dd1e4aef753ab280ee73d8183e7dc00ebb5ecb69c7e1649530a590a0c09b663",
+   "sha256": "60b9b49ff09930fce68fd36a4b9535770f6bf03861b844b7ea7f577c4adf0d7e",
    "url": ""
   },
   {
@@ -148,12 +148,13 @@
   }
  ],
  "notes": [
+  "District figures (decision D9): The district's rain plus coastal expected annual loss for buildings lies between 90.97 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 100.95 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 98.06 million. No reading is a headline (decision D9). The district's coastal expected annual loss for buildings lies between 2.19 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 12.17 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 9.28 million. No reading is a headline (decision D9).",
   "Rain plus coastal for buildings, year by year (plan C11): each of C10's 1,000 coastal years is added to the rain year C6's permutation pairs it with; rain and coastal are independent year by year (a plan default). Expected annual loss, VaR and CVaR at the rain study's levels (1 in 10, 100, 500 years) are CRC's, by the rain study's risk.metrics.figures; brackets by its risk.metrics.bracket_figures with two components, rain and coastal (full dependence, this pairing, and independence by resampling).",
   "Rain and coastal building depths are not the same measure: rain keeps rule D-1 (deepest 1 m pixel of the wall band), coastal uses decision D7 (level at the building less the band's median ground). Their losses are added, not their depths.",
-  "Coastal year losses are read from C10's year table, written at six significant figures; the coastal VaR and CVaR carry that rounding (its expected annual loss is checked against C10's record). Rain year losses are the rain study's event-loss table at full precision.",
+  "Coastal year losses are read from C10's year table, which writes losses at six significant figures (levels at full precision since decision D8); the coastal VaR and CVaR carry that rounding (its expected annual loss is checked against C10's record). Rain year losses are the rain study's event-loss table at full precision.",
   "Joint tail understated: rain and surge are drawn independently, so years in which one storm brings both are too rare in the table (plan, future improvements).",
   "The coastal loss is concentrated on one MapPLUTO lot (3020230001; coastal_questions.md Q49 to Q53); its share per source is in numbers.concentration and the 'lot' table, read from the data. Occupancy is the exposures' (NSI) label: 40 buildings on that lot carry RES5 although the lot is class T2 (coastal_questions.md Q52), so the RES5 share mostly measures that lot.",
-  "The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+  "The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another.",
   "Still water only; waves excluded. Screening grade.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
@@ -355,6 +356,104 @@
     "years_with_coastal_loss": 231,
     "years_with_rain_loss": 131
    },
+   "gauge_record": {
+    "brackets": {
+     "components_left_out_all_zero": 0,
+     "components_with_loss": 2,
+     "independence": "resampled",
+     "levels": {
+      "10": {
+       "events": [
+        48169400.0,
+        889814326.942275
+       ],
+       "full_dependence": [
+        34238857.51636311,
+        904459547.1772296
+       ],
+       "independence": [
+        51100900.0,
+        863517096.9165999
+       ],
+       "q": 0.9
+      },
+      "100": {
+       "events": [
+        2297219681.1186085,
+        3085256713.8026466
+       ],
+       "full_dependence": [
+        2348320581.1186085,
+        3152312287.502647
+       ],
+       "independence": [
+        2297219681.1186085,
+        2992469467.7513657
+       ],
+       "q": 0.99
+      },
+      "500": {
+       "events": [
+        3208835126.0250115,
+        3855583742.6580963
+       ],
+       "full_dependence": [
+        3306761526.0250115,
+        3979932204.1580963
+       ],
+       "independence": [
+        3209133889.0250115,
+        3736353992.6131124
+       ],
+       "q": 0.998
+      }
+     },
+     "samples": 20000,
+     "seed": 20261128
+    },
+    "coastal": {
+     "cvar_crc_10": 20547121.400000002,
+     "cvar_crc_100": 80588199.99999997,
+     "cvar_crc_500": 124537499.99999997,
+     "eal_usd": 2189856.1259,
+     "one_in_t_tools_10": 2947910.0,
+     "one_in_t_tools_100": 51765200.0,
+     "one_in_t_tools_500": 115006000.0,
+     "var_crc_10": 2888000.0,
+     "var_crc_100": 51100900.0,
+     "var_crc_500": 97926400.0
+    },
+    "coastal_eal_c10_record_usd": 2189856.0780330254,
+    "combined": {
+     "cvar_crc_10": 889814326.942275,
+     "cvar_crc_100": 3085256713.8026466,
+     "cvar_crc_500": 3855583742.6580963,
+     "eal_usd": 90969329.52959564,
+     "one_in_t_tools_10": 51100900.0,
+     "one_in_t_tools_100": 2376935412.112473,
+     "one_in_t_tools_500": 3765523103.7207093,
+     "var_crc_10": 48169400.0,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "label": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+    "rain": {
+     "cvar_crc_10": 883912425.7772297,
+     "cvar_crc_100": 3071724087.502647,
+     "cvar_crc_500": 3855394704.1580963,
+     "eal_usd": 88779473.40369564,
+     "one_in_t_tools_10": 31350857.516363107,
+     "one_in_t_tools_100": 2376757045.112473,
+     "one_in_t_tools_500": 3765145026.7207093,
+     "var_crc_10": 31350857.516363107,
+     "var_crc_100": 2297219681.1186085,
+     "var_crc_500": 3208835126.0250115
+    },
+    "sum_rule_gap": 5.118882261919306e-18,
+    "years_with_both": 37,
+    "years_with_coastal_loss": 275,
+    "years_with_rain_loss": 131
+   },
    "high": {
     "brackets": {
      "components_left_out_all_zero": 0,
@@ -551,6 +650,30 @@
     "years_with_coastal_loss": 231,
     "years_with_rain_loss": 131
    }
+  },
+  "central_range": {
+   "coastal": {
+    "eal_usd": {
+     "central": 12171718.282,
+     "central_gauge": 9276553.2326,
+     "gauge_record": 2189856.1259
+    },
+    "sentence": "The district's coastal expected annual loss for buildings lies between 2.19 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 12.17 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 9.28 million. No reading is a headline (decision D9)."
+   },
+   "combined": {
+    "eal_usd": {
+     "central": 100951191.68569565,
+     "central_gauge": 98056026.63629565,
+     "gauge_record": 90969329.52959564
+    },
+    "sentence": "The district's rain plus coastal expected annual loss for buildings lies between 90.97 million USD a year (gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)) and 100.95 million USD a year (central (CHS mean)) across the 3 central readings; central, gauge below 10 years gives 98.06 million. No reading is a headline (decision D9)."
+   },
+   "rule": "decision D9 (owner, 1 Dec 2026): the district figure for buildings is the range across the central readings, not one headline",
+   "sources": [
+    "gauge_record",
+    "central_gauge",
+    "central"
+   ]
   },
   "concentration": {
    "central": {
@@ -998,6 +1121,230 @@
       "buildings": 8,
       "of": 751,
       "share": 0.580189715583664
+     }
+    }
+   },
+   "gauge_record": {
+    "by_basement": {
+     "basement": {
+      "buildings": 807,
+      "buildings_with_loss": 8,
+      "eal_usd": 2265.966,
+      "share": 0.0010347557614250027
+     },
+     "no basement": {
+      "buildings": 975,
+      "buildings_with_loss": 93,
+      "eal_usd": 2187589.925094,
+      "share": 0.998965244238575
+     }
+    },
+    "by_occupancy": {
+     "COM1": {
+      "buildings": 90,
+      "buildings_with_loss": 1,
+      "eal_usd": 12342.9,
+      "share": 0.005636398290041715
+     },
+     "COM10": {
+      "buildings": 5,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "COM2": {
+      "buildings": 16,
+      "buildings_with_loss": 2,
+      "eal_usd": 6370.218,
+      "share": 0.0029089667616518777
+     },
+     "COM3": {
+      "buildings": 18,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "COM4": {
+      "buildings": 62,
+      "buildings_with_loss": 3,
+      "eal_usd": 73.2584,
+      "share": 3.3453525548387496e-05
+     },
+     "COM5": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 949.53,
+      "share": 0.00043360387496806346
+     },
+     "COM7": {
+      "buildings": 19,
+      "buildings_with_loss": 3,
+      "eal_usd": 13676.642999999998,
+      "share": 0.006245453436284098
+     },
+     "COM8": {
+      "buildings": 12,
+      "buildings_with_loss": 2,
+      "eal_usd": 13.36149,
+      "share": 6.101538486774541e-06
+     },
+     "COM9": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU1": {
+      "buildings": 27,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "EDU2": {
+      "buildings": 6,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "GOV1": {
+      "buildings": 3,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "GOV2": {
+      "buildings": 2,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "IND1": {
+      "buildings": 8,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     },
+     "IND2": {
+      "buildings": 130,
+      "buildings_with_loss": 31,
+      "eal_usd": 1019112.594734,
+      "share": 0.4653788401687362
+     },
+     "IND3": {
+      "buildings": 16,
+      "buildings_with_loss": 11,
+      "eal_usd": 42264.7221,
+      "share": 0.019300229879001558
+     },
+     "IND5": {
+      "buildings": 13,
+      "buildings_with_loss": 4,
+      "eal_usd": 4328.2369,
+      "share": 0.001976493940812569
+     },
+     "REL1": {
+      "buildings": 31,
+      "buildings_with_loss": 1,
+      "eal_usd": 3.28147,
+      "share": 1.4984867330062782e-06
+     },
+     "RES1": {
+      "buildings": 27,
+      "buildings_with_loss": 1,
+      "eal_usd": 140.332,
+      "share": 6.408275566018796e-05
+     },
+     "RES3A": {
+      "buildings": 337,
+      "buildings_with_loss": 2,
+      "eal_usd": 208955.6784,
+      "share": 0.09541983070658165
+     },
+     "RES3B": {
+      "buildings": 378,
+      "buildings_with_loss": 4,
+      "eal_usd": 189.07360000000003,
+      "share": 8.634065865655814e-05
+     },
+     "RES3C": {
+      "buildings": 210,
+      "buildings_with_loss": 2,
+      "eal_usd": 389.711,
+      "share": 0.00017796193876726274
+     },
+     "RES3D": {
+      "buildings": 124,
+      "buildings_with_loss": 2,
+      "eal_usd": 671.7040000000001,
+      "share": 0.00030673433933793364
+     },
+     "RES3E": {
+      "buildings": 94,
+      "buildings_with_loss": 2,
+      "eal_usd": 1533.7359999999999,
+      "share": 0.0007003821604141182
+     },
+     "RES3F": {
+      "buildings": 110,
+      "buildings_with_loss": 1,
+      "eal_usd": 15035.1,
+      "share": 0.006865794256666278
+     },
+     "RES4": {
+      "buildings": 1,
+      "buildings_with_loss": 1,
+      "eal_usd": 177.096,
+      "share": 8.087107499641314e-05
+     },
+     "RES5": {
+      "buildings": 40,
+      "buildings_with_loss": 27,
+      "eal_usd": 863628.7139999999,
+      "share": 0.3943769622066553
+     },
+     "RES6": {
+      "buildings": 1,
+      "buildings_with_loss": 0,
+      "eal_usd": 0.0,
+      "share": 0.0
+     }
+    },
+    "eal_from_building_table_usd": 2189855.891094,
+    "lot": {
+     "buildings": 87,
+     "buildings_with_loss": 66,
+     "eal_usd": 2133897.44885,
+     "lot_bbl": "3020230001",
+     "share": 0.9744465183889134,
+     "total_usd": 2189855.891094
+    },
+    "lot_combined": {
+     "eal_usd": 3099324.3889338793,
+     "note": "rain on the lot from f6/buildings.csv eal_event_table, coastal from coastal_building_eal.csv; total the combined expected annual loss",
+     "share": 0.03406999265533287
+    },
+    "of_buildings_in_sums": {
+     "top_10pct": {
+      "buildings": 1683,
+      "of": 16834,
+      "share": 1.0
+     },
+     "top_1pct": {
+      "buildings": 168,
+      "of": 16834,
+      "share": 1.0
+     }
+    },
+    "of_buildings_with_loss": {
+     "top_10pct": {
+      "buildings": 10,
+      "of": 101,
+      "share": 0.8378039429267844
+     },
+     "top_1pct": {
+      "buildings": 1,
+      "of": 101,
+      "share": 0.42147156977480843
      }
     }
    },
@@ -1454,11 +1801,13 @@
    "labels": {
     "central": "central (CHS mean)",
     "central_gauge": "central, gauge below 10 years",
+    "gauge_record": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
     "high": "high (CHS 95% limit)",
     "low": "low (FEMA K-49, gauge below 10 years)"
    },
-   "note": "The difference between 'central' and 'central, gauge below 10 years' is the disagreement between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at frequent levels, which the page already states as a limitation; it is not a refinement of the central curve. Which of the two is the headline for buildings is the owner's call; 'central, gauge below 10 years' is named first because it agrees with the observed record at the frequent end (a default ordering [P]).",
+   "note": "The district's coastal figure for buildings is a range across the three central readings, from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the disagreement between The Battery's gauge record and the CHS surge model, which the page already states as a limitation for the substations; none of the readings is a refinement of another.",
    "order": [
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
@@ -1574,6 +1923,36 @@
     "cvar_independence_usd"
    ],
    "rows": [
+    [
+     "gauge_record",
+     10,
+     48169400.0,
+     889814326.942275,
+     34238857.51636311,
+     904459547.1772296,
+     51100900.0,
+     863517096.9165999
+    ],
+    [
+     "gauge_record",
+     100,
+     2297219681.1186085,
+     3085256713.8026466,
+     2348320581.1186085,
+     3152312287.502647,
+     2297219681.1186085,
+     2992469467.7513657
+    ],
+    [
+     "gauge_record",
+     500,
+     3208835126.0250115,
+     3855583742.6580963,
+     3306761526.0250115,
+     3979932204.1580963,
+     3209133889.0250115,
+     3736353992.6131124
+    ],
     [
      "central_gauge",
      10,
@@ -1699,6 +2078,7 @@
   "coastal_share_by_basement": {
    "columns": [
     "basement (exposures.csv)",
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
@@ -1707,6 +2087,7 @@
    "rows": [
     [
      "no basement",
+     0.998965244238575,
      0.9653885055966652,
      0.9736211840289566,
      0.9805268098326215,
@@ -1714,6 +2095,7 @@
     ],
     [
      "basement",
+     0.0010347557614250027,
      0.03461149440333477,
      0.026378815971043416,
      0.019473190167378637,
@@ -1724,6 +2106,7 @@
   "coastal_share_by_occupancy": {
    "columns": [
     "occupancy",
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
@@ -1731,28 +2114,24 @@
    ],
    "rows": [
     [
-     "RES5",
-     0.4077223786032056,
-     0.38870983186072533,
-     0.4273573195992268,
-     0.41201502303154514
-    ],
-    [
      "IND2",
+     0.4653788401687362,
      0.330393195649598,
      0.37681034914337347,
      0.36304093466693144,
      0.35915498387153083
     ],
     [
-     "RES3F",
-     0.06772527818852288,
-     0.05161616626847055,
-     0.056148433890084365,
-     0.05283262865450383
+     "RES5",
+     0.3943769622066553,
+     0.4077223786032056,
+     0.38870983186072533,
+     0.4273573195992268,
+     0.41201502303154514
     ],
     [
      "RES3A",
+     0.09541983070658165,
      0.056064317425562595,
      0.07166909289909025,
      0.05642012681065145,
@@ -1760,34 +2139,79 @@
     ],
     [
      "IND3",
+     0.019300229879001558,
      0.01579560096088948,
      0.016936337163195238,
      0.0172801154444393,
      0.016258501087352287
     ],
     [
-     "RES3D",
-     0.015281016870589954,
-     0.01164627933085907,
-     0.008289290008577435,
-     0.0118828327077559
+     "RES3F",
+     0.006865794256666278,
+     0.06772527818852288,
+     0.05161616626847055,
+     0.056148433890084365,
+     0.05283262865450383
+    ],
+    [
+     "COM7",
+     0.006245453436284098,
+     0.007098615798020167,
+     0.0064591884906316545,
+     0.0071997464629598405,
+     0.007979734681674197
     ],
     [
      "COM1",
+     0.005636398290041715,
      0.014306605672638788,
      0.010903641253134198,
      0.009598633857976338,
      0.013215735838381901
     ],
     [
+     "COM2",
+     0.0029089667616518777,
+     0.007332448220213733,
+     0.005588354549625774,
+     0.00741617650434296,
+     0.006303814085659967
+    ],
+    [
+     "IND5",
+     0.001976493940812569,
+     0.006756858488826637,
+     0.005149674398397758,
+     0.006292464990121329,
+     0.004923385657563028
+    ],
+    [
      "RES3E",
+     0.0007003821604141182,
      0.012286617446965388,
      0.009364126748277128,
      0.0068144617448512145,
      0.0119094405655839
     ],
     [
+     "COM5",
+     0.00043360387496806346,
+     0.006811333461030748,
+     0.005191191972012305,
+     0.007460691213096606,
+     0.004612902596431877
+    ],
+    [
+     "RES3D",
+     0.00030673433933793364,
+     0.015281016870589954,
+     0.01164627933085907,
+     0.008289290008577435,
+     0.0118828327077559
+    ],
+    [
      "RES3C",
+     0.00017796193876726274,
      0.011436497119697261,
      0.00871621575648567,
      0.0038295634878588052,
@@ -1795,83 +2219,15 @@
     ],
     [
      "RES3B",
+     8.634065865655814e-05,
      0.011100873503295075,
      0.008460423460740232,
      0.004674174827127803,
      0.008603211414611584
     ],
     [
-     "COM4",
-     0.010304908884189173,
-     0.007853786718559195,
-     0.006106511709338853,
-     0.007878934028311796
-    ],
-    [
-     "COM2",
-     0.007332448220213733,
-     0.005588354549625774,
-     0.00741617650434296,
-     0.006303814085659967
-    ],
-    [
-     "COM7",
-     0.007098615798020167,
-     0.0064591884906316545,
-     0.0071997464629598405,
-     0.007979734681674197
-    ],
-    [
-     "COM5",
-     0.006811333461030748,
-     0.005191191972012305,
-     0.007460691213096606,
-     0.004612902596431877
-    ],
-    [
-     "IND5",
-     0.006756858488826637,
-     0.005149674398397758,
-     0.006292464990121329,
-     0.004923385657563028
-    ],
-    [
-     "EDU2",
-     0.006497345516501934,
-     0.004951889094496166,
-     0.0047925500460324465,
-     0.0038858257432014417
-    ],
-    [
-     "COM3",
-     0.004836415890109405,
-     0.003686027631107834,
-     0.0003737634526256584,
-     0.0034585097587656443
-    ],
-    [
-     "EDU1",
-     0.003497912896070883,
-     0.0026659005096094078,
-     0.0028841343828261826,
-     0.0025018523453589512
-    ],
-    [
-     "REL1",
-     0.002043874643446603,
-     0.00155771930732252,
-     0.0018051466756054861,
-     0.0012273652881256737
-    ],
-    [
-     "IND1",
-     0.0012459104164279059,
-     0.0009495585832951273,
-     0.0009168886229674308,
-     0.0008773179177565808
-    ],
-    [
      "RES4",
+     8.087107499641314e-05,
      0.0008470872191564336,
      0.0006455993377563483,
      0.0008609204258764175,
@@ -1879,48 +2235,103 @@
     ],
     [
      "RES1",
+     6.408275566018796e-05,
      0.0004598087155841541,
      0.00035043876895149634,
      0.0003828136192674359,
      0.0003269798470717495
     ],
     [
-     "GOV2",
-     5.893320116964957e-05,
-     4.491536973592461e-05,
-     0.0,
-     7.105213227542765e-05
+     "COM4",
+     3.3453525548387496e-05,
+     0.010304908884189173,
+     0.007853786718559195,
+     0.006106511709338853,
+     0.007878934028311796
     ],
     [
      "COM8",
+     6.101538486774541e-06,
      5.472503382157934e-05,
      4.1708155659683996e-05,
      5.513755721446268e-05,
      0.00021014800329079768
     ],
     [
-     "GOV1",
-     2.7262279792653656e-05,
-     2.0777683078954766e-05,
+     "REL1",
+     1.4984867330062782e-06,
+     0.002043874643446603,
+     0.00155771930732252,
+     0.0018051466756054861,
+     0.0012273652881256737
+    ],
+    [
+     "COM3",
      0.0,
-     2.7968664013747077e-05
+     0.004836415890109405,
+     0.003686027631107834,
+     0.0003737634526256584,
+     0.0034585097587656443
+    ],
+    [
+     "EDU1",
+     0.0,
+     0.003497912896070883,
+     0.0026659005096094078,
+     0.0028841343828261826,
+     0.0025018523453589512
     ],
     [
      "COM10",
+     0.0,
      1.4177894673346753e-05,
      1.0805545408897937e-05,
      0.0,
      2.8462862903599147e-05
     ],
     [
+     "IND1",
+     0.0,
+     0.0012459104164279059,
+     0.0009495585832951273,
+     0.0009168886229674308,
+     0.0008773179177565808
+    ],
+    [
+     "EDU2",
+     0.0,
+     0.006497345516501934,
+     0.004951889094496166,
+     0.0047925500460324465,
+     0.0038858257432014417
+    ],
+    [
+     "GOV2",
+     0.0,
+     5.893320116964957e-05,
+     4.491536973592461e-05,
+     0.0,
+     7.105213227542765e-05
+    ],
+    [
      "RES6",
+     0.0,
      0.0,
      0.0,
      0.0,
      2.2755653713943364e-05
     ],
     [
+     "GOV1",
+     0.0,
+     2.7262279792653656e-05,
+     2.0777683078954766e-05,
+     0.0,
+     2.7968664013747077e-05
+    ],
+    [
      "COM9",
+     0.0,
      0.0,
      0.0,
      0.0,
@@ -1940,6 +2351,15 @@
    ],
    "note": "shares of coastal expected annual loss",
    "rows": [
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     1.0,
+     1.0,
+     0.42147156977480843,
+     0.8378039429267844,
+     0.9744465183889134
+    ],
     [
      "central_gauge",
      "central, gauge below 10 years",
@@ -1992,6 +2412,17 @@
    ],
    "note": "MapPLUTO lot 3020230001 (coastal_questions.md Q49 to Q53)",
    "rows": [
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     87,
+     2133897.44885,
+     0.9744465183889134,
+     965426.9400838795,
+     0.010874438685773655,
+     3099324.3889338793,
+     0.03406999265533287
+    ],
     [
      "central_gauge",
      "central, gauge below 10 years",
@@ -2056,6 +2487,51 @@
    ],
    "note": "buildings as a class, district totals, 2026 USD; VaR and CVaR are CRC's (risk.metrics.figures); one_in_T_tools the tools' convention",
    "rows": [
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     "rain",
+     88779473.40369564,
+     31350857.516363107,
+     883912425.7772297,
+     2297219681.1186085,
+     3071724087.502647,
+     3208835126.0250115,
+     3855394704.1580963,
+     31350857.516363107,
+     2376757045.112473,
+     3765145026.7207093
+    ],
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     "coastal",
+     2189856.1259,
+     2888000.0,
+     20547121.400000002,
+     51100900.0,
+     80588199.99999997,
+     97926400.0,
+     124537499.99999997,
+     2947910.0,
+     51765200.0,
+     115006000.0
+    ],
+    [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     "combined",
+     90969329.52959564,
+     48169400.0,
+     889814326.942275,
+     2297219681.1186085,
+     3085256713.8026466,
+     3208835126.0250115,
+     3855583742.6580963,
+     51100900.0,
+     2376935412.112473,
+     3765523103.7207093
+    ],
     [
      "central_gauge",
      "central, gauge below 10 years",

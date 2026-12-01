@@ -1812,11 +1812,11 @@
     "verdict": "pass"
    },
    {
-    "checks": 9,
+    "checks": 10,
     "id": "c12",
     "stage": "C12",
     "title": "Oasis LMF cross-check of the coastal building loss",
-    "verdict": "fail"
+    "verdict": "pass"
    },
    {
     "checks": 7,

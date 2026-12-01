@@ -21,6 +21,7 @@ import io
 import json
 import math
 import os
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from flood_lab import paths
+from flood_lab.coastal import building_overrides as bo
 from flood_lab.coastal import buildings as cb
 from flood_lab.coastal import buildings_loss as bl
 from flood_lab.coastal import loss
@@ -52,18 +54,19 @@ LUT_V = FAST / "Building_DDF_CoastalV_LUT_Hazus4p0.csv"
 LUT_R = FAST / "Building_DDF_Riverine_LUT_Hazus4p0.csv"
 FAST_LIB = FAST / "flBldgStructDmgFn.csv"
 MANUAL = Path("hazus-flood-functions") / "fema_rsl_hazus-7-fltm_06272025_0.pdf"
-#: the four hazard sources of the buildings' loss; D6's "central, gauge below 10 years" first,
-#: because it agrees with the observed record at the frequent end (a default ordering [P]; which
-#: of the two central sources is the headline is the owner's call)
-SOURCES = (bl.GAUGE_SOURCE, "central", "low", "high")
+#: the five hazard sources of the buildings' loss: the three central readings in the order of the
+#: range the district figure is given as (decision D9: from the gauge record alone, through D6's
+#: "central, gauge below 10 years", to the CHS mean; no reading is a headline), then low and high
+SOURCES = (bl.RECORD_SOURCE, bl.GAUGE_SOURCE, "central", "low", "high")
 LABELS = {
+    bl.RECORD_SOURCE: bl.record_label(*bl.record_years()),
     bl.GAUGE_SOURCE: bl.GAUGE_LABEL,
     "central": "central (CHS mean)",
     "low": "low (FEMA K-49, gauge below 10 years)",
     "high": "high (CHS 95% limit)",
 }
-#: the two central sources shown side by side (D6)
-HEADLINES = (bl.GAUGE_SOURCE, "central")
+#: the central readings, shown side by side; the district figure is their range (decision D9)
+CENTRAL = (bl.RECORD_SOURCE, bl.GAUGE_SOURCE, "central")
 #: buildings listed as the largest contributors
 TOP_N = 10
 WORST_N = 5
@@ -78,6 +81,8 @@ NO_CURVE_STOP = 0.05
 #: loss falling as the level rises: tolerance, USD
 FALL_TOL_USD = 1e-6
 LEVEL_STEP_M = 0.01
+#: the read-only probe's clip of return periods for the gauge record (Q53), years
+PROBE_CLIP_Y = (1.01, 1e4)
 ALL_RUNGS = 11
 SALT_LABEL = bl.SALT_LABEL
 DISCLAIMER = (
@@ -86,21 +91,45 @@ DISCLAIMER = (
     "of public regulatory filings."
 )
 COLOURS = {
+    bl.RECORD_SOURCE: "#8e44ad",
     bl.GAUGE_SOURCE: "#e67e22",
     "low": "#9ecae1",
     "central": "#1f5fbf",
     "high": "#08306b",
     "rain": "#777777",
 }
-STYLES = {bl.GAUGE_SOURCE: "-", "low": ":", "central": "-", "high": "--", "rain": "-."}
+STYLES = {
+    bl.RECORD_SOURCE: "-",
+    bl.GAUGE_SOURCE: "-",
+    "low": ":",
+    "central": "-",
+    "high": "--",
+    "rain": "-.",
+}
 GAUGE_NOTE = (
-    "The difference between 'central' and 'central, gauge below 10 years' is the disagreement "
-    "between The Battery's gauge record (NOAA's exceedance levels) and the CHS surge model at "
-    "frequent levels, which the page already states as a limitation; it is not a refinement of "
-    "the central curve. Which of the two is the headline for buildings is the owner's call; "
-    "'central, gauge below 10 years' is named first because it agrees with the observed record "
-    "at the frequent end (a default ordering [P])."
+    "The district's coastal figure for buildings is a range across the three central readings, "
+    "from the gauge record alone (a GEV fitted to The Battery's annual maxima) through 'central, "
+    "gauge below 10 years' (NOAA's exceedance levels below 10 years, the CHS mean above) to the "
+    "CHS mean; no reading is a headline (decision D9, owner, 1 Dec 2026). The spread is the "
+    "disagreement between The Battery's gauge record and the CHS surge model, which the page "
+    "already states as a limitation for the substations; none of the readings is a refinement of "
+    "another."
 )
+
+
+def range_sentence(eal: dict[str, float], what: str = "coastal") -> str:
+    """The district figure as a range across the central readings, generated from the numbers:
+    lowest to highest, each end named by its source, the readings between named too."""
+    order = sorted(CENTRAL, key=lambda s: (eal[s], CENTRAL.index(s)))
+    lo, hi, mid = order[0], order[-1], order[1:-1]
+    text = (
+        f"The district's {what} expected annual loss for buildings lies between "
+        f"{eal[lo] / 1e6:,.2f} million USD a year ({LABELS[lo]}) and {eal[hi] / 1e6:,.2f} million "
+        f"USD a year ({LABELS[hi]}) across the {len(CENTRAL)} central readings"
+    )
+    if mid:
+        text += "; " + "; ".join(f"{LABELS[s]} gives {eal[s] / 1e6:,.2f} million" for s in mid)
+    return text + ". No reading is a headline (decision D9)."
 
 
 def word(v: bool | None) -> str:
@@ -113,7 +142,13 @@ def _f(v: float | None, d: int = 6) -> str:
     return f"{float(v):.{d}g}" if isinstance(v, float) else str(v)
 
 
-def _csv(frame: pd.DataFrame) -> str:
+def _csv(frame: pd.DataFrame, exact: tuple[str, ...] = ()) -> str:
+    """CSV text, floats at six significant figures except the ``exact`` columns, written at full
+    precision (the shortest text that reads back to the same float; decision D8)."""
+    if exact:
+        frame = frame.copy()
+        for col in exact:
+            frame[col] = [repr(float(v)) if math.isfinite(v) else "" for v in frame[col]]
     buffer = io.StringIO()
     frame.to_csv(buffer, index=False, lineterminator="\n", float_format="%.6g")
     return buffer.getvalue()
@@ -284,7 +319,11 @@ def main() -> int:  # noqa: C901, PLR0915
 
     # --- buildings and C9's transfer functions ---
     exposures = el.read_exposures()
-    blds = exposures[exposures["asset_type"] == "building"].reset_index(drop=True)
+    blds_exposures = exposures[exposures["asset_type"] == "building"].reset_index(drop=True)
+    # decision D10: per-building overrides from primary sources, applied after the exposures
+    blds, overrides_applied = bo.load(blds_exposures)
+    overrides = bo.summary(overrides_applied)
+    override_text = bo.per_building(overrides_applied)
     table = pd.read_csv(TRANSFER, dtype={"doitt_id": str}, low_memory=False)
     ladder_all = cb.load(TRANSFER)
     row_of = {loc: i for i, loc in enumerate(ladder_all.ids)}
@@ -309,7 +348,7 @@ def main() -> int:  # noqa: C901, PLR0915
 
     rain_ids = blds["curve_id"].tolist()
     riverine_again, _ = bl.coastal_assignment(
-        blds.assign(curve_id=[""] * n), lut_r, label=bl.TABLE_RIVERINE
+        blds_exposures.assign(curve_id=[""] * n), lut_r, label=bl.TABLE_RIVERINE
     )
     riverine_differ = int(sum(a != b for a, b in zip(riverine_again, rain_ids, strict=True)))
     coast_ids, coast_table = bl.coastal_assignment(blds, lut_a)
@@ -428,6 +467,7 @@ def main() -> int:  # noqa: C901, PLR0915
     # --- years ---
     band = hazard_band()
     curves, gauge_used = bl.building_curves(band)
+    record_info = gauge_used.pop("record")
     fs = bl.foreshore_level(band)
     u, perm = bl.draws()
     rain_ids_y, rain_runs_y = rain_year_ids()
@@ -573,6 +613,44 @@ def main() -> int:  # noqa: C901, PLR0915
         for s in SOURCES
     }
 
+    # --- the gauge record alone (D9): tabulation against the fit, and the probe's convention ---
+    from flood_lab.coastal import parametric as pm
+
+    gev = pm.GevFit(
+        record_info["gev"]["scipy_c"],
+        record_info["gev"]["loc_m"],
+        record_info["gev"]["scale_m"],
+        record_info["gev"]["n"],
+    )
+    rec_cv = curves[bl.RECORD_SOURCE]
+    t_drawn = 1.0 / (1.0 - np.asarray(u, float))
+    t_in = np.clip(t_drawn, rec_cv.return_period_y[0], rec_cv.return_period_y[-1])
+    probe_levels = np.asarray(gev.level(np.clip(t_drawn, PROBE_CLIP_Y[0], PROBE_CLIP_Y[1])), float)
+    record_detail = {
+        **record_info,
+        "label": LABELS[bl.RECORD_SOURCE],
+        "range": f"{rec_cv.return_period_y[0]:g} to {rec_cv.return_period_y[-1]:,.0f} years: the "
+        "first return period of the gauge-based sources (NOAA's first exceedance point, as the low "
+        "source and 'central, gauge below 10 years'), the last of the central curve (the band's "
+        "cap); a year more frequent than the first is held at the first level, one rarer than "
+        "the last at the last level, as for every source (year_levels)",
+        "years_before_first_return_period": int((t_drawn < rec_cv.return_period_y[0]).sum()),
+        "years_beyond_last_return_period": int((t_drawn > rec_cv.return_period_y[-1]).sum()),
+        "tabulation_largest_gap_at_drawn_years_m": float(
+            np.max(np.abs(rec_cv.level(t_in) - np.asarray(gev.level(t_in), float)))
+        ),
+        "levels_m": {str(t): float(gev.level(t)) for t in (1.01, 2, 5, 10, 25, 100, 500, 1000)},
+        "probe_convention": {
+            "clip_y": list(PROBE_CLIP_Y),
+            "eal_usd": float(b.losses(probe_levels, points).sum(axis=0).mean()),
+            "note": "the read-only probe tools/probes/c10_navy_yard_lot.py read the fit itself "
+            f"with return periods clipped to {PROBE_CLIP_Y[0]:g} to {PROBE_CLIP_Y[1]:,.0f} years; "
+            "recomputed here as a sanity check only. The difference to C10's figure comes from "
+            "the drawn years rarer than C10's last return period (held at the 1,000-year level "
+            "here, read up to 10,000 years by the probe) and from the tabulation",
+        },
+    }
+
     # --- monotone and zero below the wetting level, on a level grid ---
     grid = np.round(np.arange(0.0, top + 1.0 + 1e-9, LEVEL_STEP_M), 4)
     lg = b.losses(grid, points)
@@ -629,10 +707,10 @@ def main() -> int:  # noqa: C901, PLR0915
         "(plan C10 step 8)"
     )
 
-    # --- top contributors (the two central sources, D6) ---
+    # --- top contributors (the central readings, D6 and D9) ---
     occ_all = blds["occupancy"].fillna("").astype(str).to_numpy()
     contributors, top_tables = {}, {}
-    for src in HEADLINES:
+    for src in CENTRAL:
         ec = eal_b[src]
         full = np.zeros(int(in_sums.sum()))
         order_in = {j: k for k, j in enumerate(np.nonzero(in_sums)[0])}
@@ -765,15 +843,15 @@ def main() -> int:  # noqa: C901, PLR0915
 
     # --- the largest contributors and the old top three, read from the data ---
     review_locs = []
-    for src in HEADLINES:
+    for src in CENTRAL:
         for r in top_tables[src]:
             if r["LocNumber"] not in review_locs:
                 review_locs.append(r["LocNumber"])
     review_locs += [x for x in OLD_TOP if x not in review_locs]
     sel_locs = [locs[j] for j in sel_idx]
-    eal_by_src = {s: dict(zip(sel_locs, eal_b[s].tolist(), strict=True)) for s in HEADLINES}
+    eal_by_src = {s: dict(zip(sel_locs, eal_b[s].tolist(), strict=True)) for s in CENTRAL}
     years_by_src = {
-        s: dict(zip(sel_locs, years_wet_b[s].astype(int).tolist(), strict=True)) for s in HEADLINES
+        s: dict(zip(sel_locs, years_wet_b[s].astype(int).tolist(), strict=True)) for s in CENTRAL
     }
     two_year = float(curves[bl.GAUGE_SOURCE].level(2.0))
     from flood_lab.risk import event_loss as el_
@@ -790,7 +868,7 @@ def main() -> int:  # noqa: C901, PLR0915
     )
     for r in review:
         r["in_top_ten_of"] = [
-            s for s in HEADLINES if any(t["LocNumber"] == r["LocNumber"] for t in top_tables[s])
+            s for s in CENTRAL if any(t["LocNumber"] == r["LocNumber"] for t in top_tables[s])
         ]
         r["old_top_three"] = r["LocNumber"] in OLD_TOP
 
@@ -855,7 +933,7 @@ def main() -> int:  # noqa: C901, PLR0915
     # --- write the tables ---
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     year_frame = pd.DataFrame(rows)
-    write_text_atomic(YEAR_TABLE, _csv(year_frame))
+    write_text_atomic(YEAR_TABLE, _csv(year_frame, exact=("level_m",)))
     eal_frame = pd.DataFrame(
         {
             "LocNumber": locs,
@@ -875,7 +953,8 @@ def main() -> int:  # noqa: C901, PLR0915
         eal_frame[f"eal_{src}_usd"] = np.where(in_sums, col, np.nan)
     rain_eal = rain_b.set_index("LocNumber")["eal_event_table"]
     eal_frame["rain_eal_usd"] = [rain_eal.get(x, np.nan) for x in locs]
-    keep_rows = wet_any | (reason_arr != "")
+    eal_frame["overrides"] = [override_text.get(x, "") for x in locs]
+    keep_rows = wet_any | (reason_arr != "") | eal_frame["overrides"].ne("").to_numpy()
     write_text_atomic(BUILDING_EAL, _csv(eal_frame[keep_rows]))
     write_text_atomic(CURVE_CHANGES, _csv(changes))
 
@@ -891,6 +970,7 @@ def main() -> int:  # noqa: C901, PLR0915
             True if rungs_used == ALL_RUNGS else None,
             rungs_used,
             ALL_RUNGS,
+            unit="rungs",
             note=(
                 f"unit: rungs; used {', '.join(f'{p:g}' for p in rungs)} m NAVD88. Not judged "
                 "until `just flood-c9` has read the 6.0 and 6.5 m rungs; then `just flood-c10`"
@@ -906,6 +986,7 @@ def main() -> int:  # noqa: C901, PLR0915
             inside,
             round(worst, 4),
             round(min(half), 4),
+            unit="m",
             note=(
                 "unit: m (largest gap; limit the smallest half-width, CHS 95% limit less mean); "
                 "largest gap on each source: "
@@ -921,6 +1002,7 @@ def main() -> int:  # noqa: C901, PLR0915
             round(worst_crc, 5),
             CRC_RTOL,
             proposed=True,
+            unit="share of the total (USD per USD)",
             note="unit: share of the total; per source: "
             + ", ".join(f"{s} {v:+.5f}" for s, v in crc_check.items()),
         ),
@@ -931,6 +1013,7 @@ def main() -> int:  # noqa: C901, PLR0915
             not unexplained,
             len(unexplained),
             0,
+            unit="buildings",
             note=(
                 f"unit: buildings; rain sums {len(rain_sums)}, coastal sums {int(in_sums.sum())}; "
                 "rain-sum buildings left out of the coastal sums by reason: "
@@ -944,6 +1027,7 @@ def main() -> int:  # noqa: C901, PLR0915
             not below_fs,
             len(below_fs),
             0,
+            unit="buildings",
             note=(
                 f"unit: buildings, of {len(lad.ids)} with a loss on some rung; foreshore level "
                 f"{fs['level_m']:.3f} m NAVD88; by rule D-1 alone "
@@ -958,6 +1042,7 @@ def main() -> int:  # noqa: C901, PLR0915
             not missing,
             len(missing),
             0,
+            unit="functions",
             note=(
                 f"unit: functions, of {len(named_a)} named; the coastal V table (step 7) lacks "
                 f"{len(missing_v)} of {len(named_v)}"
@@ -971,6 +1056,7 @@ def main() -> int:  # noqa: C901, PLR0915
             not library_differ and not lut_differ,
             len(library_differ) + len(lut_differ),
             0,
+            unit="functions or rows",
             note=f"unit: functions or rows; compared {len(set(in_fast))} functions",
         ),
         Check(
@@ -980,6 +1066,7 @@ def main() -> int:  # noqa: C901, PLR0915
             riverine_differ == 0,
             riverine_differ,
             0,
+            unit="buildings",
             note=f"unit: buildings, of {n}; curves.yaml points equal SPHERE's for "
             f"{len(rebuilt) - len(yaml_differ)} of {len(rebuilt)} shared curves",
         ),
@@ -990,6 +1077,7 @@ def main() -> int:  # noqa: C901, PLR0915
             share_no_curve_all <= NO_CURVE_STOP,
             round(share_no_curve_all, 5),
             NO_CURVE_STOP,
+            unit="share of value",
             note=(
                 "unit: share of value (all buildings with a value); judged on the district's "
                 "value as decided on 1 Dec 2026 (coastal_questions.md Q36). Left out as "
@@ -1005,6 +1093,7 @@ def main() -> int:  # noqa: C901, PLR0915
             round(share_no_curve_wet, 5),
             NO_CURVE_STOP,
             proposed=True,
+            unit="share of value",
             note=(
                 "unit: share of value (buildings wet on some rung). Not judged: the plan's stop "
                 "names the share of value, judged on the district's (check above; decided on 1 Dec "
@@ -1023,6 +1112,7 @@ def main() -> int:  # noqa: C901, PLR0915
             falls == 0,
             falls,
             0,
+            unit="buildings",
             note=f"unit: buildings, of {len(lad.ids)} with a loss",
         ),
         Check(
@@ -1031,6 +1121,7 @@ def main() -> int:  # noqa: C901, PLR0915
             nonzero_below == 0,
             nonzero_below,
             0,
+            unit="buildings",
             note=f"unit: buildings; grid step {LEVEL_STEP_M} m",
         ),
         Check(
@@ -1039,6 +1130,7 @@ def main() -> int:  # noqa: C901, PLR0915
             repro == 0,
             repro,
             0,
+            unit="buildings",
             note="unit: buildings that differ",
         ),
         Check(
@@ -1048,6 +1140,7 @@ def main() -> int:  # noqa: C901, PLR0915
             None,
             {s: per_source[s]["years_above_top_rung"] for s in SOURCES},
             0,
+            unit="years of 1,000",
             note=(
                 f"unit: years of 1,000. Not judged: a count, not a rule; levels above the top rung "
                 f"({top:g} m) are held there; share of each source's expected annual loss from "
@@ -1067,6 +1160,7 @@ def main() -> int:  # noqa: C901, PLR0915
             abs(page_eal - rain["eal_usd"]) <= 0.1,
             round(abs(page_eal - rain["eal_usd"]), 4),
             0.1,
+            unit="USD",
             note="unit: USD (the page rounds to 0.1 USD)",
         ),
     ]
@@ -1081,6 +1175,7 @@ def main() -> int:  # noqa: C901, PLR0915
             not changed_files and bool(before),
             len(changed_files),
             0,
+            unit="files changed",
             note=f"unit: files changed, of {after_digest}; changed: {changed_files or 'none'}",
         )
     )
@@ -1093,6 +1188,7 @@ def main() -> int:  # noqa: C901, PLR0915
         s: np.array([r["loss_usd"] for r in rows if r["hazard_source"] == s]) for s in SOURCES
     }
     numbers = {
+        "overrides": overrides,
         "rungs_used": rungs,
         "rungs_used_of": f"{rungs_used} of {ALL_RUNGS} rungs",
         "years": bl.YEARS,
@@ -1126,6 +1222,15 @@ def main() -> int:  # noqa: C901, PLR0915
                 "all": share_no_curve_all,
             },
         },
+        "central_range": {
+            "sources": list(CENTRAL),
+            "eal_usd": {s: per_source[s]["eal_usd"] for s in CENTRAL},
+            "lowest": min(CENTRAL, key=lambda s: per_source[s]["eal_usd"]),
+            "highest": max(CENTRAL, key=lambda s: per_source[s]["eal_usd"]),
+            "sentence": range_sentence({s: per_source[s]["eal_usd"] for s in SOURCES}),
+            "rule": "decision D9 (owner, 1 Dec 2026): the district's coastal figure for "
+            "buildings is the range across the central readings, not one headline",
+        },
         "hazard_sources": {
             "order": list(SOURCES),
             "labels": LABELS,
@@ -1139,6 +1244,7 @@ def main() -> int:  # noqa: C901, PLR0915
                 "shift_m": float(band.shift_m),
                 "curve": curves[bl.GAUGE_SOURCE].describe(),
             },
+            "gauge_record_alone": record_detail,
             "levels_m": {
                 str(t): {
                     s: (None if not curves[s].covers_return_period(t) else curves[s].level(t))
@@ -1205,13 +1311,15 @@ def main() -> int:  # noqa: C901, PLR0915
         "generated_by": "python -m flood_lab.checks.c10_buildings_loss",
         "files": {
             YEAR_TABLE.name: {
-                "rows": "one per synthetic year (1..1000) and hazard source (central_gauge: "
-                "'central, gauge below 10 years' (D6, buildings only), central, low, high)",
+                "rows": "one per synthetic year (1..1000) and hazard source (gauge_record: the "
+                "gauge record alone (D9, buildings only); central_gauge: 'central, gauge below 10 "
+                "years' (D6, buildings only); central, low, high)",
                 "columns": {
                     "u": "the year's stratified uniform draw (C6's, seed 20261130)",
                     "return_period_y": "1 / (1 - u)",
                     "level_m": "annual-maximum still-water level used, m NAVD88 "
-                    "(held as 'held' says)",
+                    "(held as 'held' says); written at full precision (decision D8), so the "
+                    "table's levels reproduce its losses",
                     "buildings_wet": "buildings with at least 0.05 m at the walls",
                     "loss_usd": "district coastal building loss, 2026 USD, buildings in the "
                     "coastal sums",
@@ -1228,7 +1336,9 @@ def main() -> int:  # noqa: C901, PLR0915
                 "rows": "buildings wet on some rung or left out; every other building in the "
                 "coastal sums has coastal expected annual loss 0",
                 "columns": "eal_<source>_usd: coastal expected annual loss of the 1,000 years; "
-                "rain_eal_usd: the rain study's (f6/buildings.csv eal_event_table)",
+                "rain_eal_usd: the rain study's (f6/buildings.csv eal_event_table); overrides: "
+                "the overrides applied to the building (decision D10; field, old and new value, "
+                "source and URL), empty where none",
             },
             CURVE_CHANGES.name: {
                 "rows": "occupancy x rain curve x coastal curve, for buildings whose curve changes",
@@ -1242,6 +1352,21 @@ def main() -> int:  # noqa: C901, PLR0915
     figs.append(review_figure(review, review_shapes, review_masks, word(passed)))
 
     notes = [
+        "District figure (decision D9): "
+        + range_sentence({s: per_source[s]["eal_usd"] for s in SOURCES})
+        + " "
+        + GAUGE_NOTE,
+        f"Gauge record alone (decision D9): {record_detail['rule']}; GEV shape xi "
+        f"{record_detail['gev']['xi']:.3f}, 10-year level {record_detail['levels_m']['10']:.2f} m, "
+        f"100-year {record_detail['levels_m']['100']:.2f} m NAVD88. Range "
+        f"{record_detail['range']}; {record_detail['years_before_first_return_period']} drawn "
+        f"years lie before its first return period and "
+        f"{record_detail['years_beyond_last_return_period']} beyond its last. Tabulated on "
+        f"{record_detail['nodes']} nodes; largest gap to the fit at the drawn years "
+        f"{record_detail['tabulation_largest_gap_at_drawn_years_m']:.1e} m. Sanity check: with "
+        "the read-only probe's convention (return periods clipped to 1.01 to 10,000 years) the "
+        f"district figure would be {record_detail['probe_convention']['eal_usd'] / 1e6:,.2f} "
+        "million USD a year; " + record_detail["probe_convention"]["note"].split("; ", 1)[1] + ".",
         "Depth at a building (decision D7, owner, 1 Dec 2026) [P]: the still-water level at the "
         "building (highest peak level of the wet wall-band pixels) less the median ground of "
         "its wall band, floored at 0, over the rain route's readable band pixels with the "
@@ -1283,10 +1408,11 @@ def main() -> int:  # noqa: C901, PLR0915
         "two storeys without basement BCAR 659/660, and RES3 to RES6 otherwise their riverine "
         "functions.",
         "Years rarer than a hazard curve's last return period are held at its last level (the "
-        "low source ends at 500 years); the share of loss from them is printed. Years more "
+        "low source ends at 500 years, the others at 1,000); the share of loss from them is "
+        "printed. Years more "
         "frequent than its first return period are held at its first level, as built (an upper "
-        "bound for those years; the low source and 'central, gauge below 10 years' start at "
-        "1.01 years); decided on 1 Dec 2026 (coastal_questions.md Q39).",
+        "bound for those years; the low source, 'central, gauge below 10 years' and the gauge "
+        "record alone start at 1.01 years); decided on 1 Dec 2026 (coastal_questions.md Q39).",
         f"Transfer functions from {rungs_used} of {ALL_RUNGS} rungs: a level above the top rung "
         f"({top:g} m) is held there. Years and loss affected, per source: "
         + "; ".join(
@@ -1320,6 +1446,19 @@ def main() -> int:  # noqa: C901, PLR0915
         "rungs (C9, Q31, Q42); depths there carry that rise. A stated limitation, not corrected.",
         "Rain and coastal are not added here (C11); the side-by-side table is a sanity "
         "comparison only.",
+        f"Per-building overrides (decision D10): {overrides['sentence']} from "
+        f"{overrides['file']}"
+        + (
+            ": "
+            + "; ".join(
+                f"{a['building_id']} {a['field']} {a['old_value']} -> {a['new_value']} "
+                f"{a['unit']} ({a['source']})"
+                for a in overrides_applied
+            )
+            if overrides_applied
+            else "; no primary source for any building has been read yet"
+        )
+        + ". The rain study and exposures.csv are not touched.",
         "Still water only; waves excluded. Screening grade.",
         DISCLAIMER,
     ]
@@ -1346,6 +1485,7 @@ def main() -> int:  # noqa: C901, PLR0915
     inputs = [
         Input.of(TRANSFER, root=paths.ROOT),
         Input.of(el.EXPOSURES, root=paths.ROOT),
+        Input.of(bo.OVERRIDES, root=paths.ROOT),
         Input.of(crc_adapter.CURVES, root=paths.ROOT),
         Input.of(RAIN_BUILDINGS, root=paths.ROOT),
         Input.of(RAIN_YEARS, root=paths.ROOT),
@@ -1434,6 +1574,7 @@ def main() -> int:  # noqa: C901, PLR0915
             "review_of_largest_contributors": {
                 "columns": [
                     "LocNumber",
+                    "eal_gauge_record_usd",
                     "eal_central_gauge_usd",
                     "eal_central_usd",
                     "wetting_level_m",
@@ -1447,6 +1588,7 @@ def main() -> int:  # noqa: C901, PLR0915
                 "rows": [
                     [
                         r["LocNumber"],
+                        r.get(f"eal_{bl.RECORD_SOURCE}_usd"),
                         r.get(f"eal_{bl.GAUGE_SOURCE}_usd"),
                         r.get("eal_central_usd"),
                         r["wetting_level_m"],
@@ -1465,7 +1607,7 @@ def main() -> int:  # noqa: C901, PLR0915
                     "columns": list(top_tables[src][0]) if top_tables[src] else [],
                     "rows": [list(r.values()) for r in top_tables[src]],
                 }
-                for src in HEADLINES
+                for src in CENTRAL
             },
             "salt_water": {
                 "columns": [
@@ -1546,7 +1688,7 @@ def review_figure(rows, shapes, masks, verdict) -> str:
         flag = f"{len(r['flags'])} flag(s)" if r["flags"] else "no flag"
         ax.set_title(
             f"{r['LocNumber']} {r['occupancy']}, lot class {r.get('pluto_bldgclass') or '?'}\n"
-            f"${e / 1e6:,.2f} M a year (gauge source)\n"
+            f"${e / 1e6:,.2f} M a year ({bl.GAUGE_LABEL})\n"
             f"band median ground {r['band_ground_median_m']:.2f} m; {flag}",
             fontsize=7.5,
         )
@@ -1624,7 +1766,10 @@ def figures(  # noqa: C901, PLR0915
         "wall band's median ground, D7); "
         "hazard_band() (CHS 13850 mean and 95% limit; FEMA preliminary K-49 with NOAA below 10 "
         "years) and, for buildings only, 'central, gauge below 10 years' (NOAA 8518750 below 10 "
-        "years, CHS mean above; D6), shifted to 2026; Hazus structure curves (SPHERE copy) as "
+        "years, CHS mean above; D6), shifted to 2026, and the gauge record alone (GEV on The "
+        "Battery's annual maxima moved to 2026 along the gauge's own trend, C8's fit; D9); Hazus "
+        "structure curves "
+        "(SPHERE copy) as "
         "FAST assigns them for coastal A zones; replacement values of exposures.csv (2026 USD)."
     )
 
@@ -1640,8 +1785,8 @@ def figures(  # noqa: C901, PLR0915
             v[pos] / 1e6,
             color=COLOURS[s],
             ls=STYLES[s],
-            lw=1.4 if s == bl.GAUGE_SOURCE else 2,
-            zorder=3 if s == bl.GAUGE_SOURCE else 2,
+            lw=1.4 if s in (bl.GAUGE_SOURCE, bl.RECORD_SOURCE) else 2,
+            zorder=3 if s in (bl.GAUGE_SOURCE, bl.RECORD_SOURCE) else 2,
             label=f"coastal, {LABELS[s]} (expected annual loss "
             f"${per_source[s]['eal_usd'] / 1e6:,.2f} M)",
         )
@@ -1680,17 +1825,17 @@ def figures(  # noqa: C901, PLR0915
     import geopandas as gpd
 
     geo = gpd.GeoDataFrame(frame, geometry=fp.loc[frame["doitt_id"]].geometry.values, crs=fp.crs)
-    fig, axes = plt.subplots(1, 2, figsize=(15, 8.6))
+    fig, axes = plt.subplots(1, len(CENTRAL), figsize=(7.5 * len(CENTRAL), 8.6))
     why = geo["left_out_reason"].fillna("")
     left = why.isin([el.NO_CURVE, el.BD_FAILED])
     unread = why == el.NOT_READ
-    cols = [f"eal_{src}_usd" for src in HEADLINES]
+    cols = [f"eal_{src}_usd" for src in CENTRAL]
     allpos = np.concatenate([geo[c].fillna(0).to_numpy() for c in cols])
     allpos = allpos[allpos > 0]
     lo = max(1.0, float(allpos.min())) if allpos.size else 1.0
     hi = float(allpos.max()) if allpos.size else 10.0
     norm = colors.LogNorm(vmin=lo, vmax=hi)
-    for ax, src, col in zip(axes, HEADLINES, cols, strict=True):
+    for ax, src, col in zip(axes, CENTRAL, cols, strict=True):
         fp.plot(ax=ax, color="#e6e6e6", linewidth=0)
         pos = geo[col].fillna(0) > 0
         geo[pos].plot(ax=ax, column=col, cmap="Blues", norm=norm, linewidth=0)
@@ -1698,7 +1843,12 @@ def figures(  # noqa: C901, PLR0915
         geo[unread].plot(ax=ax, color="#555555", linewidth=0)
         ax.set_axis_off()
         ax.set_title(
-            f"{LABELS[src]}: ${per_source[src]['eal_usd'] / 1e6:,.2f} M a year", fontsize=10
+            "\n".join(
+                textwrap.wrap(
+                    f"{LABELS[src]}: ${per_source[src]['eal_usd'] / 1e6:,.2f} M a year", 60
+                )
+            ),
+            fontsize=10,
         )
     sm = plt.cm.ScalarMappable(cmap="Blues", norm=norm)
     bar = fig.colorbar(sm, cax=fig.add_axes((0.9, 0.3, 0.015, 0.5)))
@@ -1717,12 +1867,12 @@ def figures(  # noqa: C901, PLR0915
         fontsize=8,
     )
     fig.suptitle(
-        "Coastal expected annual loss of each building: the two central hazard sources side by "
-        "side",
+        "Coastal expected annual loss of each building: the central readings side by side (the "
+        "district figure is their range, D9)",
         fontsize=11,
     )
     bottom = _footer(fig, [source, rung_line, GAUGE_NOTE, tail])
-    fig.subplots_adjust(left=0.01, right=0.87, top=0.92, bottom=bottom + 0.01, wspace=0.02)
+    fig.subplots_adjust(left=0.01, right=0.89, top=0.9, bottom=bottom + 0.01, wspace=0.02)
     out.append(_save_fig(fig, "eal_map.png"))
 
     # 3. curve changes by occupancy
@@ -1758,14 +1908,14 @@ def figures(  # noqa: C901, PLR0915
         fig.tight_layout(rect=(0, bottom, 1, 1))
         out.append(_save_fig(fig, "curve_changes.png"))
 
-    # 4. the four hazard sources at the frequent end, with the foreshore level
+    # 4. the five hazard sources at the frequent end, with the foreshore level
     fig, ax = plt.subplots(figsize=(9.5, 5.8))
     ts = np.exp(np.linspace(np.log(1.0), np.log(1000.0), 400))
     for s in SOURCES:
         cv = curves[s]
         z = np.asarray(cv.level(ts), float)
         ax.plot(
-            ts, z, color=COLOURS[s], ls=STYLES[s], lw=2 if s in HEADLINES else 1.3, label=LABELS[s]
+            ts, z, color=COLOURS[s], ls=STYLES[s], lw=2 if s in CENTRAL else 1.3, label=LABELS[s]
         )
         if s == bl.GAUGE_SOURCE:
             pts = cv.return_period_y < bl.GAUGE_BELOW_Y
@@ -1794,7 +1944,7 @@ def figures(  # noqa: C901, PLR0915
     ax.grid(alpha=0.3, which="both")
     ax.legend(fontsize=8, loc="upper left")
     ax.set_title(
-        "Hazard sources for buildings: the gap below 10 years is gauge against surge model",
+        "Hazard sources for buildings: the spread is gauge record against surge model",
         fontsize=11,
     )
     bottom = _footer(fig, [source, GAUGE_NOTE, tail])

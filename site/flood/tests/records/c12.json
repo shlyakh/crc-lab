@@ -3,24 +3,24 @@
   {
    "figures": [],
    "name": "C10 recomputed from its year table's levels",
-   "note": "the table is written at six significant figures; this shows the buildings, curves and values handed to Oasis are C10's. Oasis's events use these levels.",
-   "passed": false,
+   "note": "the table writes levels at full precision (decision D8) and losses at six significant figures; this shows the buildings, curves and values handed to Oasis are C10's. Oasis's events use these levels.",
+   "passed": true,
    "proposed": true,
-   "rule": "district loss of every year from C10's levels (C9 depth, C10 curve) against C10's year table, largest relative difference over the years and four sources",
+   "rule": "district loss of every year from C10's levels (C9 depth, C10 curve) against C10's year table, largest relative difference over the years and 5 sources",
    "threshold": 0.0001,
    "unit": "USD per USD",
-   "value": 0.00031062076927208446
+   "value": 4.612612291566585e-06
   },
   {
    "figures": [],
    "name": "C10 recomputed from its own unrounded levels",
-   "note": "added after the check before failed on its first run, to test the cause (levels rounded to six significant figures in C10's table, coastal_questions.md Q54): largest level rounding 5.00e-06 m",
+   "note": "added after the check before failed on its first run, to test the cause (levels then rounded to six significant figures in C10's table, coastal_questions.md Q54; full precision since decision D8): largest difference between the table's and the rebuilt levels 0.00e+00 m",
    "passed": true,
    "proposed": true,
-   "rule": "as the check before, with each year's level rebuilt as C10 builds it (C6's draws, the four hazard curves) instead of read from the table at six significant figures; largest relative difference over the years and four sources",
+   "rule": "as the check before, with each year's level rebuilt as C10 builds it (C6's draws, the 5 hazard curves) instead of read from the table; largest relative difference over the years and 5 sources",
    "threshold": 0.0001,
    "unit": "USD per USD",
-   "value": 4.560815118006272e-06
+   "value": 4.612612291566585e-06
   },
   {
    "figures": [],
@@ -32,6 +32,22 @@
    "threshold": 0,
    "unit": "buildings",
    "value": 0
+  },
+  {
+   "figures": [
+    "eal_and_bins.png"
+   ],
+   "name": "expected annual loss within 5%: gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Oasis's average annual loss (bins: depth 0.1 m, damage 0.01) against C10's, relative",
+   "threshold": [
+    -0.05,
+    0.05
+   ],
+   "unit": "USD per USD",
+   "value": 0.013438632913907326
   },
   {
    "figures": [
@@ -63,7 +79,7 @@
     0.05
    ],
    "unit": "USD per USD",
-   "value": 0.0027715533614612107
+   "value": 0.0027714712037799124
   },
   {
    "figures": [
@@ -95,7 +111,7 @@
     0.05
    ],
    "unit": "USD per USD",
-   "value": -0.0028726728907966055
+   "value": -0.0028720954338780913
   },
   {
    "figures": [],
@@ -113,31 +129,38 @@
     "eal_and_bins.png"
    ],
    "name": "difference shrinks with finer bins",
-   "note": "finest bins: central_gauge 1.30e-04, central 7.97e-05",
+   "note": "finest bins: gauge_record 2.71e-04, central_gauge 1.30e-04, central 8.15e-05",
    "passed": true,
    "proposed": false,
-   "rule": "|Oasis - C10| / C10 for the two central sources at depth bins 0.5, 0.25, 0.1, 0.05, 0.02 m (damage bins 0.1, 0.05, 0.01, 0.005, 0.002): does not grow as the bins get finer",
+   "rule": "|Oasis - C10| / C10 for the 3 central readings at depth bins 0.5, 0.25, 0.1, 0.05, 0.02 m (damage bins 0.1, 0.05, 0.01, 0.005, 0.002): does not grow as the bins get finer",
    "threshold": "each value at or below the one before",
    "unit": "USD per USD",
    "value": {
     "central": [
      0.33576994520832104,
      0.090317464030155,
-     0.0027715533614612107,
-     0.0023659307654914836,
-     7.965693371853444e-05
+     0.0027714712037799124,
+     0.0023649448733159026,
+     8.154656038839806e-05
     ],
     "central_gauge": [
      0.12730197744744143,
      0.03742375189905822,
      0.0002780523304004765,
-     0.00014796804400847867,
+     0.00014667445987565797,
      0.00012975006747125364
+    ],
+    "gauge_record": [
+     0.885644354175556,
+     0.2910954643830073,
+     0.013438632913907326,
+     0.002474741645073374,
+     0.00027094384830911636
     ]
    }
   }
  ],
- "created_at": "2026-12-01T21:44:11Z",
+ "created_at": "2026-12-01T22:12:14Z",
  "figures": [
   "docs/flood/figures/c12/exceedance.png",
   "docs/flood/figures/c12/eal_and_bins.png"
@@ -145,15 +168,15 @@
  "id": "c12",
  "inputs": [
   {
-   "bytes": 327243,
+   "bytes": 460349,
    "path": "site/flood/data/coastal/buildings/coastal_year_losses.csv",
-   "sha256": "9fcf1986e8cb1fa24f1fa5ab06c79cb49474a852a40c8cfc080389b06f58bbb0",
+   "sha256": "68f5e6ebb469247770307b0564de2b201c21bf8243b007a71cd7c2afcaff3c19",
    "url": ""
   },
   {
-   "bytes": 205146,
+   "bytes": 211476,
    "path": "site/flood/data/coastal/buildings/coastal_building_eal.csv",
-   "sha256": "c0d8c304d1ff1195c173f33e50857a24b6e88b0d75ae2da03a2e6fc36de28b63",
+   "sha256": "db8951cb780c344671a3b978afa95e7e7dd39c88c7a0a906489da27241a0ada4",
    "url": ""
   },
   {
@@ -163,9 +186,9 @@
    "url": ""
   },
   {
-   "bytes": 100048,
+   "bytes": 125437,
    "path": "site/flood/tests/records/c10.json",
-   "sha256": "7bd182443d513a3728058a1a95eddb8a25eac3de88e31e9832a3df1a0741af6a",
+   "sha256": "518483ba9afe9b61beac844608022d09b0e81c0ca1add75c39c3c46e4b1f02bd",
    "url": ""
   },
   {
@@ -179,6 +202,12 @@
    "path": "site/flood/data/exposures.csv",
    "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
    "url": ""
+  },
+  {
+   "bytes": 101,
+   "path": "src/flood_lab/coastal/data/building_overrides.csv",
+   "sha256": "67e52e357a999696b82342278aa696b23619035ddd9cdec49e3485f76b3682db",
+   "url": ""
   }
  ],
  "notes": [
@@ -187,7 +216,7 @@
   "Cause of the difference: the bins. numpy with the same bins (oasis_model.binned_loss) gives Oasis's numbers to float32 precision, so the difference to C10 is the binning; numbers.by_source.*.decomposition_usd splits it into the depth bins (curve read at the bin middle) and the damage bins (ratio replaced by its bin middle), and the series shows it shrinking as the bins get finer.",
   "Exceedance: Oasis lists every period with a loss at return period 1000 / k; at 10, 100 and 1,000 years that is the 100th, 10th and 1st largest year, the same rank as the tools' 1-in-T of C10 (risk.metrics.tools_level), so the two are compared directly.",
   "Exposure: the OED export's BuildingTIV is the NSI value at August 2025 prices and is empty where a value was substituted; Oasis carries C10's 2026 values instead (numbers.buildings).",
-  "The first control (C10 recomputed from its table's levels) failed on the first run: the table writes levels at six significant figures, and in years whose loss is small a few millionths of a metre move a building across the dry threshold or a curve step. With the levels rebuilt as C10 builds them the same recomputation agrees within the table's own rounding (the next check; coastal_questions.md Q54). Oasis's events keep the table's levels; their effect on expected annual loss is in numbers.by_source.*.decomposition_usd.c10_table_rounding_usd.",
+  "The first control (C10 recomputed from its table's levels) failed on the stage's first run: the table then wrote levels at six significant figures, and in years whose loss is small a few millionths of a metre moved a building across the dry threshold or a curve step (coastal_questions.md Q54). Since decision D8 (owner, 1 Dec 2026) C10 writes levels at full precision; the control's limit is unchanged and its measured value is in the checks. Oasis's events use the table's levels; what remains between C10's record and the recomputation (the losses' six significant figures) is in numbers.by_source.*.decomposition_usd.c10_table_rounding_usd.",
   "The difference does not move smoothly with the bins: for 'central' (same bins in numpy) it is +33.58% at 0.5 m, +9.03% at 0.25 m, +0.28% at 0.1 m, -0.24% at 0.05 m, +0.01% at 0.02 m; a bin middle can lie on either side of a curve step, so the sign can change.",
   "Still water only; waves excluded. Screening grade.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
@@ -237,26 +266,26 @@
     "c10_eal_usd": 12171716.438390426,
     "decomposition_usd": {
      "c10_eal_usd": 12171716.438390426,
-     "c10_recomputed_eal_usd": 12171713.855225971,
-     "c10_table_rounding_usd": -2.583164455369115,
-     "damage_bins_usd": 8444.284289481118,
-     "depth_bins_only_usd": 25292.298135939986,
-     "oasis_beyond_the_bins_usd": 0.5623486079275608
+     "c10_recomputed_eal_usd": 12171716.438390426,
+     "c10_table_rounding_usd": 0.0,
+     "damage_bins_usd": 8443.756738679484,
+     "depth_bins_only_usd": 25289.508957123384,
+     "oasis_beyond_the_bins_usd": 0.29591377079486847
     },
-    "difference": 0.0027715533614612107,
+    "difference": 0.0027714712037799124,
     "label": "central (CHS mean)",
     "not_run_reason": "",
-    "oasis_eal_usd": 12205451.0,
+    "oasis_eal_usd": 12205450.0,
     "run": true
    },
    "central_gauge": {
     "c10_eal_usd": 9276551.633200308,
     "decomposition_usd": {
      "c10_eal_usd": 9276551.633200308,
-     "c10_recomputed_eal_usd": 9276541.504114512,
-     "c10_table_rounding_usd": -10.12908579595387,
+     "c10_recomputed_eal_usd": 9276551.633200308,
+     "c10_table_rounding_usd": 0.0,
      "damage_bins_usd": -3205.012297907844,
-     "depth_bins_only_usd": 5794.025840261951,
+     "depth_bins_only_usd": 5783.896754465997,
      "oasis_beyond_the_bins_usd": 0.4823431335389614
     },
     "difference": 0.0002780523304004765,
@@ -265,30 +294,46 @@
     "oasis_eal_usd": 9279131.0,
     "run": true
    },
+   "gauge_record": {
+    "c10_eal_usd": 2189856.0780330254,
+    "decomposition_usd": {
+     "c10_eal_usd": 2189856.0780330254,
+     "c10_recomputed_eal_usd": 2189856.0780330254,
+     "c10_table_rounding_usd": 0.0,
+     "damage_bins_usd": 29082.963451307733,
+     "depth_bins_only_usd": 345.56539712892845,
+     "oasis_beyond_the_bins_usd": 0.14311853796243668
+    },
+    "difference": 0.013438632913907326,
+    "label": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+    "not_run_reason": "",
+    "oasis_eal_usd": 2219284.75,
+    "run": true
+   },
    "high": {
     "c10_eal_usd": 62342313.07271354,
     "decomposition_usd": {
      "c10_eal_usd": 62342313.07271354,
-     "c10_recomputed_eal_usd": 62342301.91662867,
-     "c10_table_rounding_usd": -11.15608486533165,
-     "damage_bins_usd": -154519.05031632632,
-     "depth_bins_only_usd": -24561.359093397856,
-     "oasis_beyond_the_bins_usd": 2.492781050503254
+     "c10_recomputed_eal_usd": 62342313.07271354,
+     "c10_table_rounding_usd": 0.0,
+     "damage_bins_usd": -154522.66349533945,
+     "depth_bins_only_usd": -24530.17331878841,
+     "oasis_beyond_the_bins_usd": -0.2358994111418724
     },
-    "difference": -0.0028726728907966055,
+    "difference": -0.0028720954338780913,
     "label": "high (CHS 95% limit)",
     "not_run_reason": "",
-    "oasis_eal_usd": 62163224.0,
+    "oasis_eal_usd": 62163260.0,
     "run": true
    },
    "low": {
     "c10_eal_usd": 7300397.119828812,
     "decomposition_usd": {
      "c10_eal_usd": 7300397.119828812,
-     "c10_recomputed_eal_usd": 7300393.581002161,
-     "c10_table_rounding_usd": -3.538826650939882,
+     "c10_recomputed_eal_usd": 7300397.119828812,
+     "c10_table_rounding_usd": 0.0,
      "damage_bins_usd": 17036.20545143541,
-     "depth_bins_only_usd": 1882.2105099726468,
+     "depth_bins_only_usd": 1878.671683321707,
      "oasis_beyond_the_bins_usd": 0.5030364310368896
     },
     "difference": 0.002591007017934896,
@@ -302,10 +347,12 @@
    "labels": {
     "central": "central (CHS mean)",
     "central_gauge": "central, gauge below 10 years",
+    "gauge_record": "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
     "high": "high (CHS 95% limit)",
     "low": "low (FEMA K-49, gauge below 10 years)"
    },
    "order": [
+    "gauge_record",
     "central_gauge",
     "central",
     "low",
@@ -313,75 +360,97 @@
    ]
   },
   "oasis_commands": [
-   "csvtobin footprint -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.bin -x /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/footprint.idx -m 7",
-   "csvtobin vulnerability -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/vulnerability.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/vulnerability.bin -d 11",
-   "csvtobin damagebin -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/damage_bin_dict.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/static/damage_bin_dict.bin",
-   "csvtobin items -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/items.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/items.bin",
-   "csvtobin coverages -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/coverages.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/coverages.bin",
-   "csvtobin eve -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/events.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/events.bin",
-   "csvtobin occurrence -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/occurrence.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/occurrence.bin -P 1000",
-   "csvtobin gul_summary_xref -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/gul_summary_xref.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/central_gauge/d0.5_g0.1/input/gul_summary_xref.bin",
+   "csvtobin footprint -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/footprint.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/footprint.bin -x /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/footprint.idx -m 4",
+   "csvtobin vulnerability -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/vulnerability.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/vulnerability.bin -d 11",
+   "csvtobin damagebin -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/damage_bin_dict.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/static/damage_bin_dict.bin",
+   "csvtobin items -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/items.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/items.bin",
+   "csvtobin coverages -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/coverages.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/coverages.bin",
+   "csvtobin eve -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/events.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/events.bin",
+   "csvtobin occurrence -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/occurrence.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/occurrence.bin -P 1000",
+   "csvtobin gul_summary_xref -i /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/gul_summary_xref.csv -o /Users/yuri/work/crc/wt-c9/data/cache/flood/coastal/c12_oasis/gauge_record/d0.5_g0.1/input/gul_summary_xref.bin",
    "evepy 1 1 -n | gulmc -S0 -a0 -L0 | summarypy -m -t gul -1 work/gul_S1_summary/P1.bin",
    "aalpy -K gul_S1_summary -a output/aal.csv",
    "lecpy -K gul_S1_summary -O output/ept.csv -F -f"
   ],
   "run_seconds": {
-   "check_total": 154.30621995800175,
+   "check_total": 211.4205869579746,
    "per_run": {
     "central": {
      "d0.02_g0.002": {
-      "loss": 2.9398295840073843,
-      "prepare": 9.48893875000067
+      "loss": 2.819580167008098,
+      "prepare": 9.422043917002156
      },
      "d0.05_g0.005": {
-      "loss": 2.7917967919784132,
-      "prepare": 9.17340779202641
+      "loss": 2.681254124996485,
+      "prepare": 9.172135291009909
      },
      "d0.1_g0.01": {
-      "loss": 2.8153212499746587,
-      "prepare": 9.416944625001634
+      "loss": 2.6254659580008592,
+      "prepare": 9.065467041975353
      },
      "d0.25_g0.05": {
-      "loss": 2.988294125010725,
-      "prepare": 9.421378291997826
+      "loss": 2.623674332979135,
+      "prepare": 9.185107209021226
      },
      "d0.5_g0.1": {
-      "loss": 2.850905416009482,
-      "prepare": 9.288981708989013
+      "loss": 2.6014411250071134,
+      "prepare": 9.09196812499431
      }
     },
     "central_gauge": {
      "d0.02_g0.002": {
-      "loss": 3.0620989589951932,
-      "prepare": 9.780987833015388
+      "loss": 2.8458838330116123,
+      "prepare": 9.269725999998627
      },
      "d0.05_g0.005": {
-      "loss": 2.8670612090209033,
-      "prepare": 9.105082082998706
+      "loss": 2.698925791977672,
+      "prepare": 9.068243167013861
      },
      "d0.1_g0.01": {
-      "loss": 2.757514875003835,
-      "prepare": 9.558535874995869
+      "loss": 2.6211657499952707,
+      "prepare": 9.059520292008528
      },
      "d0.25_g0.05": {
-      "loss": 2.7386914580129087,
-      "prepare": 9.432196709007258
+      "loss": 2.667658958991524,
+      "prepare": 9.340772416006075
      },
      "d0.5_g0.1": {
-      "loss": 3.4822306250280235,
-      "prepare": 10.076350708986865
+      "loss": 2.67018483299762,
+      "prepare": 9.594283999991603
+     }
+    },
+    "gauge_record": {
+     "d0.02_g0.002": {
+      "loss": 2.760733540984802,
+      "prepare": 9.103259374998743
+     },
+     "d0.05_g0.005": {
+      "loss": 2.728864834003616,
+      "prepare": 9.089368999993894
+     },
+     "d0.1_g0.01": {
+      "loss": 2.6657900419959333,
+      "prepare": 9.084017832996324
+     },
+     "d0.25_g0.05": {
+      "loss": 2.7010506660153624,
+      "prepare": 9.157348249980714
+     },
+     "d0.5_g0.1": {
+      "loss": 3.1261447909928393,
+      "prepare": 9.688186959014274
      }
     },
     "high": {
      "d0.1_g0.01": {
-      "loss": 2.7078702499857172,
-      "prepare": 9.480910250014858
+      "loss": 2.6495289159938693,
+      "prepare": 9.839139124989742
      }
     },
     "low": {
      "d0.1_g0.01": {
-      "loss": 2.629423082980793,
-      "prepare": 9.201768667000579
+      "loss": 2.7354621250124183,
+      "prepare": 9.284088166983565
      }
     }
    }
@@ -465,7 +534,7 @@
    "value": 1200
   }
  ],
- "passed": false,
+ "passed": true,
  "schema": "flood_lab/0.1",
  "software": {
   "crc-framework": "1.1.0",
@@ -494,6 +563,81 @@
    "note": "differences relative to C10's expected annual loss",
    "rows": [
     [
+     "gauge_record",
+     0.5,
+     0.1,
+     4129289.75,
+     0.885644354175556,
+     4129289.5283850213,
+     0.885644252974851,
+     2342225.2625335585,
+     0.0695795427055619,
+     9.688186959014274,
+     3.1261447909928393,
+     6216,
+     7128
+    ],
+    [
+     "gauge_record",
+     0.25,
+     0.05,
+     2827313.25,
+     0.2910954643830073,
+     2827313.1652793046,
+     0.2910954256952158,
+     2233523.1971467966,
+     0.01994063425071933,
+     9.157348249980714,
+     2.7010506660153624,
+     6216,
+     14256
+    ],
+    [
+     "gauge_record",
+     0.1,
+     0.01,
+     2219284.75,
+     0.013438632913907326,
+     2219284.606881462,
+     0.013438567558681749,
+     2190201.6434301543,
+     0.00015780278923139212,
+     9.084017832996324,
+     2.6657900419959333,
+     6216,
+     33858
+    ],
+    [
+     "gauge_record",
+     0.05,
+     0.005,
+     2184436.75,
+     -0.002474741645073374,
+     2184436.7127216733,
+     -0.002474758668259084,
+     2195181.404130784,
+     0.002431815565953451,
+     9.089368999993894,
+     2.728864834003616,
+     6216,
+     65934
+    ],
+    [
+     "gauge_record",
+     0.02,
+     0.002,
+     2189262.75,
+     -0.00027094384830911636,
+     2189262.696117792,
+     -0.0002709684536741573,
+     2189630.400313687,
+     -0.00010305595952270975,
+     9.103259374998743,
+     2.760733540984802,
+     6216,
+     165726
+    ],
+    [
      "central_gauge",
      0.5,
      0.1,
@@ -503,8 +647,8 @@
      0.12730198114608396,
      9407364.92716722,
      0.014101500119800723,
-     10.076350708986865,
-     3.4822306250280235,
+     9.594283999991603,
+     2.67018483299762,
      11437,
      12474
     ],
@@ -518,8 +662,8 @@
      0.03742377048539789,
      9323538.288877415,
      0.005065099353184579,
-     9.432196709007258,
-     2.7386914580129087,
+     9.340772416006075,
+     2.667658958991524,
      11437,
      24948
     ],
@@ -533,8 +677,8 @@
      0.0002780003344484664,
      9282335.529954774,
      0.0006234964222875366,
-     9.558535874995869,
-     2.757514875003835,
+     9.059520292008528,
+     2.6211657499952707,
      11437,
      62370
     ],
@@ -542,14 +686,14 @@
      "central_gauge",
      0.05,
      0.005,
-     9275179.0,
-     -0.00014796804400847867,
-     9275179.567787685,
-     -0.00014790683724685532,
-     9283598.479715925,
-     0.0007596407365853596,
-     9.105082082998706,
-     2.8670612090209033,
+     9275191.0,
+     -0.00014667445987565797,
+     9275191.459569113,
+     -0.00014662491893291323,
+     9283610.184225203,
+     0.0007609024672091475,
+     9.068243167013861,
+     2.698925791977672,
      11437,
      122958
     ],
@@ -559,12 +703,12 @@
      0.002,
      9275348.0,
      -0.00012975006747125364,
-     9275348.286638737,
-     -0.00012971916819444704,
-     9276672.09983882,
-     1.2986144342678239e-05,
-     9.780987833015388,
-     3.0620989589951932,
+     9275347.962983582,
+     -0.00012975405779215032,
+     9276671.568908444,
+     1.2928910750210522e-05,
+     9.269725999998627,
+     2.8458838330116123,
      11437,
      306504
     ],
@@ -578,8 +722,8 @@
      0.33576994020458684,
      12428153.408622675,
      0.021068266873473043,
-     9.288981708989013,
-     2.850905416009482,
+     9.09196812499431,
+     2.6014411250071134,
      22631,
      12474
     ],
@@ -593,8 +737,8 @@
      0.09031750142586466,
      12281078.354203155,
      0.008984921425526638,
-     9.421378291997826,
-     2.988294125010725,
+     9.185107209021226,
+     2.623674332979135,
      22631,
      24948
     ],
@@ -602,14 +746,14 @@
      "central",
      0.1,
      0.01,
-     12205451.0,
-     0.0027715533614612107,
-     12205450.437651392,
-     0.0027715071602035023,
-     12197006.153361911,
-     0.0020777443427550716,
-     9.416944625001634,
-     2.8153212499746587,
+     12205450.0,
+     0.0027714712037799124,
+     12205449.70408623,
+     0.0027714468921906394,
+     12197005.94734755,
+     0.0020777274170928387,
+     9.065467041975353,
+     2.6254659580008592,
      22631,
      62370
     ],
@@ -617,14 +761,14 @@
      "central",
      0.05,
      0.005,
-     12142919.0,
-     -0.0023659307654914836,
-     12142919.442397984,
-     -0.002365894419098928,
-     12183985.557639917,
-     0.0010080023891119727,
-     9.17340779202641,
-     2.7917967919784132,
+     12142931.0,
+     -0.0023649448733159026,
+     12142930.967396827,
+     -0.0023649475519169653,
+     12183997.176470324,
+     0.0010089569652776144,
+     9.172135291009909,
+     2.681254124996485,
      22631,
      122958
     ],
@@ -632,14 +776,14 @@
      "central",
      0.02,
      0.002,
-     12172686.0,
-     7.965693371853444e-05,
-     12172685.386584776,
-     7.96065369460182e-05,
-     12174783.786411313,
-     0.00025200620113136854,
-     9.48893875000067,
-     2.9398295840073843,
+     12172709.0,
+     8.154656038839806e-05,
+     12172708.469657902,
+     8.15029887113047e-05,
+     12174810.288277838,
+     0.0002541835330351459,
+     9.422043917002156,
+     2.819580167008098,
      22631,
      306504
     ],
@@ -683,8 +827,8 @@
      0.0025909381125832033,
      7302275.791512134,
      0.00025733828618980115,
-     9.201768667000579,
-     2.629423082980793,
+     9.284088166983565,
+     2.7354621250124183,
      9781,
      49896
     ],
@@ -709,10 +853,10 @@
      0.002,
      null,
      null,
-     7298875.613840205,
-     -0.00020841414016705727,
-     7301458.982929458,
-     0.00014545278609048648,
+     7298875.38087232,
+     -0.00020844605183986846,
+     7301459.062270904,
+     0.00014546365419050174,
      null,
      null,
      null,
@@ -752,14 +896,14 @@
      "high",
      0.1,
      0.01,
-     62163224.0,
-     -0.0028726728907966055,
-     62163221.50721895,
-     -0.0028727128761761598,
-     62317740.557535276,
-     -0.0003941546915271303,
-     9.480910250014858,
-     2.7078702499857172,
+     62163260.0,
+     -0.0028720954338780913,
+     62163260.23589941,
+     -0.0028720916499406736,
+     62317782.89939475,
+     -0.00039347550820222874,
+     9.839139124989742,
+     2.6495289159938693,
      75461,
      80190
     ],
@@ -769,10 +913,10 @@
      0.005,
      null,
      null,
-     62273488.513129,
-     -0.0011039782804379025,
-     62344869.46008152,
-     4.1005654778914375e-05,
+     62273808.177439734,
+     -0.0010988507146647468,
+     62345229.72127702,
+     4.678441366267573e-05,
      null,
      null,
      null,
@@ -784,10 +928,10 @@
      0.002,
      null,
      null,
-     62323096.20330298,
-     -0.0003082476164807321,
-     62339259.24466968,
-     -4.898483699656549e-05,
+     62323184.50176245,
+     -0.00030683126769419795,
+     62339333.3800323,
+     -4.7795670939617895e-05,
      null,
      null,
      null,
@@ -806,6 +950,30 @@
    ],
    "note": "aggregate exceedance, mean damage (Oasis EPCalc 1, EPType 3); C10's is the tools' 1-in-T of its year table",
    "rows": [
+    [
+     "gauge_record",
+     10,
+     2947910.0,
+     2192294.0,
+     -0.2563226150052071,
+     2192293.9178817053
+    ],
+    [
+     "gauge_record",
+     100,
+     51765200.0,
+     51766980.0,
+     3.438603540602567e-05,
+     51766978.138066836
+    ],
+    [
+     "gauge_record",
+     1000,
+     134069000.0,
+     133585296.0,
+     -0.0036078735576456898,
+     133585331.02154621
+    ],
     [
      "central_gauge",
      10,
@@ -919,6 +1087,17 @@
    "note": "bins: depth 0.1 m, damage 0.01; 2026 USD",
    "rows": [
     [
+     "gauge_record",
+     "gauge record alone (GEV on The Battery's annual maxima, 1927 to 2025)",
+     2189856.0780330254,
+     2219284.75,
+     0.013438632913907326,
+     2219284.606881462,
+     2190201.6434301543,
+     2189856.0780330254,
+     "run"
+    ],
+    [
      "central_gauge",
      "central, gauge below 10 years",
      9276551.633200308,
@@ -926,18 +1105,18 @@
      0.0002780523304004765,
      9279130.517656866,
      9282335.529954774,
-     9276541.504114512,
+     9276551.633200308,
      "run"
     ],
     [
      "central",
      "central (CHS mean)",
      12171716.438390426,
-     12205451.0,
-     0.0027715533614612107,
-     12205450.437651392,
-     12197006.153361911,
-     12171713.855225971,
+     12205450.0,
+     0.0027714712037799124,
+     12205449.70408623,
+     12197005.94734755,
+     12171716.438390426,
      "run"
     ],
     [
@@ -948,18 +1127,18 @@
      0.002591007017934896,
      7319311.996963569,
      7302275.791512134,
-     7300393.581002161,
+     7300397.119828812,
      "run"
     ],
     [
      "high",
      "high (CHS 95% limit)",
      62342313.07271354,
-     62163224.0,
-     -0.0028726728907966055,
-     62163221.50721895,
-     62317740.557535276,
-     62342301.91662867,
+     62163260.0,
+     -0.0028720954338780913,
+     62163260.23589941,
+     62317782.89939475,
+     62342313.07271354,
      "run"
     ]
    ]

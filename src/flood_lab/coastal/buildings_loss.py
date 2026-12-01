@@ -211,14 +211,96 @@ def gauge_joined(
     return curve, used
 
 
+#: decision D9 (Q53): the gauge record's own extreme-value curve at every return period
+RECORD_SOURCE = "gauge_record"
+#: nodes of the tabulated record curve, evenly spaced in the Gumbel reduced variate
+#: -ln(-ln(1 - 1/T)), where a GEV is nearly straight (read log-linearly between nodes)
+RECORD_NODES = 1200
+
+
+def record_years() -> tuple[int, int]:
+    """First and last year of the gauge record C8 fits (``parametric.record_rows``)."""
+    from flood_lab.coastal import parametric as pm
+
+    rec = pm.record_rows(pm.read_annual_csv())
+    return rec[0].year, rec[-1].year
+
+
+def record_label(first_year: int, last_year: int) -> str:
+    return f"gauge record alone (GEV on The Battery's annual maxima, {first_year} to {last_year})"
+
+
+def gauge_record_curve(
+    first_y: float, last_y: float, nodes: int = RECORD_NODES
+) -> tuple[HazardCurve, dict[str, Any]]:
+    """Decision D9, buildings only: the GEV of stage C8 (``parametric.fit_gev``) on The Battery's
+    annual maxima of the record years (``parametric.record_rows``), each brought to 2026 sea level
+    along the gauge's own trend (``sea_level_trend``, ``at_sea_level``), tabulated from ``first_y``
+    to ``last_y`` years on ``nodes`` nodes evenly spaced in the Gumbel reduced variate (read
+    log-linearly between nodes, as every hazard curve).
+    The levels are already at 2026 sea level, so the curve carries no further shift."""
+    from flood_lab.coastal import parametric as pm
+
+    rec = pm.record_rows(pm.read_annual_csv())
+    trend = pm.sea_level_trend(rec)
+    years = [r.year for r in rec]
+    x = pm.at_sea_level(years, [r.max_m for r in rec], trend["slope_m_per_y"])
+    fit = pm.fit_gev(x)
+    n = max(2, int(nodes))
+
+    def reduced(y: float) -> float:
+        return float(-np.log(-np.log1p(-1.0 / y)))
+
+    v = np.linspace(reduced(first_y), reduced(last_y), n)
+    t = 1.0 / -np.expm1(-np.exp(-v))
+    t[0], t[-1] = first_y, last_y
+    z = np.asarray(fit.level(t), float)
+    label = record_label(years[0], years[-1])
+    curve = HazardCurve(
+        name=label,
+        source=f"NOAA CO-OPS hourly heights, 8518750 The Battery, annual maxima {years[0]} to "
+        f"{years[-1]} [S]; GEV by maximum likelihood (stage C8, parametric.fit_gev)",
+        vintage=f"record {years[0]} to {years[-1]}, at {pm.TARGET_YEAR} sea level",
+        return_period_y=t,
+        level_m=z,
+        sea_level_shift_m=0.0,
+        tag="P",
+        note="decision D9 (buildings only); the maxima are moved to 2026 along the gauge's own "
+        "sea-level trend (C8), not by the band's planning shift",
+    )
+    info = {
+        "rule": "decision D9 (buildings only): the GEV fitted to The Battery's annual maxima "
+        f"of {years[0]} to {years[-1]} ({len(x)} years), each moved to {pm.TARGET_YEAR} sea level "
+        "along the gauge's least-squares trend of annual means (stage C8's functions "
+        "parametric.record_rows, sea_level_trend, at_sea_level, fit_gev; no new fit)",
+        "record_years": [years[0], years[-1]],
+        "years_fitted": int(fit.n),
+        "sea_level_trend_mm_per_y": float(trend["slope_mm_per_y"]),
+        "target_year": pm.TARGET_YEAR,
+        "gev": fit.describe(),
+        "first_return_period_y": float(first_y),
+        "last_return_period_y": float(last_y),
+        "nodes": int(n),
+        "node_spacing": "even in the Gumbel reduced variate -ln(-ln(1 - 1/T))",
+        "sea_level_shift_m": 0.0,
+    }
+    return curve, info
+
+
 def building_curves(band) -> tuple[dict[str, HazardCurve], dict[str, Any]]:
-    """The four hazard sources of the buildings' loss: the band's three, unchanged, and D6's
-    "central, gauge below 10 years" built from the band's own ``low_noaa_used`` series."""
+    """The five hazard sources of the buildings' loss: the band's three, unchanged, D6's
+    "central, gauge below 10 years" built from the band's own ``low_noaa_used`` series, and D9's
+    gauge record alone. The record curve's range follows the gauge-based sources' first return
+    period (NOAA's first point, ``low_noaa_used``) and the central curve's last (the band's
+    ``cap_y``)."""
     used = band.low_noaa_used
     if not used:
         raise ValueError("the band carries no NOAA gauge series (low_noaa_used)")
     gauge, info = gauge_joined(band.central, used["return_period_y"], used["level_m"])
-    return {**band.curves, GAUGE_SOURCE: gauge}, info
+    record, rinfo = gauge_record_curve(
+        float(used["return_period_y"][0]), float(band.central.return_period_y[-1])
+    )
+    return {**band.curves, GAUGE_SOURCE: gauge, RECORD_SOURCE: record}, {**info, "record": rinfo}
 
 
 def foreshore_level(band) -> dict[str, float]:

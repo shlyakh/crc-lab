@@ -53,8 +53,10 @@ SUM_RULE = 1e-6
 RAIN_LIMIT_USD = 0.0
 #: the page rounds the rain building EAL to 0.1 USD
 PAGE_ROUNDING_USD = 0.1
-#: C10's year table is written at six significant figures; its EAL against C10's record [P]
+#: C10's year table writes losses at six significant figures; its EAL against C10's record [P]
 C10_ROUNDING = 1e-6
+#: words of the range sentences (decision D9)
+RANGE_WORDS = {"coastal": "coastal", "combined": "rain plus coastal"}
 #: the lot of coastal_questions.md Q49 to Q53 (MapPLUTO BBL), named by the owner's question
 LOT_BBL = 3020230001
 TOP_SHARES = (0.01, 0.10)
@@ -262,7 +264,8 @@ def main() -> int:  # noqa: C901, PLR0915
         Check(
             "sum rule: combined expected annual loss is rain plus coastal",
             "|combined EAL - (rain EAL + coastal EAL)| over the combined EAL, each EAL CRC's mean "
-            "of its own 1,000 years (risk.metrics.figures), largest over the four hazard sources "
+            "of its own 1,000 years (risk.metrics.figures), largest over the "
+            f"{len(SOURCES)} hazard sources "
             "(plan C11 pass rule: within 1 USD per million)",
             worst_sum <= SUM_RULE,
             worst_sum,
@@ -305,13 +308,14 @@ def main() -> int:  # noqa: C901, PLR0915
             var_bad == 0,
             var_bad,
             0,
-            unit="level-part pairs, of 24",
+            unit=f"level-part pairs, of {len(mx.RETURN_PERIODS) * 2 * len(SOURCES)}",
             figures=("exceedance.png",),
         ),
         Check(
             "every rain year used once",
             "rain years used more or fewer times than their run's weight in C10's pairing, summed "
-            "over runs and the four sources (C6's permutation: each of the 1,000 rain years meets "
+            f"over runs and the {len(SOURCES)} sources (C6's permutation: each of the 1,000 "
+            "rain years meets "
             "one coastal year)",
             pair_bad == 0,
             pair_bad,
@@ -320,8 +324,8 @@ def main() -> int:  # noqa: C901, PLR0915
         ),
         Check(
             "coastal years reproduce C10's expected annual loss",
-            "|EAL of C10's year table (written at six significant figures) - C10's recorded EAL| "
-            "over C10's EAL, largest over the four sources",
+            "|EAL of C10's year table (losses written at six significant figures) - C10's "
+            f"recorded EAL| over C10's EAL, largest over the {len(SOURCES)} sources",
             worst_c10 <= C10_ROUNDING,
             worst_c10,
             C10_ROUNDING,
@@ -450,6 +454,20 @@ def main() -> int:  # noqa: C901, PLR0915
             "rain": rain_lot,
         },
         "hazard_sources": {"order": list(SOURCES), "labels": LABELS, "note": GAUGE_NOTE},
+        "central_range": {
+            "sources": list(c10.CENTRAL),
+            "rule": "decision D9 (owner, 1 Dec 2026): the district figure for buildings is the "
+            "range across the central readings, not one headline",
+            **{
+                hz: {
+                    "eal_usd": {s: per_source[s][hz]["eal"] for s in c10.CENTRAL},
+                    "sentence": c10.range_sentence(
+                        {s: per_source[s][hz]["eal"] for s in SOURCES}, RANGE_WORDS[hz]
+                    ),
+                }
+                for hz in ("coastal", "combined")
+            },
+        },
     }
     curves = {s: per_source[s]["_years"] for s in SOURCES}
     figs = figures(curves, per_source, concentration, word(passed))
@@ -475,6 +493,14 @@ def main() -> int:  # noqa: C901, PLR0915
     write_json_atomic(METADATA, meta, indent=1, sort_keys=True)
 
     notes = [
+        "District figures (decision D9): "
+        + c10.range_sentence(
+            {s: per_source[s]["combined"]["eal"] for s in SOURCES}, RANGE_WORDS["combined"]
+        )
+        + " "
+        + c10.range_sentence(
+            {s: per_source[s]["coastal"]["eal"] for s in SOURCES}, RANGE_WORDS["coastal"]
+        ),
         "Rain plus coastal for buildings, year by year (plan C11): each of C10's 1,000 coastal "
         "years is added to the rain year C6's permutation pairs it with; rain and coastal are "
         "independent year by year (a plan default). Expected annual loss, VaR and CVaR at the "
@@ -484,8 +510,9 @@ def main() -> int:  # noqa: C901, PLR0915
         "Rain and coastal building depths are not the same measure: rain keeps rule D-1 (deepest "
         "1 m pixel of the wall band), coastal uses decision D7 (level at the building less the "
         "band's median ground). Their losses are added, not their depths.",
-        "Coastal year losses are read from C10's year table, written at six significant "
-        "figures; the coastal VaR and CVaR carry that rounding (its expected annual loss is "
+        "Coastal year losses are read from C10's year table, which writes losses at six "
+        "significant figures (levels at full precision since decision D8); the coastal VaR "
+        "and CVaR carry that rounding (its expected annual loss is "
         "checked against C10's record). Rain year losses are the rain study's event-loss table "
         "at full precision.",
         "Joint tail understated: rain and surge are drawn independently, so years in which one "
@@ -628,13 +655,17 @@ def figures(curves, per_source, concentration, verdict) -> list[str]:
     tail = f"Verdict C11: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER
     source = (
         "Sources: rain, the F6 building event-loss table (rule D-1 depths); coastal, C10's year "
-        "table (D7 depths, four hazard sources); paired year by year by C6's permutation, "
+        f"table (D7 depths, {len(SOURCES)} hazard sources); paired year by year by C6's "
+        "permutation, "
         "independent. Figures by the rain study's risk.metrics.figures (CRC)."
     )
 
     # 1. exceedance: rain, coastal and combined, one panel per source
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8.6), sharex=True, sharey=True)
-    for ax, s in zip(axes.ravel(), SOURCES, strict=True):
+    nrow = int(np.ceil(len(SOURCES) / 2))
+    fig, axes = plt.subplots(nrow, 2, figsize=(12, 4.3 * nrow), sharex=True, sharey=True)
+    for ax in axes.ravel()[len(SOURCES) :]:
+        ax.set_axis_off()
+    for ax, s in zip(axes.ravel(), SOURCES, strict=False):
         for hz in bc.HAZARDS:
             ex = bc.exceedance(curves[s][hz])
             ax.step(
@@ -652,7 +683,8 @@ def figures(curves, per_source, concentration, verdict) -> list[str]:
         ax.grid(alpha=0.3, which="both")
         ax.set_title(f"Hazard source: {LABELS[s]}", fontsize=10)
         ax.legend(fontsize=7.5, loc="upper left")
-    for ax in axes[1]:
+    for ax in axes.ravel()[max(0, len(SOURCES) - 2) : len(SOURCES)]:
+        ax.xaxis.set_tick_params(labelbottom=True)
         ax.set_xlabel("Return period, years (rank k of 1,000 synthetic years at 1,000 / k)")
     fig.supylabel("District building loss in the year, USD million (2026), log scale")
     fig.suptitle(
@@ -665,7 +697,7 @@ def figures(curves, per_source, concentration, verdict) -> list[str]:
     out.append(_save_fig(fig, "exceedance.png"))
 
     # 2. the side-by-side table
-    fig, ax = plt.subplots(figsize=(13, 4.6))
+    fig, ax = plt.subplots(figsize=(13, 1.2 + 0.24 * 3 * len(SOURCES)))
     ax.axis("off")
     head = [
         "source",

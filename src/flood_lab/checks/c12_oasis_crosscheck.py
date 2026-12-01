@@ -33,6 +33,7 @@ import pandas as pd
 
 from flood_lab import paths
 from flood_lab.checks import c10_buildings_loss as c10
+from flood_lab.coastal import building_overrides as bo
 from flood_lab.coastal import buildings as cb
 from flood_lab.coastal import buildings_loss as bl
 from flood_lab.coastal import oasis_model as om
@@ -44,7 +45,7 @@ OED = paths.SITE / "data" / "assets_oed.csv"
 WORK = paths.CACHE / "coastal" / "c12_oasis"
 SOURCES = c10.SOURCES
 LABELS = c10.LABELS
-HEADLINES = c10.HEADLINES
+CENTRAL = c10.CENTRAL
 DISCLAIMER = c10.DISCLAIMER
 OASIS = "oasislmf==2.5.10"
 #: plan C12 pass rule: expected annual loss within 5%
@@ -55,7 +56,8 @@ PRIMARY = (0.1, 0.01)
 SERIES = ((0.5, 0.1), (0.25, 0.05), (0.1, 0.01), (0.05, 0.005), (0.02, 0.002))
 #: Oasis holds losses in float32 (OASIS_FLOAT f4); Oasis against its numpy replica [P]
 FLOAT32_REL = 1e-5
-#: C10's year table is written at six significant figures (levels and losses) [P]
+#: C10's year table writes losses at six significant figures (levels at full precision since
+#: decision D8) [P]
 C10_TABLE_REL = 1e-4
 #: return periods of the exceedance comparison (C10's REPORT_Y)
 REPORT_Y = c10.REPORT_Y
@@ -80,7 +82,8 @@ def load_buildings() -> tuple[bl.Buildings, dict[str, Any], dict[str, Any]]:
     eal = pd.read_csv(c10.BUILDING_EAL, dtype={"LocNumber": str}, low_memory=False)
     sel = eal[(eal["in_coastal_sums"].astype(str) == "True") & np.isfinite(eal["wetting_level_m"])]
     ids = sel["LocNumber"].tolist()
-    exposures = el.read_exposures().set_index("LocNumber")
+    exposures, _ = bo.load(el.read_exposures())  # decision D10, as C10 applies them
+    exposures = exposures.set_index("LocNumber")
     ladder_all = cb.load(c10.TRANSFER)
     row = {loc: i for i, loc in enumerate(ladder_all.ids)}
     lad = cb.BuildingLadder.from_rungs(
@@ -223,13 +226,13 @@ def main() -> int:  # noqa: C901, PLR0915
     per: dict[str, Any] = {}
     not_run: dict[str, str] = {}
     error = ""
-    order = [*HEADLINES, *[s for s in SOURCES if s not in HEADLINES]]
+    order = [*CENTRAL, *[s for s in SOURCES if s not in CENTRAL]]
     for s in order:
         lv = levels[s]
         c10_eal = float(c10_rec["numbers"]["by_source"][s]["eal_usd"])
         elapsed = time.perf_counter() - start
         run = available and not error and elapsed < TIME_BOX_S
-        mode = "series" if (run and s in HEADLINES) else run
+        mode = "series" if (run and s in CENTRAL) else run
         if available and not run:
             not_run[s] = error or f"time box: {elapsed:.0f} s used of {TIME_BOX_S} s"
         try:
@@ -270,14 +273,15 @@ def main() -> int:  # noqa: C901, PLR0915
         Check(
             "C10 recomputed from its year table's levels",
             "district loss of every year from C10's levels (C9 depth, C10 curve) against C10's "
-            "year table, largest relative difference over the years and four sources",
+            f"year table, largest relative difference over the years and {len(SOURCES)} sources",
             recomputed <= C10_TABLE_REL,
             recomputed,
             C10_TABLE_REL,
             proposed=True,
             unit="USD per USD",
-            note="the table is written at six significant figures; this shows the buildings, "
-            "curves and values handed to Oasis are C10's. Oasis's events use these levels.",
+            note="the table writes levels at full precision (decision D8) and losses at six "
+            "significant figures; this shows the buildings, curves and values handed to Oasis "
+            "are C10's. Oasis's events use these levels.",
             figures=(),
         )
     )
@@ -286,16 +290,17 @@ def main() -> int:  # noqa: C901, PLR0915
         Check(
             "C10 recomputed from its own unrounded levels",
             "as the check before, with each year's level rebuilt as C10 builds it (C6's "
-            "draws, the four hazard curves) instead of read from the table at six significant "
-            "figures; largest relative difference over the years and four sources",
+            f"draws, the {len(SOURCES)} hazard curves) instead of read from the table; largest "
+            f"relative difference over the years and {len(SOURCES)} sources",
             unrounded["largest"] <= C10_TABLE_REL,
             unrounded["largest"],
             C10_TABLE_REL,
             proposed=True,
             unit="USD per USD",
             note="added after the check before failed on its first run, to test the cause "
-            "(levels rounded to six significant figures in C10's table, coastal_questions.md "
-            f"Q54): largest level rounding {unrounded['largest_level_rounding_m']:.2e} m",
+            "(levels then rounded to six significant figures in C10's table, coastal_questions.md "
+            "Q54; full precision since decision D8): largest difference between the table's and "
+            f"the rebuilt levels {unrounded['largest_level_rounding_m']:.2e} m",
         )
     )
     checks.append(
@@ -364,7 +369,7 @@ def main() -> int:  # noqa: C901, PLR0915
             )
         )
         moves = {}
-        for s in [h for h in HEADLINES if h in ran]:
+        for s in [h for h in CENTRAL if h in ran]:
             pts = [
                 (r["depth_bin_m"], abs(_rel(r["oasis_eal_usd"], per[s]["c10_eal_usd"])))
                 for r in per[s]["series"]
@@ -379,12 +384,12 @@ def main() -> int:  # noqa: C901, PLR0915
         checks.append(
             Check(
                 "difference shrinks with finer bins",
-                "|Oasis - C10| / C10 for the two central sources at depth bins "
+                f"|Oasis - C10| / C10 for the {len(CENTRAL)} central readings at depth bins "
                 + ", ".join(f"{w:g}" for w, _ in SERIES)
                 + " m (damage bins "
                 + ", ".join(f"{g:g}" for _, g in SERIES)
                 + "): does not grow as the bins get finer",
-                shrink if len(moves) == len(HEADLINES) else None,
+                shrink if len(moves) == len(CENTRAL) else None,
                 {s: v for s, v in moves.items()},
                 "each value at or below the one before",
                 unit="USD per USD",
@@ -529,12 +534,13 @@ def main() -> int:  # noqa: C901, PLR0915
         "Exposure: the OED export's BuildingTIV is the NSI value at August 2025 prices and is "
         "empty where a value was substituted; Oasis carries C10's 2026 values instead "
         "(numbers.buildings).",
-        "The first control (C10 recomputed from its table's levels) failed on the first run: "
-        "the table writes levels at six significant figures, and in years whose loss is small "
-        "a few millionths of a metre move a building across the dry threshold or a curve step. "
-        "With the levels rebuilt as C10 builds them the same recomputation agrees within the "
-        "table's own rounding (the next check; coastal_questions.md Q54). Oasis's events keep "
-        "the table's levels; their effect on expected annual loss is in "
+        "The first control (C10 recomputed from its table's levels) failed on the stage's first "
+        "run: the table then wrote levels at six significant figures, and in years whose loss "
+        "is small a few millionths of a metre moved a building across the dry threshold or a "
+        "curve step (coastal_questions.md Q54). Since decision D8 (owner, 1 Dec 2026) C10 "
+        "writes levels at full precision; the control's limit is unchanged and its measured "
+        "value is in the checks. Oasis's events use the table's levels; what remains between "
+        "C10's record and the recomputation (the losses' six significant figures) is in "
         "numbers.by_source.*.decomposition_usd.c10_table_rounding_usd.",
         "The difference does not move smoothly with the bins: for 'central' (same bins in "
         "numpy) it is "
@@ -566,6 +572,7 @@ def main() -> int:  # noqa: C901, PLR0915
         Input.of(C10_RECORD, root=paths.ROOT),
         Input.of(OED, root=paths.ROOT),
         Input.of(paths.SITE / "data" / "exposures.csv", root=paths.ROOT),
+        Input.of(bo.OVERRIDES, root=paths.ROOT),
     ]
     Record(
         id="c12",
@@ -665,7 +672,7 @@ def figures(per, ran, verdict) -> list[str]:
     out = []
     tail = f"Verdict C12: {verdict}. Still water; waves excluded. Screening grade. " + DISCLAIMER
 
-    # 1. exceedance: C10 against Oasis, four sources
+    # 1. exceedance: C10 against Oasis, every source
     fig, ax = plt.subplots(figsize=(8, 5.6))
     for s in SOURCES:
         col = c10.COLOURS.get(s, "#333333")

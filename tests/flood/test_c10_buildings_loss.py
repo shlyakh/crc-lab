@@ -307,3 +307,60 @@ def test_transfer_adapter_follows_either_onset_rule():
             assert np.allclose([tr.depth(float(x)) for x in xs], want[j], atol=1e-12)
             if np.isfinite(f.wetting_levels()[j]):
                 assert tr.wetting_level() == pytest.approx(f.wetting_levels()[j])
+
+
+# --- decisions D8 to D10 (owner, 1 Dec 2026) ----------------------------------------------------
+
+
+def test_the_year_table_writes_levels_at_full_precision():
+    from flood_lab.checks import c10_buildings_loss as c10
+
+    z = np.array([2.123456789012345, 1.0 / 3.0, 3.000000123456789])
+    frame = pd.DataFrame({"year": [1, 2, 3], "level_m": z, "loss_usd": z * 1e6})
+    import io
+
+    back = pd.read_csv(io.StringIO(c10._csv(frame, exact=("level_m",))))
+    assert back["level_m"].to_numpy(float).tolist() == z.tolist()
+    # other float columns keep six significant figures
+    assert back["loss_usd"].iloc[0] == pytest.approx(2123460.0, abs=0.0)
+
+
+def test_the_gauge_record_curve_is_c8s_gev_over_the_gauge_sources_range():
+    from flood_lab.coastal import parametric as pm
+    from flood_lab.coastal.hazard import hazard_band
+
+    band = hazard_band()
+    curves, used = bl.building_curves(band)
+    assert list(curves)[:4] == ["low", "central", "high", bl.GAUGE_SOURCE]
+    assert all(curves[k] is band.curves[k] for k in ("low", "central", "high"))
+    g = curves[bl.RECORD_SOURCE]
+    assert g.return_period_y[0] == used["return_period_y"][0] == 1.01
+    assert g.return_period_y[-1] == band.central.return_period_y[-1]
+    assert g.sea_level_shift_m == 0.0
+    rec = pm.record_rows(pm.read_annual_csv())
+    tr = pm.sea_level_trend(rec)
+    x = pm.at_sea_level([r.year for r in rec], [r.max_m for r in rec], tr["slope_m_per_y"])
+    fit = pm.fit_gev(x)
+    t = np.geomspace(1.01, 1000.0, 337)
+    assert np.max(np.abs(g.level(t) - fit.level(t))) < 1e-4
+    assert "gauge record alone" in g.name and f"{rec[0].year} to {rec[-1].year}" in g.name
+    assert used["record"]["years_fitted"] == len(rec)
+
+
+def test_the_range_sentence_names_both_ends_from_the_numbers():
+    from flood_lab.checks import c10_buildings_loss as c10
+
+    eal = {
+        bl.RECORD_SOURCE: 2.0e6,
+        bl.GAUGE_SOURCE: 9.0e6,
+        "central": 12.0e6,
+        "low": 1.0,
+        "high": 9e9,
+    }
+    s = c10.range_sentence(eal, "coastal")
+    assert "2.00 million" in s and "12.00 million" in s
+    assert s.index(c10.LABELS[bl.RECORD_SOURCE]) < s.index(c10.LABELS["central"])
+    assert "9.00 million" in s  # the reading between the ends is named too
+    eal2 = {**eal, bl.RECORD_SOURCE: 20.0e6}
+    s2 = c10.range_sentence(eal2, "coastal")
+    assert s2.index(c10.LABELS[bl.GAUGE_SOURCE]) < s2.index(c10.LABELS[bl.RECORD_SOURCE])
