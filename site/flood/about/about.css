@@ -1,0 +1,43 @@
+/* About page: the main page's tokens and classes (../flood.css), plus a reading column. */
+main.about { max-width: 1040px; }
+main.about p { max-width: 90ch; }
+#answer p { margin: 0 0 var(--s2); }
+h3.sub { font-size: var(--t-m); font-weight: 650; margin: var(--s5) 0 var(--s2); }
+.diagram img { display: block; width: 100%; height: auto; background: #fff; }
+.diagram figcaption code { font-size: 11px; }
+details.owners { margin-top: var(--s3); font-size: var(--t-s); }
+details.owners summary { cursor: pointer; color: var(--accent); }
+#owners-table td.wrap { white-space: normal; min-width: 180px; }
+#owners-table td.l { white-space: normal; vertical-align: top; }
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; margin: 0; }
+li.step { counter-increment: step; border-bottom: 1px solid var(--rule); padding: var(--s3) 0; }
+li.step h3 { font-size: var(--t-l); font-weight: 650; margin: 0 0 var(--s1); }
+li.step h3::before { content: counter(step) " · "; color: var(--ink-2); }
+li.step p { margin: 0 0 var(--s2); }
+li.step .used { font-size: var(--t-s); color: var(--ink-2); }
+li.step .links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--t-s); }
+#sandy-figs { margin-top: var(--s3); }
+#sandy-figs img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+#marks-table td, #marks-table th { white-space: normal; vertical-align: top; }
+ul.conditions { list-style: none; padding: 0; margin: var(--s1) 0 0; font-size: var(--t-s); }
+ul.conditions li { padding: 4px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+table.stage-table td.wrap { white-space: normal; min-width: 160px; vertical-align: top; }
+table.stage-table td.l { vertical-align: top; }
+ul.recs { list-style: none; padding: 0; margin: 0; }
+ul.recs li { margin: 0 0 3px; }
+.empty { color: var(--warn); }
+@media (max-width: 640px) {
+  /* the architecture diagram pans sideways inside its frame at phone width, readable as drawn */
+  #fig-architecture .pan { display: block; overflow-x: auto; }
+  #fig-architecture img { width: 760px; max-width: none; }
+  #marks-table thead, table.stage-table thead, #owners-table thead { display: none; }
+  #marks-table, #marks-table tbody, #marks-table tr, #marks-table td,
+  table.stage-table, table.stage-table tbody, table.stage-table tr, table.stage-table td,
+  #owners-table, #owners-table tbody, #owners-table tr, #owners-table td { display: block; width: 100%; min-width: 0 !important; }
+  #marks-table tr, table.stage-table tr, #owners-table tr { border-bottom: 1px solid var(--rule-2); padding: 4px 0; }
+  #marks-table td, table.stage-table td, #owners-table td { border-bottom: 0; padding: 2px var(--s2); }
+  #marks-table td[data-col]::before { content: attr(data-col) ": "; color: var(--ink-2); font-weight: 600; }
+}
+
+table.plain td { vertical-align: top; min-width: 14rem; }
+p.plain-bottom { margin-top: var(--s2); padding: var(--s2) var(--s3); border-left: 3px solid var(--rule-2); background: var(--surface); }

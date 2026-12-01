@@ -103,6 +103,9 @@ none of them).
 
 ## Rules
 
+- Site design: before changing or adding any page under `site/`, read `docs/design-guide.md` (tokens in
+  `site/shared/tokens.css`, the one header from `site/shared/site-header.js`, the Analyse / Evidence / Method layers,
+  and the checks a design change must pass).
 - Work one phase at a time. Stop after each phase for review. Write a short report in `docs/reports/`.
 - Never invent a number. If a data source cannot be reached, say so and stop.
 - Pin `crc-sdk` and `crc-framework`; record versions in every output. Log upstream changes in `CHANGELOG-upstream.md`.
@@ -153,9 +156,11 @@ none of them).
 - `site/` — static pages, no build step: `index.html` + `landing.css` (landing), `hail/` (`index.html`, `hail.js`
   shell, `risk.js` + `charts.js` Risk tab, `methods.js`, `demo.js` the tour), `validation/` (assessments page) and
   `validation/explore/` (`index.html`, `explore.js` shell, `about.js`, `tour.js` the tour's last part), `shared/`
-  (`style.css` tokens and header, `sources.css`, `util.js`, `sources.js` + `views/` the map viewer used by Hail
+  (`tokens.css` colours and type, `site-header.js` + `site-header.css` the header of every page, `style.css` the map pages, `sources.css`, `util.js`, `sources.js` + `views/` the map viewer used by Hail
   evidence and Texas data), `layers.json` (registry), `sources.json` (hand-written catalogue);
   `site/next/index.html` only forwards old links
+- `site/flood/analyse/` — the flood project's Analyse page (pick an asset, enter a value, read loss and break-even);
+  data from `python -m flood_lab.page_analyse` (`just flood-analyse`), smoke test `tools/smoke-analyse.mjs`
 - `src/crc_lab/risk_layer.py` — the Risk tab's data files (plants with measures and class breaks, report
   circles and outlines, damage curves as values); run by `just impacts`
 - `tools/smoke.mjs` (`node tools/smoke.mjs <out dir> [url] [width] [height] [--no-demo]`; `url` is the site root; it

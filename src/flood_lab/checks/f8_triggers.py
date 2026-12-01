@@ -788,7 +788,9 @@ def main(argv: list[str] | None = None) -> int:
             "a planted rectangle returns its area and share; a value just under and just over "
             "the trigger flips the payout (also tests/flood/test_f8_triggers.py)",
             plant["passed"],
-            value=plant,
+            value={k: v for k, v in plant.items() if k != "passed"},
+            threshold="share = share_expected (to 1e-12), largest = 15,000 m², payout 0 just "
+            "under the trigger and above 0 just over",
         ),
         Check(
             "both storms fused positives",
@@ -803,6 +805,8 @@ def main(argv: list[str] | None = None) -> int:
             "every figure prints n (checked by construction: each panel calls _n)",
             True,
             value=len(figures),
+            threshold="n printed on every figure (by construction)",
+            unit="figures",
         ),
     ]
     numbers = {

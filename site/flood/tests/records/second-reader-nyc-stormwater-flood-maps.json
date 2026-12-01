@@ -33,7 +33,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 1520
   },
   {
@@ -42,7 +43,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 3390
   },
   {
@@ -51,7 +53,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 2424
   },
   {
@@ -60,7 +63,8 @@
    "passed": true,
    "proposed": false,
    "rule": "every polygon, class and label read from CRC equals what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "geometry_bytes_differ": 0,
@@ -105,7 +109,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 2859
   },
   {
@@ -114,7 +119,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 6326
   },
   {
@@ -123,7 +129,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 5081
   },
   {
@@ -132,7 +139,8 @@
    "passed": true,
    "proposed": false,
    "rule": "every polygon, class and label read from CRC equals what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "geometry_bytes_differ": 0,
@@ -177,7 +185,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 3166
   },
   {
@@ -186,7 +195,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 6999
   },
   {
@@ -195,7 +205,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 6355
   },
   {
@@ -204,7 +215,8 @@
    "passed": true,
    "proposed": false,
    "rule": "every polygon, class and label read from CRC equals what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "geometry_bytes_differ": 0,
@@ -249,7 +261,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 9366
   },
   {
@@ -258,7 +271,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 20996
   },
   {
@@ -267,7 +281,8 @@
    "passed": true,
    "proposed": false,
    "rule": "the comparison reports a difference",
-   "threshold": null,
+   "threshold": "more than 0 (the comparison reports the fault)",
+   "unit": "cells",
    "value": 26960
   },
   {
@@ -276,7 +291,8 @@
    "passed": true,
    "proposed": false,
    "rule": "every polygon, class and label read from CRC equals what was put in",
-   "threshold": null,
+   "threshold": "0 differing in every count; rows back equal rows in",
+   "unit": "rows",
    "value": {
     "extra": 0,
     "geometry_bytes_differ": 0,
@@ -315,7 +331,8 @@
   "Two readers that agree show the loader does what its statement says. For three scenarios both open the publisher's geodatabase with the same GDAL driver, the only open reader of that format, so a fault in that driver would be shared.",
   "The Limited Flood map is different: both readers open the same export, made through ESRI's library (tools/flood/limited_flood_map). The second reader therefore recomputes only the step from that export to the grid. The step from the publisher's geodatabase to the export rests on the export's own proof: the same route reproduces the Moderate map as GDAL reads it. The export takes vertices only; the map's one curved segment lies outside the study square (F2 report, section 1).",
   "Both readers also share the choice of grid frame (EPSG:2263 to EPSG:26918, read as the project grid), which is the project's convention and not something a comparison of the two can test.",
-  "The square holds water and Manhattan as well as the study area; cell counts are for the whole 4 km square."
+  "The square holds water and Manhattan as well as the study area; cell counts are for the whole 4 km square.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 16 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'limited-current: fault, polygons shifted by two metres' from the script's rule; 'limited-current: fault, polygons shifted by one cell' from the script's rule; 'limited-current: fault, the class-2 row dropped' from the script's rule; 'moderate-current: fault, polygons shifted by two metres' from the script's rule; 'moderate-current: fault, polygons shifted by one cell' from the script's rule; 'moderate-current: fault, the class-2 row dropped' from the script's rule; 'moderate-2050: fault, polygons shifted by two metres' from the script's rule; 'moderate-2050: fault, polygons shifted by one cell' from the script's rule; 'moderate-2050: fault, the class-2 row dropped' from the script's rule; 'extreme-2080: fault, polygons shifted by two metres' from the script's rule; 'extreme-2080: fault, polygons shifted by one cell' from the script's rule; 'extreme-2080: fault, the class-2 row dropped' from the script's rule; 'limited-current: CRC layer reads back equal' from the script's rule; 'moderate-current: CRC layer reads back equal' from the script's rule; 'moderate-2050: CRC layer reads back equal' from the script's rule; 'extreme-2080: CRC layer reads back equal' from the script's rule. Verdicts and every other field as written."
  ],
  "numbers": {
   "scenarios": 4,

@@ -2,42 +2,21 @@
  "checks": [
   {
    "name": "2021-09-01: sensors in service and whether each recorded",
-   "note": "",
+   "note": "rule per column: borough exact, latitude abs <= 1e-09, longitude abs <= 1e-09, peak_depth_m abs <= 1e-09, recorded exact",
    "passed": true,
    "proposed": false,
    "rule": "zero rows differ between loader and second reader",
-   "threshold": 0,
+   "threshold": "0 differences",
+   "unit": "rows",
    "value": {
-    "columns": {
-     "borough": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "latitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "longitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "peak_depth_m": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "recorded": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     }
-    },
     "differences": 0,
-    "first_only_in_a": [],
-    "first_only_in_b": [],
+    "differing, by column": {
+     "borough": 0,
+     "latitude": 0,
+     "longitude": 0,
+     "peak_depth_m": 0,
+     "recorded": 0
+    },
     "only_in_a": 0,
     "only_in_b": 0,
     "repeated_keys_a": 0,
@@ -57,42 +36,21 @@
   },
   {
    "name": "2023-09-29: sensors in service and whether each recorded",
-   "note": "",
+   "note": "rule per column: borough exact, latitude abs <= 1e-09, longitude abs <= 1e-09, peak_depth_m abs <= 1e-09, recorded exact",
    "passed": true,
    "proposed": false,
    "rule": "zero rows differ between loader and second reader",
-   "threshold": 0,
+   "threshold": "0 differences",
+   "unit": "rows",
    "value": {
-    "columns": {
-     "borough": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     },
-     "latitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "longitude": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "peak_depth_m": {
-      "differ": 0,
-      "first": [],
-      "rule": "abs <= 1e-09"
-     },
-     "recorded": {
-      "differ": 0,
-      "first": [],
-      "rule": "exact"
-     }
-    },
     "differences": 0,
-    "first_only_in_a": [],
-    "first_only_in_b": [],
+    "differing, by column": {
+     "borough": 0,
+     "latitude": 0,
+     "longitude": 0,
+     "peak_depth_m": 0,
+     "recorded": 0
+    },
     "only_in_a": 0,
     "only_in_b": 0,
     "repeated_keys_a": 0,
@@ -131,7 +89,8 @@
   }
  ],
  "notes": [
-  "The count of sensors with an event is mostly a count of where sensors stood: the network had nine sensors at Ida. A sensor in service with no event is not evidence that its street stayed dry."
+  "The count of sensors with an event is mostly a count of where sensors stood: the network had nine sensors at Ida. A sensor in service with no event is not evidence that its street stayed dry.",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 2 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): '2021-09-01: sensors in service and whether each recorded' from the value; '2023-09-29: sensors in service and whether each recorded' from the value. Verdicts and every other field as written."
  ],
  "numbers": {},
  "parameters": [

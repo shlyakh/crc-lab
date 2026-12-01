@@ -326,8 +326,9 @@ def build(models: Path = MODELS, records: Path = RECORDS, figures: Path = FIGURE
             "runs_completed",
             "every run exits 0, prints 'Simulation finished' and stays under 20 minutes",
             all(completed),
-            f"{sum(completed)} of {len(completed)}",
+            sum(completed),
             len(completed),
+            unit="runs",
         )
     )
     balances = {}

@@ -2,52 +2,45 @@
  "checks": [
   {
    "name": "second reader: USGS high-water marks",
-   "note": "",
+   "note": "outcome confirmed",
    "passed": true,
    "proposed": false,
    "rule": "reference.usgs_hwm recomputes every loaded mark: identifiers, datum, quality, date and in_square equal; metres within 1e-4, eastings and northings within 0.01 m",
-   "threshold": null,
+   "threshold": "0 differences",
    "value": {
     "differences": 0,
-    "outcome": "confirmed",
     "rows_a": 159,
     "rows_b": 159
    }
   },
   {
    "name": "second reader: MRMS rain of the Ida replay window",
-   "note": "",
+   "note": "outcome confirmed; window ['2021-09-01T18:00:00+00:00', '2021-09-02T10:00:00+00:00']",
    "passed": true,
    "proposed": false,
    "rule": "reference.mrms decodes the raw hours again; no cell differs by more than its TOLERANCE_MM and NaN matches NaN",
-   "threshold": null,
+   "threshold": "0 differences",
    "value": {
     "cells": 29750,
     "differences": 0,
-    "outcome": "confirmed",
-    "tolerance_mm": 5.722045891332073e-06,
-    "window": [
-     "2021-09-01T18:00:00+00:00",
-     "2021-09-02T10:00:00+00:00"
-    ]
+    "tolerance_mm": 5.722045891332073e-06
    }
   },
   {
    "name": "deliberate faults are caught",
-   "note": "",
+   "note": "MRMS: hours shifted by one: differs; MRMS: one cell plus 1 mm: differs; marks: one height above ground left in feet: differs",
    "passed": true,
    "proposed": false,
    "rule": "each broken copy of the loaded values differs from the second reader (FS4); also in tests/flood/test_f5_validation.py",
-   "threshold": null,
+   "threshold": "caught equals planted",
    "value": {
-    "MRMS: hours shifted by one": "differs",
-    "MRMS: one cell plus 1 mm": "differs",
-    "marks: one height above ground left in feet": "differs"
+    "caught": 3,
+    "faults planted": 3
    }
   },
   {
    "name": "FV1: model against the high-water marks (reported, not judged)",
-   "note": "",
+   "note": "Reported, not judged: the rule gives the figures and sets no limit.",
    "passed": null,
    "proposed": false,
    "rule": "level and depth error per mark and per site, with and without flagged marks",
@@ -68,7 +61,7 @@
   },
   {
    "name": "FV2: model against the FloodNet sensors (reported, not judged)",
-   "note": "",
+   "note": "Reported, not judged: the rule gives the figures and sets no limit.",
    "passed": null,
    "proposed": false,
    "rule": "every sensor in the square in service on the day; modelled depth at the pixel and the deepest within 10 m against the measured peak",
@@ -222,7 +215,8 @@
   "The cached FloodNet events table carries each event's depth profile (flood_profile_depth_inches, flood_profile_time_secs); the panels draw it as published. Its peak is the loader's max_depth_inches.",
   "marks_scatter.png: Ida replay (frozen F3 model, constant loss rate 30 mm/h) against the 11 USGS high-water marks in the square (6 sites). Left: inundation depth at the mark's 1 m pixel (modelled water level less ground level, ground never below the cell's lowest sub-grid level) against the surveyed height above ground. Right: modelled peak water level of the 5 m cell against the surveyed mark elevation, NAVD88. Grey band: \u00b10.20 m, the error Kasaei et al. 2025 report after calibrating on 8 marks (a fitted figure, not an independent test; 0.40 m before calibration). Limit: marks are phone fixes (positions to a few metres) and were surveyed weeks later.",
   "sensors.png: FloodNet sensors in the square in service on each storm day: measured depth through each event as published (times UTC), the modelled peak at the sensor's pixel (solid) and the deepest modelled depth on open ground within 10 m (dashed; sensor positions are approximate). Limit: the model gives a peak, not a time series, here.",
-  "error_map.png: Modelled maximum inundation depth on read open ground with the depth error, model less observed, at each mark (circles, Ida) and sensor (squares; thick edge: in service, none recorded)."
+  "error_map.png: Modelled maximum inundation depth on read open ground with the depth error, model less observed, at each mark (circles, Ida) and sensor (squares; thick edge: in service, none recorded).",
+  "Checks restated on 2026-12-01 (flood_lab.restate): value, threshold, unit or note of 5 check(s) restated from this record, not re-run (the re-run would change its software versions or timings): 'second reader: USGS high-water marks' from the value (outcome 'confirmed' means 0 differences); 'second reader: MRMS rain of the Ida replay window' from the value (outcome 'confirmed' means 0 differences); 'deliberate faults are caught' from the value's outcomes; 'FV1: model against the high-water marks (reported, not judged)' from the check's name; 'FV2: model against the FloodNet sensors (reported, not judged)' from the check's name. Verdicts and every other field as written."
  ],
  "numbers": {
   "depth_rmse_m": 0.211,

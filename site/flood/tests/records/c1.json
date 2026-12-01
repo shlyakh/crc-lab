@@ -1,42 +1,56 @@
 {
  "checks": [
   {
+   "figures": [
+    "datum_stick.png"
+   ],
    "name": "FR-1: Sandy peak 14.06 ft MLLW in NAVD88 at The Battery",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "to_navd88(14.06, MLLW, 8518750) within 0.01 ft of 11.29 ft NAVD88",
-   "threshold": "11.29 +- 0.01 ft",
+   "threshold": "11.29 \u00b1 0.01",
+   "unit": "ft NAVD88",
    "value": 11.29
   },
   {
+   "figures": [
+    "datum_stick.png"
+   ],
    "name": "FR-1: MHHW and MSL in NAVD88 at The Battery",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "MHHW within 0.005 ft of +2.28 ft NAVD88; MSL within 0.005 ft of -0.20 ft NAVD88",
-   "threshold": "+-0.005 ft",
+   "threshold": "MHHW 2.28 \u00b1 0.005, MSL -0.20 \u00b1 0.005",
+   "unit": "ft NAVD88",
    "value": {
-    "MHHW_ft_navd88": 2.28,
-    "MSL_ft_navd88": -0.2
+    "MHHW": 2.28,
+    "MSL": -0.2
    }
   },
   {
+   "figures": [],
    "name": "FR-1: round trip through every datum, unit and station",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "largest |from_navd88(to_navd88(x)) - x| over MLLW, MHHW, MHW, MSL, STND, NAVD88; ft and m; The Battery and Kings Point; below 0.001 m",
-   "threshold": "< 0.001 m",
+   "threshold": "below 0.001",
+   "unit": "m",
    "value": 5.414335646491964e-16
   },
   {
+   "figures": [
+    "datum_stick.png"
+   ],
    "name": "NOAA datums agree with requirements section 3",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "|NOAA - requirement| at most 0.01 ft for MLLW, MHHW and MSL (the plan stops above)",
-   "threshold": "0.01 ft",
+   "threshold": "at most 0.01 each",
+   "unit": "ft",
    "value": {
     "MHHW": 0.0,
     "MLLW": 0.0,
@@ -44,42 +58,29 @@
    }
   },
   {
+   "figures": [
+    "hazard_band.png"
+   ],
    "name": "every hazard curve strictly increasing",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "level strictly increasing with return period for the band and every source curve",
-   "threshold": "strictly increasing",
-   "value": {
-    "CHS 11781 cl95": true,
-    "CHS 11781 mean": true,
-    "CHS 13850 cl95": true,
-    "CHS 13850 mean": true,
-    "CHS 13898 cl95": true,
-    "CHS 13898 mean": true,
-    "CHS 3567 cl95": true,
-    "CHS 3567 mean": true,
-    "CHS 4197 cl95": true,
-    "CHS 4197 mean": true,
-    "NOAA gauge": true,
-    "band central": true,
-    "band high": true,
-    "band low": true,
-    "planning chs_11781_mean": true,
-    "planning chs_13898_mean": true,
-    "planning fema_2007_effective_battery": true,
-    "planning fema_prelim_k48": true,
-    "planning fema_prelim_k49": true,
-    "planning noaa_gauge_8518750": true
-   }
+   "threshold": 0,
+   "unit": "of 20 curves",
+   "value": 0
   },
   {
+   "figures": [
+    "hazard_band.png"
+   ],
    "name": "nothing beyond the 1000-year cap",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the last return period of each band curve is at most the cap",
    "threshold": 1000.0,
+   "unit": "years",
    "value": {
     "central": 1000.0,
     "high": 1000.0,
@@ -87,31 +88,35 @@
    }
   },
   {
+   "figures": [],
    "name": "CHS export available",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the normalised CHS export is committed for both save points",
-   "threshold": null,
-   "value": {
-    "11781": true,
-    "13850": true,
-    "13898": true,
-    "3567": true,
-    "4197": true
-   }
+   "threshold": 5,
+   "unit": "save points with the export",
+   "value": 5
   },
   {
+   "figures": [
+    "hazard_band.png"
+   ],
    "name": "CHS against the planning values of section 12.1: differences are flagged",
    "note": "13898 at 100 y: CHS 10.96 ft against planning 11.8 ft (-0.84 ft); 13898 at 500 y: CHS 14.58 ft against planning 15.6 ft (-1.02 ft); 13898 at 1000 y: CHS 16.23 ft against planning 17.3 ft (-1.07 ft); 11781 at 100 y: CHS 11.13 ft against planning 12.4 ft (-1.27 ft); 11781 at 500 y: CHS 14.72 ft against planning 16.5 ft (-1.78 ft); 11781 at 1000 y: CHS 16.36 ft against planning 18.4 ft (-2.04 ft)",
    "passed": true,
    "proposed": false,
    "rule": "FR-2: the downloaded CHS values are authoritative; every difference of more than 0.3 ft from a planning value is flagged in this record's table chs_versus_planning_ft and on the hazard figure. The rule is that the flag is shown, not that the values agree",
-   "threshold": "0.3 ft (flag)",
-   "value": "6 of 6 points flagged"
+   "threshold": "flagged equals differing by more than 0.3 ft",
+   "unit": "points",
+   "value": {
+    "differing by more than 0.3 ft": 6,
+    "flagged": 6,
+    "points compared": 6
+   }
   }
  ],
- "created_at": "2026-12-01T08:40:54Z",
+ "created_at": "2026-12-01T12:01:00Z",
  "figures": [
   "docs/flood/figures/c1/hazard_band.png",
   "docs/flood/figures/c1/datum_stick.png"

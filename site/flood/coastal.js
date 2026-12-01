@@ -4,8 +4,27 @@
 // above it are drawn exactly as before.
 import { $, esc } from "./charts.js";
 
+// A link such as "#coastal" names a section that is drawn after the page loads, so the browser
+// finds nothing to scroll to. Read the anchor before anything rewrites the address, and scroll
+// to it once both scripts have drawn (and again after the figures above it have taken their height).
+const ANCHOR = /^[A-Za-z][\w-]*$/.test(location.hash.slice(1)) ? location.hash.slice(1) : "";
+async function toAnchor() {
+  if (!ANCHOR) return;
+  for (let i = 0; i < 60 && !document.body.dataset.ready && !document.body.dataset.error; i++) await new Promise((r) => setTimeout(r, 100));
+  const jump = () => document.getElementById(ANCHOR)?.scrollIntoView();
+  jump(); setTimeout(jump, 400); setTimeout(jump, 1200);
+}
+
 const tagged = (t) => esc(t).replaceAll("[P]", '<span class="tag">[P]</span>');
 const badge = (v) => `<span class="badge ${v === "pass" ? "pass" : v === "fail" ? "fail" : "none"}">${esc(v)}</span>`;
+
+// a record's conditions: failed and not judged in full, passed folded with their count
+function conds(C) {
+  if (!C) return "";
+  const list = (xs, cls) => xs.length ? `<ul class="cond ${cls}">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const passed = C.passed.length ? `<details class="cond"><summary>${C.passed.length} condition${C.passed.length === 1 ? "" : "s"} passed</summary>${list(C.passed, "cond-pass")}</details>` : "";
+  return `${list(C.open, "cond-open")}${passed}`;
+}
 
 function table(T) {
   const head = `<thead><tr><th class="l" scope="col">Measure</th>${T.columns.map((c) => `<th class="l" scope="col">${esc(c)}</th>`).join("")}</tr></thead>`;
@@ -28,13 +47,13 @@ function figures(F) {
   return F.map((f) => `<figure class="fig coastal-fig" id="coastal-fig-${esc(f.id)}" data-verdict="${esc(f.verdict)}">
     <h3>${esc(f.title)} ${badge(f.verdict)}</h3>
     <a href="${esc(f.src)}"><img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy"></a>
-    <figcaption>${tagged(f.caption)} <a href="${esc(f.href)}">Gallery entry (${esc(f.stage)})</a></figcaption>
+    <figcaption>${tagged(f.caption)} <a href="${esc(f.href)}">Gallery entry (${esc(f.stage)})</a>${conds(f.conditions)}</figcaption>
   </figure>`).join("");
 }
 
 function checks(C) {
-  const rows = C.map((c) => `<tr data-stage="${esc(c.stage)}" data-verdict="${esc(c.verdict)}"><td class="l"><a href="${esc(c.href)}">${esc(c.stage)}</a></td><td class="l wrap">${esc(c.title)}</td><td class="l">${badge(c.verdict)}</td><td class="l wrap">${esc(c.reason || "")}</td></tr>`).join("");
-  return `<div class="scroll"><table class="data coastal-checks" id="coastal-checks"><thead><tr><th class="l">Stage</th><th class="l">Record</th><th class="l">Verdict</th><th class="l">Why, when not a pass</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = C.map((c) => `<tr data-stage="${esc(c.stage)}" data-verdict="${esc(c.verdict)}"><td class="l"><a href="${esc(c.href)}">${esc(c.stage)}</a></td><td class="l wrap">${esc(c.title)}</td><td class="l">${badge(c.verdict)}</td><td class="l wrap">${c.reason ? `<p class="reason">${esc(c.reason)}</p>` : ""}${conds(c.conditions)}</td></tr>`).join("");
+  return `<div class="scroll"><table class="data coastal-checks" id="coastal-checks"><thead><tr><th class="l">Stage</th><th class="l">Record</th><th class="l">Verdict</th><th class="l">Conditions (why, when not a pass)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function sandy(S) {
@@ -78,4 +97,4 @@ async function main() {
     <p class="disclaimer" id="coastal-disclaimer">${esc(D.disclaimer)}</p>`;
   document.body.dataset.coastal = "1";
 }
-main();
+main().finally(toAnchor);

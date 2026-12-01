@@ -1,25 +1,28 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "hand recomputation of three assets (FR7)",
-   "note": "F6-hand-recomputation.ipynb: 2,568 checks, 0 differences",
+   "note": "F6-hand-recomputation.ipynb: 2,568 checks, 0 differences; assets: ordinary_building B-3000013, substation S-383102724, substitute_value_and_minus_4ft_building B-3000650",
    "passed": true,
    "proposed": false,
    "rule": "a notebook written by an agent that does not see the code recomputes the three assets of metrics.json 'hand_check' to the cent",
-   "threshold": "to the cent",
+   "threshold": "0 differences, to the cent",
+   "unit": "",
    "value": {
-    "ordinary_building": "B-3000013",
-    "substation": "S-383102724",
-    "substitute_value_and_minus_4ft_building": "B-3000650"
+    "checks": 2568,
+    "differences": 0
    }
   },
   {
+   "figures": [],
    "name": "event-table CVaR at 99% at or below the full-dependence bracket (CH-28)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "CVaR_0.99(event table) <= sum of the components' CVaR_0.99, every curve family",
    "threshold": "event table <= full dependence",
+   "unit": "",
    "value": {
     "bor": [
      3074090118.366474,
@@ -40,12 +43,14 @@
    }
   },
   {
+   "figures": [],
    "name": "1-in-100 loss against both brackets (no verdict, CH-28)",
    "note": "CH-28: VaR has no bound from the brackets; reported without a verdict",
    "passed": null,
    "proposed": false,
    "rule": "VaR at 99% of the event table shown beside full dependence and independence",
    "threshold": "no verdict",
+   "unit": "",
    "value": {
     "bor": {
      "events": 2297442153.412317,
@@ -70,12 +75,14 @@
    }
   },
   {
+   "figures": [],
    "name": "expected annual loss, event table against CRC's curves, point route",
    "note": "",
    "passed": true,
    "proposed": true,
    "rule": "within 5% (proposed), on the same assets",
    "threshold": 0.05,
+   "unit": "",
    "value": {
     "bor": 6.65635770998e-08,
     "buildings": 1.7233867489851304e-08,
@@ -85,12 +92,14 @@
    }
   },
   {
+   "figures": [],
    "name": "expected annual loss, event table against CRC's curves, grid route",
    "note": "outside 5%: explained in docs/flood/reports/F6-risk.md (a 5 m cell at the asset point instead of the wall or lead depth, eight probabilities with linear interpolation between them, the tail completion); the verdict is Yuri's",
    "passed": null,
    "proposed": true,
    "rule": "within 5% (proposed), or the difference explained",
    "threshold": 0.05,
+   "unit": "",
    "value": {
     "bor": -1.0,
     "buildings": -0.8458255494318251,
@@ -100,12 +109,14 @@
    }
   },
   {
+   "figures": [],
    "name": "every failure row accounted for",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "CRC refusals counted; every building left out of the sums named with its reason",
    "threshold": "all counted",
+   "unit": "",
    "value": {
     "by_reason": {
      "BD rule failed (BD-3 unknown basement, BD-4 above 24 ft or BD-5 no height) when wet": 7,
@@ -123,25 +134,36 @@
    }
   },
   {
+   "figures": [],
    "name": "occurrence equals aggregate (one storm per synthetic year)",
-   "note": "",
+   "note": "the verdict is metrics.json's; the counts are read again from the buildings' main event-loss table in the cache",
    "passed": true,
    "proposed": false,
    "rule": "the extension's OCCURRENCE and AGGREGATE sums are equal year by year",
-   "threshold": true,
-   "value": true
+   "threshold": {
+    "largest difference (USD)": 0,
+    "years differing": 0
+   },
+   "unit": "",
+   "value": {
+    "largest difference (USD)": 0.0,
+    "years": 150,
+    "years differing": 0
+   }
   },
   {
+   "figures": [],
    "name": "year weights sum to M",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "catalogue block weights sum to M = 1,000",
    "threshold": 1000,
+   "unit": "",
    "value": 1000.0
   }
  ],
- "created_at": "2026-11-28T20:18:37Z",
+ "created_at": "2026-12-01T12:12:34Z",
  "figures": [
   "docs/flood/figures/f6/substation_S-250386730.png",
   "docs/flood/figures/f6/substation_S-339711332.png",

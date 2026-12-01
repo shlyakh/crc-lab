@@ -1488,7 +1488,14 @@ def main(argv: list[str] | None = None) -> int:
             name="FV3: the Jamaica Bay shapefile matches the publisher's checksums",
             rule="SHA-256 of .shp, .shx, .dbf, .prj and .cpg equal to the Mendeley record's",
             passed=shapefile_ok,
-            value={k: v["match"] for k, v in sums.items()},
+            value=sum(
+                bool(sums[jamaica_bay.STEM + p]["match"])
+                for p in (".shp", ".shx", ".dbf", ".prj", ".cpg")
+            ),
+            threshold=5,
+            unit="of the 5 shapefile files matching",
+            note=f"{sum(bool(v['match']) for v in sums.values())} of the {len(sums)} files "
+            "listed by the record match",
         ),
         Check(
             name="FV3: comparison where the map overlaps the square",
@@ -1507,6 +1514,7 @@ def main(argv: list[str] | None = None) -> int:
             f"and the {DAYS_AFTER_311} day after (CH-24)",
             passed=None,
             value=summary,
+            note="Reported, not judged: the rule gives counts and sets no limit.",
         ),
         Check(
             name="FV5: the two 311 fetches agree on the storm days",
@@ -1519,6 +1527,8 @@ def main(argv: list[str] | None = None) -> int:
                 for v in agree.values()
             ),
             value=fetches_agree,
+            threshold="storm-day fetch equals the fetch round the storm, every count",
+            unit="rows",
         ),
         Check(
             name="FV5: 311 counts both naming schemes",

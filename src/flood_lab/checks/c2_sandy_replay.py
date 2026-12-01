@@ -34,7 +34,7 @@ from flood_lab.coastal import sandy_replay as sr
 from flood_lab.domain import GRID, SQUARE
 from flood_lab.hazard import at_assets
 from flood_lab.hazard.calibration import START_LEVEL_M
-from flood_lab.records import Check, Input, Parameter, Record
+from flood_lab.records import Check, Input, Parameter, Record, verdict_caption
 
 RECORD_ID = "c2"
 REL = "docs/flood/figures/c2"
@@ -283,7 +283,8 @@ def _png(figure, name: str) -> str:
     return f"{REL}/{name}"
 
 
-def footer_lines(retrieved: str, verdict: str) -> list[str]:
+def footer_lines(retrieved: str, verdict: list[str]) -> list[str]:
+    """``verdict``: the stage verdict with its deciding conditions (``records.verdict_caption``)."""
     sources = (
         "Sources: NOAA CO-OPS 8518750 (The Battery) verified 6-minute water level; USGS STN event "
         f'"2012 Sandy" (event 24), retrieved {retrieved}; FEMA MOTF Hurricane Sandy final depth '
@@ -291,7 +292,8 @@ def footer_lines(retrieved: str, verdict: str) -> list[str]:
     )
     return [
         *textwrap.wrap(sources, 175),
-        f"Stage verdict: {verdict}. Screening grade; still water; waves excluded.",
+        *verdict,
+        "Screening grade; still water; waves excluded.",
         *textwrap.wrap(DISCLAIMER, 175),
     ]
 
@@ -660,7 +662,9 @@ def main() -> int:
             f"{PEAK_FT_MLLW} ft MLLW less {navd_below_mllw_ft} ft (NAVD88 below MLLW)",
             bool(abs(peak_ft - target_ft) <= BOUNDARY_TOL_FT + 1e-9),
             round(peak_ft, 4),
-            target_ft,
+            f"{target_ft} ± {BOUNDARY_TOL_FT}",
+            unit="ft NAVD88",
+            figures=("boundary.png",),
             note=(
                 f"{peak_m:.3f} m = {peak_ft:.4f} ft; difference {peak_ft - target_ft:+.4f} ft. "
                 f"Against the rounded verified figure {VERIFIED_FT_NAVD88} ft NAVD88 (14.06 ft "
@@ -674,7 +678,9 @@ def main() -> int:
             f"abs(peak in sfincs.bzs − peak of the gauge record) ≤ {BOUNDARY_TOL_M} m",
             bool(abs(peak_m - gauge_peak_m) <= BOUNDARY_TOL_M + 1e-9),
             round(peak_m, 3),
-            round(gauge_peak_m, 3),
+            f"{gauge_peak_m:.3f} ± {BOUNDARY_TOL_M}",
+            unit="m NAVD88",
+            figures=("boundary.png",),
             note=f"gauge peak {gauge_peak_m:.3f} m NAVD88 at {gauge_peak_t:%Y-%m-%d %H:%M} GMT",
         ),
         Check(
@@ -685,7 +691,9 @@ def main() -> int:
             if ground["pixel_m"] is None
             else bool(abs(ground["pixel_m"] - sr.GROUND_KIN504_M) <= sr.GROUND_TOL_M + 1e-9),
             ground["pixel_m"],
-            f"{sr.GROUND_KIN504_M} ± {sr.GROUND_TOL_M}",
+            f"{sr.GROUND_KIN504_M:.2f} ± {sr.GROUND_TOL_M:.2f}",
+            unit="m NAVD88",
+            figures=("replay_map.png",),
             note=(
                 f"USGS 3DEP 1 m lidar (terrain/dem_1m.tif) at mark id {k504['id']} (KIN-504 by "
                 f"position; {k504['outside_square_m']:.0f} m west of the model domain). Within "
@@ -708,7 +716,9 @@ def main() -> int:
                 "marks inside the domain)",
                 pm["passed"],
                 r["error_m"],
-                sr.MARK_TOL_M,
+                f"absolute value at most {sr.MARK_TOL_M}",
+                unit="m",
+                figures=("replay_map.png",),
                 note=(
                     f"mark {r['mark_ft']} ft = {r['mark_m']:.3f} m NAVD88; model "
                     f"{r['model_m']} m, read from {r['model_read_from']}"
@@ -722,8 +732,17 @@ def main() -> int:
             f"abs(bias) ≤ {sr.BIAS_TOL_M} m and RMSE ≤ {sr.RMSE_TOL_M} m, with at least "
             f"{sr.MIN_MARKS} verified marks inside the model domain",
             None if small else bool(v["bias_passed"] and v["rmse_passed"]),
-            {"marks": v["marks_inside"], "bias_m": v["bias_m"], "rmse_m": v["rmse_m"]},
-            {"bias_m": sr.BIAS_TOL_M, "rmse_m": sr.RMSE_TOL_M},
+            {
+                "marks inside the domain": v["marks_inside"],
+                "bias (m)": v["bias_m"],
+                "RMSE (m)": v["rmse_m"],
+            },
+            {
+                "marks inside the domain": f"at least {sr.MIN_MARKS}",
+                "bias (m)": f"absolute value at most {sr.BIAS_TOL_M}",
+                "RMSE (m)": f"at most {sr.RMSE_TOL_M}",
+            },
+            figures=("replay_map.png",),
             note=(
                 f"not judged: {v['marks_inside']} mark(s) inside the domain, fewer than "
                 f"{sr.MIN_MARKS}; each is judged on its own above"
@@ -739,7 +758,9 @@ def main() -> int:
             f"both, wet at {sr.WET_M} m",
             None if sc["hit_rate"] is None else bool(sc["hit_rate"] >= sr.HIT_RATE_MIN),
             sc["hit_rate"],
-            sr.HIT_RATE_MIN,
+            f"at least {sr.HIT_RATE_MIN}",
+            unit="share of MOTF-wet cells",
+            figures=("replay_map.png",),
             note=(
                 f"{sc['hits']} hits, {sc['misses']} misses, {sc['false_alarms']} false alarms "
                 f"over {sc['cells_read']} cells; false-alarm share {sc['false_alarm_share']}, "
@@ -754,16 +775,30 @@ def main() -> int:
             "every planning mark found in the STN database under its name, at its position, "
             "with the same in-square flag",
             sr.planning_agrees(comparison),
-            sum(1 for c in comparison if c["findings"]),
-            0,
+            {
+                f"with a finding (of {len(comparison)} planning marks)": sum(
+                    1 for c in comparison if c["findings"]
+                ),
+                "name not in the database": sum(1 for c in comparison if not c["name_confirmed"]),
+                "said to be in the square but outside it": sum(
+                    1
+                    for c in comparison
+                    if c["planning_in_square"] == "yes" and c["database_in_square"] is False
+                ),
+            },
+            {
+                f"with a finding (of {len(comparison)} planning marks)": 0,
+                "name not in the database": 0,
+                "said to be in the square but outside it": 0,
+            },
+            unit="marks",
             note=" | ".join(differences),
         )
     )
 
     record = Record(id=RECORD_ID, stage="C2", title="Sandy replay: boundary, marks, extent")
     record.checks = checks
-    verdict = verdict_word(record.passed)
-    footer = footer_lines(retrieved[:10], verdict)
+    footer = footer_lines(retrieved[:10], verdict_caption(checks, width=175, label="Stage verdict"))
     record.figures = [
         figure_map(ext, marks, errors, footer),
         figure_boundary(bzs_s, bzs_m, t0, times, levels, footer),

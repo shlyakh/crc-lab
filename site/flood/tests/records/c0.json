@@ -1,50 +1,58 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "lead site wet share",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "Hudson Avenue is wet in 3.3% of years (plan C0)",
-   "threshold": 0.033,
+   "threshold": "0.033 \u00b1 0.0005",
+   "unit": "share of years",
    "value": 0.033
   },
   {
+   "figures": [],
    "name": "lead site deepest water",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the deepest lead depth at Hudson Avenue is 0.50 m to two decimals (plan C0)",
-   "threshold": 0.5,
+   "threshold": "0.50 to two decimals",
+   "unit": "m",
    "value": 0.5040000081062317
   },
   {
+   "figures": [],
    "name": "F7 reproduces",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "expected annual loss per family at each of the four sites equals F7's committed baseline",
    "threshold": 0,
+   "unit": "differing figures",
    "value": 0
   },
   {
+   "figures": [],
    "name": "fixture reproduces",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "every number of coastal/data/rain_regression.json is reproduced (FR-7)",
    "threshold": 0,
+   "unit": "differing numbers",
    "value": 0
   }
  ],
- "created_at": "2026-12-01T04:54:35Z",
+ "created_at": "2026-12-01T12:00:54Z",
  "figures": [],
  "id": "c0",
  "inputs": [
   {
-   "bytes": 8235,
+   "bytes": 8531,
    "path": "docs/flood/coastal_c0_inventory.md",
-   "sha256": "f507df32f0932d5e200d764901db31d42bb632bb9eeca8ed7fa69c656c0e81fa",
+   "sha256": "a92567713a6dc753e2ce6ac2be82cb85be949053c6070e5536aa39ccfce935b9",
    "url": ""
   },
   {

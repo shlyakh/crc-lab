@@ -25,7 +25,7 @@ import numpy as np
 from flood_lab import paths
 from flood_lab.coastal import bathtub, run_levels, sites
 from flood_lab.coastal import boundary as b
-from flood_lab.records import Check, Input, Parameter, Record
+from flood_lab.records import Check, Input, Parameter, Record, verdict_caption
 from lab_common.io import write_text_atomic
 
 FIGURES = paths.FIGURES / "c3"
@@ -118,7 +118,8 @@ def write_csv(rows: list[dict]) -> None:
     write_text_atomic(OUT, buffer.getvalue())
 
 
-def figure(rows: list[dict], verdict3: str, verdict4: str, done: list[float]) -> list[str]:
+def figure(rows: list[dict], verdict: list[str], done: list[float]) -> list[str]:
+    """``verdict``: the C3 and C4 verdict lines with their conditions."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -178,13 +179,14 @@ def figure(rows: list[dict], verdict3: str, verdict4: str, done: list[float]) ->
         "river.\n"
         f"Ladder rungs run: {', '.join(f'{p:g}' for p in done) or 'none yet'} m"
         + (f"; not yet run: {', '.join(f'{p:g}' for p in missing)} m" if missing else "")
-        + f". Verdict C3: {verdict3}; C4: {verdict4}. Ground level of a site: 5th percentile of "
-        "its open ground [P].\n"
-        "Screening grade; still water; waves excluded. " + DISCLAIMER,
+        + ". Ground level of a site: 5th percentile of its open ground [P].\n"
+        + "\n".join(verdict)
+        + "\nScreening grade; still water; waves excluded. "
+        + DISCLAIMER,
         fontsize=6.5,
         va="bottom",
     )
-    fig.tight_layout(rect=(0, 0.07, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.04 + 0.012 * (len(verdict) + 3), 1, 0.97))
     path = FIGURES / "transfer_all.png"
     fig.savefig(path, dpi=140)
     plt.close(fig)
@@ -208,14 +210,18 @@ def main() -> int:
     # --- C3 ---
     checks3: list[Check] = []
     rising, first_wet, low_wet = [], [], []
+    falls: dict[str, float] = {}
+    gaps_first: dict[str, float] = {}
     for loc, name in NAMED.items():
         d = [by[("sfincs", loc, p)]["depth_m"] for p in done]
         if any(y < x - 1e-9 for x, y in zip(d, d[1:], strict=False)):
             rising.append(name)
+        falls[name] = max([0.0, *(x - y for x, y in zip(d, d[1:], strict=False))])
         wet = [p for p in done if by[("sfincs", loc, p)]["depth_m"] > 0]
         if wet:
             r = by[("sfincs", loc, wet[0])]
             gap = r["depth_m"] - (wet[0] - r["ground_m"])
+            gaps_first[f"{name} at {wet[0]:g} m"] = round(gap, 3)
             if abs(gap) > FIRST_WET_TOL_M:
                 first_wet.append(f"{name}: {gap:+.2f} m at {wet[0]:g} m")
             if wet[0] <= b.LADDER_M[0]:
@@ -228,31 +234,42 @@ def main() -> int:
             "4.0, 5.0 m) have run; the plan's nine are the aim",
             judged and True,
             [float(p) for p in done],
-            list(b.LADDER_CUT_M),
+            "includes " + ", ".join(f"{p:g}" for p in b.LADDER_CUT_M),
+            unit="m NAVD88",
+            figures=("transfer_all.png",),
             note=f"wall time per rung, s: { {f'{p:g}': walls[p] for p in done} }",
         ),
         Check(
             "depth does not fall as the peak rises",
             "at every site, over the rungs run (FR-5)",
             None if not enough else not rising,
-            rising or "all four sites",
-            "non-decreasing",
+            falls,
+            0,
+            unit="m",
+            figures=("transfer_all.png",),
+            note="a fall below 1e-9 m counts as none (rounding)",
         ),
         Check(
             "first wet rung",
             "at the first rung with depth above 0, depth is within 0.3 m of "
             "peak less the site's ground level (plan C3)",
             None if not enough else not first_wet,
-            first_wet or "within tolerance, or dry on every rung",
-            FIRST_WET_TOL_M,
+            gaps_first or {"sites wet on any rung": 0},
+            f"absolute value at most {FIRST_WET_TOL_M}",
+            unit="m",
+            figures=("transfer_all.png",),
+            note="; ".join(first_wet) if first_wet else "",
         ),
         Check(
             "no site wet at the lowest rung",
             "plan's stop: a substation wet below 1.5 m, by the "
             "requirement's depth (level at the site less the site's ground level)",
             None if b.LADDER_M[0] not in done else not low_wet,
-            low_wet or "none",
-            "none",
+            len(low_wet),
+            0,
+            unit=f"sites wet at the {b.LADDER_M[0]:g} m rung",
+            figures=("transfer_all.png",),
+            note=", ".join(low_wet),
         ),
     ]
     replay = cache / run_levels.RUNS / "sandy_replay"
@@ -274,7 +291,8 @@ def main() -> int:
                 "peaks (0.062 m) within 0.10 m (plan C3)",
                 all(abs(g) <= REPLAY_TOL_M for g in gaps.values()),
                 gaps,
-                REPLAY_TOL_M,
+                f"absolute value at most {REPLAY_TOL_M}",
+                unit="m",
             )
         )
     else:
@@ -283,8 +301,10 @@ def main() -> int:
                 "3.5 m rung against the Sandy replay",
                 "plan C3",
                 None,
-                "replay or 3.5 m rung not finished",
-                REPLAY_TOL_M,
+                None,
+                f"absolute value at most {REPLAY_TOL_M}",
+                unit="m",
+                note="replay or 3.5 m rung not finished",
             )
         )
     dry_top = [
@@ -324,14 +344,23 @@ def main() -> int:
             "solver not above the bathtub",
             "at each site and rung, SFINCS depth is at most the bathtub's depth + 0.10 m (plan C4)",
             None if not done else all(v <= BATHTUB_TOL_M for v in over.values()),
-            over or "no rung run yet",
-            BATHTUB_TOL_M,
-            note=("flagged above 0.2 m: " + ", ".join(flagged)) if flagged else "",
+            over or None,
+            f"at most {BATHTUB_TOL_M}",
+            unit="m",
+            figures=("transfer_all.png",),
+            note=("flagged above 0.2 m: " + ", ".join(flagged))
+            if flagged
+            else ("" if done else "no rung run yet"),
         ),
     ]
     v3 = Record(id="c3", stage="C3", title="", checks=checks3).passed
     v4 = Record(id="c4", stage="C4", title="", checks=checks4).passed
-    figs = figure(rows, word(v3), word(v4), done)
+    figs = figure(
+        rows,
+        verdict_caption(checks3, width=190, label="Verdict C3")
+        + verdict_caption(checks4, width=190, label="Verdict C4"),
+        done,
+    )
     table = {
         "columns": list(sites.TRANSFER_COLUMNS),
         "rows": [[r[c] for c in sites.TRANSFER_COLUMNS] for r in rows if r["LocNumber"] in NAMED],

@@ -5,6 +5,7 @@
 // F11 first part: there is no storm player yet (FP2), so "plays one storm" is not checked.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { aboutChecks } from "./smoke-about.mjs";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const [S, URL = "http://127.0.0.1:8770/flood/"] = process.argv.slice(2);
@@ -61,8 +62,11 @@ await shot("flood-1440");
 // Demo 1 opening: two asset classes, both schematics loaded, numbers equal to page.json
 const A = data.assets;
 check("the asset-classes section comes before the lead-asset card, with a nav link", await ev("(() => { const a = document.getElementById('assets'), c = document.getElementById('card'); return !!a && !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('nav.jump a[href=\"#assets\"]'); })()"));
+// the schematics load lazily; since the answer-first opening (design step 3) they sit below the first screen
+await ev("document.getElementById('assets').scrollIntoView()"); await sleep(1500);
 const imgs = await ev("[...document.querySelectorAll('#assets figure.schematic img')].map((i) => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])");
 check("both schematics are on the page and load", imgs.length === 2 && imgs.every(([, ok]) => ok) && imgs[0][0] === A.schematics.files.substation.svg && imgs[1][0] === A.schematics.files.building.svg, imgs);
+await ev("window.scrollTo(0, 0)"); await sleep(300);
 check("each schematic caption is the generated one, marked not to scale", await ev(`['fig-sub-schematic','fig-bld-schematic'].every((id, i) => { const t = document.querySelector('#' + id + ' figcaption').textContent; return t.includes(${JSON.stringify(A.schematics.captions.substation.slice(0, 60))}) || t.includes(${JSON.stringify(A.schematics.captions.building.slice(0, 60))}); }) && [...document.querySelectorAll('#assets figure.schematic figcaption')].every((f) => /not to scale/.test(f.textContent))`));
 check("class counts equal page.json", (await ev("+document.querySelector('#class-substations .count').dataset.n")) === A.substations.in_sums && (await ev("+document.querySelector('#class-buildings .count').dataset.n")) === A.buildings.in_sums);
 check("one row per building route, counts as in page.json", (await ev("[...document.querySelectorAll('#route-table tbody tr td:nth-child(2)')].map((t) => t.textContent).join('|')")) === A.buildings.routes.map((r) => r.count.toLocaleString("en-US")).join("|"));
@@ -128,6 +132,9 @@ check("the coastal answer is the generated one", (await ev("document.getElementB
 await ev("(async () => { for (const i of document.querySelectorAll('#coastal figure.coastal-fig img')) { i.scrollIntoView(); await new Promise((r) => setTimeout(r, 150)); } })()"); await sleep(800);
 const cfigs = await ev("[...document.querySelectorAll('#coastal figure.coastal-fig img')].map((i) => i.complete && i.naturalWidth > 0)");
 check("every coastal figure loads, with source, verdict and a gallery link", cfigs.length === coastal.figures.length && cfigs.every(Boolean) && (await ev("[...document.querySelectorAll('#coastal figure.coastal-fig figcaption')].every((f) => /Sources: /.test(f.textContent) && /Verdict, stage/.test(f.textContent) && f.querySelector('a[href^=\"tests/#record-\"]'))")), cfigs);
+// conditions behind a verdict: C2's failed ground check, with both numbers, in the checks table
+const c2Ground = /Ground at KIN-504[^:]*: measured 2\.41 m NAVD88, limit 2\.10 ± 0\.30 m NAVD88: fail/;
+check("the coastal checks table shows C2's failed condition with both numbers", c2Ground.test(await ev("document.querySelector('#coastal-checks tr[data-stage=\"C2\"]').textContent")));
 check("one row per coastal stage with its verdict", (await ev("[...document.querySelectorAll('#coastal-checks tbody tr')].map((r) => r.dataset.stage + ':' + r.dataset.verdict).join()")) === coastal.checks.map((c) => `${c.stage}:${c.verdict}`).join());
 check("the coastal limitations and the disclaimer are on the page", (await ev("document.querySelectorAll('#coastal-limits li').length")) === coastal.limitations.length && (await ev("document.getElementById('coastal-disclaimer').textContent")) === coastal.disclaimer);
 await ev("document.getElementById('coastal').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-coastal.png`, Buffer.from(s.result.data, "base64")); }
@@ -149,9 +156,15 @@ await ev("document.getElementById('assets').scrollIntoView({ behavior: 'instant'
 check("the coastal section fits at phone width", await ev("[...document.querySelectorAll('#coastal, #coastal img, #coastal .sandy-item, #coastal-table')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
 for (const [id, name] of [["coastal", "flood-390-coastal"], ["coastal-table", "flood-390-coastal-table"], ["coastal-sandy-items", "flood-390-coastal-sandy"]]) { await ev(`document.getElementById('${id}').scrollIntoView({ behavior: 'instant' })`); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); }
 if (A.comparison) { await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-comparison.png`, Buffer.from(s.result.data, "base64")); }
+await aboutChecks({ ev, send, check, sleep, size, open, shot, URL, S });
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);
 check("the test gallery opens and shows the FP10 record", await ev("!!document.getElementById('record-f11-rerun')"));
+check("the gallery's C2 card lists its failed condition first, with both numbers", c2Ground.test(await ev("document.querySelector('#record-c2 .conditions li').textContent")));
+await ev("document.getElementById('record-c2').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-c2.png`, Buffer.from(s.result.data, "base64")); }
+await ev("document.getElementById('record-f3-model').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/gallery-f3-model.png`, Buffer.from(s.result.data, "base64")); }
+// a link to a section that is drawn after load must still land on it
+for (const id of ["coastal", "checks"]) { await send("Page.navigate", { url: "about:blank" }); await sleep(200); await send("Page.navigate", { url: URL + "#" + id }); await sleep(3500); const top = await ev(`document.getElementById('${id}').getBoundingClientRect().top`); check(`the address #${id} opens on that section`, top > -40 && top < 160, top); }
 check("no console messages or script errors", messages.length === 0, messages);
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

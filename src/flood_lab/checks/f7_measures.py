@@ -726,8 +726,9 @@ def main(argv: list[str] | None = None) -> int:
             "through CRC: 0 at H - 0.5 mm and at H; the baseline at H + 1 mm and H + 2 mm, every "
             "substation and building curve",
             all(steps_ok.values()),
-            {"curves": len(steps_ok), "failed": [k for k, v in steps_ok.items() if not v]},
-            "0 below, baseline above",
+            {"curves": len(steps_ok), "failed": sum(1 for v in steps_ok.values() if not v)},
+            "0 failed (0 below H, the baseline above)",
+            note=", ".join(k for k, v in steps_ok.items() if not v),
         )
     )
     marked = placeholders_marked(text)
@@ -736,8 +737,11 @@ def main(argv: list[str] | None = None) -> int:
             "every placeholder on the one-pager is marked",
             "each placeholder of the one-pager appears with its tag in the generated text",
             all(marked.values()),
-            marked,
-            "all marked",
+            {"placeholders": len(marked), "marked": sum(1 for v in marked.values() if v)},
+            "marked equals placeholders",
+            note="unmarked: " + ", ".join(k for k, v in marked.items() if not v)
+            if not all(marked.values())
+            else "marked: " + ", ".join(marked),
         )
     )
     p8 = metrics["fm8"]["portfolio"]

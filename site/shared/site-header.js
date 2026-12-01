@@ -1,0 +1,76 @@
+// The one header of every crc-lab page. A page writes
+//   <header class="top" data-project="flood"> <div class="top-right">…page items…</div> </header>
+//   <script src="<root>/shared/site-header.js"></script>
+// right after it (a classic script, so the header is filled before the page draws). This script adds the home link,
+// the project switcher and the current project's pages in front of anything the page put in the header.
+// Projects and their pages are listed once, here. Paths are from the site root; links are written relative to the page.
+(() => {
+  const PROJECTS = [
+    { id: "hail", name: "Texas hail risk", href: "hail/", pages: [] },
+    {
+      id: "validation", name: "Source validation", href: "validation/",
+      pages: [
+        { name: "Assessments", href: "validation/" },
+        { name: "Data explorer", href: "validation/explore/" },
+        { name: "Method", href: "https://github.com/shlyakh/crc-lab/blob/main/docs/validation/method.md" },
+        { name: "Inventory as text", href: "https://github.com/shlyakh/crc-lab/blob/main/docs/validation/inventory.md" },
+      ],
+    },
+    {
+      id: "flood", name: "Brooklyn flood", href: "flood/",
+      pages: [
+        { name: "Analyse", href: "flood/analyse/" },
+        { name: "Loss", href: "flood/" },
+        { name: "Triggers", href: "flood/triggers/" },
+        { name: "Test gallery", href: "flood/tests/" },
+        { name: "About", href: "flood/about/" },
+        { name: "Requirements", href: "https://github.com/shlyakh/crc-lab/blob/main/docs/flood/requirements.md" },
+      ],
+    },
+  ];
+
+  const script = document.currentScript;
+  const header = script && script.previousElementSibling;
+  if (!header || header.tagName !== "HEADER") return;
+  const root = new URL("../", script.src).pathname; // site root: this file is <root>/shared/site-header.js
+  const here = new URL("./", location.href).pathname;
+  const segs = (p) => p.split("/").filter(Boolean);
+  const hereSegs = segs(here.slice(root.length));
+  const rel = (target) => {
+    if (/^https?:/.test(target)) return target;
+    const t = segs(target);
+    let i = 0;
+    while (i < t.length && i < hereSegs.length && t[i] === hereSegs[i]) i++;
+    const out = "../".repeat(hereSegs.length - i) + t.slice(i).map((s) => s + "/").join("");
+    return out || "./";
+  };
+  const herePath = hereSegs.map((s) => s + "/").join("");
+  const project = PROJECTS.find((p) => p.id === header.dataset.project);
+  const el = (tag, attrs, text) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  const home = el("a", { class: "home", href: rel(""), "aria-current": herePath === "" ? "page" : null }, "crc-lab");
+  const projects = el("nav", { class: "projects", "aria-label": "Projects" });
+  for (const p of PROJECTS) {
+    projects.append(el("a", { class: "proj", href: rel(p.href), "aria-current": project === p ? "page" : null }, p.name));
+  }
+  const parts = [home, projects];
+  if (project && project.pages.length) {
+    const pages = el("nav", { class: "pages", "aria-label": project.name + " pages" });
+    for (const pg of project.pages) {
+      const ext = /^https?:/.test(pg.href);
+      pages.append(el("a", { href: rel(pg.href), "aria-current": !ext && pg.href === herePath ? "page" : null, target: ext ? "_blank" : null, rel: ext ? "noopener" : null }, pg.name + (ext ? " ↗" : "")));
+    }
+    parts.push(pages);
+  }
+  header.classList.add("site-header");
+  header.prepend(...parts);
+  // Panes below the header are sized from --top; on a phone the header can take two rows.
+  const fit = () => document.documentElement.style.setProperty("--top", header.offsetHeight + "px");
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(header);
+})();

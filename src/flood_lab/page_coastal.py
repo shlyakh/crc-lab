@@ -27,7 +27,8 @@ from typing import Any
 from lab_common.io import write_text_atomic
 
 from . import paths
-from .gallery import load_records
+from .gallery import load_records, ordered_checks
+from .records import condition_line
 
 DATA = paths.SITE / "data" / "coastal"
 OUT = DATA / "section.json"
@@ -638,6 +639,7 @@ def figures_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
                 "alt": f"{f['title']} ({rec['stage']} record figure)",
                 "sources": sources,
                 "verdict": verdict,
+                "conditions": conditions(rec["checks"], Path(f["figure"]).name),
                 "caption": f"Sources: {'; '.join(sources)}. Verdict, stage {rec['stage']}: "
                 f"{verdict}.{transfer} {LABEL} Limit: {f['limit']}",
                 "href": f"tests/#record-{rec['id']}",
@@ -689,21 +691,22 @@ def _phrase(rec: dict[str, Any], c: dict[str, Any]) -> str:
             "lie outside the model square"
         )
     if name.startswith("Bias and RMSE"):
-        n = c["value"]["marks"]
+        n = c["value"].get("marks inside the domain", c["value"].get("marks"))
         return f"with {_word(n)} mark{'s' if n != 1 else ''} inside, bias and RMSE are not judged"
     if name == "ladder rungs run":
-        planned = ", ".join(f"{x:g}" for x in c["threshold"])
+        planned = (
+            c["threshold"].removeprefix("includes ")
+            if isinstance(c["threshold"], str)
+            else ", ".join(f"{x:g}" for x in c["threshold"])
+        )
         if not c["value"]:
             return f"none of the planned solver ladder rungs ({planned} m) has run yet"
         done = ", ".join(f"{x:g}" for x in c["value"])
         return f"{len(c['value'])} of the planned ladder rungs ({planned} m) have run ({done} m)"
     if name == "solver not above the bathtub":
-        return f"the cross-check waits on the solver's ladder ({c['value']})"
+        return "the cross-check waits on the solver's ladder"
     if name == "transfer function from the solver's ladder":
-        return (
-            f"results use the {c['value']} transfer function, not yet the solver's ladder "
-            f"({c['threshold']})"
-        )
+        return f"results do not use the solver's ladder yet ({c['threshold']} needed)"
     return _generic(c)
 
 
@@ -736,6 +739,20 @@ def reason(rec: dict[str, Any]) -> str:
     return text[0].upper() + text[1:] + "."
 
 
+def conditions(checks: list[dict[str, Any]], figure: str = "") -> dict[str, list[str]]:
+    """Condition lines (``records.condition_line``) of a record: ``open`` the failed and not
+    judged, in full; ``passed`` the passed ones, shown folded. For a figure, ``passed`` keeps the
+    checks that name it (by file name) when any does."""
+    ordered = ordered_checks(checks)
+    passed = [c for c in ordered if c["passed"] is True]
+    if figure and any(figure in (c.get("figures") or ()) for c in checks):
+        passed = [c for c in passed if figure in (c.get("figures") or ())]
+    return {
+        "open": [condition_line(c) for c in ordered if c["passed"] is not True],
+        "passed": [condition_line(c) for c in passed],
+    }
+
+
 def checks_block(records: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for sid in STAGES:
@@ -760,6 +777,7 @@ def checks_block(records: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
                 "verdict": VERDICT[rec["passed"]] if rec["checks"] else "not judged",
                 "checks": len(rec["checks"]),
                 "reason": reason(rec),
+                "conditions": conditions(rec["checks"]),
                 "href": f"tests/#record-{rec['id']}",
             }
         )
@@ -900,7 +918,79 @@ def limits_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
         }
     )
     out.append({"text": rain_only_line(req), "source": "requirements §2", "refs": []})
+    gauge = gauge_line(root, h)
+    if gauge:
+        out.append(gauge)
+    out.append(RIVER_LINE)
     return out
+
+
+#: why river (fluvial) flooding is not a third hazard in this square
+RIVER_LINE = {
+    "text": "River flooding is not a separate hazard in this study. The East River is a tidal "
+    "strait that connects Long Island Sound with New York Upper Bay, not a river with a flood of "
+    "its own: its high water is storm tide, which this section covers. The gauge record and the "
+    "hazard curves are total still-water levels, so they already hold whatever river flow adds "
+    "at the gauge or the save point. No stream with its own catchment is modelled in the "
+    "square [P]. Not covered: a storm that brings heavy rain and storm tide together, and "
+    "drains that cannot empty against a high river level.",
+    "source": "NOAA, U.S. Coast Pilot 2, Chapter 9 (edition of 29 Nov 2026), on the East River",
+    "refs": [],
+}
+
+
+#: The Battery's annual maxima, hourly record (NOAA CO-OPS 8518750); the years used are those
+#: after the gap of 1922 to 1925
+GAUGE_TABLE = "src/flood_lab/coastal/data/battery_annual_8518750.csv"
+GAUGE_FIRST_YEAR = 1927
+TRANSFER_TABLE = "site/flood/data/coastal/transfer_functions.csv"
+RESULTS_TABLE = "site/flood/data/coastal/substation_coastal_results.csv"
+
+
+def gauge_line(root: Path, h: dict[str, Any]) -> dict[str, Any] | None:
+    """How often the gauge record reached the lead coastal site's ground level, beside what the
+    hazard curves say: the two disagree, and the page's figures follow the curves."""
+    import csv
+
+    table = root / GAUGE_TABLE
+    if not table.exists():
+        return None
+    with table.open() as handle:
+        rows = list(csv.DictReader(x for x in handle if not x.startswith("#")))
+    used = [
+        (int(r["year"]), float(r["max_m"]))
+        for r in rows
+        if int(r["year"]) >= GAUGE_FIRST_YEAR and r["max_m"]
+    ]
+    site = h["sites"][0]
+    with (root / TRANSFER_TABLE).open() as handle:
+        ground = next(
+            float(r["ground_m"])
+            for r in csv.DictReader(handle)
+            if r["LocNumber"] == site["site"] and r["source"] == "sfincs"
+        )
+    with (root / RESULTS_TABLE).open() as handle:
+        p_wet = {
+            r["hazard_source"]: float(r["p_wet"])
+            for r in csv.DictReader(handle)
+            if r["site"] == site["site"] and r["case"] == "unprotected" and r["hazard"] == "coastal"
+        }
+    reached = sorted(x for x in used if x[1] >= ground)
+    below = max((x for x in used if x[1] < ground), key=lambda x: x[1])
+    names = ", ".join(f"{y}, {metres(v)}" for y, v in reached) or "none"
+    return {
+        "text": f"The gauge record and the hazard curves disagree on how often the sea reaches "
+        f"{site['name']}'s ground level ({metres(ground)} NAVD88). In The Battery's hourly record, "
+        f"{used[0][0]} to {used[-1][0]} ({len(used)} years with data, as recorded, not adjusted "
+        f"for the rise in sea level since), the annual maximum reached that level in "
+        f"{len(reached)} of them ({names}); the next highest was {metres(below[1])} ({below[0]}). "
+        f"The hazard curves, built from surge models of synthetic storms, give "
+        f"{one_in(p_wet['central'])} on the central curve and {one_in(p_wet['low'])} on the low "
+        "one. The figures on this page follow the hazard curves.",
+        "source": "NOAA CO-OPS 8518750 hourly heights, retrieved 2026-12-01; "
+        "substation_coastal_results.csv",
+        "refs": [],
+    }
 
 
 # --- notes under the table (items with numbers carry references) -----------------------------

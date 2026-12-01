@@ -32,7 +32,7 @@ from lab_common.io import write_text_atomic
 
 from . import paths
 from .facts import REQUIRED, Source, level_words, load_all, summary
-from .records import OUTCOMES, SCHEMA, TAGS
+from .records import OUTCOMES, SCHEMA, TAGS, condition_line, numeric, stated_limit
 
 REQUIRED_KEYS = (
     "schema",
@@ -53,6 +53,30 @@ CHECK_KEYS = ("name", "rule", "passed", "value", "threshold", "proposed")
 IMAGE = (".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif")
 FRAME = (".html", ".htm")
 NO_NOTE = "No note in the record: the limit of this result is not stated."
+#: above this many passed conditions, a card folds them into a <details>
+FOLD_PASSED = 6
+#: Records exempt from the condition rule (``condition_faults``), with why. Dated 2026-12-01: each
+#: one's check script could not be re-run that day within the limits set for the change (no
+#: solver, no network, no writes into the shared cache, nothing over about ten minutes, no result
+#: number may change), and the numbers its checks lack are not in the record to be restated.
+CONDITION_EXEMPT: dict[str, str] = {
+    "f0-crc-calls": "12 probes of documented crc-sdk 1.0.0 behaviour (raises or not, columns, "
+    "round trips); each verdict is that the call behaves as its documentation reads, and the "
+    "record holds no number that decides it. A re-run would be on crc-sdk 1.1.0.",
+    "f11-rerun": "the page's FP10 card (flood.js, section #rerun) prints this record's 'avoided "
+    "loss agrees with F7' value entry 'mode' (a word); moving it to the note would change the "
+    "page during the demos. Its other checks are numeric.",
+    "f1-terrain": "'the three bands of the 5 m grid are in order' is recorded as true/false only; "
+    "the count of cells out of order is not in the record and the script ran on crc-sdk 1.0.0.",
+    "second-reader-floodnet-flood-events": "the three deliberate-fault checks recorded no count of "
+    "differing rows; the script (f2_sources, crc-sdk 1.0.0) also rewrites a file in the shared "
+    "cache and site data.",
+    "second-reader-floodnet-sensors": "the two deliberate-fault checks recorded no count of "
+    "differing rows; same script and limits as second-reader-floodnet-flood-events.",
+    "second-reader-groundsource": "the checksum check compares two MD5 strings, and the three "
+    "deliberate-fault checks recorded no count of differing rows; same script and limits as "
+    "second-reader-floodnet-flood-events.",
+}
 SHORT = {
     "identifier": "id",
     "address": "address",
@@ -148,6 +172,33 @@ def record_faults(document: Any, name: str) -> list[str]:
     return faults
 
 
+def condition_faults(document: dict[str, Any], name: str) -> list[str]:
+    """Checks that show a verdict without the condition behind it.
+
+    A judged check (passed true or false) needs a numeric value (a number, or a list or mapping
+    of numbers) and a stated limit (a number, range or short statement); a check that was not
+    judged needs its reason in ``note`` or ``threshold``. Records in ``CONDITION_EXEMPT`` are
+    skipped (see there).
+    """
+    if document.get("id") in CONDITION_EXEMPT:
+        return []
+    faults = []
+    for check in document.get("checks", []):
+        label = f"{name}: check {check.get('name')!r}"
+        if check.get("passed") is None:
+            threshold = check.get("threshold")
+            if not str(check.get("note") or "").strip() and not (
+                isinstance(threshold, str) and threshold.strip()
+            ):
+                faults.append(f"{label} is not judged and says not why (note or threshold)")
+            continue
+        if not numeric(check.get("value")):
+            faults.append(f"{label} is judged without a numeric value")
+        if not stated_limit(check.get("threshold")):
+            faults.append(f"{label} is judged without a stated limit")
+    return faults
+
+
 def load_records(folder: Path) -> list[dict[str, Any]]:
     """Every record in the folder, by stage then id; a malformed one raises ``ValueError``."""
     if not folder.is_dir():
@@ -220,8 +271,64 @@ def href(url: str) -> str:
     return e(url) if url else "–"
 
 
+def _unit(check: dict[str, Any], shown_value: Any) -> str:
+    """The check's unit after a value or limit that is not text."""
+    if not check.get("unit") or shown_value is None or isinstance(shown_value, str):
+        return ""
+    return f" {e(check['unit'])}"
+
+
 def _caption(text: str, what: str) -> str:
     return f'<p class="caption"><b>{e(what)}.</b> {e(text)}</p>'
+
+
+def ordered_checks(checks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Failed first, then not judged, then passed; the record's order within each."""
+    rank = {False: 0, None: 1, True: 2}
+    return sorted(checks, key=lambda c: rank[c.get("passed")])
+
+
+def _condition_items(checks: list[dict[str, Any]]) -> str:
+    return "".join(
+        f'<li class="c-{"pass" if c["passed"] else "fail" if c["passed"] is False else "none"}">'
+        f"{e(condition_line(c))}</li>"
+        for c in checks
+    )
+
+
+def conditions_block(checks: list[dict[str, Any]]) -> str:
+    """The card's list of conditions: failed, not judged, then passed (folded when many)."""
+    ordered = ordered_checks(checks)
+    open_ = [c for c in ordered if c["passed"] is not True]
+    passed = [c for c in ordered if c["passed"] is True]
+    parts = ['<div class="conditions"><b>Conditions</b>']
+    if open_:
+        parts.append(f'<ul class="cond">{_condition_items(open_)}</ul>')
+    if passed and len(passed) > FOLD_PASSED:
+        parts.append(
+            f'<details class="cond"><summary>{len(passed)} conditions passed</summary>'
+            f'<ul class="cond">{_condition_items(passed)}</ul></details>'
+        )
+    elif passed:
+        parts.append(f'<ul class="cond">{_condition_items(passed)}</ul>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def figure_conditions(checks: list[dict[str, Any]], figure_name: str) -> list[str]:
+    """Condition lines for one figure's caption.
+
+    The checks that name the figure (by file name) when any does; otherwise the record's failed
+    and not-judged conditions and how many passed.
+    """
+    named = [c for c in checks if figure_name in (c.get("figures") or [])]
+    if named:
+        return [condition_line(c) for c in ordered_checks(named)]
+    lines = [condition_line(c) for c in ordered_checks(checks) if c["passed"] is not True]
+    passed = sum(1 for c in checks if c["passed"] is True)
+    if passed:
+        lines.append(f"{passed} condition{'s' if passed != 1 else ''} passed")
+    return lines
 
 
 def record_card(record: dict[str, Any], layout: Layout) -> str:
@@ -234,6 +341,7 @@ def record_card(record: dict[str, Any], layout: Layout) -> str:
         f'<span class="stage">{e(record["stage"])}</span>',
         badge(record["passed"], len(checks)),
         "</header>",
+        conditions_block(checks) if checks else "",
         f'<p class="mute small">Record <code>{e(record["id"])}</code>, written '
         f"{e(record.get('created_at', '–'))}.</p>",
     ]
@@ -250,14 +358,21 @@ def record_card(record: dict[str, Any], layout: Layout) -> str:
             body = f'<img src="{e(address)}" alt="{e(original.name)}" loading="lazy">'
         else:
             body = f'<iframe src="{e(address)}" title="{e(original.name)}" loading="lazy"></iframe>'
+        lines = figure_conditions(checks, original.name) if checks else []
+        listed = (
+            '<ul class="cond">' + "".join(f"<li>{e(line)}</li>" for line in lines) + "</ul>"
+            if lines
+            else ""
+        )
         parts.append(
             f"<figure>{body}<figcaption><b>{e(original.name)}.</b> {e(caption)}"
-            f' <a href="{e(address)}">Open</a></figcaption></figure>'
+            f' <a href="{e(address)}">Open</a>{listed}</figcaption></figure>'
         )
     if checks:
         rows = "".join(
             f'<tr><td class="l">{e(c["name"])}</td><td class="l">{e(c["rule"])}</td>'
-            f"<td>{e(show(c['value']))}</td><td>{e(show(c['threshold']))}"
+            f"<td>{e(show(c['value']))}{_unit(c, c['value'])}</td>"
+            f"<td>{e(show(c['threshold']))}{_unit(c, c['threshold'])}"
             f"{' <span class="proposed">proposed</span>' if c['proposed'] else ''}</td>"
             f"<td>{badge(c['passed'])}</td><td class='l mute'>{e(c.get('note', ''))}</td></tr>"
             for c in checks
@@ -452,17 +567,12 @@ def tiles(records: list[dict[str, Any]], sources: list[Source]) -> str:
 
 STYLE = """
 :root {
-  --ink: #0b0b0b; --ink-2: #52514e; --mute: #898781;
-  --rule: #e1e0d9; --rule-2: #c3c2b7;
-  --page: #f9f9f7; --surface: #fcfcfb; --hover: #f1f0ec;
-  --accent: #1c5cab; --warn: #b45309; --ok: #1f7a4d; --bad: #b42318;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --f-xs: 11px; --f-s: 12px; --f-m: 13px; --f-l: 15px; --f-xl: 20px;
+  /* outcome fills of this page; every other token is in site/shared/tokens.css */
   --o-confirmed: #d9efe2; --o-differs: #f9d9d2; --o-not-checked: #f6e7c8;
   --o-not-applicable: #ebeae5;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: var(--f-m)/1.5 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+body { margin: 0; font: var(--f-m)/1.5 var(--font-ui);
   color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
 code, pre { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -470,12 +580,6 @@ code { background: var(--hover); padding: 0 3px; border-radius: 2px; overflow-wr
 pre { background: var(--surface); border: 1px solid var(--rule); padding: var(--s2);
   overflow: auto; max-height: 420px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mute { color: var(--mute); } .small { font-size: var(--f-s); }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5);
-  padding: var(--s2) var(--s4); border-bottom: 2px solid var(--ink); }
-.brand { display: flex; flex-direction: column; line-height: 1.2; }
-.brand b { font-size: var(--f-l); font-weight: 650; }
-.brand small { font-size: var(--f-xs); color: var(--mute); }
-.top nav { margin-left: auto; display: flex; gap: var(--s4); font-size: var(--f-s); }
 main { max-width: 1120px; margin: 0 auto; padding: var(--s4) var(--s4) 64px; }
 section { margin-top: var(--s5); }
 h1 { font-size: var(--f-xl); font-weight: 650; margin: 0 0 var(--s2); }
@@ -529,6 +633,12 @@ figure { margin: var(--s3) 0; }
 figure img { max-width: 100%; border: 1px solid var(--rule); }
 figure iframe { width: 100%; height: 480px; border: 1px solid var(--rule); background: #fff; }
 figcaption { font-size: var(--f-s); color: var(--ink-2); margin-top: var(--s1); }
+.conditions { margin: var(--s2) 0; font-size: var(--f-s); }
+ul.cond { margin: var(--s1) 0; padding-left: var(--s5); }
+ul.cond li { margin: 1px 0; }
+ul.cond li.c-fail { color: var(--bad); }
+figcaption ul.cond { font-size: var(--f-s); }
+details.cond { margin: var(--s1) 0; }
 ul.notes { margin: var(--s1) 0; padding-left: var(--s5); font-size: var(--f-s); }
 """
 
@@ -548,16 +658,15 @@ def render(layout: Layout) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flood lab: visual tests</title>
+<link rel="stylesheet" href="../../shared/tokens.css">
 <style>{STYLE}</style>
+<link rel="stylesheet" href="../../shared/site-header.css">
 </head>
 <body>
 <!-- generated by python -m flood_lab.gallery from site/flood/tests/records/ and
 src/flood_lab/facts/; do not edit -->
-<header class="top">
-  <div class="brand"><b>Flood Loss &amp; Trigger Lab</b>
-  <small>visual tests, generated from records</small></div>
-  <nav><a href="../../">crc-lab</a></nav>
-</header>
+<header class="top" data-project="flood"></header>
+<script src="../../shared/site-header.js"></script>
 <main>
 <section class="intro">
   <h1>Visual tests and source facts</h1>

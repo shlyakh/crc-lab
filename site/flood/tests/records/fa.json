@@ -1,18 +1,16 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "three components, each with a height, a share and its own CRC impact (FA1)",
-   "note": "",
+   "note": "components: control_house, switchgear, transformers",
    "passed": true,
    "proposed": false,
    "rule": "control house, switchgear, transformers; in each share set (MISO-based, equal thirds) the shares sum to 1; one tabulated impact per component in every table",
    "threshold": "3 components, shares sum to 1 in each set",
+   "unit": "",
    "value": {
-    "components": [
-     "control_house",
-     "switchgear",
-     "transformers"
-    ],
+    "components": 3,
     "share_sums": {
      "equal": 0.9999999999990001,
      "miso": 1.0
@@ -20,23 +18,27 @@
    }
   },
   {
+   "figures": [],
    "name": "whole-asset loss is the value-weighted sum of component losses from CRC (FA2)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "CRC's mean of the site's annual totals equals the sum of CRC's means per component",
    "threshold": 1e-12,
+   "unit": "",
    "value": {
     "max_rel_difference": 0.0
    }
   },
   {
+   "figures": [],
    "name": "FA3 recombination, rule FA-R1: components reproduce the single-curve result",
    "note": "exact by construction for any shares: one shared curve, shares summing to 1",
    "passed": true,
    "proposed": true,
    "rule": "per synthetic year, curve family and share set, |whole - single| / max(single, 1 USD)",
    "threshold": 1e-12,
+   "unit": "",
    "value": {
     "bor|shared|equal": 2.13669517162025e-16,
     "bor|shared|miso": 1.2273519499569906e-16,
@@ -49,12 +51,14 @@
    }
   },
   {
+   "figures": [],
    "name": "FA3 recombination, rule FA-R2 (Hazus Eq. 9-1): the difference and its cause",
    "note": "the difference is not a failure of the prototype: the single curve already assumes switchgear at 3 ft (0.9144 m) and damages from 0 m, and FA-R2 counts that height a second time",
    "passed": true,
    "proposed": false,
    "rule": "whole-asset EAL / single-curve EAL per family and share set; the cause holds when no catalogue depth at the site reaches the switchgear height, so the ratio is 1 - switchgear share of that set (within 1e-12)",
    "threshold": "1 - share of switchgear",
+   "unit": "",
    "value": {
     "explained_ratio": {
      "bor|eq9_1|equal": 0.6666666666666667,
@@ -80,12 +84,14 @@
    }
   },
   {
+   "figures": [],
    "name": "raising all three components equals F7's FM1 for the site (FA4)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "rule FA-R1, raise 0.3 and 0.9 m, four families, mid value: avoided EAL against F7's substation_measures.csv",
    "threshold": 1e-10,
+   "unit": "",
    "value": {
     "bor|0.3": {
      "f7": 10263.9014307,
@@ -122,23 +128,25 @@
    }
   },
   {
+   "figures": [],
    "name": "no one-component measure avoids more than raising the whole site",
-   "note": "",
+   "note": "largest excess of a component raise's avoided EAL over the site raise's; no case above",
    "passed": true,
    "proposed": false,
    "rule": "avoided EAL of each component raise <= that of the site raise, same height, family, rule and share set (allowance 1e-6 USD)",
-   "threshold": "none above",
-   "value": {
-    "cases_above": []
-   }
+   "threshold": 1e-06,
+   "unit": "USD",
+   "value": 0.0
   },
   {
+   "figures": [],
    "name": "the MISO-based shares in the outputs are the ones derived from the unit costs",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "component_shares.shares(MAIN) = shares.json = the shares the composite tables used",
    "threshold": 1e-12,
+   "unit": "",
    "value": {
     "derived": {
      "control_house": 0.3729066917816482,
@@ -158,7 +166,7 @@
    }
   }
  ],
- "created_at": "2026-11-29T00:00:43Z",
+ "created_at": "2026-12-01T12:07:16Z",
  "figures": [
   "docs/flood/figures/fa/fa_curves.png",
   "docs/flood/figures/fa/fa_recombination.png",

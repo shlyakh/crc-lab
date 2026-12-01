@@ -1,33 +1,39 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "FR-7: rain-only figures unchanged",
-   "note": "",
+   "note": "a figure differs when its relative difference exceeds 1e-09",
    "passed": true,
    "proposed": false,
    "rule": "single_asset.run for the four sites equals coastal/data/rain_regression.json (wet share, deepest lead depth, EAL and avoided EAL per family, mid value)",
-   "threshold": 1e-09,
-   "value": "equal"
+   "threshold": 0,
+   "unit": "figures differing",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "rain results on disk unchanged",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check",
-   "threshold": "identical",
+   "threshold": "0 changed",
+   "unit": "files",
    "value": {
-    "changed": [],
+    "changed": 0,
     "files": 17
    }
   },
   {
+   "figures": [],
    "name": "FR-8: combined P(wet), analytic against simulated",
    "note": "coastal draws stratified: one draw per 1/1000 of annual probability, then shuffled: the coastal share of wet years is within 1/1000 of the analytic P(wet); the rest of a gap is the pairing with rain years",
    "passed": true,
    "proposed": false,
    "rule": "1 - (1 - p_rain)(1 - p_coast) against the share of the 1,000 paired years wet from either, every site, case and hazard source (seed 20261130)",
-   "threshold": 0.005,
+   "threshold": "absolute value at most 0.005",
+   "unit": "probability",
    "value": {
     "Farragut protected central": -0.00085,
     "Farragut protected high": -0.00014,
@@ -47,103 +53,133 @@
    }
   },
   {
+   "figures": [],
    "name": "FR-8: combined expected annual loss is the sum",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "combined EAL equals rain EAL + coastal EAL (analytic), and the simulated combined mean equals the simulated rain mean + coastal mean",
    "threshold": 1e-09,
+   "unit": "relative difference",
    "value": {
     "largest_relative": 0.0,
     "simulated": 2.9467712811782093e-16
    }
   },
   {
+   "figures": [],
    "name": "rain years reproduce the rain EAL",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "mean of the 1,000 expanded synthetic years' rain loss equals single_asset's EAL",
    "threshold": 1e-09,
+   "unit": "relative difference",
    "value": 2.0009420110079075e-16
   },
   {
+   "figures": [],
    "name": "run weights whole numbers",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "each catalogue run's weight (years it stands for) is a whole number, so the runs expand to exactly M = 1,000 years",
-   "threshold": "whole",
+   "threshold": "whole weights; years 1000",
+   "unit": "",
    "value": {
     "runs": 150,
     "years": 1000
    }
   },
   {
+   "figures": [],
    "name": "expected annual loss non-negative",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "every row",
    "threshold": 0,
+   "unit": "negative rows of 540",
    "value": 0
   },
   {
+   "figures": [],
    "name": "family low not above family high",
-   "note": "",
+   "note": "largest excess of family low over family high; below 1e-9 USD counts as none",
    "passed": true,
    "proposed": false,
    "rule": "coastal EAL, every site, case, source and value level (the repo has no Williams max family, so the plan's ordering test is low <= high)",
-   "threshold": "low <= high",
-   "value": "ordered"
+   "threshold": 0,
+   "unit": "USD",
+   "value": 0.0
   },
   {
+   "figures": [],
    "name": "protected never loses more than unprotected",
-   "note": "",
+   "note": "largest excess of protected over unprotected; below 1e-9 USD counts as none",
    "passed": true,
    "proposed": false,
    "rule": "Farragut, every source, family and value level",
-   "threshold": "<=",
-   "value": "none"
+   "threshold": 0,
+   "unit": "USD",
+   "value": 0.0
   },
   {
+   "figures": [],
    "name": "raise never raises the loss",
-   "note": "",
+   "note": "largest rise of the loss under the raise; below 1e-9 USD counts as none",
    "passed": true,
    "proposed": false,
    "rule": "coastal, every row",
-   "threshold": "<=",
-   "value": "none"
+   "threshold": 0,
+   "unit": "USD",
+   "value": 0.0
   },
   {
+   "figures": [],
    "name": "avoided loss within its range",
-   "note": "",
+   "note": "tolerance 1e-9 USD",
    "passed": true,
    "proposed": false,
    "rule": "0 <= avoided (no credit beyond the curve's end) <= avoided with full credit <= baseline expected annual loss, every coastal row",
-   "threshold": "<=",
-   "value": "none"
+   "threshold": "lowest at least 0; the two others at most 0",
+   "unit": "USD",
+   "value": {
+    "largest avoided less full-credit avoided": 0.0,
+    "largest full-credit avoided less baseline": 0.0,
+    "lowest avoided": 0.0
+   }
   },
   {
+   "figures": [],
    "name": "break-even 0 where nothing is avoided",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "every row of the long table",
    "threshold": 0,
-   "value": "none"
+   "unit": "rows with break-even not 0, of 114 with nothing avoided",
+   "value": 0
   },
   {
+   "figures": [],
    "name": "transfer function from the solver's ladder",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged",
-   "threshold": "sfincs",
-   "value": "sfincs"
+   "threshold": "5 at every site (2, 3, 3.5, 4, 5 m)",
+   "unit": "cut-line rungs",
+   "value": {
+    "Farragut": 5,
+    "Hudson Avenue": 5,
+    "Plymouth": 5,
+    "S-861227475": 5,
+    "Water Street": 5
+   }
   }
  ],
- "created_at": "2026-12-01T10:49:32Z",
+ "created_at": "2026-12-01T12:22:57Z",
  "figures": [
   "docs/flood/figures/c6/eal_bars.png",
   "docs/flood/figures/c6/break_even.png"

@@ -31,6 +31,8 @@ regen:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.coastal_slide
     uv run --extra flood python -m flood_lab.page2
+    uv run --extra flood python -m flood_lab.page_about
+    uv run --extra flood python -m flood_lab.page_analyse
     uv run python -m data_source_check.build
 
 # Run tools/ci.sh before every push of main from this clone (.githooks/pre-push); undo: git config --unset core.hooksPath
@@ -274,6 +276,13 @@ flood-c7:
     uv run --extra flood python -m flood_lab.page
     uv run --extra flood python -m flood_lab.page2
 
+# Flood lab C8 (optional): parametric cover on The Battery's annual maximum (table rebuilt from the NOAA cache when present), then gallery and both pages
+flood-c8:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c8_parametric
+    uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.page2
+
 # Flood lab coastal: the re-run after the ladder, no solver run (C3 check, C5, C6, then C7 with gallery, page, page2)
 flood-coastal:
     uv run --extra flood --with matplotlib python -m flood_lab.checks.c3_ladder
@@ -388,6 +397,12 @@ flood-f4-queue selection queue:
 flood-f4-batch queue:
     FLOOD_RUNS=data/cache/flood/f4/runs caffeinate -i python3 tools/flood/f3_batch.py {{queue}}
 
+# Flood lab About page (site/flood/about/): its data and the two Mermaid sources, the diagrams drawn as PNG and SVG, copies for the page
+flood-about:
+    uv run --extra flood python -m flood_lab.page_about
+    cd docs/flood/figures/diagrams && for f in about-architecture coastal-stages; do mmdc -i "$f.mmd" -o "$f.png" -w 1400 -s 2 -b white && mmdc -i "$f.mmd" -o "$f.svg" -w 1400 -b white; done
+    uv run --extra flood python -m flood_lab.page_about
+
 # Flood lab: redraw the diagrams (Mermaid sources in docs/flood/figures/diagrams/*.mmd) as PNG
 flood-diagrams:
     cd docs/flood/figures/diagrams && for f in *.mmd; do mmdc -i "$f" -o "${f%.mmd}.png" -s 2 -b white; done
@@ -442,6 +457,10 @@ flood-assets-figures:
 # Flood lab F11b: the Demo 2 page's data (site/flood/data/page2.json) from committed records and F8/F9 outputs
 flood-page2:
     uv run --extra flood python -m flood_lab.page2
+
+# Flood lab, Analyse page (design step 2): one file of the area and substations, one of the buildings
+flood-analyse:
+    uv run --extra flood python -m flood_lab.page_analyse
 
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":

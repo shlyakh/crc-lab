@@ -326,6 +326,15 @@ function rerun() {
 }
 
 // ------------------------------------------------------------------------------------- checks
+// a record's conditions (flood_lab.records.condition_line): failed and not judged in full,
+// passed folded with their count
+function conds(C) {
+  if (!C) return "";
+  const list = (xs) => xs.length ? `<ul class="cond">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const passed = C.passed.length ? `<details class="cond"><summary>${C.passed.length} condition${C.passed.length === 1 ? "" : "s"} passed</summary>${list(C.passed)}</details>` : "";
+  return `${list(C.open)}${passed}`;
+}
+
 function checksSection() {
   const G = D.gallery, n = { pass: 0, fail: 0, "not judged": 0 };
   G.records.forEach((r) => (n[r.verdict] += 1));
@@ -334,8 +343,8 @@ function checksSection() {
   $("gallery-tiles").innerHTML = [["Check records", G.records.length, "one card each in the gallery"], ["Pass", n.pass, "every rule passed", "pass"], ["Not judged", n["not judged"], "a rule waits for a person"], ["Fail", n.fail, "a rule failed", n.fail ? "fail" : ""], ["Sources", G.sources.length, "one row each below"], ["Facts confirmed", confirmed, "identity, licence, fields, coverage read"], ["Values recomputed", recomputed, "read a second time by independent code"]]
     .map(([k, v, note, cls]) => `<div class="tile ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${note}</div></div>`).join("");
   const cards = G.stage_cards.map((id) => G.records.find((r) => r.id === id)).filter(Boolean);
-  $("stage-cards").innerHTML = `Stage cards with figure, numbers, threshold and badge: ${cards.map((r) => `<a href="tests/#record-${esc(r.id)}">${esc(r.stage)}: ${esc(r.title)}</a> (${esc(r.verdict)})`).join("; ")}.`;
-  $("sources-table").innerHTML = `<thead><tr><th class="l">Source</th><th>Stage</th><th>Facts confirmed</th><th>Differ</th><th>Not checked</th><th class="l">Level of check</th></tr></thead><tbody>${G.sources.map((s) => `<tr><td class="l wrap">${esc(s.title)}</td><td>${esc(s.stage)}</td><td>${s.facts.confirmed}</td><td>${s.facts.differs}</td><td>${s.facts["not checked"]}</td><td class="l">${esc(s.level)}${s.second_reader ? ` (${esc(s.second_reader)})` : ""}</td></tr>`).join("")}</tbody>`;
+  $("stage-cards").innerHTML = `<p>Stage cards with figure, numbers, threshold and badge: ${cards.map((r) => `<a href="tests/#record-${esc(r.id)}">${esc(r.stage)}: ${esc(r.title)}</a> (${esc(r.verdict)})`).join("; ")}.</p>${cards.map((r) => conds(r.conditions)).join("")}`;
+  $("sources-table").innerHTML = `<thead><tr><th class="l">Source</th><th>Stage</th><th>Facts confirmed</th><th>Differ</th><th>Not checked</th><th class="l">Level of check</th></tr></thead><tbody>${G.sources.map((s) => `<tr><td class="l wrap">${esc(s.title)}</td><td>${esc(s.stage)}</td><td>${s.facts.confirmed}</td><td>${s.facts.differs}</td><td>${s.facts["not checked"]}</td><td class="l">${esc(s.level)}${s.second_reader ? ` (${esc(s.second_reader)})` : ""}${conds(s.second_reader_conditions)}</td></tr>`).join("")}</tbody>`;
   $("cap-gallery").innerHTML = `<b>Sources and checks.</b> ${esc(D.captions.gallery)}`;
   const F = D.finding, I = F.ida, N = (x) => x.toLocaleString("en-US");
   const dated = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -404,6 +413,15 @@ async function main() {
     state.cost = D.breakeven.default_cost;
     const lead = D.sites[D.lead];
     $("question").textContent = `Should ${lead.name} be raised by ${measureLabel(D.question).replace(/^raise /, "")}?`;
+    // the answer first: one sentence and three figures, all from page.json; the generated caption follows in full
+    const q = D.question, life = D.breakeven.lives[q.split("_")[0]].main, fams = D.families.map((f) => lead.families[f.id]);
+    const be = fams.map((f) => f.measures[q].break_even["0.07|main"]);
+    $("headline").innerHTML = `Against rain alone, the raise pays for itself at ${esc(D.rate_labels["0.07"])} over ${life} years ${P} only if it costs less than <b>${usdRange(be)}</b>, depending on the damage curve.`;
+    $("answer-figs").innerHTML = [
+      ["Expected loss a year", usdRange(fams.map((f) => f.eal)), `today, ${D.families.length} damage curves, mid value ${P}`],
+      ["Break-even cost of the raise", usdRange(be), `${esc(D.rate_labels["0.07"])}, ${life}-year life ${P}`],
+      ["Water at the wall", metres(lead.depth_rp["100"]), `in a 1-in-100-year rain; ${metres(lead.depth_rp["500"])} in a 1-in-500`],
+    ].map(([k, v, n]) => `<div class="fig-tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
     $("answer-text").innerHTML = esc(D.captions.answer).replaceAll("[P]", P);
     $("answer-limit").innerHTML = `<b>Limit.</b> ${esc(D.captions.answer_limit)}`;
     if (!D.draft) { $("draft-badge").hidden = true; $("draft-note").hidden = true; }

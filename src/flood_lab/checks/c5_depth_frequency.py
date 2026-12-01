@@ -27,7 +27,7 @@ from flood_lab import paths
 from flood_lab.checks import f3_model
 from flood_lab.coastal import depth_frequency as df
 from flood_lab.coastal import hazard, sites
-from flood_lab.records import Check, Input, Parameter, Record
+from flood_lab.records import Check, Input, Parameter, Record, verdict_caption
 from flood_lab.risk import coastal_crc
 
 RECORD_ID = "c5"
@@ -75,13 +75,12 @@ def sources_line(band: hazard.HazardBand, transfer_label: str) -> str:
     )
 
 
-def footer_lines(band, transfer_label: str, verdict: str, cases: str) -> list[str]:
+def footer_lines(band, transfer_label: str, verdict: list[str], cases: str) -> list[str]:
+    """``verdict``: the verdict lines with their conditions (``records.verdict_caption``)."""
     return [
         *textwrap.wrap(sources_line(band, transfer_label), 190),
-        *textwrap.wrap(
-            f"Verdict: {verdict}. Cases: {cases}. Screening grade; still water; waves excluded.",
-            190,
-        ),
+        *verdict,
+        *textwrap.wrap(f"Cases: {cases}. Screening grade; still water; waves excluded.", 190),
         "Replacement values and damage curves are placeholders [P]; the curves are not "
         "saltwater-specific.",
         "Rain and coastal treated as independent; the joint tail is understated.",
@@ -131,11 +130,28 @@ def rain_curves() -> tuple[dict[str, list[tuple[float, float]]], str]:
 # --- checks --------------------------------------------------------------------------------------
 
 
+def ladder_check(source: str) -> Check:
+    """Whether the transfer function is the solver's ladder: cut-line rungs run, per site."""
+    solver = df._rungs(TRANSFER).get("sfincs", {})
+    cut = set(df.SOLVER_RUNGS)
+    return Check(
+        "transfer function from the solver's ladder",
+        "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, "
+        "labelled, and this stage is not judged",
+        True if source == "sfincs" else None,
+        {df.SITES.get(loc, loc): len(cut & rungs) for loc, rungs in sorted(solver.items())} or None,
+        f"{len(cut)} at every site ({', '.join(f'{p:g}' for p in sorted(cut))} m)",
+        unit="cut-line rungs",
+        note="" if source == "sfincs" else f"not judged: the {source} transfer function is used",
+    )
+
+
 def run_checks(curves: list[df.DepthCurve], band, source: str) -> tuple[list[Check], dict]:
     rng = np.random.default_rng(READBACK_SEED)
     wet = [c for c in curves if c.status == df.STATUS_WET]
     loaded = sites.load_transfers(TRANSFER, source)
     fr6, readback, rising, beyond, dl = {}, {}, [], [], {}
+    largest_fall, checked = 0.0, 0
     for c in curves:
         key = f"{df.SITES[c.site]} {c.case} {c.hazard_source}"
         tr = df.cases(c.site, loaded[c.site])[c.case]
@@ -143,6 +159,9 @@ def run_checks(curves: list[df.DepthCurve], band, source: str) -> tuple[list[Che
         if c.status == df.STATUS_FLAG:
             continue
         values = np.array(c.values)
+        checked += 1
+        if values.size > 1:
+            largest_fall = max(largest_fall, float(-np.min(np.diff(values))))
         if np.any(np.diff(values) < -1e-12):
             rising.append(key)
         if (
@@ -174,53 +193,59 @@ def run_checks(curves: list[df.DepthCurve], band, source: str) -> tuple[list[Che
             bool(wet) and max(fr6.values()) <= FR6_TOL,
             {"largest": max(fr6.values()) if fr6 else None, "combinations": len(fr6)},
             FR6_TOL,
+            unit="probability",
+            note="largest |difference| over the wet combinations",
         ),
         Check(
             "CRC curve reproduces the composition",
             f"CRC's QuantileCurve read at {READBACK_N} random non-exceedance probabilities "
             "(seeded) equals the transfer function at the hazard level, every wet combination",
             bool(readback) and max(readback.values()) <= READBACK_TOL_M,
-            {"largest_m": max(readback.values()) if readback else None},
+            max(readback.values()) if readback else None,
             READBACK_TOL_M,
+            unit="m",
+            note="largest |difference| over the wet combinations",
         ),
         Check(
             "Farragut protected: wet at the design level",
             "where the design level lies above the natural wetting level, P(wet) equals the "
             "hazard exceedance at 14.0 ft x 0.3048 = 4.2672 m",
             None if not dl else max(dl.values()) <= FR6_TOL,
-            dl or "no wet protected combination",
+            dl or None,
             FR6_TOL,
+            unit="probability",
+            note="" if dl else "not judged: no wet protected combination",
         ),
         Check(
             "depth does not fall as the return period rises",
             "every combination's knots",
             not rising,
-            rising or "all",
-            "non-decreasing",
+            max(largest_fall, 0.0),
+            0,
+            unit="m",
+            note=f"largest fall in depth between knots over {checked} combinations; a fall "
+            "below 1e-12 m counts as none" + (": " + ", ".join(rising) if rising else ""),
         ),
         Check(
             "nothing beyond the cap or the ladder",
             "last knot at or below 1000 years and its depth at most the depth at the top rung",
             not beyond,
-            beyond or "none",
-            "none",
+            len(beyond),
+            0,
+            unit=f"combinations of {checked}",
+            note=", ".join(beyond),
         ),
         Check(
             "no wetting level below a hazard curve",
             "a combination whose wetting level lies below the curve's lowest level is flagged "
             "and has no number (a stop for the owner, not a failure of the code)",
             True if not flagged else None,
-            flagged or "none",
-            "none",
+            len(flagged),
+            0,
+            unit=f"combinations of {len(curves)}",
+            note="; ".join(f"{k}: {v}" for k, v in flagged.items()),
         ),
-        Check(
-            "transfer function from the solver's ladder",
-            "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, "
-            "labelled, and this stage is not judged",
-            True if source == "sfincs" else None,
-            source,
-            "sfincs",
-        ),
+        ladder_check(source),
     ]
     return checks, {"fr6": fr6, "readback_m": readback}
 
@@ -379,7 +404,8 @@ def main() -> int:
     )
     rain, rain_note = rain_curves()
     figures = [
-        figure_site(site, curves, band, rain, rain_note, label, verdict) for site in df.SITES
+        figure_site(site, curves, band, rain, rain_note, label, verdict_caption(checks, width=190))
+        for site in df.SITES
     ]
     columns = [
         "site",

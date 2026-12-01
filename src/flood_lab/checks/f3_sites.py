@@ -460,6 +460,8 @@ def main() -> int:
                 "tolerance)",
                 passed=non_decreasing(design),
                 value=design,
+                threshold="non-decreasing",
+                unit="m",
             )
         )
         ida = next(s for s in storms if s["storm"] == "ida_2021")["sites"][loc]

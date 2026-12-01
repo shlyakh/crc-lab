@@ -1,19 +1,8 @@
 /* Texas hail risk explorer: technical light. Thin rules, small caps labels, tabular numbers, colour for data only. */
-:root {
-  --ink: #0b0b0b; --ink-2: #52514e; --mute: #898781;
-  --rule: #e1e0d9; --rule-2: #c3c2b7;
-  --page: #f9f9f7; --surface: #fcfcfb; --hover: #f1f0ec; --sel: #e8eef7;
-  --accent: #1c5cab; --warn: #b45309;
-  /* data: one sequential hue, five ordinal classes (validated), plus the report colour and no-value grey */
-  --c0: #86b6ef; --c1: #5598e7; --c2: #2a78d6; --c3: #1c5cab; --c4: #0d366b;
-  --report: #eb6834; --nodata: #c3c2b7;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --f-xs: 11px; --f-s: 12px; --f-m: 13px; --f-l: 15px; --f-xl: 20px;
-  --top: 44px; --sub: 32px; --tool: 44px;
-}
+:root { --sub: 32px; --tool: 44px; } /* colours, type and spacing: tokens.css */
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { font: var(--f-m)/1.45 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+body { font: var(--f-m)/1.45 var(--font-ui); color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
 .hidden { display: none !important; }
 .num, td, tfoot th { font-variant-numeric: tabular-nums; }
 .mute { color: var(--mute); }
@@ -22,22 +11,13 @@ a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: un
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* header */
-.top { height: var(--top); position: relative; display: flex; align-items: stretch; gap: var(--s5); padding: 0 var(--s4); background: var(--page); }
-.projects { display: flex; align-items: stretch; margin-left: calc(-1 * var(--s4)); }
-.proj { border: 0; border-right: 1px solid var(--rule-2); background: var(--page); padding: 0 var(--s4); cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; color: var(--ink-2); white-space: nowrap; }
-.proj b { font-size: var(--f-l); font-weight: 650; letter-spacing: -.005em; line-height: 1.15; }
-.proj small { font-size: 10.5px; color: var(--mute); line-height: 1.15; }
-.proj:hover { color: var(--ink); }
-.proj[aria-selected="true"], .proj[aria-current="page"] { background: var(--ink); color: #fff; } .proj[aria-selected="true"] small, .proj[aria-current="page"] small { color: #c3c2b7; }
-a.proj, a.proj:hover { text-decoration: none; }
+/* header: site-header.css; the tab bar under it */
+.top-right .btn { margin-left: 0; height: 26px; }
 a.tab { display: flex; align-items: center; text-decoration: none; } a.tab.link::before { content: "‹ "; white-space: pre; }
-.tabs { height: var(--sub); display: flex; align-items: stretch; gap: var(--s1); padding: 0 var(--s4) 0 var(--s2); background: var(--surface); border-bottom: 1px solid var(--rule-2); border-top: 2px solid var(--ink); }
+.tabs { height: var(--sub); display: flex; align-items: stretch; gap: var(--s1); padding: 0 var(--s4) 0 var(--s2); background: var(--surface); border-bottom: 1px solid var(--rule-2); }
 .tab { border: 0; background: none; padding: 0 var(--s3); font-size: var(--f-s); color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
-.top-right .btn { margin-left: 0; height: 26px; }
-.top-right { margin-left: auto; display: flex; align-items: center; gap: var(--s4); font-size: var(--f-s); white-space: nowrap; }
 
 /* panes */
 .pane { height: calc(100% - var(--top) - var(--sub)); }
@@ -177,7 +157,7 @@ table.plain td { border-bottom: 1px solid var(--rule); padding: 6px var(--s3) 6p
 
 @media (max-width: 1279px) {
   #tab-risk { grid-template-columns: 280px minmax(0, 1fr) 300px; }
-  .proj small, #build { display: none; }
+  #build { display: none; }
   .doc .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .col-head input { width: 120px; }
   table.data .offcol { display: none; }
@@ -188,9 +168,4 @@ table.plain td { border-bottom: 1px solid var(--rule); padding: 6px var(--s3) 6p
 @media (max-width: 999px) {
   #tab-risk { grid-template-columns: minmax(0, 1fr) 300px; }
   .col-table { display: none; }
-}
-/* Phone width: the three project links and the Tour button must fit one row. */
-@media (max-width: 640px) {
-  .top { gap: var(--s2); padding-right: var(--s2); } .top-right { gap: var(--s2); }
-  .proj { padding: 0 var(--s2); } .proj b { font-size: var(--f-s); }
 }
