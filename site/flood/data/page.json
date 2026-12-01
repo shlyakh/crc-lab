@@ -1805,6 +1805,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 9,
+    "id": "c9",
+    "stage": "C9",
+    "title": "Building transfer functions: peak still-water level to depth at each building",
+    "verdict": "not judged"
+   },
+   {
     "checks": 7,
     "id": "fa",
     "stage": "FA",

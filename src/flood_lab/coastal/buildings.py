@@ -1,0 +1,270 @@
+"""C9: depth at each building for each ladder rung, and the transfer function per building.
+
+Depth at a building is the rain study's rule D-1, unchanged: the deepest readable 1 m pixel in a
+2 m band around its walls (``hazard.at_assets.building_wall_depths``) on the depth raster that
+``at_assets.masked_depth`` makes from a run's ``zsmax.tif``. A coastal run is read exactly as a
+rain run is (same model, same grid, same masks: cells mostly under roofs and cells holding water
+from the start are not read). Coastal and rain depths at a building are therefore the same measure.
+
+* **Transfer function** (plan C9 step 3): from the peak still-water level at the river boundary to
+  depth at the building's walls, linear between rungs.
+* **Dry threshold**: the rain study's, ``catalogue.WET_M`` (0.05 m) [P]. A building is wet at a
+  rung when its depth there is at least that.
+* **Wetting level**: the boundary peak at which the depth first reaches the dry threshold,
+  interpolated between the last dry and the first wet rung. Below it the depth is 0, not the
+  interpolated film. A building dry at the top rung has none.
+* **Below the lowest rung** [P]: a building already wet at the lowest rung keeps that rung's
+  difference between boundary peak and water at its walls, so depth falls one for one with the
+  peak (as ``coastal.sites.Transfer`` does for the substations); its wetting level lies below the
+  lowest rung and is flagged.
+* **Above the top rung**: nothing is extrapolated; the depth is held at the top rung's and the
+  levels so held are counted (plan C9 step 4).
+* **Falls**: a run can give a building slightly less water on a higher rung (the solver's level
+  at a wall moves by millimetres). The function uses the running maximum over the rungs, so it
+  never falls; falls larger than ``FALL_TOL_M`` are counted by the check (plan's limit: none).
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from flood_lab.hazard.catalogue import WET_M
+
+#: the dry threshold, m (the rain study's wet rule, ``catalogue.WET_M``) [P]
+DRY_M = WET_M
+#: a fall of depth between rungs larger than this is counted, m (plan C9's pass rule)
+FALL_TOL_M = 0.01
+#: decimals of a depth in the committed table (millimetres)
+DECIMALS = 3
+#: files a finished ladder run holds (the rain study's ``f4_catalogue.RUN_FILES`` and the record)
+RUN_FILES = ("zsmax.tif", "balance.json", "run_run.json", "spec.json")
+
+
+def column_of(peak_m: float) -> str:
+    return f"depth_m_at_{round(peak_m * 100):03d}"
+
+
+@dataclass(frozen=True)
+class BuildingLadder:
+    """Depth at the walls of every building on every rung (buildings x rungs, metres; NaN for a
+    building whose wall band has no readable pixel)."""
+
+    peaks: np.ndarray
+    depths: np.ndarray
+    ids: tuple[str, ...]
+    dry_m: float = DRY_M
+
+    @classmethod
+    def from_rungs(cls, peaks, depths, ids, dry_m: float = DRY_M) -> BuildingLadder:
+        p = np.asarray(peaks, float)
+        d = np.asarray(depths, float)
+        if d.ndim != 2 or d.shape != (len(ids), p.size):
+            raise ValueError(f"depths {d.shape} for {len(ids)} buildings and {p.size} rungs")
+        if p.size < 1 or np.any(np.diff(p) <= 0):
+            raise ValueError("the rungs' peaks must rise")
+        nan = np.isnan(d)
+        partial = nan.any(axis=1) & ~nan.all(axis=1)
+        if partial.any():
+            first = [ids[i] for i in np.nonzero(partial)[0][:5]]
+            raise ValueError(f"{int(partial.sum())} buildings read at some rungs only: {first}")
+        if np.any(d[~nan] < 0):
+            raise ValueError("a depth below 0")
+        p.setflags(write=False)
+        d.setflags(write=False)
+        return cls(p, d, tuple(str(i) for i in ids), float(dry_m))
+
+    # --- per building --------------------------------------------------------------------------
+
+    def read(self) -> np.ndarray:
+        return ~np.isnan(self.depths).any(axis=1)
+
+    @property
+    def top_m(self) -> float:
+        return float(self.peaks[-1])
+
+    def monotone(self) -> np.ndarray:
+        """The depths as the function uses them: the running maximum over the rungs."""
+        return np.fmax.accumulate(self.depths, axis=1)
+
+    def falls(self, tol_m: float = FALL_TOL_M) -> np.ndarray:
+        """Per building: whether its depth falls by more than ``tol_m`` from one rung's running
+        maximum to a higher rung."""
+        d = self.depths
+        if d.shape[1] < 2:
+            return np.zeros(d.shape[0], bool)
+        drop = self.monotone()[:, :-1] - d[:, 1:]
+        return np.nan_to_num(drop, nan=0.0).max(axis=1) > tol_m
+
+    def largest_fall_m(self) -> np.ndarray:
+        if self.depths.shape[1] < 2:
+            return np.zeros(self.depths.shape[0])
+        drop = self.monotone()[:, :-1] - self.depths[:, 1:]
+        return np.maximum(np.nan_to_num(drop, nan=0.0).max(axis=1), 0.0)
+
+    def first_wet(self) -> np.ndarray:
+        """Index of the first rung at which each building is wet; -1 when dry at the top, or not
+        read."""
+        wet = np.nan_to_num(self.monotone(), nan=0.0) >= self.dry_m
+        return np.where(wet.any(axis=1), wet.argmax(axis=1), -1)
+
+    def wet_at_lowest(self) -> np.ndarray:
+        return self.first_wet() == 0
+
+    def wetting_levels(self) -> np.ndarray:
+        """The boundary peak at which each building's depth reaches the dry threshold; NaN when
+        dry at the top rung or not read."""
+        m = self.monotone()
+        first = self.first_wet()
+        out = np.full(len(self.ids), np.nan)
+        p = self.peaks
+        low = first == 0
+        out[low] = p[0] - (m[low, 0] - self.dry_m)
+        mid = first > 0
+        j = np.nonzero(mid)[0]
+        k = first[mid]
+        d0, d1 = m[j, k - 1], m[j, k]
+        out[mid] = p[k - 1] + (self.dry_m - d0) / (d1 - d0) * (p[k] - p[k - 1])
+        return out
+
+    def depth(self, peak_m) -> np.ndarray:
+        """Depth at every building for boundary peak(s) ``peak_m``: shape (buildings,) for one
+        peak, (buildings, peaks) for several. Held at the top rung above it."""
+        scalar = np.ndim(peak_m) == 0
+        x = np.atleast_1d(np.asarray(peak_m, float))
+        m = self.monotone()
+        p = self.peaks
+        xc = np.minimum(x, p[-1])
+        if p.size == 1:
+            inside = np.repeat(m[:, :1], x.size, axis=1)
+        else:
+            k = np.clip(np.searchsorted(p, xc, side="right") - 1, 0, p.size - 2)
+            w = np.clip((xc - p[k]) / (p[k + 1] - p[k]), 0.0, 1.0)
+            inside = m[:, k] + w * (m[:, k + 1] - m[:, k])
+        below = m[:, :1] - (p[0] - xc)[None, :]
+        d = np.where((xc < p[0])[None, :], below, inside)
+        wl = self.wetting_levels()[:, None]
+        d = np.where(np.isnan(wl), np.where(self.read()[:, None], 0.0, np.nan), d)
+        d = np.where(np.isfinite(wl) & (x[None, :] < wl), 0.0, d)
+        return d[:, 0] if scalar else d
+
+    def above_top(self, levels) -> int:
+        """How many of ``levels`` lie above the top rung (each is held at it)."""
+        return int((np.asarray(levels, float) > self.top_m + 1e-9).sum())
+
+    def wet_counts(self) -> np.ndarray:
+        """Buildings wet at each rung (raw depths, the dry threshold)."""
+        return (np.nan_to_num(self.depths, nan=0.0) >= self.dry_m).sum(axis=0)
+
+
+# --- the committed table ----------------------------------------------------------------------
+
+
+def _fmt(v: float) -> str:
+    if v is None or not np.isfinite(v):
+        return ""
+    r = round(float(v), DECIMALS)
+    return "0" if r == 0 else f"{r:.{DECIMALS}f}"
+
+
+def table_text(ladder: BuildingLadder, doitt_ids, extra: dict[str, np.ndarray]) -> str:
+    """One row per building: its id, footprint, whether it is read, depth at each rung (raw, as
+    the run gave it), the wetting level, whether it lies below the lowest rung, the largest fall,
+    then ``extra`` columns (each one value per building). Sorted by LocNumber."""
+    wl = ladder.wetting_levels()
+    low = ladder.wet_at_lowest()
+    fall = ladder.largest_fall_m()
+    read = ladder.read()
+    head = ["LocNumber", "doitt_id", "read"] + [column_of(p) for p in ladder.peaks]
+    head += ["wetting_level_m", "wet_at_lowest_rung", "largest_fall_m", *extra]
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(head)
+    for i in sorted(range(len(ladder.ids)), key=lambda j: ladder.ids[j]):
+        row = [ladder.ids[i], doitt_ids[i], str(bool(read[i]))]
+        row += [_fmt(v) for v in ladder.depths[i]]
+        row += [_fmt(wl[i]), str(bool(low[i])), _fmt(fall[i]) if read[i] else ""]
+        row += [_fmt(v[i]) for v in extra.values()]
+        writer.writerow(row)
+    return buffer.getvalue()
+
+
+def read_table_text(text: str, dry_m: float = DRY_M) -> BuildingLadder:
+    rows = list(csv.DictReader(io.StringIO(text)))
+    if not rows:
+        raise ValueError("the table has no rows")
+    cols = [c for c in rows[0] if c.startswith("depth_m_at_")]
+    peaks = [int(c.rsplit("_", 1)[1]) / 100 for c in cols]
+    depths = [[float(r[c]) if r[c] else np.nan for c in cols] for r in rows]
+    return BuildingLadder.from_rungs(peaks, depths, [r["LocNumber"] for r in rows], dry_m)
+
+
+def load(path: Path, dry_m: float = DRY_M) -> BuildingLadder:
+    """The transfer functions of every building from the committed table."""
+    return read_table_text(Path(path).read_text(encoding="utf-8"), dry_m)
+
+
+# --- reading runs -----------------------------------------------------------------------------
+
+
+def finished(run: Path) -> bool:
+    """A run has finished when its result files are all there and the solver exited cleanly."""
+    if not all((run / n).exists() for n in RUN_FILES):
+        return False
+    record = json.loads((run / "run_run.json").read_text())
+    return record.get("exit_code") == 0 and not record.get("timed_out")
+
+
+def band_labels(shape: tuple[int, int], unreadable: np.ndarray, footprints) -> np.ndarray:
+    """The wall band of every footprint on the 1 m pixels (1-based label, 0 none), by the rule
+    of ``at_assets.building_wall_depths``: ``BAND_M`` around the footprint, outside it, one owner
+    where bands overlap, nothing where ``unreadable`` (under any footprint, or not read)."""
+    from rasterio import features
+
+    from flood_lab.hazard import at_assets as aa
+
+    bands = [g.buffer(aa.BAND_M).difference(g) for g in footprints.geometry]
+    labels = features.rasterize(
+        ((b, i + 1) for i, b in enumerate(bands) if not b.is_empty),
+        out_shape=shape,
+        transform=aa._square_transform(),
+        dtype="int32",
+    )
+    return np.where(unreadable, 0, labels)
+
+
+def band_stats(depth: np.ndarray, labels: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Deepest pixel (NaN when the band has no readable pixel) and pixels at least ``DRY_M`` deep,
+    per footprint."""
+    flat = labels.ravel()
+    best = np.zeros(n + 1)
+    np.maximum.at(best, flat, np.nan_to_num(depth, nan=0.0).ravel())
+    readable = np.bincount(flat, minlength=n + 1)
+    best[readable == 0] = np.nan
+    wet = np.bincount(
+        flat, weights=(np.nan_to_num(depth, nan=0.0) >= DRY_M).ravel(), minlength=n + 1
+    )
+    return best[1:], wet[1:].astype(np.int64)
+
+
+def replay_agreement(
+    rung: np.ndarray, replay: np.ndarray, *, rung_peak_m: float, replay_peak_m: float
+) -> dict:
+    """Plan C9 (as C3): at buildings wet in both, the median of rung depth less replay depth,
+    and that median less the difference of the two boundary peaks."""
+    both = np.isfinite(rung) & np.isfinite(replay) & (rung >= DRY_M) & (replay >= DRY_M)
+    gap = rung[both] - replay[both]
+    med = float(np.median(gap)) if gap.size else float("nan")
+    return {
+        "buildings_wet_in_both": int(both.sum()),
+        "wet_in_rung_only": int((np.nan_to_num(rung) >= DRY_M).sum() - both.sum()),
+        "wet_in_replay_only": int((np.nan_to_num(replay) >= DRY_M).sum() - both.sum()),
+        "peak_gap_m": round(rung_peak_m - replay_peak_m, 4),
+        "median_gap_m": med,
+        "median_gap_less_peak_gap_m": med - (rung_peak_m - replay_peak_m),
+    }
