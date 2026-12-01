@@ -118,6 +118,18 @@ check("the one finding is on the page with its numbers from the record", /One fi
 check("the finding links the F2 report and the gallery card", await ev(`!!document.querySelector('#finding a[href$="${fin.report}"]') && !!document.querySelector('#finding a[href="tests/#record-${fin.record}"]')`));
 check("only the F3 stage card is linked", (await ev("[...document.querySelectorAll('#stage-cards a')].map((a) => a.getAttribute('href')).join()")) === "tests/#record-f3-model");
 check("the limits of requirements §10 are listed", (await ev("document.querySelectorAll('#foot li').length")) === data.limits.length);
+// the coastal section (C7): drawn by coastal.js from data/coastal/section.json
+const coastal = JSON.parse(readFileSync(new globalThis.URL("../site/flood/data/coastal/section.json", import.meta.url)));
+check("the coastal section draws", (await ev("document.body.dataset.coastal")) === "1");
+check("the coastal table has one group per site and case, five rows each", (await ev("document.querySelectorAll('#coastal-table tr.site-row').length")) === coastal.table.groups.length && (await ev("document.querySelectorAll('#coastal-table tr[data-key]').length")) === coastal.table.groups.length * 5);
+check("the coastal answer is the generated one", (await ev("document.getElementById('coastal-answer').textContent")) === coastal.answer.text);
+await ev("(async () => { for (const i of document.querySelectorAll('#coastal figure.coastal-fig img')) { i.scrollIntoView(); await new Promise((r) => setTimeout(r, 150)); } })()"); await sleep(800);
+const cfigs = await ev("[...document.querySelectorAll('#coastal figure.coastal-fig img')].map((i) => i.complete && i.naturalWidth > 0)");
+check("every coastal figure loads, with source, verdict and a gallery link", cfigs.length === coastal.figures.length && cfigs.every(Boolean) && (await ev("[...document.querySelectorAll('#coastal figure.coastal-fig figcaption')].every((f) => /Sources: /.test(f.textContent) && /Verdict, stage/.test(f.textContent) && f.querySelector('a[href^=\"tests/#record-\"]'))")), cfigs);
+check("one row per coastal stage with its verdict", (await ev("[...document.querySelectorAll('#coastal-checks tbody tr')].map((r) => r.dataset.stage + ':' + r.dataset.verdict).join()")) === coastal.checks.map((c) => `${c.stage}:${c.verdict}`).join());
+check("the coastal limitations and the disclaimer are on the page", (await ev("document.querySelectorAll('#coastal-limits li').length")) === coastal.limitations.length && (await ev("document.getElementById('coastal-disclaimer').textContent")) === coastal.disclaimer);
+await ev("document.getElementById('coastal').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-coastal.png`, Buffer.from(s.result.data, "base64")); }
+await ev("document.getElementById('coastal-checks').scrollIntoView()"); await sleep(300); { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-coastal-checks.png`, Buffer.from(s.result.data, "base64")); }
 await ev("document.getElementById('flow').scrollIntoView()"); await sleep(200); await shot("flood-flow");
 await ev("document.getElementById('checks').scrollIntoView()"); await sleep(200); await shot("flood-checks");
 await ev("scrollTo(0, 0)");
@@ -132,6 +144,8 @@ await shot("flood-390");
 check("the asset-classes section and its schematics fit at phone width", await ev("[...document.querySelectorAll('#assets, #assets img, #assets .class-card')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
 await ev("document.getElementById('assets').scrollIntoView({ behavior: 'instant' })"); await sleep(300);
 { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-assets.png`, Buffer.from(s.result.data, "base64")); }
+check("the coastal section fits at phone width", await ev("[...document.querySelectorAll('#coastal, #coastal img, #coastal .sandy-item, #coastal-table')].every((n) => n.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5)"));
+for (const [id, name] of [["coastal", "flood-390-coastal"], ["coastal-table", "flood-390-coastal-table"], ["coastal-sandy-items", "flood-390-coastal-sandy"]]) { await ev(`document.getElementById('${id}').scrollIntoView({ behavior: 'instant' })`); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); }
 if (A.comparison) { await ev("document.getElementById('comparison').scrollIntoView({ behavior: 'instant' })"); await sleep(300); const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/flood-390-comparison.png`, Buffer.from(s.result.data, "base64")); }
 const gallery = URL.replace(/\/?$/, "/") + "tests/";
 await send("Page.navigate", { url: gallery }); await sleep(1200);

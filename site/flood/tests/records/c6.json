@@ -1,0 +1,2407 @@
+{
+ "checks": [
+  {
+   "name": "FR-7: rain-only figures unchanged",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "single_asset.run for the four sites equals coastal/data/rain_regression.json (wet share, deepest lead depth, EAL and avoided EAL per family, mid value)",
+   "threshold": 1e-09,
+   "value": "equal"
+  },
+  {
+   "name": "rain results on disk unchanged",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "SHA-256 of every file under site/flood/data/f6, f7, f11 before and after this check",
+   "threshold": "identical",
+   "value": {
+    "changed": [],
+    "files": 17
+   }
+  },
+  {
+   "name": "FR-8: combined P(wet), analytic against simulated",
+   "note": "coastal draws stratified: one draw per 1/1000 of annual probability, then shuffled: the coastal share of wet years is within 1/1000 of the analytic P(wet); the rest of a gap is the pairing with rain years",
+   "passed": true,
+   "proposed": false,
+   "rule": "1 - (1 - p_rain)(1 - p_coast) against the share of the 1,000 paired years wet from either, every site, case and hazard source (seed 20261130)",
+   "threshold": 0.005,
+   "value": {
+    "Farragut protected central": -0.00085,
+    "Farragut protected high": -0.00014,
+    "Farragut protected low": -0.00021,
+    "Farragut unprotected central": 0.00159,
+    "Farragut unprotected high": 0.00192,
+    "Farragut unprotected low": 0.00045,
+    "Hudson Avenue unprotected central": 0.0,
+    "Hudson Avenue unprotected high": 0.0,
+    "Hudson Avenue unprotected low": 0.0,
+    "Plymouth unprotected central": 0.0,
+    "Plymouth unprotected high": -0.00032,
+    "Plymouth unprotected low": 0.0,
+    "Water Street unprotected central": 0.0,
+    "Water Street unprotected high": 0.0,
+    "Water Street unprotected low": 0.0
+   }
+  },
+  {
+   "name": "FR-8: combined expected annual loss is the sum",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "combined EAL equals rain EAL + coastal EAL (analytic), and the simulated combined mean equals the simulated rain mean + coastal mean",
+   "threshold": 1e-09,
+   "value": {
+    "largest_relative": 0.0,
+    "simulated": 2.4200937871899286e-16
+   }
+  },
+  {
+   "name": "rain years reproduce the rain EAL",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "mean of the 1,000 expanded synthetic years' rain loss equals single_asset's EAL",
+   "threshold": 1e-09,
+   "value": 2.0009420110079075e-16
+  },
+  {
+   "name": "run weights whole numbers",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "each catalogue run's weight (years it stands for) is a whole number, so the runs expand to exactly M = 1,000 years",
+   "threshold": "whole",
+   "value": {
+    "runs": 150,
+    "years": 1000
+   }
+  },
+  {
+   "name": "expected annual loss non-negative",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "every row",
+   "threshold": 0,
+   "value": 0
+  },
+  {
+   "name": "family low not above family high",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "coastal EAL, every site, case, source and value level (the repo has no Williams max family, so the plan's ordering test is low <= high)",
+   "threshold": "low <= high",
+   "value": "ordered"
+  },
+  {
+   "name": "protected never loses more than unprotected",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "Farragut, every source, family and value level",
+   "threshold": "<=",
+   "value": "none"
+  },
+  {
+   "name": "raise never raises the loss",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "coastal, every row",
+   "threshold": "<=",
+   "value": "none"
+  },
+  {
+   "name": "break-even 0 where nothing is avoided",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "every row of the long table",
+   "threshold": 0,
+   "value": "none"
+  },
+  {
+   "name": "transfer function from the solver's ladder",
+   "note": "",
+   "passed": null,
+   "proposed": false,
+   "rule": "the SFINCS ladder has the plan's five cut-line rungs; until then the bathtub is used, labelled, and this stage is not judged",
+   "threshold": "sfincs",
+   "value": "bathtub"
+  }
+ ],
+ "created_at": "2026-12-01T08:16:57Z",
+ "figures": [
+  "docs/flood/figures/c6/eal_bars.png",
+  "docs/flood/figures/c6/break_even.png"
+ ],
+ "id": "c6",
+ "inputs": [
+  {
+   "bytes": 3111,
+   "path": "site/flood/data/coastal/transfer_functions.csv",
+   "sha256": "66a29e9b38687ca5e31f109f91832b9c5dc79fb66c4973e5dc4acd25379fb751",
+   "url": ""
+  },
+  {
+   "bytes": 1232,
+   "path": "src/flood_lab/coastal/data/chs_swl_13850.csv",
+   "sha256": "3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd",
+   "url": ""
+  },
+  {
+   "bytes": 3329,
+   "path": "src/flood_lab/coastal/data/planning_values.toml",
+   "sha256": "bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038",
+   "url": ""
+  },
+  {
+   "bytes": 7308548,
+   "path": "site/flood/data/exposures.csv",
+   "sha256": "899ae8cd0df45ad63fd1d47555f3f1727685fe7cfc53276f1b03498e3f0d5dfc",
+   "url": ""
+  },
+  {
+   "bytes": 1676,
+   "path": "src/flood_lab/coastal/data/rain_regression.json",
+   "sha256": "20af2e25be95fdfd3f631aa08a0ef227633e29d8cf7e02386c19fcfee75f00d5",
+   "url": ""
+  },
+  {
+   "bytes": 85422,
+   "path": "f4/selection.json",
+   "sha256": "a1fbeede2cd01b3f2915243e46731e9966538a33c540258ca7d09b02c39a03f6",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Transfer function used: transfer function: bathtub (solver ladder not finished). Re-run this check when the ladder is in.",
+  "Coastal expected annual loss: CRC's completed depth curve (years rarer than the curve's end held at its end's depth: a lower bound) through each family's impact, times the replacement value [P]. Rain: single_asset.run, unchanged.",
+  "Coastal years: stratified: one draw per 1/1000 of annual probability, then shuffled (u_i = (i + U_i) / 1000, then an independent permutation by the same generator pairs them with the rain years); inverse transform through the hazard curve. The sampling error of the simulated coastal mean is given by the iid formula and by the collapsed-strata estimator (pairs of adjacent strata).",
+  "Combined: P(wet) = 1 - (1 - p_rain)(1 - p_coast); expected annual losses added. Tails from 1,000 paired years (seed 20261130): 1,000 synthetic years: about 10 years lie beyond 1-in-100, so the 1-in-100 figures rest on about ten years each. Separate 1-in-100 losses are never added.",
+  "Rain wet: lead depth at least 0.05 m; coastal wet: depth above 0 by the still-water level less the site's ground level. Rain out-of-service probabilities are read at 1.25 m and 0.5 m from the rain card's exceedance points (the rain study's own Hazus figure, 1.2497 m, is kept in the card).",
+  "Farragut protected: the raise is the wall crest +14.0 to +16.95 ft; rain is taken to gain nothing from it [P], so its combined break-even is the coastal one.",
+  "The simulated coastal mean is reported beside the analytic one with its sampling error; it is not a pass rule.",
+  "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+ ],
+ "numbers": {
+  "coastal_mean_analytic_vs_simulated_mid_central": [
+   {
+    "analytic": 98478.63701053192,
+    "case": "unprotected",
+    "family": "low",
+    "sampling_se_iid_formula": 23853.83866148291,
+    "sampling_se_stratified": 2129.692176391838,
+    "simulated": 98924.34062971303,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 798310.9575894607,
+    "case": "unprotected",
+    "family": "high",
+    "sampling_se_iid_formula": 176650.4430595827,
+    "sampling_se_stratified": 9884.591954762405,
+    "simulated": 800930.8414188124,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 379963.54341305187,
+    "case": "unprotected",
+    "family": "williams_min",
+    "sampling_se_iid_formula": 89873.34549679856,
+    "sampling_se_stratified": 7805.631853307658,
+    "simulated": 382012.07523583446,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 256071.672433017,
+    "case": "unprotected",
+    "family": "bor",
+    "sampling_se_iid_formula": 93725.74776883486,
+    "sampling_se_stratified": 15817.462282458648,
+    "simulated": 260679.17186808857,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 28586.018756296267,
+    "case": "protected",
+    "family": "low",
+    "sampling_se_iid_formula": 16244.966130293522,
+    "sampling_se_stratified": 8540.794726137772,
+    "simulated": 28044.917227520607,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 182679.88533077147,
+    "case": "protected",
+    "family": "high",
+    "sampling_se_iid_formula": 103647.97557373151,
+    "sampling_se_stratified": 56250.979958268865,
+    "simulated": 179428.24155242174,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 107750.6246274001,
+    "case": "protected",
+    "family": "williams_min",
+    "sampling_se_iid_formula": 61279.6518922977,
+    "sampling_se_stratified": 31886.622938507076,
+    "simulated": 105744.3557002986,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 142393.10762509512,
+    "case": "protected",
+    "family": "bor",
+    "sampling_se_iid_formula": 81685.94083086228,
+    "sampling_se_stratified": 40166.702630079926,
+    "simulated": 139952.86755694903,
+    "site": "Farragut"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "low",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Hudson Avenue"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "high",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Hudson Avenue"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "williams_min",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Hudson Avenue"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "bor",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Hudson Avenue"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "low",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Plymouth"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "high",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Plymouth"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "williams_min",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Plymouth"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "bor",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Plymouth"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "low",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Water Street"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "high",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Water Street"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "williams_min",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Water Street"
+   },
+   {
+    "analytic": 0.0,
+    "case": "unprotected",
+    "family": "bor",
+    "sampling_se_iid_formula": 0.0,
+    "sampling_se_stratified": 0.0,
+    "simulated": 0.0,
+    "site": "Water Street"
+   }
+  ],
+  "draw_counts": {
+   "Farragut protected central": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 1
+   },
+   "Farragut protected high": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Farragut protected low": {
+    "below_curve": 9,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Farragut unprotected central": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 1
+   },
+   "Farragut unprotected high": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Farragut unprotected low": {
+    "below_curve": 9,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Hudson Avenue unprotected central": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 1
+   },
+   "Hudson Avenue unprotected high": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Hudson Avenue unprotected low": {
+    "below_curve": 9,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Plymouth unprotected central": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 1
+   },
+   "Plymouth unprotected high": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Plymouth unprotected low": {
+    "below_curve": 9,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Water Street unprotected central": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 1
+   },
+   "Water Street unprotected high": {
+    "below_curve": 0,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   },
+   "Water Street unprotected low": {
+    "below_curve": 9,
+    "below_curve_wet": 0,
+    "beyond_end": 2
+   }
+  },
+  "flags": "none",
+  "seed": 20261130,
+  "simulated_years": 1000,
+  "transfer_function": "transfer function: bathtub (solver ladder not finished)"
+ },
+ "parameters": [
+  {
+   "name": "transfer source",
+   "source": "transfer function: bathtub (solver ladder not finished)",
+   "tag": "I",
+   "value": "bathtub"
+  },
+  {
+   "name": "raise of equipment, m",
+   "source": "requirements 6 item 5",
+   "tag": "P",
+   "value": 0.9
+  },
+  {
+   "name": "raised wall crest, m NAVD88",
+   "source": "requirements 6 item 5: +16.95 ft x 0.3048",
+   "tag": "P",
+   "value": 5.16636
+  },
+  {
+   "name": "discount rate",
+   "source": "fema-bca discount_rate",
+   "tag": "S",
+   "value": 0.07
+  },
+  {
+   "name": "rate sensitivity (not a FEMA rate)",
+   "source": "OMB A-94 2023",
+   "tag": "P",
+   "value": 0.031
+  },
+  {
+   "name": "life FM1 y",
+   "source": "assumption pending Yuri's reading of the BCA Reference Guide Appendix D and P-1037",
+   "tag": "P",
+   "value": [
+    30,
+    15,
+    50
+   ]
+  },
+  {
+   "name": "life FM2 y",
+   "source": "assumption pending Yuri's reading of the BCA Reference Guide Appendix D and P-1037",
+   "tag": "P",
+   "value": [
+    50,
+    30,
+    50
+   ]
+  },
+  {
+   "name": "out-of-service depths, m",
+   "source": "requirements 3",
+   "tag": "P",
+   "value": [
+    1.25,
+    0.5
+   ]
+  },
+  {
+   "name": "pairing seed",
+   "source": "requirements 6 item 9",
+   "tag": "P",
+   "value": 20261130
+  },
+  {
+   "name": "coastal sampling design",
+   "source": "coordinator, 1 Dec 2026",
+   "tag": "I",
+   "value": "stratified: one draw per 1/1000 of annual probability, then shuffled"
+  },
+  {
+   "name": "saltwater factors",
+   "source": "requirements 12.7",
+   "tag": "P",
+   "value": [
+    0.17,
+    0.31,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "name": "stress shift, m",
+   "source": "requirements 6 item 2",
+   "tag": "P",
+   "value": 0.41
+  },
+  {
+   "name": "replacement value",
+   "source": "F6 FD4",
+   "tag": "P",
+   "value": "exposures.csv low/mid/high"
+  }
+ ],
+ "passed": null,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C6",
+ "tables": {
+  "cost_benchmarks": {
+   "final": [
+    "East 13th Street"
+   ],
+   "note": "project totals, nominal",
+   "section": "12.6",
+   "tag": "P",
+   "usd": {
+    "East 13th Street": 188000000.0,
+    "East 36th Street": 7400000.0,
+    "East River": 7300000.0,
+    "Farragut": 5000000.0,
+    "Fresh Kills": 21900000.0,
+    "Goethals": 25600000.0,
+    "Gowanus": 22800000.0,
+    "Rainey": 1000000.0,
+    "Seaport": 8950000.0,
+    "Vernon": 1300000.0
+   }
+  },
+  "headline": [
+   {
+    "cases": {
+     "protected": {
+      "coastal": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 1965131.1523530125,
+        "high": 2521118.750473196,
+        "low": 394508.39241214143,
+        "williams_min": 1487039.0335064381
+       },
+       "depth_100y_m": 0.0,
+       "depth_500y_m": 1.6758630559242724,
+       "eal_mid_usd": {
+        "bor": {
+         "central": 142393.10762509512,
+         "high_source": 588452.193780348,
+         "low_source": 81968.39935799681
+        },
+        "high": {
+         "central": 182679.88533077147,
+         "high_source": 725434.038984539,
+         "low_source": 128380.10986324932
+        },
+        "low": {
+         "central": 28586.018756296267,
+         "high_source": 120260.10534169512,
+         "low_source": 19024.159733872693
+        },
+        "williams_min": {
+         "central": 107750.6246274001,
+         "high_source": 436792.4008375048,
+         "low_source": 70297.6404650625
+        }
+       },
+       "end_bound": [
+        "1000-year cap"
+       ],
+       "measure": "FM2: wall crest +14.0 ft to +16.95 ft NAVD88",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0030536796606381866,
+         "raised": {
+          "below": 0.001
+         }
+        },
+        "1.25": {
+         "baseline": 0.0030536791160550303,
+         "raised": {
+          "below": 0.001
+         }
+        }
+       },
+       "p_wet": 0.0030536800236935064,
+       "p_wet_text": "0.00305368",
+       "status": "wet",
+       "t_end_y": 1000.0,
+       "t_wet_y": 327.4737340654551,
+       "wetting_level_m": 4.2672
+      },
+      "combined": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 1965131.1523530125,
+        "high": 2521118.7504731957,
+        "low": 394508.39241214143,
+        "williams_min": 1487039.0335064384
+       },
+       "depth_100y_m": null,
+       "depth_500y_m": null,
+       "depth_note": "depths not combined: rain and coastal are different measures",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 160856.71000027968,
+         "high_source": 606915.7961555326,
+         "low_source": 100432.00173318136
+        },
+        "high": {
+         "central": 1029386.5884059446,
+         "high_source": 1572140.7420597123,
+         "low_source": 975086.8129384225
+        },
+        "low": {
+         "central": 110050.33048451958,
+         "high_source": 201724.41706991842,
+         "low_source": 100488.471462096
+        },
+        "williams_min": {
+         "central": 455372.14495151816,
+         "high_source": 784413.9211616229,
+         "low_source": 417919.16078918055
+        }
+       },
+       "measure": "FM2: wall crest +14.0 ft to +16.95 ft NAVD88; rain: no benefit from a wall [P]",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0030536796606381866,
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        },
+        "1.25": {
+         "baseline": 0.0030536791160550303,
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        }
+       },
+       "p_wet": 0.06984908346210605,
+       "p_wet_text": "0.0698491"
+      },
+      "rain": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 229115.60226954176,
+        "high": 10506818.348810293,
+        "low": 1010893.9992214827,
+        "williams_min": 4313649.7619749
+       },
+       "depth_100y_m": 0.3179999887943268,
+       "depth_500y_m": 0.4269999861717224,
+       "depth_measure": "lead depth (exceeded on 25 m2 of open ground)",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 18463.602375184553,
+         "high_source": 18463.602375184553,
+         "low_source": 18463.602375184553
+        },
+        "high": {
+         "central": 846706.7030751732,
+         "high_source": 846706.7030751732,
+         "low_source": 846706.7030751732
+        },
+        "low": {
+         "central": 81464.31172822331,
+         "high_source": 81464.31172822331,
+         "low_source": 81464.31172822331
+        },
+        "williams_min": {
+         "central": 347621.520324118,
+         "high_source": 347621.520324118,
+         "low_source": 347621.520324118
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0,
+         "raised": 0.0
+        },
+        "1.25": {
+         "baseline": 0.0,
+         "raised": 0.0
+        }
+       },
+       "p_wet": 0.067,
+       "p_wet_text": "0.067"
+      }
+     },
+     "unprotected": {
+      "coastal": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 2524065.2972224792,
+        "high": 7662118.24074672,
+        "low": 945259.948049907,
+        "williams_min": 3669151.5488646063
+       },
+       "depth_100y_m": 0.5721375424960997,
+       "depth_500y_m": 1.6758630559242724,
+       "eal_mid_usd": {
+        "bor": {
+         "central": 256071.672433017,
+         "high_source": 1129539.0452329344,
+         "low_source": 194304.52210197606
+        },
+        "high": {
+         "central": 798310.9575894607,
+         "high_source": 4142435.804181055,
+         "low_source": 726318.4600673482
+        },
+        "low": {
+         "central": 98478.63701053192,
+         "high_source": 498718.3106544839,
+         "low_source": 87119.05274052575
+        },
+        "williams_min": {
+         "central": 379963.54341305187,
+         "high_source": 1928716.1765890096,
+         "low_source": 335019.1680893199
+        }
+       },
+       "end_bound": [
+        "1000-year cap"
+       ],
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.011389394445414092,
+         "raised": 0.002956637804337414
+        },
+        "1.25": {
+         "baseline": 0.003656844070870524,
+         "raised": 0.0010291530180362995
+        }
+       },
+       "p_wet": 0.030445079183200063,
+       "p_wet_text": "0.0304451",
+       "status": "wet",
+       "t_end_y": 1000.0,
+       "t_wet_y": 32.84603051884363,
+       "wetting_level_m": 2.8900000000000006
+      },
+      "combined": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 2753180.8994920207,
+        "high": 18168936.589557014,
+        "low": 1956153.94727139,
+        "williams_min": 7982801.310839506
+       },
+       "depth_100y_m": null,
+       "depth_500y_m": null,
+       "depth_note": "depths not combined: rain and coastal are different measures",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 274535.27480820153,
+         "high_source": 1148002.647608119,
+         "low_source": 212768.12447716063
+        },
+        "high": {
+         "central": 1645017.6606646338,
+         "high_source": 4989142.5072562285,
+         "low_source": 1573025.1631425214
+        },
+        "low": {
+         "central": 179942.94873875525,
+         "high_source": 580182.6223827072,
+         "low_source": 168583.36446874906
+        },
+        "williams_min": {
+         "central": 727585.0637371698,
+         "high_source": 2276337.696913128,
+         "low_source": 682640.6884134379
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m; rain: the same raise",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.011389394445414092,
+         "raised": 0.002956637804337414
+        },
+        "1.25": {
+         "baseline": 0.003656844070870524,
+         "raised": 0.0010291530180362995
+        }
+       },
+       "p_wet": 0.09540525887792561,
+       "p_wet_text": "0.0954053"
+      },
+      "rain": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 229115.60226954176,
+        "high": 10506818.348810293,
+        "low": 1010893.9992214827,
+        "williams_min": 4313649.7619749
+       },
+       "depth_100y_m": 0.3179999887943268,
+       "depth_500y_m": 0.4269999861717224,
+       "depth_measure": "lead depth (exceeded on 25 m2 of open ground)",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 18463.602375184553,
+         "high_source": 18463.602375184553,
+         "low_source": 18463.602375184553
+        },
+        "high": {
+         "central": 846706.7030751732,
+         "high_source": 846706.7030751732,
+         "low_source": 846706.7030751732
+        },
+        "low": {
+         "central": 81464.31172822331,
+         "high_source": 81464.31172822331,
+         "low_source": 81464.31172822331
+        },
+        "williams_min": {
+         "central": 347621.520324118,
+         "high_source": 347621.520324118,
+         "low_source": 347621.520324118
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0,
+         "raised": 0.0
+        },
+        "1.25": {
+         "baseline": 0.0,
+         "raised": 0.0
+        }
+       },
+       "p_wet": 0.067,
+       "p_wet_text": "0.067"
+      }
+     }
+    },
+    "headline_case": "protected",
+    "name": "Farragut",
+    "site": "S-339711332"
+   },
+   {
+    "cases": {
+     "unprotected": {
+      "coastal": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "depth_100y_m": 0.0,
+       "depth_500y_m": 0.0,
+       "eal_mid_usd": {
+        "bor": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "high": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        }
+       },
+       "end_bound": [
+        "1000-year cap"
+       ],
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        }
+       },
+       "p_wet": {
+        "below": 0.001
+       },
+       "p_wet_text": "<0.001",
+       "status": "dry_to_cap",
+       "t_end_y": 1000.0,
+       "t_wet_y": null,
+       "wetting_level_m": null
+      },
+      "combined": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 128499.73606488502,
+        "high": 2908458.6162799536,
+        "low": 285895.7652550592,
+        "williams_min": 1245701.8316200867
+       },
+       "depth_100y_m": null,
+       "depth_500y_m": null,
+       "depth_note": "depths not combined: rain and coastal are different measures",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 10355.33158159611,
+         "high_source": 10355.33158159611,
+         "low_source": 10355.33158159611
+        },
+        "high": {
+         "central": 234382.2196469044,
+         "high_source": 234382.2196469044,
+         "low_source": 234382.2196469044
+        },
+        "low": {
+         "central": 23039.311500962118,
+         "high_source": 23039.311500962118,
+         "low_source": 23039.311500962118
+        },
+        "williams_min": {
+         "central": 100386.63045746658,
+         "high_source": 100386.63045746658,
+         "low_source": 100386.63045746658
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m; rain: the same raise",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "at_least": 0.002,
+          "below": 0.002998000000000056
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        }
+       },
+       "p_wet": {
+        "at_least": 0.033,
+        "below": 0.03396700000000008
+       },
+       "p_wet_text": "0.033 to <0.03397"
+      },
+      "rain": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 128499.73606488502,
+        "high": 2908458.6162799536,
+        "low": 285895.7652550592,
+        "williams_min": 1245701.8316200867
+       },
+       "depth_100y_m": 0.16599999368190765,
+       "depth_500y_m": 0.503000020980835,
+       "depth_measure": "lead depth (exceeded on 25 m2 of open ground)",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 10355.33158159611,
+         "high_source": 10355.33158159611,
+         "low_source": 10355.33158159611
+        },
+        "high": {
+         "central": 234382.2196469044,
+         "high_source": 234382.2196469044,
+         "low_source": 234382.2196469044
+        },
+        "low": {
+         "central": 23039.311500962118,
+         "high_source": 23039.311500962118,
+         "low_source": 23039.311500962118
+        },
+        "williams_min": {
+         "central": 100386.63045746658,
+         "high_source": 100386.63045746658,
+         "low_source": 100386.63045746658
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.002,
+         "raised": 0.0
+        },
+        "1.25": {
+         "baseline": 0.0,
+         "raised": 0.0
+        }
+       },
+       "p_wet": 0.033,
+       "p_wet_text": "0.033"
+      }
+     }
+    },
+    "headline_case": "unprotected",
+    "name": "Hudson Avenue",
+    "site": "S-383102724"
+   },
+   {
+    "cases": {
+     "unprotected": {
+      "coastal": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "depth_100y_m": 0.0,
+       "depth_500y_m": 0.0,
+       "eal_mid_usd": {
+        "bor": {
+         "central": 0.0,
+         "high_source": 1595.234064404331,
+         "low_source": 0.0
+        },
+        "high": {
+         "central": 0.0,
+         "high_source": 40790.6148707575,
+         "low_source": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high_source": 4006.8371731498837,
+         "low_source": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high_source": 17464.24528897701,
+         "low_source": 0.0
+        }
+       },
+       "end_bound": [
+        "1000-year cap"
+       ],
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        }
+       },
+       "p_wet": {
+        "below": 0.001
+       },
+       "p_wet_text": "<0.001",
+       "status": "dry_to_cap",
+       "t_end_y": 1000.0,
+       "t_wet_y": null,
+       "wetting_level_m": 5.140000000000001
+      },
+      "combined": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 1137.5013974440421,
+        "high": 2296718.7693956913,
+        "low": 225612.879301699,
+        "williams_min": 983325.7006694125
+       },
+       "depth_100y_m": null,
+       "depth_500y_m": null,
+       "depth_note": "depths not combined: rain and coastal are different measures",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 91.66714660887843,
+         "high_source": 1686.9012110132096,
+         "low_source": 91.66714660887843
+        },
+        "high": {
+         "central": 185084.3055020639,
+         "high_source": 225874.9203728214,
+         "low_source": 185084.3055020639
+        },
+        "low": {
+         "central": 18181.33052871034,
+         "high_source": 22188.167701860224,
+         "low_source": 18181.33052871034
+        },
+        "williams_min": {
+         "central": 79242.6816969914,
+         "high_source": 96706.92698596841,
+         "low_source": 79242.6816969914
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m; rain: the same raise",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        }
+       },
+       "p_wet": {
+        "at_least": 0.04200000000000001,
+        "below": 0.04295800000000005
+       },
+       "p_wet_text": "0.042 to <0.04296"
+      },
+      "rain": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 1137.5013974440421,
+        "high": 2296718.7693956913,
+        "low": 225612.879301699,
+        "williams_min": 983325.7006694125
+       },
+       "depth_100y_m": 0.15199999511241913,
+       "depth_500y_m": 0.1679999977350235,
+       "depth_measure": "lead depth (exceeded on 25 m2 of open ground)",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 91.66714660887843,
+         "high_source": 91.66714660887843,
+         "low_source": 91.66714660887843
+        },
+        "high": {
+         "central": 185084.3055020639,
+         "high_source": 185084.3055020639,
+         "low_source": 185084.3055020639
+        },
+        "low": {
+         "central": 18181.33052871034,
+         "high_source": 18181.33052871034,
+         "low_source": 18181.33052871034
+        },
+        "williams_min": {
+         "central": 79242.6816969914,
+         "high_source": 79242.6816969914,
+         "low_source": 79242.6816969914
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0,
+         "raised": 0.0
+        },
+        "1.25": {
+         "baseline": 0.0,
+         "raised": 0.0
+        }
+       },
+       "p_wet": 0.04200000000000001,
+       "p_wet_text": "0.042"
+      }
+     }
+    },
+    "headline_case": "unprotected",
+    "name": "Plymouth",
+    "site": "S-383110539"
+   },
+   {
+    "cases": {
+     "unprotected": {
+      "coastal": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "depth_100y_m": 0.0,
+       "depth_500y_m": 0.0,
+       "eal_mid_usd": {
+        "bor": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "high": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        }
+       },
+       "end_bound": [
+        "1000-year cap"
+       ],
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "below": 0.001
+         },
+         "raised": {
+          "below": 0.001
+         }
+        }
+       },
+       "p_wet": {
+        "below": 0.001
+       },
+       "p_wet_text": "<0.001",
+       "status": "dry_to_cap",
+       "t_end_y": 1000.0,
+       "t_wet_y": null,
+       "wetting_level_m": null
+      },
+      "combined": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 59977.34760009464,
+        "low": 5891.786750775764,
+        "williams_min": 25678.9242718968
+       },
+       "depth_100y_m": null,
+       "depth_500y_m": null,
+       "depth_note": "depths not combined: rain and coastal are different measures",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "high": {
+         "central": 4833.358735227403,
+         "high_source": 4833.358735227403,
+         "low_source": 4833.358735227403
+        },
+        "low": {
+         "central": 474.7979044994343,
+         "high_source": 474.7979044994343,
+         "low_source": 474.7979044994343
+        },
+        "williams_min": {
+         "central": 2069.3721531063425,
+         "high_source": 2069.3721531063425,
+         "low_source": 2069.3721531063425
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m; rain: the same raise",
+       "out_of_service": {
+        "0.5": {
+         "baseline": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        },
+        "1.25": {
+         "baseline": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         },
+         "raised": {
+          "at_least": 0.0,
+          "below": 0.0010000000000000009
+         }
+        }
+       },
+       "p_wet": {
+        "at_least": 0.002,
+        "below": 0.002998000000000056
+       },
+       "p_wet_text": "0.002 to <0.002998"
+      },
+      "rain": {
+       "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 59977.34760009464,
+        "low": 5891.786750775764,
+        "williams_min": 25678.9242718968
+       },
+       "depth_100y_m": 0.0,
+       "depth_500y_m": 0.05700000002980232,
+       "depth_measure": "lead depth (exceeded on 25 m2 of open ground)",
+       "eal_mid_usd": {
+        "bor": {
+         "central": 0.0,
+         "high_source": 0.0,
+         "low_source": 0.0
+        },
+        "high": {
+         "central": 4833.358735227403,
+         "high_source": 4833.358735227403,
+         "low_source": 4833.358735227403
+        },
+        "low": {
+         "central": 474.7979044994343,
+         "high_source": 474.7979044994343,
+         "low_source": 474.7979044994343
+        },
+        "williams_min": {
+         "central": 2069.3721531063425,
+         "high_source": 2069.3721531063425,
+         "low_source": 2069.3721531063425
+        }
+       },
+       "measure": "FM1: equipment raised 0.9 m",
+       "out_of_service": {
+        "0.5": {
+         "baseline": 0.0,
+         "raised": 0.0
+        },
+        "1.25": {
+         "baseline": 0.0,
+         "raised": 0.0
+        }
+       },
+       "p_wet": 0.002,
+       "p_wet_text": "0.002"
+      }
+     }
+    },
+    "headline_case": "unprotected",
+    "name": "Water Street",
+    "site": "S-250386730"
+   }
+  ],
+  "saltwater": {
+   "default": 0.31,
+   "factors": [
+    0.17,
+    0.31,
+    0.8,
+    1.0
+   ],
+   "note": "rain-case damage x factor, coastal unchanged (requirements 6 item 7)",
+   "rows": [
+    {
+     "case": "unprotected",
+     "combined_x0.17": 112327.57000432989,
+     "combined_x0.31": 123732.57364628115,
+     "combined_x0.8": 163650.08639311057,
+     "combined_x1": 179942.94873875525,
+     "family": "low",
+     "name": "Farragut",
+     "rain_x0.17": 13848.932993797964,
+     "rain_x0.31": 25253.93663574923,
+     "rain_x0.8": 65171.449382578656,
+     "rain_x1": 81464.31172822331,
+     "site": "S-339711332"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 942251.09711224,
+     "combined_x0.31": 1060790.0355427642,
+     "combined_x0.8": 1475676.3200495993,
+     "combined_x1": 1645017.6606646338,
+     "family": "high",
+     "name": "Farragut",
+     "rain_x0.17": 143940.13952277944,
+     "rain_x0.31": 262479.0779533037,
+     "rain_x0.8": 677365.3624601386,
+     "rain_x1": 846706.7030751732,
+     "site": "S-339711332"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 439059.20186815195,
+     "combined_x0.31": 487726.21471352846,
+     "combined_x0.8": 658060.7596723463,
+     "combined_x1": 727585.0637371698,
+     "family": "williams_min",
+     "name": "Farragut",
+     "rain_x0.17": 59095.65845510007,
+     "rain_x0.31": 107762.67130047659,
+     "rain_x0.8": 278097.2162592944,
+     "rain_x1": 347621.520324118,
+     "site": "S-339711332"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 259210.48483679836,
+     "combined_x0.31": 261795.38916932422,
+     "combined_x0.8": 270842.55433316465,
+     "combined_x1": 274535.27480820153,
+     "family": "bor",
+     "name": "Farragut",
+     "rain_x0.17": 3138.812403781374,
+     "rain_x0.31": 5723.716736307211,
+     "rain_x0.8": 14770.881900147644,
+     "rain_x1": 18463.602375184553,
+     "site": "S-339711332"
+    },
+    {
+     "case": "protected",
+     "combined_x0.17": 42434.95175009423,
+     "combined_x0.31": 53839.95539204549,
+     "combined_x0.8": 93757.46813887492,
+     "combined_x1": 110050.33048451958,
+     "family": "low",
+     "name": "Farragut",
+     "rain_x0.17": 13848.932993797964,
+     "rain_x0.31": 25253.93663574923,
+     "rain_x0.8": 65171.449382578656,
+     "rain_x1": 81464.31172822331,
+     "site": "S-339711332"
+    },
+    {
+     "case": "protected",
+     "combined_x0.17": 326620.02485355095,
+     "combined_x0.31": 445158.96328407514,
+     "combined_x0.8": 860045.2477909101,
+     "combined_x1": 1029386.5884059446,
+     "family": "high",
+     "name": "Farragut",
+     "rain_x0.17": 143940.13952277944,
+     "rain_x0.31": 262479.0779533037,
+     "rain_x0.8": 677365.3624601386,
+     "rain_x1": 846706.7030751732,
+     "site": "S-339711332"
+    },
+    {
+     "case": "protected",
+     "combined_x0.17": 166846.28308250016,
+     "combined_x0.31": 215513.2959278767,
+     "combined_x0.8": 385847.8408866945,
+     "combined_x1": 455372.14495151816,
+     "family": "williams_min",
+     "name": "Farragut",
+     "rain_x0.17": 59095.65845510007,
+     "rain_x0.31": 107762.67130047659,
+     "rain_x0.8": 278097.2162592944,
+     "rain_x1": 347621.520324118,
+     "site": "S-339711332"
+    },
+    {
+     "case": "protected",
+     "combined_x0.17": 145531.92002887648,
+     "combined_x0.31": 148116.82436140234,
+     "combined_x0.8": 157163.98952524277,
+     "combined_x1": 160856.71000027968,
+     "family": "bor",
+     "name": "Farragut",
+     "rain_x0.17": 3138.812403781374,
+     "rain_x0.31": 5723.716736307211,
+     "rain_x0.8": 14770.881900147644,
+     "rain_x1": 18463.602375184553,
+     "site": "S-339711332"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 3916.68295516356,
+     "combined_x0.31": 7142.186565298257,
+     "combined_x0.8": 18431.449200769694,
+     "combined_x1": 23039.311500962118,
+     "family": "low",
+     "name": "Hudson Avenue",
+     "rain_x0.17": 3916.68295516356,
+     "rain_x0.31": 7142.186565298257,
+     "rain_x0.8": 18431.449200769694,
+     "rain_x1": 23039.311500962118,
+     "site": "S-383102724"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 39844.97733997375,
+     "combined_x0.31": 72658.48809054037,
+     "combined_x0.8": 187505.77571752353,
+     "combined_x1": 234382.2196469044,
+     "family": "high",
+     "name": "Hudson Avenue",
+     "rain_x0.17": 39844.97733997375,
+     "rain_x0.31": 72658.48809054037,
+     "rain_x0.8": 187505.77571752353,
+     "rain_x1": 234382.2196469044,
+     "site": "S-383102724"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 17065.72717776932,
+     "combined_x0.31": 31119.85544181464,
+     "combined_x0.8": 80309.30436597328,
+     "combined_x1": 100386.63045746658,
+     "family": "williams_min",
+     "name": "Hudson Avenue",
+     "rain_x0.17": 17065.72717776932,
+     "rain_x0.31": 31119.85544181464,
+     "rain_x0.8": 80309.30436597328,
+     "rain_x1": 100386.63045746658,
+     "site": "S-383102724"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 1760.4063688713388,
+     "combined_x0.31": 3210.152790294794,
+     "combined_x0.8": 8284.265265276888,
+     "combined_x1": 10355.33158159611,
+     "family": "bor",
+     "name": "Hudson Avenue",
+     "rain_x0.17": 1760.4063688713388,
+     "rain_x0.31": 3210.152790294794,
+     "rain_x0.8": 8284.265265276888,
+     "rain_x1": 10355.33158159611,
+     "site": "S-383102724"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 3090.8261898807577,
+     "combined_x0.31": 5636.212463900205,
+     "combined_x0.8": 14545.064422968273,
+     "combined_x1": 18181.33052871034,
+     "family": "low",
+     "name": "Plymouth",
+     "rain_x0.17": 3090.8261898807577,
+     "rain_x0.31": 5636.212463900205,
+     "rain_x0.8": 14545.064422968273,
+     "rain_x1": 18181.33052871034,
+     "site": "S-383110539"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 31464.331935350863,
+     "combined_x0.31": 57376.1347056398,
+     "combined_x0.8": 148067.44440165113,
+     "combined_x1": 185084.3055020639,
+     "family": "high",
+     "name": "Plymouth",
+     "rain_x0.17": 31464.331935350863,
+     "rain_x0.31": 57376.1347056398,
+     "rain_x0.8": 148067.44440165113,
+     "rain_x1": 185084.3055020639,
+     "site": "S-383110539"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 13471.25588848854,
+     "combined_x0.31": 24565.231326067336,
+     "combined_x0.8": 63394.14535759313,
+     "combined_x1": 79242.6816969914,
+     "family": "williams_min",
+     "name": "Plymouth",
+     "rain_x0.17": 13471.25588848854,
+     "rain_x0.31": 24565.231326067336,
+     "rain_x0.8": 63394.14535759313,
+     "rain_x1": 79242.6816969914,
+     "site": "S-383110539"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 15.583414923509334,
+     "combined_x0.31": 28.416815448752313,
+     "combined_x0.8": 73.33371728710274,
+     "combined_x1": 91.66714660887843,
+     "family": "bor",
+     "name": "Plymouth",
+     "rain_x0.17": 15.583414923509334,
+     "rain_x0.31": 28.416815448752313,
+     "rain_x0.8": 73.33371728710274,
+     "rain_x1": 91.66714660887843,
+     "site": "S-383110539"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 80.71564376490385,
+     "combined_x0.31": 147.18735039482465,
+     "combined_x0.8": 379.8383235995475,
+     "combined_x1": 474.7979044994343,
+     "family": "low",
+     "name": "Water Street",
+     "rain_x0.17": 80.71564376490385,
+     "rain_x0.31": 147.18735039482465,
+     "rain_x0.8": 379.8383235995475,
+     "rain_x1": 474.7979044994343,
+     "site": "S-250386730"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 821.6709849886585,
+     "combined_x0.31": 1498.3412079204948,
+     "combined_x0.8": 3866.686988181922,
+     "combined_x1": 4833.358735227403,
+     "family": "high",
+     "name": "Water Street",
+     "rain_x0.17": 821.6709849886585,
+     "rain_x0.31": 1498.3412079204948,
+     "rain_x0.8": 3866.686988181922,
+     "rain_x1": 4833.358735227403,
+     "site": "S-250386730"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 351.7932660280782,
+     "combined_x0.31": 641.5053674629662,
+     "combined_x0.8": 1655.497722485074,
+     "combined_x1": 2069.3721531063425,
+     "family": "williams_min",
+     "name": "Water Street",
+     "rain_x0.17": 351.7932660280782,
+     "rain_x0.31": 641.5053674629662,
+     "rain_x0.8": 1655.497722485074,
+     "rain_x1": 2069.3721531063425,
+     "site": "S-250386730"
+    },
+    {
+     "case": "unprotected",
+     "combined_x0.17": 0.0,
+     "combined_x0.31": 0.0,
+     "combined_x0.8": 0.0,
+     "combined_x1": 0.0,
+     "family": "bor",
+     "name": "Water Street",
+     "rain_x0.17": 0.0,
+     "rain_x0.31": 0.0,
+     "rain_x0.8": 0.0,
+     "rain_x1": 0.0,
+     "site": "S-250386730"
+    }
+   ],
+   "tag": "P"
+  },
+  "stress": {
+   "rows": [
+    {
+     "case": "unprotected",
+     "depth_100y_m": 0.8821375424960998,
+     "eal_mid": {
+      "bor": 435014.54947615956,
+      "high": 1516410.9343729916,
+      "low": 184031.92794458385,
+      "williams_min": 710700.8537954328
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "name": "Farragut",
+     "p_wet": 0.06243426435106786,
+     "p_wet_text": "0.06243 (1 in 16 years)",
+     "site": "S-339711332",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0
+    },
+    {
+     "case": "protected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 230933.93684147112,
+      "high": 286862.03238886705,
+      "low": 46954.35045819525,
+      "williams_min": 171955.0598809899
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "name": "Farragut",
+     "p_wet": 0.004737984928857107,
+     "p_wet_text": "0.004738 (1 in 211 years)",
+     "site": "S-339711332",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0
+    },
+    {
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "name": "Hudson Avenue",
+     "p_wet": null,
+     "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "site": "S-383102724",
+     "status": "dry_to_cap",
+     "t_end_note": "",
+     "t_end_y": 1000.0
+    },
+    {
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 87.46822146328333,
+      "high": 11336.55161104667,
+      "low": 1113.5620816643923,
+      "williams_min": 4853.673294549922
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "name": "Plymouth",
+     "p_wet": 0.0013812670599975573,
+     "p_wet_text": "0.001381 (1 in 724 years)",
+     "site": "S-383110539",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0
+    },
+    {
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "name": "Water Street",
+     "p_wet": null,
+     "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "site": "S-250386730",
+     "status": "dry_to_cap",
+     "t_end_note": "",
+     "t_end_y": 1000.0
+    }
+   ]
+  },
+  "tails_mid_central": {
+   "note": "1,000 synthetic years: about 10 years lie beyond 1-in-100, so the 1-in-100 figures rest on about ten years each",
+   "rows": [
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 3921180.4643513532,
+     "coastal_1in50": 1454661.3491366256,
+     "coastal_eal_analytic": 98478.63701053192,
+     "coastal_eal_simulated": 98924.34062971303,
+     "coastal_eal_simulated_se": 23853.83866148291,
+     "coastal_eal_simulated_se_stratified": 2129.692176391838,
+     "combined_1in10": 0.0,
+     "combined_1in100": 3921180.4643513532,
+     "combined_1in50": 2557960.745550184,
+     "combined_eal_simulated": 180388.6523579363,
+     "family": "low",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.09540525887792561,
+     "p_wet_simulated_coastal": 0.031,
+     "p_wet_simulated_combined": 0.097,
+     "rain_1in10": 0.0,
+     "rain_1in100": 2140592.4690691573,
+     "rain_1in50": 1615516.344109607,
+     "rain_eal_years": 81464.31172822333,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 36912255.38593189,
+     "coastal_1in50": 15119612.988532929,
+     "coastal_eal_analytic": 798310.9575894607,
+     "coastal_eal_simulated": 800930.8414188124,
+     "coastal_eal_simulated_se": 176650.4430595827,
+     "coastal_eal_simulated_se_stratified": 9884.591954762405,
+     "combined_1in10": 0.0,
+     "combined_1in100": 36912255.38593189,
+     "combined_1in50": 26586394.280121572,
+     "combined_eal_simulated": 1647637.5444939854,
+     "family": "high",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.09540525887792561,
+     "p_wet_simulated_coastal": 0.031,
+     "p_wet_simulated_combined": 0.097,
+     "rain_1in10": 0.0,
+     "rain_1in100": 22248613.655920714,
+     "rain_1in50": 16791406.749148186,
+     "rain_eal_years": 846706.7030751732,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 15716648.03149268,
+     "coastal_1in50": 6207465.743092699,
+     "coastal_eal_analytic": 379963.54341305187,
+     "coastal_eal_simulated": 382012.07523583446,
+     "coastal_eal_simulated_se": 89873.34549679856,
+     "coastal_eal_simulated_se_stratified": 7805.631853307658,
+     "combined_1in10": 0.0,
+     "combined_1in100": 15716648.03149268,
+     "combined_1in50": 10915235.188319707,
+     "combined_eal_simulated": 729633.5955599525,
+     "family": "williams_min",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.09540525887792561,
+     "p_wet_simulated_coastal": 0.031,
+     "p_wet_simulated_combined": 0.097,
+     "rain_1in10": 0.0,
+     "rain_1in100": 9134328.187181525,
+     "rain_1in50": 6893832.682934741,
+     "rain_eal_years": 347621.520324118,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 4966313.910248152,
+     "coastal_1in50": 93936.43544051252,
+     "coastal_eal_analytic": 256071.672433017,
+     "coastal_eal_simulated": 260679.17186808857,
+     "coastal_eal_simulated_se": 93725.74776883486,
+     "coastal_eal_simulated_se_stratified": 15817.462282458648,
+     "combined_1in10": 0.0,
+     "combined_1in100": 4966313.910248152,
+     "combined_1in50": 1392410.5507573157,
+     "combined_eal_simulated": 279142.77424327313,
+     "family": "bor",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.09540525887792561,
+     "p_wet_simulated_coastal": 0.031,
+     "p_wet_simulated_combined": 0.097,
+     "rain_1in10": 0.0,
+     "rain_1in100": 695723.0454040234,
+     "rain_1in50": 173474.25550877996,
+     "rain_eal_years": 18463.60237518455,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "protected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 28586.018756296267,
+     "coastal_eal_simulated": 28044.917227520607,
+     "coastal_eal_simulated_se": 16244.966130293522,
+     "coastal_eal_simulated_se_stratified": 8540.794726137772,
+     "combined_1in10": 0.0,
+     "combined_1in100": 2180983.0250982847,
+     "combined_1in50": 1689565.4962080184,
+     "combined_eal_simulated": 109509.22895574392,
+     "family": "low",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.06984908346210605,
+     "p_wet_simulated_coastal": 0.003,
+     "p_wet_simulated_combined": 0.069,
+     "rain_1in10": 0.0,
+     "rain_1in100": 2140592.4690691573,
+     "rain_1in50": 1615516.344109607,
+     "rain_eal_years": 81464.31172822333,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "protected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 182679.88533077147,
+     "coastal_eal_simulated": 179428.24155242174,
+     "coastal_eal_simulated_se": 103647.97557373151,
+     "coastal_eal_simulated_se_stratified": 56250.979958268865,
+     "combined_1in10": 0.0,
+     "combined_1in100": 22668399.684751324,
+     "combined_1in50": 17561012.383575443,
+     "combined_eal_simulated": 1026134.9446275949,
+     "family": "high",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.06984908346210605,
+     "p_wet_simulated_coastal": 0.003,
+     "p_wet_simulated_combined": 0.069,
+     "rain_1in10": 0.0,
+     "rain_1in100": 22248613.655920714,
+     "rain_1in50": 16791406.749148186,
+     "rain_eal_years": 846706.7030751732,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "protected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 107750.6246274001,
+     "coastal_eal_simulated": 105744.3557002986,
+     "coastal_eal_simulated_se": 61279.6518922977,
+     "coastal_eal_simulated_se_stratified": 31886.622938507076,
+     "combined_1in10": 0.0,
+     "combined_1in100": 9306674.35737591,
+     "combined_1in50": 7209799.805573496,
+     "combined_eal_simulated": 453365.87602441665,
+     "family": "williams_min",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.06984908346210605,
+     "p_wet_simulated_coastal": 0.003,
+     "p_wet_simulated_combined": 0.069,
+     "rain_1in10": 0.0,
+     "rain_1in100": 9134328.187181525,
+     "rain_1in50": 6893832.682934741,
+     "rain_eal_years": 347621.520324118,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "protected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 142393.10762509512,
+     "coastal_eal_simulated": 139952.86755694903,
+     "coastal_eal_simulated_se": 81685.94083086228,
+     "coastal_eal_simulated_se_stratified": 40166.702630079926,
+     "combined_1in10": 0.0,
+     "combined_1in100": 753151.2467782635,
+     "combined_1in50": 222428.63081058618,
+     "combined_eal_simulated": 158416.4699321336,
+     "family": "bor",
+     "hazard_source": "central",
+     "name": "Farragut",
+     "p_wet_analytic_combined": 0.06984908346210605,
+     "p_wet_simulated_coastal": 0.003,
+     "p_wet_simulated_combined": 0.069,
+     "rain_1in10": 0.0,
+     "rain_1in100": 695723.0454040234,
+     "rain_1in50": 173474.25550877996,
+     "rain_eal_years": 18463.60237518455,
+     "site": "S-339711332",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 679432.1853736276,
+     "combined_1in50": 352005.35376966983,
+     "combined_eal_simulated": 23039.311500962114,
+     "family": "low",
+     "hazard_source": "central",
+     "name": "Hudson Avenue",
+     "p_wet_analytic_combined": 0.033,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.033,
+     "rain_1in10": 0.0,
+     "rain_1in100": 679432.1853736276,
+     "rain_1in50": 352005.35376966983,
+     "rain_eal_years": 23039.311500962114,
+     "site": "S-383102724",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 6916702.731296573,
+     "combined_1in50": 3583352.275497402,
+     "combined_eal_simulated": 234382.2196469044,
+     "family": "high",
+     "hazard_source": "central",
+     "name": "Hudson Avenue",
+     "p_wet_analytic_combined": 0.033,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.033,
+     "rain_1in10": 0.0,
+     "rain_1in100": 6916702.731296573,
+     "rain_1in50": 3583352.275497402,
+     "rain_eal_years": 234382.2196469044,
+     "site": "S-383102724",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 2961342.7861539214,
+     "combined_1in50": 1534189.746694995,
+     "combined_eal_simulated": 100386.63045746657,
+     "family": "williams_min",
+     "hazard_source": "central",
+     "name": "Hudson Avenue",
+     "p_wet_analytic_combined": 0.033,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.033,
+     "rain_1in10": 0.0,
+     "rain_1in100": 2961342.7861539214,
+     "rain_1in50": 1534189.746694995,
+     "rain_eal_years": 100386.63045746657,
+     "site": "S-383102724",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 9331.38373460175,
+     "combined_1in50": 0.0,
+     "combined_eal_simulated": 10355.33158159611,
+     "family": "bor",
+     "hazard_source": "central",
+     "name": "Hudson Avenue",
+     "p_wet_analytic_combined": 0.033,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.033,
+     "rain_1in10": 0.0,
+     "rain_1in100": 9331.38373460175,
+     "rain_1in50": 0.0,
+     "rain_eal_years": 10355.33158159611,
+     "site": "S-383102724",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 622146.4612094057,
+     "combined_1in50": 380656.9484316839,
+     "combined_eal_simulated": 18181.330528710336,
+     "family": "low",
+     "hazard_source": "central",
+     "name": "Plymouth",
+     "p_wet_analytic_combined": 0.042,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.042,
+     "rain_1in10": 0.0,
+     "rain_1in100": 622146.4612094057,
+     "rain_1in50": 380656.9484316839,
+     "rain_eal_years": 18181.330528710336,
+     "site": "S-383110539",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 6333366.393770656,
+     "combined_1in50": 3875020.44426036,
+     "combined_eal_simulated": 185084.30550206386,
+     "family": "high",
+     "hazard_source": "central",
+     "name": "Plymouth",
+     "p_wet_analytic_combined": 0.042,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.042,
+     "rain_1in10": 0.0,
+     "rain_1in100": 6333366.393770656,
+     "rain_1in50": 3875020.44426036,
+     "rain_eal_years": 185084.30550206386,
+     "site": "S-383110539",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 2711591.0009257593,
+     "combined_1in50": 1659065.6393090761,
+     "combined_eal_simulated": 79242.6816969914,
+     "family": "williams_min",
+     "hazard_source": "central",
+     "name": "Plymouth",
+     "p_wet_analytic_combined": 0.042,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.042,
+     "rain_1in10": 0.0,
+     "rain_1in100": 2711591.0009257593,
+     "rain_1in50": 1659065.6393090761,
+     "rain_eal_years": 79242.6816969914,
+     "site": "S-383110539",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 4615.7913342298525,
+     "combined_1in50": 18.712686889075044,
+     "combined_eal_simulated": 91.66714660887843,
+     "family": "bor",
+     "hazard_source": "central",
+     "name": "Plymouth",
+     "p_wet_analytic_combined": 0.042,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.042,
+     "rain_1in10": 0.0,
+     "rain_1in100": 4615.7913342298525,
+     "rain_1in50": 18.712686889075044,
+     "rain_eal_years": 91.66714660887843,
+     "site": "S-383110539",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 0.0,
+     "combined_1in50": 0.0,
+     "combined_eal_simulated": 474.7979044994343,
+     "family": "low",
+     "hazard_source": "central",
+     "name": "Water Street",
+     "p_wet_analytic_combined": 0.002,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.002,
+     "rain_1in10": 0.0,
+     "rain_1in100": 0.0,
+     "rain_1in50": 0.0,
+     "rain_eal_years": 474.7979044994343,
+     "site": "S-250386730",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 0.0,
+     "combined_1in50": 0.0,
+     "combined_eal_simulated": 4833.358735227403,
+     "family": "high",
+     "hazard_source": "central",
+     "name": "Water Street",
+     "p_wet_analytic_combined": 0.002,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.002,
+     "rain_1in10": 0.0,
+     "rain_1in100": 0.0,
+     "rain_1in50": 0.0,
+     "rain_eal_years": 4833.358735227403,
+     "site": "S-250386730",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 0.0,
+     "combined_1in50": 0.0,
+     "combined_eal_simulated": 2069.3721531063425,
+     "family": "williams_min",
+     "hazard_source": "central",
+     "name": "Water Street",
+     "p_wet_analytic_combined": 0.002,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.002,
+     "rain_1in10": 0.0,
+     "rain_1in100": 0.0,
+     "rain_1in50": 0.0,
+     "rain_eal_years": 2069.3721531063425,
+     "site": "S-250386730",
+     "years": 1000
+    },
+    {
+     "below_curve_draws": 0,
+     "below_curve_wet_draws": 0,
+     "beyond_end_draws": 1,
+     "case": "unprotected",
+     "coastal_1in10": 0.0,
+     "coastal_1in100": 0.0,
+     "coastal_1in50": 0.0,
+     "coastal_eal_analytic": 0.0,
+     "coastal_eal_simulated": 0.0,
+     "coastal_eal_simulated_se": 0.0,
+     "coastal_eal_simulated_se_stratified": 0.0,
+     "combined_1in10": 0.0,
+     "combined_1in100": 0.0,
+     "combined_1in50": 0.0,
+     "combined_eal_simulated": 0.0,
+     "family": "bor",
+     "hazard_source": "central",
+     "name": "Water Street",
+     "p_wet_analytic_combined": 0.002,
+     "p_wet_simulated_coastal": 0.0,
+     "p_wet_simulated_combined": 0.002,
+     "rain_1in10": 0.0,
+     "rain_1in100": 0.0,
+     "rain_1in50": 0.0,
+     "rain_eal_years": 0.0,
+     "site": "S-250386730",
+     "years": 1000
+    }
+   ],
+   "sampling": "stratified: one draw per 1/1000 of annual probability, then shuffled",
+   "seed": 20261130
+  }
+ },
+ "title": "Coastal loss, the raise, and the combination with rain"
+}

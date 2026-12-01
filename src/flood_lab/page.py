@@ -835,7 +835,10 @@ def render(root: Path = paths.ROOT) -> str:
 def main() -> int:
     write_text_atomic(OUT, render())
     print(f"Flood page: wrote {OUT.relative_to(paths.ROOT)}")
-    return 0
+    # the coastal section (C7) has its own data file, so this file stays as the rain page had it
+    from . import page_coastal
+
+    return page_coastal.main()
 
 
 if __name__ == "__main__":

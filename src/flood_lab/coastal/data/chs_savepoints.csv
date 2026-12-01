@@ -1,0 +1,6 @@
+save_point,lat,lon,depth_m,msl_to_navd88_m,distance_m,source_files
+13850,40.70406,-73.97524,8.41,-0.0827,106,"CHS-NA_Savepoint_Locations.csv (depth); NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv (lat, lon, key)"
+3567,40.7067,-73.975,7.71,-0.0821,189,"CHS-NA_Savepoint_Locations.csv (depth); NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv (lat, lon, key)"
+4197,40.707441,-73.975885,15.48,-0.084,281,"CHS-NA_Savepoint_Locations.csv (depth); NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv (lat, lon, key)"
+13898,40.73679,-73.96239,9.55,-0.0826,3691,"CHS-NA_Savepoint_Locations.csv (depth); NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv (lat, lon, key)"
+11781,40.6277,-74.0548,15.82,-0.0651,10917,"CHS-NA_Savepoint_Locations.csv (depth); NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv (lat, lon, key)"

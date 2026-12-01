@@ -1,0 +1,652 @@
+{
+ "about": "One entry per downloaded file used or fetched by the coastal stages C0 to C6: address, retrieval time (UTC), vintage, SHA-256 and size of the file as downloaded, licence, station / save point / event / tile id and the stages whose records name it (used_in, through the committed copy where there is one). Datasets of requirements §5 that were not downloaded are listed under not_obtained with the reason; inputs the rain study already holds are under existing, each with its facts file.",
+ "datasets": {
+  "Asset table": {
+   "entries": [
+    "facts/osm-substations"
+   ],
+   "not_obtained": []
+  },
+  "Bathymetry": {
+   "entries": [
+    "cudem/cudem_square.tif"
+   ],
+   "not_obtained": []
+  },
+  "Design levels": {
+   "entries": [],
+   "not_obtained": [
+    "Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222)"
+   ]
+  },
+  "FEMA flood study": {
+   "entries": [],
+   "not_obtained": [
+    "FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS"
+   ]
+  },
+  "Gauge record": {
+   "entries": [
+    "noaa/datums_8516945.json",
+    "noaa/datums_8518750.json",
+    "noaa/ewl_annuals_8518750.json",
+    "noaa/ewl_levels_8518750.json",
+    "noaa/wl6_8516945_20121027_20121031.json",
+    "noaa/wl6_8518750_20121027_20121031.json"
+   ],
+   "not_obtained": []
+  },
+  "Hazard curves": {
+   "entries": [
+    "chs/CHS-NA_Savepoint_Locations.csv",
+    "chs/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP07658_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post0_SP13898_WL_AEP.h5",
+    "chs/CHS-NA_TS_SimB_Post0_SP13898_ADCIRC01_Peaks.h5",
+    "chs/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+    "chs/CHS-NA_CC_SimB_Post0_SP11781_WL_AEP.h5",
+    "chs/CHS-NA_TS_SimB_Post0_SP11781_ADCIRC01_Peaks.h5"
+   ],
+   "not_obtained": []
+  },
+  "Sandy depth grid": {
+   "entries": [
+    "motf/motf_sandy_depth_square.tif"
+   ],
+   "not_obtained": []
+  },
+  "Sandy high-water marks": {
+   "entries": [
+    "usgs_stn/events.json",
+    "usgs_stn/filteredhwms_sandy_NY.json",
+    "usgs_stn/hwms_sandy_raw.json",
+    "usgs_stn/peaks_sandy_NY.json"
+   ],
+   "not_obtained": [
+    "USGS SIR 2015-5036 Table 7; USGS OFR 2013-1043 Table 6"
+   ]
+  }
+ },
+ "entries": [
+  {
+   "bytes": 462215,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_savepoints.csv",
+     "sha256": "41bd8bbf9081638583ffb83e9559cf42ec8afd2ea0c4d49a7e1a1c1b63c96c6f"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_Savepoint_Locations.csv",
+   "id": "chs/CHS-NA_Savepoint_Locations.csv",
+   "ids": {},
+   "label": "USACE CHS / NACCS, CHS-NA_Savepoint_Locations.csv",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:00Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "64472cab80e86fc12d19879f2043f46bbf38ff51b7accd911b489798e26c3ac6",
+   "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/CHS-NA_Savepoint_Locations.csv",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "library file; header 'Depth (m, MSL)'; file of Tue, 18 Apr 2023 19:19:39 GMT"
+  },
+  {
+   "bytes": 613471,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_savepoints.csv",
+     "sha256": "41bd8bbf9081638583ffb83e9559cf42ec8afd2ea0c4d49a7e1a1c1b63c96c6f"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "id": "chs/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "ids": {},
+   "label": "USACE CHS / NACCS, NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:02Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "b5ee1c88a8180b761e9da8b19c9d119054c87071ea56f1e66a880752f40ec84b",
+   "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "library file; columns SavePointID,SP_Latitude,SP_Longitude,MSL_to_NAVD88 (m); file of Thu, 26 Feb 2015 21:20:58 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_swl_13850.csv",
+     "sha256": "3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+   "ids": {
+    "save_point": 13850
+   },
+   "label": "USACE CHS / NACCS, save point 13850",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:06Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "706bc76d2ca2af61feb608fbb0e5067c8b6d755acc2593f126b04790ecaaf8a7",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+   "used_in": [
+    "c1",
+    "c5",
+    "c6"
+   ],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_swl_3567.csv",
+     "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+   "ids": {
+    "save_point": 3567
+   },
+   "label": "USACE CHS / NACCS, save point 3567",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:07Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "05fd1862a9342936cf19f9ffdd375c33beb199a7c640ca70004f8606896f96cc",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 14:57:00 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP07658_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP07658_WL_AEP.h5",
+   "ids": {
+    "save_point": 3567
+   },
+   "label": "USACE CHS / NACCS, save point 3567",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:53:07Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "8e233e53939f1425b646a9ac29c1a7b342ccdc89c88c0c7df48b5a474120f539",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP07658_WL_AEP.h5",
+   "used_in": [],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 15:44:35 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_swl_4197.csv",
+     "sha256": "87915ae4ebbe63806936a51de8baa167b17e1e0544b0184b10a2137e8946b1d9"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+   "ids": {
+    "save_point": 4197
+   },
+   "label": "USACE CHS / NACCS, save point 4197",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:08Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "0c60ab4119be00ed8134dcee2b3d661f0793c6223b5c3d1f225765ca799e005a",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 15:04:16 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_swl_13898.csv",
+     "sha256": "e0ed38e281917310981928318929b18b387f273f236b791d476caa6b2d8fb7b2"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+   "ids": {
+    "save_point": 13898
+   },
+   "label": "USACE CHS / NACCS, save point 13898",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:08Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "b911d8e2d0dd73b58ed75d4e358f6609e422dcf4c44da162e3f87faacbbc6f72",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:35 GMT"
+  },
+  {
+   "bytes": 19304,
+   "committed_copy": [],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post0_SP13898_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post0_SP13898_WL_AEP.h5",
+   "ids": {
+    "save_point": 13898
+   },
+   "label": "USACE CHS / NACCS, save point 13898",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:53:09Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "3ef4d54fbbac184b87d3c67a919556e2ef3956609cab1ad6937eb2b203b9f162",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post0_SP13898_WL_AEP.h5",
+   "used_in": [],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 20 'Base Conditions'; file of Thu, 03 Nov 2016 16:54:36 GMT"
+  },
+  {
+   "bytes": 4400056,
+   "committed_copy": [],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_TS_SimB_Post0_SP13898_ADCIRC01_Peaks.h5",
+   "id": "chs/CHS-NA_TS_SimB_Post0_SP13898_ADCIRC01_Peaks.h5",
+   "ids": {
+    "save_point": 13898
+   },
+   "label": "USACE CHS / NACCS, save point 13898",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:53:17Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "f7b39e287107c752b964185d104f836d1ce52f51e914d49f0fe41aa297336a39",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions/ModelResults/ST_Tropical_Synthetic/ADCIRC/Peaks/CHS-NA_TS_SimB_Post0_SP13898_ADCIRC01_Peaks.h5",
+   "used_in": [],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 20 'Base Conditions'; file of Tue, 02 Jun 2015 13:33:04 GMT"
+  },
+  {
+   "bytes": 19328,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/chs_swl_11781.csv",
+     "sha256": "edf4e437707559dd32fd1a30354483876f1503b30dcff1b6386fb4ee49642480"
+    }
+   ],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+   "ids": {
+    "save_point": 11781
+   },
+   "label": "USACE CHS / NACCS, save point 11781",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "retrieved_utc": "2026-12-01T04:53:18Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "994f26ebbd86f4f7ce8958cd7abbf2b569bb70f1942cfda082630015bf2b4884",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:33:25 GMT"
+  },
+  {
+   "bytes": 19304,
+   "committed_copy": [],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_CC_SimB_Post0_SP11781_WL_AEP.h5",
+   "id": "chs/CHS-NA_CC_SimB_Post0_SP11781_WL_AEP.h5",
+   "ids": {
+    "save_point": 11781
+   },
+   "label": "USACE CHS / NACCS, save point 11781",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:53:19Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "1b24b1ae456c3c4ca175b18e8806ee40d0312728718139acca12befafec4a415",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post0_SP11781_WL_AEP.h5",
+   "used_in": [],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 20 'Base Conditions'; file of Thu, 03 Nov 2016 16:30:34 GMT"
+  },
+  {
+   "bytes": 4408272,
+   "committed_copy": [],
+   "dataset": "Hazard curves",
+   "file": "data/cache/flood/coastal/chs/CHS-NA_TS_SimB_Post0_SP11781_ADCIRC01_Peaks.h5",
+   "id": "chs/CHS-NA_TS_SimB_Post0_SP11781_ADCIRC01_Peaks.h5",
+   "ids": {
+    "save_point": 11781
+   },
+   "label": "USACE CHS / NACCS, save point 11781",
+   "licence": "US federal, public (no licence or terms-of-use text for the data found on the site; site describes itself as 'The official public website of the U.S. Army Engineer Research and Development Center (ERDC)')",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:53:26Z",
+   "sea_level_epoch": "not stated in the files",
+   "sha256": "31c203bb51ff676b33c994de9d9a6cae05e4944a1a93a95a08b5c3e97c9a8228",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions/ModelResults/ST_Tropical_Synthetic/ADCIRC/Peaks/CHS-NA_TS_SimB_Post0_SP11781_ADCIRC01_Peaks.h5",
+   "used_in": [],
+   "vintage": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 20 'Base Conditions'; file of Mon, 01 Jun 2015 17:03:24 GMT"
+  },
+  {
+   "bytes": 2296,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/datums_8516945.json",
+     "sha256": "72cd641cd1cc236366a7f322b027195b9246b2bd8f181bbe3fa8c6bea114d1dc"
+    }
+   ],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/datums_8516945.json",
+   "id": "noaa/datums_8516945.json",
+   "ids": {
+    "station": "8516945"
+   },
+   "label": "NOAA CO-OPS 8516945, published tidal datums",
+   "licence": "public domain (NOAA); attribution asked",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "72cd641cd1cc236366a7f322b027195b9246b2bd8f181bbe3fa8c6bea114d1dc",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8516945/datums.json?units=english",
+   "used_in": [
+    "c1"
+   ],
+   "vintage": "tidal datum epoch 1983-2001, accepted Nov 12 2020"
+  },
+  {
+   "bytes": 2203,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/datums_8518750.json",
+     "sha256": "84b501c7158d8249e07d414276e597bddcfe7ab25510053ee9c757b5f85b4346"
+    }
+   ],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/datums_8518750.json",
+   "id": "noaa/datums_8518750.json",
+   "ids": {
+    "station": "8518750"
+   },
+   "label": "NOAA CO-OPS 8518750, published tidal datums",
+   "licence": "public domain (NOAA); attribution asked",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "84b501c7158d8249e07d414276e597bddcfe7ab25510053ee9c757b5f85b4346",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json?units=english",
+   "used_in": [
+    "c1",
+    "c2"
+   ],
+   "vintage": "tidal datum epoch 1983-2001, accepted Nov 19 2012"
+  },
+  {
+   "bytes": 7534,
+   "committed_copy": [],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/ewl_annuals_8518750.json",
+   "id": "noaa/ewl_annuals_8518750.json",
+   "ids": {
+    "station": "8518750"
+   },
+   "label": "NOAA CO-OPS 8518750, extreme water levels, annual extremes",
+   "licence": "public domain (NOAA); attribution asked",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "8c0cee819e3f66aca70dc0a6c7ae89cfe3e92566d4eb74613c130ceecde481d3",
+   "url": null,
+   "url_note": "address not recorded at retrieval; no record names the file",
+   "used_in": [],
+   "vintage": "annual extremes, detrended, trend 01/15/1856 to 12/15/2025"
+  },
+  {
+   "bytes": 4015,
+   "committed_copy": [
+    {
+     "file": "src/flood_lab/coastal/data/ewl_levels_8518750.json",
+     "sha256": "42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d"
+    }
+   ],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/ewl_levels_8518750.json",
+   "id": "noaa/ewl_levels_8518750.json",
+   "ids": {
+    "station": "8518750"
+   },
+   "label": "NOAA CO-OPS 8518750, extreme water levels, exceedance levels",
+   "licence": "public domain (NOAA); attribution asked",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d",
+   "url": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product.json?name=extremewaterlevels&station=8518750&units=english&details=exceedancelevels&levelType=high",
+   "used_in": [
+    "c1",
+    "c5"
+   ],
+   "vintage": "NOAA extreme water levels as served on the retrieval date (GEV, high)"
+  },
+  {
+   "bytes": 90252,
+   "committed_copy": [],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/wl6_8516945_20121027_20121031.json",
+   "id": "noaa/wl6_8516945_20121027_20121031.json",
+   "ids": {
+    "station": "8516945"
+   },
+   "label": "NOAA CO-OPS 8516945, 6-minute water levels, Sandy",
+   "licence": "public domain (NOAA); attribution asked",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "6c1d52c405501631653d0f5aa2db2db349c769f71af3774a27140c2a5b468024",
+   "url": null,
+   "url_note": "address not recorded at retrieval; no record names the file",
+   "used_in": [],
+   "vintage": "6-minute water levels, quality 'v' (verified), 2012-10-27 00:00 to 2012-10-31 23:54 GMT"
+  },
+  {
+   "bytes": 90097,
+   "committed_copy": [],
+   "dataset": "Gauge record",
+   "file": "data/cache/flood/coastal/noaa/wl6_8518750_20121027_20121031.json",
+   "id": "noaa/wl6_8518750_20121027_20121031.json",
+   "ids": {
+    "station": "8518750"
+   },
+   "label": "NOAA CO-OPS 8518750, 6-minute water levels, Sandy",
+   "licence": "public domain (NOAA); attribution asked",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "dc38f1be7344e3e5105bf226a66a2a8598730f4707c1ec2e26d7763444a6e9f6",
+   "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&station=8518750&begin_date=20121027&end_date=20121031&datum=NAVD&units=metric&time_zone=gmt&format=json",
+   "used_in": [
+    "c1",
+    "c2"
+   ],
+   "vintage": "6-minute water levels, quality 'v' (verified), 2012-10-27 00:00 to 2012-10-31 23:54 GMT"
+  },
+  {
+   "bytes": 97546,
+   "committed_copy": [],
+   "dataset": "Sandy high-water marks",
+   "file": "data/cache/flood/coastal/usgs_stn/events.json",
+   "id": "usgs_stn/events.json",
+   "ids": {
+    "event": "24 (2012 Sandy)"
+   },
+   "label": "USGS Short-Term Network, list of STN events",
+   "licence": "not stated in the STN answers; USGS data are generally public domain with attribution asked (not confirmed for STN)",
+   "retrieved_utc": "2026-12-01T04:40:40Z",
+   "sha256": "dcc5867e9563118991bcd63e72f46cb6a56991b14d977ace0a8f6f7d2326ef9b",
+   "url": "https://api.waterdata.usgs.gov/stnservices/events/",
+   "used_in": [
+    "c2"
+   ],
+   "vintage": "STN database as served on the retrieval date; 334 item(s)"
+  },
+  {
+   "bytes": 359570,
+   "committed_copy": [],
+   "dataset": "Sandy high-water marks",
+   "file": "data/cache/flood/coastal/usgs_stn/filteredhwms_sandy_NY.json",
+   "id": "usgs_stn/filteredhwms_sandy_NY.json",
+   "ids": {
+    "event": "24 (2012 Sandy)"
+   },
+   "label": "USGS Short-Term Network, high-water marks, event 24, New York, filtered view",
+   "licence": "not stated in the STN answers; USGS data are generally public domain with attribution asked (not confirmed for STN)",
+   "retrieved_utc": "2026-12-01T04:40:40Z",
+   "sha256": "9303e3e272eb0895572f814d5b8703dca36cece0d502ab66488baba9aa9623ca",
+   "url": "https://api.waterdata.usgs.gov/stnservices/hwms/filteredhwms/?event=24&states=NY",
+   "used_in": [
+    "c2"
+   ],
+   "vintage": "STN database as served on the retrieval date; 347 item(s)"
+  },
+  {
+   "bytes": 568109,
+   "committed_copy": [],
+   "dataset": "Sandy high-water marks",
+   "file": "data/cache/flood/coastal/usgs_stn/hwms_sandy_raw.json",
+   "id": "usgs_stn/hwms_sandy_raw.json",
+   "ids": {
+    "event": "24 (2012 Sandy)"
+   },
+   "label": "USGS Short-Term Network, high-water marks, event 24, raw records",
+   "licence": "not stated in the STN answers; USGS data are generally public domain with attribution asked (not confirmed for STN)",
+   "retrieved_utc": "2026-12-01T04:40:40Z",
+   "sha256": "8e1dc9c1ca5128c125b789dafc966469c7cd2f859a525a69800ee873e803400f",
+   "url": "https://api.waterdata.usgs.gov/stnservices/hwms/?event=24",
+   "used_in": [
+    "c2"
+   ],
+   "vintage": "STN database as served on the retrieval date; 910 item(s)"
+  },
+  {
+   "bytes": 2,
+   "committed_copy": [],
+   "dataset": "Sandy high-water marks",
+   "file": "data/cache/flood/coastal/usgs_stn/peaks_sandy_NY.json",
+   "id": "usgs_stn/peaks_sandy_NY.json",
+   "ids": {
+    "event": "24 (2012 Sandy)"
+   },
+   "label": "USGS Short-Term Network, STN answer",
+   "licence": "not stated in the STN answers; USGS data are generally public domain with attribution asked (not confirmed for STN)",
+   "note": "fetched; no coastal record names it among its inputs",
+   "retrieved_utc": "2026-12-01T04:40:40Z",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "url": null,
+   "url_note": "address not recorded at retrieval; no record names the file",
+   "used_in": [],
+   "vintage": "STN database as served on the retrieval date; 0 item(s)"
+  },
+  {
+   "bytes": 7697613,
+   "committed_copy": [],
+   "dataset": "Bathymetry",
+   "file": "data/cache/flood/coastal/cudem/cudem_square.tif",
+   "id": "cudem/cudem_square.tif",
+   "ids": {
+    "tile": "ncei19_n40x75_w074x00_2015v1"
+   },
+   "label": "NOAA NCEI CUDEM 1/9 arc-second topobathymetry",
+   "licence": "Public domain (NOAA NCEI); attribution requested",
+   "note": "fetched but not used in a run (coastal_questions.md, Q10)",
+   "retrieved_utc": "2026-12-01T04:37:47+00:00",
+   "sha256": "b967f78cbb85693bae5ddb4d3756aa675ee6f9b5aaf62f2e5f3ebd70e8f8e91c",
+   "url": "window of https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_2014_8483/northeast_sandy/ncei19_n40x75_w074x00_2015v1.tif",
+   "used_in": [],
+   "vintage": "2015v1 tile (NCEI_ninth_Topobathy_2014_8483, northeast_sandy)"
+  },
+  {
+   "bytes": 1472836,
+   "committed_copy": [],
+   "dataset": "Sandy depth grid",
+   "file": "data/cache/flood/coastal/motf/motf_sandy_depth_square.tif",
+   "id": "motf/motf_sandy_depth_square.tif",
+   "ids": {
+    "item": "ArcGIS item 2733e111291c4c598d01b8372974e8c8 (nys3m0214c.tif), 3 m"
+   },
+   "label": "FEMA MOTF Hurricane Sandy depth grid",
+   "licence": "Public (FEMA; ArcGIS Online item access=public; credit FEMA, NOAA, USGS, CAP)",
+   "retrieved_utc": "2026-12-01T04:38:34+00:00",
+   "sha256": "1abb00ad12e511e5d86bb95c43eb14fddc79c50433bb1131ba3f9d407062df1a",
+   "url": "window of https://www.arcgis.com/sharing/rest/content/items/2733e111291c4c598d01b8372974e8c8/data",
+   "used_in": [
+    "c2"
+   ],
+   "vintage": "MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25"
+  }
+ ],
+ "existing": [
+  {
+   "bytes": 6298,
+   "checked_on": "2026-11-25",
+   "dataset": "Asset table",
+   "facts_file": "src/flood_lab/facts/osm-substations.toml",
+   "file": "site/flood/data/substations.geojson",
+   "id": "facts/osm-substations",
+   "label": "OpenStreetMap power=substation, Brooklyn and Queens box",
+   "licence": "ODbL, by the OpenStreetMap Foundation. Attribution rule (OSMF guidelines): credit must be to \"OpenStreetMap\" and make clear the data is available under the Open Database License, e.g. by linking the text \"OpenStreetMap\" to https://www.openstreetmap.org/copyright. The older forms \"© OpenStreetMap contributors\" and \"© OpenStreetMap\" are acceptable. Where links are not possible, print the full URL https://www.openstreetmap.org/copyright. Share-alike: a derived database must stay under ODbL.",
+   "sha256": "fe57de4021d10274f7b0c3beba998a201f627387de70440c1e2db2dff79b26ff",
+   "url": "https://overpass-api.de/api/interpreter",
+   "used_in": [
+    "c2"
+   ]
+  },
+  {
+   "bytes": 48551365,
+   "checked_on": "2026-11-25",
+   "dataset": null,
+   "facts_file": "src/flood_lab/facts/usgs-3dep-1m.toml",
+   "file": "data/cache/flood/terrain/dem_1m.tif",
+   "id": "facts/usgs-3dep-1m",
+   "label": "USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin)",
+   "licence": "USGS 3DEP products are public domain; acknowledgement of the originating agencies is requested; the standard USGS disclaimer applies.",
+   "sha256": "a5d390fe9fc97d161a07d6d1ef206a53ec75f89fdc65338b7471814043055090",
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20(DEM)%201%20meter&bbox=-73.9941,40.6820,-73.9343,40.7275&max=100",
+   "used_in": [
+    "c2"
+   ]
+  }
+ ],
+ "generated_by": "python -m flood_lab.coastal_provenance",
+ "not_obtained": [
+  {
+   "dataset": "FEMA flood study",
+   "item": "FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS",
+   "reason": "planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF",
+   "used_in": [
+    "c1",
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "dataset": "Sandy high-water marks",
+   "item": "USGS SIR 2015-5036 Table 7; USGS OFR 2013-1043 Table 6",
+   "reason": "mark names, positions and heights above ground quoted from requirements §12.2; the report PDFs were not downloaded (the marks themselves were read from the STN database)",
+   "used_in": [
+    "c2"
+   ]
+  },
+  {
+   "dataset": "Design levels",
+   "item": "Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222)",
+   "reason": "Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs",
+   "used_in": [
+    "c5",
+    "c6",
+    "c7"
+   ]
+  }
+ ]
+}

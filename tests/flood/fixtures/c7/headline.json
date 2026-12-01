@@ -1,0 +1,326 @@
+{
+ "cost_benchmarks": {
+  "final": [],
+  "note": "project totals, nominal",
+  "section": "12.6",
+  "tag": "P",
+  "usd": {
+   "Alpha": 1000000.0,
+   "Beta": 2500000.0
+  }
+ },
+ "disclaimer": "FIXTURE DISCLAIMER",
+ "families": {
+  "bor": "family bor",
+  "high": "family high",
+  "low": "family low",
+  "williams_min": "family williams_min"
+ },
+ "hazard": "fixture curve (central), 95% limit (high), other (low)",
+ "lives_y": {
+  "FM1": [
+   30,
+   15,
+   50
+  ]
+ },
+ "notes": [
+  "a fixture note",
+  "FIXTURE DISCLAIMER"
+ ],
+ "rate": "7% (FEMA)",
+ "sites": [
+  {
+   "cases": {
+    "unprotected": {
+     "coastal": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 60000.0,
+       "high": 90000.0,
+       "low": 40000.0,
+       "williams_min": 50000.0
+      },
+      "depth_100y_m": 0.6,
+      "eal_mid_usd": {
+       "bor": {
+        "central": 5000.0,
+        "high_source": 5000.0,
+        "low_source": 5000.0
+       },
+       "high": {
+        "central": 9000.0,
+        "high_source": 9000.0,
+        "low_source": 9000.0
+       },
+       "low": {
+        "central": 3000.0,
+        "high_source": 3000.0,
+        "low_source": 3000.0
+       },
+       "williams_min": {
+        "central": 4000.0,
+        "high_source": 4000.0,
+        "low_source": 4000.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": 0.01
+       },
+       "1.25": {
+        "baseline": 0.004
+       }
+      },
+      "p_wet": 0.04,
+      "status": "wet",
+      "t_end_y": 1000.0
+     },
+     "combined": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 60000.0,
+       "high": 110000.0,
+       "low": 41000.0,
+       "williams_min": 55000.0
+      },
+      "depth_100y_m": null,
+      "depth_note": "depths not combined",
+      "eal_mid_usd": {
+       "bor": {
+        "central": 5000.0,
+        "high_source": 5000.0,
+        "low_source": 5000.0
+       },
+       "high": {
+        "central": 11000.0,
+        "high_source": 11000.0,
+        "low_source": 11000.0
+       },
+       "low": {
+        "central": 3100.0,
+        "high_source": 3100.0,
+        "low_source": 3100.0
+       },
+       "williams_min": {
+        "central": 4500.0,
+        "high_source": 4500.0,
+        "low_source": 4500.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": 0.01
+       },
+       "1.25": {
+        "baseline": 0.004
+       }
+      },
+      "p_wet": {
+       "at_least": 0.088,
+       "below": 0.0889
+      }
+     },
+     "rain": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 0.0,
+       "high": 20000.0,
+       "low": 1000.0,
+       "williams_min": 5000.0
+      },
+      "depth_100y_m": 0.2,
+      "eal_mid_usd": {
+       "bor": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "high": {
+        "central": 2000.0,
+        "high_source": 2000.0,
+        "low_source": 2000.0
+       },
+       "low": {
+        "central": 100.0,
+        "high_source": 100.0,
+        "low_source": 100.0
+       },
+       "williams_min": {
+        "central": 500.0,
+        "high_source": 500.0,
+        "low_source": 500.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": 0.0
+       },
+       "1.25": {
+        "baseline": 0.0
+       }
+      },
+      "p_wet": 0.05
+     }
+    }
+   },
+   "headline_case": "unprotected",
+   "name": "Wetside",
+   "site": "S-1"
+  },
+  {
+   "cases": {
+    "unprotected": {
+     "coastal": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 0.0,
+       "high": 0.0,
+       "low": 0.0,
+       "williams_min": 0.0
+      },
+      "depth_100y_m": 0.0,
+      "eal_mid_usd": {
+       "bor": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "high": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "low": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "williams_min": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": {
+         "below": 0.001
+        }
+       },
+       "1.25": {
+        "baseline": {
+         "below": 0.001
+        }
+       }
+      },
+      "p_wet": {
+       "below": 0.001
+      },
+      "status": "dry_to_cap",
+      "t_end_y": 1000.0
+     },
+     "combined": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 0.0,
+       "high": 600.0,
+       "low": 0.0,
+       "williams_min": 100.0
+      },
+      "depth_100y_m": null,
+      "depth_note": "depths not combined",
+      "eal_mid_usd": {
+       "bor": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "high": {
+        "central": 50.0,
+        "high_source": 50.0,
+        "low_source": 50.0
+       },
+       "low": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "williams_min": {
+        "central": 10.0,
+        "high_source": 10.0,
+        "low_source": 10.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": {
+         "at_least": 0.0,
+         "below": 0.001
+        }
+       },
+       "1.25": {
+        "baseline": {
+         "at_least": 0.0,
+         "below": 0.001
+        }
+       }
+      },
+      "p_wet": {
+       "at_least": 0.002,
+       "below": 0.003
+      }
+     },
+     "rain": {
+      "break_even_raise_7pct_main_usd": {
+       "bor": 0.0,
+       "high": 600.0,
+       "low": 0.0,
+       "williams_min": 100.0
+      },
+      "depth_100y_m": 0.0,
+      "eal_mid_usd": {
+       "bor": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "high": {
+        "central": 50.0,
+        "high_source": 50.0,
+        "low_source": 50.0
+       },
+       "low": {
+        "central": 0.0,
+        "high_source": 0.0,
+        "low_source": 0.0
+       },
+       "williams_min": {
+        "central": 10.0,
+        "high_source": 10.0,
+        "low_source": 10.0
+       }
+      },
+      "measure": "FM1: equipment raised 0.9 m",
+      "out_of_service": {
+       "0.5": {
+        "baseline": 0.0
+       },
+       "1.25": {
+        "baseline": 0.0
+       }
+      },
+      "p_wet": 0.002
+     }
+    }
+   },
+   "headline_case": "unprotected",
+   "name": "Dryside",
+   "site": "S-2"
+  }
+ ],
+ "title": "Fixture: rain, coastal and combined",
+ "transfer_function": "transfer function: bathtub (fixture)",
+ "value_level": "mid [P]",
+ "verdict": "not judged"
+}

@@ -1,0 +1,126 @@
+{
+ "about": "Committed copies of small published files read by flood_lab.coastal (stage C1). NOAA files are byte-for-byte the download (sha256 of the file as downloaded). CHS files are normalised from the published HDF5 files without changing values; their sha256 is of the committed file and derived_from gives the HDF5 file's url and sha256. Tests read only these copies.",
+ "files": {
+  "datums_8518750.json": {
+   "what": "NOAA CO-OPS published tidal datums, The Battery, NY (station 8518750), feet above station datum, epoch 1983-2001",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json?units=english",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "84b501c7158d8249e07d414276e597bddcfe7ab25510053ee9c757b5f85b4346",
+   "licence": "public domain (NOAA); attribution asked"
+  },
+  "datums_8516945.json": {
+   "what": "NOAA CO-OPS published tidal datums, Kings Point, NY (station 8516945), feet above station datum, epoch 1983-2001",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8516945/datums.json?units=english",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "72cd641cd1cc236366a7f322b027195b9246b2bd8f181bbe3fa8c6bea114d1dc",
+   "licence": "public domain (NOAA); attribution asked"
+  },
+  "ewl_levels_8518750.json": {
+   "what": "NOAA CO-OPS extreme water levels, The Battery: GEV exceedance levels (high), feet above MHHW, return periods 1.01 to 100 years with 90% limits",
+   "url": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product.json?name=extremewaterlevels&station=8518750&units=english&details=exceedancelevels&levelType=high",
+   "retrieved_utc": "2026-12-01T04:35:01Z",
+   "sha256": "42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d",
+   "licence": "public domain (NOAA); attribution asked"
+  },
+  "chs_swl_13850.csv": {
+   "what": "CHS / NACCS still-water level hazard curve, save point 13850: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+   "retrieved_utc": "2026-12-01T04:53:06Z",
+   "sha256": "3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd",
+   "derived_from": {
+    "file": "CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5",
+    "sha256": "706bc76d2ca2af61feb608fbb0e5067c8b6d755acc2593f126b04790ecaaf8a7",
+    "http_last_modified": "Thu, 03 Nov 2016 16:57:02 GMT",
+    "version": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'"
+   },
+   "how": "normalised from the HDF5 file by data/cache/flood/coastal/chs/fetch_chs.py (git-ignored), values unchanged",
+   "vintage": "USACE_NACCS_V1; file of Thu, 03 Nov 2016 16:57:02 GMT",
+   "sea_level_epoch": "not stated in the files",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  },
+  "chs_swl_13898.csv": {
+   "what": "CHS / NACCS still-water level hazard curve, save point 13898: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+   "retrieved_utc": "2026-12-01T04:53:08Z",
+   "sha256": "e0ed38e281917310981928318929b18b387f273f236b791d476caa6b2d8fb7b2",
+   "derived_from": {
+    "file": "CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5",
+    "sha256": "b911d8e2d0dd73b58ed75d4e358f6609e422dcf4c44da162e3f87faacbbc6f72",
+    "http_last_modified": "Thu, 03 Nov 2016 16:57:35 GMT",
+    "version": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'"
+   },
+   "how": "normalised from the HDF5 file by data/cache/flood/coastal/chs/fetch_chs.py (git-ignored), values unchanged",
+   "vintage": "USACE_NACCS_V1; file of Thu, 03 Nov 2016 16:57:35 GMT",
+   "sea_level_epoch": "not stated in the files",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  },
+  "chs_swl_11781.csv": {
+   "what": "CHS / NACCS still-water level hazard curve, save point 11781: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+   "retrieved_utc": "2026-12-01T04:53:18Z",
+   "sha256": "edf4e437707559dd32fd1a30354483876f1503b30dcff1b6386fb4ee49642480",
+   "derived_from": {
+    "file": "CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5",
+    "sha256": "994f26ebbd86f4f7ce8958cd7abbf2b569bb70f1942cfda082630015bf2b4884",
+    "http_last_modified": "Thu, 03 Nov 2016 16:33:25 GMT",
+    "version": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'"
+   },
+   "how": "normalised from the HDF5 file by data/cache/flood/coastal/chs/fetch_chs.py (git-ignored), values unchanged",
+   "vintage": "USACE_NACCS_V1; file of Thu, 03 Nov 2016 16:33:25 GMT",
+   "sea_level_epoch": "not stated in the files",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  },
+  "chs_swl_3567.csv": {
+   "what": "CHS / NACCS still-water level hazard curve, save point 3567: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+   "retrieved_utc": "2026-12-01T04:53:07Z",
+   "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636",
+   "derived_from": {
+    "file": "CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
+    "sha256": "05fd1862a9342936cf19f9ffdd375c33beb199a7c640ca70004f8606896f96cc",
+    "http_last_modified": "Thu, 03 Nov 2016 14:57:00 GMT",
+    "version": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'"
+   },
+   "how": "normalised from the HDF5 file by data/cache/flood/coastal/chs/fetch_chs.py (git-ignored), values unchanged",
+   "vintage": "USACE_NACCS_V1; file of Thu, 03 Nov 2016 14:57:00 GMT",
+   "sea_level_epoch": "not stated in the files",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  },
+  "chs_swl_4197.csv": {
+   "what": "CHS / NACCS still-water level hazard curve, save point 4197: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+   "retrieved_utc": "2026-12-01T04:53:08Z",
+   "sha256": "87915ae4ebbe63806936a51de8baa167b17e1e0544b0184b10a2137e8946b1d9",
+   "derived_from": {
+    "file": "CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5",
+    "sha256": "0c60ab4119be00ed8134dcee2b3d661f0793c6223b5c3d1f225765ca799e005a",
+    "http_last_modified": "Thu, 03 Nov 2016 15:04:16 GMT",
+    "version": "CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'"
+   },
+   "how": "normalised from the HDF5 file by data/cache/flood/coastal/chs/fetch_chs.py (git-ignored), values unchanged",
+   "vintage": "USACE_NACCS_V1; file of Thu, 03 Nov 2016 15:04:16 GMT",
+   "sea_level_epoch": "not stated in the files",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  },
+  "chs_savepoints.csv": {
+   "what": "CHS save points near the site: location, depth (m, MSL), MSL-to-NAVD88 key (m) and distance (m) to 40.705 N, -73.975 W",
+   "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "retrieved_utc": "2026-12-01T04:53:02Z",
+   "sha256": "41bd8bbf9081638583ffb83e9559cf42ec8afd2ea0c4d49a7e1a1c1b63c96c6f",
+   "derived_from": [
+    {
+     "file": "NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+     "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+     "sha256": "b5ee1c88a8180b761e9da8b19c9d119054c87071ea56f1e66a880752f40ec84b"
+    },
+    {
+     "file": "CHS-NA_Savepoint_Locations.csv",
+     "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/CHS-NA_Savepoint_Locations.csv",
+     "sha256": "64472cab80e86fc12d19879f2043f46bbf38ff51b7accd911b489798e26c3ac6"
+    }
+   ],
+   "how": "rows extracted by fetch_chs.py; distance computed there",
+   "licence": "US federal, public (USACE ERDC Coastal Hazards System; no licence text found on the site)"
+  }
+ }
+}

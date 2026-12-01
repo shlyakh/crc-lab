@@ -1,0 +1,1155 @@
+{
+ "answer": {
+  "refs": [
+   "sites/0/cases/protected/coastal/p_wet",
+   "sites/0/cases/protected/coastal/t_end_y",
+   "sites/0/cases/unprotected/coastal/p_wet",
+   "sites/0/cases/unprotected/coastal/t_end_y",
+   "curves:curves/11/p_wet",
+   "hazard",
+   "curves:design_level_m",
+   "sites/0/cases/protected/coastal/t_end_y",
+   "sites/0/cases/unprotected/coastal/t_end_y",
+   "sites/1/cases/unprotected/coastal/t_end_y",
+   "sites/2/cases/unprotected/coastal/t_end_y",
+   "sites/3/cases/unprotected/coastal/t_end_y",
+   "curves:curves/6/t_end_y",
+   "curves:curves/8/t_end_y",
+   "curves:curves/12/t_end_y",
+   "curves:curves/14/t_end_y"
+  ],
+  "text": "The sea reaches only Farragut at ordinary return periods: behind its +14.0 ft (4.27 m) NAVD88 wall 1 in 327 years (0.31%), unprotected 1 in 33 years (3.0%). Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
+ },
+ "checks": [
+  {
+   "checks": 4,
+   "href": "tests/#record-c0",
+   "id": "c0",
+   "reason": "",
+   "stage": "C0",
+   "title": "Coastal C0: inventory of the repo and the rain-only regression",
+   "verdict": "pass"
+  },
+  {
+   "checks": 8,
+   "href": "tests/#record-c1",
+   "id": "c1",
+   "reason": "",
+   "stage": "C1",
+   "title": "Coastal datum harness and hazard band (East River)",
+   "verdict": "pass"
+  },
+  {
+   "checks": 7,
+   "href": "tests/#record-c2",
+   "id": "c2",
+   "reason": "The lidar ground at mark KIN-504 is 2.41 m against 2.1 ± 0.3 m NAVD88; three of the four planning marks said to be in the square lie outside the model square; with one mark inside, bias and RMSE are not judged; the one mark inside is matched to 0.025 m, and the flooded extent matches FEMA's Sandy depth grid at 88%.",
+   "stage": "C2",
+   "title": "Sandy replay: boundary, marks, extent",
+   "verdict": "fail"
+  },
+  {
+   "checks": 5,
+   "href": "tests/#record-c3",
+   "id": "c3",
+   "reason": "2 of the planned ladder rungs (2, 3, 3.5, 4, 5 m) have run (3.5, 4 m); the other three checks wait on it.",
+   "stage": "C3",
+   "title": "Ladder runs: peak still-water level to depth at each substation",
+   "verdict": "not judged"
+  },
+  {
+   "checks": 1,
+   "href": "tests/#record-c4",
+   "id": "c4",
+   "reason": "",
+   "stage": "C4",
+   "title": "Bathtub cross-check of the ladder",
+   "verdict": "pass"
+  },
+  {
+   "checks": 7,
+   "href": "tests/#record-c5",
+   "id": "c5",
+   "reason": "Results use the bathtub transfer function, not yet the solver's ladder (sfincs).",
+   "stage": "C5",
+   "title": "Depth-frequency curves and threshold cases (coastal)",
+   "verdict": "not judged"
+  },
+  {
+   "checks": 12,
+   "href": "tests/#record-c6",
+   "id": "c6",
+   "reason": "Results use the bathtub transfer function, not yet the solver's ladder (sfincs).",
+   "stage": "C6",
+   "title": "Coastal loss, the raise, and the combination with rain",
+   "verdict": "not judged"
+  }
+ ],
+ "design_level": {
+  "ft": 13.999999999999998,
+  "m": 4.2672
+ },
+ "disclaimer": "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+ "figures": [
+  {
+   "alt": "Hazard band: still-water level against return period, East River (C1 record figure)",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C1: pass. Screening grade; still water; waves excluded. Limit: the low curve joins NOAA's gauge levels to FEMA's preliminary transect levels, which include wave setup; CHS levels do not. The CHS files state no sea-level epoch, so the shift to 2026 is an assumption [P].",
+   "href": "tests/#record-c1",
+   "id": "hazard-band",
+   "original": "docs/flood/figures/c1/hazard_band.png",
+   "record": "c1",
+   "sources": [
+    "USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01)",
+    "NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01)",
+    "FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF"
+   ],
+   "src": "tests/figures/c1/hazard_band.png",
+   "stage": "C1",
+   "title": "Hazard band: still-water level against return period, East River",
+   "verdict": "pass"
+  },
+  {
+   "alt": "Sandy replay: modelled extent against FEMA's Sandy depth grid and the marks (C2 record figure)",
+   "caption": "Sources: NOAA CO-OPS 8518750, 6-minute water levels, Sandy (6-minute water levels, quality 'v' (verified), 2012-10-27 00:00 to 2012-10-31 23:54 GMT; retrieved 2026-12-01); USGS Short-Term Network, high-water marks, event 24, New York, filtered view (STN database as served on the retrieval date; 347 item(s); retrieved 2026-12-01); FEMA MOTF Hurricane Sandy depth grid (MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25; retrieved 2026-12-01); USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C2: fail. Screening grade; still water; waves excluded. Limit: one gauge applied along the river edge without lag; only the river edge is open, so water that came from beyond the square is missing; bare-earth lidar does not show bulkheads or pier decks.",
+   "href": "tests/#record-c2",
+   "id": "replay-map",
+   "original": "docs/flood/figures/c2/replay_map.png",
+   "record": "c2",
+   "sources": [
+    "NOAA CO-OPS 8518750, 6-minute water levels, Sandy (6-minute water levels, quality 'v' (verified), 2012-10-27 00:00 to 2012-10-31 23:54 GMT; retrieved 2026-12-01)",
+    "USGS Short-Term Network, high-water marks, event 24, New York, filtered view (STN database as served on the retrieval date; 347 item(s); retrieved 2026-12-01)",
+    "FEMA MOTF Hurricane Sandy depth grid (MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25; retrieved 2026-12-01)",
+    "USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25)"
+   ],
+   "src": "tests/figures/c2/replay_map.png",
+   "stage": "C2",
+   "title": "Sandy replay: modelled extent against FEMA's Sandy depth grid and the marks",
+   "verdict": "fail"
+  },
+  {
+   "alt": "Transfer functions: peak still-water level to depth at each substation (C3 record figure)",
+   "caption": "Sources: USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25). Verdict, stage C3: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: one depth per substation (still-water level less the site's ground level, its 5th percentile of open ground [P]); the bathtub knows no wall the lidar does not show.",
+   "href": "tests/#record-c3",
+   "id": "transfer",
+   "original": "docs/flood/figures/c3/transfer_all.png",
+   "record": "c3",
+   "sources": [
+    "USGS 3DEP 1 m DEM tiles over the F1 study box (north Brooklyn, 500 m margin) (the rain study's input; facts checked 2026-11-25)"
+   ],
+   "src": "tests/figures/c3/transfer_all.png",
+   "stage": "C3",
+   "title": "Transfer functions: peak still-water level to depth at each substation",
+   "verdict": "not judged"
+  },
+  {
+   "alt": "Depth-frequency at Farragut, protected and unprotected, rain overlaid (C5 record figure)",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF; Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C5: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: rain depth (exceeded on 25 m² of open ground) and coastal depth (still-water level less ground) are different measures; years rarer than the cap are not estimated.",
+   "href": "tests/#record-c5",
+   "id": "depth-frequency",
+   "original": "docs/flood/figures/c5/depth_frequency_farragut.png",
+   "record": "c5",
+   "sources": [
+    "USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01)",
+    "NOAA CO-OPS 8518750, extreme water levels, exceedance levels (NOAA extreme water levels as served on the retrieval date (GEV, high); retrieved 2026-12-01)",
+    "FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF",
+    "Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs"
+   ],
+   "src": "tests/figures/c5/depth_frequency_farragut.png",
+   "stage": "C5",
+   "title": "Depth-frequency at Farragut, protected and unprotected, rain overlaid",
+   "verdict": "not judged"
+  },
+  {
+   "alt": "Expected annual loss: rain, coastal and combined (C6 record figure)",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF. Verdict, stage C6: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: replacement values and the four curve families are placeholders [P], not saltwater-specific; rain and coastal are treated as independent, so the joint tail is understated.",
+   "href": "tests/#record-c6",
+   "id": "eal-bars",
+   "original": "docs/flood/figures/c6/eal_bars.png",
+   "record": "c6",
+   "sources": [
+    "USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01)",
+    "FEMA preliminary FIS (2013/2015) transects K-48 and K-49; effective 2007 FIS: planning values read from requirements §12.1 (tag P) and used for the low hazard curve; not re-read from the FIS PDF"
+   ],
+   "src": "tests/figures/c6/eal_bars.png",
+   "stage": "C6",
+   "title": "Expected annual loss: rain, coastal and combined",
+   "verdict": "not judged"
+  },
+  {
+   "alt": "Break-even cost of the raise against real project costs (C6 record figure)",
+   "caption": "Sources: USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01); Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs. Verdict, stage C6: not judged. Water level to depth: transfer function: bathtub (solver ladder not finished). Screening grade; still water; waves excluded. Limit: the project costs are totals of other projects, nominal, quoted from the requirements; break-even rests on the placeholder values [P].",
+   "href": "tests/#record-c6",
+   "id": "break-even",
+   "original": "docs/flood/figures/c6/break_even.png",
+   "record": "c6",
+   "sources": [
+    "USACE CHS / NACCS, save point 13850 (CHS Data Format Version_1; USACE_NACCS_V1; CHS project 18 'Base Conditions, 96 Random Tides'; file of Thu, 03 Nov 2016 16:57:02 GMT; retrieved 2026-12-01)",
+    "Con Edison 2015 capital filing, Appendix I (Case 13-E-0030); Climate Change Resilience Plan, Feb 2025 (Case 22-E-0222): Con Edison filings quoted from the requirements (§12.3, §12.5, §12.6), not downloaded: the design level +14.0 ft NAVD88, the Sandy statements and the project costs"
+   ],
+   "src": "tests/figures/c6/break_even.png",
+   "stage": "C6",
+   "title": "Break-even cost of the raise against real project costs",
+   "verdict": "not judged"
+  }
+ ],
+ "generated_by": "python -m flood_lab.page_coastal",
+ "headline_title": "Rain, coastal (surge + tide) and combined, four substations",
+ "intro": [
+  "This section adds coastal flooding as a second hazard at the four substations: still-water storm tide (surge and astronomical tide together; waves excluded), treated as independent of rain. Rain only, coastal only and the two combined are shown side by side.",
+  "Hazard: CHS/NACCS save point 13850 mean (central), 95% limit (high), FEMA preliminary K-49 with NOAA gauge levels below 10 y (low); 2026 sea level +0.10 m [P]. Farragut is shown twice: protected by its flood wall (the headline case; the wall is recorded in a filing, its completion is not confirmed) and unprotected."
+ ],
+ "limitations": [
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Still water only; waves are excluded."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Rain and coastal flooding are treated as independent. Evidence for New York shows they are not, so the joint tail is understated."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Present-day (2026) sea level."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "One depth per substation."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Replacement values and damage curves are placeholders; the curves are not saltwater-specific."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Completion of the Farragut flood wall is not confirmed."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Hazard sources disagree by about 4 ft at the 100-year level."
+  },
+  {
+   "refs": [],
+   "source": "requirements §10",
+   "text": "Tidal (high-tide) flooding is not modelled; it is frequent, shallow, and below these sites' ground."
+  },
+  {
+   "refs": [],
+   "source": "headline.json",
+   "text": "Water level to depth: transfer function: bathtub (solver ladder not finished) (source 'bathtub')."
+  },
+  {
+   "refs": [],
+   "source": "C2 record",
+   "text": "Each solver run covers 10 hours: from 8 hours before the peak to 2 after, the first 2 hours a ramp; a longer storm could fill low ground the short window does not."
+  },
+  {
+   "refs": [],
+   "source": "headline.json",
+   "text": "Return periods are capped at 1,000 years and nothing is extrapolated: in the expected annual loss, years rarer than a curve's end count at the depth of its end, so the coastal figures are a lower bound."
+  },
+  {
+   "refs": [],
+   "source": "C1 record",
+   "text": "The downloaded CHS levels are lower than the planning values of the requirements at 6 of 6 compared points, by 0.84 to 2.04 ft (save point 13898 at 100 years: 10.96 ft against 11.80 ft NAVD88); the download is used. In this build the 100-year level is 3.42 m (11.23 ft) NAVD88 (low), 3.46 m (11.36 ft) NAVD88 (central) and 4.39 m (14.40 ft) NAVD88 (high)."
+  },
+  {
+   "refs": [],
+   "source": "requirements §2",
+   "text": "Buildings and the existing rain parametric triggers stay rain-only in Scope A and are labelled so."
+  }
+ ],
+ "sandy": {
+  "inference": {
+   "label": "Inference, not a record (requirements §12.3)",
+   "text": "Sandy marks two blocks from Farragut (3.35–3.44 m) are above Farragut's lowest ground (2.93 m). Water on the low part of the yard, with critical equipment on higher ground staying dry, would be consistent with all three accounts. This is an inference, not a record."
+  },
+  "items": [
+   {
+    "label": "The replay (SFINCS, driven by the observed Battery record)",
+    "refs": [
+     "record:c2:tables/substations/0/model_level_m",
+     "record:c2:tables/substations/0/depth_above_ground_m",
+     "record:c2:tables/substations/0/ground_m",
+     "record:c2:tables/substations/0/wet_m2",
+     "record:c2:numbers/boundary/hours"
+    ],
+    "text": "Still-water level at the site 3.44 m (11.29 ft) NAVD88; 0.55 m above the site's ground level (2.89 m (9.48 ft) NAVD88, 5th percentile of its open ground [P]); 33,533 m² of the outline wet. Run window 10 hours."
+   },
+   {
+    "label": "FEMA's Sandy depth grid (MOTF Final High Resolution field-verified, USGS HWMs/sensors through 14 Feb 2013; item created 2025-06-25)",
+    "refs": [
+     "record:c2:tables/substations/0/motf_share_wet",
+     "record:c2:tables/substations/0/motf_pixels_1m",
+     "record:c2:tables/substations/0/motf_median_m"
+    ],
+    "text": "82.3% of the 39,013 one-metre pixels read inside the outline are wet; median depth of the wet pixels 0.19 m."
+   },
+   {
+    "label": "The owner's filings, as quoted in requirements §12.3 (not re-read)",
+    "refs": [],
+    "text": "Company filings: \"not impacted\" / \"not directly impacted\". The June 2013 plan records sinkholes on site. The City's 2013 resilience report says it came close to flooding. Not among the stations shut down by flooding."
+   }
+  ],
+  "site": "Farragut",
+  "verdict": "fail"
+ },
+ "table": {
+  "benchmarks": {
+   "refs": [
+    "cost_benchmarks/usd/Rainey",
+    "cost_benchmarks/usd/Vernon",
+    "cost_benchmarks/usd/Farragut",
+    "cost_benchmarks/usd/East River",
+    "cost_benchmarks/usd/East 36th Street",
+    "cost_benchmarks/usd/Seaport",
+    "cost_benchmarks/usd/Fresh Kills",
+    "cost_benchmarks/usd/Gowanus",
+    "cost_benchmarks/usd/Goethals",
+    "cost_benchmarks/usd/East 13th Street"
+   ],
+   "text": "Real project costs for comparison with the break-even (requirements §12.6, project totals, nominal) [P]: Rainey $1.00 M, Vernon $1.30 M, Farragut $5.00 M, East River $7.30 M, East 36th Street $7.40 M, Seaport $8.95 M, Fresh Kills $21.90 M, Gowanus $22.80 M, Goethals $25.60 M, East 13th Street $188.00 M final."
+  },
+  "columns": [
+   "Rain",
+   "Coastal",
+   "Combined"
+  ],
+  "depth_line": "Rain depth and coastal depth are different measures at a site: rain is the depth exceeded on 25 m² of the site's open ground; coastal is the still-water level less the site's ground level. Depths are therefore not combined.",
+  "families": [
+   "Nirandjan F2 (Hazus-type)",
+   "Williams max (role tier)",
+   "Williams min (role tier)",
+   "Bor 2026 (HV > 345 kV, anchored)"
+  ],
+  "groups": [
+   {
+    "case": "protected",
+    "case_label": "protected at +14.0 ft NAVD88 (completion of the wall not confirmed)",
+    "headline": true,
+    "measures": [
+     {
+      "hazard": "rain",
+      "text": "FM1: equipment raised 0.9 m"
+     },
+     {
+      "hazard": "coastal",
+      "text": "FM2: wall crest +14.0 ft to +16.95 ft NAVD88"
+     },
+     {
+      "hazard": "combined",
+      "text": "FM2: wall crest +14.0 ft to +16.95 ft NAVD88; rain: no benefit from a wall [P]"
+     }
+    ],
+    "name": "Farragut",
+    "rows": [
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/protected/rain/p_wet"
+        ],
+        "text": "1 in 15 years (6.7%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/coastal/p_wet"
+        ],
+        "text": "1 in 327 years (0.31%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/combined/p_wet"
+        ],
+        "text": "1 in 14 years (7.0%)"
+       }
+      ],
+      "key": "wet",
+      "metric": "Chance of water in a year"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/protected/rain/depth_100y_m"
+        ],
+        "text": "0.32 m"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/coastal/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [],
+        "text": "depths not combined: rain and coastal are different measures"
+       }
+      ],
+      "key": "depth",
+      "metric": "Depth at 100 years"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/protected/rain/eal_mid_usd/low/central",
+         "sites/0/cases/protected/rain/eal_mid_usd/high/central",
+         "sites/0/cases/protected/rain/eal_mid_usd/williams_min/central",
+         "sites/0/cases/protected/rain/eal_mid_usd/bor/central"
+        ],
+        "text": "$18.5k to $846.7k"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/coastal/eal_mid_usd/low/central",
+         "sites/0/cases/protected/coastal/eal_mid_usd/high/central",
+         "sites/0/cases/protected/coastal/eal_mid_usd/williams_min/central",
+         "sites/0/cases/protected/coastal/eal_mid_usd/bor/central"
+        ],
+        "text": "$28.6k to $182.7k"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/combined/eal_mid_usd/low/central",
+         "sites/0/cases/protected/combined/eal_mid_usd/high/central",
+         "sites/0/cases/protected/combined/eal_mid_usd/williams_min/central",
+         "sites/0/cases/protected/combined/eal_mid_usd/bor/central"
+        ],
+        "text": "$110.1k to $1.03 M"
+       }
+      ],
+      "key": "eal",
+      "metric": "Expected annual loss, range over the four curve families, mid value [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$229.1k to $10.51 M"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$394.5k to $2.52 M"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$394.5k to $2.52 M"
+       }
+      ],
+      "key": "be",
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y, FM2 50 y [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/protected/rain/out_of_service/1.25/baseline",
+         "sites/0/cases/protected/rain/out_of_service/0.5/baseline"
+        ],
+        "text": "none in the rain catalogue; at 0.5 m: none in the rain catalogue"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/coastal/out_of_service/1.25/baseline",
+         "sites/0/cases/protected/coastal/out_of_service/0.5/baseline"
+        ],
+        "text": "1 in 327 years (0.31%); at 0.5 m: 1 in 327 years (0.31%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/protected/combined/out_of_service/1.25/baseline",
+         "sites/0/cases/protected/combined/out_of_service/0.5/baseline"
+        ],
+        "text": "1 in 327 years (0.31%); at 0.5 m: 1 in 327 years (0.31%)"
+       }
+      ],
+      "key": "oos",
+      "metric": "Chance of being out of service in a year, water above 1.25 m (0.5 m: sensitivity)"
+     }
+    ],
+    "site": "S-339711332"
+   },
+   {
+    "case": "unprotected",
+    "case_label": "unprotected",
+    "headline": false,
+    "measures": [
+     {
+      "hazard": "rain",
+      "text": "FM1: equipment raised 0.9 m"
+     },
+     {
+      "hazard": "combined",
+      "text": "FM1: equipment raised 0.9 m; rain: the same raise"
+     }
+    ],
+    "name": "Farragut",
+    "rows": [
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/unprotected/rain/p_wet"
+        ],
+        "text": "1 in 15 years (6.7%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/coastal/p_wet"
+        ],
+        "text": "1 in 33 years (3.0%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/combined/p_wet"
+        ],
+        "text": "1 in 10 years (9.5%)"
+       }
+      ],
+      "key": "wet",
+      "metric": "Chance of water in a year"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/unprotected/rain/depth_100y_m"
+        ],
+        "text": "0.32 m"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/coastal/depth_100y_m"
+        ],
+        "text": "0.57 m"
+       },
+       {
+        "refs": [],
+        "text": "depths not combined: rain and coastal are different measures"
+       }
+      ],
+      "key": "depth",
+      "metric": "Depth at 100 years"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/unprotected/rain/eal_mid_usd/low/central",
+         "sites/0/cases/unprotected/rain/eal_mid_usd/high/central",
+         "sites/0/cases/unprotected/rain/eal_mid_usd/williams_min/central",
+         "sites/0/cases/unprotected/rain/eal_mid_usd/bor/central"
+        ],
+        "text": "$18.5k to $846.7k"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/coastal/eal_mid_usd/low/central",
+         "sites/0/cases/unprotected/coastal/eal_mid_usd/high/central",
+         "sites/0/cases/unprotected/coastal/eal_mid_usd/williams_min/central",
+         "sites/0/cases/unprotected/coastal/eal_mid_usd/bor/central"
+        ],
+        "text": "$98.5k to $798.3k"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/combined/eal_mid_usd/low/central",
+         "sites/0/cases/unprotected/combined/eal_mid_usd/high/central",
+         "sites/0/cases/unprotected/combined/eal_mid_usd/williams_min/central",
+         "sites/0/cases/unprotected/combined/eal_mid_usd/bor/central"
+        ],
+        "text": "$179.9k to $1.65 M"
+       }
+      ],
+      "key": "eal",
+      "metric": "Expected annual loss, range over the four curve families, mid value [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$229.1k to $10.51 M"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$945.3k to $7.66 M"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
+         "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
+         "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/williams_min",
+         "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$1.96 M to $18.17 M"
+       }
+      ],
+      "key": "be",
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/0/cases/unprotected/rain/out_of_service/1.25/baseline",
+         "sites/0/cases/unprotected/rain/out_of_service/0.5/baseline"
+        ],
+        "text": "none in the rain catalogue; at 0.5 m: none in the rain catalogue"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/coastal/out_of_service/1.25/baseline",
+         "sites/0/cases/unprotected/coastal/out_of_service/0.5/baseline"
+        ],
+        "text": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)"
+       },
+       {
+        "refs": [
+         "sites/0/cases/unprotected/combined/out_of_service/1.25/baseline",
+         "sites/0/cases/unprotected/combined/out_of_service/0.5/baseline"
+        ],
+        "text": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)"
+       }
+      ],
+      "key": "oos",
+      "metric": "Chance of being out of service in a year, water above 1.25 m (0.5 m: sensitivity)"
+     }
+    ],
+    "site": "S-339711332"
+   },
+   {
+    "case": "unprotected",
+    "case_label": "unprotected (no hardening record found)",
+    "headline": false,
+    "measures": [
+     {
+      "hazard": "rain",
+      "text": "FM1: equipment raised 0.9 m"
+     },
+     {
+      "hazard": "combined",
+      "text": "FM1: equipment raised 0.9 m; rain: the same raise"
+     }
+    ],
+    "name": "Hudson Avenue",
+    "rows": [
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/1/cases/unprotected/rain/p_wet"
+        ],
+        "text": "1 in 30 years (3.3%)"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/coastal/p_wet",
+         "sites/1/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/combined/p_wet"
+        ],
+        "text": "1 in 29 to 30 years (3.3% to under 3.4%)"
+       }
+      ],
+      "key": "wet",
+      "metric": "Chance of water in a year"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/1/cases/unprotected/rain/depth_100y_m"
+        ],
+        "text": "0.17 m"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/coastal/depth_100y_m",
+         "sites/1/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [],
+        "text": "depths not combined: rain and coastal are different measures"
+       }
+      ],
+      "key": "depth",
+      "metric": "Depth at 100 years"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/1/cases/unprotected/rain/eal_mid_usd/low/central",
+         "sites/1/cases/unprotected/rain/eal_mid_usd/high/central",
+         "sites/1/cases/unprotected/rain/eal_mid_usd/williams_min/central",
+         "sites/1/cases/unprotected/rain/eal_mid_usd/bor/central"
+        ],
+        "text": "$10.4k to $234.4k"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/coastal/eal_mid_usd/low/central",
+         "sites/1/cases/unprotected/coastal/eal_mid_usd/high/central",
+         "sites/1/cases/unprotected/coastal/eal_mid_usd/williams_min/central",
+         "sites/1/cases/unprotected/coastal/eal_mid_usd/bor/central",
+         "sites/1/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/combined/eal_mid_usd/low/central",
+         "sites/1/cases/unprotected/combined/eal_mid_usd/high/central",
+         "sites/1/cases/unprotected/combined/eal_mid_usd/williams_min/central",
+         "sites/1/cases/unprotected/combined/eal_mid_usd/bor/central"
+        ],
+        "text": "$10.4k to $234.4k"
+       }
+      ],
+      "key": "eal",
+      "metric": "Expected annual loss, range over the four curve families, mid value [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
+         "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
+         "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/williams_min",
+         "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$128.5k to $2.91 M"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
+         "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
+         "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/williams_min",
+         "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/bor",
+         "sites/1/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
+         "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
+         "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/williams_min",
+         "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$128.5k to $2.91 M"
+       }
+      ],
+      "key": "be",
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/1/cases/unprotected/rain/out_of_service/1.25/baseline",
+         "sites/1/cases/unprotected/rain/out_of_service/0.5/baseline"
+        ],
+        "text": "none in the rain catalogue; at 0.5 m: 1 in 500 years (0.20%)"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/coastal/out_of_service/1.25/baseline",
+         "sites/1/cases/unprotected/coastal/out_of_service/0.5/baseline",
+         "sites/1/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/1/cases/unprotected/combined/out_of_service/1.25/baseline",
+         "sites/1/cases/unprotected/combined/out_of_service/0.5/baseline"
+        ],
+        "text": "under 1 in 1,000 years (below 0.10%); at 0.5 m: 1 in 334 to 500 years (0.20% to under 0.30%)"
+       }
+      ],
+      "key": "oos",
+      "metric": "Chance of being out of service in a year, water above 1.25 m (0.5 m: sensitivity)"
+     }
+    ],
+    "site": "S-383102724"
+   },
+   {
+    "case": "unprotected",
+    "case_label": "unprotected (no hardening record found)",
+    "headline": false,
+    "measures": [
+     {
+      "hazard": "rain",
+      "text": "FM1: equipment raised 0.9 m"
+     },
+     {
+      "hazard": "combined",
+      "text": "FM1: equipment raised 0.9 m; rain: the same raise"
+     }
+    ],
+    "name": "Plymouth",
+    "rows": [
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/2/cases/unprotected/rain/p_wet"
+        ],
+        "text": "1 in 24 years (4.2%)"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/coastal/p_wet",
+         "sites/2/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/combined/p_wet"
+        ],
+        "text": "1 in 23 to 24 years (4.2% to under 4.3%)"
+       }
+      ],
+      "key": "wet",
+      "metric": "Chance of water in a year"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/2/cases/unprotected/rain/depth_100y_m"
+        ],
+        "text": "0.15 m"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/coastal/depth_100y_m",
+         "sites/2/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [],
+        "text": "depths not combined: rain and coastal are different measures"
+       }
+      ],
+      "key": "depth",
+      "metric": "Depth at 100 years"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/2/cases/unprotected/rain/eal_mid_usd/low/central",
+         "sites/2/cases/unprotected/rain/eal_mid_usd/high/central",
+         "sites/2/cases/unprotected/rain/eal_mid_usd/williams_min/central",
+         "sites/2/cases/unprotected/rain/eal_mid_usd/bor/central"
+        ],
+        "text": "$92 to $185.1k"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/coastal/eal_mid_usd/low/central",
+         "sites/2/cases/unprotected/coastal/eal_mid_usd/high/central",
+         "sites/2/cases/unprotected/coastal/eal_mid_usd/williams_min/central",
+         "sites/2/cases/unprotected/coastal/eal_mid_usd/bor/central",
+         "sites/2/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/combined/eal_mid_usd/low/central",
+         "sites/2/cases/unprotected/combined/eal_mid_usd/high/central",
+         "sites/2/cases/unprotected/combined/eal_mid_usd/williams_min/central",
+         "sites/2/cases/unprotected/combined/eal_mid_usd/bor/central"
+        ],
+        "text": "$92 to $185.1k"
+       }
+      ],
+      "key": "eal",
+      "metric": "Expected annual loss, range over the four curve families, mid value [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
+         "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
+         "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/williams_min",
+         "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$1.1k to $2.30 M"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
+         "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
+         "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/williams_min",
+         "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/bor",
+         "sites/2/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
+         "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
+         "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/williams_min",
+         "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$1.1k to $2.30 M"
+       }
+      ],
+      "key": "be",
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/2/cases/unprotected/rain/out_of_service/1.25/baseline",
+         "sites/2/cases/unprotected/rain/out_of_service/0.5/baseline"
+        ],
+        "text": "none in the rain catalogue; at 0.5 m: none in the rain catalogue"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/coastal/out_of_service/1.25/baseline",
+         "sites/2/cases/unprotected/coastal/out_of_service/0.5/baseline",
+         "sites/2/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/2/cases/unprotected/combined/out_of_service/1.25/baseline",
+         "sites/2/cases/unprotected/combined/out_of_service/0.5/baseline"
+        ],
+        "text": "under 1 in 1,000 years (below 0.10%); at 0.5 m: under 1 in 1,000 years (below 0.10%)"
+       }
+      ],
+      "key": "oos",
+      "metric": "Chance of being out of service in a year, water above 1.25 m (0.5 m: sensitivity)"
+     }
+    ],
+    "site": "S-383110539"
+   },
+   {
+    "case": "unprotected",
+    "case_label": "unprotected (no hardening record found)",
+    "headline": false,
+    "measures": [
+     {
+      "hazard": "rain",
+      "text": "FM1: equipment raised 0.9 m"
+     },
+     {
+      "hazard": "combined",
+      "text": "FM1: equipment raised 0.9 m; rain: the same raise"
+     }
+    ],
+    "name": "Water Street",
+    "rows": [
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/3/cases/unprotected/rain/p_wet"
+        ],
+        "text": "1 in 500 years (0.20%)"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/coastal/p_wet",
+         "sites/3/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/combined/p_wet"
+        ],
+        "text": "1 in 334 to 500 years (0.20% to under 0.30%)"
+       }
+      ],
+      "key": "wet",
+      "metric": "Chance of water in a year"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/3/cases/unprotected/rain/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/coastal/depth_100y_m",
+         "sites/3/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [],
+        "text": "depths not combined: rain and coastal are different measures"
+       }
+      ],
+      "key": "depth",
+      "metric": "Depth at 100 years"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/3/cases/unprotected/rain/eal_mid_usd/low/central",
+         "sites/3/cases/unprotected/rain/eal_mid_usd/high/central",
+         "sites/3/cases/unprotected/rain/eal_mid_usd/williams_min/central",
+         "sites/3/cases/unprotected/rain/eal_mid_usd/bor/central"
+        ],
+        "text": "$0 to $4.8k"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/coastal/eal_mid_usd/low/central",
+         "sites/3/cases/unprotected/coastal/eal_mid_usd/high/central",
+         "sites/3/cases/unprotected/coastal/eal_mid_usd/williams_min/central",
+         "sites/3/cases/unprotected/coastal/eal_mid_usd/bor/central",
+         "sites/3/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/combined/eal_mid_usd/low/central",
+         "sites/3/cases/unprotected/combined/eal_mid_usd/high/central",
+         "sites/3/cases/unprotected/combined/eal_mid_usd/williams_min/central",
+         "sites/3/cases/unprotected/combined/eal_mid_usd/bor/central"
+        ],
+        "text": "$0 to $4.8k"
+       }
+      ],
+      "key": "eal",
+      "metric": "Expected annual loss, range over the four curve families, mid value [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
+         "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
+         "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/williams_min",
+         "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$0 to $60.0k"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
+         "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
+         "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/williams_min",
+         "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/bor",
+         "sites/3/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
+         "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
+         "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/williams_min",
+         "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/bor"
+        ],
+        "text": "$0 to $60.0k"
+       }
+      ],
+      "key": "be",
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y [P]"
+     },
+     {
+      "cells": [
+       {
+        "refs": [
+         "sites/3/cases/unprotected/rain/out_of_service/1.25/baseline",
+         "sites/3/cases/unprotected/rain/out_of_service/0.5/baseline"
+        ],
+        "text": "none in the rain catalogue; at 0.5 m: none in the rain catalogue"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/coastal/out_of_service/1.25/baseline",
+         "sites/3/cases/unprotected/coastal/out_of_service/0.5/baseline",
+         "sites/3/cases/unprotected/coastal/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "sites/3/cases/unprotected/combined/out_of_service/1.25/baseline",
+         "sites/3/cases/unprotected/combined/out_of_service/0.5/baseline"
+        ],
+        "text": "under 1 in 1,000 years (below 0.10%); at 0.5 m: under 1 in 1,000 years (below 0.10%)"
+       }
+      ],
+      "key": "oos",
+      "metric": "Chance of being out of service in a year, water above 1.25 m (0.5 m: sensitivity)"
+     }
+    ],
+    "site": "S-250386730"
+   }
+  ],
+  "hazard": "CHS/NACCS save point 13850 mean (central), 95% limit (high), FEMA preliminary K-49 with NOAA gauge levels below 10 y (low); 2026 sea level +0.10 m [P]",
+  "notes": [
+   "Coastal P(wet) and depth: still-water level at the site less the site's ground level; rain: the lead depth (25 m2 rule). Different measures.",
+   "Years rarer than each coastal curve's end are not estimated; the coastal expected annual loss counts them at the end's depth: a lower bound.",
+   "Farragut protected: the raise is the wall crest from +14.0 ft to +16.95 ft NAVD88; rain is taken to gain nothing from it [P]. Elsewhere: equipment raised 0.9 m.",
+   "Rain and coastal treated as independent; the joint tail is understated."
+  ],
+  "t_end_y": 1000.0,
+  "value_level": "mid [P]"
+ },
+ "title": "Coastal (surge + tide)",
+ "transfer_function": "transfer function: bathtub (solver ladder not finished)",
+ "verdict": "not judged"
+}

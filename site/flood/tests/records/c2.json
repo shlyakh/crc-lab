@@ -1,0 +1,723 @@
+{
+ "checks": [
+  {
+   "name": "Boundary peak in ft NAVD88 (FR-3, FR-4)",
+   "note": "3.438 m = 11.2795 ft; difference -0.0055 ft. Against the rounded verified figure 11.29 ft NAVD88 (14.06 ft MLLW) the difference is -0.0105 ft: the metric product's 3.438 m and the feet product's 14.055 ft differ by the rounding of each to its unit.",
+   "passed": true,
+   "proposed": false,
+   "rule": "peak of sfincs.bzs in ft NAVD88 within 0.01 ft of NOAA's feet reading 14.055 ft MLLW less 2.77 ft (NAVD88 below MLLW)",
+   "threshold": 11.285,
+   "value": 11.2795
+  },
+  {
+   "name": "Boundary peak equals the gauge peak",
+   "note": "gauge peak 3.438 m NAVD88 at 2012-10-30 01:24 GMT",
+   "passed": true,
+   "proposed": false,
+   "rule": "abs(peak in sfincs.bzs \u2212 peak of the gauge record) \u2264 0.01 m",
+   "threshold": 3.438,
+   "value": 3.438
+  },
+  {
+   "name": "Ground at KIN-504 (section 9)",
+   "note": "USGS 3DEP 1 m lidar (terrain/dem_1m.tif) at mark id 6248 (KIN-504 by position; 219 m west of the model domain). Within 3 m: median 2.46 m, range 1.94 to 2.87 m; within 10 m: median 2.18 m, range 1.66 to 2.97 m. The mark's position is good to a few metres; the rule as written reads the pixel. The planning ground (6.9 ft) is not in the STN database (height above ground is empty for every Kings County mark).",
+   "passed": false,
+   "proposed": false,
+   "rule": "lidar ground at the mark's 1 m pixel within \u00b10.3 m of 2.1 m NAVD88",
+   "threshold": "2.1 \u00b1 0.3",
+   "value": 2.41
+  },
+  {
+   "name": "Mark id 6249 (KIN-510 by position): level error",
+   "note": "mark 11.2 ft = 3.414 m NAVD88; model 3.439 m, read from the mark's cell",
+   "passed": true,
+   "proposed": false,
+   "rule": "abs(model \u2212 mark) \u2264 0.3 m (section 9, fewer than 5 marks inside the domain)",
+   "threshold": 0.3,
+   "value": 0.025
+  },
+  {
+   "name": "Bias and RMSE at the marks (section 9)",
+   "note": "not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above",
+   "passed": null,
+   "proposed": false,
+   "rule": "abs(bias) \u2264 0.15 m and RMSE \u2264 0.3 m, with at least 5 verified marks inside the model domain",
+   "threshold": {
+    "bias_m": 0.15,
+    "rmse_m": 0.3
+   },
+   "value": {
+    "bias_m": 0.025,
+    "marks": 1,
+    "rmse_m": 0.025
+   }
+  },
+  {
+   "name": "Extent hit rate against FEMA MOTF (section 9)",
+   "note": "44021 hits, 5957 misses, 4278 false alarms over 381517 cells; false-alarm share 0.0886, critical success index 0.8114",
+   "passed": true,
+   "proposed": false,
+   "rule": "cells wet in both / cells MOTF wet \u2265 70%, land cells read by both, wet at 0.05 m",
+   "threshold": 0.7,
+   "value": 0.8808
+  },
+  {
+   "name": "Marks agree with requirements section 12.2",
+   "note": "HWM-NY-KIN-504: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 219 m outside the square; planning height above ground 4.4 ft; the database has none | HWM-NY-KIN-604: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 130 m outside the square; planning height above ground 1.6 ft; the database has none | HWM-NY-KIN-605: name not in the database (label 'no_label'); matched by position and elevation; planning says in square 'yes'; it lies 130 m outside the square | HWM-NY-KIN-510: name not in the database (label 'no_label'); matched by position and elevation; planning says 'check'; it lies inside the square | HWM-NY-KIN-724: name not in the database (label 'no_label'); matched by position and elevation",
+   "passed": false,
+   "proposed": false,
+   "rule": "every planning mark found in the STN database under its name, at its position, with the same in-square flag",
+   "threshold": 0,
+   "value": 5
+  }
+ ],
+ "created_at": "2026-12-01T05:16:39Z",
+ "figures": [
+  "docs/flood/figures/c2/replay_map.png",
+  "docs/flood/figures/c2/boundary.png",
+  "docs/flood/figures/c2/substations.png"
+ ],
+ "id": "c2",
+ "inputs": [
+  {
+   "bytes": 297461,
+   "path": "data/cache/flood/coastal/runs/sandy_replay/zsmax.tif",
+   "sha256": "b22c08126a73eb1c80c6282c4cb0223adafe3e2b60f70cb284355ce47cda9250",
+   "url": ""
+  },
+  {
+   "bytes": 7474,
+   "path": "data/cache/flood/coastal/runs/sandy_replay/sfincs.bzs",
+   "sha256": "7257d3cb596a9a5b35a24b0295ed37661f2bd200e76853927d5214c92ad80cd1",
+   "url": ""
+  },
+  {
+   "bytes": 627,
+   "path": "data/cache/flood/coastal/runs/sandy_replay/spec.json",
+   "sha256": "40a1f5bde325fc8e5cd49808b5ab632f81ff7d21af5fbe4e32d268b621e5ea6b",
+   "url": ""
+  },
+  {
+   "bytes": 1249,
+   "path": "data/cache/flood/coastal/runs/sandy_replay/run_run.json",
+   "sha256": "0501e5c216e1e20f149aaba914c8f6acd5ceaeb16a3605d55f650c992b47c8a4",
+   "url": ""
+  },
+  {
+   "bytes": 90097,
+   "path": "data/cache/flood/coastal/noaa/wl6_8518750_20121027_20121031.json",
+   "sha256": "dc38f1be7344e3e5105bf226a66a2a8598730f4707c1ec2e26d7763444a6e9f6",
+   "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+  },
+  {
+   "bytes": 359570,
+   "path": "data/cache/flood/coastal/usgs_stn/filteredhwms_sandy_NY.json",
+   "sha256": "9303e3e272eb0895572f814d5b8703dca36cece0d502ab66488baba9aa9623ca",
+   "url": "https://api.waterdata.usgs.gov/stnservices"
+  },
+  {
+   "bytes": 568109,
+   "path": "data/cache/flood/coastal/usgs_stn/hwms_sandy_raw.json",
+   "sha256": "8e1dc9c1ca5128c125b789dafc966469c7cd2f859a525a69800ee873e803400f",
+   "url": "https://api.waterdata.usgs.gov/stnservices"
+  },
+  {
+   "bytes": 97546,
+   "path": "data/cache/flood/coastal/usgs_stn/events.json",
+   "sha256": "dcc5867e9563118991bcd63e72f46cb6a56991b14d977ace0a8f6f7d2326ef9b",
+   "url": "https://api.waterdata.usgs.gov/stnservices"
+  },
+  {
+   "bytes": 1472836,
+   "path": "data/cache/flood/coastal/motf/motf_sandy_depth_square.tif",
+   "sha256": "1abb00ad12e511e5d86bb95c43eb14fddc79c50433bb1131ba3f9d407062df1a",
+   "url": "window of https://www.arcgis.com/sharing/rest/content/items/2733e111291c4c598d01b8372974e8c8/data"
+  },
+  {
+   "bytes": 1137,
+   "path": "data/cache/flood/coastal/provenance_sandy.json",
+   "sha256": "c74683183fdd3d73488faca82986171232caf7cd8dcd9e861176fffabd82786d",
+   "url": ""
+  },
+  {
+   "bytes": 48551365,
+   "path": "data/cache/flood/terrain/dem_1m.tif",
+   "sha256": "a5d390fe9fc97d161a07d6d1ef206a53ec75f89fdc65338b7471814043055090",
+   "url": ""
+  },
+  {
+   "bytes": 49142122,
+   "path": "data/cache/flood/f3/model/dem_model_1m.tif",
+   "sha256": "dedaf41f4c6e996b1662244fddec6e1d6e3372b00b7a759701ac62538a8a13cf",
+   "url": ""
+  },
+  {
+   "bytes": 1969760,
+   "path": "data/cache/flood/f3/model/zb_5m.tif",
+   "sha256": "640e03b260e9186eced401dbf20abdde7a18f7e77880ffff5bad043ed868dc6e",
+   "url": ""
+  },
+  {
+   "bytes": 535470,
+   "path": "data/cache/flood/f3/model/buildings_1m.tif",
+   "sha256": "3254ed98e2b997c44dc15cdae858845d693cf1a5150708cc376854af49ea2dfe",
+   "url": ""
+  },
+  {
+   "bytes": 6298,
+   "path": "site/flood/data/substations.geojson",
+   "sha256": "fe57de4021d10274f7b0c3beba998a201f627387de70440c1e2db2dff79b26ff",
+   "url": ""
+  },
+  {
+   "bytes": 1324,
+   "path": "src/flood_lab/coastal/data/sandy_marks_planning.toml",
+   "sha256": "941541ffde5ea202256e5bcc1749a29811762c0765d56426bde4e68cfb9cebd2",
+   "url": ""
+  },
+  {
+   "bytes": 2203,
+   "path": "src/flood_lab/coastal/data/datums_8518750.json",
+   "sha256": "84b501c7158d8249e07d414276e597bddcfe7ab25510053ee9c757b5f85b4346",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Screening grade; still water; waves excluded. Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+  "One gauge, no lag: The Battery's 6-minute record is applied at all eight river boundary points at the time it was observed; The Battery is about 3 km from the square's river edge. Window: 10 hours, 8 h before the observed peak to 2 h after, the first 2 h a straight ramp from 0 m (the model's start level). No rain, no drainage.",
+  "Bare-earth lidar does not show bulkheads, pier decks and the Navy Yard dry docks correctly (the plan's known pitfall). No bulkhead line was burned into the grid for this run. False alarms (model wet, MOTF dry) within 25 m of water standing from the start: 395 cells (9875 m\u00b2) of 4278 in all; see numbers.extent.shore_bands. Along the shoreline (within 25 m of the river and slips) the model wets 9478 land cells where MOTF wets 9442 (ratio 1.00); no flooding along the pierhead far beyond MOTF is visible.",
+  "Largest patch of misses (MOTF wet, model dry): 3804 cells (64% of all misses), centred 2.98 km east and 3.53 km north of the square's south-west corner; ground (zb) median 2.69 m, below the peak; 0 of its cells ever wet in the model. Low ground the replay never reaches from the East River boundary within the square: water that came from beyond the square's edge (only the river edge is an open boundary) is not in the model. Hit rate without this patch 0.9534 (stated, not used for the verdict; the verdict uses 0.8808).",
+  "Water level at a site is model_level_m as coastal.sites.levels_at_sites gives it; model_level_max_m is the highest wet pixel in the same outline, because one cell can stand above the rest. Depth above site ground uses model_level_m.",
+  "River bathymetry is the lidar's flattened water surface (\u22121.62 m NAVD88). CUDEM was fetched but not merged (run time). Assumption [P]: over 4 km the channel's depth changes the timing of the peak by minutes, not the peak level.",
+  "Marks: the STN database carries no names for the Kings County marks (every label is 'no_label'), no height above ground and no approval; elevations are rounded to 0.1 ft. The names of section 12.2 are matched by position and elevation, not confirmed. Three of the four planning marks said to be in the square (KIN-504, KIN-604, KIN-605) lie west of it, outside the model domain; KIN-510, 'just north; check', is inside. KIN-724 is far outside and not used.",
+  "MOTF depth is the final field-verified grid of 14 Feb 2013 (3 m, feet, NAD83 geographic), read at each 5 m cell centre (nearest pixel). It includes water bodies; cells holding water from the start and cells mostly under roofs are not read in either map."
+ ],
+ "numbers": {
+  "boundary": {
+   "gauge_peak_gmt": "2012-10-30 01:24",
+   "gauge_peak_m_navd88": 3.438,
+   "hours": 10.0,
+   "peak_ft_navd88": 11.2795,
+   "peak_m_navd88": 3.438,
+   "ramp_h": 2.0,
+   "target_ft_navd88_from_feet_product": 11.285,
+   "verified_ft_navd88": 11.29,
+   "window_start_gmt": "2012-10-29 17:24"
+  },
+  "csv": "site/flood/data/coastal/sandy_hwm.csv",
+  "extent": {
+   "cells_read": 381517,
+   "csi": 0.8114,
+   "false_alarm_share": 0.0886,
+   "false_alarms": 4278,
+   "hit_rate": 0.8808,
+   "hits": 44021,
+   "largest_miss_patch": {
+    "cells": 3804,
+    "cells_ever_wet_in_model": 0,
+    "centre_km_east": 2.98,
+    "centre_km_north": 3.53,
+    "hit_rate_without_it": 0.9534,
+    "share_of_misses": 0.6386,
+    "zb_median_m": 2.69
+   },
+   "misses": 5957,
+   "model_wet": 48299,
+   "motf_wet": 49978,
+   "shore_bands": {
+    "0_to_25m": {
+     "false_alarm_cells": 395,
+     "false_alarm_m2": 9875,
+     "model_wet_cells": 9478,
+     "motf_wet_cells": 9442
+    },
+    "25_to_50m": {
+     "false_alarm_cells": 436,
+     "false_alarm_m2": 10900,
+     "model_wet_cells": 6633,
+     "motf_wet_cells": 6700
+    },
+    "beyond_50m": {
+     "false_alarm_cells": 3447,
+     "false_alarm_m2": 86175,
+     "model_wet_cells": 32188,
+     "motf_wet_cells": 33836
+    }
+   }
+  },
+  "ground_kin504": {
+   "pixel_m": 2.41,
+   "within_10m": {
+    "max_m": 2.97,
+    "median_m": 2.18,
+    "min_m": 1.66,
+    "pixels": 313
+   },
+   "within_3m": {
+    "max_m": 2.87,
+    "median_m": 2.46,
+    "min_m": 1.94,
+    "pixels": 29
+   }
+  },
+  "marks": {
+   "approval_reported": 0,
+   "bias_m": 0.025,
+   "height_above_ground_reported": 0,
+   "inside_the_square": 1,
+   "kings_county": 22,
+   "labels": [
+    "no_label"
+   ],
+   "rmse_m": 0.025,
+   "verdict_rule": "small sample"
+  },
+  "run": {
+   "exit_code": 0,
+   "solver": "SFINCS 2.5.0",
+   "wall_time_s": 1262.18
+  }
+ },
+ "parameters": [
+  {
+   "name": "verdict thresholds",
+   "source": "coastal requirements section 9",
+   "tag": "S",
+   "value": {
+    "bias_m": 0.15,
+    "ground_kin504_m": 2.1,
+    "ground_tol_m": 0.3,
+    "hit_rate": 0.7,
+    "mark_abs_error_m": 0.3,
+    "min_marks": 5,
+    "rmse_m": 0.3
+   }
+  },
+  {
+   "name": "NAVD88 below MLLW at The Battery, ft",
+   "source": "NOAA datums 8518750, epoch 1983-2001 (coastal/data/datums_8518750.json); requirements section 3",
+   "tag": "S",
+   "value": 2.77
+  },
+  {
+   "name": "Sandy peak, NOAA feet product, ft MLLW",
+   "source": "NOAA CO-OPS 8518750 water_level, ft MLLW, 2012-10-30 01:24 GMT (read by the owner's coordinator; the cache holds the metric product)",
+   "tag": "S",
+   "value": 14.055
+  },
+  {
+   "name": "planning marks (section 12.2)",
+   "source": "copied from requirements section 12.2",
+   "tag": "P",
+   "value": "sandy_marks_planning.toml"
+  },
+  {
+   "name": "planning-name match: distance, m",
+   "source": "",
+   "tag": "P",
+   "value": 5.0
+  },
+  {
+   "name": "planning-name match: elevation, ft",
+   "source": "",
+   "tag": "P",
+   "value": 0.06
+  },
+  {
+   "name": "nearest wet cell searched within, m",
+   "source": "",
+   "tag": "P",
+   "value": 15.0
+  },
+  {
+   "name": "wet depth for the extent, m",
+   "source": "domain.WET_M",
+   "tag": "P",
+   "value": 0.05
+  },
+  {
+   "name": "MOTF on the model grid",
+   "source": "",
+   "tag": "P",
+   "value": "nearest pixel to each 5 m cell centre (NAD83 lon/lat via pyproj); feet \u00d7 0.3048; nodata inside the window = not flooded"
+  },
+  {
+   "name": "cells mostly under roofs not read (share)",
+   "source": "at_assets.MAX_ROOF_SHARE",
+   "tag": "P",
+   "value": 0.5
+  },
+  {
+   "name": "water from the start: zb below, m NAVD88",
+   "source": "calibration.START_LEVEL_M",
+   "tag": "P",
+   "value": 0.0
+  },
+  {
+   "name": "boundary window, h before / after the peak",
+   "source": "",
+   "tag": "P",
+   "value": [
+    8.0,
+    2.0
+   ]
+  },
+  {
+   "name": "boundary ramp from the start level, h",
+   "source": "",
+   "tag": "P",
+   "value": 2.0
+  },
+  {
+   "name": "one gauge, no lag",
+   "source": "",
+   "tag": "P",
+   "value": "The Battery applied at all eight boundary points"
+  },
+  {
+   "name": "river bathymetry",
+   "source": "",
+   "tag": "P",
+   "value": "lidar's flattened water surface (\u22121.62 m); CUDEM fetched, not merged (run time)"
+  },
+  {
+   "name": "bulkhead line burned into the grid",
+   "source": "",
+   "tag": "P",
+   "value": false
+  },
+  {
+   "name": "site ground: percentile of open ground",
+   "source": "coastal.sites.GROUND_PERCENTILE",
+   "tag": "P",
+   "value": 5.0
+  }
+ ],
+ "passed": false,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C2",
+ "tables": {
+  "kings_county_marks": [
+   {
+    "elev_ft": 11.3,
+    "id": 6245,
+    "in_square": false,
+    "outside_square_m": 6512.9,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 10.9,
+    "id": 6246,
+    "in_square": false,
+    "outside_square_m": 1303.6,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.0,
+    "id": 6247,
+    "in_square": false,
+    "outside_square_m": 6447.3,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.3,
+    "id": 6248,
+    "in_square": false,
+    "outside_square_m": 219.3,
+    "planning_name": "HWM-NY-KIN-504"
+   },
+   {
+    "elev_ft": 11.2,
+    "id": 6249,
+    "in_square": true,
+    "outside_square_m": 0.0,
+    "planning_name": "HWM-NY-KIN-510"
+   },
+   {
+    "elev_ft": 11.2,
+    "id": 6250,
+    "in_square": false,
+    "outside_square_m": 2709.8,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.0,
+    "id": 6251,
+    "in_square": false,
+    "outside_square_m": 130.3,
+    "planning_name": "HWM-NY-KIN-604"
+   },
+   {
+    "elev_ft": 10.9,
+    "id": 6252,
+    "in_square": false,
+    "outside_square_m": 130.3,
+    "planning_name": "HWM-NY-KIN-605"
+   },
+   {
+    "elev_ft": 12.4,
+    "id": 6253,
+    "in_square": false,
+    "outside_square_m": 12097.3,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.3,
+    "id": 6254,
+    "in_square": false,
+    "outside_square_m": 3180.9,
+    "planning_name": "HWM-NY-KIN-724"
+   },
+   {
+    "elev_ft": 9.8,
+    "id": 6255,
+    "in_square": false,
+    "outside_square_m": 1304.6,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.0,
+    "id": 6256,
+    "in_square": false,
+    "outside_square_m": 2406.8,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.2,
+    "id": 6257,
+    "in_square": false,
+    "outside_square_m": 3224.9,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.5,
+    "id": 6258,
+    "in_square": false,
+    "outside_square_m": 4191.0,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 12.9,
+    "id": 6259,
+    "in_square": false,
+    "outside_square_m": 9374.6,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.5,
+    "id": 6260,
+    "in_square": false,
+    "outside_square_m": 10237.5,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.5,
+    "id": 6261,
+    "in_square": false,
+    "outside_square_m": 11881.7,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 10.9,
+    "id": 6262,
+    "in_square": false,
+    "outside_square_m": 10855.3,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.0,
+    "id": 6263,
+    "in_square": false,
+    "outside_square_m": 14143.6,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 11.2,
+    "id": 6264,
+    "in_square": false,
+    "outside_square_m": 9556.2,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 10.0,
+    "id": 6265,
+    "in_square": false,
+    "outside_square_m": 7177.4,
+    "planning_name": ""
+   },
+   {
+    "elev_ft": 10.6,
+    "id": 6266,
+    "in_square": false,
+    "outside_square_m": 17360.0,
+    "planning_name": ""
+   }
+  ],
+  "marks_inside": [
+   {
+    "error_m": 0.025,
+    "id": 6249,
+    "mark_ft": 11.2,
+    "mark_m": 3.4138,
+    "model_m": 3.439,
+    "model_read_from": "the mark's cell",
+    "planning_name": "HWM-NY-KIN-510"
+   }
+  ],
+  "planning_vs_database": [
+   {
+    "database_in_square": false,
+    "database_outside_square_m": 219.3,
+    "elevation_difference_ft": 0.0,
+    "findings": [
+     "name not in the database (label 'no_label'); matched by position and elevation",
+     "planning says in square 'yes'; it lies 219 m outside the square",
+     "planning height above ground 4.4 ft; the database has none"
+    ],
+    "matched_id": 6248,
+    "name_confirmed": false,
+    "planning_in_square": "yes",
+    "planning_location": "DUMBO",
+    "planning_name": "HWM-NY-KIN-504",
+    "planning_peak_ft": 11.3,
+    "position_difference_m": 0.0
+   },
+   {
+    "database_in_square": false,
+    "database_outside_square_m": 130.3,
+    "elevation_difference_ft": 0.0,
+    "findings": [
+     "name not in the database (label 'no_label'); matched by position and elevation",
+     "planning says in square 'yes'; it lies 130 m outside the square",
+     "planning height above ground 1.6 ft; the database has none"
+    ],
+    "matched_id": 6251,
+    "name_confirmed": false,
+    "planning_in_square": "yes",
+    "planning_location": "DUMBO",
+    "planning_name": "HWM-NY-KIN-604",
+    "planning_peak_ft": 11.0,
+    "position_difference_m": 0.4
+   },
+   {
+    "database_in_square": false,
+    "database_outside_square_m": 130.3,
+    "elevation_difference_ft": 0.0,
+    "findings": [
+     "name not in the database (label 'no_label'); matched by position and elevation",
+     "planning says in square 'yes'; it lies 130 m outside the square"
+    ],
+    "matched_id": 6252,
+    "name_confirmed": false,
+    "planning_in_square": "yes",
+    "planning_location": "DUMBO, same point",
+    "planning_name": "HWM-NY-KIN-605",
+    "planning_peak_ft": 10.9,
+    "position_difference_m": 0.4
+   },
+   {
+    "database_in_square": true,
+    "database_outside_square_m": 0.0,
+    "elevation_difference_ft": -0.04,
+    "findings": [
+     "name not in the database (label 'no_label'); matched by position and elevation",
+     "planning says 'check'; it lies inside the square"
+    ],
+    "matched_id": 6249,
+    "name_confirmed": false,
+    "planning_in_square": "check",
+    "planning_location": "Williamsburg",
+    "planning_name": "HWM-NY-KIN-510",
+    "planning_peak_ft": 11.24,
+    "position_difference_m": 0.0
+   },
+   {
+    "database_in_square": false,
+    "database_outside_square_m": 3180.9,
+    "elevation_difference_ft": 0.03,
+    "findings": [
+     "name not in the database (label 'no_label'); matched by position and elevation"
+    ],
+    "matched_id": 6254,
+    "name_confirmed": false,
+    "planning_in_square": "no",
+    "planning_location": "Sunset Park",
+    "planning_name": "HWM-NY-KIN-724",
+    "planning_peak_ft": 11.27,
+    "position_difference_m": 0.4
+   }
+  ],
+  "substations": [
+   {
+    "LocNumber": "S-339711332",
+    "depth_above_ground_m": 0.55,
+    "ground_lowest_m": -1.61,
+    "ground_m": 2.89,
+    "lead_depth_25m2_m": 2.065,
+    "max_depth_m": 2.74,
+    "model_level_m": 3.44,
+    "model_level_max_m": 3.587,
+    "motf_max_m": 4.362,
+    "motf_median_m": 0.187,
+    "motf_pixels_1m": 39013,
+    "motf_share_wet": 0.8235,
+    "site": "Farragut",
+    "wet_m2": 33533
+   },
+   {
+    "LocNumber": "S-383102724",
+    "depth_above_ground_m": 0.0,
+    "ground_lowest_m": 5.508,
+    "ground_m": 6.17,
+    "lead_depth_25m2_m": 0.0,
+    "max_depth_m": 0.0,
+    "model_level_m": null,
+    "model_level_max_m": null,
+    "motf_max_m": null,
+    "motf_median_m": null,
+    "motf_pixels_1m": 6998,
+    "motf_share_wet": 0.0,
+    "site": "Hudson Avenue",
+    "wet_m2": 0
+   },
+   {
+    "LocNumber": "S-383110539",
+    "depth_above_ground_m": 0.0,
+    "ground_lowest_m": 4.58,
+    "ground_m": 5.14,
+    "lead_depth_25m2_m": 0.0,
+    "max_depth_m": 0.0,
+    "model_level_m": null,
+    "model_level_max_m": null,
+    "motf_max_m": null,
+    "motf_median_m": null,
+    "motf_pixels_1m": 7470,
+    "motf_share_wet": 0.0,
+    "site": "Plymouth",
+    "wet_m2": 0
+   },
+   {
+    "LocNumber": "S-250386730",
+    "depth_above_ground_m": 0.0,
+    "ground_lowest_m": 8.44,
+    "ground_m": 8.71,
+    "lead_depth_25m2_m": 0.0,
+    "max_depth_m": 0.0,
+    "model_level_m": null,
+    "model_level_max_m": null,
+    "motf_max_m": null,
+    "motf_median_m": null,
+    "motf_pixels_1m": 2202,
+    "motf_share_wet": 0.0,
+    "site": "Water Street",
+    "wet_m2": 0
+   }
+  ]
+ },
+ "title": "Sandy replay: boundary, marks, extent"
+}

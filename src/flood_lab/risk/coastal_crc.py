@@ -1,0 +1,63 @@
+"""C5 and C6: the CRC calls of the coastal add-on, kept here because only ``sources/`` and ``risk/``
+may import crc-framework (FG1, ``tests/flood/test_package_rules.py``).
+
+The coastal modules build knots and hand them over; every curve, distribution and figure read
+from it is CRC's, by the same calls as the rain pipeline:
+
+* a depth-frequency curve is ``cf.QuantileCurve(probabilities, values)`` on non-exceedance
+  probability (as ``crc_load.point_route_at``);
+* its completion is ``metrics.complete`` (``TailCompletion(lower=0, upper=last knot)``): years
+  rarer than the last knot count at the last knot's depth;
+* expected annual damage ratio is ``Impact.expectation`` of the completed distribution (as
+  ``metrics`` does for the point route), exceedance and the probability of depth 0 are read
+  from it;
+* damage ratios at given depths are ``Impact.evaluate``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+import crc_framework as cf
+import numpy as np
+
+from flood_lab.risk import metrics
+
+
+def quantile_curve(probabilities: Sequence[float], values: Sequence[float]) -> cf.QuantileCurve:
+    return cf.QuantileCurve([float(p) for p in probabilities], [float(v) for v in values])
+
+
+def completed(curve: cf.QuantileCurve) -> cf.Distribution:
+    return metrics.complete(curve)
+
+
+def read(curve: cf.QuantileCurve, u: Sequence[float]) -> np.ndarray:
+    """Depth at non-exceedance probabilities ``u``, CRC's linear interpolation between knots."""
+    return np.array([float(curve.quantile(float(x))) for x in u])
+
+
+def probability_wet(law: cf.Distribution) -> float:
+    """1 - P(depth <= 0): the probability mass above depth 0."""
+    return 1.0 - float(np.asarray(law.cdf([0.0]), float)[0])
+
+
+def exceedance(law: cf.Distribution, x: float) -> float:
+    """P(depth > x), CRC's default exceedance."""
+    return float(np.asarray(law.exceedance([float(x)]), float)[0])
+
+
+def expectation(impact: Any, law: cf.Distribution) -> float:
+    """Expected damage ratio of the completed depth distribution through ``impact``."""
+    return float(impact.expectation(law))
+
+
+def evaluate(impact: Any, depths: np.ndarray) -> np.ndarray:
+    """Damage ratio at each depth (0 where the depth is 0, without calling CRC)."""
+    d = np.asarray(depths, float)
+    out = np.zeros(d.shape)
+    wet = d > 0
+    if wet.any():
+        out[wet] = np.asarray(impact.evaluate(d[wet].tolist()), float)
+    return out

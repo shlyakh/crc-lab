@@ -1,0 +1,837 @@
+{
+ "checks": [
+  {
+   "name": "FR-1: Sandy peak 14.06 ft MLLW in NAVD88 at The Battery",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "to_navd88(14.06, MLLW, 8518750) within 0.01 ft of 11.29 ft NAVD88",
+   "threshold": "11.29 +- 0.01 ft",
+   "value": 11.29
+  },
+  {
+   "name": "FR-1: MHHW and MSL in NAVD88 at The Battery",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "MHHW within 0.005 ft of +2.28 ft NAVD88; MSL within 0.005 ft of -0.20 ft NAVD88",
+   "threshold": "+-0.005 ft",
+   "value": {
+    "MHHW_ft_navd88": 2.28,
+    "MSL_ft_navd88": -0.2
+   }
+  },
+  {
+   "name": "FR-1: round trip through every datum, unit and station",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "largest |from_navd88(to_navd88(x)) - x| over MLLW, MHHW, MHW, MSL, STND, NAVD88; ft and m; The Battery and Kings Point; below 0.001 m",
+   "threshold": "< 0.001 m",
+   "value": 5.414335646491964e-16
+  },
+  {
+   "name": "NOAA datums agree with requirements section 3",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "|NOAA - requirement| at most 0.01 ft for MLLW, MHHW and MSL (the plan stops above)",
+   "threshold": "0.01 ft",
+   "value": {
+    "MHHW": 0.0,
+    "MLLW": 0.0,
+    "MSL": 0.0
+   }
+  },
+  {
+   "name": "every hazard curve strictly increasing",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "level strictly increasing with return period for the band and every source curve",
+   "threshold": "strictly increasing",
+   "value": {
+    "CHS 11781 cl95": true,
+    "CHS 11781 mean": true,
+    "CHS 13850 cl95": true,
+    "CHS 13850 mean": true,
+    "CHS 13898 cl95": true,
+    "CHS 13898 mean": true,
+    "CHS 3567 cl95": true,
+    "CHS 3567 mean": true,
+    "CHS 4197 cl95": true,
+    "CHS 4197 mean": true,
+    "NOAA gauge": true,
+    "band central": true,
+    "band high": true,
+    "band low": true,
+    "planning chs_11781_mean": true,
+    "planning chs_13898_mean": true,
+    "planning fema_2007_effective_battery": true,
+    "planning fema_prelim_k48": true,
+    "planning fema_prelim_k49": true,
+    "planning noaa_gauge_8518750": true
+   }
+  },
+  {
+   "name": "nothing beyond the 1000-year cap",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "the last return period of each band curve is at most the cap",
+   "threshold": 1000.0,
+   "value": {
+    "central": 1000.0,
+    "high": 1000.0,
+    "low": 500.0
+   }
+  },
+  {
+   "name": "CHS export available",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "the normalised CHS export is committed for both save points",
+   "threshold": null,
+   "value": {
+    "11781": true,
+    "13850": true,
+    "13898": true,
+    "3567": true,
+    "4197": true
+   }
+  },
+  {
+   "name": "CHS against the planning values of section 12.1: differences are flagged",
+   "note": "13898 at 100 y: CHS 10.96 ft against planning 11.8 ft (-0.84 ft); 13898 at 500 y: CHS 14.58 ft against planning 15.6 ft (-1.02 ft); 13898 at 1000 y: CHS 16.23 ft against planning 17.3 ft (-1.07 ft); 11781 at 100 y: CHS 11.13 ft against planning 12.4 ft (-1.27 ft); 11781 at 500 y: CHS 14.72 ft against planning 16.5 ft (-1.78 ft); 11781 at 1000 y: CHS 16.36 ft against planning 18.4 ft (-2.04 ft)",
+   "passed": true,
+   "proposed": false,
+   "rule": "FR-2: the downloaded CHS values are authoritative; every difference of more than 0.3 ft from a planning value is flagged in this record's table chs_versus_planning_ft and on the hazard figure. The rule is that the flag is shown, not that the values agree",
+   "threshold": "0.3 ft (flag)",
+   "value": "6 of 6 points flagged"
+  }
+ ],
+ "created_at": "2026-12-01T08:40:54Z",
+ "figures": [
+  "docs/flood/figures/c1/hazard_band.png",
+  "docs/flood/figures/c1/datum_stick.png"
+ ],
+ "id": "c1",
+ "inputs": [
+  {
+   "bytes": 2203,
+   "path": "src/flood_lab/coastal/data/datums_8518750.json",
+   "sha256": "84b501c7158d8249e07d414276e597bddcfe7ab25510053ee9c757b5f85b4346",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json?units=english"
+  },
+  {
+   "bytes": 2296,
+   "path": "src/flood_lab/coastal/data/datums_8516945.json",
+   "sha256": "72cd641cd1cc236366a7f322b027195b9246b2bd8f181bbe3fa8c6bea114d1dc",
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8516945/datums.json?units=english"
+  },
+  {
+   "bytes": 4015,
+   "path": "src/flood_lab/coastal/data/ewl_levels_8518750.json",
+   "sha256": "42bdfe830896e5bf1d8d01aef1736ea5f8d9bee627b4327daa2aba78d06f989d",
+   "url": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product.json?name=extremewaterlevels&station=8518750&units=english&details=exceedancelevels&levelType=high"
+  },
+  {
+   "bytes": 3329,
+   "path": "src/flood_lab/coastal/data/planning_values.toml",
+   "sha256": "bc279d662533f6722437ff1f6b4fd6f5b584aaf5d9347882641068dd7a108038",
+   "url": ""
+  },
+  {
+   "bytes": 9256,
+   "path": "src/flood_lab/coastal/data/sources.json",
+   "sha256": "1aa860af6bf543517c9eb8784f1f6c66eeae4659c46b8ea187b9b764d08f7316",
+   "url": ""
+  },
+  {
+   "bytes": 1232,
+   "path": "src/flood_lab/coastal/data/chs_swl_13850.csv",
+   "sha256": "3a14e42b95ba538400802976ca4f60e189af034c89d1c7ff95ba6bf0e11fa1dd",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13850_WL_AEP.h5"
+  },
+  {
+   "bytes": 1243,
+   "path": "src/flood_lab/coastal/data/chs_swl_13898.csv",
+   "sha256": "e0ed38e281917310981928318929b18b387f273f236b791d476caa6b2d8fb7b2",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP13898_WL_AEP.h5"
+  },
+  {
+   "bytes": 1234,
+   "path": "src/flood_lab/coastal/data/chs_swl_11781.csv",
+   "sha256": "edf4e437707559dd32fd1a30354483876f1503b30dcff1b6386fb4ee49642480",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5"
+  },
+  {
+   "bytes": 1236,
+   "path": "src/flood_lab/coastal/data/chs_swl_3567.csv",
+   "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5"
+  },
+  {
+   "bytes": 1236,
+   "path": "src/flood_lab/coastal/data/chs_swl_4197.csv",
+   "sha256": "87915ae4ebbe63806936a51de8baa167b17e1e0544b0184b10a2137e8946b1d9",
+   "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP04197_WL_AEP.h5"
+  },
+  {
+   "bytes": 857,
+   "path": "src/flood_lab/coastal/data/chs_savepoints.csv",
+   "sha256": "41bd8bbf9081638583ffb83e9559cf42ec8afd2ea0c4d49a7e1a1c1b63c96c6f",
+   "url": "https://chs.erdc.dren.mil/Library/CHS_Studies/USACE_NACCS_V1/Savepoints/NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv"
+  },
+  {
+   "bytes": 90097,
+   "path": "data/cache/flood/coastal/noaa/wl6_8518750_20121027_20121031.json",
+   "sha256": "dc38f1be7344e3e5105bf226a66a2a8598730f4707c1ec2e26d7763444a6e9f6",
+   "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&station=8518750&begin_date=20121027&end_date=20121031&datum=NAVD&units=metric&time_zone=gmt&format=json"
+  }
+ ],
+ "notes": [
+  "Screening grade; still water; waves excluded. FEMA levels include wave setup; CHS levels do not. Sea level 2026 (+0.10 m on 1992). Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
+  "Band mode: chs. CHS save point 13850: mean is central, 95% limit is high; FEMA levels include wave setup, CHS levels do not.",
+  "Save point: 13850 is used for the band, 106 m from the site (40.705 N, -73.975 W; depth 8.4 m MSL), the nearest save point with a hazard curve. The requirements named 13898, which lies 3.7 km north (40.7368 N, -73.9624 W), and 11781, which is in the Upper Bay near the Narrows, 11 km away and not at The Battery; both are kept as comparison curves with 3567 and 4197 (189 m and 281 m away).",
+  "CHS files are m MSL as published, product 'Base Conditions, 96 Random Tides' (no sea level change). MSL is taken to NAVD88 with CHS's own key per save point (NAVD88 = MSL + key, e.g. -0.0827 m at 13850; the sign is a working assumption [P]); NOAA's Battery offsets are not used for CHS. The files do not state a sea-level epoch: reading them as 1992, and so the +0.10 m shift, is a planning assumption [P].",
+  "Interpolation is linear in level against log(return period) between published points; outside a curve's points the level is NaN (null in the tables): beyond the curve, never extrapolated or clamped. FEMA curves end at 500 years and NOAA's at 100 years.",
+  "FEMA K-48, K-49, FEMA 2007 effective and Orton values are planning values read from the requirements (tag P), not yet re-read from the FEMA study PDF.",
+  "NOAA's exceedance levels are feet above MHHW; they are taken to be at the 1983-2001 epoch's (1992) sea level, as CHS and FEMA are; the file does not state it.",
+  "The low curve joins NOAA's gauge levels (below 10 years) to FEMA's 10-year level: the step between NOAA's 8-year and FEMA's 10-year level mixes two sources, and FEMA's levels include wave setup.",
+  "Annual exceedance probability is taken as 1 / return period throughout.",
+  "CHS mean differs from the planning values of section 12.1 by more than 0.3 ft at 6 of 6 compared points (differences -2.04 to -0.84 ft); per FR-2 the download is authoritative, each flagged point is a check shown as not passed, and nothing is changed.",
+  "Cross-check: NOAA's 6-minute verified record peaks at 3.438 m NAVD88 at 2012-10-30 01:24 GMT; the harness gives 3.4412 m from 14.06 ft MLLW."
+ ],
+ "numbers": {
+  "band_2026_m_and_ft_navd88": [
+   {
+    "central_ft": 5.827,
+    "central_m": 1.7761,
+    "high_ft": 8.179,
+    "high_m": 2.4931,
+    "low_ft": 5.038,
+    "low_m": 1.5356,
+    "return_period_y": 2
+   },
+   {
+    "central_ft": 6.983,
+    "central_m": 2.1285,
+    "high_ft": 9.343,
+    "high_m": 2.8478,
+    "low_ft": 5.658,
+    "low_m": 1.7246,
+    "return_period_y": 5
+   },
+   {
+    "central_ft": 7.85,
+    "central_m": 2.3926,
+    "high_ft": 10.212,
+    "high_m": 3.1127,
+    "low_ft": 7.228,
+    "low_m": 2.2031,
+    "return_period_y": 10
+   },
+   {
+    "central_ft": 9.081,
+    "central_m": 2.768,
+    "high_ft": 11.602,
+    "high_m": 3.5364,
+    "low_ft": 8.822,
+    "low_m": 2.689,
+    "return_period_y": 25
+   },
+   {
+    "central_ft": 10.098,
+    "central_m": 3.0777,
+    "high_ft": 12.848,
+    "high_m": 3.9161,
+    "low_ft": 10.028,
+    "low_m": 3.0566,
+    "return_period_y": 50
+   },
+   {
+    "central_ft": 11.359,
+    "central_m": 3.4621,
+    "high_ft": 14.397,
+    "high_m": 4.3882,
+    "low_ft": 11.228,
+    "low_m": 3.4223,
+    "return_period_y": 100
+   },
+   {
+    "central_ft": 13.375,
+    "central_m": 4.0767,
+    "high_ft": 16.531,
+    "high_m": 5.0387,
+    "low_ft": 12.993,
+    "low_m": 3.9603,
+    "return_period_y": 250
+   },
+   {
+    "central_ft": 14.98,
+    "central_m": 4.5659,
+    "high_ft": 18.144,
+    "high_m": 5.5303,
+    "low_ft": 14.328,
+    "low_m": 4.3672,
+    "return_period_y": 500
+   },
+   {
+    "central_ft": 16.603,
+    "central_m": 5.0605,
+    "high_ft": 19.767,
+    "high_m": 6.0249,
+    "low_ft": null,
+    "low_m": null,
+    "return_period_y": 1000
+   }
+  ],
+  "band_note": "CHS save point 13850: mean is central, 95% limit is high; FEMA levels include wave setup, CHS levels do not",
+  "band_order_at_100_y": {
+   "levels_m": {
+    "central": 3.4621,
+    "high": 4.3882,
+    "low": 3.4223
+   },
+   "low_le_central_le_high": true,
+   "ranking": [
+    "low",
+    "central",
+    "high"
+   ],
+   "return_period_y": 100
+  },
+  "battery_offsets_ft_navd88": {
+   "MHHW": 2.28,
+   "MHW": 1.96,
+   "MLLW": -2.77,
+   "MSL": -0.2,
+   "NAVD88": 0.0,
+   "STND": -6.06
+  },
+  "datum_differences_ft": [
+   {
+    "difference_ft": 0.0,
+    "noaa_ft": -2.77,
+    "quantity": "MLLW",
+    "requirement_ft": -2.77,
+    "station": "8518750",
+    "within_0_01_ft": true
+   },
+   {
+    "difference_ft": 0.0,
+    "noaa_ft": 2.28,
+    "quantity": "MHHW",
+    "requirement_ft": 2.28,
+    "station": "8518750",
+    "within_0_01_ft": true
+   },
+   {
+    "difference_ft": 0.0,
+    "noaa_ft": -0.2,
+    "quantity": "MSL",
+    "requirement_ft": -0.2,
+    "station": "8518750",
+    "within_0_01_ft": true
+   }
+  ],
+  "fr1_round_trip_max_error_m": 5.414335646491964e-16,
+  "fr1_sandy_ft_navd88": 11.29,
+  "fr1_sandy_m_navd88": 3.4412,
+  "kings_point_offsets_ft_navd88": {
+   "MHHW": 3.59,
+   "MHW": 3.24,
+   "MLLW": -4.21,
+   "MSL": -0.32,
+   "NAVD88": 0.0,
+   "STND": -17.09
+  },
+  "low_curve_noaa_points_used": {
+   "dropped_return_period_y": [],
+   "level_m": [
+    1.1917680000000002,
+    1.2679680000000002,
+    1.3167360000000001,
+    1.3685520000000002,
+    1.4356080000000004,
+    1.4843760000000001,
+    1.533144,
+    1.578864,
+    1.624584,
+    1.6764000000000001,
+    1.725168
+   ],
+   "return_period_y": [
+    1.01,
+    1.1,
+    1.25,
+    1.5,
+    2.0,
+    2.5,
+    3.2,
+    4.0,
+    5.0,
+    6.4,
+    8.0
+   ]
+  },
+  "mode": "chs",
+  "sandy_6min_record_peak": {
+   "peak_m_navd88": 3.438,
+   "time_gmt": "2012-10-30 01:24"
+  },
+  "save_point": "13850",
+  "sea_level_shift_m": 0.1
+ },
+ "parameters": [
+  {
+   "name": "sea_level_shift_1992_to_2026_m",
+   "source": "coastal_requirements.md section 6 item 2",
+   "tag": "P",
+   "value": 0.1
+  },
+  {
+   "name": "stress_line_2050_m",
+   "source": "coastal_requirements.md section 6 item 2 (not drawn in C1; hazard_band(shift_m=...))",
+   "tag": "P",
+   "value": 0.41
+  },
+  {
+   "name": "return_period_cap_y",
+   "source": "coastal_requirements.md section 6.8",
+   "tag": "P",
+   "value": 1000.0
+  },
+  {
+   "name": "flag_threshold_ft",
+   "source": "coastal_requirements.md FR-2",
+   "tag": "P",
+   "value": 0.3
+  },
+  {
+   "name": "save_point",
+   "source": "nearest CHS save point with a curve to 40.705 N, -73.975 W (plan C1 step 2); requirements section 5 named 13898",
+   "tag": "I",
+   "value": "13850"
+  },
+  {
+   "name": "chs_msl_to_navd88",
+   "source": "working assumption on the key's sign; NACCS_SavePts_18977_ConversionKey_MSL_to_NAVD_meters.csv",
+   "tag": "P",
+   "value": "NAVD88 = MSL + msl_to_navd88_m (CHS key per save point)"
+  },
+  {
+   "name": "chs_sea_level_epoch",
+   "source": "coastal_requirements.md section 6 item 2",
+   "tag": "P",
+   "value": "1992 (not stated in the CHS files)"
+  },
+  {
+   "name": "chs_product",
+   "source": "CHS HDF5 attributes, recorded in sources.json",
+   "tag": "S",
+   "value": "Base Conditions, 96 Random Tides (storm tide, no sea level change)"
+  },
+  {
+   "name": "datums_8518750",
+   "source": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json?units=english",
+   "tag": "S",
+   "value": "NOAA CO-OPS datums, epoch 1983-2001"
+  },
+  {
+   "name": "datums_8516945",
+   "source": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8516945/datums.json?units=english",
+   "tag": "S",
+   "value": "NOAA CO-OPS datums, epoch 1983-2001"
+  },
+  {
+   "name": "noaa_exceedance_levels_8518750",
+   "source": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product.json?name=extremewaterlevels&station=8518750&units=english&details=exceedancelevels&levelType=high",
+   "tag": "S",
+   "value": "GEV, high, ft above MHHW"
+  },
+  {
+   "name": "fema_and_orton_levels",
+   "source": "planning values read from coastal_requirements.md section 12.1, not yet re-read from the FEMA study PDF or Orton et al. 2016",
+   "tag": "P",
+   "value": "section 12.1 table"
+  },
+  {
+   "name": "sandy_peak_ft_mllw",
+   "source": "coastal_requirements.md section 3 (verified)",
+   "tag": "P",
+   "value": 14.06
+  },
+  {
+   "name": "nws_thresholds_ft_mllw",
+   "source": "coastal_requirements.md section 12.8",
+   "tag": "P",
+   "value": {
+    "major_ft_mllw": 9.4,
+    "minor_ft_mllw": 7.0,
+    "moderate_ft_mllw": 8.3,
+    "section": "12.8"
+   }
+  },
+  {
+   "name": "lowest_ground_m_navd88",
+   "source": "from C0, 1 m lidar: coastal_c0_inventory.md section 5",
+   "tag": "I",
+   "value": {
+    "Farragut": 2.89,
+    "Hudson Avenue": 6.17,
+    "Plymouth": 5.14,
+    "Water Street": 8.71
+   }
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C1",
+ "tables": {
+  "band_2026": [
+   {
+    "central_ft": 5.827,
+    "central_m": 1.7761,
+    "high_ft": 8.179,
+    "high_m": 2.4931,
+    "low_ft": 5.038,
+    "low_m": 1.5356,
+    "return_period_y": 2
+   },
+   {
+    "central_ft": 6.983,
+    "central_m": 2.1285,
+    "high_ft": 9.343,
+    "high_m": 2.8478,
+    "low_ft": 5.658,
+    "low_m": 1.7246,
+    "return_period_y": 5
+   },
+   {
+    "central_ft": 7.85,
+    "central_m": 2.3926,
+    "high_ft": 10.212,
+    "high_m": 3.1127,
+    "low_ft": 7.228,
+    "low_m": 2.2031,
+    "return_period_y": 10
+   },
+   {
+    "central_ft": 9.081,
+    "central_m": 2.768,
+    "high_ft": 11.602,
+    "high_m": 3.5364,
+    "low_ft": 8.822,
+    "low_m": 2.689,
+    "return_period_y": 25
+   },
+   {
+    "central_ft": 10.098,
+    "central_m": 3.0777,
+    "high_ft": 12.848,
+    "high_m": 3.9161,
+    "low_ft": 10.028,
+    "low_m": 3.0566,
+    "return_period_y": 50
+   },
+   {
+    "central_ft": 11.359,
+    "central_m": 3.4621,
+    "high_ft": 14.397,
+    "high_m": 4.3882,
+    "low_ft": 11.228,
+    "low_m": 3.4223,
+    "return_period_y": 100
+   },
+   {
+    "central_ft": 13.375,
+    "central_m": 4.0767,
+    "high_ft": 16.531,
+    "high_m": 5.0387,
+    "low_ft": 12.993,
+    "low_m": 3.9603,
+    "return_period_y": 250
+   },
+   {
+    "central_ft": 14.98,
+    "central_m": 4.5659,
+    "high_ft": 18.144,
+    "high_m": 5.5303,
+    "low_ft": 14.328,
+    "low_m": 4.3672,
+    "return_period_y": 500
+   },
+   {
+    "central_ft": 16.603,
+    "central_m": 5.0605,
+    "high_ft": 19.767,
+    "high_m": 6.0249,
+    "low_ft": null,
+    "low_m": null,
+    "return_period_y": 1000
+   }
+  ],
+  "chs_save_points_mean_2026_m_navd88": [
+   {
+    "1000_y": 5.0605,
+    "100_y": 3.4621,
+    "10_y": 2.3926,
+    "250_y": 4.0767,
+    "25_y": 2.768,
+    "2_y": 1.7761,
+    "500_y": 4.5659,
+    "50_y": 3.0777,
+    "5_y": 2.1285,
+    "depth_m_msl": 8.41,
+    "distance_m": 106.0,
+    "msl_to_navd88_m": -0.0827,
+    "save_point": "13850"
+   },
+   {
+    "1000_y": 5.0473,
+    "100_y": 3.4401,
+    "10_y": 2.3971,
+    "250_y": 4.0495,
+    "25_y": 2.7703,
+    "2_y": 1.7655,
+    "500_y": 4.545,
+    "50_y": 3.0729,
+    "5_y": 2.1253,
+    "depth_m_msl": 9.55,
+    "distance_m": 3691.0,
+    "msl_to_navd88_m": -0.0826,
+    "save_point": "13898"
+   },
+   {
+    "1000_y": 5.0853,
+    "100_y": 3.4931,
+    "10_y": 2.4032,
+    "250_y": 4.1001,
+    "25_y": 2.7863,
+    "2_y": 1.7877,
+    "500_y": 4.5853,
+    "50_y": 3.1047,
+    "5_y": 2.1345,
+    "depth_m_msl": 15.82,
+    "distance_m": 10917.0,
+    "msl_to_navd88_m": -0.0651,
+    "save_point": "11781"
+   },
+   {
+    "1000_y": 5.0472,
+    "100_y": 3.449,
+    "10_y": 2.3842,
+    "250_y": 4.0631,
+    "25_y": 2.7594,
+    "2_y": 1.7663,
+    "500_y": 4.5525,
+    "50_y": 3.0679,
+    "5_y": 2.1158,
+    "depth_m_msl": 7.71,
+    "distance_m": 189.0,
+    "msl_to_navd88_m": -0.0821,
+    "save_point": "3567"
+   },
+   {
+    "1000_y": 5.0389,
+    "100_y": 3.4417,
+    "10_y": 2.3802,
+    "250_y": 4.0549,
+    "25_y": 2.7547,
+    "2_y": 1.7619,
+    "500_y": 4.5441,
+    "50_y": 3.0622,
+    "5_y": 2.1117,
+    "depth_m_msl": 15.48,
+    "distance_m": 281.0,
+    "msl_to_navd88_m": -0.084,
+    "save_point": "4197"
+   }
+  ],
+  "chs_versus_planning_ft": [
+   {
+    "difference_ft": -0.842,
+    "download_ft_navd88": 10.958,
+    "flag": true,
+    "planning_ft_navd88": 11.8,
+    "return_period_y": 100,
+    "save_point": "13898"
+   },
+   {
+    "difference_ft": -1.017,
+    "download_ft_navd88": 14.583,
+    "flag": true,
+    "planning_ft_navd88": 15.6,
+    "return_period_y": 500,
+    "save_point": "13898"
+   },
+   {
+    "difference_ft": -1.069,
+    "download_ft_navd88": 16.231,
+    "flag": true,
+    "planning_ft_navd88": 17.3,
+    "return_period_y": 1000,
+    "save_point": "13898"
+   },
+   {
+    "difference_ft": -1.268,
+    "download_ft_navd88": 11.132,
+    "flag": true,
+    "planning_ft_navd88": 12.4,
+    "return_period_y": 100,
+    "save_point": "11781"
+   },
+   {
+    "difference_ft": -1.784,
+    "download_ft_navd88": 14.716,
+    "flag": true,
+    "planning_ft_navd88": 16.5,
+    "return_period_y": 500,
+    "save_point": "11781"
+   },
+   {
+    "difference_ft": -2.044,
+    "download_ft_navd88": 16.356,
+    "flag": true,
+    "planning_ft_navd88": 18.4,
+    "return_period_y": 1000,
+    "save_point": "11781"
+   }
+  ],
+  "curves": {
+   "central": {
+    "level_m_as_published": [
+     1.398642,
+     1.676066,
+     2.02851,
+     2.292636,
+     2.568337,
+     2.977747,
+     3.362138,
+     3.819214,
+     4.465863,
+     4.960494
+    ],
+    "name": "central: CHS save point 13850 (East River at the site), mean",
+    "note": "published as m MSL, NAVD88 = MSL + (-0.0827 m), CHS key for this save point [P: sign assumed] ended at the 1000-year cap",
+    "return_period_y": [
+     1.0,
+     2.0,
+     5.0,
+     10.0,
+     20.0,
+     50.0,
+     100.0,
+     200.0,
+     500.0,
+     1000.0
+    ],
+    "sea_level_shift_m": 0.1,
+    "source": "USACE Coastal Hazards System, NACCS, save point 13850",
+    "tag": "S",
+    "vintage": "NACCS, base + 96 random tides, file dated 03 Nov 2016; epoch not stated (1992 assumed [P])"
+   },
+   "high": {
+    "level_m_as_published": [
+     2.106469,
+     2.393081,
+     2.747766,
+     3.012742,
+     3.314169,
+     3.816135,
+     4.288177,
+     4.780507,
+     5.430272,
+     5.924852
+    ],
+    "name": "high: CHS save point 13850 (East River at the site), cl95",
+    "note": "published as m MSL, NAVD88 = MSL + (-0.0827 m), CHS key for this save point [P: sign assumed] ended at the 1000-year cap",
+    "return_period_y": [
+     1.0,
+     2.0,
+     5.0,
+     10.0,
+     20.0,
+     50.0,
+     100.0,
+     200.0,
+     500.0,
+     1000.0
+    ],
+    "sea_level_shift_m": 0.1,
+    "source": "USACE Coastal Hazards System, NACCS, save point 13850",
+    "tag": "S",
+    "vintage": "NACCS, base + 96 random tides, file dated 03 Nov 2016; epoch not stated (1992 assumed [P])"
+   },
+   "low": {
+    "level_m_as_published": [
+     1.191768,
+     1.267968,
+     1.316736,
+     1.368552,
+     1.435608,
+     1.484376,
+     1.533144,
+     1.578864,
+     1.624584,
+     1.6764,
+     1.725168,
+     2.10312,
+     2.95656,
+     3.32232,
+     4.2672
+    ],
+    "name": "low: FEMA preliminary K-49 with NOAA gauge levels below 10 years",
+    "note": "FEMA levels include wave setup; NOAA's do not",
+    "return_period_y": [
+     1.01,
+     1.1,
+     1.25,
+     1.5,
+     2.0,
+     2.5,
+     3.2,
+     4.0,
+     5.0,
+     6.4,
+     8.0,
+     10.0,
+     50.0,
+     100.0,
+     500.0
+    ],
+    "sea_level_shift_m": 0.1,
+    "source": "FEMA preliminary, transect K-49 (Vinegar Hill / Navy Yard) [P]; NOAA CO-OPS extreme water levels, station 8518750 (https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product.json?name=extremewaterlevels&station=8518750&units=english&details=exceedancelevels&levelType=high) [S] below 10 years",
+    "tag": "P",
+    "vintage": "2013/2015 preliminary FIS; NOAA retrieved 2026-12-01; 1983-2001 datums"
+   }
+  },
+  "noaa_versus_planning_ft": [
+   {
+    "difference_ft": 0.02,
+    "download_ft_navd88": 5.82,
+    "flag": false,
+    "planning_ft_navd88": 5.8,
+    "return_period_y": 10,
+    "source": "NOAA gauge"
+   },
+   {
+    "difference_ft": 0.55,
+    "download_ft_navd88": 7.85,
+    "flag": true,
+    "planning_ft_navd88": 7.3,
+    "return_period_y": 100,
+    "source": "NOAA gauge"
+   }
+  ]
+ },
+ "title": "Coastal datum harness and hazard band (East River)"
+}

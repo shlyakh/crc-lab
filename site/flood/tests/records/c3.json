@@ -1,0 +1,728 @@
+{
+ "checks": [
+  {
+   "name": "ladder rungs run",
+   "note": "wall time per rung, s: {'3.5': 1233.58, '4': 1193.95}",
+   "passed": null,
+   "proposed": false,
+   "rule": "at least the five rungs of the plan's cut line (2.0, 3.0, 3.5, 4.0, 5.0 m) have run; the plan's nine are the aim",
+   "threshold": [
+    2.0,
+    3.0,
+    3.5,
+    4.0,
+    5.0
+   ],
+   "value": [
+    3.5,
+    4.0
+   ]
+  },
+  {
+   "name": "depth does not fall as the peak rises",
+   "note": "",
+   "passed": null,
+   "proposed": false,
+   "rule": "at every site, over the rungs run (FR-5)",
+   "threshold": "non-decreasing",
+   "value": "all four sites"
+  },
+  {
+   "name": "first wet rung",
+   "note": "",
+   "passed": null,
+   "proposed": false,
+   "rule": "at the first rung with depth above 0, depth is within 0.3 m of peak less the site's ground level (plan C3)",
+   "threshold": 0.3,
+   "value": "within tolerance, or dry on every rung"
+  },
+  {
+   "name": "no site wet at the lowest rung",
+   "note": "",
+   "passed": null,
+   "proposed": false,
+   "rule": "plan's stop: a substation wet below 1.5 m, by the requirement's depth (level at the site less the site's ground level)",
+   "threshold": "none",
+   "value": "none"
+  },
+  {
+   "name": "3.5 m rung against the Sandy replay",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "water level at each wet site on the 3.5 m rung, less the replay's (peak 3.438 m), equals the difference of the two peaks (0.062 m) within 0.10 m (plan C3)",
+   "threshold": 0.1,
+   "value": {
+    "Farragut": 0.001
+   }
+  }
+ ],
+ "created_at": "2026-12-01T08:41:07Z",
+ "figures": [
+  "docs/flood/figures/c3/transfer_all.png"
+ ],
+ "id": "c3",
+ "inputs": [
+  {
+   "bytes": 3784,
+   "path": "site/flood/data/coastal/transfer_functions.csv",
+   "sha256": "32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Sites dry at the top rung (5.5 m), one of the plan's stops: the 5.5 m rung has not run yet. They stay in every table as dry; no depth is made up for them.",
+  "Depth is the water level at the site less the site's ground level (5th percentile of its open ground [P]); the rain study's lead depth (25 m2 rule) and the deepest pixel are in the table beside it. By the 25 m2 rule Farragut reads wet at 1.5 m, on the bank inside its outline (coastal_questions.md, Q3).",
+  "Each run is 10 simulated hours (low water before the peak to 2 h after), no rain, no drainage; the river bed is the lidar's water surface, CUDEM not merged [P].",
+  "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+ ],
+ "numbers": {
+  "rungs_run": [
+   3.5,
+   4.0
+  ],
+  "sites": {
+   "Farragut": {
+    "ground_lowest_m": -1.61,
+    "ground_m": 2.89,
+    "ground_median_m": 3.18,
+    "name": "Farragut Substation",
+    "open_ground_m2": 37930,
+    "outline_m2": 39013
+   },
+   "Hudson Avenue": {
+    "ground_lowest_m": 5.508,
+    "ground_m": 6.17,
+    "ground_median_m": 7.315,
+    "name": "Hudson Avenue Substation",
+    "open_ground_m2": 5763,
+    "outline_m2": 6998
+   },
+   "Plymouth": {
+    "ground_lowest_m": 4.58,
+    "ground_m": 5.14,
+    "ground_median_m": 6.2,
+    "name": "Plymouth Substation",
+    "open_ground_m2": 5568,
+    "outline_m2": 7470
+   },
+   "Water Street": {
+    "ground_lowest_m": 8.44,
+    "ground_m": 8.71,
+    "ground_median_m": 8.99,
+    "name": "Water Street Substation",
+    "open_ground_m2": 838,
+    "outline_m2": 2202
+   }
+  },
+  "wall_time_s": {
+   "3.5": 1233.58,
+   "4": 1193.95
+  }
+ },
+ "parameters": [
+  {
+   "name": "ladder peaks, m NAVD88",
+   "source": "plan C3",
+   "tag": "I",
+   "value": [
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5
+   ]
+  },
+  {
+   "name": "ground percentile",
+   "source": "",
+   "tag": "P",
+   "value": 5.0
+  },
+  {
+   "name": "window before/after the peak, h",
+   "source": "",
+   "tag": "P",
+   "value": [
+    8.0,
+    2.0
+   ]
+  },
+  {
+   "name": "ramp, h",
+   "source": "",
+   "tag": "P",
+   "value": 2.0
+  },
+  {
+   "name": "site ground levels, m NAVD88",
+   "source": "USGS 3DEP 1 m lidar, model terrain of F3",
+   "tag": "I",
+   "value": {
+    "Farragut": 2.89,
+    "Hudson Avenue": 6.17,
+    "Plymouth": 5.14,
+    "Water Street": 8.71
+   }
+  }
+ ],
+ "passed": null,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C3",
+ "tables": {
+  "transfer_functions": {
+   "columns": [
+    "source",
+    "LocNumber",
+    "name",
+    "ground_m",
+    "peak_m",
+    "level_at_site_m",
+    "depth_m",
+    "lead_depth_25m2_m",
+    "max_depth_m",
+    "wet_m2"
+   ],
+   "rows": [
+    [
+     "sfincs",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "sfincs",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     3.5,
+     3.503,
+     0.613,
+     2.128,
+     2.803,
+     34575
+    ],
+    [
+     "sfincs",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "sfincs",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "sfincs",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "sfincs",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     4.0,
+     4.003,
+     1.113,
+     2.628,
+     3.303,
+     36177
+    ],
+    [
+     "sfincs",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "sfincs",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     1.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     1.5,
+     1.5,
+     0.0,
+     0.124,
+     0.8,
+     46
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     1.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     1.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     2.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     2.0,
+     2.0,
+     0.0,
+     0.624,
+     1.3,
+     96
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     2.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     2.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     2.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     2.5,
+     2.5,
+     0.0,
+     1.124,
+     1.8,
+     163
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     2.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     2.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     3.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     3.0,
+     3.0,
+     0.11,
+     1.624,
+     2.3,
+     367
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     3.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     3.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     3.5,
+     3.5,
+     0.61,
+     2.124,
+     2.8,
+     34519
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     3.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     4.0,
+     4.0,
+     1.11,
+     2.624,
+     3.3,
+     36173
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     4.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     4.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     4.5,
+     4.5,
+     1.61,
+     3.124,
+     3.8,
+     36598
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     4.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     4.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     5.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     5.0,
+     5.0,
+     2.11,
+     3.624,
+     4.3,
+     36731
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     5.0,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     5.0,
+     5.0,
+     0.0,
+     0.27,
+     0.42,
+     174
+    ],
+    [
+     "bathtub",
+     "S-250386730",
+     "Water Street Substation",
+     8.71,
+     5.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-339711332",
+     "Farragut Substation",
+     2.89,
+     5.5,
+     5.5,
+     2.61,
+     4.124,
+     4.8,
+     36749
+    ],
+    [
+     "bathtub",
+     "S-383102724",
+     "Hudson Avenue Substation",
+     6.17,
+     5.5,
+     "",
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     "bathtub",
+     "S-383110539",
+     "Plymouth Substation",
+     5.14,
+     5.5,
+     5.5,
+     0.36,
+     0.77,
+     0.92,
+     695
+    ]
+   ]
+  }
+ },
+ "title": "Ladder runs: peak still-water level to depth at each substation"
+}

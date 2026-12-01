@@ -1,0 +1,102 @@
+# Planning values typed from docs/flood/coastal_requirements.md (draft of 30 Nov 2026).
+#
+# Every value here is tag "P": a planning value read from the requirements document, not yet
+# re-read from the primary source (FEMA flood insurance study PDF, Orton et al. 2016, the CHS web
+# tool, NWS). Stage C1 compares the downloads against them; the downloads are authoritative.
+# Still-water levels are in feet NAVD88 unless the key says otherwise.
+
+[meta]
+document = "docs/flood/coastal_requirements.md"
+tag = "P"
+note = "planning value read from the requirements document, not yet re-read from the primary source"
+
+# Requirements section 3: The Battery, NOAA station 8518750, 1983-2001 epoch.
+[datums_8518750]
+section = "3"
+mllw_ft_navd88 = -2.77   # "NAVD88 = MLLW - 2.77 ft": MLLW lies 2.77 ft below NAVD88
+mhhw_ft_navd88 = 2.28
+msl_ft_navd88 = -0.20
+
+[sandy_8518750]
+section = "3"
+peak_ft_mllw = 14.06
+peak_ft_navd88 = 11.29
+peak_m_navd88 = 3.44
+time_utc = "2012-10-30T01:24Z"
+
+# Requirements section 6 items 2 (sea level baseline) and the stress line.
+[sea_level]
+section = "6 item 2"
+shift_1992_to_2026_m = 0.10
+stress_2050_m = 0.41
+
+# Requirements section 6 item 8.
+[return_period]
+section = "6 item 8"
+cap_y = 1000
+
+# Requirements section 12.8: NWS flood thresholds at The Battery, ft MLLW.
+[nws_thresholds_8518750]
+section = "12.8"
+minor_ft_mllw = 7.0
+moderate_ft_mllw = 8.3
+major_ft_mllw = 9.4
+
+# Requirements section 12.1: published still-water levels near the site, ft NAVD88.
+# Return periods in years; one entry per source.
+[[curves]]
+id = "noaa_gauge_8518750"
+label = "NOAA gauge statistics, The Battery"
+return_period_y = [10, 100]
+level_ft_navd88 = [5.8, 7.3]
+
+[[curves]]
+id = "fema_2007_effective_battery"
+label = "FEMA 2007 effective, The Battery"
+vintage = "2007 effective FIS"
+return_period_y = [10, 50, 100, 500]
+level_ft_navd88 = [6.4, 7.9, 8.6, 10.8]
+
+[[curves]]
+id = "orton_2016"
+label = "Orton et al. 2016 (converted)"
+vintage = "2016"
+return_period_y = [100]
+level_ft_navd88 = [9.0]
+approximate = true
+
+[[curves]]
+id = "fema_prelim_k49"
+label = "FEMA preliminary, transect K-49 (Vinegar Hill / Navy Yard)"
+vintage = "2013/2015 preliminary FIS"
+return_period_y = [10, 50, 100, 500]
+level_ft_navd88 = [6.9, 9.7, 10.9, 14.0]
+
+[[curves]]
+id = "fema_prelim_k48"
+label = "FEMA preliminary, transect K-48 (DUMBO)"
+vintage = "2013/2015 preliminary FIS"
+return_period_y = [10, 50, 100, 500]
+level_ft_navd88 = [6.8, 9.7, 11.0, 14.3]
+
+[[curves]]
+id = "chs_13898_mean"
+label = "CHS / NACCS save point 13898 (East River), mean, 1992 sea level"
+return_period_y = [100, 500, 1000]
+level_ft_navd88 = [11.8, 15.6, 17.3]
+
+[[curves]]
+id = "chs_11781_mean"
+label = "CHS / NACCS save point 11781 (The Battery), mean, 1992 sea level"
+return_period_y = [100, 500, 1000]
+level_ft_navd88 = [12.4, 16.5, 18.4]
+
+# Requirements section 12.6: cost benchmarks for the break-even comparison. Project totals,
+# nominal (dollars of each project's year, not deflated); East 13th Street is the final cost.
+[cost_benchmarks]
+section = "12.6"
+tag = "P"
+note = "project totals, nominal"
+names = ["Rainey", "Vernon", "Farragut", "East River", "East 36th Street", "Seaport", "Fresh Kills", "Gowanus", "Goethals", "East 13th Street"]
+usd = [1.0e6, 1.3e6, 5.0e6, 7.3e6, 7.4e6, 8.95e6, 21.9e6, 22.8e6, 25.6e6, 188.0e6]
+final = ["East 13th Street"]

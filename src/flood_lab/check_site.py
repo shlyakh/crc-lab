@@ -12,7 +12,9 @@ record ``f11-rerun`` disagree, or a schematic of the asset classes is missing fr
 ``docs/flood/figures/assets/`` or its page copy under ``site/flood/figures/assets/`` differs;
 and, for the Demo 2 page (F11b, ``site/flood/triggers/``), when one of its files is missing,
 ``site/flood/data/page2.json`` differs from what ``python -m flood_lab.page2`` writes now, or a
-figure it shows is not a current gallery copy.
+figure it shows is not a current gallery copy; and, for the page's coastal section (C7), when
+``site/flood/data/coastal/section.json`` or ``docs/flood/coastal_slide.md`` differs from what the
+generators write now, or the committed ``provenance.json`` is incomplete.
 Stands alone like the other projects' ``check_site`` modules; offline, from committed files only.
 """
 
@@ -22,7 +24,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import data_cards, page, page2, paths
+from . import coastal_provenance, coastal_slide, data_cards, page, page2, page_coastal, paths
 from .checks import asset_schematics as schematics
 from .facts import load
 from .gallery import Layout, figure_copy, record_faults, render
@@ -98,8 +100,16 @@ def faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
-#: the flood page's own files (F11)
-PAGE_FILES = ("index.html", "flood.js", "flood.css", "charts.js", "data/page.json")
+#: the flood page's own files (F11), with its coastal section (C7)
+PAGE_FILES = (
+    "index.html",
+    "flood.js",
+    "flood.css",
+    "charts.js",
+    "data/page.json",
+    "coastal.js",
+    "data/coastal/section.json",
+)
 #: the Demo 2 page's own files (F11b)
 PAGE2_FILES = (
     "triggers/index.html",
@@ -121,6 +131,7 @@ def page_faults(root: Path = paths.ROOT) -> list[str]:
             "stale: site/flood/data/page.json differs from what `python -m flood_lab.page` "
             "writes now"
         )
+    found += coastal_faults(root)
     card_path = site / "data" / "f11" / "rerun.json"
     record_path = site / "tests" / "records" / f"{page.RERUN_RECORD}.json"
     if card_path.is_file() != record_path.is_file():
@@ -138,6 +149,37 @@ def page_faults(root: Path = paths.ROOT) -> list[str]:
         for key, value in pairs:
             if numbers.get(key) != value:
                 found.append(f"FP10: record {page.RERUN_RECORD} {key} differs from rerun.json")
+    return found
+
+
+def coastal_faults(root: Path = paths.ROOT) -> list[str]:
+    """The coastal section (C7): its data, the slide made from it and the provenance's shape."""
+    site = root / paths.SITE.relative_to(paths.ROOT)
+    found = []
+    try:
+        text = page_coastal.render(root)
+    except (KeyError, ValueError, FileNotFoundError) as error:
+        return [f"coastal: the section cannot be generated from the committed files ({error})"]
+    if (site / "data" / "coastal" / "section.json").read_text(encoding="utf-8") != text:
+        found.append(
+            "stale: site/flood/data/coastal/section.json differs from what `python -m "
+            "flood_lab.page` writes now"
+        )
+    slide = root / coastal_slide.OUT.relative_to(paths.ROOT)
+    if not slide.is_file() or slide.read_text(encoding="utf-8") != coastal_slide.render(
+        json.loads(text)
+    ):
+        found.append(
+            "stale: docs/flood/coastal_slide.md differs from what `python -m "
+            "flood_lab.coastal_slide` writes now"
+        )
+    prov = site / "data" / "coastal" / "provenance.json"
+    if not prov.is_file():
+        found.append("missing: site/flood/data/coastal/provenance.json")
+    else:
+        requirements = root / coastal_provenance.REQUIREMENTS.relative_to(paths.ROOT)
+        doc = json.loads(prov.read_text(encoding="utf-8"))
+        found += [f"provenance: {f}" for f in coastal_provenance.faults(doc, requirements)]
     return found
 
 

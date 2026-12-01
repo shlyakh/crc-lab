@@ -1,0 +1,287 @@
+{
+ "checks": [
+  {
+   "name": "section data and slide are current",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "site/flood/data/coastal/section.json equals what python -m flood_lab.page writes now, and docs/flood/coastal_slide.md equals what python -m flood_lab.coastal_slide writes from it",
+   "threshold": true,
+   "value": {
+    "section": true,
+    "slide": true
+   }
+  },
+  {
+   "name": "every figure has a caption with source, vintage and verdict",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "each figure of the section names its sources with their vintage, the current verdict of its record, the label 'screening grade; still water; waves excluded' and a limit, and shows the gallery's copy of the record's figure",
+   "threshold": "none missing",
+   "value": "6 figures"
+  },
+  {
+   "name": "disclaimer on the page and on the slide",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "the disclaimer of the requirements, word for word, is in the section's data (drawn by coastal.js) and on the slide",
+   "threshold": true,
+   "value": {
+    "page": true,
+    "slide": true
+   }
+  },
+  {
+   "name": "the limitations of requirements \u00a710 on the page and the slide",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "each bullet of requirements \u00a710 is in the section as written and on the slide in short form (its first sentence)",
+   "threshold": 8,
+   "value": {
+    "bullets": 8,
+    "on_page": 8,
+    "on_slide": 8
+   }
+  },
+  {
+   "name": "no number in the section differs from the data",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "every number in every text of the section that shows data (the answer, the headline table, the cost benchmarks, Sandy at Farragut) matches a value it references in headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, as 1 in N years, in ft), to the precision it is printed with",
+   "threshold": "none differs",
+   "value": "79 texts, every number matched"
+  },
+  {
+   "name": "every stage C0 to C6 has a record and its verdict is shown",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "one row per stage in 'What the checks say', with the record's verdict and, for fail or not judged, a reason",
+   "threshold": "all shown",
+   "value": {
+    "C0": "pass",
+    "C1": "pass",
+    "C2": "fail",
+    "C3": "not judged",
+    "C4": "pass",
+    "C5": "not judged",
+    "C6": "not judged"
+   }
+  },
+  {
+   "name": "provenance complete",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "site/flood/data/coastal/provenance.json: required keys, 64-hex checksums, every dataset of requirements \u00a75 present or listed as not obtained with a reason, and every downloaded input of records C0 to C6 has an entry",
+   "threshold": "complete",
+   "value": {
+    "entries": 24,
+    "not_obtained": 3
+   }
+  }
+ ],
+ "created_at": "2026-12-01T08:41:22Z",
+ "figures": [
+  "docs/flood/figures/c7/coastal_table.png"
+ ],
+ "id": "c7",
+ "inputs": [
+  {
+   "bytes": 47357,
+   "path": "site/flood/data/coastal/section.json",
+   "sha256": "552a03e71e8cd4dc988069f25a40b4f2782e6419524c6b7997abe84b3fb5993e",
+   "url": ""
+  },
+  {
+   "bytes": 3098,
+   "path": "docs/flood/coastal_slide.md",
+   "sha256": "8f58b953a4584a126c2738eecdbdcb6f0b2da16ee429e9ef118dc27a96e67cd8",
+   "url": ""
+  },
+  {
+   "bytes": 51900,
+   "path": "site/flood/data/coastal/headline.json",
+   "sha256": "43c27d4e044ff6fc9c675fd43f8ab2b22ac0da6801720be054bf2111f8e4a6d1",
+   "url": ""
+  },
+  {
+   "bytes": 79171,
+   "path": "site/flood/data/coastal/coastal_depth_curves.json",
+   "sha256": "833d1a8a56dbd019707abaf6d36862ee0d0d7985794fad7ce2b45e60e2d77381",
+   "url": ""
+  },
+  {
+   "bytes": 29276,
+   "path": "site/flood/data/coastal/provenance.json",
+   "sha256": "820f86d7748203b00ce772beb4aad11027d328ad8ceb9709b838ca861519398b",
+   "url": ""
+  },
+  {
+   "bytes": 20812,
+   "path": "docs/flood/coastal_requirements.md",
+   "sha256": "baa921b0722bf290dd6fcbea30b499410f97c8ebcc01c1e0191ddfc9bbcfe4d0",
+   "url": ""
+  },
+  {
+   "bytes": 4764,
+   "path": "site/flood/coastal.js",
+   "sha256": "8a283b4fa055e5ba3d325d313445267913987f88a250cdb78ad23cb3b156c65a",
+   "url": ""
+  }
+ ],
+ "notes": [
+  "Figure: headless Chrome screenshot of the section (tools/flood/shot-coastal.mjs). The section is site/flood/index.html#coastal, drawn by coastal.js from site/flood/data/coastal/section.json; the slide is docs/flood/coastal_slide.md.",
+  "Water level to depth: transfer function: bathtub (solver ladder not finished). Re-run with `just flood-coastal` when the solver's ladder is in.",
+  "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+ ],
+ "numbers": {
+  "answer": "The sea reaches only Farragut at ordinary return periods: behind its +14.0 ft (4.27 m) NAVD88 wall 1 in 327 years (0.31%), unprotected 1 in 33 years (3.0%). Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years).",
+  "figures": 6,
+  "limitations": 13,
+  "stages": {
+   "C0": "pass",
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "not judged",
+   "C4": "pass",
+   "C5": "not judged",
+   "C6": "not judged"
+  },
+  "texts_with_numbers": 79,
+  "transfer_function": "transfer function: bathtub (solver ladder not finished)"
+ },
+ "parameters": [
+  {
+   "name": "figures shown",
+   "source": "the plan's C7 list: hazard band, Sandy replay map, transfer functions, depth-frequency at Farragut, loss bars and break-even",
+   "tag": "P",
+   "value": [
+    "docs/flood/figures/c1/hazard_band.png",
+    "docs/flood/figures/c2/replay_map.png",
+    "docs/flood/figures/c3/transfer_all.png",
+    "docs/flood/figures/c5/depth_frequency_farragut.png",
+    "docs/flood/figures/c6/eal_bars.png",
+    "docs/flood/figures/c6/break_even.png"
+   ]
+  },
+  {
+   "name": "disclaimer",
+   "source": "coastal_requirements.md, header",
+   "tag": "S",
+   "value": "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
+  }
+ ],
+ "passed": true,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C7",
+ "tables": {
+  "headline": [
+   {
+    "be|Coastal": "$394.5k to $2.52 M",
+    "be|Combined": "$394.5k to $2.52 M",
+    "be|Rain": "$229.1k to $10.51 M",
+    "case": "protected",
+    "depth|Coastal": "dry at the 100-year level",
+    "depth|Combined": "depths not combined: rain and coastal are different measures",
+    "depth|Rain": "0.32 m",
+    "eal|Coastal": "$28.6k to $182.7k",
+    "eal|Combined": "$110.1k to $1.03 M",
+    "eal|Rain": "$18.5k to $846.7k",
+    "oos|Coastal": "1 in 327 years (0.31%); at 0.5 m: 1 in 327 years (0.31%)",
+    "oos|Combined": "1 in 327 years (0.31%); at 0.5 m: 1 in 327 years (0.31%)",
+    "oos|Rain": "none in the rain catalogue; at 0.5 m: none in the rain catalogue",
+    "site": "Farragut",
+    "wet|Coastal": "1 in 327 years (0.31%)",
+    "wet|Combined": "1 in 14 years (7.0%)",
+    "wet|Rain": "1 in 15 years (6.7%)"
+   },
+   {
+    "be|Coastal": "$945.3k to $7.66 M",
+    "be|Combined": "$1.96 M to $18.17 M",
+    "be|Rain": "$229.1k to $10.51 M",
+    "case": "unprotected",
+    "depth|Coastal": "0.57 m",
+    "depth|Combined": "depths not combined: rain and coastal are different measures",
+    "depth|Rain": "0.32 m",
+    "eal|Coastal": "$98.5k to $798.3k",
+    "eal|Combined": "$179.9k to $1.65 M",
+    "eal|Rain": "$18.5k to $846.7k",
+    "oos|Coastal": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)",
+    "oos|Combined": "1 in 273 years (0.37%); at 0.5 m: 1 in 88 years (1.1%)",
+    "oos|Rain": "none in the rain catalogue; at 0.5 m: none in the rain catalogue",
+    "site": "Farragut",
+    "wet|Coastal": "1 in 33 years (3.0%)",
+    "wet|Combined": "1 in 10 years (9.5%)",
+    "wet|Rain": "1 in 15 years (6.7%)"
+   },
+   {
+    "be|Coastal": "dry to the 1,000-year level",
+    "be|Combined": "$128.5k to $2.91 M",
+    "be|Rain": "$128.5k to $2.91 M",
+    "case": "unprotected",
+    "depth|Coastal": "dry to the 1,000-year level",
+    "depth|Combined": "depths not combined: rain and coastal are different measures",
+    "depth|Rain": "0.17 m",
+    "eal|Coastal": "dry to the 1,000-year level",
+    "eal|Combined": "$10.4k to $234.4k",
+    "eal|Rain": "$10.4k to $234.4k",
+    "oos|Coastal": "dry to the 1,000-year level",
+    "oos|Combined": "under 1 in 1,000 years (below 0.10%); at 0.5 m: 1 in 334 to 500 years (0.20% to under 0.30%)",
+    "oos|Rain": "none in the rain catalogue; at 0.5 m: 1 in 500 years (0.20%)",
+    "site": "Hudson Avenue",
+    "wet|Coastal": "dry to the 1,000-year level",
+    "wet|Combined": "1 in 29 to 30 years (3.3% to under 3.4%)",
+    "wet|Rain": "1 in 30 years (3.3%)"
+   },
+   {
+    "be|Coastal": "dry to the 1,000-year level",
+    "be|Combined": "$1.1k to $2.30 M",
+    "be|Rain": "$1.1k to $2.30 M",
+    "case": "unprotected",
+    "depth|Coastal": "dry to the 1,000-year level",
+    "depth|Combined": "depths not combined: rain and coastal are different measures",
+    "depth|Rain": "0.15 m",
+    "eal|Coastal": "dry to the 1,000-year level",
+    "eal|Combined": "$92 to $185.1k",
+    "eal|Rain": "$92 to $185.1k",
+    "oos|Coastal": "dry to the 1,000-year level",
+    "oos|Combined": "under 1 in 1,000 years (below 0.10%); at 0.5 m: under 1 in 1,000 years (below 0.10%)",
+    "oos|Rain": "none in the rain catalogue; at 0.5 m: none in the rain catalogue",
+    "site": "Plymouth",
+    "wet|Coastal": "dry to the 1,000-year level",
+    "wet|Combined": "1 in 23 to 24 years (4.2% to under 4.3%)",
+    "wet|Rain": "1 in 24 years (4.2%)"
+   },
+   {
+    "be|Coastal": "dry to the 1,000-year level",
+    "be|Combined": "$0 to $60.0k",
+    "be|Rain": "$0 to $60.0k",
+    "case": "unprotected",
+    "depth|Coastal": "dry to the 1,000-year level",
+    "depth|Combined": "depths not combined: rain and coastal are different measures",
+    "depth|Rain": "dry at the 100-year level",
+    "eal|Coastal": "dry to the 1,000-year level",
+    "eal|Combined": "$0 to $4.8k",
+    "eal|Rain": "$0 to $4.8k",
+    "oos|Coastal": "dry to the 1,000-year level",
+    "oos|Combined": "under 1 in 1,000 years (below 0.10%); at 0.5 m: under 1 in 1,000 years (below 0.10%)",
+    "oos|Rain": "none in the rain catalogue; at 0.5 m: none in the rain catalogue",
+    "site": "Water Street",
+    "wet|Coastal": "dry to the 1,000-year level",
+    "wet|Combined": "1 in 334 to 500 years (0.20% to under 0.30%)",
+    "wet|Rain": "1 in 500 years (0.20%)"
+   }
+  ]
+ },
+ "title": "Coastal page section, slide and provenance"
+}

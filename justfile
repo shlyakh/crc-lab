@@ -29,6 +29,7 @@ regen:
     uv run python -m flood_lab.gallery
     uv run python -m flood_lab.comparison
     uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.coastal_slide
     uv run --extra flood python -m flood_lab.page2
     uv run python -m data_source_check.build
 
@@ -229,6 +230,56 @@ flood-fa:
     uv run --extra flood python -m flood_lab.risk.fa_run
     uv run --extra flood --with matplotlib python -m flood_lab.checks.fa_components
     uv run python -m flood_lab.gallery
+
+# Flood lab C0: coastal inventory and the rain-only regression
+flood-c0:
+    uv run --extra flood python -m flood_lab.checks.c0_inventory
+    uv run python -m flood_lab.gallery
+
+# Flood lab C1: coastal datum harness and hazard band (offline; reads src/flood_lab/coastal/data/)
+flood-c1:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c1_hazard
+    uv run python -m flood_lab.gallery
+
+# Flood lab C2: Sandy replay (one solver run; read again if already run), then its check
+flood-c2:
+    uv run --extra flood python -m flood_lab.coastal.run_levels replay
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c2_sandy_replay
+    uv run python -m flood_lab.gallery
+
+# Flood lab C3: the ladder of storm-tide runs (solver; rungs already run are read), then its check (writes c4 too)
+flood-c3:
+    uv run --extra flood python -m flood_lab.coastal.run_levels ladder
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c3_ladder
+    uv run python -m flood_lab.gallery
+
+# Flood lab C5: coastal depth-frequency curves and threshold cases
+flood-c5:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c5_depth_frequency
+    uv run python -m flood_lab.gallery
+
+# Flood lab C6: coastal loss, the raise, and the combination with rain (writes site/flood/data/coastal/)
+flood-c6:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c6_loss
+    uv run python -m flood_lab.gallery
+
+# Flood lab C7: provenance (needs the coastal cache), the page's coastal section, the slide, the check; then gallery and both pages
+flood-c7:
+    uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.coastal_provenance
+    uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.coastal_slide
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c7_page
+    uv run python -m flood_lab.gallery
+    uv run --extra flood python -m flood_lab.page
+    uv run --extra flood python -m flood_lab.page2
+
+# Flood lab coastal: the re-run after the ladder, no solver run (C3 check, C5, C6, then C7 with gallery, page, page2)
+flood-coastal:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c3_ladder
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c5_depth_frequency
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.c6_loss
+    just flood-c7
 
 # Flood lab: rebuild the gallery of visual tests from the committed records, offline
 flood-checks:

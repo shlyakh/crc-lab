@@ -1749,6 +1749,62 @@
     "verdict": "pass"
    },
    {
+    "checks": 4,
+    "id": "c0",
+    "stage": "C0",
+    "title": "Coastal C0: inventory of the repo and the rain-only regression",
+    "verdict": "pass"
+   },
+   {
+    "checks": 8,
+    "id": "c1",
+    "stage": "C1",
+    "title": "Coastal datum harness and hazard band (East River)",
+    "verdict": "pass"
+   },
+   {
+    "checks": 7,
+    "id": "c2",
+    "stage": "C2",
+    "title": "Sandy replay: boundary, marks, extent",
+    "verdict": "fail"
+   },
+   {
+    "checks": 5,
+    "id": "c3",
+    "stage": "C3",
+    "title": "Ladder runs: peak still-water level to depth at each substation",
+    "verdict": "not judged"
+   },
+   {
+    "checks": 1,
+    "id": "c4",
+    "stage": "C4",
+    "title": "Bathtub cross-check of the ladder",
+    "verdict": "pass"
+   },
+   {
+    "checks": 7,
+    "id": "c5",
+    "stage": "C5",
+    "title": "Depth-frequency curves and threshold cases (coastal)",
+    "verdict": "not judged"
+   },
+   {
+    "checks": 12,
+    "id": "c6",
+    "stage": "C6",
+    "title": "Coastal loss, the raise, and the combination with rain",
+    "verdict": "not judged"
+   },
+   {
+    "checks": 7,
+    "id": "c7",
+    "stage": "C7",
+    "title": "Coastal page section, slide and provenance",
+    "verdict": "pass"
+   },
+   {
     "checks": 7,
     "id": "fa",
     "stage": "FA",

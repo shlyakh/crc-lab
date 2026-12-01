@@ -167,3 +167,37 @@ table.cmp td.tested { background: #e3f1ea; box-shadow: inset 3px 0 0 var(--ok); 
 #route-table { font-size: var(--f-xs); }
 #route-table th, #route-table td { padding: 4px 5px; }
 #route-table td.wrap { min-width: 120px; }
+/* Coastal (surge + tide), stage C7: drawn by coastal.js; the page's own tokens, light as the page */
+#coastal .coastal-intro p { max-width: 90ch; margin: 0 0 var(--s2); }
+#coastal .coastal-intro .lead { font-weight: 600; }
+#coastal h3.sub { font-size: var(--f-m); font-weight: 650; margin: var(--s5) 0 var(--s1); }
+table.coastal-table td, table.coastal-table th { white-space: normal; vertical-align: top; }
+table.coastal-table td.metric { color: var(--ink-2); min-width: 150px; max-width: 260px; }
+table.coastal-table td:not(.metric) { min-width: 120px; }
+table.coastal-table tr.site-row th { background: var(--hover); color: var(--ink); font-size: var(--f-s); letter-spacing: 0; text-transform: none; font-weight: 650; padding-top: 8px; border-bottom: 1px solid var(--rule-2); }
+table.coastal-table tr.site-row.headline th { background: var(--sel); }
+table.coastal-table .measure { display: block; font-weight: 400; color: var(--ink-2); font-size: var(--f-xs); }
+table.coastal-table .pill { font-size: var(--f-xs); font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+ul.coastal-notes { padding-left: 18px; margin: var(--s1) 0 0; }
+.coastal-figs { margin-top: var(--s2); }
+.coastal-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+.coastal-fig h3 { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; }
+table.coastal-checks td.wrap { min-width: 200px; max-width: 520px; }
+.sandy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.sandy-item { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: var(--s2) var(--s3); min-width: 0; }
+.sandy-item h4 { margin: 0 0 var(--s1); font-size: var(--f-s); color: var(--ink-2); font-weight: 600; }
+.sandy-item p { margin: 0; font-size: var(--f-s); overflow-wrap: anywhere; }
+p.inference { border-left: 3px solid var(--warn); padding-left: var(--s2); }
+ul.coastal-limits { padding-left: 18px; margin: var(--s1) 0 0; font-size: var(--f-s); max-width: 100ch; }
+p.disclaimer { margin: var(--s4) 0 0; padding: var(--s2) var(--s3); border: 1px solid var(--rule-2); border-radius: 4px; font-size: var(--f-s); color: var(--ink-2); max-width: 100ch; }
+#coastal .empty { color: var(--warn); }
+@media (max-width: 900px) { .sandy-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  table.coastal-table thead { display: none; }
+  table.coastal-table, table.coastal-table tbody, table.coastal-table tr, table.coastal-table td, table.coastal-table th { display: block; width: 100%; }
+  table.coastal-table td.metric { max-width: none; border-bottom: 0; padding-bottom: 0; font-weight: 600; }
+  table.coastal-table td:not(.metric) { min-width: 0; border-bottom: 0; padding: 2px var(--s2); }
+  table.coastal-table td[data-col]::before { content: attr(data-col) ": "; color: var(--ink-2); font-weight: 600; }
+  table.coastal-table tr[data-key] { border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  table.coastal-checks td.wrap { min-width: 160px; }
+}

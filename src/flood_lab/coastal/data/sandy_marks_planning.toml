@@ -1,0 +1,62 @@
+# Sandy high-water marks in and near the square: planning values [P].
+# Copied from docs/flood/coastal_requirements.md section 12.2 (read there from USGS report tables,
+# SIR 2015-5036 Table 7 and OFR 2013-1043 Table 6) and re-checked by stage C2 against the USGS STN
+# database (event 24, "2012 Sandy"). Nothing here is a database value.
+#
+# in_square: "yes", "no", or "check" (the table's "just north; check").
+# Blank optional values are left out.
+
+tag = "P"
+source = "docs/flood/coastal_requirements.md section 12.2"
+
+[[mark]]
+name = "HWM-NY-KIN-504"
+location = "DUMBO"
+lat = 40.70396
+lon = -73.99049
+peak_ft = 11.3
+peak_m = 3.44
+above_ground_ft = 4.4
+ground_ft = 6.9
+ground_m = 2.10
+in_square = "yes"
+
+[[mark]]
+name = "HWM-NY-KIN-604"
+location = "DUMBO"
+lat = 40.70400
+lon = -73.98944
+peak_ft = 11.0
+peak_m = 3.35
+above_ground_ft = 1.6
+ground_ft = 9.4
+ground_m = 2.87
+in_square = "yes"
+
+[[mark]]
+name = "HWM-NY-KIN-605"
+location = "DUMBO, same point"
+lat = 40.70400
+lon = -73.98944
+peak_ft = 10.9
+peak_m = 3.32
+in_square = "yes"
+
+[[mark]]
+name = "HWM-NY-KIN-510"
+location = "Williamsburg"
+lat = 40.71887
+lon = -73.96524
+peak_ft = 11.24
+peak_m = 3.43
+in_square = "check"
+
+[[mark]]
+name = "HWM-NY-KIN-724"
+location = "Sunset Park"
+lat = 40.66524
+lon = -74.01270
+peak_ft = 11.27
+peak_m = 3.44
+in_square = "no"
+use = false

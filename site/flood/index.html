@@ -19,7 +19,7 @@
 <p class="draft-note" id="draft-note">Draft, not reviewed: a working page for the first demo. Figures are screening-grade, rain only; several inputs are placeholders and are marked [P].</p>
 <main>
   <nav class="jump" aria-label="On this page">
-    <a href="#answer">The question</a><a href="#assets">Two asset classes</a><a href="#card">Lead asset</a><a href="#loss-curves">Loss curves</a><a href="#breakeven">Break-even</a><a href="#flow">What CRC did</a><a href="#rerun">Live re-run</a><a href="#checks">How it was checked</a>
+    <a href="#answer">The question</a><a href="#assets">Two asset classes</a><a href="#card">Lead asset</a><a href="#loss-curves">Loss curves</a><a href="#breakeven">Break-even</a><a href="#flow">What CRC did</a><a href="#rerun">Live re-run</a><a href="#checks">How it was checked</a><a href="#coastal">Coastal (surge + tide)</a>
   </nav>
 
   <section id="answer" class="intro">
@@ -107,10 +107,18 @@
     <div id="finding"></div>
   </section>
 
+  <!-- Coastal (surge + tide), stage C7: drawn by coastal.js from data/coastal/section.json
+       (python -m flood_lab.page_coastal, run by python -m flood_lab.page); nothing typed here. -->
+  <section id="coastal" aria-labelledby="coastal-title">
+    <div class="sec-head"><h2 id="coastal-title">Coastal (surge + tide)</h2><a href="tests/#record-c7">Coastal records in the gallery</a></div>
+    <div id="coastal-body"></div>
+  </section>
+
   <footer class="foot" id="foot"></footer>
 </main>
 <div class="tip" id="tip" role="status" hidden></div>
 <div class="tour" id="tour" hidden><p id="tour-text"></p></div>
 <script type="module" src="flood.js"></script>
+<script type="module" src="coastal.js"></script>
 </body>
 </html>

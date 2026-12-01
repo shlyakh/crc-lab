@@ -1,0 +1,19 @@
+{
+ "curves": [
+  {
+   "hazard_source": "high",
+   "p_wet": 0.1,
+   "site": "S-1",
+   "status": "wet",
+   "t_end_y": 479.10458029217517
+  },
+  {
+   "hazard_source": "high",
+   "p_wet": null,
+   "site": "S-2",
+   "status": "dry_to_cap",
+   "t_end_y": 479.10458029217517
+  }
+ ],
+ "design_level_m": null
+}
