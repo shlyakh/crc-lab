@@ -24,6 +24,7 @@ h2 { font-size: var(--t-l); color: var(--ink); font-weight: 650; letter-spacing:
 .lead { font-size: var(--t-m); max-width: 80ch; margin: 0 0 var(--s2); }
 .answer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--s5) var(--s6); align-items: start; margin-bottom: var(--s5); }
 #answer h1, #opening h1 { font-size: var(--t-xxl); line-height: 1.1; letter-spacing: -.02em; margin: var(--s2) 0 var(--s3); }
+@media (max-width: 640px) { #answer h1, #opening h1 { font-size: var(--t-xl); } }
 .headline { font-size: var(--t-l); line-height: 1.45; margin: 0; max-width: 46ch; }
 .cta { margin: var(--s4) 0 0; font-weight: 600; }
 .answer-figs { display: grid; gap: var(--s2); }

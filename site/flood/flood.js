@@ -416,9 +416,9 @@ async function main() {
     // the answer first: one sentence and three figures, all from page.json; the generated caption follows in full
     const q = D.question, life = D.breakeven.lives[q.split("_")[0]].main, fams = D.families.map((f) => lead.families[f.id]);
     const be = fams.map((f) => f.measures[q].break_even["0.07|main"]);
-    $("headline").innerHTML = `Only if it is cheap. Against rain alone, the raise pays for itself at ${esc(D.rate_labels["0.07"])} over ${life} years ${P} if it costs less than <b>${usdRange(be)}</b>, depending on the damage curve.`;
+    $("headline").innerHTML = `Against rain alone, the raise pays for itself at ${esc(D.rate_labels["0.07"])} over ${life} years ${P} only if it costs less than <b>${usdRange(be)}</b>, depending on the damage curve.`;
     $("answer-figs").innerHTML = [
-      ["Expected loss a year", usdRange(fams.map((f) => f.eal)), `today, four damage curves, mid value ${P}`],
+      ["Expected loss a year", usdRange(fams.map((f) => f.eal)), `today, ${D.families.length} damage curves, mid value ${P}`],
       ["Break-even cost of the raise", usdRange(be), `${esc(D.rate_labels["0.07"])}, ${life}-year life ${P}`],
       ["Water at the wall", metres(lead.depth_rp["100"]), `in a 1-in-100-year rain; ${metres(lead.depth_rp["500"])} in a 1-in-500`],
     ].map(([k, v, n]) => `<div class="fig-tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
