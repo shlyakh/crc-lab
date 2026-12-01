@@ -19,18 +19,14 @@ forward();
 // The same for an old address typed or pasted while this page is already open.
 window.addEventListener("hashchange", forward);
 </script>
+<link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/style.css">
 <link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="shared/site-header.css">
 </head>
 <body class="landing">
-<header class="top">
-  <nav class="projects" aria-label="Projects">
-    <a class="proj home" href="./" aria-current="page"><b>crc-lab</b><small>all projects</small></a>
-    <a class="proj" href="hail/"><b>Texas hail risk</b><small>new work, built on Climate Risk Commons</small></a>
-    <a class="proj" href="validation/"><b>Source validation</b><small>crc-sdk's data sources, checked and explored</small></a>
-    <a class="proj" href="flood/"><b>Flood loss</b><small>draft: one Brooklyn substation, checked step by step</small></a>
-  </nav>
-</header>
+<header class="top"></header>
+<script src="shared/site-header.js"></script>
 <main>
   <h1>Projects built on Climate Risk Commons</h1>
   <p class="lead">crc-lab holds separate projects. Each has its own page, code, documents and reports. They share one repository and the pinned versions of <code>crc-sdk</code> and <code>crc-framework</code>.</p>

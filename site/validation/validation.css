@@ -1,25 +1,13 @@
-/* Source validation page. Tokens match the crc-lab "technical light" look; the page stands alone. */
-:root {
-  --ink: #0b0b0b; --ink-2: #52514e; --mute: #898781;
-  --rule: #e1e0d9; --rule-2: #c3c2b7;
-  --page: #f9f9f7; --surface: #fcfcfb; --hover: #f1f0ec; --sel: #e8eef7;
-  --accent: #1c5cab; --warn: #b45309; --ok: #1f7a4d;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --f-xs: 11px; --f-s: 12px; --f-m: 13px; --f-l: 15px; --f-xl: 20px;
-}
+/* Source validation page. Tokens: ../shared/tokens.css; header: ../shared/site-header.css. */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font: var(--f-m)/1.5 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+body { font: var(--f-m)/1.5 var(--font-ui); color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
 select { font: inherit; color: inherit; height: 24px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .mute { color: var(--mute); } .small { font-size: var(--f-s); }
 code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--hover); padding: 0 3px; border-radius: 2px; overflow-wrap: anywhere; }
 
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding: var(--s2) var(--s4); border-bottom: 2px solid var(--ink); background: var(--page); }
-.brand { display: flex; flex-direction: column; line-height: 1.2; }
-.brand b { font-size: var(--f-l); font-weight: 650; } .brand small { font-size: var(--f-xs); color: var(--mute); }
-.top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--s4); font-size: var(--f-s); }
 
 main { max-width: 1120px; margin: 0 auto; padding: var(--s4) var(--s4) 64px; }
 section { margin-top: var(--s5); }

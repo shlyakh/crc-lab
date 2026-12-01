@@ -160,10 +160,14 @@ def test_every_link_target_exists(about: dict) -> None:
 
 
 def test_header_links_to_about_from_both_pages() -> None:
-    assert 'href="about/"' in (paths.SITE / "index.html").read_text(encoding="utf-8")
-    assert 'href="../about/"' in (paths.SITE / "triggers" / "index.html").read_text(
-        encoding="utf-8"
-    )
+    # the shared header (site/shared/site-header.js) lists the flood pages, About among them, and
+    # draws them on every page that names the flood project; tools/smoke-about.mjs follows the link
+    header = (paths.SITE.parent / "shared" / "site-header.js").read_text(encoding="utf-8")
+    assert '{ name: "About", href: "flood/about/" }' in header
+    for page in (paths.SITE / "index.html", paths.SITE / "triggers" / "index.html"):
+        text = page.read_text(encoding="utf-8")
+        assert '<header class="top" data-project="flood">' in text
+        assert "shared/site-header.js" in text
 
 
 def test_disclaimer_present_exactly(about: dict) -> None:

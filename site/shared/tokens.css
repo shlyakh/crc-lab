@@ -1,0 +1,30 @@
+/* crc-lab design tokens: the one place colours, type, spacing and radii are defined.
+   Every page links this file first; page stylesheets use the tokens and never redefine them.
+   Rules for using them: docs/design-guide.md. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  /* neutrals: warm grey, ink for text, rules for lines */
+  --ink: #0b0b0b; --ink-2: #52514e; --mute: #6f6d68;
+  --rule: #e1e0d9; --rule-2: #c3c2b7;
+  --page: #f9f9f7; --surface: #fcfcfb; --hover: #f1f0ec; --sel: #e8eef7;
+  /* one accent for links and selection; state colours are separate and mean only their state */
+  --accent: #1c5cab;
+  --warn: #b45309; --warn-soft: #fbf1e1; --warn-ink: #6b3a06; --warn-line: #efd9b4;
+  --ok: #1f7a4d; --bad: #b42318;
+  /* data: one sequential blue in five ordinal classes, the storm-report orange, no-value grey */
+  --c0: #86b6ef; --c1: #5598e7; --c2: #2a78d6; --c3: #1c5cab; --c4: #0d366b;
+  --report: #eb6834; --nodata: #c3c2b7;
+
+  /* type */
+  --font-ui: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --f-xs: 11px; --f-s: 12px; --f-m: 13px; --f-l: 15px; --f-xl: 20px; --f-xxl: 26px;
+
+  /* spacing and shape */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
+  --radius: 3px;
+
+  /* the site header (site/shared/site-header.css) */
+  --top: 44px;
+}
