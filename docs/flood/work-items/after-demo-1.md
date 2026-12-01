@@ -18,31 +18,38 @@ deadline. Order and scope are the owner's to change.
 
 **What was asked.** The CRC team wants to see composite assets (they have no equivalent) and
 crc-event-loss (they have a proprietary equivalent of their own). Wanted: the code regenerated cleanly,
-explanations, and comparisons with other frameworks. Form not decided: pull requests or design packages.
+explanations, and comparisons with other frameworks.
 
 **What exists.** `src/crc_event_loss/` with tests in `tests/event_loss/`; briefs
 `docs/briefs/composite-assets.md` and `docs/briefs/crc-event-loss.md`;
 `docs/flood/composite-assets-proposal.md`; `docs/system-description/euler-allocation.md`; a draft issue
 for composite assets in `local/upstream-review.md` (on hold since 28 Nov 2026).
 
-**Proposed form (to be discussed): a design package for each, then a pull request only for the part the
-CRC team picks.** One package per topic, readable without this repository:
+**Decided by the owner on 1 Dec 2026.** A design package for each first, then a pull request only for
+the part the CRC team picks. A design package is a document that gives the thinking behind the design:
+the problem, the alternatives considered, the decisions taken and why. It is not a product of the design
+tool.
 
-1. The problem in one page, with one worked example whose numbers come from the tests.
-2. The interface: the calls, their inputs and outputs, what is checked and what is refused.
-3. What it needs from CRC (for composite assets: an impact shifted by a height and a weighted sum of
+**Contents of each package (one document per topic, readable without this repository).**
+
+1. The problem, with one worked example whose numbers come from the tests.
+2. The alternatives considered, and for each what it would give and what it would cost.
+3. The decisions taken, each with its reason and what would change it.
+4. The interface that follows: the calls, their inputs and outputs, what is checked and what is refused.
+5. What it needs from CRC (for composite assets: an impact shifted by a height and a weighted sum of
    impacts, which belong in crc-framework) and what it does itself.
-4. A comparison with other frameworks, each claim read from that framework's documentation and cited
+6. A comparison with other frameworks, each claim read from that framework's documentation and cited
    (candidates: Oasis LMF, CLIMADA, Hazus and FAST, OpenQuake; the list is a proposal).
-5. Limits and open questions.
-6. The code as a small installable package with its tests.
+7. Limits and open questions.
+
+The code stays in `src/crc_event_loss/` with its tests and is tidied alongside; the package points to it.
+Proposed place: `docs/design-packages/composite-assets.md` and `docs/design-packages/event-loss.md`.
 
 Reasons for package before pull request: the interface inside crc-sdk and crc-framework is the CRC
 team's decision; for event loss they will compare a design with their own, not merge a second
 implementation; and nothing goes upstream before the owner has reviewed it.
 
-**Open decisions.** Package or pull request; which frameworks to compare with; whether the package is
-documents in this repository, a page, or a design produced with the design tool.
+**Still open.** Which frameworks to compare with; when the packages are due.
 
 ## 2. Correlated rain and coastal floods in the tail
 
