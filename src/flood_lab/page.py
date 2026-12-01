@@ -652,8 +652,8 @@ def captions(page: dict[str, Any]) -> dict[str, str]:
         ),
         "answer_limit": (
             "Screening-grade. These figures are for rain only; flooding from the sea (storm "
-            "tide) is in the coastal section below, and river flooding is not a separate hazard here "
-            f"because the East River is a tidal strait. {storms}. Replacement "
+            "tide) is in the coastal section below, and river flooding is not a separate "
+            f"hazard here because the East River is a tidal strait. {storms}. Replacement "
             "value, raise height, project life and curve family are placeholders [P]; no "
             "measure cost is assumed (the reader brings one)."
         ),
