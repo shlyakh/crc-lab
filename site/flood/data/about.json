@@ -391,7 +391,7 @@
   },
   "boundary_note": "One gauge, no lag: The Battery's 6-minute record is applied at all eight river boundary points at the time it was observed; The Battery is about 3 km from the square's river edge. Window: 10 hours, 8 h before the observed peak to 2 h after, the first 2 h a straight ramp from 0 m (the model's start level). No rain, no drainage.",
   "extent": {
-   "condition": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808, limit 0.7: pass",
+   "condition": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass",
    "text": "Of the 49,978 cells FEMA's grid shows wet, the replay wets 44,021: a hit rate of 88.1%. It also wets 4,278 cells FEMA shows dry (false alarms, 8.9% of the 48,299 cells the model wets). Critical success index 0.811, over 381,517 land cells read by both."
   },
   "figures": [
@@ -468,11 +468,11 @@
   "verdict": "fail",
   "why": {
    "failed": [
-    "Ground at KIN-504 (section 9): measured 2.41, limit 2.1 ± 0.3: fail",
-    "Marks agree with requirements section 12.2: measured 5, limit 0: fail"
+    "Ground at KIN-504 (section 9): measured 2.41 m NAVD88, limit 2.10 ± 0.30 m NAVD88: fail",
+    "Marks agree with requirements section 12.2: measured name not in the database 5 marks, limit 0 marks; said to be in the square but outside it 3 marks, limit 0 marks; with a finding (of 5 planning marks) 5 marks, limit 0 marks: fail"
    ],
    "not_judged": [
-    "Bias and RMSE at the marks (section 9): measured {\"bias_m\": 0.025, \"marks\": 1, \"rmse_m\": 0.025}, limit {\"bias_m\": 0.15, \"rmse_m\": 0.3}: not judged"
+    "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)"
    ],
    "text": "The replay ran. \"fail\" is the verdict of the record's checks against the coastal requirements (§9 verdict rules, and the list of marks in §12.2), not a failed run. These conditions failed:"
   }
@@ -1242,22 +1242,22 @@
   {
    "fmt": "condition",
    "ref": "record:c2:checks/2",
-   "shown": "Ground at KIN-504 (section 9): measured 2.41, limit 2.1 ± 0.3: fail"
+   "shown": "Ground at KIN-504 (section 9): measured 2.41 m NAVD88, limit 2.10 ± 0.30 m NAVD88: fail"
   },
   {
    "fmt": "condition",
    "ref": "record:c2:checks/6",
-   "shown": "Marks agree with requirements section 12.2: measured 5, limit 0: fail"
+   "shown": "Marks agree with requirements section 12.2: measured name not in the database 5 marks, limit 0 marks; said to be in the square but outside it 3 marks, limit 0 marks; with a finding (of 5 planning marks) 5 marks, limit 0 marks: fail"
   },
   {
    "fmt": "condition",
    "ref": "record:c2:checks/4",
-   "shown": "Bias and RMSE at the marks (section 9): measured {\"bias_m\": 0.025, \"marks\": 1, \"rmse_m\": 0.025}, limit {\"bias_m\": 0.15, \"rmse_m\": 0.3}: not judged"
+   "shown": "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)"
   },
   {
    "fmt": "condition",
    "ref": "record:c2:checks/5",
-   "shown": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808, limit 0.7: pass"
+   "shown": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass"
   }
  ]
 }
