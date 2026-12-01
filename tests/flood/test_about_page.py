@@ -70,7 +70,17 @@ def _sandy_texts(s: dict) -> list[str]:
         *s["why"]["failed"],
         *s["why"]["not_judged"],
         s["why"]["text"],
+        s["why"]["plain"]["lead"],
+        s["why"]["plain"]["bottom_line"],
+        *(r["why"] + " " + r["means"] for r in s["why"]["plain"]["rows"]),
     ]
+
+
+def test_every_sandy_condition_is_explained_in_plain_words(about: dict, sources: dict) -> None:
+    rows = about["sandy"]["why"]["plain"]["rows"]
+    assert len(rows) == len(sources["records"]["c2"]["checks"])
+    assert all(r["why"] and r["means"] and r["verdict"] in r["condition"] for r in rows)
+    assert [r["verdict"] for r in rows][0] == "fail"
 
 
 def test_no_number_in_the_sandy_section_or_the_answer_is_typed(about: dict) -> None:

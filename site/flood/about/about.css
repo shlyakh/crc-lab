@@ -38,3 +38,6 @@ ul.recs li { margin: 0 0 3px; }
   #marks-table td, table.stage-table td, #owners-table td { border-bottom: 0; padding: 2px var(--s2); }
   #marks-table td[data-col]::before { content: attr(data-col) ": "; color: var(--ink-2); font-weight: 600; }
 }
+
+table.plain td { vertical-align: top; min-width: 14rem; }
+p.plain-bottom { margin-top: var(--s2); padding: var(--s2) var(--s3); border-left: 3px solid var(--rule-2); background: var(--surface); }

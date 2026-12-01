@@ -426,6 +426,11 @@
    "refs": [],
    "source": "NOAA CO-OPS 8518750 hourly heights, retrieved 2026-12-01; substation_coastal_results.csv",
    "text": "The gauge record and the hazard curves disagree on how often the sea reaches Farragut's ground level (2.89 m NAVD88). In The Battery's hourly record, 1927 to 2025 (99 years with data, as recorded, not adjusted for the rise in sea level since), the annual maximum reached that level in 1 of them (2012, 3.42 m); the next highest was 2.21 m (1960). The hazard curves, built from surge models of synthetic storms, give 1 in 33 years (3.1%) on the central curve and 1 in 36 years (2.7%) on the low one. The figures on this page follow the hazard curves."
+  },
+  {
+   "refs": [],
+   "source": "NOAA, U.S. Coast Pilot 2, Chapter 9 (edition of 29 Nov 2026), on the East River",
+   "text": "River flooding is not a separate hazard in this study. The East River is a tidal strait that connects Long Island Sound with New York Upper Bay, not a river with a flood of its own: its high water is storm tide, which this section covers. The gauge record and the hazard curves are total still-water levels, so they already hold whatever river flow adds at the gauge or the save point. No stream with its own catchment is modelled in the square [P]. Not covered: a storm that brings heavy rain and storm tide together, and drains that cannot empty against a high river level."
   }
  ],
  "sandy": {

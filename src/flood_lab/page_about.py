@@ -675,6 +675,79 @@ def steps_block(d: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+#: The Sandy record's conditions in plain words, keyed by the start of the check's name: why the
+#: condition was chosen and what its result means. Words only; every number stays in the
+#: condition line beside it, which is read from the record.
+PLAIN: dict[str, dict[str, str]] = {
+    "Ground at": {
+        "why": "A high-water mark is a height of water. To compare it with a model, the model's "
+        "ground at that spot has to be the ground the mark was surveyed on. The requirements "
+        "give a ground height for this one mark, so it was chosen as the test of whether the "
+        "lidar terrain can be trusted near the marks.",
+        "means": "The lidar ground there is a little higher than the allowed range. The terrain "
+        "near that mark is therefore not confirmed. It says nothing against the water level "
+        "the replay computes, and this mark turned out to lie outside the model square.",
+    },
+    "Marks agree": {
+        "why": "The requirements list the marks to use, with names, positions and elevations, "
+        "from planning research done before any data was downloaded. Each is checked against "
+        "the USGS database before it is used, so that a wrong name or a wrong place cannot "
+        "enter the comparison unnoticed.",
+        "means": "The database carries no names for these marks, and three of the marks the "
+        "plan put inside the model square lie just west of it. Only one mark can be compared "
+        "with the model. This is a failure of the planned list of evidence, not of the replay.",
+    },
+    "Bias and RMSE": {
+        "why": "These are the usual two scores for a flood model against surveyed marks: is it "
+        "too high or too low on average (bias), and how far off is it typically (root-mean-"
+        "square error). They mean little for a handful of marks, so the requirements set a "
+        "minimum number of marks and say 'not judged' below it.",
+        "means": "With one mark inside the model the two scores are not judged. That mark is "
+        "judged on its own instead, in the condition on its level error.",
+    },
+    "Mark id": {
+        "why": "When there are too few marks for the two scores, the requirements ask that "
+        "each mark inside the model be judged alone: the model's peak level at the mark "
+        "against the surveyed level.",
+        "means": "At the one mark inside the model square the replay is within the allowed error.",
+    },
+    "Boundary peak in ft": {
+        "why": "The replay is driven by the water level observed at The Battery's gauge. This "
+        "condition guards against a slip of datum or unit: the peak written to the model's "
+        "river edge, converted to feet, must equal the published Sandy peak.",
+        "means": "The model was driven by the observed peak, in the right datum.",
+    },
+    "Boundary peak equals": {
+        "why": "The same guard in metres: nothing in preparing the boundary series (the window, "
+        "the ramp at the start) may change the peak.",
+        "means": "The peak at the river edge is the gauge's peak.",
+    },
+    "Extent hit rate": {
+        "why": "Marks test a few points. The extent tests the whole map: of the ground that "
+        "FEMA's field-verified Sandy depth grid shows wet, what share does the replay also "
+        "wet. It was chosen because that grid covers the square where the marks do not.",
+        "means": "The replay wets most of the ground FEMA mapped as flooded, above the share "
+        "the requirements ask for.",
+    },
+}
+
+PLAIN_BOTTOM_LINE = (
+    "What the verdict means: the replay reproduces the observed peak at the river edge, the "
+    "one surveyed mark it can be compared with, and most of FEMA's mapped flood extent. It "
+    "reads 'fail' because the evidence planned for judging it was thinner than the "
+    "requirements assumed: one usable mark instead of several, and a ground height that does "
+    "not match the lidar. The verdict is kept as it is, not softened; it would change with "
+    "more surveyed marks inside the model square, or with a wider square."
+)
+
+
+def _plain(name: str) -> dict[str, str]:
+    for start, words in PLAIN.items():
+        if name.startswith(start):
+            return words
+    raise KeyError(f"no plain-language entry for the Sandy check {name!r} (PLAIN)")
+
+
 def sandy_block(d: dict[str, Any], v: Values) -> dict[str, Any]:
     rec = d["records"][SANDY]
     r = f"record:{SANDY}:"
@@ -798,6 +871,22 @@ def sandy_block(d: dict[str, Any], v: Values) -> dict[str, Any]:
             "failed run. These conditions failed:",
             "failed": failed,
             "not_judged": not_judged,
+            "plain": {
+                "lead": "In plain words: what each condition tests, why it was chosen, and "
+                "what its result means.",
+                "rows": [
+                    {
+                        "condition": v(f"{r}checks/{i}", "condition"),
+                        "verdict": VERDICT[c["passed"]],
+                        **_plain(c["name"]),
+                    }
+                    for i, c in sorted(
+                        enumerate(checks),
+                        key=lambda x: {False: 0, None: 1, True: 2}[x[1]["passed"]],
+                    )
+                ],
+                "bottom_line": PLAIN_BOTTOM_LINE,
+            },
         },
     }
 

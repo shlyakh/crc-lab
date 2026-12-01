@@ -55,6 +55,11 @@ function sandy(S) {
   $("why-failed").innerHTML = S.why.failed.map((c) => `<li data-verdict="fail">${badge("fail")} ${esc(c)}</li>`).join("");
   $("why-nj-lead").hidden = !S.why.not_judged.length;
   $("why-nj").innerHTML = S.why.not_judged.map((c) => `<li data-verdict="not judged">${badge("not judged")} ${esc(c)}</li>`).join("");
+  const P = S.why.plain;
+  $("plain-lead").textContent = P.lead;
+  $("plain-table").innerHTML = `<thead><tr><th class="l">Condition and result</th><th class="l">Why it was chosen</th><th class="l">What the result means</th></tr></thead>
+    <tbody>${P.rows.map((r) => `<tr data-verdict="${esc(r.verdict)}"><td class="l wrap">${badge(r.verdict)} ${esc(r.condition)}</td><td class="l wrap">${esc(r.why)}</td><td class="l wrap">${esc(r.means)}</td></tr>`).join("")}</tbody>`;
+  $("plain-bottom").textContent = P.bottom_line;
 }
 
 function stages(T) {

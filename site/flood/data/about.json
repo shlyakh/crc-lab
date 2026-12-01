@@ -344,6 +344,11 @@
     "refs": [],
     "source": "NOAA CO-OPS 8518750 hourly heights, retrieved 2026-12-01; substation_coastal_results.csv",
     "text": "The gauge record and the hazard curves disagree on how often the sea reaches Farragut's ground level (2.89 m NAVD88). In The Battery's hourly record, 1927 to 2025 (99 years with data, as recorded, not adjusted for the rise in sea level since), the annual maximum reached that level in 1 of them (2012, 3.42 m); the next highest was 2.21 m (1960). The hazard curves, built from surge models of synthetic storms, give 1 in 33 years (3.1%) on the central curve and 1 in 36 years (2.7%) on the low one. The figures on this page follow the hazard curves."
+   },
+   {
+    "refs": [],
+    "source": "NOAA, U.S. Coast Pilot 2, Chapter 9 (edition of 29 Nov 2026), on the East River",
+    "text": "River flooding is not a separate hazard in this study. The East River is a tidal strait that connects Long Island Sound with New York Upper Bay, not a river with a flood of its own: its high water is storm tide, which this section covers. The gauge record and the hazard curves are total still-water levels, so they already hold whatever river flow adds at the gauge or the save point. No stream with its own catchment is modelled in the square [P]. Not covered: a storm that brings heavy rain and storm tide together, and drains that cannot empty against a high river level."
    }
   ],
   "rain": [
@@ -479,6 +484,54 @@
    "not_judged": [
     "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)"
    ],
+   "plain": {
+    "bottom_line": "What the verdict means: the replay reproduces the observed peak at the river edge, the one surveyed mark it can be compared with, and most of FEMA's mapped flood extent. It reads 'fail' because the evidence planned for judging it was thinner than the requirements assumed: one usable mark instead of several, and a ground height that does not match the lidar. The verdict is kept as it is, not softened; it would change with more surveyed marks inside the model square, or with a wider square.",
+    "lead": "In plain words: what each condition tests, why it was chosen, and what its result means.",
+    "rows": [
+     {
+      "condition": "Ground at KIN-504 (section 9): measured 2.41 m NAVD88, limit 2.10 ± 0.30 m NAVD88: fail",
+      "means": "The lidar ground there is a little higher than the allowed range. The terrain near that mark is therefore not confirmed. It says nothing against the water level the replay computes, and this mark turned out to lie outside the model square.",
+      "verdict": "fail",
+      "why": "A high-water mark is a height of water. To compare it with a model, the model's ground at that spot has to be the ground the mark was surveyed on. The requirements give a ground height for this one mark, so it was chosen as the test of whether the lidar terrain can be trusted near the marks."
+     },
+     {
+      "condition": "Marks agree with requirements section 12.2: measured name not in the database 5 marks, limit 0 marks; said to be in the square but outside it 3 marks, limit 0 marks; with a finding (of 5 planning marks) 5 marks, limit 0 marks: fail",
+      "means": "The database carries no names for these marks, and three of the marks the plan put inside the model square lie just west of it. Only one mark can be compared with the model. This is a failure of the planned list of evidence, not of the replay.",
+      "verdict": "fail",
+      "why": "The requirements list the marks to use, with names, positions and elevations, from planning research done before any data was downloaded. Each is checked against the USGS database before it is used, so that a wrong name or a wrong place cannot enter the comparison unnoticed."
+     },
+     {
+      "condition": "Bias and RMSE at the marks (section 9): measured RMSE (m) 0.025, limit at most 0.3; bias (m) 0.025, limit absolute value at most 0.15; marks inside the domain 1, limit at least 5: not judged (not judged: 1 mark(s) inside the domain, fewer than 5; each is judged on its own above)",
+      "means": "With one mark inside the model the two scores are not judged. That mark is judged on its own instead, in the condition on its level error.",
+      "verdict": "not judged",
+      "why": "These are the usual two scores for a flood model against surveyed marks: is it too high or too low on average (bias), and how far off is it typically (root-mean-square error). They mean little for a handful of marks, so the requirements set a minimum number of marks and say 'not judged' below it."
+     },
+     {
+      "condition": "Boundary peak in ft NAVD88 (FR-3, FR-4): measured 11.2795 ft NAVD88, limit 11.285 ± 0.01 ft NAVD88: pass",
+      "means": "The model was driven by the observed peak, in the right datum.",
+      "verdict": "pass",
+      "why": "The replay is driven by the water level observed at The Battery's gauge. This condition guards against a slip of datum or unit: the peak written to the model's river edge, converted to feet, must equal the published Sandy peak."
+     },
+     {
+      "condition": "Boundary peak equals the gauge peak: measured 3.438 m NAVD88, limit 3.438 ± 0.01 m NAVD88: pass",
+      "means": "The peak at the river edge is the gauge's peak.",
+      "verdict": "pass",
+      "why": "The same guard in metres: nothing in preparing the boundary series (the window, the ramp at the start) may change the peak."
+     },
+     {
+      "condition": "Mark id 6249 (KIN-510 by position): level error: measured 0.025 m, limit absolute value at most 0.3 m: pass",
+      "means": "At the one mark inside the model square the replay is within the allowed error.",
+      "verdict": "pass",
+      "why": "When there are too few marks for the two scores, the requirements ask that each mark inside the model be judged alone: the model's peak level at the mark against the surveyed level."
+     },
+     {
+      "condition": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass",
+      "means": "The replay wets most of the ground FEMA mapped as flooded, above the share the requirements ask for.",
+      "verdict": "pass",
+      "why": "Marks test a few points. The extent tests the whole map: of the ground that FEMA's field-verified Sandy depth grid shows wet, what share does the replay also wet. It was chosen because that grid covers the square where the marks do not."
+     }
+    ]
+   },
    "text": "The replay ran. \"fail\" is the verdict of the record's checks against the coastal requirements (§9 verdict rules, and the list of marks in §12.2), not a failed run. These conditions failed:"
   }
  },
@@ -1263,6 +1316,21 @@
    "fmt": "condition",
    "ref": "record:c2:checks/5",
    "shown": "Extent hit rate against FEMA MOTF (section 9): measured 0.8808 share of MOTF-wet cells, limit at least 0.7 share of MOTF-wet cells: pass"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/0",
+   "shown": "Boundary peak in ft NAVD88 (FR-3, FR-4): measured 11.2795 ft NAVD88, limit 11.285 ± 0.01 ft NAVD88: pass"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/1",
+   "shown": "Boundary peak equals the gauge peak: measured 3.438 m NAVD88, limit 3.438 ± 0.01 m NAVD88: pass"
+  },
+  {
+   "fmt": "condition",
+   "ref": "record:c2:checks/3",
+   "shown": "Mark id 6249 (KIN-510 by position): level error: measured 0.025 m, limit absolute value at most 0.3 m: pass"
   }
  ]
 }

@@ -921,7 +921,22 @@ def limits_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
     gauge = gauge_line(root, h)
     if gauge:
         out.append(gauge)
+    out.append(RIVER_LINE)
     return out
+
+
+#: why river (fluvial) flooding is not a third hazard in this square
+RIVER_LINE = {
+    "text": "River flooding is not a separate hazard in this study. The East River is a tidal "
+    "strait that connects Long Island Sound with New York Upper Bay, not a river with a flood of "
+    "its own: its high water is storm tide, which this section covers. The gauge record and the "
+    "hazard curves are total still-water levels, so they already hold whatever river flow adds "
+    "at the gauge or the save point. No stream with its own catchment is modelled in the "
+    "square [P]. Not covered: a storm that brings heavy rain and storm tide together, and "
+    "drains that cannot empty against a high river level.",
+    "source": "NOAA, U.S. Coast Pilot 2, Chapter 9 (edition of 29 Nov 2026), on the East River",
+    "refs": [],
+}
 
 
 #: The Battery's annual maxima, hourly record (NOAA CO-OPS 8518750); the years used are those
