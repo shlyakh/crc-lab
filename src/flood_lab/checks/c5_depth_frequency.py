@@ -225,6 +225,22 @@ def run_checks(curves: list[df.DepthCurve], band, source: str) -> tuple[list[Che
     return checks, {"fr6": fr6, "readback_m": readback}
 
 
+def tail_shares(c: df.DepthCurve) -> dict[str, float | None]:
+    """Per curve family: the share of the coastal expected annual loss from years rarer than the
+    curve's end (counted at the end's depth; C6's completion). None where the loss is 0 or the
+    combination is flagged."""
+    from flood_lab.coastal import loss
+    from flood_lab.risk import event_loss as el
+
+    choice = el.substation_choice(el.read_exposures())[c.site]
+    impacts = loss.base_impacts()
+    out = {}
+    for fam in el.FAMILIES:
+        total = loss.expected_ratio(c, impacts[choice[fam]])
+        out[fam] = None if not total else loss.tail_ratio(c, impacts[choice[fam]]) / total
+    return out
+
+
 # --- figure --------------------------------------------------------------------------------------
 
 
@@ -355,6 +371,7 @@ def main() -> int:
         curves,
         OUT_JSON,
         transfer_label=label,
+        extras=[{"share_of_eal_from_years_beyond_curve_end": tail_shares(c)} for c in curves],
         hazard={k: c.name for k, c in band.curves.items()},
         sea_level_shift_m=band.shift_m,
         verdict=verdict,
@@ -421,6 +438,9 @@ def main() -> int:
         "site's open ground); the coastal depth is still-water level less the site's ground level "
         "(5th percentile of its open ground). They are different measures (coastal_questions Q3).",
         "Design level: 14.0 ft x 0.3048 = 4.2672 m exactly; the requirement rounds to 4.27 m.",
+        "share_of_eal_from_years_beyond_curve_end (coastal_depth_curves.json): per curve family, "
+        "the part of C6's coastal expected annual loss from years rarer than the curve's end "
+        "(central: beyond 1000 y; low: beyond 500 y; high: beyond the ladder's top).",
         *([rain_note] if rain_note else []),
         DISCLAIMER,
     ]

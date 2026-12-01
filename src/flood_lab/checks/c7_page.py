@@ -71,10 +71,14 @@ def _candidates(refs: list[str], d: dict[str, Any]) -> list[float]:
     in ft, and numbers in the reference's own address (``out_of_service/1.25``)."""
     out: set[float] = set()
     for ref in refs:
-        for v in _flatten(page_coastal.resolve_ref(ref, d)):
-            out |= {v, 100 * v, v / FT}
+        values = _flatten(page_coastal.resolve_ref(ref, d))
+        for v in values:
+            out |= {v, abs(v), 100 * v, v / FT}
             if v > 0:
                 out.add(1 / v)
+        # a record's row: differences between its values (a band's width, low to central)
+        if ref.startswith("record:") and len(values) <= 40:
+            out |= {abs(a - b) for a in values for b in values}
         for part in ref.split(":")[-1].split("/"):
             out |= set(_flatten(part)) if re.fullmatch(r"\d+(\.\d+)?", part) else set()
             out |= {float(n) for n in re.findall(r"\d+", part)} if "_" in part else set()
@@ -129,6 +133,21 @@ def numbered_items(section: dict[str, Any]) -> list[tuple[str, str, list[str]]]:
     for i in section["sandy"]["items"]:
         if i["refs"]:
             items.append((f"Sandy: {i['label']}", i["text"], i["refs"]))
+    for k, n in enumerate(section["table"]["notes"]):
+        items.append((f"note {k + 1} under the table", n["text"], n["refs"]))
+    for L in section["stress"]["lines"]:
+        for r in L["rows"]:
+            for col, c in zip(section["stress"]["columns"], r["cells"], strict=True):
+                items.append(
+                    (
+                        f"stress {L['label'][:40]} {r['name']} {r['case']} {col}",
+                        c["text"],
+                        c["refs"],
+                    )
+                )
+    for x in section["limitations"]:
+        if x.get("generated"):
+            items.append(("generated limitation", x["text"], x["refs"]))
     return items
 
 
@@ -209,22 +228,70 @@ def checks(root: Path = paths.ROOT) -> tuple[list[Check], dict[str, Any]]:
             True,
         )
     )
-    # limitations
+    # limitations: §10 as written, except the planning note the built band contradicts, which
+    # is replaced by a line generated from the C1 record and stated nowhere as fact
     lim = page_coastal.limitations(req)
+    kept = [x for x in lim if not x.startswith(page_coastal.REPLACED)]
+    replaced = [x for x in lim if x.startswith(page_coastal.REPLACED)]
+    generated = [x for x in section["limitations"] if x.get("generated")]
     page_lims = [x["text"] for x in section["limitations"]]
-    slide_ok = [coastal_slide._short(x) in slide for x in lim]
+    shown = [coastal_slide._short(x) for x in [*kept, *(g["text"] for g in generated)]]
+    slide_ok = [x in slide for x in shown]
+    absent = not any(r in json.dumps(section, ensure_ascii=False) or r in slide for r in replaced)
     out.append(
         Check(
             "the limitations of requirements §10 on the page and the slide",
-            "each bullet of requirements §10 is in the section as written and on the slide in "
-            "short form (its first sentence)",
-            all(x in page_lims for x in lim) and all(slide_ok) and "D.limitations" in script,
+            "the bullets of requirements §10 are in the section as written and on the slide in "
+            "short form (their first sentence), except the planning note on how far the hazard "
+            "sources disagree, which is replaced on both by a line generated from the C1 record "
+            "and appears nowhere as written",
+            all(x in page_lims for x in kept)
+            and len(generated) == len(replaced)
+            and all(slide_ok)
+            and absent
+            and "D.limitations" in script,
             {
-                "bullets": len(lim),
-                "on_page": sum(x in page_lims for x in lim),
+                "as_written": len(kept),
+                "on_page": sum(x in page_lims for x in kept),
+                "generated": len(generated),
                 "on_slide": sum(slide_ok),
+                "replaced_sentence_absent": absent,
             },
-            len(lim),
+            {"as_written": len(kept), "generated": len(replaced)},
+        )
+    )
+    # break-even rows compare one measure and show both ends where they differ
+    be_bad = []
+    h = d["headline"]
+    for g in section["table"]["groups"]:
+        row = next(r for r in g["rows"] if r["key"] == "be")
+        codes = {c.get("measure") for c in row["cells"]} - {None}
+        if len(codes) > 1:
+            be_bad.append(f"{g['name']} {g['case']}: measures {sorted(codes)} in one row")
+        for c in row["cells"]:
+            if c.get("measure") is None and not c["text"].startswith("no break-even"):
+                be_bad.append(f"{g['name']} {g['case']}: a cell of another measure is shown")
+        site = next(s for s in h["sites"] if s["site"] == g["site"])
+        for col, hz in zip(section["table"]["columns"], page_coastal.HAZARDS, strict=True):
+            x = site["cases"][g["case"]][hz]
+            main = [x["break_even_raise_7pct_main_usd"][f] for f in page_coastal.FAMILIES]
+            upper = [x[page_coastal.UPPER][f] for f in page_coastal.FAMILIES]
+            cell = row["cells"][section["table"]["columns"].index(col)]
+            if cell.get("measure") and page_coastal.usd_range(main) != page_coastal.usd_range(
+                upper
+            ):
+                if page_coastal.usd_range(upper) not in cell["text"]:
+                    be_bad.append(f"{g['name']} {g['case']} {col}: full-credit end missing")
+    out.append(
+        Check(
+            "break-even rows compare one measure and show both ends",
+            "in each block the break-even row shows one measure across rain, coastal and "
+            "combined (a column whose figure is for another measure says so instead), and where "
+            "the figure with full credit for years beyond the curve's end differs from the "
+            "published one both are shown",
+            not be_bad,
+            be_bad or "one measure per row; both ends shown",
+            "none",
         )
     )
     # numbers

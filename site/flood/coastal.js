@@ -18,6 +18,12 @@ function table(T) {
   return `<div class="scroll"><table class="data coastal-table" id="coastal-table">${head}${body}</table></div>`;
 }
 
+function stress(S) {
+  return S.lines.map((L, i) => `<p class="caption stress-label"><b>${tagged(L.label)}</b></p>
+    <div class="scroll"><table class="data coastal-stress" id="coastal-stress-${i}"><thead><tr><th class="l">Site</th>${S.columns.map((c) => `<th class="l">${tagged(c)}</th>`).join("")}</tr></thead>
+    <tbody>${L.rows.map((r) => `<tr><td class="l">${esc(r.name)}, ${esc(r.case)}</td>${r.cells.map((c) => `<td class="l">${esc(c.text)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("");
+}
+
 function figures(F) {
   return F.map((f) => `<figure class="fig coastal-fig" id="coastal-fig-${esc(f.id)}" data-verdict="${esc(f.verdict)}">
     <h3>${esc(f.title)} ${badge(f.verdict)}</h3>
@@ -57,8 +63,10 @@ async function main() {
     <h3 class="sub">Rain, coastal and combined, side by side</h3>
     ${table(T)}
     <p class="caption" id="coastal-depth-line"><b>Depths.</b> ${esc(T.depth_line)}</p>
-    <ul class="caption coastal-notes">${T.notes.map((n) => `<li>${tagged(n)}</li>`).join("")}</ul>
+    <ul class="caption coastal-notes" id="coastal-notes">${T.notes.map((n) => `<li>${tagged(n.text)}</li>`).join("")}</ul>
     <p class="caption" id="coastal-benchmarks"><b>Cost benchmarks.</b> ${tagged(T.benchmarks.text)}</p>
+    <h3 class="sub">Sea-level stress lines</h3>
+    ${stress(D.stress)}
     <h3 class="sub">Figures</h3>
     <div class="grid2 coastal-figs">${figures(D.figures)}</div>
     <h3 class="sub">What the checks say</h3>

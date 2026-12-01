@@ -33,6 +33,7 @@ DATA = paths.SITE / "data" / "coastal"
 OUT = DATA / "section.json"
 HEADLINE = DATA / "headline.json"
 CURVES = DATA / "coastal_depth_curves.json"
+F6_METRICS = paths.SITE / "data" / "f6" / "metrics.json"
 PROVENANCE = DATA / "provenance.json"
 REQUIREMENTS = paths.DOCS / "coastal_requirements.md"
 LIMITS_HEADING = "## 10. Limitations to print"
@@ -44,6 +45,9 @@ STAGES = ("c0", "c1", "c2", "c3", "c4", "c5", "c6")
 FT = 0.3048
 FAMILIES = ("low", "high", "williams_min", "bor")
 HAZARDS = ("rain", "coastal", "combined")
+#: the break-even with full credit for years beyond the hazard curve's end (C6)
+UPPER = "break_even_raise_7pct_main_usd_upper_full_tail_credit"
+SHARE = "share_of_eal_from_years_beyond_curve_end"
 VERDICT = {True: "pass", False: "fail", None: "not judged"}
 LABEL = "Screening grade; still water; waves excluded."
 #: the figures the section shows: record, figure, title, the provenance entries behind it
@@ -282,6 +286,11 @@ def resolve_ref(ref: str, d: dict[str, Any]) -> Any:
     in coastal_depth_curves.json or ``record:<id>:<address>`` in a record."""
     if ref.startswith("curves:"):
         return resolve(d["curves"], ref.removeprefix("curves:"))
+    if ref.startswith("f6:"):
+        return resolve(d["f6"], ref.removeprefix("f6:"))
+    if ref.startswith("quote:"):
+        # a phrase quoted from the requirements, e.g. the planning note's "about 4 ft"
+        return ref.removeprefix("quote:")
     if ref.startswith("record:"):
         _, rid, address = ref.split(":", 2)
         return resolve(d["records"][rid], address)
@@ -296,6 +305,7 @@ def inputs(root: Path = paths.ROOT) -> dict[str, Any]:
         "curves": json.loads((data / CURVES.name).read_text(encoding="utf-8")),
         "provenance": json.loads((data / PROVENANCE.name).read_text(encoding="utf-8")),
         "records": records,
+        "f6": json.loads((root / F6_METRICS.relative_to(paths.ROOT)).read_text(encoding="utf-8")),
     }
 
 
@@ -327,6 +337,56 @@ def _case_label(site: dict[str, Any], case: str, design_ft: float | None) -> str
     if "protected" in site["cases"]:
         return "unprotected"
     return "unprotected (no hardening record found)"
+
+
+def _code(measure: str) -> str:
+    return measure.split(":")[0]
+
+
+def _break_even(
+    c: dict[str, Any],
+    hz: str,
+    a: str,
+    dry: str | None,
+    cap: list[str],
+    t_end: float,
+    site: dict[str, Any],
+    case: str,
+) -> dict[str, Any]:
+    """One break-even cell. A row compares one measure only: the case's measure is the coastal
+    one; a column whose figure is for another measure says so instead of showing it."""
+    x = c[hz]
+    code = _code(c["coastal"]["measure"])
+    if _code(x["measure"]) != code:
+        combined = c["combined"]["measure"]
+        why = combined.split("; ", 1)[1] if "; " in combined else "it does not act here"
+        what = x["measure"].split(": ", 1)[-1]
+        others = [k for k in site["cases"] if k != case]
+        where = f" is in the {others[0]} block" if others else " is not shown"
+        return {
+            "text": f"no break-even for the wall here ({why}); the break-even against rain of "
+            f"the other measure ({what}){where}",
+            "refs": [f"{a}/measure"],
+            "measure": None,
+        }
+    if dry is not None:
+        refs = [f"{a}/break_even_raise_7pct_main_usd/{f}" for f in FAMILIES]
+        return {"text": dry, "refs": refs + cap, "measure": code}
+    main = [x["break_even_raise_7pct_main_usd"][f] for f in FAMILIES]
+    upper = [x.get(f"{UPPER}", {}).get(f, v) for f, v in zip(FAMILIES, main, strict=True)]
+    refs = [f"{a}/break_even_raise_7pct_main_usd/{f}" for f in FAMILIES]
+    if max(main) == 0 and max(upper) == 0:
+        return {"text": "nothing to avoid", "refs": refs, "measure": code}
+    if usd_range(main) == usd_range(upper):
+        return {"text": usd_range(main), "refs": refs, "measure": code}
+    refs += [f"{a}/{UPPER}/{f}" for f in FAMILIES]
+    refs.append(f"{a.rsplit('/', 1)[0]}/coastal/t_end_y")
+    return {
+        "text": f"{usd_range(main)} with no credit for years rarer than the {t_end:,.0f}-year "
+        f"level, up to {usd_range(upper)} with full credit for them",
+        "refs": refs,
+        "measure": code,
+    }
 
 
 def table_block(h: dict[str, Any], design_m: float | None) -> dict[str, Any]:
@@ -361,11 +421,9 @@ def table_block(h: dict[str, Any], design_m: float | None) -> dict[str, Any]:
             refs = [f"{a}/eal_mid_usd/{f}/central" for f in FAMILIES]
             eal = [x["eal_mid_usd"][f]["central"] for f in FAMILIES]
             cells["eal"].append(_cell(dry if is_dry else usd_range(eal), refs + cap))
-            # break-even cost of the raise at 7%
-            refs = [f"{a}/break_even_raise_7pct_main_usd/{f}" for f in FAMILIES]
-            be = [x["break_even_raise_7pct_main_usd"][f] for f in FAMILIES]
-            text = "nothing to avoid" if max(be) == 0 else usd_range(be)
-            cells["be"].append(_cell(dry if is_dry else text, refs + cap))
+            # break-even cost of the raise at 7%: published (no credit for years beyond the
+            # curve's end) and, where it differs, the upper end with full credit for them
+            cells["be"].append(_break_even(c, hz, a, dry if is_dry else None, cap, t_end, s, case))
             # out of service: 1.25 m headline, 0.5 m sensitivity
             o = x["out_of_service"]
             zero = "none in the rain catalogue" if hz == "rain" else "none modelled"
@@ -383,7 +441,7 @@ def table_block(h: dict[str, Any], design_m: float | None) -> dict[str, Any]:
             m = c[hz]["measure"]
             if not measures or measures[-1]["text"] != m:
                 measures.append({"hazard": hz, "text": m})
-        codes = dict.fromkeys(c[hz]["measure"].split(":")[0] for hz in HAZARDS)
+        codes = dict.fromkeys(x["measure"] for x in cells["be"] if x.get("measure"))
         lives = ", ".join(f"{k} {life[k][0]} y" for k in codes if k in life)
         groups.append(
             {
@@ -425,7 +483,6 @@ def table_block(h: dict[str, Any], design_m: float | None) -> dict[str, Any]:
         "depth_line": "Rain depth and coastal depth are different measures at a site: rain is "
         "the depth exceeded on 25 m² of the site's open ground; coastal is the still-water level "
         "less the site's ground level. Depths are therefore not combined.",
-        "notes": [n for n in h["notes"] if n != h["disclaimer"]],
         "hazard": h["hazard"],
         "value_level": h["value_level"],
         "families": [h["families"][f] for f in FAMILIES],
@@ -453,17 +510,20 @@ def answer_block(h: dict[str, Any], curves: dict[str, Any]) -> dict[str, Any]:
         coastal = {c: s["cases"][c]["coastal"] for c in s["cases"]}
         if any(x["status"] == "wet" for x in coastal.values()):
             parts = []
-            for c in [s["headline_case"], *sorted(k for k in coastal if k != s["headline_case"])]:
+            # unprotected first: "about 1 year in N if unprotected, 1 in M behind a wall"
+            for c in sorted(coastal, key=lambda k: k == "protected"):
                 refs += [
                     f"sites/{i}/cases/{c}/coastal/p_wet",
                     f"sites/{i}/cases/{c}/coastal/t_end_y",
                 ]
-                label = (
-                    f"behind its +{design / FT:.1f} ft ({design:.2f} m) NAVD88 wall"
-                    if c == "protected"
-                    else "unprotected"
-                )
-                parts.append(f"{label} {one_in(coastal[c]['p_wet'])}")
+                p = coastal[c]["p_wet"]
+                if c == "protected":
+                    parts.append(
+                        f"1 in {years(1 / p)} ({pct(p)}) behind a +{design / FT:.1f} ft "
+                        f"({design:.2f} m) NAVD88 wall"
+                    )
+                else:
+                    parts.append(f"about 1 year in {years(1 / p)} ({pct(p)}) if unprotected")
             wet.append((s["name"], ", ".join(parts)))
             continue
         hi = [
@@ -477,10 +537,19 @@ def answer_block(h: dict[str, Any], curves: dict[str, Any]) -> dict[str, Any]:
             dry.append(s["name"])
     if wet:
         refs.append("curves:design_level_m")
+    n = len(h["sites"])
+    within = f"within the {t_end:,.0f}-year curve"
+    refs.append("sites")
     if len(wet) == 1:
-        text = f"The sea reaches only {wet[0][0]} at ordinary return periods: {wet[0][1]}."
+        text = (
+            f"Of the {_word(n)} substations the sea reaches only {wet[0][0]} {within}: {wet[0][1]}."
+        )
     else:
-        text = "The sea reaches " + "; ".join(f"{n} ({t})" for n, t in wet) + "."
+        text = (
+            f"Of the {_word(n)} substations the sea reaches {_join(x for x, _ in wet)} {within}: "
+            + "; ".join(f"{x}, {t}" for x, t in wet)
+            + "."
+        )
     for name, t in high_only:
         text += (
             f" {name} stays {dry_text(t_end)} on the central hazard curve; under {high_name} "
@@ -751,10 +820,51 @@ def sandy_block(root: Path, d: dict[str, Any]) -> dict[str, Any]:
 # --- limitations --------------------------------------------------------------------------------
 
 
+#: the bullet of requirements §10 that the built band contradicts; replaced by a generated line
+REPLACED = "Hazard sources disagree"
+
+
+def band_line(c1: dict[str, Any], replaced: str) -> dict[str, Any]:
+    """The hazard band at 100 years from the C1 record, in place of the requirement's planning
+    note (quoted, never stated as fact)."""
+    rows = c1["numbers"]["band_2026_m_and_ft_navd88"]
+    k = next(i for i, r in enumerate(rows) if r["return_period_y"] == 100)
+    r = rows[k]
+    cmp_rows = c1["tables"]["chs_versus_planning_ft"]
+    above = [-x["difference_ft"] for x in cmp_rows]
+    note = re.search(r"by (about [\d.]+ ft)", replaced)
+    quoted = note[1] if note else "a large difference"
+
+    def lv(src: str) -> str:
+        return f"{r[src + '_ft']:.2f} ft ({r[src + '_m']:.2f} m)"
+
+    lc_ft, lc_m = r["central_ft"] - r["low_ft"], r["central_m"] - r["low_m"]
+    w_ft, w_m = r["high_ft"] - r["low_ft"], r["high_m"] - r["low_m"]
+    return {
+        "text": f"At the 100-year level the built hazard band is low {lv('low')}, central "
+        f"{lv('central')} and high {lv('high')} NAVD88: low and central differ by {lc_ft:.2f} ft "
+        f"({lc_m:.2f} m) and low to high spans {w_ft:.2f} ft ({w_m:.2f} m); the requirement's "
+        f"planning note of {quoted} between sources is not found in the downloaded data (its "
+        f"planning CHS values were {min(above):.2f} to {max(above):.2f} ft above the download).",
+        "source": "C1 record, in place of a planning note of requirements §10",
+        "refs": [
+            f"record:c1:numbers/band_2026_m_and_ft_navd88/{k}",
+            "record:c1:tables/chs_versus_planning_ft",
+            "quote:" + quoted,
+        ],
+        "generated": True,
+    }
+
+
 def limits_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
     h, c1, c2 = d["headline"], d["records"]["c1"], d["records"]["c2"]
     req = root / REQUIREMENTS.relative_to(paths.ROOT)
-    out = [{"text": x, "source": "requirements §10", "refs": []} for x in limitations(req)]
+    out = []
+    for x in limitations(req):
+        if x.startswith(REPLACED):
+            out.append(band_line(c1, x))
+        else:
+            out.append({"text": x, "source": "requirements §10", "refs": []})
     tf = h["transfer_function"]
     source = "sfincs" if "sfincs" in tf.lower() and "not finished" not in tf else "bathtub"
     out.append(
@@ -783,30 +893,197 @@ def limits_block(root: Path, d: dict[str, Any]) -> list[dict[str, Any]]:
     out.append(
         {
             "text": f"Return periods are capped at {t_end:,.0f} years and nothing is "
-            "extrapolated: in the expected annual loss, years rarer than a curve's end count at "
-            "the depth of its end, so the coastal figures are a lower bound.",
+            "extrapolated; years rarer than a hazard curve's end are counted at the end's depth, "
+            "which understates their loss (their share of each loss is given under the table).",
             "source": "headline.json",
             "refs": [],
         }
     )
-    cmp_rows = c1["tables"]["chs_versus_planning_ft"]
-    diffs = [x["difference_ft"] for x in cmp_rows]
-    ex = next(x for x in cmp_rows if x["return_period_y"] == 100)
-    band = c1["numbers"]["band_order_at_100_y"]["levels_m"]
+    out.append({"text": rain_only_line(req), "source": "requirements §2", "refs": []})
+    return out
+
+
+# --- notes under the table (items with numbers carry references) -----------------------------
+
+
+def _pct_range(values: list[float]) -> str:
+    lo, hi = min(values), max(values)
+    return pct(lo) if pct(lo) == pct(hi) else f"{pct(lo)} to {pct(hi)}"
+
+
+def notes_block(root: Path, d: dict[str, Any], table: dict[str, Any]) -> list[dict[str, Any]]:
+    h, curves, records = d["headline"], d["curves"], d["records"]
+    t_end = _t_end(h)
+    f6 = json.loads((root / F6_METRICS.relative_to(paths.ROOT)).read_text(encoding="utf-8"))
+    out = []
+    # what "water" means in each column (item 7)
+    i, case = _rows(h)[0]
+    rain = f"sites/{i}/cases/{case}/rain/depth_measure"
     out.append(
         {
-            "text": f"The downloaded CHS levels are lower than the planning values of the "
-            f"requirements at {sum(x['flag'] for x in cmp_rows)} of {len(cmp_rows)} compared "
-            f"points, by {abs(max(diffs)):.2f} to {abs(min(diffs)):.2f} ft (save point "
-            f"{ex['save_point']} at 100 years: {ex['download_ft_navd88']:.2f} ft against "
-            f"{ex['planning_ft_navd88']:.2f} ft NAVD88); the download is used. In this build the "
-            f"100-year level is {level(band['low'])} (low), {level(band['central'])} (central) "
-            f"and {level(band['high'])} (high).",
-            "source": "C1 record",
-            "refs": [],
+            "text": "Chance of water. Coastal: still water above the site's ground level, which "
+            "is taken as the 5th percentile of the site's open ground [P], so about a twentieth "
+            "of the yard's open ground lies lower and can be wet before the site counts as wet. "
+            f"Rain: at least {f6['dry_threshold_m']:g} m of water by the rain study's "
+            f"{h['sites'][i]['cases'][case]['rain']['depth_measure']}. The combined chance (one "
+            "minus the product of the two chances of staying dry) therefore joins two "
+            "definitions.",
+            "refs": ["f6:dry_threshold_m", rain],
         }
     )
-    out.append({"text": rain_only_line(req), "source": "requirements §2", "refs": []})
+    # break-even ranges (item 1)
+    for g in table["groups"]:
+        k = next(j for j, s in enumerate(h["sites"]) if s["site"] == g["site"])
+        c = h["sites"][k]["cases"][g["case"]]["coastal"]
+        a = f"sites/{k}/cases/{g['case']}/coastal"
+        main = [c["break_even_raise_7pct_main_usd"][f] for f in FAMILIES]
+        upper = [c.get(UPPER, {}).get(f, v) for f, v in zip(FAMILIES, main, strict=True)]
+        if usd_range(main) == usd_range(upper):
+            continue
+        out.append(
+            {
+                "text": f"Break-even of the raise at {g['name']}, {g['case']} ({c['measure']}): "
+                f"the published figure, {usd_range(main)} over the four curve families, takes no "
+                f"credit for years rarer than the {t_end:,.0f}-year level, where the raised "
+                "wall's benefit lies beyond the end of the hazard curve; with full credit for "
+                f"those years it is {usd_range(upper)}. The benefit lies between the two.",
+                "refs": [
+                    *(f"{a}/break_even_raise_7pct_main_usd/{f}" for f in FAMILIES),
+                    *(f"{a}/{UPPER}/{f}" for f in FAMILIES),
+                    f"{a}/t_end_y",
+                    f"{a}/measure",
+                ],
+            }
+        )
+    # years beyond the curve's end (item 4)
+    parts, refs = [], []
+    low_part = ""
+    for g in table["groups"]:
+        k = next(j for j, s in enumerate(h["sites"]) if s["site"] == g["site"])
+        c = h["sites"][k]["cases"][g["case"]]["coastal"]
+        a = f"sites/{k}/cases/{g['case']}/coastal/{SHARE}"
+        shares = [c.get(SHARE, {}).get(f, {}).get("central") for f in FAMILIES]
+        if c.get("status") != "wet" or any(x is None for x in shares):
+            continue
+        parts.append(f"{g['name']} {g['case']} {_pct_range(shares)}")
+        refs += [f"{a}/{f}/central" for f in FAMILIES]
+        refs.append(f"sites/{k}/cases/{g['case']}/coastal/t_end_y")
+        if g["case"] == "protected":
+            low = [c[SHARE][f]["low"] for f in FAMILIES]
+            ends = [
+                (j, x["t_end_y"])
+                for j, x in enumerate(curves["curves"])
+                if x["site"] == g["site"]
+                and x["case"] == "protected"
+                and x["hazard_source"] == "low"
+            ]
+            low_part = (
+                f"; on the low hazard source, whose curve ends at {ends[0][1]:,.0f} years, the "
+                f"protected case's share is {_pct_range(low)}"
+            )
+            refs += [f"{a}/{f}/low" for f in FAMILIES] + [f"curves:curves/{ends[0][0]}/t_end_y"]
+    if parts:
+        out.append(
+            {
+                "text": "Years rarer than the end of the hazard curve are counted at the end's "
+                "depth, which understates their loss. Share of the coastal expected annual loss "
+                f"that comes from those years, central source (beyond {t_end:,.0f} years), "
+                f"range over the four curve families: {'; '.join(parts)}{low_part}.",
+                "refs": refs,
+            }
+        )
+    # the transfer function and the solver so far (item 4)
+    out.append(transfer_note(h, records))
+    # the headline's own notes that nothing above restates
+    for k, n in enumerate(h["notes"]):
+        if n == h["disclaimer"] or any(w in n for w in NOTES_RESTATED):
+            continue
+        out.append({"text": n, "refs": [f"notes/{k}"]})
+    return out
+
+
+#: headline notes restated above with sizes from the data (or, for "lower bound", withdrawn)
+NOTES_RESTATED = ("Coastal P(wet)", "lower bound", "upper_full_tail_credit", SHARE)
+
+
+def transfer_note(h: dict[str, Any], records: dict[str, Any]) -> dict[str, Any]:
+    tf = h["transfer_function"]
+    c3, c4 = records["c3"], records["c4"]
+    rungs = c3["numbers"]["rungs_run"]
+    table = c4["tables"]["transfer_functions"]
+    col = {name: j for j, name in enumerate(table["columns"])}
+    rows = table["rows"]
+    pairs, refs, dry = [], ["record:c3:numbers/rungs_run"], set()
+    for rung in rungs:
+        for j, r in enumerate(rows):
+            if r[col["source"]] != "sfincs" or r[col["peak_m"]] != rung:
+                continue
+            m = next(
+                (q, b)
+                for q, b in enumerate(rows)
+                if b[col["source"]] == "bathtub"
+                and b[col["LocNumber"]] == r[col["LocNumber"]]
+                and b[col["peak_m"]] == rung
+            )
+            if r[col["depth_m"]] == 0 and m[1][col["depth_m"]] == 0:
+                dry.add(r[col["name"]])
+                continue
+            pairs.append(
+                f"{r[col['name']]} at {rung:g} m: solver {r[col['depth_m']]:.3f} m, bathtub "
+                f"{m[1][col['depth_m']]:.3f} m"
+            )
+            refs += [
+                f"record:c4:tables/transfer_functions/rows/{j}",
+                f"record:c4:tables/transfer_functions/rows/{m[0]}",
+            ]
+    largest = c4["numbers"]["largest_solver_minus_bathtub_m"]
+    refs.append("record:c4:numbers/largest_solver_minus_bathtub_m")
+    verdict = VERDICT[c4["passed"]] if c4["checks"] else "not judged"
+    lead = (
+        "While the bathtub is the transfer function (now: "
+        if "bathtub" in tf
+        else "The bathtub, kept as a cross-check of the solver (transfer function now: "
+    )
+    if not rungs:
+        so_far = "no solver rung has run yet, so the bathtub is not yet compared with the solver."
+    else:
+        so_far = (
+            f"Solver rungs run so far: {', '.join(f'{x:g}' for x in rungs)} m NAVD88; "
+            + "; ".join(pairs)
+            + (f"; {_join(sorted(dry))} dry on these rungs in both" if dry else "")
+            + f". Largest solver-minus-bathtub depth at any site: "
+            f"{max(largest.values()):.3f} m (C4 record: {verdict})."
+        )
+    return {
+        "text": f"{lead}{tf}), it overstates depth behind narrow openings: it fills every pixel "
+        f"below the level that is joined to the river, at once. {so_far}",
+        "refs": refs,
+    }
+
+
+# --- sea-level stress lines (item 6) ------------------------------------------------------------
+
+
+def stress_block(h: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = h.get("stress", {}).get("rows", [])
+    out: list[dict[str, Any]] = []
+    for k, r in enumerate(rows):
+        if not out or out[-1]["label"] != r["label"]:
+            out.append({"label": r["label"], "rows": []})
+        a = f"stress/rows/{k}"
+        if r["status"] == "dry_to_cap" or r["p_wet"] is None:
+            wet = _cell(dry_text(r["t_end_y"]), [f"{a}/t_end_y"])
+            eal = _cell(dry_text(r["t_end_y"]), [f"{a}/t_end_y"])
+            depth = _cell(dry_text(r["t_end_y"]), [f"{a}/t_end_y"])
+        else:
+            wet = _cell(one_in(r["p_wet"]), [f"{a}/p_wet"])
+            v = [r["eal_mid"][f] for f in FAMILIES]
+            eal = _cell(usd_range(v), [f"{a}/eal_mid/{f}" for f in FAMILIES])
+            d100 = r["depth_100y_m"]
+            depth = _cell(
+                metres(d100) if d100 else "dry at the 100-year level", [f"{a}/depth_100y_m"]
+            )
+        out[-1]["rows"].append({"name": r["name"], "case": r["case"], "cells": [wet, depth, eal]})
     return out
 
 
@@ -821,6 +1098,8 @@ def build(root: Path = paths.ROOT) -> dict[str, Any]:
     if h["disclaimer"] != text:
         raise ValueError("headline.json's disclaimer differs from the requirements' disclaimer")
     design = d["curves"]["design_level_m"]
+    table = table_block(h, design)
+    table["notes"] = notes_block(root, d, table)
     return {
         "generated_by": "python -m flood_lab.page_coastal",
         "title": "Coastal (surge + tide)",
@@ -838,7 +1117,15 @@ def build(root: Path = paths.ROOT) -> dict[str, Any]:
         "transfer_function": h["transfer_function"],
         "verdict": h["verdict"],
         "design_level": {"m": design, "ft": design / FT} if design else None,
-        "table": table_block(h, design),
+        "table": table,
+        "stress": {
+            "columns": [
+                "Chance of water in a year",
+                "Depth at 100 years",
+                "Expected annual loss, four curve families, mid value [P]",
+            ],
+            "lines": stress_block(h),
+        },
         "figures": figures_block(root, d),
         "checks": checks_block(d["records"]),
         "sandy": sandy_block(root, d),

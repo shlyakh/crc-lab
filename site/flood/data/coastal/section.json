@@ -1,13 +1,14 @@
 {
  "answer": {
   "refs": [
-   "sites/0/cases/protected/coastal/p_wet",
-   "sites/0/cases/protected/coastal/t_end_y",
    "sites/0/cases/unprotected/coastal/p_wet",
    "sites/0/cases/unprotected/coastal/t_end_y",
+   "sites/0/cases/protected/coastal/p_wet",
+   "sites/0/cases/protected/coastal/t_end_y",
    "curves:curves/11/p_wet",
    "hazard",
    "curves:design_level_m",
+   "sites",
    "sites/0/cases/protected/coastal/t_end_y",
    "sites/0/cases/unprotected/coastal/t_end_y",
    "sites/1/cases/unprotected/coastal/t_end_y",
@@ -18,7 +19,7 @@
    "curves:curves/12/t_end_y",
    "curves:curves/14/t_end_y"
   ],
-  "text": "The sea reaches only Farragut at ordinary return periods: behind its +14.0 ft (4.27 m) NAVD88 wall 1 in 327 years (0.31%), unprotected 1 in 33 years (3.0%). Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
+  "text": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.0%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years)."
  },
  "checks": [
   {
@@ -76,7 +77,7 @@
    "verdict": "not judged"
   },
   {
-   "checks": 12,
+   "checks": 13,
    "href": "tests/#record-c6",
    "id": "c6",
    "reason": "Results use the bathtub transfer function, not yet the solver's ladder (sfincs).",
@@ -230,9 +231,14 @@
    "text": "Completion of the Farragut flood wall is not confirmed."
   },
   {
-   "refs": [],
-   "source": "requirements §10",
-   "text": "Hazard sources disagree by about 4 ft at the 100-year level."
+   "generated": true,
+   "refs": [
+    "record:c1:numbers/band_2026_m_and_ft_navd88/5",
+    "record:c1:tables/chs_versus_planning_ft",
+    "quote:about 4 ft"
+   ],
+   "source": "C1 record, in place of a planning note of requirements §10",
+   "text": "At the 100-year level the built hazard band is low 11.23 ft (3.42 m), central 11.36 ft (3.46 m) and high 14.40 ft (4.39 m) NAVD88: low and central differ by 0.13 ft (0.04 m) and low to high spans 3.17 ft (0.97 m); the requirement's planning note of about 4 ft between sources is not found in the downloaded data (its planning CHS values were 0.84 to 2.04 ft above the download)."
   },
   {
    "refs": [],
@@ -252,12 +258,7 @@
   {
    "refs": [],
    "source": "headline.json",
-   "text": "Return periods are capped at 1,000 years and nothing is extrapolated: in the expected annual loss, years rarer than a curve's end count at the depth of its end, so the coastal figures are a lower bound."
-  },
-  {
-   "refs": [],
-   "source": "C1 record",
-   "text": "The downloaded CHS levels are lower than the planning values of the requirements at 6 of 6 compared points, by 0.84 to 2.04 ft (save point 13898 at 100 years: 10.96 ft against 11.80 ft NAVD88); the download is used. In this build the 100-year level is 3.42 m (11.23 ft) NAVD88 (low), 3.46 m (11.36 ft) NAVD88 (central) and 4.39 m (14.40 ft) NAVD88 (high)."
+   "text": "Return periods are capped at 1,000 years and nothing is extrapolated; years rarer than a hazard curve's end are counted at the end's depth, which understates their loss (their share of each loss is given under the table)."
   },
   {
    "refs": [],
@@ -299,6 +300,283 @@
   ],
   "site": "Farragut",
   "verdict": "fail"
+ },
+ "stress": {
+  "columns": [
+   "Chance of water in a year",
+   "Depth at 100 years",
+   "Expected annual loss, four curve families, mid value [P]"
+  ],
+  "lines": [
+   {
+    "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+    "rows": [
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/0/p_wet"
+        ],
+        "text": "1 in 16 years (6.2%)"
+       },
+       {
+        "refs": [
+         "stress/rows/0/depth_100y_m"
+        ],
+        "text": "0.88 m"
+       },
+       {
+        "refs": [
+         "stress/rows/0/eal_mid/low",
+         "stress/rows/0/eal_mid/high",
+         "stress/rows/0/eal_mid/williams_min",
+         "stress/rows/0/eal_mid/bor"
+        ],
+        "text": "$184.0k to $1.52 M"
+       }
+      ],
+      "name": "Farragut"
+     },
+     {
+      "case": "protected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/1/p_wet"
+        ],
+        "text": "1 in 211 years (0.47%)"
+       },
+       {
+        "refs": [
+         "stress/rows/1/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/1/eal_mid/low",
+         "stress/rows/1/eal_mid/high",
+         "stress/rows/1/eal_mid/williams_min",
+         "stress/rows/1/eal_mid/bor"
+        ],
+        "text": "$47.0k to $286.9k"
+       }
+      ],
+      "name": "Farragut"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/2/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/2/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/2/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       }
+      ],
+      "name": "Hudson Avenue"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/3/p_wet"
+        ],
+        "text": "1 in 724 years (0.14%)"
+       },
+       {
+        "refs": [
+         "stress/rows/3/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/3/eal_mid/low",
+         "stress/rows/3/eal_mid/high",
+         "stress/rows/3/eal_mid/williams_min",
+         "stress/rows/3/eal_mid/bor"
+        ],
+        "text": "$87 to $11.3k"
+       }
+      ],
+      "name": "Plymouth"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/4/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/4/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/4/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       }
+      ],
+      "name": "Water Street"
+     }
+    ]
+   },
+   {
+    "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+    "rows": [
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/5/p_wet"
+        ],
+        "text": "1 in 12 years (8.0%)"
+       },
+       {
+        "refs": [
+         "stress/rows/5/depth_100y_m"
+        ],
+        "text": "0.98 m"
+       },
+       {
+        "refs": [
+         "stress/rows/5/eal_mid/low",
+         "stress/rows/5/eal_mid/high",
+         "stress/rows/5/eal_mid/williams_min",
+         "stress/rows/5/eal_mid/bor"
+        ],
+        "text": "$228.9k to $1.90 M"
+       }
+      ],
+      "name": "Farragut"
+     },
+     {
+      "case": "protected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/6/p_wet"
+        ],
+        "text": "1 in 182 years (0.55%)"
+       },
+       {
+        "refs": [
+         "stress/rows/6/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/6/eal_mid/low",
+         "stress/rows/6/eal_mid/high",
+         "stress/rows/6/eal_mid/williams_min",
+         "stress/rows/6/eal_mid/bor"
+        ],
+        "text": "$55.1k to $333.3k"
+       }
+      ],
+      "name": "Farragut"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/7/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/7/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/7/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       }
+      ],
+      "name": "Hudson Avenue"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/8/p_wet"
+        ],
+        "text": "1 in 629 years (0.16%)"
+       },
+       {
+        "refs": [
+         "stress/rows/8/depth_100y_m"
+        ],
+        "text": "dry at the 100-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/8/eal_mid/low",
+         "stress/rows/8/eal_mid/high",
+         "stress/rows/8/eal_mid/williams_min",
+         "stress/rows/8/eal_mid/bor"
+        ],
+        "text": "$539 to $17.5k"
+       }
+      ],
+      "name": "Plymouth"
+     },
+     {
+      "case": "unprotected",
+      "cells": [
+       {
+        "refs": [
+         "stress/rows/9/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/9/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       },
+       {
+        "refs": [
+         "stress/rows/9/t_end_y"
+        ],
+        "text": "dry to the 1,000-year level"
+       }
+      ],
+      "name": "Water Street"
+     }
+    ]
+   }
+  ]
  },
  "table": {
   "benchmarks": {
@@ -431,35 +709,45 @@
      {
       "cells": [
        {
+        "measure": null,
         "refs": [
-         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/low",
-         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/high",
-         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/williams_min",
-         "sites/0/cases/protected/rain/break_even_raise_7pct_main_usd/bor"
+         "sites/0/cases/protected/rain/measure"
         ],
-        "text": "$229.1k to $10.51 M"
+        "text": "no break-even for the wall here (rain: no benefit from a wall [P]); the break-even against rain of the other measure (equipment raised 0.9 m) is in the unprotected block"
        },
        {
+        "measure": "FM2",
         "refs": [
          "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/low",
          "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/high",
          "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/williams_min",
-         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/bor"
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/bor",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/low",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/high",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/williams_min",
+         "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/bor",
+         "sites/0/cases/protected/coastal/t_end_y"
         ],
-        "text": "$394.5k to $2.52 M"
+        "text": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them"
        },
        {
+        "measure": "FM2",
         "refs": [
          "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/low",
          "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/high",
          "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/williams_min",
-         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/bor"
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd/bor",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd_upper_full_tail_credit/low",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd_upper_full_tail_credit/high",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd_upper_full_tail_credit/williams_min",
+         "sites/0/cases/protected/combined/break_even_raise_7pct_main_usd_upper_full_tail_credit/bor",
+         "sites/0/cases/protected/coastal/t_end_y"
         ],
-        "text": "$394.5k to $2.52 M"
+        "text": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them"
        }
       ],
       "key": "be",
-      "metric": "Break-even cost of the raise at 7% (FEMA), life FM1 30 y, FM2 50 y [P]"
+      "metric": "Break-even cost of the raise at 7% (FEMA), life FM2 50 y [P]"
      },
      {
       "cells": [
@@ -589,6 +877,7 @@
      {
       "cells": [
        {
+        "measure": "FM1",
         "refs": [
          "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
          "sites/0/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
@@ -598,6 +887,7 @@
         "text": "$229.1k to $10.51 M"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
          "sites/0/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
@@ -607,6 +897,7 @@
         "text": "$945.3k to $7.66 M"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
          "sites/0/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
@@ -750,6 +1041,7 @@
      {
       "cells": [
        {
+        "measure": "FM1",
         "refs": [
          "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
          "sites/1/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
@@ -759,6 +1051,7 @@
         "text": "$128.5k to $2.91 M"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
          "sites/1/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
@@ -769,6 +1062,7 @@
         "text": "dry to the 1,000-year level"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
          "sites/1/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
@@ -913,6 +1207,7 @@
      {
       "cells": [
        {
+        "measure": "FM1",
         "refs": [
          "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
          "sites/2/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
@@ -922,6 +1217,7 @@
         "text": "$1.1k to $2.30 M"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
          "sites/2/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
@@ -932,6 +1228,7 @@
         "text": "dry to the 1,000-year level"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
          "sites/2/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
@@ -1076,6 +1373,7 @@
      {
       "cells": [
        {
+        "measure": "FM1",
         "refs": [
          "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/low",
          "sites/3/cases/unprotected/rain/break_even_raise_7pct_main_usd/high",
@@ -1085,6 +1383,7 @@
         "text": "$0 to $60.0k"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/low",
          "sites/3/cases/unprotected/coastal/break_even_raise_7pct_main_usd/high",
@@ -1095,6 +1394,7 @@
         "text": "dry to the 1,000-year level"
        },
        {
+        "measure": "FM1",
         "refs": [
          "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/low",
          "sites/3/cases/unprotected/combined/break_even_raise_7pct_main_usd/high",
@@ -1141,10 +1441,71 @@
   ],
   "hazard": "CHS/NACCS save point 13850 mean (central), 95% limit (high), FEMA preliminary K-49 with NOAA gauge levels below 10 y (low); 2026 sea level +0.10 m [P]",
   "notes": [
-   "Coastal P(wet) and depth: still-water level at the site less the site's ground level; rain: the lead depth (25 m2 rule). Different measures.",
-   "Years rarer than each coastal curve's end are not estimated; the coastal expected annual loss counts them at the end's depth: a lower bound.",
-   "Farragut protected: the raise is the wall crest from +14.0 ft to +16.95 ft NAVD88; rain is taken to gain nothing from it [P]. Elsewhere: equipment raised 0.9 m.",
-   "Rain and coastal treated as independent; the joint tail is understated."
+   {
+    "refs": [
+     "f6:dry_threshold_m",
+     "sites/0/cases/protected/rain/depth_measure"
+    ],
+    "text": "Chance of water. Coastal: still water above the site's ground level, which is taken as the 5th percentile of the site's open ground [P], so about a twentieth of the yard's open ground lies lower and can be wet before the site counts as wet. Rain: at least 0.05 m of water by the rain study's lead depth (exceeded on 25 m2 of open ground). The combined chance (one minus the product of the two chances of staying dry) therefore joins two definitions."
+   },
+   {
+    "refs": [
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/low",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/high",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/williams_min",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd/bor",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/low",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/high",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/williams_min",
+     "sites/0/cases/protected/coastal/break_even_raise_7pct_main_usd_upper_full_tail_credit/bor",
+     "sites/0/cases/protected/coastal/t_end_y",
+     "sites/0/cases/protected/coastal/measure"
+    ],
+    "text": "Break-even of the raise at Farragut, protected (FM2: wall crest +14.0 ft to +16.95 ft NAVD88): the published figure, $249.5k to $1.64 M over the four curve families, takes no credit for years rarer than the 1,000-year level, where the raised wall's benefit lies beyond the end of the hazard curve; with full credit for those years it is $394.5k to $2.52 M. The benefit lies between the two."
+   },
+   {
+    "refs": [
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/low/central",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/high/central",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/williams_min/central",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/bor/central",
+     "sites/0/cases/protected/coastal/t_end_y",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/low/low",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/high/low",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/williams_min/low",
+     "sites/0/cases/protected/coastal/share_of_eal_from_years_beyond_curve_end/bor/low",
+     "curves:curves/3/t_end_y",
+     "sites/0/cases/unprotected/coastal/share_of_eal_from_years_beyond_curve_end/low/central",
+     "sites/0/cases/unprotected/coastal/share_of_eal_from_years_beyond_curve_end/high/central",
+     "sites/0/cases/unprotected/coastal/share_of_eal_from_years_beyond_curve_end/williams_min/central",
+     "sites/0/cases/unprotected/coastal/share_of_eal_from_years_beyond_curve_end/bor/central",
+     "sites/0/cases/unprotected/coastal/t_end_y"
+    ],
+    "text": "Years rarer than the end of the hazard curve are counted at the end's depth, which understates their loss. Share of the coastal expected annual loss that comes from those years, central source (beyond 1,000 years), range over the four curve families: Farragut protected 35.1% to 39.4%; Farragut unprotected 8.0% to 21.9%; on the low hazard source, whose curve ends at 500 years, the protected case's share is 84.5% to 85.0%."
+   },
+   {
+    "refs": [
+     "record:c3:numbers/rungs_run",
+     "record:c4:tables/transfer_functions/rows/1",
+     "record:c4:tables/transfer_functions/rows/25",
+     "record:c4:tables/transfer_functions/rows/5",
+     "record:c4:tables/transfer_functions/rows/29",
+     "record:c4:numbers/largest_solver_minus_bathtub_m"
+    ],
+    "text": "While the bathtub is the transfer function (now: transfer function: bathtub (solver ladder not finished)), it overstates depth behind narrow openings: it fills every pixel below the level that is joined to the river, at once. Solver rungs run so far: 3.5, 4 m NAVD88; Farragut Substation at 3.5 m: solver 0.613 m, bathtub 0.610 m; Farragut Substation at 4 m: solver 1.113 m, bathtub 1.110 m; Hudson Avenue Substation, Plymouth Substation and Water Street Substation dry on these rungs in both. Largest solver-minus-bathtub depth at any site: 0.003 m (C4 record: pass)."
+   },
+   {
+    "refs": [
+     "notes/2"
+    ],
+    "text": "Farragut protected: the raise is the wall crest from +14.0 ft to +16.95 ft NAVD88; rain is taken to gain nothing from it [P]. Elsewhere: equipment raised 0.9 m."
+   },
+   {
+    "refs": [
+     "notes/5"
+    ],
+    "text": "Rain and coastal treated as independent; the joint tail is understated."
+   }
   ],
   "t_end_y": 1000.0,
   "value_level": "mid [P]"

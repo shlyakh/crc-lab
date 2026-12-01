@@ -41,6 +41,7 @@ REL = "docs/flood/figures/c6"
 OUT = paths.SITE / "data" / "coastal"
 CSV_OUT = OUT / "substation_coastal_results.csv"
 HEADLINE = OUT / "headline.json"
+BEYOND_NOTE = "not estimated beyond it"
 RAIN_FOLDERS = tuple(paths.SITE / "data" / x for x in ("f6", "f7", "f11"))
 PWET_TOL = 0.005
 SUM_RTOL = 1e-9
@@ -67,10 +68,13 @@ COLUMNS = (
     "eal_usd",
     "eal_raised_usd",
     "avoided_usd",
+    "avoided_upper_full_tail_credit_usd",
+    "share_of_eal_from_years_beyond_curve_end",
     "break_even_7pct_main_usd",
     "break_even_7pct_low_usd",
     "break_even_7pct_high_usd",
     "break_even_3p1pct_main_usd",
+    "break_even_7pct_main_upper_full_tail_credit_usd",
     "oos_1p25_baseline",
     "oos_1p25_raised",
     "oos_0p5_baseline",
@@ -94,8 +98,8 @@ def p_text(v: Any) -> str:
         return "not estimated"
     if isinstance(v, dict):
         if "at_least" in v:
-            return f"{v['at_least']:.6g} to <{v['below']:.4g}"
-        return f"<{v['below']:.4g}"
+            return f"{v['at_least']:.6g} to <{v['below']:.4g} inside the curve; {BEYOND_NOTE}"
+        return f"<{v['below']:.4g} inside the curve; {BEYOND_NOTE}"
     return f"{v:.6g}"
 
 
@@ -132,10 +136,13 @@ def write_csv(rows: list[dict]) -> None:
                 num(r["eal"]),
                 num(r["eal_raised"]),
                 num(r["avoided"]),
+                num(r.get("avoided_upper")),
+                num(r.get("tail_share")),
                 num(r["break_even_7%_main"]),
                 num(r["break_even_7%_low"]),
                 num(r["break_even_7%_high"]),
                 num(r["break_even_3.1%_main"]),
+                num(r.get("break_even_upper_7%_main")),
                 p_text(oos["1.25_baseline"]),
                 p_text(oos["1.25_raised"]),
                 p_text(oos["0.5_baseline"]),
@@ -177,6 +184,10 @@ def headline(rows, coastal, rain, sim, salt, stress_rows, label, verdict) -> dic
                     "depth_500y_m": d500,
                     "eal_mid_usd": {},
                     "break_even_raise_7pct_main_usd": {},
+                    "break_even_raise_7pct_main_usd_upper_full_tail_credit": {},
+                    "avoided_mid_usd": {},
+                    "avoided_mid_usd_upper_full_tail_credit": {},
+                    "share_of_eal_from_years_beyond_curve_end": {},
                     "out_of_service": {
                         x: {k: oos_value(v) for k, v in c["oos"][x].items()} for x in c["oos"]
                     },
@@ -192,9 +203,17 @@ def headline(rows, coastal, rain, sim, salt, stress_rows, label, verdict) -> dic
                         "low_source": vals["low"],
                         "high_source": vals["high"],
                     }
-                    e["break_even_raise_7pct_main_usd"][fam] = by[
-                        (site, case, "central", fam, "mid", hz)
-                    ]["break_even_7%_main"]
+                    here = by[(site, case, "central", fam, "mid", hz)]
+                    e["break_even_raise_7pct_main_usd"][fam] = here["break_even_7%_main"]
+                    e["break_even_raise_7pct_main_usd_upper_full_tail_credit"][fam] = here[
+                        "break_even_upper_7%_main"
+                    ]
+                    e["avoided_mid_usd"][fam] = here["avoided"]
+                    e["avoided_mid_usd_upper_full_tail_credit"][fam] = here["avoided_upper"]
+                    e["share_of_eal_from_years_beyond_curve_end"][fam] = {
+                        src: by[(site, case, src, fam, "mid", hz)].get("tail_share")
+                        for src in ("low", "central", "high")
+                    }
                 if hz == "coastal":
                     e |= {
                         "wetting_level_m": dc.wetting_level_m,
@@ -246,6 +265,13 @@ def headline(rows, coastal, rain, sim, salt, stress_rows, label, verdict) -> dic
             "annual loss counts them at the end's depth: a lower bound.",
             "Farragut protected: the raise is the wall crest from +14.0 ft to +16.95 ft NAVD88; "
             "rain is taken to gain nothing from it [P]. Elsewhere: equipment raised 0.9 m.",
+            "Avoided loss and break-even take no credit for years beyond the hazard curve's end: "
+            "where the raised wall lies beyond the curve's end, the raised case counts those years "
+            "at the baseline's end depth. The figure with full credit for them is given beside it "
+            "as the upper end of the range ('upper_full_tail_credit').",
+            "share_of_eal_from_years_beyond_curve_end: the part of the coastal expected annual "
+            "loss from years rarer than the curve's end (central: beyond 1000 y; low: beyond "
+            "500 y; high: beyond the ladder's top), counted at the end's depth.",
             "Rain and coastal treated as independent; the joint tail is understated.",
             c5.DISCLAIMER,
         ],
@@ -329,7 +355,7 @@ def fig_break_even(rows, band, label, verdict) -> str:
     }
     bench = loss.cost_benchmarks()
     fig, axes = plt.subplots(2, 2, figsize=(13, 10.2), sharey=True)
-    fig.subplots_adjust(left=0.08, right=0.86, top=0.92, bottom=0.16, hspace=0.42, wspace=0.06)
+    fig.subplots_adjust(left=0.08, right=0.86, top=0.9, bottom=0.16, hspace=0.42, wspace=0.06)
     floor = 1e3
     x = np.arange(len(SITE_CASES))
     width = 0.36
@@ -346,9 +372,16 @@ def fig_break_even(rows, band, label, verdict) -> str:
                 color=HAZARD_COLOURS[hz],
                 label="rain only (equipment raised 0.9 m)" if hz == "rain" else "rain + coastal",
             )
-            for p_, v in zip(pos, vals, strict=True):
+            upper = [
+                by[(s, c, "central", fam, "mid", hz)]["break_even_upper_7%_main"]
+                for s, c in SITE_CASES
+            ]
+            for p_, v, u_ in zip(pos, vals, upper, strict=True):
                 if not (v or 0) > floor:
                     ax.text(p_, floor * 1.3, "0", ha="center", fontsize=7)
+                if (u_ or 0) > (v or 0) * (1 + 1e-9):
+                    ax.plot([p_, p_], [max(v or 0, floor), u_], color="#191919", lw=1.0)
+                    ax.plot([p_], [u_], marker="_", ms=8, color="#191919")
         for name, usd in bench["usd"].items():
             ax.axhline(usd, color="#f47230" if name == "Farragut" else "#bbbbbb", lw=0.8, ls="--")
         ax.set_yscale("log")
@@ -374,7 +407,8 @@ def fig_break_even(rows, band, label, verdict) -> str:
     axes[0, 0].legend(fontsize=8.5, loc="upper left")
     fig.suptitle(
         "Break-even cost of the raise: rain only against rain + coastal (central hazard, mid "
-        "value [P]); dashed: project totals of section 12.6 [P], nominal",
+        "value [P]); dashed: project totals of section 12.6 [P], nominal\nBars: no credit for "
+        "years beyond the hazard curve's end; thin line up to: full credit for them (upper end)",
         fontsize=11,
     )
     lines = c5.footer_lines(band, label, verdict, "; ".join(c5.CASE_LABELS.values()))
@@ -438,6 +472,12 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
     ]
     raised = [
         k for k, r in by.items() if r["eal"] is not None and r["eal_raised"] > r["eal"] + 1e-9
+    ]
+    over = [
+        k
+        for k, r in by.items()
+        if r["eal"] is not None
+        and not (-1e-9 <= r["avoided"] <= r["avoided_upper"] + 1e-9 <= r["eal"] + 2e-9)
     ]
     be = [
         (r["site"], r["case"], r["hazard"])
@@ -542,6 +582,14 @@ def checks_of(rows, coastal, rain, years, sim, fr7, unchanged, source) -> list[C
         ),
         Check(
             "raise never raises the loss", "coastal, every row", not raised, raised or "none", "<="
+        ),
+        Check(
+            "avoided loss within its range",
+            "0 <= avoided (no credit beyond the curve's end) <= avoided with full credit <= "
+            "baseline expected annual loss, every coastal row",
+            not over,
+            over or "none",
+            "<=",
         ),
         Check(
             "break-even 0 where nothing is avoided",
@@ -668,7 +716,13 @@ def main() -> int:
         Parameter("pairing seed", loss.SEED, "P", "requirements 6 item 9"),
         Parameter("coastal sampling design", loss.SAMPLING, "I", "coordinator, 1 Dec 2026"),
         Parameter("saltwater factors", list(loss.SALT_FACTORS), "P", "requirements 12.7"),
-        Parameter("stress shift, m", loss.stress_shift_m(), "P", "requirements 6 item 2"),
+        Parameter(
+            "stress shifts on the curves' 1992 sea level, m",
+            [loss.stress_shift_m(), round(loss.stress_shift_m() + band.shift_m, 6)],
+            "P",
+            "requirements 6 item 2 (+16 in, 0.41 m, by 2050; baseline not named): read as +0.41 m "
+            "on 1992 (+0.31 m on 2026) and as +0.51 m on 1992 (+0.41 m on 2026)",
+        ),
         Parameter("replacement value", "exposures.csv low/mid/high", "P", "F6 FD4"),
     ]
     inputs = [
@@ -697,6 +751,11 @@ def main() -> int:
         "1.2497 m, is kept in the card).",
         "Farragut protected: the raise is the wall crest +14.0 to +16.95 ft; rain is taken to "
         "gain nothing from it [P], so its combined break-even is the coastal one.",
+        "Avoided loss and break-even of a measure take no credit for years beyond the hazard "
+        "curve's end (where the raised wall lies beyond it, the raised case counts those years at "
+        "the baseline's end depth); the full-credit figure is kept beside it as the upper end. "
+        "Out-of-service probabilities given as a bound read 'below 1/T_end inside the curve; not "
+        "estimated beyond it'.",
         "The simulated coastal mean is reported beside the analytic one with its sampling error; "
         "it is not a pass rule.",
         c5.DISCLAIMER,

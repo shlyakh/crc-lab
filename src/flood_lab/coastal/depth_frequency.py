@@ -342,7 +342,11 @@ def out_of_service(dc: DepthCurve, threshold_m: float, raise_m: float = 0.0) -> 
     if dc.status == STATUS_FLAG:
         return {"p": None, "below": None, "note": "flagged"}
     if dc.status == STATUS_DRY or dc.values[-1] <= x:
-        return {"p": None, "below": 1.0 / dc.t_end_y, "note": "not reached by the end of the curve"}
+        return {
+            "p": None,
+            "below": 1.0 / dc.t_end_y,
+            "note": f"below 1/{dc.t_end_y:,.0f} inside the curve; not estimated beyond it",
+        }
     return {"p": coastal_crc.exceedance(law(dc), x), "below": None, "note": ""}
 
 
@@ -403,7 +407,16 @@ def build_all(path: Path, band: hazard.HazardBand, source: str | None = None) ->
     return out
 
 
-def write(curves: list[DepthCurve], path: Path, *, transfer_label: str, **meta: Any) -> None:
+def write(
+    curves: list[DepthCurve],
+    path: Path,
+    *,
+    transfer_label: str,
+    extras: list[dict[str, Any]] | None = None,
+    **meta: Any,
+) -> None:
+    """``extras``: one dict per curve (same order), merged into its document."""
+    extras = extras or [{} for _ in curves]
     write_json_atomic(
         path,
         {
@@ -415,7 +428,7 @@ def write(curves: list[DepthCurve], path: Path, *, transfer_label: str, **meta: 
                 "requirement rounds it to 4.27 m)"
             ),
             **meta,
-            "curves": [c.document() for c in curves],
+            "curves": [c.document() | x for c, x in zip(curves, extras, strict=True)],
         },
         indent=1,
         sort_keys=True,

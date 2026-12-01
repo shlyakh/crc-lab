@@ -191,6 +191,8 @@ p.inference { border-left: 3px solid var(--warn); padding-left: var(--s2); }
 ul.coastal-limits { padding-left: 18px; margin: var(--s1) 0 0; font-size: var(--f-s); max-width: 100ch; }
 p.disclaimer { margin: var(--s4) 0 0; padding: var(--s2) var(--s3); border: 1px solid var(--rule-2); border-radius: 4px; font-size: var(--f-s); color: var(--ink-2); max-width: 100ch; }
 #coastal .empty { color: var(--warn); }
+table.coastal-stress td, table.coastal-stress th { white-space: normal; }
+p.stress-label { margin-top: var(--s3); }
 @media (max-width: 900px) { .sandy-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   table.coastal-table thead { display: none; }

@@ -38,13 +38,27 @@
    "note": "",
    "passed": true,
    "proposed": false,
-   "rule": "each bullet of requirements \u00a710 is in the section as written and on the slide in short form (its first sentence)",
-   "threshold": 8,
+   "rule": "the bullets of requirements \u00a710 are in the section as written and on the slide in short form (their first sentence), except the planning note on how far the hazard sources disagree, which is replaced on both by a line generated from the C1 record and appears nowhere as written",
+   "threshold": {
+    "as_written": 7,
+    "generated": 1
+   },
    "value": {
-    "bullets": 8,
-    "on_page": 8,
-    "on_slide": 8
+    "as_written": 7,
+    "generated": 1,
+    "on_page": 7,
+    "on_slide": 8,
+    "replaced_sentence_absent": true
    }
+  },
+  {
+   "name": "break-even rows compare one measure and show both ends",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "in each block the break-even row shows one measure across rain, coastal and combined (a column whose figure is for another measure says so instead), and where the figure with full credit for years beyond the curve's end differs from the published one both are shown",
+   "threshold": "none",
+   "value": "one measure per row; both ends shown"
   },
   {
    "name": "no number in the section differs from the data",
@@ -53,7 +67,7 @@
    "proposed": false,
    "rule": "every number in every text of the section that shows data (the answer, the headline table, the cost benchmarks, Sandy at Farragut) matches a value it references in headline.json, coastal_depth_curves.json or the C2 record (as printed: as is, in %, as 1 in N years, in ft), to the precision it is printed with",
    "threshold": "none differs",
-   "value": "79 texts, every number matched"
+   "value": "116 texts, every number matched"
   },
   {
    "name": "every stage C0 to C6 has a record and its verdict is shown",
@@ -85,34 +99,34 @@
    }
   }
  ],
- "created_at": "2026-12-01T08:41:22Z",
+ "created_at": "2026-12-01T09:00:22Z",
  "figures": [
   "docs/flood/figures/c7/coastal_table.png"
  ],
  "id": "c7",
  "inputs": [
   {
-   "bytes": 47357,
+   "bytes": 59224,
    "path": "site/flood/data/coastal/section.json",
-   "sha256": "552a03e71e8cd4dc988069f25a40b4f2782e6419524c6b7997abe84b3fb5993e",
+   "sha256": "336c1850c1942b639017a754699cb4e5119cae295c4bc973772e7290f031c028",
    "url": ""
   },
   {
-   "bytes": 3098,
+   "bytes": 3550,
    "path": "docs/flood/coastal_slide.md",
-   "sha256": "8f58b953a4584a126c2738eecdbdcb6f0b2da16ee429e9ef118dc27a96e67cd8",
+   "sha256": "99ee86d1fe517ebba49c15b0db240806d1e53e2c35f3cb5df08402159f83a849",
    "url": ""
   },
   {
-   "bytes": 51900,
+   "bytes": 76291,
    "path": "site/flood/data/coastal/headline.json",
-   "sha256": "43c27d4e044ff6fc9c675fd43f8ab2b22ac0da6801720be054bf2111f8e4a6d1",
+   "sha256": "83fb7cf060cbed133198ee7794f5b91e5ce7c20df036feb50a013db4a1ae17ee",
    "url": ""
   },
   {
-   "bytes": 79171,
+   "bytes": 81477,
    "path": "site/flood/data/coastal/coastal_depth_curves.json",
-   "sha256": "833d1a8a56dbd019707abaf6d36862ee0d0d7985794fad7ce2b45e60e2d77381",
+   "sha256": "e9fabbe43f242628a5adde087ac46d735e4e5eea248d917dbea0ef939b2f8a31",
    "url": ""
   },
   {
@@ -128,9 +142,9 @@
    "url": ""
   },
   {
-   "bytes": 4764,
+   "bytes": 5381,
    "path": "site/flood/coastal.js",
-   "sha256": "8a283b4fa055e5ba3d325d313445267913987f88a250cdb78ad23cb3b156c65a",
+   "sha256": "9266e31a2f8ee791fea96352d528f25ef4686c0a945a880a3e5bfbf2c9c8884b",
    "url": ""
   }
  ],
@@ -140,9 +154,9 @@
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
  "numbers": {
-  "answer": "The sea reaches only Farragut at ordinary return periods: behind its +14.0 ft (4.27 m) NAVD88 wall 1 in 327 years (0.31%), unprotected 1 in 33 years (3.0%). Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years).",
+  "answer": "Of the four substations the sea reaches only Farragut within the 1,000-year curve: about 1 year in 33 (3.0%) if unprotected, 1 in 327 (0.31%) behind a +14.0 ft (4.27 m) NAVD88 wall. Plymouth stays dry to the 1,000-year level on the central hazard curve; under the high hazard source (95% limit) it is wet in 1 in 288 years (0.35%). Hudson Avenue and Water Street stay dry to the 1,000-year level on the central hazard curve and to the end of the other sources' curves (479 to 500 years).",
   "figures": 6,
-  "limitations": 13,
+  "limitations": 12,
   "stages": {
    "C0": "pass",
    "C1": "pass",
@@ -152,7 +166,7 @@
    "C5": "not judged",
    "C6": "not judged"
   },
-  "texts_with_numbers": 79,
+  "texts_with_numbers": 116,
   "transfer_function": "transfer function: bathtub (solver ladder not finished)"
  },
  "parameters": [
@@ -187,9 +201,9 @@
  "tables": {
   "headline": [
    {
-    "be|Coastal": "$394.5k to $2.52 M",
-    "be|Combined": "$394.5k to $2.52 M",
-    "be|Rain": "$229.1k to $10.51 M",
+    "be|Coastal": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them",
+    "be|Combined": "$249.5k to $1.64 M with no credit for years rarer than the 1,000-year level, up to $394.5k to $2.52 M with full credit for them",
+    "be|Rain": "no break-even for the wall here (rain: no benefit from a wall [P]); the break-even against rain of the other measure (equipment raised 0.9 m) is in the unprotected block",
     "case": "protected",
     "depth|Coastal": "dry at the 100-year level",
     "depth|Combined": "depths not combined: rain and coastal are different measures",

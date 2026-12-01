@@ -73,7 +73,7 @@
    "value": "bathtub"
   }
  ],
- "created_at": "2026-12-01T08:16:50Z",
+ "created_at": "2026-12-01T08:54:10Z",
  "figures": [
   "docs/flood/figures/c5/depth_frequency_farragut.png",
   "docs/flood/figures/c5/depth_frequency_hudson_avenue.png",
@@ -83,9 +83,9 @@
  "id": "c5",
  "inputs": [
   {
-   "bytes": 3111,
+   "bytes": 3784,
    "path": "site/flood/data/coastal/transfer_functions.csv",
-   "sha256": "66a29e9b38687ca5e31f109f91832b9c5dc79fb66c4973e5dc4acd25379fb751",
+   "sha256": "32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0",
    "url": ""
   },
   {
@@ -113,6 +113,7 @@
   "Years rarer than each curve's end are not estimated; the loss of C6 counts them at the depth of the curve's end (the rain pipeline's completion): a lower bound.",
   "The rain depth on the figures is the rain study's lead depth (exceeded on 25 m2 of the site's open ground); the coastal depth is still-water level less the site's ground level (5th percentile of its open ground). They are different measures (coastal_questions Q3).",
   "Design level: 14.0 ft x 0.3048 = 4.2672 m exactly; the requirement rounds to 4.27 m.",
+  "share_of_eal_from_years_beyond_curve_end (coastal_depth_curves.json): per curve family, the part of C6's coastal expected annual loss from years rarer than the curve's end (central: beyond 1000 y; low: beyond 500 y; high: beyond the ladder's top).",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
  "numbers": {

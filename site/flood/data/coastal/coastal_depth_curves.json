@@ -504,6 +504,12 @@
    "p_wet":0.027380612041959476,
    "p_wet_below":null,
    "p_wet_text":"0.02738 (1 in 37 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.3586789843936677,
+    "high":0.14942461541115112,
+    "low":0.18479178777783642,
+    "williams_min":0.17769368552794115
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":500.0,
@@ -1161,6 +1167,12 @@
    "p_wet":0.030445079183200063,
    "p_wet_below":null,
    "p_wet_text":"0.03045 (1 in 33 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.21926011434072903,
+    "high":0.0802940475611287,
+    "low":0.1066934564329921,
+    "williams_min":0.10465662508597043
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":1000.0,
@@ -2000,6 +2012,12 @@
    "p_wet":0.17908097004672222,
    "p_wet_below":null,
    "p_wet_text":"0.1791 (1 in 6 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.12431229904347635,
+    "high":0.03427399624199916,
+    "low":0.056355836482447144,
+    "williams_min":0.04893778038145488
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":479.10458029217517,
@@ -2077,6 +2095,12 @@
    "p_wet":0.0023713981082142555,
    "p_wet_below":null,
    "p_wet_text":"0.002371 (1 in 422 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.8502416686978347,
+    "high":0.8453790597093989,
+    "low":0.84623372231096,
+    "williams_min":0.8468391016606385
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":500.0,
@@ -2324,6 +2348,12 @@
    "p_wet":0.0030536800236935064,
    "p_wet_below":null,
    "p_wet_text":"0.003054 (1 in 327 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.39430492889383284,
+    "high":0.3508849257333156,
+    "low":0.36755821987800896,
+    "williams_min":0.369053100590607
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":1000.0,
@@ -2685,6 +2715,12 @@
    "p_wet":0.011943986158487567,
    "p_wet_below":null,
    "p_wet_text":"0.01194 (1 in 84 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.2386185268003136,
+    "high":0.19571431936660225,
+    "low":0.23370749165893098,
+    "williams_min":0.21609141662513978
+   },
    "site":"S-339711332",
    "status":"wet",
    "t_end_y":479.10458029217517,
@@ -2731,6 +2767,12 @@
    "p_wet":null,
    "p_wet_below":0.002,
    "p_wet_text":"below 1/500 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-383102724",
    "status":"dry_to_cap",
    "t_end_y":500.0,
@@ -2777,6 +2819,12 @@
    "p_wet":null,
    "p_wet_below":0.001,
    "p_wet_text":"below 1/1,000 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-383102724",
    "status":"dry_to_cap",
    "t_end_y":1000.0,
@@ -2823,6 +2871,12 @@
    "p_wet":null,
    "p_wet_below":0.002087226967001994,
    "p_wet_text":"below 1/479 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-383102724",
    "status":"dry_to_cap",
    "t_end_y":479.10458029217517,
@@ -2869,6 +2923,12 @@
    "p_wet":null,
    "p_wet_below":0.002,
    "p_wet_text":"below 1/500 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-383110539",
    "status":"dry_to_cap",
    "t_end_y":500.0,
@@ -2915,6 +2975,12 @@
    "p_wet":null,
    "p_wet_below":0.001,
    "p_wet_text":"below 1/1,000 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-383110539",
    "status":"dry_to_cap",
    "t_end_y":1000.0,
@@ -3050,6 +3116,12 @@
    "p_wet":0.003467744128918501,
    "p_wet_below":null,
    "p_wet_text":"0.003468 (1 in 288 years)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":0.9091698600067185,
+    "high":0.7675434421126971,
+    "low":0.7675433299568,
+    "williams_min":0.7675434421126971
+   },
    "site":"S-383110539",
    "status":"wet",
    "t_end_y":479.10458029217517,
@@ -3096,6 +3168,12 @@
    "p_wet":null,
    "p_wet_below":0.002,
    "p_wet_text":"below 1/500 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-250386730",
    "status":"dry_to_cap",
    "t_end_y":500.0,
@@ -3142,6 +3220,12 @@
    "p_wet":null,
    "p_wet_below":0.001,
    "p_wet_text":"below 1/1,000 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-250386730",
    "status":"dry_to_cap",
    "t_end_y":1000.0,
@@ -3188,6 +3272,12 @@
    "p_wet":null,
    "p_wet_below":0.002087226967001994,
    "p_wet_text":"below 1/479 (dry to the end of the curve)",
+   "share_of_eal_from_years_beyond_curve_end":{
+    "bor":null,
+    "high":null,
+    "low":null,
+    "williams_min":null
+   },
    "site":"S-250386730",
    "status":"dry_to_cap",
    "t_end_y":479.10458029217517,

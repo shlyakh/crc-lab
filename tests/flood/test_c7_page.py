@@ -89,8 +89,6 @@ def test_table_on_the_fixture(fixture: dict) -> None:
             for c in r["cells"]:
                 for ref in c["refs"]:
                     page_coastal.resolve_ref(ref, fixture)
-    # the disclaimer is not repeated among the notes
-    assert t["notes"] == ["a fixture note"]
     assert t["benchmarks"]["text"].endswith("Alpha $1.00 M, Beta $2.50 M.")
 
 
@@ -106,8 +104,11 @@ def test_dry_to_cap_wording_not_zeros(fixture: dict) -> None:
 
 def test_answer_on_the_fixture(fixture: dict) -> None:
     a = page_coastal.answer_block(fixture["headline"], fixture["curves"])
-    assert a["text"].startswith("The sea reaches only Wetside at ordinary return periods: ")
-    assert "unprotected 1 in 25 years (4.0%)" in a["text"]
+    assert a["text"].startswith(
+        "Of the two substations the sea reaches only Wetside within the 1,000-year curve: "
+        "about 1 year in 25 (4.0%) if unprotected."
+    )
+    assert "ordinary return periods" not in a["text"]
     assert (
         "Dryside stays dry to the 1,000-year level on the central hazard curve and to the end of "
         "the other sources' curves (479 years)."
@@ -153,7 +154,12 @@ def test_limitations_and_disclaimer_are_read_from_the_requirements() -> None:
 def test_section_has_the_disclaimer_limitations_and_every_stage(section: dict) -> None:
     assert section["disclaimer"] == page_coastal.disclaimer()
     texts = [x["text"] for x in section["limitations"]]
-    assert all(x in texts for x in page_coastal.limitations())
+    kept = [x for x in page_coastal.limitations() if not x.startswith(page_coastal.REPLACED)]
+    assert len(kept) == 7 and all(x in texts for x in kept)
+    assert sum(1 for x in section["limitations"] if x.get("generated")) == 1
+    replaced = next(x for x in page_coastal.limitations() if x.startswith(page_coastal.REPLACED))
+    assert replaced not in json.dumps(section, ensure_ascii=False)
+    assert "lower bound" not in json.dumps(section, ensure_ascii=False)
     assert [c["stage"] for c in section["checks"]] == [s.upper() for s in page_coastal.STAGES]
     assert all(c["reason"] for c in section["checks"] if c["verdict"] != "pass")
     for f in section["figures"]:
@@ -178,7 +184,12 @@ def test_slide_generator(section: dict) -> None:
     assert section["disclaimer"] in text
     assert "docs/flood/figures/c1/hazard_band.png" in text
     for lim in page_coastal.limitations():
-        assert coastal_slide._short(lim) in text
+        if lim.startswith(page_coastal.REPLACED):
+            assert lim not in text
+        else:
+            assert coastal_slide._short(lim) in text
+    generated = next(x for x in section["limitations"] if x.get("generated"))
+    assert coastal_slide._short(generated["text"]) in text
     assert sum(1 for x in lines if x.startswith("| ")) == 1 + len(section["table"]["groups"])
     assert len(lines) <= 30
 
@@ -213,3 +224,110 @@ def test_provenance_faults_catch_a_bad_entry() -> None:
     found = coastal_provenance.faults(bad)
     assert any("64 hex" in f for f in found)
     assert any("'Design levels'" in f for f in found)
+
+
+# --- review changes: break-even, one measure per row, band line, stress lines -----------------
+
+
+def _protected(fixture: dict) -> dict:
+    """The fixture's wet site with a wall case: coastal and combined priced for the wall, with a
+    larger figure when years beyond the curve's end get full credit."""
+    h = copy.deepcopy(fixture["headline"])
+    case = h["sites"][0]["cases"]["unprotected"]
+    wall = copy.deepcopy(case)
+    wall["coastal"]["measure"] = "FM2: wall crest raised"
+    wall["combined"]["measure"] = "FM2: wall crest raised; rain: no benefit from a wall [P]"
+    for hz in ("coastal", "combined"):
+        main = wall[hz]["break_even_raise_7pct_main_usd"]
+        wall[hz][page_coastal.UPPER] = {f: 2 * v for f, v in main.items()}
+    h["sites"][0]["cases"] = {"protected": wall, "unprotected": case}
+    h["sites"][0]["headline_case"] = "protected"
+    h["lives_y"]["FM2"] = [50, 30, 50]
+    return h
+
+
+def test_break_even_shows_both_ends_and_one_measure_per_row(fixture: dict) -> None:
+    h = _protected(fixture)
+    t = page_coastal.table_block(h, 4.2672)
+    g = t["groups"][0]
+    assert g["case"] == "protected"
+    be = next(r for r in g["rows"] if r["key"] == "be")
+    rain, coastal, combined = be["cells"]
+    assert rain["text"].startswith("no break-even for the wall here (rain: no benefit from a wall")
+    assert rain["text"].endswith("is in the unprotected block")
+    assert "$" not in rain["text"] and rain["measure"] is None
+    assert coastal["text"] == (
+        "$40.0k to $90.0k with no credit for years rarer than the 1,000-year level, up to "
+        "$80.0k to $180.0k with full credit for them"
+    )
+    assert {c["measure"] for c in (coastal, combined)} == {"FM2"}
+    assert "FM2 50 y" in be["metric"] and "FM1" not in be["metric"]
+    data = {"headline": h, "curves": fixture["curves"], "records": {}}
+    assert c7_page.number_faults(coastal["text"], coastal["refs"], data) == []
+
+
+def test_band_line_replaces_the_planning_note() -> None:
+    c1 = {
+        "numbers": {
+            "band_2026_m_and_ft_navd88": [
+                {
+                    "return_period_y": 100,
+                    "low_ft": 11.0,
+                    "low_m": 3.3528,
+                    "central_ft": 11.5,
+                    "central_m": 3.5052,
+                    "high_ft": 14.0,
+                    "high_m": 4.2672,
+                }
+            ]
+        },
+        "tables": {"chs_versus_planning_ft": [{"difference_ft": -0.5}, {"difference_ft": -1.5}]},
+    }
+    note = "Hazard sources disagree by about 4 ft at the 100-year level."
+    x = page_coastal.band_line(c1, note)
+    assert x["generated"] and note not in x["text"]
+    assert (
+        "low 11.00 ft (3.35 m), central 11.50 ft (3.51 m) and high 14.00 ft (4.27 m)" in x["text"]
+    )
+    assert "differ by 0.50 ft (0.15 m)" in x["text"] and "spans 3.00 ft (0.91 m)" in x["text"]
+    assert "planning note of about 4 ft between sources is not found" in x["text"]
+    assert "0.50 to 1.50 ft above the download" in x["text"]
+    assert c7_page.number_faults(x["text"], x["refs"], {"records": {"c1": c1}}) == []
+
+
+def test_stress_lines_keep_their_labels(fixture: dict) -> None:
+    label = "stress line: curve at +0.51 m on its 1992 sea level, +0.41 m on 2026 [P]"
+    h = copy.deepcopy(fixture["headline"])
+    h["stress"] = {
+        "rows": [
+            {
+                "label": label,
+                "name": "Wetside",
+                "case": "unprotected",
+                "status": "wet",
+                "p_wet": 0.08,
+                "depth_100y_m": 0.98,
+                "t_end_y": 1000.0,
+                "eal_mid": {"low": 1.0e5, "high": 2.0e5, "williams_min": 1.5e5, "bor": 1.2e5},
+            },
+            {
+                "label": label,
+                "name": "Dryside",
+                "case": "unprotected",
+                "status": "dry_to_cap",
+                "p_wet": None,
+                "depth_100y_m": 0.0,
+                "t_end_y": 1000.0,
+                "eal_mid": {"low": 0.0, "high": 0.0, "williams_min": 0.0, "bor": 0.0},
+            },
+        ]
+    }
+    lines = page_coastal.stress_block(h)
+    assert [x["label"] for x in lines] == [label]
+    wet, dry = lines[0]["rows"]
+    assert [c["text"] for c in wet["cells"]] == [
+        "1 in 12 years (8.0%)",
+        "0.98 m",
+        "$100.0k to $200.0k",
+    ]
+    assert [c["text"] for c in dry["cells"]] == ["dry to the 1,000-year level"] * 3

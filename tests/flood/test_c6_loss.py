@@ -221,3 +221,71 @@ def test_fr7_rain_only_figures_unchanged():
             assert g["eal"][fam]["mid"] == pytest.approx(v, rel=1e-9, abs=1e-9)
         for fam, v in row["avoided_eal_mid_usd_raise_0p9"].items():
             assert g["avoided"][fam]["mid"] == pytest.approx(v, rel=1e-9, abs=1e-9)
+
+
+# --- a measure against its baseline: years beyond the curve's end ------------------------------
+
+
+def test_wall_raised_beyond_the_curve_end_takes_no_credit_for_the_tail():
+    cv, tr = curve(), transfer()
+    base = dc_of(tr.protected(2.5), cv, "protected")
+    raised = dc_of(tr.protected(4.2), cv, "protected")  # above the 1000-year level (4.0 m)
+    assert raised.status == df.STATUS_DRY
+    m = loss.measure_ratios(base, raised, IMPACT, IMPACT)
+    tail = loss.tail_ratio(base, IMPACT)
+    full = loss.expected_ratio(base, IMPACT)
+    assert tail > 0
+    assert m["baseline"] == pytest.approx(full)
+    assert m["avoided"] == pytest.approx(full - tail, rel=1e-12)
+    assert m["avoided"] < m["baseline"]
+    assert m["avoided_upper"] == pytest.approx(full)  # full credit: what was published before
+    assert m["measure"] == pytest.approx(tail)
+
+
+def test_wall_raised_inside_the_curve_is_unchanged():
+    cv, tr = curve(), transfer()
+    base = dc_of(tr.protected(2.5), cv, "protected")
+    raised = dc_of(tr.protected(3.2), cv, "protected")
+    assert raised.status == df.STATUS_WET
+    m = loss.measure_ratios(base, raised, IMPACT, IMPACT)
+    old = loss.expected_ratio(base, IMPACT) - loss.expected_ratio(raised, IMPACT)
+    assert m["avoided"] == pytest.approx(old, rel=1e-12)
+    assert m["avoided_upper"] == pytest.approx(old, rel=1e-12)
+
+
+def test_equipment_raise_does_not_move():
+    cv, tr = curve(), transfer()
+    dc = dc_of(tr, cv)
+    raised = loss.raised_impacts()["nirandjan_F2"]
+    m = loss.measure_ratios(dc, dc, IMPACT, raised)
+    old = loss.expected_ratio(dc, IMPACT) - loss.expected_ratio(dc, raised)
+    assert m["avoided"] == pytest.approx(old, rel=1e-12)
+    assert m["avoided_upper"] == pytest.approx(old, rel=1e-12)
+
+
+def test_avoided_never_exceeds_baseline(coastal):
+    for r in coastal["rows"]:
+        if r["eal"] is None:
+            continue
+        assert 0 <= r["avoided"] <= r["avoided_upper"] + 1e-9
+        assert r["avoided_upper"] <= r["eal"] + 1e-9
+        assert r["break_even_7%_main"] <= r["break_even_upper_7%_main"] + 1e-9
+
+
+def test_tail_share_of_the_loss():
+    cv, tr = curve(), transfer()
+    dc = dc_of(tr, cv)
+    share = loss.tail_ratio(dc, IMPACT) / loss.expected_ratio(dc, IMPACT)
+    assert 0 < share < 1
+    dry = Transfer.from_rungs("X", 9.0, [(p, None) for p in (1.5, 2.5, 3.5, 4.5)])
+    assert loss.tail_ratio(dc_of(dry), IMPACT) == 0.0
+
+
+def test_stress_has_both_readings():
+    band = hazard.hazard_band()
+    source = df.choose_source(paths.SITE / sites.TRANSFER_CSV)[0]
+    rows = loss.stress(band, source)
+    shifts = sorted({r["shift_on_1992_m"] for r in rows})
+    assert shifts == [0.41, 0.51]
+    for r in rows:
+        assert "1992 sea level" in r["label"] and "2026 baseline" in r["label"]

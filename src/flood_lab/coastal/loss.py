@@ -90,6 +90,55 @@ def expected_ratio(dc: df.DepthCurve, impact) -> float | None:
     return coastal_crc.expectation(impact, df.law(dc))
 
 
+def tail_ratio(dc: df.DepthCurve, impact) -> float:
+    """The part of ``expected_ratio`` from years rarer than the curve's end: the completion holds
+    the end's depth over the last 1 / T_end of probability, so it is (1 / T_end) r(depth at the
+    end); 0 when dry to the end or flagged."""
+    if dc.status != df.STATUS_WET:
+        return 0.0
+    return float(coastal_crc.evaluate(impact, np.array([dc.values[-1]]))[0]) / dc.t_end_y
+
+
+def measure_ratios(base_dc: df.DepthCurve, measure_dc: df.DepthCurve, base_impact, impact):
+    """A measure against its baseline with the years beyond the curve's end treated alike.
+
+    The baseline counts the years rarer than the curve's end at the end's depth (a lower bound,
+    nothing being known there). When the measure's curve is dry to the end while the baseline is
+    wet inside it (a wall raised above the level at the curve's end), the measure is given the
+    same years at the baseline's end depth: no credit is taken for years beyond the curve's end,
+    and ``avoided`` is the baseline's loss from years inside the curve less the measure's.
+    ``avoided_upper`` is the full credit (the measure's own curve, 0 beyond the end): the upper
+    end of the range. Elsewhere both sides already hold the same end depth (the equipment raise
+    reads one depth curve; a raised wall inside the curve fills to the same depth) and the two
+    are equal. Ratios per unit value; None where either side is flagged."""
+    r0 = expected_ratio(base_dc, base_impact)
+    r1 = expected_ratio(measure_dc, impact)
+    if r0 is None or r1 is None:
+        return {
+            k: None
+            for k in (
+                "baseline",
+                "measure",
+                "measure_full_credit",
+                "avoided",
+                "avoided_upper",
+                "tail_baseline",
+            )
+        }
+    tail0 = tail_ratio(base_dc, base_impact)
+    m = r1
+    if measure_dc.status == df.STATUS_DRY and base_dc.status == df.STATUS_WET:
+        m = r1 + tail0
+    return {
+        "baseline": r0,
+        "measure": m,
+        "measure_full_credit": r1,
+        "avoided": r0 - m,
+        "avoided_upper": r0 - r1,
+        "tail_baseline": tail0,
+    }
+
+
 def break_evens(avoided: float, life: bc.Life) -> dict[str, float]:
     return {
         f"{label}_{k}": bc.break_even(avoided, rate, years)
@@ -242,13 +291,18 @@ def coastal_table(band: hazard.HazardBand, source: str, curves_band: dict | None
                 life = bc.LIVES[kind]
                 for fam in el.FAMILIES:
                     cid = choice[site][fam]
-                    r0 = expected_ratio(dc, base[cid])
-                    r1 = expected_ratio(dr, base[cid] if case == "protected" else raised[cid])
+                    impact = base[cid] if case == "protected" else raised[cid]
+                    mr = measure_ratios(dc, dr, base[cid], impact)
                     for level in el.VALUE_LEVELS:
                         value = float(values.loc[site, f"value_{level}_usd_2026"])
-                        e0 = None if r0 is None else r0 * value
-                        e1 = None if r1 is None else r1 * value
-                        av = None if e0 is None or e1 is None else e0 - e1
+
+                        def usd(key, mr=mr, value=value):
+                            return None if mr[key] is None else mr[key] * value
+
+                        e0, e1, av, av_up = (
+                            usd(k) for k in ("baseline", "measure", "avoided", "avoided_upper")
+                        )
+                        tail = usd("tail_baseline")
                         rows.append(
                             {
                                 "site": site,
@@ -268,13 +322,23 @@ def coastal_table(band: hazard.HazardBand, source: str, curves_band: dict | None
                                 "depth_100y_m": dc.depths[100],
                                 "depth_500y_m": dc.depths[500],
                                 "eal": e0,
+                                "eal_beyond_curve_end": tail,
+                                "tail_share": (None if not e0 else tail / e0),
                                 "eal_raised": e1,
+                                "eal_raised_full_credit": usd("measure_full_credit"),
                                 "avoided": av,
+                                "avoided_upper": av_up,
+                                "measure_dry_to_end": dr.status == df.STATUS_DRY
+                                and dc.status == df.STATUS_WET,
                                 "measure": f"{kind}: {label}",
                                 "life_y": [life.main, life.low, life.high],
                                 **{
                                     f"break_even_{k}": v
                                     for k, v in break_evens(av or 0.0, life).items()
+                                },
+                                **{
+                                    f"break_even_upper_{k}": v
+                                    for k, v in break_evens(av_up or 0.0, life).items()
                                 },
                                 "oos": {
                                     f"{x:g}": {"baseline": oos_b[x], "raised": oos_r[x]}
@@ -380,8 +444,11 @@ def combined_rows(coastal: dict, rain: dict) -> list[dict[str, Any]]:
             "eal": rn["eal"][fam][lv],
             "eal_raised": rn["eal"][fam][lv] - rn["avoided"][fam][lv],
             "avoided": rn["avoided"][fam][lv],
+            "avoided_upper": rn["avoided"][fam][lv],
+            "tail_share": None,
             "measure": "FM1: equipment raised 0.9 m",
             **{f"break_even_{k}": v for k, v in rn["break_even"][fam][lv].items()},
+            **{f"break_even_upper_{k}": v for k, v in rn["break_even"][fam][lv].items()},
             "oos": rn["oos"],
             "flags": "",
         }
@@ -398,6 +465,7 @@ def combined_rows(coastal: dict, rain: dict) -> list[dict[str, Any]]:
             else combine_eal(rn["eal"][fam][lv] - rain_av_this, r["eal_raised"])
         )
         comb_av = None if comb_eal is None else comb_eal - comb_raised
+        comb_av_up = None if r["avoided_upper"] is None else rain_av_this + r["avoided_upper"]
         if r["status"] == df.STATUS_WET:
             p_comb: Any = combine_p(rn["wet_share_of_years"], r["p_wet"])
         elif r["status"] == df.STATUS_DRY:
@@ -431,9 +499,12 @@ def combined_rows(coastal: dict, rain: dict) -> list[dict[str, Any]]:
             "eal": comb_eal,
             "eal_raised": comb_raised,
             "avoided": comb_av,
+            "avoided_upper": comb_av_up,
+            "tail_share": (None if not comb_eal else (r["eal_beyond_curve_end"] or 0.0) / comb_eal),
             "measure": coast_row["measure"]
             + ("; rain: the same raise" if kind == "FM1" else "; rain: no benefit from a wall [P]"),
             **{f"break_even_{k}": v for k, v in break_evens(comb_av or 0.0, life).items()},
+            **{f"break_even_upper_{k}": v for k, v in break_evens(comb_av_up or 0.0, life).items()},
             "oos": oos,
             "flags": r["flags"],
         }
@@ -523,36 +594,55 @@ def saltwater(rain: dict, coastal: dict) -> list[dict[str, Any]]:
     return out
 
 
+def stress_label(shift_on_1992_m: float, baseline_m: float) -> str:
+    on_2026 = shift_on_1992_m - baseline_m
+    return (
+        f"stress line: central CHS curve at +{shift_on_1992_m:.2f} m on its 1992 sea level, which "
+        f"is +{on_2026:.2f} m on the 2026 baseline; the requirement does not say which baseline "
+        "its 0.41 m refers to [P]"
+    )
+
+
 def stress(band: hazard.HazardBand, source: str) -> list[dict[str, Any]]:
-    """The central curve at +0.41 m (2050) instead of +0.10 m: one labelled line per site/case."""
-    shift = stress_shift_m()
-    cv = band.central.shifted(shift).renamed(f"central at +{shift:.2f} m (2050 stress)")
-    table = coastal_table(band, source, curves_band={"central_stress_2050": cv})
+    """The requirement's 2050 stress, +16 in (0.41 m), read both ways, since it does not name its
+    baseline: the central curve at +0.41 m on its own (1992) sea level (+0.31 m on 2026), and at
+    +0.51 m on 1992 (+0.41 m on 2026). One labelled line per reading, site and case; the avoided
+    loss of the raise under the same rule as the main table."""
+    stress = stress_shift_m()
     out = []
-    for (site, case, _), dc in table["curves"].items():
-        rows = [
-            r
-            for r in table["rows"]
-            if r["site"] == site and r["case"] == case and r["value_level"] == "mid"
-        ]
-        out.append(
-            {
-                "site": site,
-                "name": df.SITES[site],
-                "case": case,
-                "label": f"stress line: central CHS curve at +{shift:.2f} m sea level (2050) [P]",
-                "status": dc.status,
-                "p_wet": dc.p_wet,
-                "p_wet_text": df.p_wet_text(dc),
-                "depth_100y_m": dc.depths[100],
-                "t_end_y": dc.t_end_y,
-                "end_bound": ", ".join(dc.end_bound),
-                "t_end_note": (
-                    "the shifted curve reaches the ladder's top before 1000 years; T_end falls"
-                    if df.BOUND_LADDER in dc.end_bound
-                    else ""
-                ),
-                "eal_mid": {r["family"]: r["eal"] for r in rows},
-            }
-        )
+    for shift in (stress, round(stress + band.shift_m, 6)):
+        label = stress_label(shift, band.shift_m)
+        cv = band.central.shifted(shift).renamed(label)
+        table = coastal_table(band, source, curves_band={"central_stress": cv})
+        for (site, case, _), dc in table["curves"].items():
+            rows = [
+                r
+                for r in table["rows"]
+                if r["site"] == site and r["case"] == case and r["value_level"] == "mid"
+            ]
+            out.append(
+                {
+                    "site": site,
+                    "name": df.SITES[site],
+                    "case": case,
+                    "shift_on_1992_m": shift,
+                    "shift_on_2026_m": round(shift - band.shift_m, 6),
+                    "label": label,
+                    "status": dc.status,
+                    "p_wet": dc.p_wet,
+                    "p_wet_text": df.p_wet_text(dc),
+                    "depth_100y_m": dc.depths[100],
+                    "t_end_y": dc.t_end_y,
+                    "end_bound": ", ".join(dc.end_bound),
+                    "t_end_note": (
+                        "the shifted curve reaches the ladder's top before 1000 years; T_end falls"
+                        if df.BOUND_LADDER in dc.end_bound
+                        else ""
+                    ),
+                    "eal_mid": {r["family"]: r["eal"] for r in rows},
+                    "tail_share_mid": {r["family"]: r["tail_share"] for r in rows},
+                    "avoided_mid": {r["family"]: r["avoided"] for r in rows},
+                    "avoided_upper_mid": {r["family"]: r["avoided_upper"] for r in rows},
+                }
+            )
     return out

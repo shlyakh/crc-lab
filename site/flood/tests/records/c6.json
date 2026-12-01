@@ -116,6 +116,15 @@
    "value": "none"
   },
   {
+   "name": "avoided loss within its range",
+   "note": "",
+   "passed": true,
+   "proposed": false,
+   "rule": "0 <= avoided (no credit beyond the curve's end) <= avoided with full credit <= baseline expected annual loss, every coastal row",
+   "threshold": "<=",
+   "value": "none"
+  },
+  {
    "name": "break-even 0 where nothing is avoided",
    "note": "",
    "passed": true,
@@ -134,7 +143,7 @@
    "value": "bathtub"
   }
  ],
- "created_at": "2026-12-01T08:16:57Z",
+ "created_at": "2026-12-01T08:54:20Z",
  "figures": [
   "docs/flood/figures/c6/eal_bars.png",
   "docs/flood/figures/c6/break_even.png"
@@ -142,9 +151,9 @@
  "id": "c6",
  "inputs": [
   {
-   "bytes": 3111,
+   "bytes": 3784,
    "path": "site/flood/data/coastal/transfer_functions.csv",
-   "sha256": "66a29e9b38687ca5e31f109f91832b9c5dc79fb66c4973e5dc4acd25379fb751",
+   "sha256": "32062df85cdb90f9d395792f5c3becf479f4536d6f04ccfed7c0a8319d7265a0",
    "url": ""
   },
   {
@@ -185,6 +194,7 @@
   "Combined: P(wet) = 1 - (1 - p_rain)(1 - p_coast); expected annual losses added. Tails from 1,000 paired years (seed 20261130): 1,000 synthetic years: about 10 years lie beyond 1-in-100, so the 1-in-100 figures rest on about ten years each. Separate 1-in-100 losses are never added.",
   "Rain wet: lead depth at least 0.05 m; coastal wet: depth above 0 by the still-water level less the site's ground level. Rain out-of-service probabilities are read at 1.25 m and 0.5 m from the rain card's exceedance points (the rain study's own Hazus figure, 1.2497 m, is kept in the card).",
   "Farragut protected: the raise is the wall crest +14.0 to +16.95 ft; rain is taken to gain nothing from it [P], so its combined break-even is the coastal one.",
+  "Avoided loss and break-even of a measure take no credit for years beyond the hazard curve's end (where the raised wall lies beyond it, the raised case counts those years at the baseline's end depth); the full-credit figure is kept beside it as the upper end. Out-of-service probabilities given as a bound read 'below 1/T_end inside the curve; not estimated beyond it'.",
   "The simulated coastal mean is reported beside the analytic one with its sampling error; it is not a pass rule.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
@@ -537,10 +547,13 @@
    ]
   },
   {
-   "name": "stress shift, m",
-   "source": "requirements 6 item 2",
+   "name": "stress shifts on the curves' 1992 sea level, m",
+   "source": "requirements 6 item 2 (+16 in, 0.41 m, by 2050; baseline not named): read as +0.41 m on 1992 (+0.31 m on 2026) and as +0.51 m on 1992 (+0.41 m on 2026)",
    "tag": "P",
-   "value": 0.41
+   "value": [
+    0.41,
+    0.51
+   ]
   },
   {
    "name": "replacement value",
@@ -583,7 +596,25 @@
     "cases": {
      "protected": {
       "coastal": {
+       "avoided_mid_usd": {
+        "bor": 86246.80344801009,
+        "high": 118580.26733351311,
+        "low": 18078.992588832636,
+        "williams_min": 67984.92251808348
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 142393.10762509512,
+        "high": 182679.88533077147,
+        "low": 28586.018756296267,
+        "williams_min": 107750.6246274001
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 1190270.253057402,
+        "high": 1636496.1849485391,
+        "low": 249503.5899701997,
+        "williams_min": 938242.6674916275
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 1965131.1523530125,
         "high": 2521118.750473196,
         "low": 394508.39241214143,
@@ -633,17 +664,57 @@
        },
        "p_wet": 0.0030536800236935064,
        "p_wet_text": "0.00305368",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.3943049288938328,
+         "high": 0.2386185268003136,
+         "low": 0.8502416686978347
+        },
+        "high": {
+         "central": 0.3508849257333156,
+         "high": 0.19571431936660225,
+         "low": 0.8453790597093989
+        },
+        "low": {
+         "central": 0.36755821987800896,
+         "high": 0.23370749165893098,
+         "low": 0.84623372231096
+        },
+        "williams_min": {
+         "central": 0.3690531005906069,
+         "high": 0.21609141662513978,
+         "low": 0.8468391016606384
+        }
+       },
        "status": "wet",
        "t_end_y": 1000.0,
        "t_wet_y": 327.4737340654551,
        "wetting_level_m": 4.2672
       },
       "combined": {
+       "avoided_mid_usd": {
+        "bor": 86246.80344801012,
+        "high": 118580.26733351313,
+        "low": 18078.99258883264,
+        "williams_min": 67984.92251808353
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 142393.10762509512,
+        "high": 182679.88533077147,
+        "low": 28586.018756296267,
+        "williams_min": 107750.6246274001
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 1190270.2530574023,
+        "high": 1636496.1849485394,
+        "low": 249503.58997019977,
+        "williams_min": 938242.6674916283
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 1965131.1523530125,
-        "high": 2521118.7504731957,
+        "high": 2521118.750473196,
         "low": 394508.39241214143,
-        "williams_min": 1487039.0335064384
+        "williams_min": 1487039.0335064381
        },
        "depth_100y_m": null,
        "depth_500y_m": null,
@@ -688,10 +759,50 @@
         }
        },
        "p_wet": 0.06984908346210605,
-       "p_wet_text": "0.0698491"
+       "p_wet_text": "0.0698491",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.3490454590112367,
+         "high": 0.2313592700366879,
+         "low": 0.6939316895802559
+        },
+        "high": {
+         "central": 0.06226972326938875,
+         "high": 0.09030859985169935,
+         "low": 0.1113027631196534
+        },
+        "low": {
+         "central": 0.09547473525253629,
+         "high": 0.13932714727491238,
+         "low": 0.1602062930323886
+        },
+        "williams_min": {
+         "central": 0.08732572369693437,
+         "high": 0.12032816619100328,
+         "low": 0.14244570789212127
+        }
+       }
       },
       "rain": {
+       "avoided_mid_usd": {
+        "bor": 18463.602375184553,
+        "high": 846706.7030751732,
+        "low": 81464.31172822331,
+        "williams_min": 347621.520324118
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 18463.602375184553,
+        "high": 846706.7030751732,
+        "low": 81464.31172822331,
+        "williams_min": 347621.520324118
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 229115.60226954176,
+        "high": 10506818.348810293,
+        "low": 1010893.9992214827,
+        "williams_min": 4313649.7619749
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 229115.60226954176,
         "high": 10506818.348810293,
         "low": 1010893.9992214827,
@@ -734,16 +845,56 @@
         }
        },
        "p_wet": 0.067,
-       "p_wet_text": "0.067"
+       "p_wet_text": "0.067",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       }
       }
      },
      "unprotected": {
       "coastal": {
+       "avoided_mid_usd": {
+        "bor": 203405.34453036345,
+        "high": 617462.5522986605,
+        "low": 76175.0995964418,
+        "williams_min": 295683.7272602218
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 203405.34453036345,
+        "high": 617462.5522986605,
+        "low": 76175.0995964418,
+        "williams_min": 295683.7272602218
+       },
        "break_even_raise_7pct_main_usd": {
-        "bor": 2524065.2972224792,
+        "bor": 2524065.297222479,
         "high": 7662118.24074672,
         "low": 945259.948049907,
-        "williams_min": 3669151.5488646063
+        "williams_min": 3669151.548864607
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
+        "bor": 2524065.297222479,
+        "high": 7662118.24074672,
+        "low": 945259.948049907,
+        "williams_min": 3669151.548864607
        },
        "depth_100y_m": 0.5721375424960997,
        "depth_500y_m": 1.6758630559242724,
@@ -785,17 +936,57 @@
        },
        "p_wet": 0.030445079183200063,
        "p_wet_text": "0.0304451",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.219260114340729,
+         "high": 0.12431229904347635,
+         "low": 0.3586789843936677
+        },
+        "high": {
+         "central": 0.0802940475611287,
+         "high": 0.03427399624199916,
+         "low": 0.14942461541115112
+        },
+        "low": {
+         "central": 0.1066934564329921,
+         "high": 0.056355836482447144,
+         "low": 0.18479178777783642
+        },
+        "williams_min": {
+         "central": 0.10465662508597043,
+         "high": 0.04893778038145488,
+         "low": 0.17769368552794115
+        }
+       },
        "status": "wet",
        "t_end_y": 1000.0,
        "t_wet_y": 32.84603051884363,
        "wetting_level_m": 2.8900000000000006
       },
       "combined": {
+       "avoided_mid_usd": {
+        "bor": 221868.94690554801,
+        "high": 1464169.2553738337,
+        "low": 157639.41132466512,
+        "williams_min": 643305.2475843397
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 221868.94690554801,
+        "high": 1464169.2553738337,
+        "low": 157639.41132466512,
+        "williams_min": 643305.2475843398
+       },
        "break_even_raise_7pct_main_usd": {
         "bor": 2753180.8994920207,
         "high": 18168936.589557014,
         "low": 1956153.94727139,
         "williams_min": 7982801.310839506
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
+        "bor": 2753180.8994920207,
+        "high": 18168936.589557014,
+        "low": 1956153.94727139,
+        "williams_min": 7982801.310839508
        },
        "depth_100y_m": null,
        "depth_500y_m": null,
@@ -834,10 +1025,50 @@
         }
        },
        "p_wet": 0.09540525887792561,
-       "p_wet_text": "0.0954053"
+       "p_wet_text": "0.0954053",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.20451398901766077,
+         "high": 0.122312954473439,
+         "low": 0.32755352251138
+        },
+        "high": {
+         "central": 0.03896591479228271,
+         "high": 0.028457360955060143,
+         "low": 0.06899435502021264
+        },
+        "low": {
+         "central": 0.05839087466949283,
+         "high": 0.0484428290020499,
+         "low": 0.09549510152538024
+        },
+        "williams_min": {
+         "central": 0.054654368391049646,
+         "high": 0.04146444914393315,
+         "low": 0.0872066252579447
+        }
+       }
       },
       "rain": {
+       "avoided_mid_usd": {
+        "bor": 18463.602375184553,
+        "high": 846706.7030751732,
+        "low": 81464.31172822331,
+        "williams_min": 347621.520324118
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 18463.602375184553,
+        "high": 846706.7030751732,
+        "low": 81464.31172822331,
+        "williams_min": 347621.520324118
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 229115.60226954176,
+        "high": 10506818.348810293,
+        "low": 1010893.9992214827,
+        "williams_min": 4313649.7619749
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 229115.60226954176,
         "high": 10506818.348810293,
         "low": 1010893.9992214827,
@@ -880,7 +1111,29 @@
         }
        },
        "p_wet": 0.067,
-       "p_wet_text": "0.067"
+       "p_wet_text": "0.067",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       }
       }
      }
     },
@@ -892,7 +1145,25 @@
     "cases": {
      "unprotected": {
       "coastal": {
+       "avoided_mid_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 0.0,
         "high": 0.0,
         "low": 0.0,
@@ -947,14 +1218,54 @@
        "p_wet": {
         "below": 0.001
        },
-       "p_wet_text": "<0.001",
+       "p_wet_text": "<0.001 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       },
        "status": "dry_to_cap",
        "t_end_y": 1000.0,
        "t_wet_y": null,
        "wetting_level_m": null
       },
       "combined": {
+       "avoided_mid_usd": {
+        "bor": 10355.33158159611,
+        "high": 234382.2196469044,
+        "low": 23039.311500962118,
+        "williams_min": 100386.63045746658
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 10355.33158159611,
+        "high": 234382.2196469044,
+        "low": 23039.311500962118,
+        "williams_min": 100386.63045746658
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 128499.73606488502,
+        "high": 2908458.6162799536,
+        "low": 285895.7652550592,
+        "williams_min": 1245701.8316200867
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 128499.73606488502,
         "high": 2908458.6162799536,
         "low": 285895.7652550592,
@@ -1012,10 +1323,50 @@
         "at_least": 0.033,
         "below": 0.03396700000000008
        },
-       "p_wet_text": "0.033 to <0.03397"
+       "p_wet_text": "0.033 to <0.03397 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        },
+        "high": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        }
+       }
       },
       "rain": {
+       "avoided_mid_usd": {
+        "bor": 10355.33158159611,
+        "high": 234382.2196469044,
+        "low": 23039.311500962118,
+        "williams_min": 100386.63045746658
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 10355.33158159611,
+        "high": 234382.2196469044,
+        "low": 23039.311500962118,
+        "williams_min": 100386.63045746658
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 128499.73606488502,
+        "high": 2908458.6162799536,
+        "low": 285895.7652550592,
+        "williams_min": 1245701.8316200867
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 128499.73606488502,
         "high": 2908458.6162799536,
         "low": 285895.7652550592,
@@ -1058,7 +1409,29 @@
         }
        },
        "p_wet": 0.033,
-       "p_wet_text": "0.033"
+       "p_wet_text": "0.033",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       }
       }
      }
     },
@@ -1070,7 +1443,25 @@
     "cases": {
      "unprotected": {
       "coastal": {
+       "avoided_mid_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 0.0,
         "high": 0.0,
         "low": 0.0,
@@ -1125,14 +1516,54 @@
        "p_wet": {
         "below": 0.001
        },
-       "p_wet_text": "<0.001",
+       "p_wet_text": "<0.001 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": 0.9091698600067186,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": 0.7675434421126971,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": 0.7675433299568,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": 0.7675434421126971,
+         "low": null
+        }
+       },
        "status": "dry_to_cap",
        "t_end_y": 1000.0,
        "t_wet_y": null,
        "wetting_level_m": 5.140000000000001
       },
       "combined": {
+       "avoided_mid_usd": {
+        "bor": 91.66714660887843,
+        "high": 185084.3055020639,
+        "low": 18181.33052871034,
+        "williams_min": 79242.6816969914
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 91.66714660887843,
+        "high": 185084.3055020639,
+        "low": 18181.33052871034,
+        "williams_min": 79242.6816969914
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 1137.5013974440421,
+        "high": 2296718.7693956913,
+        "low": 225612.879301699,
+        "williams_min": 983325.7006694125
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 1137.5013974440421,
         "high": 2296718.7693956913,
         "low": 225612.879301699,
@@ -1190,10 +1621,50 @@
         "at_least": 0.04200000000000001,
         "below": 0.04295800000000005
        },
-       "p_wet_text": "0.042 to <0.04296"
+       "p_wet_text": "0.042 to <0.04296 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": 0.0,
+         "high": 0.8597650659941801,
+         "low": 0.0
+        },
+        "high": {
+         "central": 0.0,
+         "high": 0.13861020467486043,
+         "low": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high": 0.1386063593802887,
+         "low": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high": 0.13861020467486046,
+         "low": 0.0
+        }
+       }
       },
       "rain": {
+       "avoided_mid_usd": {
+        "bor": 91.66714660887843,
+        "high": 185084.3055020639,
+        "low": 18181.33052871034,
+        "williams_min": 79242.6816969914
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 91.66714660887843,
+        "high": 185084.3055020639,
+        "low": 18181.33052871034,
+        "williams_min": 79242.6816969914
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 1137.5013974440421,
+        "high": 2296718.7693956913,
+        "low": 225612.879301699,
+        "williams_min": 983325.7006694125
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 1137.5013974440421,
         "high": 2296718.7693956913,
         "low": 225612.879301699,
@@ -1236,7 +1707,29 @@
         }
        },
        "p_wet": 0.04200000000000001,
-       "p_wet_text": "0.042"
+       "p_wet_text": "0.042",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       }
       }
      }
     },
@@ -1248,7 +1741,25 @@
     "cases": {
      "unprotected": {
       "coastal": {
+       "avoided_mid_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "williams_min": 0.0
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 0.0,
         "high": 0.0,
         "low": 0.0,
@@ -1303,14 +1814,54 @@
        "p_wet": {
         "below": 0.001
        },
-       "p_wet_text": "<0.001",
+       "p_wet_text": "<0.001 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       },
        "status": "dry_to_cap",
        "t_end_y": 1000.0,
        "t_wet_y": null,
        "wetting_level_m": null
       },
       "combined": {
+       "avoided_mid_usd": {
+        "bor": 0.0,
+        "high": 4833.358735227403,
+        "low": 474.7979044994343,
+        "williams_min": 2069.3721531063425
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 0.0,
+        "high": 4833.358735227403,
+        "low": 474.7979044994343,
+        "williams_min": 2069.3721531063425
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 59977.34760009464,
+        "low": 5891.786750775764,
+        "williams_min": 25678.9242718968
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 0.0,
         "high": 59977.34760009464,
         "low": 5891.786750775764,
@@ -1368,10 +1919,50 @@
         "at_least": 0.002,
         "below": 0.002998000000000056
        },
-       "p_wet_text": "0.002 to <0.002998"
+       "p_wet_text": "0.002 to <0.002998 inside the curve; not estimated beyond it",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        },
+        "low": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        },
+        "williams_min": {
+         "central": 0.0,
+         "high": 0.0,
+         "low": 0.0
+        }
+       }
       },
       "rain": {
+       "avoided_mid_usd": {
+        "bor": 0.0,
+        "high": 4833.358735227403,
+        "low": 474.7979044994343,
+        "williams_min": 2069.3721531063425
+       },
+       "avoided_mid_usd_upper_full_tail_credit": {
+        "bor": 0.0,
+        "high": 4833.358735227403,
+        "low": 474.7979044994343,
+        "williams_min": 2069.3721531063425
+       },
        "break_even_raise_7pct_main_usd": {
+        "bor": 0.0,
+        "high": 59977.34760009464,
+        "low": 5891.786750775764,
+        "williams_min": 25678.9242718968
+       },
+       "break_even_raise_7pct_main_usd_upper_full_tail_credit": {
         "bor": 0.0,
         "high": 59977.34760009464,
         "low": 5891.786750775764,
@@ -1414,7 +2005,29 @@
         }
        },
        "p_wet": 0.002,
-       "p_wet_text": "0.002"
+       "p_wet_text": "0.002",
+       "share_of_eal_from_years_beyond_curve_end": {
+        "bor": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "high": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "low": {
+         "central": null,
+         "high": null,
+         "low": null
+        },
+        "williams_min": {
+         "central": null,
+         "high": null,
+         "low": null
+        }
+       }
       }
      }
     },
@@ -1719,6 +2332,18 @@
   "stress": {
    "rows": [
     {
+     "avoided_mid": {
+      "bor": 339638.96461860614,
+      "high": 1224995.2566815391,
+      "low": 147679.78432386983,
+      "williams_min": 572200.4759066305
+     },
+     "avoided_upper_mid": {
+      "bor": 339638.96461860614,
+      "high": 1224995.2566815391,
+      "low": 147679.78432386983,
+      "williams_min": 572200.4759066305
+     },
      "case": "unprotected",
      "depth_100y_m": 0.8821375424960998,
      "eal_mid": {
@@ -1728,16 +2353,36 @@
       "williams_min": 710700.8537954328
      },
      "end_bound": "1000-year cap",
-     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
      "name": "Farragut",
      "p_wet": 0.06243426435106786,
      "p_wet_text": "0.06243 (1 in 16 years)",
+     "shift_on_1992_m": 0.41,
+     "shift_on_2026_m": 0.31,
      "site": "S-339711332",
      "status": "wet",
      "t_end_note": "",
-     "t_end_y": 1000.0
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.14753231149050317,
+      "high": 0.04409516076956491,
+      "low": 0.0684324991160853,
+      "williams_min": 0.06136721614411765
+     }
     },
     {
+     "avoided_mid": {
+      "bor": 146391.09710753715,
+      "high": 198167.23144066802,
+      "low": 30428.207358998294,
+      "williams_min": 114337.10428981067
+     },
+     "avoided_upper_mid": {
+      "bor": 146391.09710753715,
+      "high": 198167.23144066802,
+      "low": 30428.207358998294,
+      "williams_min": 114337.10428981067
+     },
      "case": "protected",
      "depth_100y_m": 0.0,
      "eal_mid": {
@@ -1747,16 +2392,36 @@
       "williams_min": 171955.0598809899
      },
      "end_bound": "1000-year cap",
-     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
      "name": "Farragut",
      "p_wet": 0.004737984928857107,
      "p_wet_text": "0.004738 (1 in 211 years)",
+     "shift_on_1992_m": 0.41,
+     "shift_on_2026_m": 0.31,
      "site": "S-339711332",
      "status": "wet",
      "t_end_note": "",
-     "t_end_y": 1000.0
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.2779093575158437,
+      "high": 0.23309597086469733,
+      "low": 0.2682129477568172,
+      "williams_min": 0.2536344841428822
+     }
     },
     {
+     "avoided_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "avoided_upper_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
      "case": "unprotected",
      "depth_100y_m": 0.0,
      "eal_mid": {
@@ -1766,16 +2431,36 @@
       "williams_min": 0.0
      },
      "end_bound": "1000-year cap",
-     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
      "name": "Hudson Avenue",
      "p_wet": null,
      "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "shift_on_1992_m": 0.41,
+     "shift_on_2026_m": 0.31,
      "site": "S-383102724",
      "status": "dry_to_cap",
      "t_end_note": "",
-     "t_end_y": 1000.0
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": null,
+      "high": null,
+      "low": null,
+      "williams_min": null
+     }
     },
     {
+     "avoided_mid": {
+      "bor": 87.46822146328333,
+      "high": 11336.55161104667,
+      "low": 1113.5620816643923,
+      "williams_min": 4853.673294549922
+     },
+     "avoided_upper_mid": {
+      "bor": 87.46822146328333,
+      "high": 11336.55161104667,
+      "low": 1113.5620816643923,
+      "williams_min": 4853.673294549922
+     },
      "case": "unprotected",
      "depth_100y_m": 0.0,
      "eal_mid": {
@@ -1785,16 +2470,36 @@
       "williams_min": 4853.673294549922
      },
      "end_bound": "1000-year cap",
-     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
      "name": "Plymouth",
      "p_wet": 0.0013812670599975573,
      "p_wet_text": "0.001381 (1 in 724 years)",
+     "shift_on_1992_m": 0.41,
+     "shift_on_2026_m": 0.31,
      "site": "S-383110539",
      "status": "wet",
      "t_end_note": "",
-     "t_end_y": 1000.0
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.9571132207208942,
+      "high": 0.8471696931681049,
+      "low": 0.8471649810688324,
+      "williams_min": 0.8471696931681046
+     }
     },
     {
+     "avoided_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "avoided_upper_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
      "case": "unprotected",
      "depth_100y_m": 0.0,
      "eal_mid": {
@@ -1804,14 +2509,217 @@
       "williams_min": 0.0
      },
      "end_bound": "1000-year cap",
-     "label": "stress line: central CHS curve at +0.41 m sea level (2050) [P]",
+     "label": "stress line: central CHS curve at +0.41 m on its 1992 sea level, which is +0.31 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
      "name": "Water Street",
      "p_wet": null,
      "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "shift_on_1992_m": 0.41,
+     "shift_on_2026_m": 0.31,
      "site": "S-250386730",
      "status": "dry_to_cap",
      "t_end_note": "",
-     "t_end_y": 1000.0
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": null,
+      "high": null,
+      "low": null,
+      "williams_min": null
+     }
+    },
+    {
+     "avoided_mid": {
+      "bor": 408072.0183114062,
+      "high": 1560047.097859277,
+      "low": 186337.4762824501,
+      "williams_min": 722780.551678271
+     },
+     "avoided_upper_mid": {
+      "bor": 408072.0183114062,
+      "high": 1560047.097859277,
+      "low": 186337.4762824501,
+      "williams_min": 722780.551678271
+     },
+     "case": "unprotected",
+     "depth_100y_m": 0.9821375424960999,
+     "eal_mid": {
+      "bor": 521640.06544239435,
+      "high": 1900944.7952558086,
+      "low": 228912.91779504658,
+      "williams_min": 885378.0161302764
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+     "name": "Farragut",
+     "p_wet": 0.08028051301168503,
+     "p_wet_text": "0.08028 (1 in 12 years)",
+     "shift_on_1992_m": 0.51,
+     "shift_on_2026_m": 0.41,
+     "site": "S-339711332",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.12764061665079235,
+      "high": 0.03564484842331465,
+      "low": 0.057956271947348446,
+      "williams_min": 0.0506620136815439
+     }
+    },
+    {
+     "avoided_mid": {
+      "bor": 169893.43335013688,
+      "high": 230279.7801599195,
+      "low": 35347.59710743597,
+      "williams_min": 132802.57557065733
+     },
+     "avoided_upper_mid": {
+      "bor": 169893.43335013688,
+      "high": 230279.7801599195,
+      "low": 35347.59710743597,
+      "williams_min": 132802.57557065733
+     },
+     "case": "protected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 269735.41444276634,
+      "high": 333274.8473774703,
+      "low": 55082.36807994683,
+      "williams_min": 200420.38759890964
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+     "name": "Farragut",
+     "p_wet": 0.005493032239767548,
+     "p_wet_text": "0.005493 (1 in 182 years)",
+     "shift_on_1992_m": 0.51,
+     "shift_on_2026_m": 0.41,
+     "site": "S-339711332",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.24684359582658605,
+      "high": 0.20331234001357995,
+      "low": 0.24085637162031662,
+      "williams_min": 0.22380474214178342
+     }
+    },
+    {
+     "avoided_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "avoided_upper_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+     "name": "Hudson Avenue",
+     "p_wet": null,
+     "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "shift_on_1992_m": 0.51,
+     "shift_on_2026_m": 0.41,
+     "site": "S-383102724",
+     "status": "dry_to_cap",
+     "t_end_note": "",
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": null,
+      "high": null,
+      "low": null,
+      "williams_min": null
+     }
+    },
+    {
+     "avoided_mid": {
+      "bor": 538.9220205090796,
+      "high": 17514.70344752832,
+      "low": 1720.4536194918335,
+      "williams_min": 7498.810158672303
+     },
+     "avoided_upper_mid": {
+      "bor": 538.9220205090796,
+      "high": 17514.70344752832,
+      "low": 1720.4536194918335,
+      "williams_min": 7498.810158672303
+     },
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 538.9220205090796,
+      "high": 17514.70344752832,
+      "low": 1720.4536194918335,
+      "williams_min": 7498.810158672303
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+     "name": "Plymouth",
+     "p_wet": 0.0015890483937881842,
+     "p_wet_text": "0.001589 (1 in 629 years)",
+     "shift_on_1992_m": 0.51,
+     "shift_on_2026_m": 0.41,
+     "site": "S-383110539",
+     "status": "wet",
+     "t_end_note": "",
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": 0.921790839687574,
+      "high": 0.7862349221101381,
+      "low": 0.7862341195958812,
+      "williams_min": 0.7862349221101382
+     }
+    },
+    {
+     "avoided_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "avoided_upper_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "case": "unprotected",
+     "depth_100y_m": 0.0,
+     "eal_mid": {
+      "bor": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "williams_min": 0.0
+     },
+     "end_bound": "1000-year cap",
+     "label": "stress line: central CHS curve at +0.51 m on its 1992 sea level, which is +0.41 m on the 2026 baseline; the requirement does not say which baseline its 0.41 m refers to [P]",
+     "name": "Water Street",
+     "p_wet": null,
+     "p_wet_text": "below 1/1,000 (dry to the end of the curve)",
+     "shift_on_1992_m": 0.51,
+     "shift_on_2026_m": 0.41,
+     "site": "S-250386730",
+     "status": "dry_to_cap",
+     "t_end_note": "",
+     "t_end_y": 1000.0,
+     "tail_share_mid": {
+      "bor": null,
+      "high": null,
+      "low": null,
+      "williams_min": null
+     }
     }
    ]
   },
