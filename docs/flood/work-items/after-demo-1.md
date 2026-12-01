@@ -51,6 +51,44 @@ implementation; and nothing goes upstream before the owner has reviewed it.
 
 **Still open.** Which frameworks to compare with; when the packages are due.
 
+### 1a. Second thought (owner, 1 Dec 2026, evening): a thin library outside CRC, `crc-assets`
+
+Instead of asking for changes in the CRC core, composite assets could be a small library on top of CRC,
+as `crc_event_loss` is: it takes whatever asset taxonomy CRC has and adds the component structure.
+Not decided; planned for the evening of 1 Dec and the morning of 2 Dec 2026.
+
+**Estimate: doable, about one to two days of agent work** for the package, its tests and the rewritten
+design package. This is a judgement from the size of the prototype (about 190 lines of component logic,
+370 of run code, 260 of tests), not a measured figure. The prototype already works without any change
+to CRC.
+
+**What the library would do, with calls that exist in crc 1.1.0.**
+
+- A component table: parent asset id, component id, share, height, which damage curve. Any asset type
+  string is accepted; a component template can be attached to a type.
+- Checks: shares sum to 1, no orphan or duplicate component, nothing normalised silently.
+- Asset totals: each asset's components compiled into one tabulated curve (the share-weighted sum of
+  the height-shifted curves), passed to CRC as an ordinary impact. Exact for curves that are linear
+  between points (the prototype's test: 1e-12 at 1,201 depths).
+- Per-component results: one row per component, its curve shifted by its height and its value set to
+  share times the asset's value; the library joins the rows back and checks that the parts add up.
+- Measures as declared changes (a raised component is a new height, recompiled).
+
+**What is given up by staying outside the core.**
+
+- Only tabulated curves shift exactly; a sigmoid or built-in impact must be sampled into a table.
+- CRC's records see an anonymous table; shares and heights live in the library's own metadata.
+- Row expansion multiplies assets by components (3 to 10 times); the cost is not measured.
+- On the return-period route component results add up only when the components share one depth;
+  per-component tail figures need the event route, so the library would lean on `crc_event_loss`.
+- Depths outside a shifted curve's range and a jump at a curve's first point become the library's job.
+
+**If taken, what changes.** The design package's main proposal becomes the library; the two core
+operations (shift, weighted sum) move to a section on what CRC could add later to make the library
+smaller. Steps: (1) revise `docs/design-packages/composite-assets.md` (branch `docs/design-packages`);
+(2) extract `src/crc_assets/` from `src/flood_lab/risk/components.py` with the prototype's tests;
+(3) move the flood study's substations onto it and show that its figures do not change.
+
 ## 2. Correlated rain and coastal floods in the tail
 
 **What was asked.** Bring the dependence between rain and coastal flooding into the tail estimates. A
