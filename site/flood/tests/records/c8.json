@@ -2,20 +2,20 @@
  "checks": [
   {
    "name": "The back-test is reproducible (plan C8 pass rule)",
-   "note": "two runs in one process, same seed; compared as sorted JSON text",
+   "note": "two runs in one process, seed 20261201; 3,590 lines compared",
    "passed": true,
    "proposed": false,
-   "rule": "the whole computation (table read, trend, fits, bootstrap, back-test, basis risk) run twice gives identical JSON",
-   "threshold": "identical",
-   "value": 39111
+   "rule": "lines of the result (sorted JSON, one value per line) that differ between two runs of the whole computation (table read, trend, fits, bootstrap, both covers, basis risk); unit: lines",
+   "threshold": 0,
+   "value": 0
   },
   {
    "name": "Record since 1920 (plan C8 step 1)",
    "note": "1922 to 1925 hold no data; the fit and the back-test use 1927 to 2025 [P]; earlier years are listed, not used",
    "passed": null,
    "proposed": false,
-   "rule": "gauge gaps of more than 2 years: not judged (plan)",
-   "threshold": "no gap > 2 years",
+   "rule": "plan: gauge gaps of more than 2 years are not judged",
+   "threshold": "not judged: the record has a gap of more than 2 years (plan C8 'Not judged')",
    "value": [
     "1922-1925"
    ]
@@ -25,7 +25,7 @@
    "note": "9 years below 90% coverage kept and flagged",
    "passed": true,
    "proposed": false,
-   "rule": "no year without data from 1927 on",
+   "rule": "years without data from 1927 on; unit: years",
    "threshold": 0,
    "value": 0
   },
@@ -34,86 +34,39 @@
    "note": "",
    "passed": true,
    "proposed": false,
-   "rule": "the table rebuilt from the cached year files equals the committed one",
-   "threshold": "identical",
-   "value": "same"
-  },
-  {
-   "name": "Sea-level trend against NOAA's published trend",
-   "note": "NOAA: 1.16 in/decade (01/15/1856 to 12/15/2025; ewl_annuals_8518750.json); here: annual means of full years, 1928 to 2025",
-   "passed": null,
-   "proposed": false,
-   "rule": "reported, no threshold",
-   "threshold": null,
-   "value": {
-    "here_mm_per_y": 3.393458223887997,
-    "noaa_mm_per_y": 2.9463999999999997
-   }
-  },
-  {
-   "name": "GEV (2026 series) against the CHS central curve (plan C8 step 2)",
-   "note": "GEV minus CHS 13850 mean at 2026, m; 13850 is at the site, not at The Battery",
-   "passed": null,
-   "proposed": false,
-   "rule": "difference reported; the plan expects the gauge-only fit low in the tail",
-   "threshold": null,
-   "value": {
-    "100 y": -0.8820564164813427,
-    "25 y": -0.602033585407086
-   }
+   "rule": "rows and header lines of the committed table that differ from the table rebuilt from the cached year files; unit: lines",
+   "threshold": 0,
+   "value": 0
   },
   {
    "name": "Loss levels agree with C5",
    "note": "",
    "passed": true,
    "proposed": false,
-   "rule": "wetting levels from the transfer functions within 1e-06 m of the C5 output",
+   "rule": "largest difference between the wetting levels from the transfer functions and the C5 output; unit: m",
    "threshold": 1e-06,
-   "value": {
-    "Farragut protected": 0.0,
-    "Farragut unprotected": 0.0,
-    "Plymouth protected": 0.0,
-    "Plymouth unprotected": 0.0
-   }
+   "value": 0.0
   },
   {
    "name": "Basis-risk probabilities sum to 1",
    "note": "",
    "passed": true,
    "proposed": false,
-   "rule": "loss only + payment only + both + neither = 1 for every cover and case",
-   "threshold": "1 within 1e-12",
-   "value": {
-    "index/protected": 1.0,
-    "index/unprotected": 1.0,
-    "loss_aligned/protected": 1.0,
-    "loss_aligned/unprotected": 1.0
-   }
+   "rule": "largest |loss only + payment only + both + neither - 1| over covers, variants and cases; unit: annual probability",
+   "threshold": 1e-12,
+   "value": 0.0
   },
   {
-   "name": "Loss-aligned protected attachment within the record",
-   "note": "the GEV return period of the wall crest lies far beyond the record: the gauge fit cannot be trusted there",
-   "passed": null,
+   "name": "Expected coastal loss on the hazard curve reproduces C6",
+   "note": "C6 values are rounded in its CSV; where C6 is 0 the integral is 0 too",
+   "passed": true,
    "proposed": false,
-   "rule": "reported, no threshold",
-   "threshold": null,
-   "value": {
-    "chs_central_y": 327.4737340654551,
-    "gev_y": 4516.990403948293,
-    "record_years": 99
-   }
-  },
-  {
-   "name": "Kings Point two-gauge index (plan C8 step 8)",
-   "note": "station 8516945's record begins in 1998 (coordinator), too short for a 100-year level; not fetched",
-   "passed": null,
-   "proposed": false,
-   "rule": "cut (the plan's own cut line)",
-   "threshold": null,
-   "value": "cut"
+   "rule": "largest relative difference between the loss function integrated over the central curve and C6's expected annual loss (four families, both cases, mid value); unit: fraction of C6",
+   "threshold": 0.01,
+   "value": 1.1243810651493316e-05
   }
  ],
- "created_at": "2026-12-01T11:38:26Z",
+ "created_at": "2026-12-01T12:04:23Z",
  "figures": [
   "docs/flood/figures/c8/backtest.png",
   "docs/flood/figures/c8/basis_risk.png"
@@ -164,22 +117,113 @@
   }
  ],
  "notes": [
-  "Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.",
-  "Years below 90% coverage keep their maximum, flagged 'maximum may be missed'; the fit without them is given as a sensitivity.",
-  "Hourly heights understate the 6-minute peak (Sandy: hourly against 6-minute in 'sandy'); not corrected.",
-  "Series (b), at 2026 sea level, is the headline: each maximum plus the least-squares trend of the annual mean (years with full coverage) times (2026 - year) [P]. Series (a), as recorded, is the plan's literal reading, shown beside it against the same trigger levels.",
+  "The record reads 'not judged' because the check 'record since 1920' is not judged (plan C8: gauge gaps of more than 2 years; 1922 to 1925 hold no data); the plan's pass rule, a reproducible back-test, is pass.",
+  "Two covers, each judged in one frame (owner, 1 Dec 2026): the gauge cover (triggers and every probability on the GEV of series b) and the hazard-curve cover (on the central hazard curve). The finding is their disagreement: A 99-year gauge record and a surge model of synthetic storms disagree about how often these levels are reached at this site, so a cover's price depends on which is believed.",
+  "Record: 1927 to 2025 [P]; 1920, 1921 and 1926 are listed, not used. Years below 90% coverage keep their maximum, flagged 'maximum may be missed'; the fit without them is a sensitivity.",
+  "Hourly heights understate the 6-minute peak (Sandy: see 'sandy'); not corrected.",
+  "Series (b), at 2026 sea level: each maximum plus the least-squares trend of the annual mean (years with full coverage) times (2026 - year) [P]; series (a), as recorded, is shown against the same levels. The trend against NOAA's published trend is information (numbers), not a check.",
   "GEV by maximum likelihood (scipy.stats.genextreme; xi = -c). Bootstrap: resampling the annual maxima with replacement, 2000 resamples, seed 20261201, percentiles 5 and 95.",
-  "Limit [P]: the four sites' loss at the 100-year depth (C5, central hazard, mid value) through the C6 impacts; the unprotected case, because Farragut behind its wall is dry at the 100-year level and the protected case gives a limit of 0. Families low and high give the range.",
-  "Basis risk: a year has a loss when any site's depth is above 0 at its level (the lowest wetting level of the case), a payment when the payout is above 0. Annual probabilities under the central hazard curve by its log-linear interpolation, as C5 reads it; counts over the back-test years at 2026 sea level through the transfer function.",
+  "Limit [P]: the four sites' loss at the 100-year depth (C5, central hazard, mid value) through the C6 impacts, unprotected case for both threshold cases: behind its wall Farragut is dry at the 100-year level. Families low and high give the range.",
+  "Basis risk: a year has a loss when any site's depth is above 0 at its level (the lowest wetting level of the case), a payment when the payout is above 0. Loss-aligned variant: attachment at that level, exhaustion at the cover's own 100-year level if higher, else a step. The protected loss level lies far beyond the gauge record: the gauge fit cannot be trusted there.",
   "The Battery's level is used as the river level at the site (the 6-minute Battery series is the model's boundary); waves, rain on the same day and the sites' actual defences are outside it.",
-  "Named-storm condition [P]: only the plan's five candidates are classed (coastal/data/c8_named_storms.csv); any other paying year is 'not classed' and counted as removed.",
-  "Kings Point two-gauge index: cut (plan C8 'Cut'); its record begins in 1998.",
+  "Named-storm condition [P]: only the plan's five candidates are classed (coastal/data/c8_named_storms.csv); classed extratropical years are removed, other paying years are unknown and kept.",
+  "Kings Point two-gauge index: cut (plan C8 'Cut'): station 8516945's record begins in 1998 (coordinator), too short for a 100-year level; nothing fetched.",
   "Screening illustration of a cover's structure, not a price: no premium, no loading.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
  "numbers": {
-  "burn_2026": 0.0198110633565143,
-  "burn_as_recorded": 0.011076610090464373,
+  "burn_2026": {
+   "curve": 0.010101010101010102,
+   "gauge": 0.0198110633565143
+  },
+  "burn_as_recorded": {
+   "curve": 0.00944413544553687,
+   "gauge": 0.011076610090464373
+  },
+  "cover_triggers": {
+   "curve": {
+    "attach_m": 2.768040474069231,
+    "exhaust_m": 3.4621375424961,
+    "frame": "CHS 13850 mean (central hazard curve, 2026 sea level)"
+   },
+   "gauge": {
+    "attach_m": 2.166006888662145,
+    "exhaust_m": 2.580081126014757,
+    "frame": "gauge GEV (series b, 2026 sea level)"
+   }
+  },
+  "expected_loss_hazard_curve_vs_c6": {
+   "protected": {
+    "bor": {
+     "c6_usd": 142720.0,
+     "here_usd": 142719.1811389597
+    },
+    "high": {
+     "c6_usd": 182810.0,
+     "here_usd": 182809.70746441412
+    },
+    "low": {
+     "c6_usd": 28643.1,
+     "here_usd": 28643.068923784864
+    },
+    "williams_min": {
+     "c6_usd": 107900.0,
+     "here_usd": 107900.15432086044
+    }
+   },
+   "unprotected": {
+    "bor": {
+     "c6_usd": 257335.0,
+     "here_usd": 257332.69460184593
+    },
+    "high": {
+     "c6_usd": 801923.0,
+     "here_usd": 801913.9833296309
+    },
+    "low": {
+     "c6_usd": 98956.7,
+     "here_usd": 98955.69775482736
+    },
+    "williams_min": {
+     "c6_usd": 381720.0,
+     "here_usd": 381716.32082807826
+    }
+   }
+  },
+  "finding": {
+   "levels": {
+    "100": {
+     "curve_level_on_gauge_y": 955.3142432603644,
+     "curve_m": 3.4621375424961,
+     "gauge_level_on_curve_y": 16.02011319083194,
+     "gauge_m": 2.580081126014757,
+     "gauge_minus_curve_m": -0.8820564164813427
+    },
+    "25": {
+     "curve_level_on_gauge_y": 173.02419355817315,
+     "curve_m": 2.768040474069231,
+     "gauge_level_on_curve_y": 5.5170416768069614,
+     "gauge_m": 2.166006888662145,
+     "gauge_minus_curve_m": -0.602033585407086
+    }
+   },
+   "loss_levels": {
+    "protected": {
+     "level_m": 4.2672,
+     "on_curve_y": 327.4737340654551,
+     "on_gauge_y": 4516.990403948293,
+     "site": "Farragut"
+    },
+    "unprotected": {
+     "level_m": 2.888000000000001,
+     "on_curve_y": 32.69933504554169,
+     "on_gauge_y": 240.2103205189702,
+     "site": "Farragut"
+    }
+   },
+   "protected_note": "the protected loss level lies far beyond the gauge record: the gauge fit cannot be trusted there",
+   "sentence": "A 99-year gauge record and a surge model of synthetic storms disagree about how often these levels are reached at this site, so a cover's price depends on which is believed."
+  },
   "gev_2026": {
    "loc_m": 1.4917537230200013,
    "n": 99,
@@ -194,272 +238,7 @@
    "scipy_c": -0.08667031837334618,
    "xi": 0.08667031837334618
   },
-  "limit_unprotected_usd": {
-   "bor": 4803683.215387667,
-   "high": 36737778.32491551,
-   "low": 3870964.741790413,
-   "williams_min": 15594207.988674173
-  },
-  "noaa_trend_mm_per_y": 2.9463999999999997,
-  "paying_years_2026": [
-   {
-    "index_m": 2.239722450343824,
-    "partial": false,
-    "payout_fraction": 0.1780249893182926,
-    "time_gmt": "1953-11-07 12:00",
-    "year": 1953
-   },
-   {
-    "index_m": 2.429968242776608,
-    "partial": false,
-    "payout_fraction": 0.6374735018582717,
-    "time_gmt": "1960-09-12 18:00",
-    "year": 1960
-   },
-   {
-    "index_m": 2.2263775796121923,
-    "partial": false,
-    "payout_fraction": 0.14579678111835176,
-    "time_gmt": "1992-12-11 14:00",
-    "year": 1992
-   },
-   {
-    "index_m": 3.4645084151344316,
-    "partial": false,
-    "payout_fraction": 1.0,
-    "time_gmt": "2012-10-30 01:00",
-    "year": 2012
-   }
-  ],
-  "trend_mm_per_y": 3.393458223887997,
-  "triggers": {
-   "attach_m": 2.166006888662145,
-   "attach_return_period_y": 25.0,
-   "exhaust_m": 2.580081126014757,
-   "exhaust_return_period_y": 100.0,
-   "series": "at_2026",
-   "structure": "linear"
-  }
- },
- "parameters": [
-  {
-   "name": "record first year",
-   "source": "coordinator, 1 Dec 2026 (gap 1922-1925)",
-   "tag": "P",
-   "value": 1927
-  },
-  {
-   "name": "coverage for a full year",
-   "source": "coordinator, 1 Dec 2026",
-   "tag": "P",
-   "value": 0.9
-  },
-  {
-   "name": "sea level of the index",
-   "source": "requirements 6 item 2; coordinator",
-   "tag": "P",
-   "value": 2026
-  },
-  {
-   "name": "attachment / exhaustion return periods, y",
-   "source": "plan C8 step 3",
-   "tag": "S",
-   "value": [
-    25.0,
-    100.0
-   ]
-  },
-  {
-   "name": "bootstrap seed",
-   "source": "coordinator",
-   "tag": "P",
-   "value": 20261201
-  },
-  {
-   "name": "bootstrap resamples",
-   "source": "coordinator",
-   "tag": "P",
-   "value": 2000
-  },
-  {
-   "name": "limit",
-   "source": "plan C8 step 3",
-   "tag": "P",
-   "value": "four sites' loss at the 100-year depth, unprotected"
-  },
-  {
-   "name": "value level",
-   "source": "F6 FD4",
-   "tag": "P",
-   "value": "mid"
-  },
-  {
-   "name": "named-storm classes",
-   "source": "requirements 12.8 / plan C8 step 7",
-   "tag": "P",
-   "value": "five candidates only"
-  },
-  {
-   "name": "transfer source",
-   "source": "transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)",
-   "tag": "I",
-   "value": "sfincs"
-  }
- ],
- "passed": null,
- "schema": "flood_lab/0.1",
- "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
-  "python": "3.12.11"
- },
- "stage": "C8",
- "tables": {
-  "basis_risk": [
-   {
-    "E[coastal loss] USD family low to high": "$99.0k to $801.9k",
-    "E[payout] USD family low to high": "$429.2k to $4.07M",
-    "E[payout] share of limit": "0.1109",
-    "P(both)": "0.0306",
-    "P(loss, no payment)": "0",
-    "P(neither)": "0.8187",
-    "P(payment, no loss)": "0.1507",
-    "attach / exhaust m NAVD88": "2.17 / 2.58 (linear)",
-    "attach T, y GEV / CHS": "25 / 5.5",
-    "back-test years miss / false / both / neither": "0 / 3 / 1 / 95",
-    "case": "unprotected",
-    "cover": "index\n(GEV 25 to 100 y)",
-    "loss begins m NAVD88": "2.89"
-   },
-   {
-    "E[coastal loss] USD family low to high": "$99.0k to $801.9k",
-    "E[payout] USD family low to high": "$118.4k to $1.12M",
-    "E[payout] share of limit": "0.0306",
-    "P(both)": "0.0306",
-    "P(loss, no payment)": "0",
-    "P(neither)": "0.9694",
-    "P(payment, no loss)": "0",
-    "attach / exhaust m NAVD88": "2.89 / - (step)",
-    "attach T, y GEV / CHS": "240 / 32.7",
-    "back-test years miss / false / both / neither": "0 / 0 / 1 / 98",
-    "case": "unprotected",
-    "cover": "loss-aligned",
-    "loss begins m NAVD88": "2.89"
-   },
-   {
-    "E[coastal loss] USD family low to high": "$28.6k to $182.8k",
-    "E[payout] USD family low to high": "$429.2k to $4.07M",
-    "E[payout] share of limit": "0.1109",
-    "P(both)": "0.0031",
-    "P(loss, no payment)": "0",
-    "P(neither)": "0.8187",
-    "P(payment, no loss)": "0.1782",
-    "attach / exhaust m NAVD88": "2.17 / 2.58 (linear)",
-    "attach T, y GEV / CHS": "25 / 5.5",
-    "back-test years miss / false / both / neither": "0 / 4 / 0 / 95",
-    "case": "protected",
-    "cover": "index\n(GEV 25 to 100 y)",
-    "loss begins m NAVD88": "4.27"
-   },
-   {
-    "E[coastal loss] USD family low to high": "$28.6k to $182.8k",
-    "E[payout] USD family low to high": "$11.8k to $112.2k",
-    "E[payout] share of limit": "0.0031",
-    "P(both)": "0.0031",
-    "P(loss, no payment)": "0",
-    "P(neither)": "0.9969",
-    "P(payment, no loss)": "0",
-    "attach / exhaust m NAVD88": "4.27 / - (step)",
-    "attach T, y GEV / CHS": "4,517 / 327.5",
-    "back-test years miss / false / both / neither": "0 / 0 / 0 / 99",
-    "case": "protected",
-    "cover": "loss-aligned",
-    "loss begins m NAVD88": "4.27"
-   }
-  ],
-  "candidates": [
-   {
-    "annual_max_in_storm_month": true,
-    "annual_max_m": 3.417,
-    "annual_max_time_gmt": "2012-10-30 01:00",
-    "in_record": true,
-    "index_2026_m": 3.4645084151344316,
-    "kind": "tropical cyclone",
-    "month": 10,
-    "name": "Sandy",
-    "partial": false,
-    "payout_fraction_2026": 1.0,
-    "payout_fraction_as_recorded": 1.0,
-    "source": "requirements 12.8 / plan C8 step 7",
-    "tag": "P",
-    "year": 2012
-   },
-   {
-    "annual_max_in_storm_month": true,
-    "annual_max_m": 2.206,
-    "annual_max_time_gmt": "1960-09-12 18:00",
-    "in_record": true,
-    "index_2026_m": 2.429968242776608,
-    "kind": "tropical cyclone",
-    "month": 9,
-    "name": "Donna",
-    "partial": false,
-    "payout_fraction_2026": 0.6374735018582717,
-    "payout_fraction_as_recorded": 0.09658439895597286,
-    "source": "requirements 12.8 / plan C8 step 7",
-    "tag": "P",
-    "year": 1960
-   },
-   {
-    "annual_max_in_storm_month": true,
-    "annual_max_m": 2.111,
-    "annual_max_time_gmt": "1992-12-11 14:00",
-    "in_record": true,
-    "index_2026_m": 2.2263775796121923,
-    "kind": "extratropical",
-    "month": 12,
-    "name": "December 1992 nor'easter",
-    "partial": false,
-    "payout_fraction_2026": 0.14579678111835176,
-    "payout_fraction_as_recorded": 0.0,
-    "source": "requirements 12.8 / plan C8 step 7",
-    "tag": "P",
-    "year": 1992
-   },
-   {
-    "annual_max_in_storm_month": true,
-    "annual_max_m": 2.025,
-    "annual_max_time_gmt": "2011-08-28 13:00",
-    "in_record": true,
-    "index_2026_m": 2.07590187335832,
-    "kind": "tropical cyclone",
-    "month": 8,
-    "name": "Irene",
-    "partial": false,
-    "payout_fraction_2026": 0.0,
-    "payout_fraction_as_recorded": 0.0,
-    "source": "requirements 12.8 / plan C8 step 7",
-    "tag": "P",
-    "year": 2011
-   },
-   {
-    "annual_max_in_storm_month": true,
-    "annual_max_m": 1.895,
-    "annual_max_time_gmt": "1950-11-25 14:00",
-    "in_record": true,
-    "index_2026_m": 2.152902825015488,
-    "kind": "extratropical",
-    "month": 11,
-    "name": "November 1950 storm",
-    "partial": false,
-    "payout_fraction_2026": 0.0,
-    "payout_fraction_as_recorded": 0.0,
-    "source": "requirements 12.8 / plan C8 step 7",
-    "tag": "P",
-    "year": 1950
-   }
-  ],
-  "cross_check": [
+  "gev_vs_curves": [
    {
     "curve": "CHS 13850 mean (central)",
     "gev_as_recorded_m": 2.0467519975392725,
@@ -569,6 +348,358 @@
     "return_period_y": 100.0
    }
   ],
+  "kings_point": "cut (plan C8 'Cut'); record begins in 1998 (coordinator); not fetched",
+  "limit_unprotected_usd": {
+   "bor": 4803683.215387667,
+   "high": 36737778.32491551,
+   "low": 3870964.741790413,
+   "williams_min": 15594207.988674173
+  },
+  "noaa_trend_mm_per_y": 2.9463999999999997,
+  "paying_years_2026": {
+   "curve": [
+    {
+     "index_m": 3.4645084151344316,
+     "partial": false,
+     "payout_fraction": 1.0,
+     "time_gmt": "2012-10-30 01:00",
+     "year": 2012
+    }
+   ],
+   "gauge": [
+    {
+     "index_m": 2.239722450343824,
+     "partial": false,
+     "payout_fraction": 0.1780249893182926,
+     "time_gmt": "1953-11-07 12:00",
+     "year": 1953
+    },
+    {
+     "index_m": 2.429968242776608,
+     "partial": false,
+     "payout_fraction": 0.6374735018582717,
+     "time_gmt": "1960-09-12 18:00",
+     "year": 1960
+    },
+    {
+     "index_m": 2.2263775796121923,
+     "partial": false,
+     "payout_fraction": 0.14579678111835176,
+     "time_gmt": "1992-12-11 14:00",
+     "year": 1992
+    },
+    {
+     "index_m": 3.4645084151344316,
+     "partial": false,
+     "payout_fraction": 1.0,
+     "time_gmt": "2012-10-30 01:00",
+     "year": 2012
+    }
+   ]
+  },
+  "trend_mm_per_y": 3.393458223887997
+ },
+ "parameters": [
+  {
+   "name": "record first year",
+   "source": "coordinator, 1 Dec 2026 (gap 1922-1925)",
+   "tag": "P",
+   "value": 1927
+  },
+  {
+   "name": "coverage for a full year",
+   "source": "coordinator, 1 Dec 2026",
+   "tag": "P",
+   "value": 0.9
+  },
+  {
+   "name": "sea level of the index",
+   "source": "requirements 6 item 2",
+   "tag": "P",
+   "value": 2026
+  },
+  {
+   "name": "attachment / exhaustion return periods, y",
+   "source": "plan C8 step 3",
+   "tag": "S",
+   "value": [
+    25.0,
+    100.0
+   ]
+  },
+  {
+   "name": "covers",
+   "source": "owner, 1 Dec 2026: two covers, each in one frame",
+   "tag": "P",
+   "value": [
+    "gauge",
+    "curve"
+   ]
+  },
+  {
+   "name": "bootstrap seed",
+   "source": "coordinator",
+   "tag": "P",
+   "value": 20261201
+  },
+  {
+   "name": "bootstrap resamples",
+   "source": "coordinator",
+   "tag": "P",
+   "value": 2000
+  },
+  {
+   "name": "limit",
+   "source": "plan C8 step 3",
+   "tag": "P",
+   "value": "four sites' loss at the 100-year depth, unprotected"
+  },
+  {
+   "name": "value level",
+   "source": "F6 FD4",
+   "tag": "P",
+   "value": "mid"
+  },
+  {
+   "name": "named-storm classes",
+   "source": "requirements 12.8 / plan C8 step 7",
+   "tag": "P",
+   "value": "five candidates only"
+  },
+  {
+   "name": "transfer source",
+   "source": "transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)",
+   "tag": "I",
+   "value": "sfincs"
+  }
+ ],
+ "passed": null,
+ "schema": "flood_lab/0.1",
+ "software": {
+  "crc-framework": "1.1.0",
+  "crc-sdk": "1.1.0",
+  "python": "3.12.11"
+ },
+ "stage": "C8",
+ "tables": {
+  "basis_risk": {
+   "curve": [
+    {
+     "E[coastal loss] USD/yr family low to high": "$99.0k to $801.9k",
+     "E[payout] USD/yr family low to high": "$80.8k to $766.5k",
+     "E[payout] share of limit": "0.0209",
+     "P(both)": "0.0306",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9600",
+     "P(payment, no loss)": "0.0094",
+     "attach / exhaust m NAVD88": "2.77 / 3.46 (linear)",
+     "attach / exhaust return period, y": "25.0 / 100",
+     "back-test years miss / false / both / neither": "0 / 0 / 1 / 98",
+     "case": "unprotected",
+     "loss begins, m (return period, y)": "2.89 (32.7)",
+     "variant": "index"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$28.6k to $182.8k",
+     "E[payout] USD/yr family low to high": "$80.8k to $766.5k",
+     "E[payout] share of limit": "0.0209",
+     "P(both)": "0.0031",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9600",
+     "P(payment, no loss)": "0.0369",
+     "attach / exhaust m NAVD88": "2.77 / 3.46 (linear)",
+     "attach / exhaust return period, y": "25.0 / 100",
+     "back-test years miss / false / both / neither": "0 / 1 / 0 / 98",
+     "case": "protected",
+     "loss begins, m (return period, y)": "4.27 (327)",
+     "variant": "index"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$99.0k to $801.9k",
+     "E[payout] USD/yr family low to high": "$69.3k to $657.4k",
+     "E[payout] share of limit": "0.0179",
+     "P(both)": "0.0306",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9694",
+     "P(payment, no loss)": "0",
+     "attach / exhaust m NAVD88": "2.89 / 3.46 (linear)",
+     "attach / exhaust return period, y": "32.7 / 100",
+     "back-test years miss / false / both / neither": "0 / 0 / 1 / 98",
+     "case": "unprotected",
+     "loss begins, m (return period, y)": "2.89 (32.7)",
+     "variant": "loss-aligned"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$28.6k to $182.8k",
+     "E[payout] USD/yr family low to high": "$11.8k to $112.2k",
+     "E[payout] share of limit": "0.0031",
+     "P(both)": "0.0031",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9969",
+     "P(payment, no loss)": "0",
+     "attach / exhaust m NAVD88": "4.27 / - (step)",
+     "attach / exhaust return period, y": "327 / -",
+     "back-test years miss / false / both / neither": "0 / 0 / 0 / 99",
+     "case": "protected",
+     "loss begins, m (return period, y)": "4.27 (327)",
+     "variant": "loss-aligned"
+    }
+   ],
+   "gauge": [
+    {
+     "E[coastal loss] USD/yr family low to high": "$8.7k to $85.3k",
+     "E[payout] USD/yr family low to high": "$81.9k to $777.7k",
+     "E[payout] share of limit": "0.0212",
+     "P(both)": "0.0042",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9600",
+     "P(payment, no loss)": "0.0358",
+     "attach / exhaust m NAVD88": "2.17 / 2.58 (linear)",
+     "attach / exhaust return period, y": "25.0 / 100",
+     "back-test years miss / false / both / neither": "0 / 3 / 1 / 95",
+     "case": "unprotected",
+     "loss begins, m (return period, y)": "2.89 (240)",
+     "variant": "index"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$0.0k to $0.0k",
+     "E[payout] USD/yr family low to high": "$81.9k to $777.7k",
+     "E[payout] share of limit": "0.0212",
+     "P(both)": "2.21e-04",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9600",
+     "P(payment, no loss)": "0.0398",
+     "attach / exhaust m NAVD88": "2.17 / 2.58 (linear)",
+     "attach / exhaust return period, y": "25.0 / 100",
+     "back-test years miss / false / both / neither": "0 / 4 / 0 / 95",
+     "case": "protected",
+     "loss begins, m (return period, y)": "4.27 (4,517)",
+     "variant": "index"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$8.7k to $85.3k",
+     "E[payout] USD/yr family low to high": "$16.1k to $152.9k",
+     "E[payout] share of limit": "0.0042",
+     "P(both)": "0.0042",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9958",
+     "P(payment, no loss)": "0",
+     "attach / exhaust m NAVD88": "2.89 / - (step)",
+     "attach / exhaust return period, y": "240 / -",
+     "back-test years miss / false / both / neither": "0 / 0 / 1 / 98",
+     "case": "unprotected",
+     "loss begins, m (return period, y)": "2.89 (240)",
+     "variant": "loss-aligned"
+    },
+    {
+     "E[coastal loss] USD/yr family low to high": "$0.0k to $0.0k",
+     "E[payout] USD/yr family low to high": "$0.9k to $8.1k",
+     "E[payout] share of limit": "0.0002",
+     "P(both)": "2.21e-04",
+     "P(loss, no payment)": "0",
+     "P(neither)": "0.9998",
+     "P(payment, no loss)": "0",
+     "attach / exhaust m NAVD88": "4.27 / - (step)",
+     "attach / exhaust return period, y": "4,517 / -",
+     "back-test years miss / false / both / neither": "0 / 0 / 0 / 99",
+     "case": "protected",
+     "loss begins, m (return period, y)": "4.27 (4,517)",
+     "variant": "loss-aligned"
+    }
+   ]
+  },
+  "candidates": [
+   {
+    "annual_max_in_storm_month": true,
+    "annual_max_m": 3.417,
+    "annual_max_time_gmt": "2012-10-30 01:00",
+    "curve_payout_fraction_2026": 1.0,
+    "curve_payout_fraction_as_recorded": 0.9349694091081502,
+    "gauge_payout_fraction_2026": 1.0,
+    "gauge_payout_fraction_as_recorded": 1.0,
+    "in_record": true,
+    "index_2026_m": 3.4645084151344316,
+    "kind": "tropical cyclone",
+    "month": 10,
+    "name": "Sandy",
+    "partial": false,
+    "source": "requirements 12.8 / plan C8 step 7",
+    "tag": "P",
+    "year": 2012
+   },
+   {
+    "annual_max_in_storm_month": true,
+    "annual_max_m": 2.206,
+    "annual_max_time_gmt": "1960-09-12 18:00",
+    "curve_payout_fraction_2026": 0.0,
+    "curve_payout_fraction_as_recorded": 0.0,
+    "gauge_payout_fraction_2026": 0.6374735018582717,
+    "gauge_payout_fraction_as_recorded": 0.09658439895597286,
+    "in_record": true,
+    "index_2026_m": 2.429968242776608,
+    "kind": "tropical cyclone",
+    "month": 9,
+    "name": "Donna",
+    "partial": false,
+    "source": "requirements 12.8 / plan C8 step 7",
+    "tag": "P",
+    "year": 1960
+   },
+   {
+    "annual_max_in_storm_month": true,
+    "annual_max_m": 2.111,
+    "annual_max_time_gmt": "1992-12-11 14:00",
+    "curve_payout_fraction_2026": 0.0,
+    "curve_payout_fraction_as_recorded": 0.0,
+    "gauge_payout_fraction_2026": 0.14579678111835176,
+    "gauge_payout_fraction_as_recorded": 0.0,
+    "in_record": true,
+    "index_2026_m": 2.2263775796121923,
+    "kind": "extratropical",
+    "month": 12,
+    "name": "December 1992 nor'easter",
+    "partial": false,
+    "source": "requirements 12.8 / plan C8 step 7",
+    "tag": "P",
+    "year": 1992
+   },
+   {
+    "annual_max_in_storm_month": true,
+    "annual_max_m": 2.025,
+    "annual_max_time_gmt": "2011-08-28 13:00",
+    "curve_payout_fraction_2026": 0.0,
+    "curve_payout_fraction_as_recorded": 0.0,
+    "gauge_payout_fraction_2026": 0.0,
+    "gauge_payout_fraction_as_recorded": 0.0,
+    "in_record": true,
+    "index_2026_m": 2.07590187335832,
+    "kind": "tropical cyclone",
+    "month": 8,
+    "name": "Irene",
+    "partial": false,
+    "source": "requirements 12.8 / plan C8 step 7",
+    "tag": "P",
+    "year": 2011
+   },
+   {
+    "annual_max_in_storm_month": true,
+    "annual_max_m": 1.895,
+    "annual_max_time_gmt": "1950-11-25 14:00",
+    "curve_payout_fraction_2026": 0.0,
+    "curve_payout_fraction_as_recorded": 0.0,
+    "gauge_payout_fraction_2026": 0.0,
+    "gauge_payout_fraction_as_recorded": 0.0,
+    "in_record": true,
+    "index_2026_m": 2.152902825015488,
+    "kind": "extratropical",
+    "month": 11,
+    "name": "November 1950 storm",
+    "partial": false,
+    "source": "requirements 12.8 / plan C8 step 7",
+    "tag": "P",
+    "year": 1950
+   }
+  ],
   "levels": {
    "as_recorded": {
     "bootstrap_90": {
@@ -616,6 +747,124 @@
     "without_top_year": {
      "100": 2.3698760588623617,
      "25": 2.069677463411748
+    }
+   }
+  },
+  "named_storm": {
+   "curve": {
+    "paying_years_2026": {
+     "burn_with_condition": 0.010101010101010102,
+     "burn_without_condition": 0.010101010101010102,
+     "removed_years": [],
+     "rule": "classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years": [],
+     "years": [
+      {
+       "index_m": 3.4645084151344316,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 1.0,
+       "storm": "Sandy",
+       "time_gmt": "2012-10-30 01:00",
+       "year": 2012
+      }
+     ]
+    },
+    "paying_years_as_recorded": {
+     "burn_with_condition": 0.00944413544553687,
+     "burn_without_condition": 0.00944413544553687,
+     "removed_years": [],
+     "rule": "classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years": [],
+     "years": [
+      {
+       "index_m": 3.417,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 0.9349694091081502,
+       "storm": "Sandy",
+       "time_gmt": "2012-10-30 01:00",
+       "year": 2012
+      }
+     ]
+    }
+   },
+   "gauge": {
+    "paying_years_2026": {
+     "burn_with_condition": 0.018338368597743075,
+     "burn_without_condition": 0.0198110633565143,
+     "removed_years": [
+      1992
+     ],
+     "rule": "classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years": [
+      1953
+     ],
+     "years": [
+      {
+       "index_m": 2.239722450343824,
+       "kind": "unknown (not classed)",
+       "partial": false,
+       "payout_fraction": 0.1780249893182926,
+       "storm": "",
+       "time_gmt": "1953-11-07 12:00",
+       "year": 1953
+      },
+      {
+       "index_m": 2.429968242776608,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 0.6374735018582717,
+       "storm": "Donna",
+       "time_gmt": "1960-09-12 18:00",
+       "year": 1960
+      },
+      {
+       "index_m": 2.2263775796121923,
+       "kind": "extratropical",
+       "partial": false,
+       "payout_fraction": 0.14579678111835176,
+       "storm": "December 1992 nor'easter",
+       "time_gmt": "1992-12-11 14:00",
+       "year": 1992
+      },
+      {
+       "index_m": 3.4645084151344316,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 1.0,
+       "storm": "Sandy",
+       "time_gmt": "2012-10-30 01:00",
+       "year": 2012
+      }
+     ]
+    },
+    "paying_years_as_recorded": {
+     "burn_with_condition": 0.011076610090464373,
+     "burn_without_condition": 0.011076610090464373,
+     "removed_years": [],
+     "rule": "classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years": [],
+     "years": [
+      {
+       "index_m": 2.206,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 0.09658439895597286,
+       "storm": "Donna",
+       "time_gmt": "1960-09-12 18:00",
+       "year": 1960
+      },
+      {
+       "index_m": 3.417,
+       "kind": "tropical cyclone",
+       "partial": false,
+       "payout_fraction": 1.0,
+       "storm": "Sandy",
+       "time_gmt": "2012-10-30 01:00",
+       "year": 2012
+      }
+     ]
     }
    }
   }

@@ -64,6 +64,8 @@ ATTACH_T = 25.0
 EXHAUST_T = 100.0
 RETURN_PERIODS = (ATTACH_T, EXHAUST_T)
 PARTIAL_NOTE = "maximum may be missed"
+UNKNOWN = "unknown (not classed)"
+EXTRATROPICAL = "extratropical"
 COLUMNS = (
     "year",
     "hours_in_year",
@@ -367,11 +369,31 @@ def candidate_levels(
 
 
 def storm_class(year: int, time_gmt: str) -> dict[str, Any]:
-    """The candidate table's class of the annual maximum at ``time_gmt``; "not classed" if none."""
+    """The candidate table's class of the annual maximum at ``time_gmt``; unknown if none."""
     for c in candidates():
         if c["year"] == year and int(time_gmt[5:7]) == c["month"]:
             return {"name": c["name"], "kind": c["kind"]}
-    return {"name": "", "kind": "not classed"}
+    return {"name": "", "kind": UNKNOWN}
+
+
+def named_storm_effect(paying: Sequence[dict[str, Any]], n_years: int) -> dict[str, Any]:
+    """The paying years under a named-storm condition: a year whose maximum is a classed
+    extratropical storm is removed; a year outside the candidate table is unknown, kept in the
+    burn and listed. Burns are mean payout shares over ``n_years``."""
+    out = []
+    for p in paying:
+        cls = storm_class(p["year"], p["time_gmt"])
+        out.append(p | {"storm": cls["name"], "kind": cls["kind"]})
+    removed = [r for r in out if r["kind"] == EXTRATROPICAL]
+    kept = [r for r in out if r["kind"] != EXTRATROPICAL]
+    return {
+        "years": out,
+        "removed_years": [r["year"] for r in removed],
+        "unknown_years": [r["year"] for r in out if r["kind"] == UNKNOWN],
+        "burn_without_condition": sum(r["payout_fraction"] for r in out) / n_years,
+        "burn_with_condition": sum(r["payout_fraction"] for r in kept) / n_years,
+        "rule": "classed extratropical years removed; unknown (not classed) years kept and listed",
+    }
 
 
 # --- analysis ------------------------------------------------------------------------------------
@@ -447,19 +469,6 @@ def analyse(
             }
         )
 
-    def paying(key: str, index_key: str) -> list[dict[str, Any]]:
-        return [
-            {
-                "year": r["year"],
-                "time_gmt": r["max_time_gmt"],
-                "index_m": r[index_key],
-                "payout_fraction": r[key],
-                "partial": r["partial"],
-            }
-            for r in bt_rows
-            if r[key] > 0
-        ]
-
     listed = [asdict(r) | {"partial": r.partial} for r in rows if r.year < first_year]
     return {
         "record": {
@@ -481,13 +490,48 @@ def analyse(
             "exhaust_return_period_y": EXHAUST_T,
             "structure": structure(attach, exhaust),
         },
-        "backtest": {
-            "years": bt_rows,
-            "paying_years_2026": paying("payout_fraction_2026", "index_2026_m"),
-            "paying_years_as_recorded": paying("payout_fraction_as_recorded", "max_m"),
-            "burn_2026": float(np.mean(pay_b)),
-            "burn_as_recorded": float(np.mean(pay_a)),
-        },
+        "backtest": {"years": bt_rows}
+        | {k: v for k, v in backtest_cover(bt_rows, attach, exhaust).items() if k != "years"},
+    }
+
+
+def backtest_cover(years: Sequence[dict[str, Any]], attach: float, exhaust: float | None):
+    """One cover over the back-test years (rows with year, max_m, max_time_gmt, index_2026_m,
+    partial): payout shares on the 2026 series (b) and, against the same levels, as recorded (a)."""
+    b = np.array([r["index_2026_m"] for r in years], float)
+    a = np.array([r["max_m"] for r in years], float)
+    pay_b = np.asarray(payout_fraction(b, attach, exhaust), float)
+    pay_a = np.asarray(payout_fraction(a, attach, exhaust), float)
+
+    def paying(pay, key: str) -> list[dict[str, Any]]:
+        return [
+            {
+                "year": r["year"],
+                "time_gmt": r["max_time_gmt"],
+                "index_m": r[key],
+                "payout_fraction": float(f),
+                "partial": r["partial"],
+            }
+            for r, f in zip(years, pay, strict=True)
+            if f > 0
+        ]
+
+    return {
+        "attach_m": attach,
+        "exhaust_m": exhaust,
+        "structure": structure(attach, exhaust),
+        "years": [
+            {
+                "year": r["year"],
+                "payout_fraction_2026": float(fb),
+                "payout_fraction_as_recorded": float(fa),
+            }
+            for r, fb, fa in zip(years, pay_b, pay_a, strict=True)
+        ],
+        "paying_years_2026": paying(pay_b, "index_2026_m"),
+        "paying_years_as_recorded": paying(pay_a, "max_m"),
+        "burn_2026": float(np.mean(pay_b)),
+        "burn_as_recorded": float(np.mean(pay_a)),
     }
 
 
@@ -540,6 +584,28 @@ def expected_payout(curve, attach: float, exhaust: float | None, n: int = 4001) 
         "fraction": integral / (exhaust - attach),
         "method": f"mean exceedance between attachment and exhaustion, trapezoid on {n} levels",
     }
+
+
+def expected_value(curve, f: Callable, z_from: float, t_cap: float, n: int = 4001) -> float:
+    """E[f(L)] for the annual maximum L under ``curve`` (a hazard curve or a GEV fit), for a
+    function ``f`` that is 0 below ``z_from``: the integral of f(level(1 / p)) over annual
+    exceedance probability p from 1 / ``t_cap`` to the exceedance of ``z_from`` (trapezoid on
+    ``n`` points, log-spaced), plus the years rarer than ``t_cap`` counted at the level of
+    ``t_cap`` (the C5 convention: a lower bound for a rising f)."""
+    ex = _exceed(curve)
+    p_lo = 1.0 / t_cap
+    p_hi = float(ex(z_from))
+    if math.isnan(p_hi):
+        raise ValueError(f"level {z_from:.3f} m lies beyond the curve")
+    tail = p_lo * float(np.asarray(f(np.array([curve.level(t_cap)])), float)[0])
+    if p_hi <= p_lo:
+        return tail
+    p = np.logspace(math.log10(p_lo), math.log10(p_hi), n)
+    z = np.asarray(curve.level(1.0 / p), float)
+    if np.any(np.isnan(z)):
+        raise ValueError("a return period inside the integral lies beyond the curve")
+    v = np.asarray(f(z), float)
+    return float(np.sum((v[1:] + v[:-1]) * np.diff(p)) / 2.0) + tail
 
 
 def basis_counts(levels, attach: float, exhaust: float | None, loss) -> dict[str, int]:

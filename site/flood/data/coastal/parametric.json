@@ -3,20 +3,20 @@
  "checks":[
   {
    "name":"The back-test is reproducible (plan C8 pass rule)",
-   "note":"two runs in one process, same seed; compared as sorted JSON text",
+   "note":"two runs in one process, seed 20261201; 3,590 lines compared",
    "passed":true,
    "proposed":false,
-   "rule":"the whole computation (table read, trend, fits, bootstrap, back-test, basis risk) run twice gives identical JSON",
-   "threshold":"identical",
-   "value":39111
+   "rule":"lines of the result (sorted JSON, one value per line) that differ between two runs of the whole computation (table read, trend, fits, bootstrap, both covers, basis risk); unit: lines",
+   "threshold":0,
+   "value":0
   },
   {
    "name":"Record since 1920 (plan C8 step 1)",
    "note":"1922 to 1925 hold no data; the fit and the back-test use 1927 to 2025 [P]; earlier years are listed, not used",
    "passed":null,
    "proposed":false,
-   "rule":"gauge gaps of more than 2 years: not judged (plan)",
-   "threshold":"no gap > 2 years",
+   "rule":"plan: gauge gaps of more than 2 years are not judged",
+   "threshold":"not judged: the record has a gap of more than 2 years (plan C8 'Not judged')",
    "value":[
     "1922-1925"
    ]
@@ -26,7 +26,7 @@
    "note":"9 years below 90% coverage kept and flagged",
    "passed":true,
    "proposed":false,
-   "rule":"no year without data from 1927 on",
+   "rule":"years without data from 1927 on; unit: years",
    "threshold":0,
    "value":0
   },
@@ -35,231 +35,61 @@
    "note":"",
    "passed":true,
    "proposed":false,
-   "rule":"the table rebuilt from the cached year files equals the committed one",
-   "threshold":"identical",
-   "value":"same"
-  },
-  {
-   "name":"Sea-level trend against NOAA's published trend",
-   "note":"NOAA: 1.16 in/decade (01/15/1856 to 12/15/2025; ewl_annuals_8518750.json); here: annual means of full years, 1928 to 2025",
-   "passed":null,
-   "proposed":false,
-   "rule":"reported, no threshold",
-   "threshold":null,
-   "value":{
-    "here_mm_per_y":3.393458223887997,
-    "noaa_mm_per_y":2.9463999999999997
-   }
-  },
-  {
-   "name":"GEV (2026 series) against the CHS central curve (plan C8 step 2)",
-   "note":"GEV minus CHS 13850 mean at 2026, m; 13850 is at the site, not at The Battery",
-   "passed":null,
-   "proposed":false,
-   "rule":"difference reported; the plan expects the gauge-only fit low in the tail",
-   "threshold":null,
-   "value":{
-    "100 y":-0.8820564164813427,
-    "25 y":-0.602033585407086
-   }
+   "rule":"rows and header lines of the committed table that differ from the table rebuilt from the cached year files; unit: lines",
+   "threshold":0,
+   "value":0
   },
   {
    "name":"Loss levels agree with C5",
    "note":"",
    "passed":true,
    "proposed":false,
-   "rule":"wetting levels from the transfer functions within 1e-06 m of the C5 output",
+   "rule":"largest difference between the wetting levels from the transfer functions and the C5 output; unit: m",
    "threshold":1e-06,
-   "value":{
-    "Farragut protected":0.0,
-    "Farragut unprotected":0.0,
-    "Plymouth protected":0.0,
-    "Plymouth unprotected":0.0
-   }
+   "value":0.0
   },
   {
    "name":"Basis-risk probabilities sum to 1",
    "note":"",
    "passed":true,
    "proposed":false,
-   "rule":"loss only + payment only + both + neither = 1 for every cover and case",
-   "threshold":"1 within 1e-12",
-   "value":{
-    "index/protected":1.0,
-    "index/unprotected":1.0,
-    "loss_aligned/protected":1.0,
-    "loss_aligned/unprotected":1.0
-   }
+   "rule":"largest |loss only + payment only + both + neither - 1| over covers, variants and cases; unit: annual probability",
+   "threshold":1e-12,
+   "value":0.0
   },
   {
-   "name":"Loss-aligned protected attachment within the record",
-   "note":"the GEV return period of the wall crest lies far beyond the record: the gauge fit cannot be trusted there",
-   "passed":null,
+   "name":"Expected coastal loss on the hazard curve reproduces C6",
+   "note":"C6 values are rounded in its CSV; where C6 is 0 the integral is 0 too",
+   "passed":true,
    "proposed":false,
-   "rule":"reported, no threshold",
-   "threshold":null,
-   "value":{
-    "chs_central_y":327.4737340654551,
-    "gev_y":4516.990403948293,
-    "record_years":99
-   }
-  },
-  {
-   "name":"Kings Point two-gauge index (plan C8 step 8)",
-   "note":"station 8516945's record begins in 1998 (coordinator), too short for a 100-year level; not fetched",
-   "passed":null,
-   "proposed":false,
-   "rule":"cut (the plan's own cut line)",
-   "threshold":null,
-   "value":"cut"
+   "rule":"largest relative difference between the loss function integrated over the central curve and C6's expected annual loss (four families, both cases, mid value); unit: fraction of C6",
+   "threshold":0.01,
+   "value":1.1243810651493316e-05
   }
  ],
- "cross_check":{
-  "battery_lat_lon":[
-   40.7006,
-   -74.0142
-  ],
-  "central_save_point":"13850",
-  "nearest_save_point_to_battery":"13850",
-  "rows":[
-   {
-    "curve":"CHS 13850 mean (central)",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.7212884765299585,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":-0.602033585407086,
-    "level_m":2.768040474069231,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"NOAA CO-OPS published GEV, The Battery",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.046640002460727636,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":0.07261488866214494,
-    "level_m":2.093392,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"CHS 13898 mean (East River, 3.7 km north)",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.7235404089402122,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":-0.6042855178173396,
-    "level_m":2.7702924064794847,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"CHS 11781 mean (Upper Bay near the Narrows)",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.739520269560153,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":-0.6202653784372805,
-    "level_m":2.7862722670994255,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"CHS 3567 mean (East River at the site)",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.7126373046816248,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":-0.5933824135587522,
-    "level_m":2.7593893022208973,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"CHS 4197 mean (East River at the site)",
-    "gev_as_recorded_m":2.0467519975392725,
-    "gev_as_recorded_minus_curve_m":-0.7079137621819314,
-    "gev_at_2026_m":2.166006888662145,
-    "gev_at_2026_minus_curve_m":-0.5886588710590588,
-    "level_m":2.754665759721204,
-    "return_period_y":25.0
-   },
-   {
-    "curve":"CHS 13850 mean (central)",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-1.0244761014833657,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":-0.8820564164813427,
-    "level_m":3.4621375424961,
-    "return_period_y":100.0
-   },
-   {
-    "curve":"NOAA CO-OPS published GEV, The Battery",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-0.055018558987266264,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":0.08740112601475669,
-    "level_m":2.4926800000000005,
-    "return_period_y":100.0
-   },
-   {
-    "curve":"CHS 13898 mean (East River, 3.7 km north)",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-1.0024521675188791,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":-0.8600324825168562,
-    "level_m":3.4401136085316133,
-    "return_period_y":100.0
-   },
-   {
-    "curve":"CHS 11781 mean (Upper Bay near the Narrows)",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-1.0554163263590497,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":-0.9129966413570267,
-    "level_m":3.493077767371784,
-    "return_period_y":100.0
-   },
-   {
-    "curve":"CHS 3567 mean (East River at the site)",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-1.0113212766824526,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":-0.8689015916804297,
-    "level_m":3.448982717695187,
-    "return_period_y":100.0
-   },
-   {
-    "curve":"CHS 4197 mean (East River at the site)",
-    "gev_as_recorded_m":2.437661441012734,
-    "gev_as_recorded_minus_curve_m":-1.0040219152088459,
-    "gev_at_2026_m":2.580081126014757,
-    "gev_at_2026_minus_curve_m":-0.8616022302068229,
-    "level_m":3.44168335622158,
-    "return_period_y":100.0
-   }
-  ],
-  "save_point_distance_to_battery_km":{
-   "11781":8.799777513987973,
-   "13850":3.306702808599117,
-   "13898":5.937947394637634,
-   "3567":3.3733079541080575,
-   "4197":3.3181604916619487
-  },
-  "sea_level_shift_m":0.1
- },
+ "cross_check_save_point":"13850",
  "disclaimer":"Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.",
  "hazard":{
   "central":"central: CHS save point 13850 (East River at the site), mean",
   "shift_m":0.1
  },
+ "kings_point":"cut (plan C8 'Cut'); record begins in 1998 (coordinator); not fetched",
  "noaa_trend":{
   "mm_per_y":2.9463999999999997,
   "text":"1.16 in/decade (01/15/1856 to 12/15/2025; ewl_annuals_8518750.json)"
  },
  "notes":[
-  "Record: 1927 to 2025 [P]; 1922 to 1925 hold no data and 1926 about a ninth of its hours; 1920, 1921 and 1926 are listed, not used.",
-  "Years below 90% coverage keep their maximum, flagged 'maximum may be missed'; the fit without them is given as a sensitivity.",
-  "Hourly heights understate the 6-minute peak (Sandy: hourly against 6-minute in 'sandy'); not corrected.",
-  "Series (b), at 2026 sea level, is the headline: each maximum plus the least-squares trend of the annual mean (years with full coverage) times (2026 - year) [P]. Series (a), as recorded, is the plan's literal reading, shown beside it against the same trigger levels.",
+  "The record reads 'not judged' because the check 'record since 1920' is not judged (plan C8: gauge gaps of more than 2 years; 1922 to 1925 hold no data); the plan's pass rule, a reproducible back-test, is pass.",
+  "Two covers, each judged in one frame (owner, 1 Dec 2026): the gauge cover (triggers and every probability on the GEV of series b) and the hazard-curve cover (on the central hazard curve). The finding is their disagreement: A 99-year gauge record and a surge model of synthetic storms disagree about how often these levels are reached at this site, so a cover's price depends on which is believed.",
+  "Record: 1927 to 2025 [P]; 1920, 1921 and 1926 are listed, not used. Years below 90% coverage keep their maximum, flagged 'maximum may be missed'; the fit without them is a sensitivity.",
+  "Hourly heights understate the 6-minute peak (Sandy: see 'sandy'); not corrected.",
+  "Series (b), at 2026 sea level: each maximum plus the least-squares trend of the annual mean (years with full coverage) times (2026 - year) [P]; series (a), as recorded, is shown against the same levels. The trend against NOAA's published trend is information (numbers), not a check.",
   "GEV by maximum likelihood (scipy.stats.genextreme; xi = -c). Bootstrap: resampling the annual maxima with replacement, 2000 resamples, seed 20261201, percentiles 5 and 95.",
-  "Limit [P]: the four sites' loss at the 100-year depth (C5, central hazard, mid value) through the C6 impacts; the unprotected case, because Farragut behind its wall is dry at the 100-year level and the protected case gives a limit of 0. Families low and high give the range.",
-  "Basis risk: a year has a loss when any site's depth is above 0 at its level (the lowest wetting level of the case), a payment when the payout is above 0. Annual probabilities under the central hazard curve by its log-linear interpolation, as C5 reads it; counts over the back-test years at 2026 sea level through the transfer function.",
+  "Limit [P]: the four sites' loss at the 100-year depth (C5, central hazard, mid value) through the C6 impacts, unprotected case for both threshold cases: behind its wall Farragut is dry at the 100-year level. Families low and high give the range.",
+  "Basis risk: a year has a loss when any site's depth is above 0 at its level (the lowest wetting level of the case), a payment when the payout is above 0. Loss-aligned variant: attachment at that level, exhaustion at the cover's own 100-year level if higher, else a step. The protected loss level lies far beyond the gauge record: the gauge fit cannot be trusted there.",
   "The Battery's level is used as the river level at the site (the 6-minute Battery series is the model's boundary); waves, rain on the same day and the sites' actual defences are outside it.",
-  "Named-storm condition [P]: only the plan's five candidates are classed (coastal/data/c8_named_storms.csv); any other paying year is 'not classed' and counted as removed.",
-  "Kings Point two-gauge index: cut (plan C8 'Cut'); its record begins in 1998.",
+  "Named-storm condition [P]: only the plan's five candidates are classed (coastal/data/c8_named_storms.csv); classed extratropical years are removed, other paying years are unknown and kept.",
+  "Kings Point two-gauge index: cut (plan C8 'Cut'): station 8516945's record begins in 1998 (coordinator), too short for a 100-year level; nothing fetched.",
   "Screening illustration of a cover's structure, not a price: no premium, no loading.",
   "Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings."
  ],
@@ -270,8 +100,10 @@
  },
  "result":{
   "backtest":{
+   "attach_m":2.166006888662145,
    "burn_2026":0.0198110633565143,
    "burn_as_recorded":0.011076610090464373,
+   "exhaust_m":2.580081126014757,
    "paying_years_2026":[
     {
      "index_m":2.239722450343824,
@@ -318,6 +150,7 @@
      "year":2012
     }
    ],
+   "structure":"linear",
    "years":[
     {
      "coverage":0.8441,
@@ -1316,14 +1149,16 @@
     "annual_max_in_storm_month":true,
     "annual_max_m":3.417,
     "annual_max_time_gmt":"2012-10-30 01:00",
+    "curve_payout_fraction_2026":1.0,
+    "curve_payout_fraction_as_recorded":0.9349694091081502,
+    "gauge_payout_fraction_2026":1.0,
+    "gauge_payout_fraction_as_recorded":1.0,
     "in_record":true,
     "index_2026_m":3.4645084151344316,
     "kind":"tropical cyclone",
     "month":10,
     "name":"Sandy",
     "partial":false,
-    "payout_fraction_2026":1.0,
-    "payout_fraction_as_recorded":1.0,
     "source":"requirements 12.8 / plan C8 step 7",
     "tag":"P",
     "year":2012
@@ -1332,14 +1167,16 @@
     "annual_max_in_storm_month":true,
     "annual_max_m":2.206,
     "annual_max_time_gmt":"1960-09-12 18:00",
+    "curve_payout_fraction_2026":0.0,
+    "curve_payout_fraction_as_recorded":0.0,
+    "gauge_payout_fraction_2026":0.6374735018582717,
+    "gauge_payout_fraction_as_recorded":0.09658439895597286,
     "in_record":true,
     "index_2026_m":2.429968242776608,
     "kind":"tropical cyclone",
     "month":9,
     "name":"Donna",
     "partial":false,
-    "payout_fraction_2026":0.6374735018582717,
-    "payout_fraction_as_recorded":0.09658439895597286,
     "source":"requirements 12.8 / plan C8 step 7",
     "tag":"P",
     "year":1960
@@ -1348,14 +1185,16 @@
     "annual_max_in_storm_month":true,
     "annual_max_m":2.111,
     "annual_max_time_gmt":"1992-12-11 14:00",
+    "curve_payout_fraction_2026":0.0,
+    "curve_payout_fraction_as_recorded":0.0,
+    "gauge_payout_fraction_2026":0.14579678111835176,
+    "gauge_payout_fraction_as_recorded":0.0,
     "in_record":true,
     "index_2026_m":2.2263775796121923,
     "kind":"extratropical",
     "month":12,
     "name":"December 1992 nor'easter",
     "partial":false,
-    "payout_fraction_2026":0.14579678111835176,
-    "payout_fraction_as_recorded":0.0,
     "source":"requirements 12.8 / plan C8 step 7",
     "tag":"P",
     "year":1992
@@ -1364,14 +1203,16 @@
     "annual_max_in_storm_month":true,
     "annual_max_m":2.025,
     "annual_max_time_gmt":"2011-08-28 13:00",
+    "curve_payout_fraction_2026":0.0,
+    "curve_payout_fraction_as_recorded":0.0,
+    "gauge_payout_fraction_2026":0.0,
+    "gauge_payout_fraction_as_recorded":0.0,
     "in_record":true,
     "index_2026_m":2.07590187335832,
     "kind":"tropical cyclone",
     "month":8,
     "name":"Irene",
     "partial":false,
-    "payout_fraction_2026":0.0,
-    "payout_fraction_as_recorded":0.0,
     "source":"requirements 12.8 / plan C8 step 7",
     "tag":"P",
     "year":2011
@@ -1380,24 +1221,1431 @@
     "annual_max_in_storm_month":true,
     "annual_max_m":1.895,
     "annual_max_time_gmt":"1950-11-25 14:00",
+    "curve_payout_fraction_2026":0.0,
+    "curve_payout_fraction_as_recorded":0.0,
+    "gauge_payout_fraction_2026":0.0,
+    "gauge_payout_fraction_as_recorded":0.0,
     "in_record":true,
     "index_2026_m":2.152902825015488,
     "kind":"extratropical",
     "month":11,
     "name":"November 1950 storm",
     "partial":false,
-    "payout_fraction_2026":0.0,
-    "payout_fraction_as_recorded":0.0,
     "source":"requirements 12.8 / plan C8 step 7",
     "tag":"P",
     "year":1950
    }
   ],
-  "covers":{
-   "index/protected":{
+  "cover_backtests":{
+   "curve":{
+    "attach_m":2.768040474069231,
+    "burn_2026":0.010101010101010102,
+    "burn_as_recorded":0.00944413544553687,
+    "exhaust_m":3.4621375424961,
+    "paying_years_2026":[
+     {
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "paying_years_as_recorded":[
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":0.9349694091081502,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "structure":"linear",
+    "years":[
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1927
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1928
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1929
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1930
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1931
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1932
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1933
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1934
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1935
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1936
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1937
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1938
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1939
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1940
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1941
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1942
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1943
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1944
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1945
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1946
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1947
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1948
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1949
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1950
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1951
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1952
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1953
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1954
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1955
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1956
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1957
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1958
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1959
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1960
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1961
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1962
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1963
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1964
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1965
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1966
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1967
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1968
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1969
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1970
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1971
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1972
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1973
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1974
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1975
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1976
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1977
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1978
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1979
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1980
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1981
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1982
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1983
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1984
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1985
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1986
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1987
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1988
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1989
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1990
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1991
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1992
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1993
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1994
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1995
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1996
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1997
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1998
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1999
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2000
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2001
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2002
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2003
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2004
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2005
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2006
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2007
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2008
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2009
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2010
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2011
+     },
+     {
+      "payout_fraction_2026":1.0,
+      "payout_fraction_as_recorded":0.9349694091081502,
+      "year":2012
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2013
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2014
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2015
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2016
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2017
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2018
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2019
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2020
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2021
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2022
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2023
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2024
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2025
+     }
+    ]
+   },
+   "gauge":{
     "attach_m":2.166006888662145,
-    "attach_return_period_chs_central_y":5.5170416768069614,
-    "attach_return_period_gev_y":24.999999999999986,
+    "burn_2026":0.0198110633565143,
+    "burn_as_recorded":0.011076610090464373,
+    "exhaust_m":2.580081126014757,
+    "paying_years_2026":[
+     {
+      "index_m":2.239722450343824,
+      "partial":false,
+      "payout_fraction":0.1780249893182926,
+      "time_gmt":"1953-11-07 12:00",
+      "year":1953
+     },
+     {
+      "index_m":2.429968242776608,
+      "partial":false,
+      "payout_fraction":0.6374735018582717,
+      "time_gmt":"1960-09-12 18:00",
+      "year":1960
+     },
+     {
+      "index_m":2.2263775796121923,
+      "partial":false,
+      "payout_fraction":0.14579678111835176,
+      "time_gmt":"1992-12-11 14:00",
+      "year":1992
+     },
+     {
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "paying_years_as_recorded":[
+     {
+      "index_m":2.206,
+      "partial":false,
+      "payout_fraction":0.09658439895597286,
+      "time_gmt":"1960-09-12 18:00",
+      "year":1960
+     },
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "structure":"linear",
+    "years":[
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1927
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1928
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1929
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1930
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1931
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1932
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1933
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1934
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1935
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1936
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1937
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1938
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1939
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1940
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1941
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1942
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1943
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1944
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1945
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1946
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1947
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1948
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1949
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1950
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1951
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1952
+     },
+     {
+      "payout_fraction_2026":0.1780249893182926,
+      "payout_fraction_as_recorded":0.0,
+      "year":1953
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1954
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1955
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1956
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1957
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1958
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1959
+     },
+     {
+      "payout_fraction_2026":0.6374735018582717,
+      "payout_fraction_as_recorded":0.09658439895597286,
+      "year":1960
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1961
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1962
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1963
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1964
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1965
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1966
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1967
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1968
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1969
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1970
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1971
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1972
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1973
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1974
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1975
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1976
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1977
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1978
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1979
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1980
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1981
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1982
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1983
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1984
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1985
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1986
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1987
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1988
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1989
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1990
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1991
+     },
+     {
+      "payout_fraction_2026":0.14579678111835176,
+      "payout_fraction_as_recorded":0.0,
+      "year":1992
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1993
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1994
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1995
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1996
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1997
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1998
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":1999
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2000
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2001
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2002
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2003
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2004
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2005
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2006
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2007
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2008
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2009
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2010
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2011
+     },
+     {
+      "payout_fraction_2026":1.0,
+      "payout_fraction_as_recorded":1.0,
+      "year":2012
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2013
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2014
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2015
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2016
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2017
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2018
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2019
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2020
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2021
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2022
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2023
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2024
+     },
+     {
+      "payout_fraction_2026":0.0,
+      "payout_fraction_as_recorded":0.0,
+      "year":2025
+     }
+    ]
+   }
+  },
+  "cover_triggers":{
+   "curve":{
+    "attach_m":2.768040474069231,
+    "exhaust_m":3.4621375424961,
+    "frame":"CHS 13850 mean (central hazard curve, 2026 sea level)"
+   },
+   "gauge":{
+    "attach_m":2.166006888662145,
+    "exhaust_m":2.580081126014757,
+    "frame":"gauge GEV (series b, 2026 sea level)"
+   }
+  },
+  "covers":{
+   "curve/index/protected":{
+    "attach_m":2.768040474069231,
+    "attach_return_period_y":24.999999999999996,
+    "backtest_burn_2026":0.010101010101010102,
+    "backtest_burn_as_recorded":0.00944413544553687,
+    "backtest_counts":{
+     "both":0,
+     "loss_and_no_payment":0,
+     "neither":98,
+     "payment_and_no_loss":1,
+     "years":99
+    },
+    "backtest_loss_years":[],
+    "backtest_paying_years_2026":[
+     {
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":0.9349694091081502,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "case":"protected",
+    "case_words":"Farragut protected (loss begins at the wall, +14.0 ft NAVD88)",
+    "cover":"curve",
+    "exhaust_m":3.4621375424961,
+    "exhaust_return_period_y":100.00000000000004,
+    "expected_payout_fraction":0.020864259453482522,
+    "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
+    "families":{
+     "bor":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":48522.052680683504,
+      "expected_coastal_loss_usd":142719.1811389597,
+      "expected_payout_usd":100225.29293818744,
+      "limit_usd":4803683.215387667
+     },
+     "high":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":371088.66994864156,
+      "expected_coastal_loss_usd":182809.70746441412,
+      "expected_payout_usd":766506.5387155638,
+      "limit_usd":36737778.32491551
+     },
+     "low":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":39100.65395747892,
+      "expected_coastal_loss_usd":28643.068923784864,
+      "expected_payout_usd":80764.81270799815,
+      "limit_usd":3870964.741790413
+     },
+     "williams_min":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":157517.25241085025,
+      "expected_coastal_loss_usd":107900.15432086044,
+      "expected_payout_usd":325361.6014472678,
+      "limit_usd":15594207.988674173
+     }
+    },
+    "frame":"CHS 13850 mean (central hazard curve, 2026 sea level)",
+    "loss_level_m":4.2672,
+    "loss_level_return_period_y":327.4737340654551,
+    "loss_level_site":"Farragut",
+    "probabilities":{
+     "both":0.0030536800236935064,
+     "loss_and_no_payment":0.0,
+     "neither":0.96,
+     "p_loss":0.0030536800236935064,
+     "p_payment":0.04000000000000001,
+     "payment_and_no_loss":0.0369463199763065
+    },
+    "structure":"linear",
+    "variant":"index"
+   },
+   "curve/index/unprotected":{
+    "attach_m":2.768040474069231,
+    "attach_return_period_y":24.999999999999996,
+    "backtest_burn_2026":0.010101010101010102,
+    "backtest_burn_as_recorded":0.00944413544553687,
+    "backtest_counts":{
+     "both":1,
+     "loss_and_no_payment":0,
+     "neither":98,
+     "payment_and_no_loss":0,
+     "years":99
+    },
+    "backtest_loss_years":[
+     2012
+    ],
+    "backtest_paying_years_2026":[
+     {
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":0.9349694091081502,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "case":"unprotected",
+    "case_words":"Farragut unprotected (loss begins at its wetting level)",
+    "cover":"curve",
+    "exhaust_m":3.4621375424961,
+    "exhaust_return_period_y":100.00000000000004,
+    "expected_payout_fraction":0.020864259453482522,
+    "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
+    "families":{
+     "bor":{
+      "backtest_mean_modelled_loss_usd":49041.714082035454,
+      "backtest_mean_payout_usd":48522.052680683504,
+      "expected_coastal_loss_usd":257332.69460184593,
+      "expected_payout_usd":100225.29293818744,
+      "limit_usd":4803683.215387667
+     },
+     "high":{
+      "backtest_mean_modelled_loss_usd":371649.9338023045,
+      "backtest_mean_payout_usd":371088.66994864156,
+      "expected_coastal_loss_usd":801913.9833296309,
+      "expected_payout_usd":766506.5387155638,
+      "limit_usd":36737778.32491551
+     },
+     "low":{
+      "backtest_mean_modelled_loss_usd":39262.18963325682,
+      "backtest_mean_payout_usd":39100.65395747892,
+      "expected_coastal_loss_usd":98955.69775482736,
+      "expected_payout_usd":80764.81270799815,
+      "limit_usd":3870964.741790413
+     },
+     "williams_min":{
+      "backtest_mean_modelled_loss_usd":157911.12178184176,
+      "backtest_mean_payout_usd":157517.25241085025,
+      "expected_coastal_loss_usd":381716.32082807826,
+      "expected_payout_usd":325361.6014472678,
+      "limit_usd":15594207.988674173
+     }
+    },
+    "frame":"CHS 13850 mean (central hazard curve, 2026 sea level)",
+    "loss_level_m":2.888000000000001,
+    "loss_level_return_period_y":32.69933504554169,
+    "loss_level_site":"Farragut",
+    "probabilities":{
+     "both":0.03058166163340201,
+     "loss_and_no_payment":0.0,
+     "neither":0.96,
+     "p_loss":0.03058166163340201,
+     "p_payment":0.04000000000000001,
+     "payment_and_no_loss":0.009418338366597997
+    },
+    "structure":"linear",
+    "variant":"index"
+   },
+   "curve/loss_aligned/protected":{
+    "attach_m":4.2672,
+    "attach_return_period_y":327.4737340654551,
+    "backtest_burn_2026":0.0,
+    "backtest_burn_as_recorded":0.0,
+    "backtest_counts":{
+     "both":0,
+     "loss_and_no_payment":0,
+     "neither":99,
+     "payment_and_no_loss":0,
+     "years":99
+    },
+    "backtest_loss_years":[],
+    "backtest_paying_years_2026":[],
+    "backtest_paying_years_as_recorded":[],
+    "case":"protected",
+    "case_words":"Farragut protected (loss begins at the wall, +14.0 ft NAVD88)",
+    "cover":"curve",
+    "exhaust_m":null,
+    "exhaust_return_period_y":null,
+    "expected_payout_fraction":0.0030536800236935064,
+    "expected_payout_method":"exceedance at the attachment (step)",
+    "families":{
+     "bor":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":0.0,
+      "expected_coastal_loss_usd":142719.1811389597,
+      "expected_payout_usd":14668.911474981109,
+      "limit_usd":4803683.215387667
+     },
+     "high":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":0.0,
+      "expected_coastal_loss_usd":182809.70746441412,
+      "expected_payout_usd":112185.41978567479,
+      "limit_usd":36737778.32491551
+     },
+     "low":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":0.0,
+      "expected_coastal_loss_usd":28643.068923784864,
+      "expected_payout_usd":11820.687704427275,
+      "limit_usd":3870964.741790413
+     },
+     "williams_min":{
+      "backtest_mean_modelled_loss_usd":0.0,
+      "backtest_mean_payout_usd":0.0,
+      "expected_coastal_loss_usd":107900.15432086044,
+      "expected_payout_usd":47619.72142033601,
+      "limit_usd":15594207.988674173
+     }
+    },
+    "frame":"CHS 13850 mean (central hazard curve, 2026 sea level)",
+    "loss_level_m":4.2672,
+    "loss_level_return_period_y":327.4737340654551,
+    "loss_level_site":"Farragut",
+    "probabilities":{
+     "both":0.0030536800236935064,
+     "loss_and_no_payment":0.0,
+     "neither":0.9969463199763064,
+     "p_loss":0.0030536800236935064,
+     "p_payment":0.0030536800236935064,
+     "payment_and_no_loss":0.0
+    },
+    "structure":"step",
+    "variant":"loss_aligned"
+   },
+   "curve/loss_aligned/unprotected":{
+    "attach_m":2.888000000000001,
+    "attach_return_period_y":32.69933504554169,
+    "backtest_burn_2026":0.010101010101010102,
+    "backtest_burn_as_recorded":0.00930688893849968,
+    "backtest_counts":{
+     "both":1,
+     "loss_and_no_payment":0,
+     "neither":98,
+     "payment_and_no_loss":0,
+     "years":99
+    },
+    "backtest_loss_years":[
+     2012
+    ],
+    "backtest_paying_years_2026":[
+     {
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":0.9213820049114683,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "case":"unprotected",
+    "case_words":"Farragut unprotected (loss begins at its wetting level)",
+    "cover":"curve",
+    "exhaust_m":3.4621375424961,
+    "exhaust_return_period_y":100.00000000000004,
+    "expected_payout_fraction":0.01789396535184754,
+    "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
+    "families":{
+     "bor":{
+      "backtest_mean_modelled_loss_usd":49041.714082035454,
+      "backtest_mean_payout_usd":48522.052680683504,
+      "expected_coastal_loss_usd":257332.69460184593,
+      "expected_payout_usd":85956.94101739848,
+      "limit_usd":4803683.215387667
+     },
+     "high":{
+      "backtest_mean_modelled_loss_usd":371649.9338023045,
+      "backtest_mean_payout_usd":371088.66994864156,
+      "expected_coastal_loss_usd":801913.9833296309,
+      "expected_payout_usd":657384.5324498937,
+      "limit_usd":36737778.32491551
+     },
+     "low":{
+      "backtest_mean_modelled_loss_usd":39262.18963325682,
+      "backtest_mean_payout_usd":39100.65395747892,
+      "expected_coastal_loss_usd":98955.69775482736,
+      "expected_payout_usd":69266.9089678211,
+      "limit_usd":3870964.741790413
+     },
+     "williams_min":{
+      "backtest_mean_modelled_loss_usd":157911.12178184176,
+      "backtest_mean_payout_usd":157517.25241085025,
+      "expected_coastal_loss_usd":381716.32082807826,
+      "expected_payout_usd":279042.2174388397,
+      "limit_usd":15594207.988674173
+     }
+    },
+    "frame":"CHS 13850 mean (central hazard curve, 2026 sea level)",
+    "loss_level_m":2.888000000000001,
+    "loss_level_return_period_y":32.69933504554169,
+    "loss_level_site":"Farragut",
+    "probabilities":{
+     "both":0.03058166163340201,
+     "loss_and_no_payment":0.0,
+     "neither":0.969418338366598,
+     "p_loss":0.03058166163340201,
+     "p_payment":0.03058166163340201,
+     "payment_and_no_loss":0.0
+    },
+    "structure":"linear",
+    "variant":"loss_aligned"
+   },
+   "gauge/index/protected":{
+    "attach_m":2.166006888662145,
+    "attach_return_period_y":24.999999999999986,
     "backtest_burn_2026":0.0198110633565143,
     "backtest_burn_as_recorded":0.011076610090464373,
     "backtest_counts":{
@@ -1408,83 +2656,107 @@
      "years":99
     },
     "backtest_loss_years":[],
-    "backtest_paying_years":[
+    "backtest_paying_years_2026":[
      {
-      "fraction":0.1780249893182926,
+      "index_m":2.239722450343824,
+      "partial":false,
+      "payout_fraction":0.1780249893182926,
       "time_gmt":"1953-11-07 12:00",
       "year":1953
      },
      {
-      "fraction":0.6374735018582717,
+      "index_m":2.429968242776608,
+      "partial":false,
+      "payout_fraction":0.6374735018582717,
       "time_gmt":"1960-09-12 18:00",
       "year":1960
      },
      {
-      "fraction":0.14579678111835176,
+      "index_m":2.2263775796121923,
+      "partial":false,
+      "payout_fraction":0.14579678111835176,
       "time_gmt":"1992-12-11 14:00",
       "year":1992
      },
      {
-      "fraction":1.0,
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":2.206,
+      "partial":false,
+      "payout_fraction":0.09658439895597286,
+      "time_gmt":"1960-09-12 18:00",
+      "year":1960
+     },
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":1.0,
       "time_gmt":"2012-10-30 01:00",
       "year":2012
      }
     ],
     "case":"protected",
     "case_words":"Farragut protected (loss begins at the wall, +14.0 ft NAVD88)",
-    "central_curve":{
-     "both":0.0030536800236935064,
-     "expected_payout_fraction":0.11087404459529171,
-     "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
-     "loss_and_no_payment":0.0,
-     "neither":0.8187434392232543,
-     "p_loss":0.0030536800236935064,
-     "p_payment":0.1812565607767457,
-     "payment_and_no_loss":0.1782028807530522
-    },
-    "cover":"index",
+    "cover":"gauge",
     "exhaust_m":2.580081126014757,
+    "exhaust_return_period_y":99.99999999999999,
+    "expected_payout_fraction":0.021170070747737735,
+    "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
     "families":{
      "bor":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":95166.07252466939,
-      "expected_coastal_loss_central_usd":142720.0,
-      "expected_payout_central_usd":532603.7870445465,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":101694.31351947719,
       "limit_usd":4803683.215387667
      },
      "high":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":727814.4539724791,
-      "expected_coastal_loss_central_usd":182810.0,
-      "expected_payout_central_usd":4073266.072328624,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":777741.3662531674,
       "limit_usd":36737778.32491551
      },
      "low":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":76687.92775044289,
-      "expected_coastal_loss_central_usd":28643.1,
-      "expected_payout_central_usd":429189.5174080721,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":81948.59744570138,
       "limit_usd":3870964.741790413
      },
      "williams_min":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":308937.8424582855,
-      "expected_coastal_loss_central_usd":107900.0,
-      "expected_payout_central_usd":1728992.9119645145,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":330130.48637516925,
       "limit_usd":15594207.988674173
      }
     },
-    "gev_2026_expected_payout_fraction":0.021170070747737735,
+    "frame":"gauge GEV (series b, 2026 sea level)",
     "loss_level_m":4.2672,
-    "loss_level_return_period_chs_central_y":327.4737340654551,
-    "loss_level_return_period_gev_y":4516.990403948293,
+    "loss_level_return_period_y":4516.990403948293,
     "loss_level_site":"Farragut",
-    "structure":"linear"
+    "probabilities":{
+     "both":0.00022138634590100124,
+     "loss_and_no_payment":0.0,
+     "neither":0.96,
+     "p_loss":0.00022138634590100124,
+     "p_payment":0.04000000000000002,
+     "payment_and_no_loss":0.03977861365409902
+    },
+    "structure":"linear",
+    "variant":"index"
    },
-   "index/unprotected":{
+   "gauge/index/unprotected":{
     "attach_m":2.166006888662145,
-    "attach_return_period_chs_central_y":5.5170416768069614,
-    "attach_return_period_gev_y":24.999999999999986,
+    "attach_return_period_y":24.999999999999986,
     "backtest_burn_2026":0.0198110633565143,
     "backtest_burn_as_recorded":0.011076610090464373,
     "backtest_counts":{
@@ -1497,83 +2769,107 @@
     "backtest_loss_years":[
      2012
     ],
-    "backtest_paying_years":[
+    "backtest_paying_years_2026":[
      {
-      "fraction":0.1780249893182926,
+      "index_m":2.239722450343824,
+      "partial":false,
+      "payout_fraction":0.1780249893182926,
       "time_gmt":"1953-11-07 12:00",
       "year":1953
      },
      {
-      "fraction":0.6374735018582717,
+      "index_m":2.429968242776608,
+      "partial":false,
+      "payout_fraction":0.6374735018582717,
       "time_gmt":"1960-09-12 18:00",
       "year":1960
      },
      {
-      "fraction":0.14579678111835176,
+      "index_m":2.2263775796121923,
+      "partial":false,
+      "payout_fraction":0.14579678111835176,
       "time_gmt":"1992-12-11 14:00",
       "year":1992
      },
      {
-      "fraction":1.0,
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":2.206,
+      "partial":false,
+      "payout_fraction":0.09658439895597286,
+      "time_gmt":"1960-09-12 18:00",
+      "year":1960
+     },
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":1.0,
       "time_gmt":"2012-10-30 01:00",
       "year":2012
      }
     ],
     "case":"unprotected",
     "case_words":"Farragut unprotected (loss begins at its wetting level)",
-    "central_curve":{
-     "both":0.03058166163340201,
-     "expected_payout_fraction":0.11087404459529171,
-     "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
-     "loss_and_no_payment":0.0,
-     "neither":0.8187434392232543,
-     "p_loss":0.03058166163340201,
-     "p_payment":0.1812565607767457,
-     "payment_and_no_loss":0.1506748991433437
-    },
-    "cover":"index",
+    "cover":"gauge",
     "exhaust_m":2.580081126014757,
+    "exhaust_return_period_y":99.99999999999999,
+    "expected_payout_fraction":0.021170070747737735,
+    "expected_payout_method":"mean exceedance between attachment and exhaustion, trapezoid on 4001 levels",
     "families":{
      "bor":{
       "backtest_mean_modelled_loss_usd":49041.714082035454,
       "backtest_mean_payout_usd":95166.07252466939,
-      "expected_coastal_loss_central_usd":257335.0,
-      "expected_payout_central_usd":532603.7870445465,
+      "expected_coastal_loss_usd":7565.44024721301,
+      "expected_payout_usd":101694.31351947719,
       "limit_usd":4803683.215387667
      },
      "high":{
       "backtest_mean_modelled_loss_usd":371649.9338023045,
       "backtest_mean_payout_usd":727814.4539724791,
-      "expected_coastal_loss_central_usd":801923.0,
-      "expected_payout_central_usd":4073266.072328624,
+      "expected_coastal_loss_usd":85251.73275253421,
+      "expected_payout_usd":777741.3662531674,
       "limit_usd":36737778.32491551
      },
      "low":{
       "backtest_mean_modelled_loss_usd":39262.18963325682,
       "backtest_mean_payout_usd":76687.92775044289,
-      "expected_coastal_loss_central_usd":98956.7,
-      "expected_payout_central_usd":429189.5174080721,
+      "expected_coastal_loss_usd":8681.901740177498,
+      "expected_payout_usd":81948.59744570138,
       "limit_usd":3870964.741790413
      },
      "williams_min":{
       "backtest_mean_modelled_loss_usd":157911.12178184176,
       "backtest_mean_payout_usd":308937.8424582855,
-      "expected_coastal_loss_central_usd":381720.0,
-      "expected_payout_central_usd":1728992.9119645145,
+      "expected_coastal_loss_usd":35729.71681787477,
+      "expected_payout_usd":330130.48637516925,
       "limit_usd":15594207.988674173
      }
     },
-    "gev_2026_expected_payout_fraction":0.021170070747737735,
+    "frame":"gauge GEV (series b, 2026 sea level)",
     "loss_level_m":2.888000000000001,
-    "loss_level_return_period_chs_central_y":32.69933504554169,
-    "loss_level_return_period_gev_y":240.2103205189702,
+    "loss_level_return_period_y":240.2103205189702,
     "loss_level_site":"Farragut",
-    "structure":"linear"
+    "probabilities":{
+     "both":0.004163018465815779,
+     "loss_and_no_payment":0.0,
+     "neither":0.96,
+     "p_loss":0.004163018465815779,
+     "p_payment":0.04000000000000002,
+     "payment_and_no_loss":0.03583698153418424
+    },
+    "structure":"linear",
+    "variant":"index"
    },
-   "loss_aligned/protected":{
+   "gauge/loss_aligned/protected":{
     "attach_m":4.2672,
-    "attach_return_period_chs_central_y":327.4737340654551,
-    "attach_return_period_gev_y":4516.990403948293,
+    "attach_return_period_y":4516.990403948293,
     "backtest_burn_2026":0.0,
     "backtest_burn_as_recorded":0.0,
     "backtest_counts":{
@@ -1584,62 +2880,63 @@
      "years":99
     },
     "backtest_loss_years":[],
-    "backtest_paying_years":[],
+    "backtest_paying_years_2026":[],
+    "backtest_paying_years_as_recorded":[],
     "case":"protected",
     "case_words":"Farragut protected (loss begins at the wall, +14.0 ft NAVD88)",
-    "central_curve":{
-     "both":0.0030536800236935064,
-     "expected_payout_fraction":0.0030536800236935064,
-     "expected_payout_method":"exceedance at the attachment (step)",
-     "loss_and_no_payment":0.0,
-     "neither":0.9969463199763064,
-     "p_loss":0.0030536800236935064,
-     "p_payment":0.0030536800236935064,
-     "payment_and_no_loss":0.0
-    },
-    "cover":"loss_aligned",
+    "cover":"gauge",
     "exhaust_m":null,
+    "exhaust_return_period_y":null,
+    "expected_payout_fraction":0.00022138634590100124,
+    "expected_payout_method":"exceedance at the attachment (step)",
     "families":{
      "bor":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":0.0,
-      "expected_coastal_loss_central_usd":142720.0,
-      "expected_payout_central_usd":14668.911474981109,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":1063.4698739206478,
       "limit_usd":4803683.215387667
      },
      "high":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":0.0,
-      "expected_coastal_loss_central_usd":182810.0,
-      "expected_payout_central_usd":112185.41978567479,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":8133.242499874052,
       "limit_usd":36737778.32491551
      },
      "low":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":0.0,
-      "expected_coastal_loss_central_usd":28643.1,
-      "expected_payout_central_usd":11820.687704427275,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":856.9787392965923,
       "limit_usd":3870964.741790413
      },
      "williams_min":{
       "backtest_mean_modelled_loss_usd":0.0,
       "backtest_mean_payout_usd":0.0,
-      "expected_coastal_loss_central_usd":107900.0,
-      "expected_payout_central_usd":47619.72142033601,
+      "expected_coastal_loss_usd":0.0,
+      "expected_payout_usd":3452.344723832777,
       "limit_usd":15594207.988674173
      }
     },
-    "gev_2026_expected_payout_fraction":0.00022138634590100124,
+    "frame":"gauge GEV (series b, 2026 sea level)",
     "loss_level_m":4.2672,
-    "loss_level_return_period_chs_central_y":327.4737340654551,
-    "loss_level_return_period_gev_y":4516.990403948293,
+    "loss_level_return_period_y":4516.990403948293,
     "loss_level_site":"Farragut",
-    "structure":"step"
+    "probabilities":{
+     "both":0.00022138634590100124,
+     "loss_and_no_payment":0.0,
+     "neither":0.999778613654099,
+     "p_loss":0.00022138634590100124,
+     "p_payment":0.00022138634590100124,
+     "payment_and_no_loss":0.0
+    },
+    "structure":"step",
+    "variant":"loss_aligned"
    },
-   "loss_aligned/unprotected":{
+   "gauge/loss_aligned/unprotected":{
     "attach_m":2.888000000000001,
-    "attach_return_period_chs_central_y":32.69933504554169,
-    "attach_return_period_gev_y":240.2103205189702,
+    "attach_return_period_y":240.2103205189702,
     "backtest_burn_2026":0.010101010101010102,
     "backtest_burn_as_recorded":0.010101010101010102,
     "backtest_counts":{
@@ -1652,64 +2949,274 @@
     "backtest_loss_years":[
      2012
     ],
-    "backtest_paying_years":[
+    "backtest_paying_years_2026":[
      {
-      "fraction":1.0,
+      "index_m":3.4645084151344316,
+      "partial":false,
+      "payout_fraction":1.0,
+      "time_gmt":"2012-10-30 01:00",
+      "year":2012
+     }
+    ],
+    "backtest_paying_years_as_recorded":[
+     {
+      "index_m":3.417,
+      "partial":false,
+      "payout_fraction":1.0,
       "time_gmt":"2012-10-30 01:00",
       "year":2012
      }
     ],
     "case":"unprotected",
     "case_words":"Farragut unprotected (loss begins at its wetting level)",
-    "central_curve":{
-     "both":0.03058166163340201,
-     "expected_payout_fraction":0.03058166163340201,
-     "expected_payout_method":"exceedance at the attachment (step)",
-     "loss_and_no_payment":0.0,
-     "neither":0.969418338366598,
-     "p_loss":0.03058166163340201,
-     "p_payment":0.03058166163340201,
-     "payment_and_no_loss":0.0
-    },
-    "cover":"loss_aligned",
+    "cover":"gauge",
     "exhaust_m":null,
+    "exhaust_return_period_y":null,
+    "expected_payout_fraction":0.004163018465815779,
+    "expected_payout_method":"exceedance at the attachment (step)",
     "families":{
      "bor":{
       "backtest_mean_modelled_loss_usd":49041.714082035454,
       "backtest_mean_payout_usd":48522.052680683504,
-      "expected_coastal_loss_central_usd":257335.0,
-      "expected_payout_central_usd":146904.6146870382,
+      "expected_coastal_loss_usd":7565.44024721301,
+      "expected_payout_usd":19997.82192958817,
       "limit_usd":4803683.215387667
      },
      "high":{
       "backtest_mean_modelled_loss_usd":371649.9338023045,
       "backtest_mean_payout_usd":371088.66994864156,
-      "expected_coastal_loss_central_usd":801923.0,
-      "expected_payout_central_usd":1123502.3058954969,
+      "expected_coastal_loss_usd":85251.73275253421,
+      "expected_payout_usd":152940.04955966998,
       "limit_usd":36737778.32491551
      },
      "low":{
       "backtest_mean_modelled_loss_usd":39262.18963325682,
       "backtest_mean_payout_usd":39100.65395747892,
-      "expected_coastal_loss_central_usd":98956.7,
-      "expected_payout_central_usd":118380.53392826379,
+      "expected_coastal_loss_usd":8681.901740177498,
+      "expected_payout_usd":16114.897700595298,
       "limit_usd":3870964.741790413
      },
      "williams_min":{
       "backtest_mean_modelled_loss_usd":157911.12178184176,
       "backtest_mean_payout_usd":157517.25241085025,
-      "expected_coastal_loss_central_usd":381720.0,
-      "expected_payout_central_usd":476896.7921505281,
+      "expected_coastal_loss_usd":35729.71681787477,
+      "expected_payout_usd":64918.97581662252,
       "limit_usd":15594207.988674173
      }
     },
-    "gev_2026_expected_payout_fraction":0.004163018465815779,
+    "frame":"gauge GEV (series b, 2026 sea level)",
     "loss_level_m":2.888000000000001,
-    "loss_level_return_period_chs_central_y":32.69933504554169,
-    "loss_level_return_period_gev_y":240.2103205189702,
+    "loss_level_return_period_y":240.2103205189702,
     "loss_level_site":"Farragut",
-    "structure":"step"
+    "probabilities":{
+     "both":0.004163018465815779,
+     "loss_and_no_payment":0.0,
+     "neither":0.9958369815341842,
+     "p_loss":0.004163018465815779,
+     "p_payment":0.004163018465815779,
+     "payment_and_no_loss":0.0
+    },
+    "structure":"step",
+    "variant":"loss_aligned"
    }
+  },
+  "expected_loss_hazard_curve_vs_c6":{
+   "protected":{
+    "bor":{
+     "c6_usd":142720.0,
+     "here_usd":142719.1811389597
+    },
+    "high":{
+     "c6_usd":182810.0,
+     "here_usd":182809.70746441412
+    },
+    "low":{
+     "c6_usd":28643.1,
+     "here_usd":28643.068923784864
+    },
+    "williams_min":{
+     "c6_usd":107900.0,
+     "here_usd":107900.15432086044
+    }
+   },
+   "unprotected":{
+    "bor":{
+     "c6_usd":257335.0,
+     "here_usd":257332.69460184593
+    },
+    "high":{
+     "c6_usd":801923.0,
+     "here_usd":801913.9833296309
+    },
+    "low":{
+     "c6_usd":98956.7,
+     "here_usd":98955.69775482736
+    },
+    "williams_min":{
+     "c6_usd":381720.0,
+     "here_usd":381716.32082807826
+    }
+   }
+  },
+  "finding":{
+   "context":{
+    "battery_lat_lon":[
+     40.7006,
+     -74.0142
+    ],
+    "central_save_point":"13850",
+    "nearest_save_point_to_battery":"13850",
+    "rows":[
+     {
+      "curve":"CHS 13850 mean (central)",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.7212884765299585,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":-0.602033585407086,
+      "level_m":2.768040474069231,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"NOAA CO-OPS published GEV, The Battery",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.046640002460727636,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":0.07261488866214494,
+      "level_m":2.093392,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"CHS 13898 mean (East River, 3.7 km north)",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.7235404089402122,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":-0.6042855178173396,
+      "level_m":2.7702924064794847,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"CHS 11781 mean (Upper Bay near the Narrows)",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.739520269560153,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":-0.6202653784372805,
+      "level_m":2.7862722670994255,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"CHS 3567 mean (East River at the site)",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.7126373046816248,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":-0.5933824135587522,
+      "level_m":2.7593893022208973,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"CHS 4197 mean (East River at the site)",
+      "gev_as_recorded_m":2.0467519975392725,
+      "gev_as_recorded_minus_curve_m":-0.7079137621819314,
+      "gev_at_2026_m":2.166006888662145,
+      "gev_at_2026_minus_curve_m":-0.5886588710590588,
+      "level_m":2.754665759721204,
+      "return_period_y":25.0
+     },
+     {
+      "curve":"CHS 13850 mean (central)",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-1.0244761014833657,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":-0.8820564164813427,
+      "level_m":3.4621375424961,
+      "return_period_y":100.0
+     },
+     {
+      "curve":"NOAA CO-OPS published GEV, The Battery",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-0.055018558987266264,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":0.08740112601475669,
+      "level_m":2.4926800000000005,
+      "return_period_y":100.0
+     },
+     {
+      "curve":"CHS 13898 mean (East River, 3.7 km north)",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-1.0024521675188791,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":-0.8600324825168562,
+      "level_m":3.4401136085316133,
+      "return_period_y":100.0
+     },
+     {
+      "curve":"CHS 11781 mean (Upper Bay near the Narrows)",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-1.0554163263590497,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":-0.9129966413570267,
+      "level_m":3.493077767371784,
+      "return_period_y":100.0
+     },
+     {
+      "curve":"CHS 3567 mean (East River at the site)",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-1.0113212766824526,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":-0.8689015916804297,
+      "level_m":3.448982717695187,
+      "return_period_y":100.0
+     },
+     {
+      "curve":"CHS 4197 mean (East River at the site)",
+      "gev_as_recorded_m":2.437661441012734,
+      "gev_as_recorded_minus_curve_m":-1.0040219152088459,
+      "gev_at_2026_m":2.580081126014757,
+      "gev_at_2026_minus_curve_m":-0.8616022302068229,
+      "level_m":3.44168335622158,
+      "return_period_y":100.0
+     }
+    ],
+    "save_point_distance_to_battery_km":{
+     "11781":8.799777513987973,
+     "13850":3.306702808599117,
+     "13898":5.937947394637634,
+     "3567":3.3733079541080575,
+     "4197":3.3181604916619487
+    },
+    "sea_level_shift_m":0.1
+   },
+   "levels":{
+    "100":{
+     "curve_level_on_gauge_y":955.3142432603644,
+     "curve_m":3.4621375424961,
+     "gauge_level_on_curve_y":16.02011319083194,
+     "gauge_m":2.580081126014757,
+     "gauge_minus_curve_m":-0.8820564164813427
+    },
+    "25":{
+     "curve_level_on_gauge_y":173.02419355817315,
+     "curve_m":2.768040474069231,
+     "gauge_level_on_curve_y":5.5170416768069614,
+     "gauge_m":2.166006888662145,
+     "gauge_minus_curve_m":-0.602033585407086
+    }
+   },
+   "loss_levels":{
+    "protected":{
+     "level_m":4.2672,
+     "on_curve_y":327.4737340654551,
+     "on_gauge_y":4516.990403948293,
+     "site":"Farragut"
+    },
+    "unprotected":{
+     "level_m":2.888000000000001,
+     "on_curve_y":32.69933504554169,
+     "on_gauge_y":240.2103205189702,
+     "site":"Farragut"
+    }
+   },
+   "protected_note":"the protected loss level lies far beyond the gauge record: the gauge fit cannot be trusted there",
+   "sentence":"A 99-year gauge record and a surge model of synthetic storms disagree about how often these levels are reached at this site, so a cover's price depends on which is believed."
   },
   "limit":{
    "protected":{
@@ -1806,77 +3313,121 @@
    }
   },
   "named_storm":{
-   "paying_years_2026":{
-    "burn_with_condition":0.016540136382406787,
-    "burn_without_condition":0.0198110633565143,
-    "years":[
-     {
-      "index_m":2.239722450343824,
-      "kind":"not classed",
-      "partial":false,
-      "payout_fraction":0.1780249893182926,
-      "removed_by_named_storm_condition":true,
-      "storm":"",
-      "time_gmt":"1953-11-07 12:00",
-      "year":1953
-     },
-     {
-      "index_m":2.429968242776608,
-      "kind":"tropical cyclone",
-      "partial":false,
-      "payout_fraction":0.6374735018582717,
-      "removed_by_named_storm_condition":false,
-      "storm":"Donna",
-      "time_gmt":"1960-09-12 18:00",
-      "year":1960
-     },
-     {
-      "index_m":2.2263775796121923,
-      "kind":"extratropical",
-      "partial":false,
-      "payout_fraction":0.14579678111835176,
-      "removed_by_named_storm_condition":true,
-      "storm":"December 1992 nor'easter",
-      "time_gmt":"1992-12-11 14:00",
-      "year":1992
-     },
-     {
-      "index_m":3.4645084151344316,
-      "kind":"tropical cyclone",
-      "partial":false,
-      "payout_fraction":1.0,
-      "removed_by_named_storm_condition":false,
-      "storm":"Sandy",
-      "time_gmt":"2012-10-30 01:00",
-      "year":2012
-     }
-    ]
+   "curve":{
+    "paying_years_2026":{
+     "burn_with_condition":0.010101010101010102,
+     "burn_without_condition":0.010101010101010102,
+     "removed_years":[],
+     "rule":"classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years":[],
+     "years":[
+      {
+       "index_m":3.4645084151344316,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":1.0,
+       "storm":"Sandy",
+       "time_gmt":"2012-10-30 01:00",
+       "year":2012
+      }
+     ]
+    },
+    "paying_years_as_recorded":{
+     "burn_with_condition":0.00944413544553687,
+     "burn_without_condition":0.00944413544553687,
+     "removed_years":[],
+     "rule":"classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years":[],
+     "years":[
+      {
+       "index_m":3.417,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":0.9349694091081502,
+       "storm":"Sandy",
+       "time_gmt":"2012-10-30 01:00",
+       "year":2012
+      }
+     ]
+    }
    },
-   "paying_years_as_recorded":{
-    "burn_with_condition":0.011076610090464373,
-    "burn_without_condition":0.011076610090464373,
-    "years":[
-     {
-      "index_m":2.206,
-      "kind":"tropical cyclone",
-      "partial":false,
-      "payout_fraction":0.09658439895597286,
-      "removed_by_named_storm_condition":false,
-      "storm":"Donna",
-      "time_gmt":"1960-09-12 18:00",
-      "year":1960
-     },
-     {
-      "index_m":3.417,
-      "kind":"tropical cyclone",
-      "partial":false,
-      "payout_fraction":1.0,
-      "removed_by_named_storm_condition":false,
-      "storm":"Sandy",
-      "time_gmt":"2012-10-30 01:00",
-      "year":2012
-     }
-    ]
+   "gauge":{
+    "paying_years_2026":{
+     "burn_with_condition":0.018338368597743075,
+     "burn_without_condition":0.0198110633565143,
+     "removed_years":[
+      1992
+     ],
+     "rule":"classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years":[
+      1953
+     ],
+     "years":[
+      {
+       "index_m":2.239722450343824,
+       "kind":"unknown (not classed)",
+       "partial":false,
+       "payout_fraction":0.1780249893182926,
+       "storm":"",
+       "time_gmt":"1953-11-07 12:00",
+       "year":1953
+      },
+      {
+       "index_m":2.429968242776608,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":0.6374735018582717,
+       "storm":"Donna",
+       "time_gmt":"1960-09-12 18:00",
+       "year":1960
+      },
+      {
+       "index_m":2.2263775796121923,
+       "kind":"extratropical",
+       "partial":false,
+       "payout_fraction":0.14579678111835176,
+       "storm":"December 1992 nor'easter",
+       "time_gmt":"1992-12-11 14:00",
+       "year":1992
+      },
+      {
+       "index_m":3.4645084151344316,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":1.0,
+       "storm":"Sandy",
+       "time_gmt":"2012-10-30 01:00",
+       "year":2012
+      }
+     ]
+    },
+    "paying_years_as_recorded":{
+     "burn_with_condition":0.011076610090464373,
+     "burn_without_condition":0.011076610090464373,
+     "removed_years":[],
+     "rule":"classed extratropical years removed; unknown (not classed) years kept and listed",
+     "unknown_years":[],
+     "years":[
+      {
+       "index_m":2.206,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":0.09658439895597286,
+       "storm":"Donna",
+       "time_gmt":"1960-09-12 18:00",
+       "year":1960
+      },
+      {
+       "index_m":3.417,
+       "kind":"tropical cyclone",
+       "partial":false,
+       "payout_fraction":1.0,
+       "storm":"Sandy",
+       "time_gmt":"2012-10-30 01:00",
+       "year":2012
+      }
+     ]
+    }
    }
   },
   "record":{
@@ -2155,5 +3706,5 @@
  },
  "transfer_function":"transfer function: SFINCS ladder (9 of 9 rungs: 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5 m)",
  "verdict":"not judged",
- "verdict_text":"not judged (pass rule, back-test reproducible: pass; record since 1920: not judged)"
+ "verdict_text":"not judged: pass rule (back-test reproducible) pass; record since 1920 not judged"
 }

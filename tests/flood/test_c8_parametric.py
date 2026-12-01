@@ -272,3 +272,70 @@ def test_basis_counts_over_years():
         "neither": 1,
         "years": 4,
     }
+
+
+# --- revision of 1 Dec 2026: two covers, each judged in one frame ---------------------------------
+
+
+def test_expected_value_of_one_above_a_level_is_its_exceedance():
+    e = pm.expected_value(curve(), lambda z: np.where(np.asarray(z) >= 2.0, 1.0, 0.0), 2.0, 1000.0)
+    assert e == pytest.approx(0.1, rel=1e-3)
+
+
+def test_expected_value_holds_years_beyond_the_cap_at_the_cap():
+    # f = level - 3 above 3 m: inside the cap the integral, beyond it 1/1000 x f(level(1000))
+    e = pm.expected_value(curve(), lambda z: np.maximum(np.asarray(z) - 3.0, 0.0), 3.0, 1000.0)
+    tail = 1.0 / 1000.0 * 1.0
+    assert tail < e < 0.01
+
+
+def test_expected_value_works_on_a_gev_fit():
+    fit = pm.GevFit(-0.1, 1.3, 0.2, 99)
+    e = pm.expected_value(fit, lambda z: np.ones_like(np.asarray(z, float)), fit.level(25.0), 1e6)
+    assert e == pytest.approx(1 / 25.0, rel=1e-3)
+
+
+def test_backtest_cover_lists_paying_years_for_any_trigger():
+    rows = [
+        {
+            "year": 2000,
+            "max_m": 1.0,
+            "max_time_gmt": "2000-01-01 00:00",
+            "index_2026_m": 1.1,
+            "partial": False,
+        },
+        {
+            "year": 2001,
+            "max_m": 2.4,
+            "max_time_gmt": "2001-10-01 00:00",
+            "index_2026_m": 2.5,
+            "partial": True,
+        },
+        {
+            "year": 2002,
+            "max_m": 3.0,
+            "max_time_gmt": "2002-12-01 00:00",
+            "index_2026_m": 3.1,
+            "partial": False,
+        },
+    ]
+    bt = pm.backtest_cover(rows, 2.0, 3.0)
+    assert [p["year"] for p in bt["paying_years_2026"]] == [2001, 2002]
+    assert [p["year"] for p in bt["paying_years_as_recorded"]] == [2001, 2002]
+    assert bt["burn_2026"] == pytest.approx((0.5 + 1.0) / 3)
+    assert bt["burn_as_recorded"] == pytest.approx((0.4 + 1.0) / 3)
+
+
+def test_named_storm_condition_removes_only_classed_extratropical_years():
+    paying = [
+        {"year": 1953, "time_gmt": "1953-11-07 12:00", "payout_fraction": 0.2},
+        {"year": 1992, "time_gmt": "1992-12-11 14:00", "payout_fraction": 0.1},
+        {"year": 2012, "time_gmt": "2012-10-30 01:00", "payout_fraction": 1.0},
+    ]
+    out = pm.named_storm_effect(paying, 10)
+    kinds = {y["year"]: y["kind"] for y in out["years"]}
+    assert kinds == {1953: "unknown (not classed)", 1992: "extratropical", 2012: "tropical cyclone"}
+    assert out["removed_years"] == [1992]
+    assert out["unknown_years"] == [1953]
+    assert out["burn_without_condition"] == pytest.approx(0.13)
+    assert out["burn_with_condition"] == pytest.approx(0.12)
