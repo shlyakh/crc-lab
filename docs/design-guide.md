@@ -34,6 +34,9 @@ The one place colours, type, spacing and radii are defined.
   Charts follow the `dataviz` skill.
 - Type: Inter, loaded by `tokens.css`, fallback Helvetica Neue and Arial. Numbers in tables and tiles use
   `font-variant-numeric: tabular-nums`.
+- Two type scales. The reading scale `--t-xs`…`--t-xxl` (12 / 13 / 15 / 18 / 24 / 34 px, body 15 px) is for redesigned
+  pages; the dense scale `--f-*` (body 13 px) stays on the map pages and on pages not yet redesigned. A page uses one
+  scale, never both.
 
 ## 3. Header: `site/shared/site-header.js` and `site-header.css`
 
@@ -57,32 +60,52 @@ Every page has the same header. A page writes only this, right after `<body>`:
 - Do not add a second header, a brand block or a per-page nav. In-page navigation (`.jump`, tab bars) sits below the
   header and is the page's own.
 
-## 4. Writing on the page
+## 4. Analyse pages
+
+The pattern, first built for Brooklyn flood (`site/flood/analyse/`) and the one to copy for other projects:
+
+- Layout: the area and a ranked list on the left, the map in the middle, the chosen asset and its inputs on the right.
+  Below 1100 px the asset panel goes under the map; below 760 px one column: map, asset, list.
+- Above the panes, one band: the question as the heading, one sentence on the area and how to use the page, three area
+  figures at most.
+- It opens in a working state, on the asset the project's main page asks about, never empty.
+- Data: a generator in the project's package (`flood_lab.page_analyse`) writes JSON under `site/<project>/data/`
+  from the project's committed outputs. The page types no number. The calculations the page does itself (here: loss
+  scaled by the value entered; break-even = avoided loss x annuity factor) are named in the page's comment, in the
+  generator's docstring and on screen.
+- The generator writes a `reference` value that the tests and the smoke test reproduce through the page (here: the
+  loss page's break-even for Hudson Avenue).
+- Each figure has a "How … ↗" link into the Evidence or Method page that explains it. Placeholder and inferred inputs
+  carry [P] or [I] with a `title` that says what it means.
+- The page sets `document.body.dataset.ready = "1"` and exposes a small `window.__<page>` object for its smoke test.
+- Registered in `check_site` (files exist, data current), in `just regen`, with offline tests and a smoke test.
+
+## 5. Writing on the page
 
 - Plain words a client knows; say what a control does ("Show buildings", not "Toggle layer").
 - One name per project: "Texas hail risk", "Source validation", "Brooklyn flood".
 - Section headings are real headings, not small uppercase labels. Uppercase labels are for field and column labels.
 - Explain a tag where it appears (a `title` on [P], [I], [S]), not only in a key on another page.
 
-## 5. Checks before a design change is done
+## 6. Checks before a design change is done
 
 - `just ci` passes (tests, lint, the four `check_site` modules).
 - The smoke tests pass against `just serve`: `node tools/smoke.mjs <out> <url>`, and `tools/smoke-validation.mjs`,
-  `smoke-flood.mjs`, `smoke-flood2.mjs` with the page URL. A smoke check that encodes the old design is changed in the
+  `smoke-flood.mjs`, `smoke-flood2.mjs`, `smoke-analyse.mjs` with the page URL. A smoke check that encodes the old design is changed in the
   same commit as the design, and the commit message says why.
 - Look at every page you changed at 1440 × 900 and at 390 × 844 (phone). The page body must not scroll sideways at
   390 px; wide tables scroll inside their own container.
 - Generated pages are regenerated (`just regen`) and committed with the generator change.
 
-## 6. Redesign plan and status
+## 7. Redesign plan and status
 
 From the design review of 2026-12-01. One step at a time, each its own branch, merged into `main` after review.
 
 | Step | What | Status |
 |---|---|---|
 | 1 | `tokens.css` and one header for all eight pages | done 2026-12-01, branch `design/tokens-header` |
-| 2 | Brooklyn Flood Screen: the Analyse page for the flood project (`site/flood/analyse/`), from the mock-up | next |
-| 3 | Lead with the answer: first screens of the flood, triggers and validation pages as question, figure, chart; IDs and sources move down a layer; type scale up for reading pages (body 15 px) | |
+| 2 | Analyse page for Brooklyn flood (`site/flood/analyse/`, `flood_lab.page_analyse`, `tools/smoke-analyse.mjs`) | done 2026-12-01, branch `design/flood-analyse` |
+| 3 (next) | Lead with the answer: first screens of the flood, triggers and validation pages as question, figure, chart; IDs and sources move down a layer; type scale up for reading pages (body 15 px) | |
 | 4 | Phone layouts for the hail and explorer map pages and the gallery (no sideways scroll at 390 px) | |
 | 5 | Landing page as the front door: one card per project, its Analyse link first; fix out-of-date card text | |
 

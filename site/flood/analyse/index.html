@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brooklyn flood: analyse an asset (draft)</title>
+<meta name="description" content="Draft. Pick a building or a substation on the Brooklyn waterfront, enter its value, and read its expected loss from rain flooding and the break-even cost of a measure.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="analyse.css">
+<link rel="stylesheet" href="../../shared/site-header.css">
+</head>
+<body>
+<!-- Every number on this page comes from ../data/analyse/area.json and buildings.json (python -m flood_lab.page_analyse);
+     none is typed here. The page scales a loss with the value entered and multiplies an avoided loss by an annuity factor. -->
+<header class="top" data-project="flood">
+  <div class="top-right"><span class="draft-badge" id="draft-badge">Draft</span></div>
+</header>
+<script src="../../shared/site-header.js"></script>
+<p class="draft-note" id="draft-note">Draft, not reviewed. Screening grade: rain only, one 5 m flood model, values from public inventories or placeholders marked [P].</p>
+
+<section class="band">
+  <div>
+    <h1>Which assets lose most to rain flooding, and what would protect them?</h1>
+    <p class="q" id="lede">Pick a building or a substation on the map or in the list, enter what you know about it, and read the break-even cost of a measure.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<main>
+  <aside class="pane left" aria-label="Area">
+    <div class="sec">
+      <p class="lab">Show</p>
+      <div class="seg" id="filter" role="group" aria-label="Asset type"></div>
+    </div>
+    <div class="sec" style="padding-bottom: 6px"><p class="lab">Highest expected loss a year</p></div>
+    <ol class="rank" id="rank"></ol>
+    <div class="foot">
+      <span>Buildings at the lab's mid value. Substations with the curve family chosen on the right.</span>
+      <a href="../tests/">Every step behind these numbers, as checks ↗</a>
+    </div>
+  </aside>
+
+  <div class="mapwrap">
+    <canvas id="map" aria-label="Map of buildings coloured by expected loss a year"></canvas>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+
+  <aside class="pane right" aria-label="Asset" id="detail"></aside>
+</main>
+<script src="analyse.js"></script>
+</body>
+</html>

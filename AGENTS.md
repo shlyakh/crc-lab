@@ -159,6 +159,8 @@ none of them).
   (`tokens.css` colours and type, `site-header.js` + `site-header.css` the header of every page, `style.css` the map pages, `sources.css`, `util.js`, `sources.js` + `views/` the map viewer used by Hail
   evidence and Texas data), `layers.json` (registry), `sources.json` (hand-written catalogue);
   `site/next/index.html` only forwards old links
+- `site/flood/analyse/` — the flood project's Analyse page (pick an asset, enter a value, read loss and break-even);
+  data from `python -m flood_lab.page_analyse` (`just flood-analyse`), smoke test `tools/smoke-analyse.mjs`
 - `src/crc_lab/risk_layer.py` — the Risk tab's data files (plants with measures and class breaks, report
   circles and outlines, damage curves as values); run by `just impacts`
 - `tools/smoke.mjs` (`node tools/smoke.mjs <out dir> [url] [width] [height] [--no-demo]`; `url` is the site root; it
