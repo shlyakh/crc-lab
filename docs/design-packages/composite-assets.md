@@ -33,9 +33,10 @@ What is asked of CRC, in order of size:
 
 1. In crc-framework, two operations on impacts: an impact *shifted* by a height, and a *weighted sum*
    of impacts that share an input and an output. Both are defined exactly in Section 5.
-2. In crc-sdk, a component table joined to the asset table (asset id, component id, share, height,
-   which impact), with results reported per component and per asset, and a recorded check that the
-   asset equals the sum of its components.
+2. In crc-sdk, a component table joined to the asset table (asset id, component id, and a share, a
+   value or a quantity and unit cost), with a second table giving each component's curve and height
+   per hazard and a third for protection of the whole asset; results reported per component and per
+   asset, with a recorded check that the asset equals the sum of its components.
 
 The idea was built in this repository without changing CRC, and it works: through CRC, the components
 of one substation reproduce the single-curve loss to a relative difference of at most 2.1e-16 per
@@ -63,9 +64,30 @@ not a result of the study. Its inputs are the following:
   repository: damage ratio 0 at 0 m, 0.334 at 0.5 m, 0.484 at 1 m, 0.648 at 2 m and 0.755 at 3 m, held
   at 0.755 to 6 m (`src/flood_lab/curves/curves.yaml`, id `williams_substation_max`).
 - Three components with the study's main value shares: control house 0.373, switchgear 0.376,
-  transformers 0.251. These shares were derived from a US grid operator's published unit costs
-  (MISO's MTEP24 transmission cost estimation guide) and an assumed equipment list. They are an
-  assumption, not New York data (`docs/flood/reports/FA-components.md`).
+  transformers 0.251. They are an assumption, not New York data, built as follows
+  (`src/flood_lab/risk/component_shares.py`; every unit cost and quantity is checked by a test against
+  the quoted passage of the source):
+  - *Unit costs:* the Transmission Cost Estimation Guide for MTEP24 of MISO, the system operator for the
+    US Midcontinent: circuit breakers, disconnect switches, bus supports, voltage transformers, the
+    control enclosure, relay panels, control cable, conduit and trench, and power transformers per MVA
+    (tables 2.3-2 onward, with page numbers in the facts file).
+  - *Equipment list (assumed):* MISO's own template for a new 138 kV substation with six positions,
+    read as two line and four transformer positions on a breaker-and-a-half bus, with four power
+    transformers of 93 MVA each, the design of a New York area substation described in a public
+    regulatory filing, applied to the example by analogy.
+  - *Mapping to the three components:* control house = enclosure, relays, control cable, conduit and
+    trench; switchgear = breakers, switches, bus supports and voltage transformers, each with its
+    foundation; transformers = power transformers at the guide's cost per MVA.
+  - *Shared costs* (site work, structures, land, engineering, contingency, financing) are allocated
+    pro rata, so they do not move the shares; and all prices come from one guide with one dollar
+    basis, so the price year cancels.
+  - *Stand-ins:* the guide has no 138/27 kV transformer, so its 138/69 kV cost per MVA is used; the
+    27 kV feeder switchgear of an area substation is left out (added only in a sensitivity).
+  - *Sensitivity:* equal thirds.
+  - *Another basis:* the Hazus earthquake model gives a substation's subcomponents as fractions of its
+    value (transformers 68%, circuit breakers 26%, disconnect switches 3%, read from a secondary copy of
+    the Technical Manual 5.1 table). Its scope differs: yard equipment only, with no control house, and
+    built for earthquake loss. This package keeps the MISO-based shares and names both.
 - Heights: switchgear 0.9144 m (3 ft), from Hazus-MH 2.1 Flood Technical Manual, Table 7.9,
   footnote 2 ("Assumes electrical switch gear is located 3-feet above grade."); control house and
   transformers 0 m, which are placeholders.
@@ -268,8 +290,15 @@ Each decision states what was decided, why, and what evidence would change it.
    shift ("shared curve"). Under that rule the components reproduce the single curve exactly. The
    "depth minus height" rule is kept as a sensitivity and reported with its cause. *Would change it:*
    component curves from a source that states their reference level.
-3. **Shares are non-negative and sum to 1 within 1e-9. Anything else is refused with an error, and
-   nothing is normalised silently.** *Why:* the asset's result is a damage ratio of the asset's value
+3. **A component's value is given in one of three forms, and the shares that result are checked.**
+   The forms are a share of the asset's value; an absolute value; or a quantity times a unit cost.
+   Every form supplied is stored; when values or quantities are given, the shares are derived from them
+   and the asset's value is their sum, unless the asset table gives a value, in which case the two must
+   agree within 1e-9 relative or the row is refused. *Why:* detailed users hold component values (a
+   facility model with user-specified component values; a component flood model priced from cost
+   lists; quantities in a building performance model, section 6.1), while defaults for a type of asset
+   are shares. **Shares, given or derived, are non-negative and sum to 1 within 1e-9. Anything else is
+   refused with an error, and nothing is normalised silently.** *Why:* the asset's result is a damage ratio of the asset's value
    only if the shares sum to 1. Silent normalisation would hide a missing component. The repository
    uses 1e-12 (`components.check_shares`). Its equal-thirds shares, written to CSV with 12 significant
    digits, sum to 0.999999999999, which passes 1e-12 by a margin of about 1e-16 (record
@@ -282,7 +311,9 @@ Each decision states what was decided, why, and what evidence would change it.
    pair; a component whose asset is not in the asset table; a component impact whose input measurement
    differs from the evaluated variable's (CRC already checks this for every impact); a weighted sum of
    impacts whose input or output measurements differ, including a ratio in percent mixed with a ratio
-   as a fraction. *Why:* CRC lets one impact use another's result "only when its input measurement
+   as a fraction; in the response and protection tables, a row whose asset or component is unknown,
+   two rows for the same component and hazard, the reserved modifier kind `intensity_scale`, and a
+   value or quantity given together with a share that disagrees with it. *Why:* CRC lets one impact use another's result "only when its input measurement
    matches, including units and scientific qualifiers" (crc-framework `docs/impact-contracts.md`), and
    relabelling a unit "cannot perform a … numerical unit conversion" (crc-framework
    `docs/measurements.md`); the framework "checks the input measurement and context against the
@@ -306,16 +337,20 @@ Each decision states what was decided, why, and what evidence would change it.
    validation already uses when it recomputes named responses (crc-sdk `docs/evaluation.md`). *Why:*
    both answers are needed (Section 1), and the check makes a component model auditable. *Would change
    it:* output size. With many components per asset, the component rows could become opt-in.
-7. **Protection measures are declared changes to a component's impact or to every component of an
-   asset.** Raising a component by Δ is a further shift by Δ (shift composes: shifting by h and then by
-   Δ equals shifting by h + Δ). Raising the asset shifts every component by Δ. A perimeter wall of
-   height H around the site gives zero damage up to H and the unchanged curve once overtopped, applied
-   to every component inside it. A measure is recorded by name in the result's metadata, as a
-   `ContextualImpact` case is recorded today, so that a saved evaluation states which components it
-   changed. *Why:* this is how the study's measures were built (`src/flood_lab/risk/measures.py`:
-   raise, wall, dry floodproofing as modified tables) and how owners describe them. *Would change it:*
-   see question 4 in Section 8. A wall is not a shift, and today it is expressible only by editing a
-   table.
+7. **Measures come in two classes.** *Component measures* change one component: raising it by Δ is a
+   further shift by Δ (shift composes: shifting by h and then by Δ equals shifting by h + Δ); dry
+   floodproofing, anchoring or a stronger build is a new impact case for that component. Raising the
+   whole asset shifts every component by Δ. *Site protection* (a perimeter wall, a levee, a flood
+   barrier) belongs to the asset, not to its components: it is a threshold on the hazard at the asset,
+   applied before any component is read. While the hazard stays below the protection level every
+   component is dry; once it is overtopped every component reads the hazard unchanged. Each measure is
+   recorded by name in the result's metadata, as a `ContextualImpact` case is recorded today, so that a
+   saved evaluation states what it changed. *Why:* a wall protects everything behind it at once, and
+   writing it into each component's curve would repeat one fact many times and let the copies
+   disagree. A commercial exposure format already holds flood protection as a site-level field
+   (section 6.1), and the flood study applies its wall the same way: the site is dry until the water
+   passes the wall's level. *Would change it:* protection that covers only some components (a raised
+   plinth under one transformer is a component measure, a shift, not site protection).
 8. **Equivalence checks prove the composite equals the hand computation.** These checks passed in this
    repository (Section 7) and are proposed as the acceptance tests of an implementation:
    - (i) With every component on the same curve and shares summing to 1, the asset equals the
@@ -328,9 +363,46 @@ Each decision states what was decided, why, and what evidence would change it.
    - (vi) Under the shared-curve rule, raising one component avoids exactly its share of what raising
      the whole asset avoids.
    - (vii) No one-component measure avoids more than the same measure on the whole asset.
+   - (viii) *Proposed, not yet run.* A composite of a control room damaged from the ground and
+     equipment 3 ft above it, compared with the Hazus flood model's whole-substation curve, whose
+     defaults assume exactly those two parts; the residuals are reported, not forced to zero.
 
    *Why:* each check has an answer known without the new code. *Would change it:* nothing. These checks
    are cheap and should stay.
+9. **A component's response to the hazard is stated per hazard, in its own table.** The table is keyed
+   by asset, component and hazard, and each row holds an impact case (which curve), a modifier kind, its
+   value and unit, and the modifier's source. The kinds in the first version are `none` and
+   `intensity_shift`: for flood the shift is the component's height (decision 1), in the unit of the
+   hazard's length. For hail or earthquake the component's attribute is a choice of curve (glass build,
+   anchorage), which the impact case carries, with no numeric modifier. A third kind, `intensity_scale`,
+   is reserved and refused in the first version. *Why:* across the systems read, height is a flood fact;
+   for other hazards the attribute that matters is discrete (section 6.1). One table lets a component
+   carry a different curve for each hazard without a flood-only column. *Would change it:* a hazard for
+   which a source uses a per-component scale of intensity; none was found.
+10. **Dependence between components is a declared rule, not an assumption left implicit.** On the event
+    route each component reads its own intensity in the same event, which is correct wherever the
+    components stand. On the return-period route, adding component responses at one return period is
+    right only if the components share one intensity. Components whose locations fall in different cells
+    of the hazard are therefore refused on that route, unless the user declares that their intensities
+    move together (`dependence = "comonotonic"`), and the declaration is recorded with the result.
+    *Why:* the sum at one return period of intensities that need not occur together is not the asset's
+    loss at that return period, and nothing in the result would show it. *Would change it:* a
+    return-period route that carries a joint distribution of the intensities. The design covers
+    components at one place; assets spread along a line or over an area, split into points and summed
+    back, are a different case and out of scope.
+11. **Three columns are reserved for later use and not computed in the first version:** `system` (the
+    functional group, for example protection and control), `parent_component_id` (nesting, for example
+    site, bay, equipment) and `coverage` (building, equipment and contents, stock, or other, for mapping
+    to insurance coverage types). Damage is summed over the flat list of components, which does not
+    depend on nesting. *Why:* function and recovery (which part takes the asset out of service) need
+    exactly these hooks in the systems that model them, and reserving them now avoids a breaking change.
+    Further hooks some sources use (redundancy groups, required counts, function thresholds, restoration
+    cases) are not reserved: a column with no computation behind it invites inconsistent use. *Would
+    change it:* a decision to model function (section 8, question 5).
+12. **The component tables are published as a versioned specification**, separate from any code that
+    reads them, with its own version and change list. *Why:* it lets the tables be adopted into CRC's
+    asset input contract later, whichever placement is chosen now, without a redesign; exposure
+    standards and model libraries kept apart from their engines are the precedent (section 6.1).
 
 ## 5. The interface that follows
 
@@ -443,10 +515,12 @@ whole = cf.Impact.weighted_sum([(0.373, r), (0.376, switchgear), (0.251, r)])
 sites = Assets("substations.parquet", id_column="site_id",
                location=PointColumns(longitude="lon", latitude="lat"), columns=["replacement_cost"])
 parts = Components("components.parquet", asset_id_column="site_id",
-                   component_id_column="component_id", share_column="share",
-                   height_column="height_m")
+                   component_id_column="component_id", share_column="share")   # or value_column=
+responses = ComponentHazards("component_hazards.parquet")    # case, modifier per (component, hazard)
+protection = Protection("protection.parquet")                 # site-level threshold per hazard
 result = (
-    dataset.evaluate(sites, components=parts)            # components: PROPOSED argument
+    dataset.evaluate(sites, components=parts, responses=responses,
+                     protection=protection)               # PROPOSED arguments
     .return_periods([10, 100, 500])
     .impact("damage", model, variable=depth_variable,
             context=PartContext(parts.column("case")))     # ContextualImpact, as today
@@ -454,16 +528,42 @@ result = (
 )
 ```
 
-Inputs of the component table:
+Inputs, in three tables (decisions 3, 7, 9 to 11):
+
+*Components*, one row per component:
 
 | Column | Type and unit | Meaning |
 | --- | --- | --- |
 | asset id (named by `asset_id_column`) | string, must exist in the asset table | the parent asset |
 | component id | string, unique within its asset | the component |
-| share | float, dimensionless, ≥ 0; the shares of one asset sum to 1 within 1e-9 | share of the asset's value |
-| height | float, metres (the hazard's length unit), ≥ 0 in the first version | lowest damageable point above the ground at the asset |
-| case | string | selects the component's impact through `ContextualImpact` |
-| location (optional, later) | as for `Assets` | per-component intensity (Section 8, question 2) |
+| share | float, dimensionless, ≥ 0 | share of the asset's value; or give one of the next two |
+| value | float, the asset table's currency, ≥ 0 | absolute value of the component |
+| quantity, unit cost | float ≥ 0; float, currency per unit | value = quantity × unit cost |
+| location (optional) | as for `Assets` | where the component stands; decision 10 applies |
+| `system`, `parent_component_id`, `coverage` | string, nullable | reserved, not computed (decision 11) |
+
+Derived or given, the shares of one asset sum to 1 within 1e-9.
+
+*Component responses*, one row per component and hazard:
+
+| Column | Type and unit | Meaning |
+| --- | --- | --- |
+| asset id, component id | strings, must exist in the components table | the component |
+| hazard | string | the hazard the row applies to |
+| impact case | string | selects the component's impact through `ContextualImpact` |
+| modifier kind | `none` or `intensity_shift` (`intensity_scale` reserved) | how the intensity is changed before the curve is read |
+| modifier value, unit | float; the unit of the hazard's intensity | for flood, the height above ground, ≥ 0 in the first version |
+| modifier source | string | where the value comes from |
+
+*Protection*, one row per asset and hazard, optional:
+
+| Column | Type and unit | Meaning |
+| --- | --- | --- |
+| asset id | string, must exist in the asset table | the protected asset |
+| hazard | string | the hazard |
+| kind | `threshold` | every component is dry while the hazard is below the level |
+| level, unit | float; the unit of the hazard's intensity | the protection level, for example a wall's height above ground |
+| source | string | where the level comes from |
 
 Outputs are added to today's evaluation rows (one row per asset, series, query coordinate and
 response; crc-sdk `docs/evaluation.md`):
@@ -473,7 +573,8 @@ response; crc-sdk `docs/evaluation.md`):
 | `asset_id` | none | the parent | the asset |
 | `component_id` | none | the component | null |
 | `share` | dimensionless | the share | 1 |
-| `height` | m | the height | null |
+| hazard, impact case, modifier | as in the inputs | the component's response row | null |
+| protection | as in the inputs | null | the asset's protection row, if any |
 | response value | ratio of the component's value | the component's damage ratio | none |
 | `contribution` | ratio of the asset's value | share × damage ratio | sum of the contributions |
 | check | none | none | largest relative difference between the asset value and the sum (limit 1e-12) |
@@ -561,7 +662,8 @@ itself, a share-weighted sum of component curves, is established practice.
 
 ### 6.2 What the further research changes in this design
 
-Each point is assessed here; none has yet been written into sections 4 and 5. The arithmetic (a
+Each point is assessed here. The points marked "adopt" were written into sections 2, 4, 5 and 8 on
+2 December 2026 (decisions 3, 7, 8 (viii) and 9 to 12; the three input tables of section 5). The arithmetic (a
 share-weighted sum of component curves read at a transformed intensity) does not change.
 
 | # | Change suggested | Assessment |
@@ -669,17 +771,16 @@ and heights, or with per-component intensities.
    an extension of the impact-stage spatial-combination contract with a component weight basis (its
    `provided` weights already carry a declared meaning such as `asset_value`). The answer decides
    whether per-component intensities come with it.
-2. **Per-component intensities on the return-period route.** If components sit at different places,
-   their 100-year depths need not come from the same event. Adding component responses at one return
-   period then assumes full dependence between the components, and the sum is not the asset's 100-year
-   loss. Should the sdk refuse per-component locations on that route, label the result, or allow them
-   only on an event-based route, which CRC does not have in 1.1.0?
+2. **Per-component intensities on the return-period route.** Decision 10 refuses components in
+   different hazard cells on that route unless their dependence is declared. Is a declared rule the
+   right form, or would the CRC team rather allow per-component locations on an event-based route only,
+   which CRC does not have in 1.1.0?
 3. **Domain and jumps.** Would the core expose `outside_domain` and step interpolation in the Python
    constructors? Both exist in the impact-definition contract. With them, a shifted table would be
    exact without the 1 mm ramp, and a below-domain value would not need a new argument.
-4. **A third primitive for walls.** A perimeter wall is a threshold, not a shift: zero below H, the
-   curve above. Should the core offer it as an operation, or are measures out of scope for impacts and
-   better left to user tables?
+4. **Where site protection is applied.** Decision 7 makes a wall a threshold on the hazard at the
+   asset, applied before any component. Does that belong in the evaluation (a property of the asset)
+   or as an operation on impacts?
 5. **Damage versus function.** This design adds damage ratios. Loss of function, which part's failure
    takes the asset out of service, is a logical combination, not a sum. Is that in CRC's scope at all?
    If it is, the component table should leave room for it.
