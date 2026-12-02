@@ -630,7 +630,9 @@ occurrence and aggregate are equal year by year, as they must be with one storm 
 
 ## 7. Comparison with other frameworks
 
-The table is taken from `docs/research/event-loss-prior-art.md` (code read on 2026-11-27 at CLIMADA
+The paths other frameworks and published practice take are described in full, with sources, in this
+package's background document, `background-event-loss.md`, compiled from AI-generated research. The
+table below is taken from `docs/research/event-loss-prior-art.md` (code read on 2026-11-27 at CLIMADA
 6.2.0, Oasis LMF commit 66d4d55e, OpenQuake 3.26.2) and section 4 of
 `docs/research/framework-comparison.md` (read 2026-11-29), with section 8 of the latter applied
 (OpenQuake's released version is 3.26.2; CLIMADA's interpolation depends on the call). Both notes are
@@ -790,8 +792,8 @@ answer different starting points, events or curves.
 
 ### 9.1 Points raised by two further research reports (2 December 2026)
 
-Two reports on composite assets (`docs/research/composite-assets-deep-research-claude.md` and
-`composite-assets-deep-research-gemini.md`, web-sourced, unverified) name four places where assets made
+Two AI deep-research reports on composite assets (summarised with their sources in
+`background-composite-assets.md` and `background-event-loss.md`; web-sourced, unverified) name four places where assets made
 of parts meet event loss. How this package stands on each:
 
 | Point | Where the package stands |

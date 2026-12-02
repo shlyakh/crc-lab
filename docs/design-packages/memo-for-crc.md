@@ -97,6 +97,10 @@ We would suggest a 45-minute call in which the worked examples are run live.
   models), and the design changes that further research suggests (section 6.2).
 - `event-loss.md`: the event-loss design, with its worked example, Oasis LMF cross-check and the
   questions for comparison. It already follows alternative B.
+- `background-composite-assets.md` and `background-event-loss.md`: the paths that other open-source
+  and commercial frameworks, models and standards have taken, with sources. They are background for the
+  design, compiled from AI-generated research (deep-research reports and research notes), web-sourced
+  and unverified except where marked.
 
-All three are drafts. The comparisons with other frameworks are read from their documentation and
-source and are marked as unverified where they have not been checked against running code.
+All are drafts. The comparisons with other frameworks are read from their documentation and source
+and are marked as unverified where they have not been checked against running code.

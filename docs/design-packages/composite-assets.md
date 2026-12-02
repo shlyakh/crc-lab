@@ -624,8 +624,10 @@ of curve exactly and the library would shrink to the tables, their checks and th
 
 ## 6. Comparison with other frameworks
 
-This section summarises a research note written for this package on 2026-12-01
-(`docs/research/composite-assets-prior-art.md`, with its full source list). The statements were read
+This section summarises the background document of this package, `background-composite-assets.md`,
+which describes the paths other frameworks have taken in full, with its sources. That document is
+compiled from AI-generated research; this section rests first on its research note of 2026-12-01
+(kept in this repository as `docs/research/composite-assets-prior-art.md`). The statements were read
 from each framework's own documentation source and code, and from two FEMA manuals; nothing was run,
 and the note is unverified until someone checks it against the sources. Versions read: Oasis LMF 2.5.10
 with the OED exposure standard (changelog at 4.0.0); CLIMADA 6.2.0; the Hazus 7.0 Flood Model and
@@ -673,10 +675,10 @@ calculation code; whether pelicun's demand expression can subtract a height.
 
 ### 6.1 Systems found by two further research reports (2 December 2026)
 
-Two deep-research reports were added after this section was first written:
-`docs/research/composite-assets-deep-research-claude.md`, which read this package, and
-`docs/research/composite-assets-deep-research-gemini.md`, which could not open it and is a general
-survey. Both are web-sourced and unverified. Several of the systems below are commercial, and what is
+Two deep-research reports were added after this section was first written, one by Claude, which read
+this package, and one by Gemini, which could not open it and is a general survey. Their findings,
+with sources, are in `background-composite-assets.md` (the reports themselves are kept in this
+repository under `docs/research/composite-assets-deep-research-*.md`). Both are web-sourced and unverified. Several of the systems below are commercial, and what is
 said of them comes from product pages, brochures and articles, not from documentation of the
 calculation. The Gemini report cites some secondary copies (a document-sharing site, a video, a
 preprint site), so where the two disagree the Claude report is preferred.

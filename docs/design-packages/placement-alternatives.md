@@ -126,7 +126,8 @@ itself. The four gaps are real but narrow, and each has a workaround that is sta
 Whether any of them moves into the core (C or E) is then the CRC team's choice, made on a short list
 instead of on a design.
 
-**Added on 2 December 2026, after two further research reports.** The reports support this split and
+**Added on 2 December 2026, after two further research reports** (summarised, with sources, in
+`background-composite-assets.md`). The reports support this split and
 add one thing: publish the component table as a versioned specification document, separate from the
 library code. The precedents are Oasis, which keeps its exposure standard in a repository with its own
 releases apart from its engine; pelicun, which keeps its damage and loss models in a separate,
