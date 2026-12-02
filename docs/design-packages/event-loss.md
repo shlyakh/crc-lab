@@ -6,6 +6,9 @@ Versions: crc-framework 1.1.0 and crc-sdk 1.1.0 (installed, Python 3.12.11), num
 26.0.1; package file format `crc-event-loss` version 0.1. Every number below was produced by the
 commands shown, on those versions, on 2026-12-01, unless another source is named beside it.
 
+> **Open, 2 December 2026.** Whether this work should live inside CRC or in a library outside it is set out in
+> `placement-alternatives.md` beside this file. This package has not yet been revised for that choice.
+
 ## 1. Summary
 
 `crc_event_loss` is a small Python package, written in this repository on top of crc-framework. It

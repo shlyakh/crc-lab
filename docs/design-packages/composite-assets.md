@@ -9,6 +9,9 @@ was checked, at tag v1.1.0 of the `crc-sdk` and `crc-framework-rs` repositories.
 
 Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.
 
+> **Open, 2 December 2026.** Whether this work should live inside CRC or in a library outside it is set out in
+> `placement-alternatives.md` beside this file. This package has not yet been revised for that choice.
+
 ## 1. Summary
 
 A *composite asset* is one asset described as a set of *components*. Each component has three
