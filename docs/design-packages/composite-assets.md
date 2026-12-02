@@ -9,8 +9,9 @@ was checked, at tag v1.1.0 of the `crc-sdk` and `crc-framework-rs` repositories.
 
 Independent screening study using public data. Not endorsed by, or based on non-public information from, Con Edison, which is named only as the owner of the assets and as a source of public regulatory filings.
 
-> **Open, 2 December 2026.** Whether this work should live inside CRC or in a library outside it is set out in
-> `placement-alternatives.md` beside this file. This package has not yet been revised for that choice.
+> **Placement decided, 2 December 2026 (repository owner): a thin library outside CRC**, alternative B of
+> `placement-alternatives.md`. This package describes that library, here called `crc-assets`. The
+> operations it once asked CRC for are now additions offered to CRC, none of them required.
 
 ## 1. Summary
 
@@ -29,14 +30,23 @@ this with numbers). Second, an owner asks which part fails first and how much of
 carries; a single curve cannot answer. Third, a model built from components should be checked against
 a published whole-asset curve, and that check needs the components and the whole side by side.
 
-What is asked of CRC, in order of size:
+What is proposed is a small library, `crc-assets`, built on CRC's released calls without changing
+CRC:
 
-1. In crc-framework, two operations on impacts: an impact *shifted* by a height, and a *weighted sum*
-   of impacts that share an input and an output. Both are defined exactly in Section 5.
-2. In crc-sdk, a component table joined to the asset table (asset id, component id, and a share, a
-   value or a quantity and unit cost), with a second table giving each component's curve and height
-   per hazard and a third for protection of the whole asset; results reported per component and per
-   asset, with a recorded check that the asset equals the sum of its components.
+1. Three tables beside CRC's asset table: the components of each asset (with a share, a value, or a
+   quantity and unit cost); each component's curve and height per hazard; and protection of the whole
+   asset, such as a wall. Any asset type CRC has or plans is accepted as it is; the component structure
+   is added beside it. The tables are published as a versioned specification.
+2. Checks on every run, written with the result: shares sum to 1, the parts add back to the asset, and
+   every refusal of section 4.
+3. Two ways of handing the work to CRC. For asset totals, each asset's components are compiled into one
+   CRC table (exact for tables, which are straight between points). For per-component results, each
+   component becomes its own row, read by CRC, and the library joins the rows back to the asset. On an
+   event-based route every kind of CRC curve works exactly.
+
+Nothing is required of CRC. Four small, general additions would make the library smaller and exact
+where it is not today (section 5): a jump in a table, a shift of any impact's input, a weighted sum of
+any impacts, and a recorded origin for a derived impact. Each stands on its own.
 
 The idea was built in this repository without changing CRC, and it works: through CRC, the components
 of one substation reproduce the single-curve loss to a relative difference of at most 2.1e-16 per
@@ -179,8 +189,9 @@ Four things can be read from it.
 
 ## 3. Alternatives considered
 
-Six routes were considered. Routes (a), (b) and (f) were built or used in this repository. Route (e)
-was found in CRC's own contract files while this package was being written.
+Seven routes were considered. Routes (a), (b) and (f) were built or used in this repository. Route (e)
+was found in CRC's own contract files while this package was being written. Route (g), chosen on
+2 December 2026, combines (a) and (b) in a library and supplies what each lacks.
 
 **(a) One blended curve per asset, built outside the framework.** The user computes
 W(d) = Σ s_k f_k(d − h_k) and sends it to CRC as one `Impact.tabulated`.
@@ -195,7 +206,8 @@ W(d) = Σ s_k f_k(d − h_k) and sends it to CRC as one `Impact.tabulated`.
   measure means a new blended table. It works only for tabulated curves, not for `sigmoid`, `binned` or a
   built-in model. It assumes one depth for all components. CRC records an anonymous table with no
   trace of the shares and heights.
-- *Status:* kept as a check, and as the right answer when only the asset total is wanted.
+- *Status:* part of the chosen design: the library's route for asset totals (route (g), section 5).
+  The library records the shares, heights and parents' hashes that CRC's record of the table lacks.
 
 **(b) Each component as a separate asset, valued at its share.** The asset table gets one row per
 component under an id such as `site#switchgear`, with value = share × asset value and its own impact.
@@ -211,11 +223,11 @@ The sum back to the site is done afterwards.
   join back to the asset and the check that the parts add up. A height still means rebuilding the
   table by hand. On the return-period route, adding component responses at the same return period is
   only right when the components share one intensity.
-- *Status:* this is the route the study used (Section 7), through the event-loss extension. It was not
-  chosen as the design, because it leaves the part that every user repeats outside CRC.
+- *Status:* part of the chosen design: the library's route for per-component results (route (g)). The
+  library supplies the parent link and the add-up check that this route lacks when done by hand.
 
 **(c) A component table joined to the asset table, with height shift and share applied inside the
-framework.** This is the proposal. Assets keep their unique ids. A second table lists components with
+framework.** This was the first proposal. Assets keep their unique ids. A second table lists components with
 a parent id, a share, a height and an impact case. crc-sdk evaluates each component and the asset, and
 reports both. The arithmetic uses two crc-framework operations, shift and weighted sum.
 
@@ -223,9 +235,10 @@ reports both. The arithmetic uses two crc-framework operations, shift and weight
   are stated once as data. The operations work for any impact kind that can support them, not only
   tables, and a measure is a declared change.
 - *Costs:* a new input type in crc-sdk, two operations in crc-framework, new output columns, and
-  validation of all of these. The return-period route needs a stated rule for per-component
-  intensities (Section 8).
-- *Status:* chosen.
+  validation of all of these; an interface the CRC team would design and keep, usable only after a
+  release. The return-period route needs a stated rule for per-component intensities (Section 8).
+- *Status:* not chosen for now (2 December 2026). Route (g) gives the same results with CRC's released
+  calls. The two operations remain on the list of additions offered to CRC (section 5).
 
 **(d) Shift the hazard instead of the curve.** Each component receives its own intensity, d − h_k, and
 keeps its curve unchanged.
@@ -271,7 +284,22 @@ extension already sums any set of exposures per synthetic year.
 - *Costs:* CRC's evaluation validation, which recomputes each named response to a relative tolerance
   of 1e-12 (crc-sdk `docs/evaluation.md`), does not cover the sum or the shares. Provenance of the
   shares and heights stays outside the saved result, and every user repeats the join.
-- *Status:* adequate for one study. Not proposed as the end state.
+- *Status:* superseded by (g), which is this route made reusable: its tables specified, its checks
+  recorded.
+
+**(g) A thin library on CRC's released calls (chosen, 2 December 2026).** The component tables, their
+checks and the join back to the asset live in a library, `crc-assets`. Every curve is read by CRC.
+
+- *Gives:* usable now with crc 1.1.0; any asset taxonomy CRC has or plans is taken as it is; CRC's own
+  refusal to read a curve outside its range, its measurements and units, and every probability figure
+  are inherited, not copied (`placement-alternatives.md`, section 3). The CRC team reviews an idea
+  instead of a patch.
+- *Costs:* four narrow gaps (section 5): a jump in a compiled table is approximated over 1 mm; a curve
+  that is not a table cannot be shifted or summed into one curve, so such components work on the event
+  route only; CRC's record of a compiled table does not name its parents; CRC's evaluation checks do not
+  cover the sum over components. The library must be re-checked at each CRC release, and its loops run
+  in Python.
+- *Status:* chosen.
 
 ## 4. Decisions taken
 
@@ -398,15 +426,15 @@ Each decision states what was decided, why, and what evidence would change it.
     exactly these hooks in the systems that model them, and reserving them now avoids a breaking change.
     Further hooks some sources use (redundancy groups, required counts, function thresholds, restoration
     cases) are not reserved: a column with no computation behind it invites inconsistent use. *Would
-    change it:* a decision to model function (section 8, question 5).
+    change it:* a decision to model function (section 8, question 6).
 12. **The component tables are published as a versioned specification**, separate from any code that
     reads them, with its own version and change list. *Why:* it lets the tables be adopted into CRC's
     asset input contract later, whichever placement is chosen now, without a redesign; exposure
     standards and model libraries kept apart from their engines are the precedent (section 6.1).
 
-## 5. The interface that follows
+## 5. The interface that follows: the library `crc-assets`
 
-**What exists in CRC 1.1.0 today, checked.**
+**What the library relies on in CRC 1.1.0, checked.**
 
 | Piece | In 1.1.0 | Where checked |
 | --- | --- | --- |
@@ -444,7 +472,8 @@ except cf.ImpactError as e:
 print(f.evaluate(2.0))                    # 0.8: the domain's ends are inside
 ```
 
-**The two primitives for crc-framework (PROPOSED; neither exists).**
+**The two operations.** The library implements both for tables, using only `Impact.tabulated`; for
+other kinds of curve they are the additions offered to CRC. Their definitions are the same either way.
 
 *Shift.* Let f be an impact with input measurement m, output o, and domain [a, b]. Let h be a finite
 number in the unit of m, and let `below` be either a number in the unit of o or the word "error".
@@ -458,7 +487,8 @@ number in the unit of m, and let `below` be either a number in the unit of o or 
 - *Below the curve's first point.* This is the case that matters: the component is dry. For a
   depth-damage curve, `below = 0`. If f(a) > 0, the shifted function jumps from `below` to f(a) at
   x = a + h. It is right-continuous: the value at a + h is f(a), so a component the water just reaches
-  takes the curve's first damage. The core should represent this jump exactly. The repository cannot,
+  takes the curve's first damage. A CRC table cannot hold this jump (it refuses two points at one depth,
+  observed on 1.1.0), so the library, like the repository,
   because `Impact.tabulated` is linear only, so it places two knots 1 mm apart
   (`measures.STEP_M = 0.001`).
 - *Above the curve's last point.* The same rule as f's own: an error for a table built in Python today.
@@ -470,7 +500,7 @@ number in the unit of m, and let `below` be either a number in the unit of o or 
 - *Negative shift.* (shift_h f)(x) = f(x + |h|). The curve moves down, and its domain becomes
   [a − |h|, b − |h|]. This is well defined and needed elsewhere: Hazus building curves have points below
   the first floor. But a component below ground cannot be described with a depth-above-ground input,
-  because the input cannot go below 0. The framework allows it; the sdk's component table refuses
+  because the input cannot go below 0. The operation allows it; the library's component table refuses
   negative heights in the first version (decision 4).
 - *Integration.* `expectation` and `pushforward` of a shifted table are exact, because the shifted
   table is again a table. For other kinds, the shift is a change of variable that the core can carry
@@ -491,41 +521,39 @@ domains D_k, and let w_1 … w_n be finite numbers ≥ 0.
   tables; otherwise, where the core has no exact method, it raises its existing capability error
   (`exact_method_unavailable`, crc-framework `docs/python.md`) instead of approximating.
 - *Weights.* The framework requires only finite non-negative weights. Requiring them to sum to 1 is
-  the sdk's rule for composite assets (decision 3), because a general weighted sum has other uses. A
+  the library's rule for composite assets (decision 3), because a general weighted sum has other uses. A
   zero weight is allowed. An empty list, a negative weight and mismatched measurements are refused.
 - *Not covered.* A sum over components at different depths, Σ w_k f_k(x_k), is not a function of one
-  input, so it is not an `Impact`. It belongs to the evaluation in crc-sdk, or to the impact-stage
+  input, so it is not an `Impact`. The library does it on its per-component route (each component read
+  at its own depth, then joined), or it could belong to the impact-stage
   combination of the spatial contract.
 
-**The calls in crc-sdk (PROPOSED; none of these names exist).**
+**The library's calls (PROPOSED; only the calls marked "exists" are real).**
 
 ```python
-# PROPOSED. Not in crc-sdk 1.1.0 or crc-framework 1.1.0. Names are placeholders for discussion.
+# PROPOSED: crc_assets is a library that does not exist yet. Names are placeholders for discussion.
 import crc_framework as cf
-from crc_sdk import Assets, Components, PointColumns        # Components: PROPOSED
+import crc_assets as ca
 
 depth = cf.DepthAboveGround(unit=cf.LengthUnit.METRE)
 r = cf.Impact.tabulated(points, input=depth, output=cf.Ratio())     # exists
 
-# crc-framework, PROPOSED
-switchgear = r.shifted(0.9144, below=0.0)                           # r(d - 0.9144), 0 below
-whole = cf.Impact.weighted_sum([(0.373, r), (0.376, switchgear), (0.251, r)])
-
-# crc-sdk, PROPOSED
-sites = Assets("substations.parquet", id_column="site_id",
-               location=PointColumns(longitude="lon", latitude="lat"), columns=["replacement_cost"])
-parts = Components("components.parquet", asset_id_column="site_id",
-                   component_id_column="component_id", share_column="share")   # or value_column=
-responses = ComponentHazards("component_hazards.parquet")    # case, modifier per (component, hazard)
-protection = Protection("protection.parquet")                 # site-level threshold per hazard
-result = (
-    dataset.evaluate(sites, components=parts, responses=responses,
-                     protection=protection)               # PROPOSED arguments
-    .return_periods([10, 100, 500])
-    .impact("damage", model, variable=depth_variable,
-            context=PartContext(parts.column("case")))     # ContextualImpact, as today
-    .read()
+spec = ca.read(                                                     # checks every rule of section 4
+    components="components.parquet",
+    responses="component_responses.parquet",
+    protection="protection.parquet",
+    assets=sites,                                                   # CRC's asset table, unchanged
+    curves={"substation": r},                                       # any CRC impact, any kind
 )
+
+# Route 1, asset totals: one compiled CRC table per asset (tables only; other kinds are refused here).
+compiled = spec.compile(hazard="flood")    # {asset_id: cf.Impact}; parents' hashes in spec.provenance
+# Each compiled table is an ordinary CRC impact, used through ContextualImpact as today (exists).
+
+# Route 2, per-component results: one row per component, read by CRC, joined back to the asset.
+rows = spec.expand(hazard="flood")         # value = share x asset value; height and protection applied
+losses = ca.evaluate(rows, depths)         # each component: cf.Impact.evaluate(depth - height) (exists)
+result = ca.join(losses)                   # asset = sum of contributions; check recorded, limit 1e-12
 ```
 
 Inputs, in three tables (decisions 3, 7, 9 to 11):
@@ -534,7 +562,7 @@ Inputs, in three tables (decisions 3, 7, 9 to 11):
 
 | Column | Type and unit | Meaning |
 | --- | --- | --- |
-| asset id (named by `asset_id_column`) | string, must exist in the asset table | the parent asset |
+| asset id | string, must exist in CRC's asset table | the parent asset |
 | component id | string, unique within its asset | the component |
 | share | float, dimensionless, ≥ 0 | share of the asset's value; or give one of the next two |
 | value | float, the asset table's currency, ≥ 0 | absolute value of the component |
@@ -550,7 +578,7 @@ Derived or given, the shares of one asset sum to 1 within 1e-9.
 | --- | --- | --- |
 | asset id, component id | strings, must exist in the components table | the component |
 | hazard | string | the hazard the row applies to |
-| impact case | string | selects the component's impact through `ContextualImpact` |
+| impact case | string | names the component's curve: any CRC impact |
 | modifier kind | `none` or `intensity_shift` (`intensity_scale` reserved) | how the intensity is changed before the curve is read |
 | modifier value, unit | float; the unit of the hazard's intensity | for flood, the height above ground, ≥ 0 in the first version |
 | modifier source | string | where the value comes from |
@@ -565,8 +593,8 @@ Derived or given, the shares of one asset sum to 1 within 1e-9.
 | level, unit | float; the unit of the hazard's intensity | the protection level, for example a wall's height above ground |
 | source | string | where the level comes from |
 
-Outputs are added to today's evaluation rows (one row per asset, series, query coordinate and
-response; crc-sdk `docs/evaluation.md`):
+Outputs: the library's own result table, keyed like CRC's evaluation rows (asset, series, query
+coordinate, response; crc-sdk `docs/evaluation.md`), with these columns:
 
 | Column | Unit | On component rows | On asset rows |
 | --- | --- | --- | --- |
@@ -579,8 +607,20 @@ response; crc-sdk `docs/evaluation.md`):
 | `contribution` | ratio of the asset's value | share × damage ratio | sum of the contributions |
 | check | none | none | largest relative difference between the asset value and the sum (limit 1e-12) |
 
-Money stays outside, as today: the result carries ratios, and value columns are retained through
-`columns=` for the user to multiply.
+Money stays outside, as in CRC: the result carries ratios, and the asset table's value columns are
+kept for the user to multiply.
+
+**What CRC could add to make the library smaller (offered, not required).**
+
+| Addition | What the library does without it |
+| --- | --- |
+| A jump in a table (two values at one depth, with a stated side) | Places two points 1 mm apart, and records that it did |
+| A shift of an impact's input, for every kind of impact | Shifts tables itself; components with other kinds work on the per-component route only |
+| A weighted sum of impacts, for every kind | Sums tables itself (exact); refuses other kinds on the compiled route |
+| A recorded origin for a derived impact, with its parents' hashes (the definition contract already has the field) | Keeps the parents' hashes, shares and heights in its own provenance file |
+
+Each can be taken or left on its own. If all four were taken, the compiled route would cover every kind
+of curve exactly and the library would shrink to the tables, their checks and the join.
 
 ## 6. Comparison with other frameworks
 
@@ -767,27 +807,28 @@ and heights, or with per-component intensities.
 
 ## 8. Limits and open questions for the CRC team
 
-1. **Where should the weighted sum live?** It could be a new `Impact.weighted_sum` in crc-framework, or
-   an extension of the impact-stage spatial-combination contract with a component weight basis (its
-   `provided` weights already carry a declared meaning such as `asset_value`). The answer decides
-   whether per-component intensities come with it.
-2. **Per-component intensities on the return-period route.** Decision 10 refuses components in
+1. **Which of the four additions would the CRC team consider, and in what form?** The weighted sum
+   could be a new `Impact.weighted_sum` in crc-framework, or an extension of the impact-stage
+   spatial-combination contract with a component weight basis (its `provided` weights already carry a
+   declared meaning such as `asset_value`).
+2. **Where should the specification of the tables live?** Near CRC, so that it could be adopted into
+   CRC's asset input contract later, or apart with the library?
+3. **Per-component intensities on the return-period route.** Decision 10 refuses components in
    different hazard cells on that route unless their dependence is declared. Is a declared rule the
    right form, or would the CRC team rather allow per-component locations on an event-based route only,
    which CRC does not have in 1.1.0?
-3. **Domain and jumps.** Would the core expose `outside_domain` and step interpolation in the Python
+4. **Domain and jumps.** Would the core expose `outside_domain` and step interpolation in the Python
    constructors? Both exist in the impact-definition contract. With them, a shifted table would be
    exact without the 1 mm ramp, and a below-domain value would not need a new argument.
-4. **Where site protection is applied.** Decision 7 makes a wall a threshold on the hazard at the
-   asset, applied before any component. Does that belong in the evaluation (a property of the asset)
-   or as an operation on impacts?
-5. **Damage versus function.** This design adds damage ratios. Loss of function, which part's failure
+5. **Site protection.** Decision 7 makes a wall a threshold on the hazard at the asset, applied by the
+   library before any component. Would CRC want protection as a field of its own asset contract?
+6. **Damage versus function.** This design adds damage ratios. Loss of function, which part's failure
    takes the asset out of service, is a logical combination, not a sum. Is that in CRC's scope at all?
    If it is, the component table should leave room for it.
-6. **Provenance in the constructors.** The contract has a `derived` origin with parents, but
+7. **Provenance in the constructors.** The contract has a `derived` origin with parents, but
    `Impact.tabulated` takes no provenance. Would shifted and summed impacts record their parents
    automatically?
-7. **Data.** No published per-component substation damage curves were found by this study. Does the
+8. **Data.** No published per-component substation damage curves were found by this study. Does the
    CRC team know of any? Without them, the feature serves measures and reporting, not better estimates.
 
 ## 9. Pointers

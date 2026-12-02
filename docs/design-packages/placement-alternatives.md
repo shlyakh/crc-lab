@@ -117,6 +117,9 @@ calls the library makes to CRC.
 
 ## 6. A recommendation, for the owner to accept or change
 
+**Decided, 2 December 2026 (repository owner): alternative B.** Both packages are written for it; the
+additions of section 4 are offered to the CRC team, none required.
+
 Take **B now and present C's list to the CRC team**. B needs no one's agreement and loses little: the
 refusal to extrapolate, the units, the probability conventions and the curve options all come from CRC
 itself. The four gaps are real but narrow, and each has a workaround that is stated rather than hidden.

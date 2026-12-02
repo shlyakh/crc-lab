@@ -6,8 +6,10 @@ Versions: crc-framework 1.1.0 and crc-sdk 1.1.0 (installed, Python 3.12.11), num
 26.0.1; package file format `crc-event-loss` version 0.1. Every number below was produced by the
 commands shown, on those versions, on 2026-12-01, unless another source is named beside it.
 
-> **Open, 2 December 2026.** Whether this work should live inside CRC or in a library outside it is set out in
-> `placement-alternatives.md` beside this file. This package has not yet been revised for that choice.
+> **Placement decided, 2 December 2026 (repository owner): a thin library outside CRC**, alternative B of
+> `placement-alternatives.md`. This package already describes such a library. One change follows from
+> the decision and is not yet made in the code: the library should return result types of its own
+> instead of constructing three CRC result types that have no declared constructor in 1.1.0 (section 8).
 
 ## 1. Summary
 

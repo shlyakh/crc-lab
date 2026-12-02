@@ -46,7 +46,7 @@ per-equipment flood curves for substations were found.
 | **D** | B or C, kept under CRC-style release discipline (declared interface, contract checks) | Process rigour without touching the core | Worth it only if others use the libraries |
 | **E** | Split by kind: tables and rules outside, numerical operations inside | Follows CRC's own line ("Numerical types ... belong to `crc_framework`") | As C, with a slightly longer list |
 
-**Our recommendation: B now, with C's list offered to you, and the component table published as a
+**Our proposal, and what we are building: B now, with C's list offered to you, and the component table published as a
 versioned specification**, so that CRC could adopt it into its asset input contract later without a
 redesign. That is a proposal; the choice of anything that enters CRC is yours.
 
@@ -92,12 +92,11 @@ We would suggest a 45-minute call in which the worked examples are run live.
 
 - `placement-alternatives.md`: the alternatives above in full, property by property, with the code
   that was run.
-- `composite-assets.md`: the composite-asset design: problem, alternatives, decisions, interface,
+- `composite-assets.md`: the composite-asset design as a library on CRC: problem, alternatives, decisions, interface,
   comparison with other systems (open frameworks, the Hazus earthquake model, commercial facility
-  models), and the design changes that further research suggests (section 6.2). Written before the
-  placement question and not yet revised for it.
+  models), and the design changes that further research suggests (section 6.2).
 - `event-loss.md`: the event-loss design, with its worked example, Oasis LMF cross-check and the
-  questions for comparison. Written before the placement question; it already follows alternative B.
+  questions for comparison. It already follows alternative B.
 
 All three are drafts. The comparisons with other frameworks are read from their documentation and
 source and are marked as unverified where they have not been checked against running code.
