@@ -786,6 +786,23 @@ answer different starting points, events or curves.
 6. Storage: this package's Parquet format, an Oasis-style export, or a CRC artifact format once one
    exists?
 
+### 9.1 Points raised by two further research reports (2 December 2026)
+
+Two reports on composite assets (`docs/research/composite-assets-deep-research-claude.md` and
+`composite-assets-deep-research-gemini.md`, web-sourced, unverified) name four places where assets made
+of parts meet event loss. How this package stands on each:
+
+| Point | Where the package stands |
+|---|---|
+| Terms that act on the whole asset (a site deductible or limit; a collapse state that overrides the parts) must be applied within each event, before years are ranked | The order of operations already allows it: losses are summed within an event, then within a year, and only then ranked. No such term is implemented (the losses are ground-up). If one is added, it belongs between the sum over an asset's parts and the sum over the event |
+| Dependence between the parts of one asset changes the tail | Each part takes one mean damage ratio per event, so parts of one asset move together within an event and nothing is sampled. This is stated as a limit above; a sampled model with a correlation would be a separate design |
+| Some results do not add up (downtime, loss of function, loss of connection in a network) | Out of scope: every figure here is a money loss that adds. The tail allocation assumes additivity |
+| Splitting assets into parts multiplies the work over events | Expected and not measured. The sums are done on arrays; the cost at the scale of a city has not been measured |
+
+One further open question from the same reports: whether the event-loss and year-loss tables should
+use the column names of Oasis's Open Results Data standard, so that results can be compared with other
+tools without a translation step.
+
 ## 10. Pointers
 
 - `src/crc_event_loss/__init__.py`: the public names.

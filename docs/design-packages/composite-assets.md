@@ -503,11 +503,14 @@ OpenQuake engine's development line after 3.26; Delft-FIAT 1.0.0.dev; pelicun, w
 
 **What the comparison says about this design.**
 
-- *One record per component is the common route.* It is what Hazus recommends, what Delft-FIAT's rows
-  lead to, and what Oasis and CLIMADA would need. None of the four large frameworks has the parent
-  link itself: a record saying that these components belong to this asset, with a check that the
-  shares sum to 1 and that the parts add back to the asset. That link, and its checks, is what this
-  package proposes.
+- *The construction is established; an open, checked parent record is not.* Among the open frameworks
+  in the table, one record per component is the common route: it is what Hazus flood recommends, what
+  Delft-FIAT's rows lead to, and what Oasis and CLIMADA would need. Two later research reports
+  (section 6.1) show that a parent with components is common elsewhere: in the Hazus earthquake
+  model's utility facilities, in commercial industrial-facility models, and in engineering and
+  synthetic flood models. What none of the sources read shows is an open, user-facing parent record
+  with a declared check that the shares sum to 1 and that the parts add back to the asset. That
+  record, and its checks, is what this package proposes.
 - *"Depth minus height" has precedent.* Hazus and Delft-FIAT both define the height rule this way.
   Neither lets several components of one asset carry different heights without splitting the asset
   into separate records.
@@ -526,6 +529,54 @@ OpenQuake engine's development line after 3.26; Delft-FIAT 1.0.0.dev; pelicun, w
 Not established by the note: how real Oasis models use the first-floor-height field; the content of
 Hazus Equation 9-1 (an image in the PDF) and of the software's damage-function tables; FAST's
 calculation code; whether pelicun's demand expression can subtract a height.
+
+### 6.1 Systems found by two further research reports (2 December 2026)
+
+Two deep-research reports were added after this section was first written:
+`docs/research/composite-assets-deep-research-claude.md`, which read this package, and
+`docs/research/composite-assets-deep-research-gemini.md`, which could not open it and is a general
+survey. Both are web-sourced and unverified. Several of the systems below are commercial, and what is
+said of them comes from product pages, brochures and articles, not from documentation of the
+calculation. The Gemini report cites some secondary copies (a document-sharing site, a video, a
+preprint site), so where the two disagree the Claude report is preferred.
+
+| System | Parent with components? | How components combine | Relevance here |
+|---|---|---|---|
+| Hazus earthquake, utility facilities (Technical Manuals 5.1 and 6.1) | Yes, inside the model's library, not in the user's inventory | Subcomponent damage combined by Boolean fault trees to a facility damage state; an appendix gives each subcomponent's fraction of value | Holds both value shares (for loss) and logic (for function) for the same parts. Its substation fractions (transformers 68%, breakers 26%, switches 3%) were read from a secondary copy of the 5.1 table |
+| Hazus flood, substation defaults (Inventory Technical Manual, Table 10-12) | Implicitly: the whole-substation curve assumes a control room damaged from 0 ft and equipment raised 3 ft | One curve | The published curve is already a two-part composite: the natural validation case for this design (section 6.2) |
+| Moody's RMS industrial facilities model (product pages) | Yes, when the curves are built | Component curves "weighted according to their relative values" into facility curves | The same arithmetic as alternative (a), done by the vendor; users then adjust with secondary modifiers |
+| Verisk (AIR) industrial facilities (press release, articles, exposure-format fields) | Yes, in the exposure: users may specify "the actual component and subcomponent values for each facility" | Component-based; business interruption through links between components | The closest exposure-level parent with component values. Site flood protection is a site-level field |
+| XDI (concept documents only) | Yes: an archetype is "a graph of elements" with per-hazard thresholds such as floor height | Element damage "cascades up to dependent elements" | Height as one instance of a per-hazard threshold; no functions or splits published |
+| INSYDE (open synthetic flood model for buildings, 2016) | Yes, within the model | Additive sum of component damages, valued with replacement costs from price lists | Open evidence that component-based flood curves can be built and validated; uses absolute costs, not shares |
+| SYNER-G (European research project, 2013) | Yes: substation, macro- and micro-components | Series systems, then power flow | Function only; no value split |
+| Oasis LMF with OED | Partly: a location with several buildings can be one risk (`NumberOfBuildings`, `IsAggregate`) | Buildings are identical copies | A parent of identical parts, not of parts with their own curves |
+| CLIMADA (lines and polygons as exposure) | Yes, for space: a line or polygon is split into points and the impacts summed back to it | Sum | A spatial parent, different from components at one place |
+| Deltares RA2CE | Networks: objects, links, network | Graph analysis for loss of connection | Shows where a sum of repair costs misses the main loss |
+| OS-Climate physrisk | One asset with physical value and revenue | Separate damage and disruption | Argues against many rigid asset subclasses |
+| IEC 61970 (CIM) | Yes: substation, voltage level, bay, equipment | Containment for naming only | A source of component identifiers and nesting, with no values or curves |
+
+The correction to this package: the earlier statement that no framework has the parent link is true
+only of the open frameworks in the first table, and only of a user-facing record. The construction
+itself, a share-weighted sum of component curves, is established practice.
+
+### 6.2 What the further research changes in this design
+
+Each point is assessed here; none has yet been written into sections 4 and 5. The arithmetic (a
+share-weighted sum of component curves read at a transformed intensity) does not change.
+
+| # | Change suggested | Assessment |
+|---|---|---|
+| 1 | Replace the one `height` column with a table keyed by component and hazard: an impact case, and a modifier of a declared kind (none; a shift of the intensity, as height is for flood; a scale) with its value, unit and source | **Adopt, reduced.** Height is a flood fact; for hail and earthquake the per-component attribute is a choice of curve (glass build, anchorage), which the impact case carries. Keep the shift and the impact case; list the scale as reserved until a hazard needs it, since no source shows a scale used per component |
+| 2 | Accept a component's absolute value, or quantity times unit cost, as well as a share; derive the shares and keep the check on them | **Adopt.** Detailed users hold values (Verisk, INSYDE, FEMA P-58); archetype defaults hold shares. Shares are still never normalised silently |
+| 3 | Treat a wall or barrier as protection of the whole asset, applied to the hazard before any component; keep raising and dry-proofing as component measures | **Adopt.** It answers an open question of section 8 and matches how the flood study already applies a wall (the asset is dry below the wall's level) |
+| 4 | Make the dependence between components a declared rule: on the return-period route, components in different hazard cells are refused unless the user declares that their intensities move together, and that declaration is recorded | **Adopt.** The draft already says the sum is right only for one intensity; this turns the remark into a refusal |
+| 5 | Reserve empty columns for function and downtime (system, nesting, redundancy group, required count, criticality, function threshold, restoration case, coverage) | **Adopt in part.** Reserve `system`, `parent_component_id` and `coverage`, which are cheap and have clear meanings (CIM nesting; insurance coverage types). Leave redundancy, thresholds and restoration to a note: reserving columns with no computation invites inconsistent use |
+| 6 | Validate the composite against the Hazus flood substation curve (control room from 0 ft, equipment from 3 ft), with the residuals reported | **Adopt.** The strongest check available, and it uses the double-counting point of section 4 |
+| 7 | State the value basis: the worked example's shares (control house 0.373, switchgear 0.376, transformers 0.251) come from MISO transmission unit costs and an assumed equipment list, and differ from the Hazus earthquake fractions (transformers 68%) | **Adopt.** The scopes differ (Hazus counts equipment; the example includes a control house), and the document must say which basis it uses and why. Both are assumptions for New York |
+| 8 | State the data position precisely: no per-equipment substation flood curves were found; Hazus defaults and earthquake value fractions are the best anchors | **Adopt, with one correction.** The Claude report could not locate Williams et al. 2025; this repository holds that article and its data card (an expert-elicitation study, read from the article PDF on 27 November 2026), and its curves are whole-asset as well |
+| 9 | Publish the component table as a versioned specification document, not only as library code | **Adopt.** The precedents are Oasis's separate exposure standard and pelicun's separate model library; it lets CRC adopt the table later without redesign |
+| 10 | Spatially extended composites (lines and polygons split into points, CLIMADA) | **Out of scope, noted.** A different kind of parent; the design should say it covers components at one place |
+| 11 | Function, fault trees and graphs (Hazus earthquake, SYNER-G, RA2CE, XDI) | **Out of scope for loss; noted** as the reason for the reserved `system` and nesting columns |
 
 ## 7. What was built here and what it showed
 

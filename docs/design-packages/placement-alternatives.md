@@ -123,6 +123,14 @@ itself. The four gaps are real but narrow, and each has a workaround that is sta
 Whether any of them moves into the core (C or E) is then the CRC team's choice, made on a short list
 instead of on a design.
 
+**Added on 2 December 2026, after two further research reports.** The reports support this split and
+add one thing: publish the component table as a versioned specification document, separate from the
+library code. The precedents are Oasis, which keeps its exposure standard in a repository with its own
+releases apart from its engine; pelicun, which keeps its damage and loss models in a separate,
+versioned library; and IN-CORE, which keeps its curves in a separate service. A specification lets CRC
+adopt the table into its own asset input contract later without a redesign. This is the part of D that
+is worth having from the start; the contract checks on the library code can wait until others use it.
+
 Open points for the review: whether D's release discipline is wanted from the start; whether the
 default for a non-table curve on the return-period route is "refuse" or "sample with a stated bound";
 and whether the 1 mm approximation of a jump is acceptable until CRC can hold one.

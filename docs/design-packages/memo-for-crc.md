@@ -29,6 +29,13 @@ libraries outside them, or split between the two.
   116.67, because their worst years differ. A consistent split of the 106.67 (30.00 and 76.67) needs
   both assets read in the same years. (Hand-worked test; `event-loss.md`, section 2.)
 
+The construction itself is not new. Summing component curves weighted by value is how the Hazus
+earthquake model treats utility facilities and, by their product descriptions, how commercial
+industrial-facility models build their curves. What we did not find in any source read is an open,
+user-facing record of an asset's components with a declared check that the shares sum to 1 and the parts
+add back to the asset (`composite-assets.md`, section 6.1). The data are the weak point: no published
+per-equipment flood curves for substations were found.
+
 ## The alternatives
 
 | | Where | Gives | Costs |
@@ -39,8 +46,9 @@ libraries outside them, or split between the two.
 | **D** | B or C, kept under CRC-style release discipline (declared interface, contract checks) | Process rigour without touching the core | Worth it only if others use the libraries |
 | **E** | Split by kind: tables and rules outside, numerical operations inside | Follows CRC's own line ("Numerical types ... belong to `crc_framework`") | As C, with a slightly longer list |
 
-**Our recommendation: B now, with C's list offered to you.** That is a proposal; the choice of anything
-that enters CRC is yours.
+**Our recommendation: B now, with C's list offered to you, and the component table published as a
+versioned specification**, so that CRC could adopt it into its asset input contract later without a
+redesign. That is a proposal; the choice of anything that enters CRC is yours.
 
 ## Can an outside library keep CRC's rigour?
 
@@ -85,7 +93,8 @@ We would suggest a 45-minute call in which the worked examples are run live.
 - `placement-alternatives.md`: the alternatives above in full, property by property, with the code
   that was run.
 - `composite-assets.md`: the composite-asset design: problem, alternatives, decisions, interface,
-  comparison with Oasis LMF, CLIMADA, Hazus, OpenQuake, Delft-FIAT and pelicun. Written before the
+  comparison with other systems (open frameworks, the Hazus earthquake model, commercial facility
+  models), and the design changes that further research suggests (section 6.2). Written before the
   placement question and not yet revised for it.
 - `event-loss.md`: the event-loss design, with its worked example, Oasis LMF cross-check and the
   questions for comparison. Written before the placement question; it already follows alternative B.
