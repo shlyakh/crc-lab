@@ -49,3 +49,14 @@ include waves and that the still-water estimate leaves them out, so it can under
   the C1 record and figure and the coastal provenance were rebuilt (C1's 3567 comparison levels move in the fourth
   decimal). Records that quote 3567 at two decimals (C8 and others) are unchanged and were not rerun.
 - The FEMA box takes in New Jersey and Westchester panels; they show on the map and do not affect NYC buildings.
+
+## Changed later on 2026-12-06 (Yuri's two notes)
+
+- The map is flat: no tilt and no turn by mouse, touch or keyboard (`maxPitch` 0, rotation handlers off).
+- Loading shows: a line under the search box names the step under way (address, the city's building record, the
+  page's flood data, storm-tide levels) and, when the city's API answers 503 and the page tries again, says so with
+  the try count; Look up is off and the last result dimmed meanwhile. The 311 line and the map ("Loading flood
+  maps…") say they are working. Measured that day: the building table answered 503 on two of three asks, and the
+  311 count took about 7 s.
+- Smoke test: 29 checks, three new (the map stays flat after a right-drag, a ctrl-drag and shift-arrows; the
+  progress line while the city's API is blocked; the line gone and the button back afterwards).

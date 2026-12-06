@@ -73,6 +73,25 @@ const cl = JSON.parse(await ev("JSON.stringify(window.__mine.currentCoastal())")
 check("storm-tide damage never falls as the storm gets rarer", cl.rows.every((r, i) => i === 0 || r.ratio.central >= cl.rows[i - 1].ratio.central) && cl.eal.high >= cl.eal.central, cl);
 for (let i = 0; i < 40 && !(await ev("!!(window.MineMap && window.MineMap.state && window.MineMap.state.loaded && window.MineMap.state.loaded.length > 0)")); i++) await sleep(500);
 check("the map loaded flood tiles around the building", await ev("!!(window.MineMap && window.MineMap.state && window.MineMap.state.loaded && window.MineMap.state.loaded.length > 0)"), await ev("JSON.stringify(window.MineMap && window.MineMap.state ? Object.keys(window.MineMap.state) : null)"));
+// the map stays flat: a right-drag, a ctrl-drag and a shift-arrow neither turn nor tilt it
+{
+  const box = JSON.parse(await ev("JSON.stringify(document.querySelector('#map-wrap .mm-map').getBoundingClientRect())"));
+  await ev("document.querySelector('#map-wrap .mm-map').scrollIntoView({block: 'center'})"); await sleep(300);
+  const b = JSON.parse(await ev("JSON.stringify(document.querySelector('#map-wrap .mm-map').getBoundingClientRect())"));
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const drag = async (button, modifiers) => {
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button, buttons: button === "right" ? 2 : 1, clickCount: 1, modifiers });
+    for (let k = 1; k <= 8; k++) { await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + k * 15, y: y - k * 12, button, buttons: button === "right" ? 2 : 1, modifiers }); await sleep(30); }
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 120, y: y - 96, button, buttons: 0, clickCount: 1, modifiers });
+    await sleep(400);
+  };
+  await drag("right", 0); await drag("left", 2);
+  await ev("document.querySelector('#map-wrap .mm-map canvas').focus()");
+  for (const key of ["ArrowLeft", "ArrowUp"]) { await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, modifiers: 8, windowsVirtualKeyCode: key === "ArrowLeft" ? 37 : 38 }); await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, modifiers: 8, windowsVirtualKeyCode: key === "ArrowLeft" ? 37 : 38 }); }
+  await sleep(600);
+  const v = JSON.parse(await ev("JSON.stringify(window.MineMap.view())"));
+  check("the map stays flat: no turn, no tilt", v && v.pitch === 0 && v.bearing === 0 && v.maxPitch === 0, { v, box });
+}
 await shot("coastal-1440");
 
 // 3. placeholder BIN goes to the location match
@@ -114,7 +133,19 @@ await send("Network.setBlockedURLs", { urls: ["*geosearch.planninglabs.nyc*"] })
 await ev("window.__mine.lookUp('149 Baltic Street, Brooklyn')"); await sleep(4000);
 check("address search blocked: a plain message", /did not answer/.test(await ev("document.getElementById('search-msg').textContent")), await ev("document.getElementById('search-msg').textContent"));
 await send("Network.setBlockedURLs", { urls: ["*data.cityofnewyork.us*"] }); await open();
-const cut = await lookup("149 Baltic Street, Brooklyn"); await sleep(3000);
+// while the city's table does not answer, the page says what it is doing and that it is trying again
+const seen = new Set(); const doneBefore = await ev("window.__mine.state.done || 0");
+await ev("window.__mine.lookUp('149 Baltic Street, Brooklyn'); true");
+for (let i = 0; i < 480 && (await ev("window.__mine.state.done || 0")) <= doneBefore; i++) {
+  seen.add(await ev("document.getElementById('progress').hidden ? '' : document.getElementById('progress-text').textContent + (document.getElementById('go').disabled ? ' [button off]' : '')"));
+  await sleep(100);
+}
+const seenText = [...seen].filter(Boolean);
+check("while loading, the page names the step and says when it is trying again, with the button off",
+  seenText.some((t) => /Finding the address.*button off/.test(t)) && seenText.some((t) => /slow to answer; trying again \(\d of \d\)/.test(t)), seenText);
+check("after loading, the progress line is gone and Look up works again", await ev("document.getElementById('progress').hidden && !document.getElementById('go').disabled"));
+await sleep(3000);
+const cut = { note: "the lookup above" };
 const cutDepth = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#depths .cl')].map(e => e.textContent))"));
 check("city API blocked: a plain message and the flood classes still show", /did not answer/.test(await ev("document.getElementById('record-msg').textContent")) && /Deep/.test(cutDepth[0] || ""), { cut, cutDepth });
 await send("Network.setBlockedURLs", { urls: [] });

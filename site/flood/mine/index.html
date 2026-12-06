@@ -30,9 +30,10 @@
     <label for="q">Address</label>
     <div class="combo">
       <input id="q" type="text" inputmode="search" placeholder="e.g. 350 Jay Street, Brooklyn" aria-autocomplete="list" aria-controls="hits" aria-expanded="false">
-      <button type="submit">Look up</button>
+      <button type="submit" id="go" disabled>Look up</button>
       <ul id="hits" class="hits" role="listbox" hidden></ul>
     </div>
+    <p class="progress" id="progress" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="progress-text">Loading the page…</span></p>
     <p class="msg" id="search-msg" role="status"></p>
   </form>
 

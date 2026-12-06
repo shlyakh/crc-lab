@@ -17,9 +17,10 @@
   const state = { place: null, record: null, rec: null, match: "", inputs: {}, pub: {} };
 
   // --- network, with retries (the city's API answers 503 now and then) ---
-  async function getJson(url, tries = 5, timeoutMs = 20000) {
+  async function getJson(url, tries = 5, timeoutMs = 20000, onRetry = null) {
     let last;
     for (let i = 0; i < tries; i++) {
+      if (i > 0 && onRetry) onRetry(i + 1, tries);
       try {
         const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
         if (r.ok) return await r.json();
@@ -62,14 +63,31 @@
       if (n === seq) showHits((j.features || []).slice(0, 6));
     } catch { /* suggestions are optional; "Look up" reports a failure */ }
   }
+  // --- progress: one line under the search box names the step under way ---
+  function busy(text) {
+    $("progress-text").textContent = text;
+    $("progress").hidden = false;
+    $("go").disabled = true;
+    $("result").classList.add("busy"); $("result").setAttribute("aria-busy", "true");
+  }
+  function idle() {
+    $("progress").hidden = true;
+    $("go").disabled = false;
+    $("result").classList.remove("busy"); $("result").removeAttribute("aria-busy");
+  }
+  // the city's API often answers 503 for a while: say so instead of waiting in silence
+  const slow = (what) => (n, of) => busy(`${what} is slow to answer; trying again (${n} of ${of})…`);
+
   async function lookUp(text) {
-    $("search-msg").textContent = "Looking up…";
+    $("search-msg").textContent = "";
+    busy("Finding the address…");
     try {
       const j = await getJson(`${GEOSEARCH}/search?text=${encodeURIComponent(text)}&size=1`);
       const f = (j.features || [])[0];
-      if (!f) { $("search-msg").textContent = "No New York City address found. Check the spelling and add the borough."; state.done = (state.done || 0) + 1; return; }
+      if (!f) { idle(); $("search-msg").textContent = "No New York City address found. Check the spelling and add the borough."; state.done = (state.done || 0) + 1; return; }
       await choose(f);
     } catch {
+      idle();
       $("search-msg").textContent = "The address search service did not answer. Try again in a minute.";
       state.done = (state.done || 0) + 1;
     }
@@ -88,11 +106,11 @@
     return Math.hypot(x, y) * R;
   }
   async function besByBin(bin) {
-    const rows = await getJson(`${BES}?bin=${encodeURIComponent(bin)}`);
+    const rows = await getJson(`${BES}?bin=${encodeURIComponent(bin)}`, 5, 20000, slow("The city's building table"));
     return rows[0] || null;
   }
   async function besNear(lat, lon) {
-    const rows = await getJson(`${BES}?$where=${encodeURIComponent(`within_circle(the_geom, ${lat}, ${lon}, ${NEAR_MATCH_M})`)}&$limit=50`);
+    const rows = await getJson(`${BES}?$where=${encodeURIComponent(`within_circle(the_geom, ${lat}, ${lon}, ${NEAR_MATCH_M})`)}&$limit=50`, 5, 20000, slow("The city's building table"));
     const here = { lat, lon };
     const ok = rows.filter((r) => { const b = normalBin(r.bin); return b && !isMillionBin(b) && r.latitude && r.longitude; });
     ok.sort((a, b) => distM(here, { lat: +a.latitude, lon: +a.longitude }) - distM(here, { lat: +b.latitude, lon: +b.longitude }));
@@ -108,12 +126,14 @@
     const place = { label: f.properties.label, borough: f.properties.borough, bin: normalBin(pad.bin), bbl: pad.bbl || "", lat, lon };
     state.place = place;
     let record = null, match = "", recordMsg = "", failed = false;
+    busy("Reading the city's building record…");
     try {
       if (place.bin && !isMillionBin(place.bin)) {
         record = await besByBin(place.bin);
         if (record) match = "bin";
       }
       if (!record) {
+        busy("No record under this building number; looking for the nearest building…");
         const near = await besNear(lat, lon);
         if (near) { record = near.row; match = `location:${Math.round(near.dist)}`; }
       }
@@ -123,15 +143,18 @@
     }
     const bin = record ? normalBin(record.bin) : place.bin && !isMillionBin(place.bin) ? place.bin : "";
     let rec = null;
+    busy("Loading the flood data for this building…");
     try { rec = bin ? (await shard(bin))[bin] || null : null; } catch { recordMsg += " The page's flood data could not be loaded."; }
     if (!record && rec) { record = { bin, bbl: rec.bbl, z_grade: rec.zg, z_floor: rec.zf, subgrade: rec.sg }; match = match || "copy"; }
     let spDoc = null;
     if (rec && rec.sp) {
+      busy("Loading storm-tide levels…");
       try { spDoc = await getJson(`${DATA}coastal/${rec.sp}.json`); } catch { recordMsg += " The page's storm-tide data could not be loaded."; }
     }
     state.spDoc = spDoc;
     state.record = record; state.rec = rec; state.match = match; state.bin = bin;
     state.recordMsg = recordMsg; state.failed = failed;
+    idle();
     setInputs();
     render();
     $("result").hidden = false;
@@ -149,17 +172,19 @@
   async function complaints(lat, lon, token) {
     const el = $("complaints");
     el.textContent = "Counting 311 flooding reports nearby…";
+    el.classList.add("working");
     const where = `within_circle(location, ${lat}, ${lon}, ${SR_RADIUS_M}) AND ((complaint_type='Sewer' AND descriptor in('Street Flooding (SJ)','Sewer Backup (Use Comments) (SA)')) OR (complaint_type='Sewer Maintenance' AND descriptor in('Flooding on Street','Backup')))`;
     const q = new URLSearchParams({ $select: "descriptor, count(*) as n, max(created_date) as last", $where: where, $group: "descriptor" });
     try {
-      const rows = await getJson(`${SR}?${q}`);
+      const rows = await getJson(`${SR}?${q}`, 5, 20000, (n, of) => { if (token === state.place) el.textContent = `Counting 311 flooding reports nearby: the city's API is slow to answer; trying again (${n} of ${of})…`; });
       if (token !== state.place) return;
+      el.classList.remove("working");
       const n = { "street flooding": 0, "sewer backup": 0 };
       let last = "";
       for (const r of rows) { n[SR_KIND[r.descriptor]] += Number(r.n); if (r.last > last) last = r.last; }
       el.textContent = `311 reports within ${SR_RADIUS_M} m since January 2020: ${n["street flooding"]} of street flooding, ${n["sewer backup"]} of sewer backup${last ? ` (latest ${last.slice(0, 10)})` : ""}. A report is a call, not a measured flood, and no report does not mean no flooding.`;
     } catch {
-      if (token === state.place) el.textContent = "311 reports nearby: the city's API did not answer.";
+      if (token === state.place) { el.classList.remove("working"); el.textContent = "311 reports nearby: the city's API did not answer."; }
     }
   }
 
@@ -416,12 +441,14 @@
     $("search").addEventListener("submit", (e) => { e.preventDefault(); if (active >= 0 && hits[active]) choose(hits[active]); else if (q.value.trim()) lookUp(q.value.trim()); });
     $("download").addEventListener("click", download);
     window.__mine = { state, currentLoss, currentCoastal, csv, changes, choose, lookUp };
+    idle();
     document.body.dataset.ready = "1";
     const start = new URLSearchParams(location.search).get("q");
     if (start) { q.value = start; await lookUp(start); }
   }
   init().catch((e) => {
     document.body.dataset.error = String(e && e.message || e);
+    $("progress").hidden = true;
     $("search-msg").textContent = "The page's own data could not be loaded. Reload the page.";
   });
 })();

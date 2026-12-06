@@ -161,6 +161,7 @@
     if (map.getZoom() < MIN_TILE_ZOOM) { ui.msg.textContent = "Zoom in to see the flood maps."; return; }
     const want = cellsInView();
     state.pending++;
+    if (want.some((n) => !tiles.has(n))) ui.msg.textContent = "Loading flood maps…";
     const got = await Promise.all(want.map(fetchTile));
     state.pending--;
     if (!map) return;
@@ -194,7 +195,10 @@
         map = new maplibregl.Map({
           container: ui.mapEl, style: STYLE, center: [lon, lat], zoom: ZOOM, minZoom: 10, maxZoom: 19,
           attributionControl: { compact: true, customAttribution: ATTRIBUTION }, cooperativeGestures: false,
+          // a flat map: no tilt, no turn (right-drag, ctrl-drag, two-finger twist or tilt, keyboard)
+          maxPitch: 0, pitchWithRotate: false, dragRotate: false, touchPitch: false,
         });
+        map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
       } catch (e) { finish(false); return; }
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       marker = new maplibregl.Marker({ color: colours().marker }).setLngLat([lon, lat]).addTo(map);
@@ -231,5 +235,7 @@
     return busy;
   }
 
-  window.MineMap = { show, state, setScenario };
+  // for the smoke test: the view after a gesture
+  const view = () => (map ? { pitch: map.getPitch(), bearing: map.getBearing(), maxPitch: map.getMaxPitch() } : null);
+  window.MineMap = { show, state, setScenario, view };
 })();
