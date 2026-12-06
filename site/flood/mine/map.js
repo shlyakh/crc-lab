@@ -55,7 +55,7 @@
   function colours() {
     return {
       c1: token("--c1", "#5598e7"), c3: token("--c3", "#1c5cab"), tide: token("--c2", "#2a78d6"),
-      f1: token("--warn", "#b45309"), f2: token("--mute", "#6f6d68"), marker: token("--ink", "#0b0b0b"),
+      f1: token("--ink", "#0b0b0b"), f2: token("--mute", "#6f6d68"), marker: token("--ink", "#0b0b0b"),
     };
   }
 
@@ -118,7 +118,7 @@
     const firstSymbol = (map.getStyle().layers || []).find((l) => l.type === "symbol");
     const before = firstSymbol ? firstSymbol.id : undefined;
     map.addLayer({ id: "mm-fema-2", type: "fill", source: "mm-fema", filter: ["==", ["get", "a"], "2"], paint: { "fill-pattern": "mm-f2", "fill-opacity": 0.6, "fill-antialias": false } }, before);
-    map.addLayer({ id: "mm-fema-1", type: "fill", source: "mm-fema", filter: ["==", ["get", "a"], "1"], paint: { "fill-pattern": "mm-f1", "fill-opacity": 0.5, "fill-antialias": false } }, before);
+    map.addLayer({ id: "mm-fema-1", type: "fill", source: "mm-fema", filter: ["==", ["get", "a"], "1"], paint: { "fill-pattern": "mm-f1", "fill-opacity": 0.35, "fill-antialias": false } }, before);
     map.addLayer({ id: "mm-rain-1", type: "fill", source: "mm-rain", filter: rainFilter(1), paint: { "fill-color": k.c1, "fill-opacity": 0.55, "fill-antialias": false } }, before);
     map.addLayer({ id: "mm-rain-2", type: "fill", source: "mm-rain", filter: rainFilter(2), paint: { "fill-color": k.c3, "fill-opacity": 0.7, "fill-antialias": false } }, before);
     map.addLayer({ id: "mm-rain-3", type: "fill", source: "mm-rain", filter: rainFilter(3), paint: { "fill-pattern": "mm-tide", "fill-opacity": 0.45, "fill-antialias": false } }, before);

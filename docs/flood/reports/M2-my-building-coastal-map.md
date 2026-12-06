@@ -1,7 +1,8 @@
 # M2: storm tide and a map on the "my building" page
 
 Date: 2026-12-06. Branch `flood/mine-coastal`. Decided by Yuri the same day: the coastal study's rule, citywide;
-a map with rain and FEMA coastal layers. Status: built, not reviewed; not merged.
+a map with rain and FEMA coastal layers. The three open points below were settled at his word the same day,
+and the branch was merged.
 
 ## What was built
 
@@ -31,18 +32,20 @@ a map with rain and FEMA coastal layers. Status: built, not reviewed; not merged
 
 ## Limits stated on the page
 
-No low curve (the study's low curve is a FEMA transect at its site); no walls, waves or travel time (an upper bound);
-VE zones read with the coastal A-zone table as C10 does; rain and storm tide are not added.
+No low curve (the study's low curve is a FEMA transect at its site); no walls, waves or travel time (an upper bound
+on where water reaches); rain and storm tide are not added. A building in zone VE is told that FEMA's levels there
+include waves and that the still-water estimate leaves them out, so it can understate the damage.
 
-## Found on the way
+## Decided on 2026-12-06
 
-- `coastal/data/chs_swl_3567.csv` holds the values of save point 7658 (4 m away, levels about 1 cm apart), while
-  `sources.json` names save point 3567's file and its sha256. The cached 3567 file gives different values. Not
-  changed here; it is C1's record.
+- VE zones keep FAST's coastal A table, as C10. Measured with the page's own code on the 438 buildings in VE (263
+  with an expected loss): the V table names a different curve for 6 of its 64 rows only (some RES1 houses and
+  mobile homes), and those curves are not higher; mean expected loss a year 0.98% of value with A, 0.93% with V,
+  median difference 0. C10 found the same in its square (residential, central: 6.709 vs 6.708 million USD).
+  What the V zone adds is waves, which neither table brings to a still-water depth; hence the page's warning.
+- The FEMA 1% hatch is drawn in `--ink` at opacity 0.35, not `--warn`, which the design guide keeps for states.
+- `coastal/data/chs_swl_3567.csv` held save point 7658's values (4 m away; largest difference 0.28 mm), while its
+  record named 3567's file. It was regenerated from that file with `sources.chs_city.normalise`; `sources.json`,
+  the C1 record and figure and the coastal provenance were rebuilt (C1's 3567 comparison levels move in the fourth
+  decimal). Records that quote 3567 at two decimals (C8 and others) are unchanged and were not rerun.
 - The FEMA box takes in New Jersey and Westchester panels; they show on the map and do not affect NYC buildings.
-
-## Open for Yuri
-
-- Merge and push.
-- FEMA 1% hatch uses `--warn`, a state colour, for the regulatory 1% area.
-- Whether VE buildings should use FAST's coastal V table (C10 keeps it as a sensitivity).

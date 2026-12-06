@@ -271,7 +271,7 @@
   }
   function zoneLine(rec) {
     return rec.fz === 1
-      ? `FEMA flood zone ${esc(rec.fzz)}: the 1% annual-chance flood area${rec.bfe ? `, base flood elevation ${esc(rec.bfe)} ft above sea level (NAVD88)` : ""}.`
+      ? `FEMA flood zone ${esc(rec.fzz)}: the 1% annual-chance flood area${rec.bfe ? `, base flood elevation ${esc(rec.bfe)} ft above sea level (NAVD88)` : ""}.${/^V/.test(rec.fzz || "") ? " Zone VE is FEMA's coastal high-hazard area, where its flood levels include waves. The estimate below is still water only and leaves waves out, so in this zone it can understate the damage even where it overstates how far the water reaches." : ""}`
       : "FEMA's 0.2% annual-chance flood area (zone X, shaded).";
   }
   function renderCoastalDepth() {

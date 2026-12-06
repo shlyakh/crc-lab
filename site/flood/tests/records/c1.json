@@ -116,7 +116,7 @@
    }
   }
  ],
- "created_at": "2026-12-01T12:01:00Z",
+ "created_at": "2026-12-06T21:05:32Z",
  "figures": [
   "docs/flood/figures/c1/hazard_band.png",
   "docs/flood/figures/c1/datum_stick.png"
@@ -150,7 +150,7 @@
   {
    "bytes": 9256,
    "path": "src/flood_lab/coastal/data/sources.json",
-   "sha256": "1aa860af6bf543517c9eb8784f1f6c66eeae4659c46b8ea187b9b764d08f7316",
+   "sha256": "286e7a7c357eece76009a0f0ee3b4156f32c05672b1eb909fb23c965ef8aa9ea",
    "url": ""
   },
   {
@@ -172,9 +172,9 @@
    "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP11781_WL_AEP.h5"
   },
   {
-   "bytes": 1236,
+   "bytes": 1223,
    "path": "src/flood_lab/coastal/data/chs_swl_3567.csv",
-   "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636",
+   "sha256": "b8e5641a2129f17456bb4773dcd67978d1bbb85bd11fb29d26dcc90653dada21",
    "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5"
   },
   {
@@ -631,13 +631,13 @@
     "save_point": "11781"
    },
    {
-    "1000_y": 5.0472,
+    "1000_y": 5.0473,
     "100_y": 3.449,
     "10_y": 2.3842,
-    "250_y": 4.0631,
+    "250_y": 4.0632,
     "25_y": 2.7594,
-    "2_y": 1.7663,
-    "500_y": 4.5525,
+    "2_y": 1.7662,
+    "500_y": 4.5526,
     "50_y": 3.0679,
     "5_y": 2.1158,
     "depth_m_msl": 7.71,

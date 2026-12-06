@@ -74,7 +74,7 @@
    "what": "CHS / NACCS still-water level hazard curve, save point 3567: expected value and 84/95/98% confidence limits against AEP, m MSL as published; product 'Base Conditions, 96 Random Tides' (no sea level change)",
    "url": "https://chs.erdc.dren.mil/Data/USACE_NACCS_V1/Virginia_to_Maine/BaseConditions+96RandomTides/StatisticsResults/ST_Combined/AEP/WL/CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
    "retrieved_utc": "2026-12-01T04:53:07Z",
-   "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636",
+   "sha256": "b8e5641a2129f17456bb4773dcd67978d1bbb85bd11fb29d26dcc90653dada21",
    "derived_from": {
     "file": "CHS-NA_CC_SimB_Post96RT_SP03567_WL_AEP.h5",
     "sha256": "05fd1862a9342936cf19f9ffdd375c33beb199a7c640ca70004f8606896f96cc",

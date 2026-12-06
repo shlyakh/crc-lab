@@ -150,7 +150,7 @@
    "committed_copy": [
     {
      "file": "src/flood_lab/coastal/data/chs_swl_3567.csv",
-     "sha256": "0995598c1d31a883cad92817fc534c9b7fc755b1f62b689ea495c4b165f16636"
+     "sha256": "b8e5641a2129f17456bb4773dcd67978d1bbb85bd11fb29d26dcc90653dada21"
     }
    ],
    "dataset": "Hazard curves",
