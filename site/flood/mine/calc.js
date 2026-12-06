@@ -66,6 +66,46 @@
     });
   }
 
+  // Coastal (MC-4): FAST's coastal A-zone table where it has a row, else the rain curve
+  function coastalCurveFor(C, occ, stories, basement) {
+    const rain = curveFor(C, occ, stories, basement);
+    if (!rain.soid) return { ...rain, table: "" };
+    const ddf = C.lut_coastal[rain.soid];
+    if (ddf == null) return { ...rain, table: "riverine (no coastal A row)" };
+    return { curve: C.curves[String(ddf)], ddf, soid: rain.soid, table: "coastal A" };
+  }
+
+  // Coastal rows and expected loss a year (MC-3, MC-5). sp: a save point file (levels in m NAVD88 on
+  // grid_y, central and high); groundM: the city's ground elevation, m NAVD88.
+  function coastalLoss(C, coastalMeta, sp, groundM, inputs) {
+    const pick = coastalCurveFor(C, inputs.occ, inputs.storeys, inputs.basement);
+    const T = coastalMeta.grid_y;
+    const out = { pick, why: "", rows: [], eal: { central: null, high: null } };
+    if (groundM == null || !isFinite(groundM)) { out.why = "ground elevation not measured"; return out; }
+    const depthAt = (band, i) => sp[band][i] - groundM;
+    const canRead = pick.curve && inputs.ffhM != null && isFinite(inputs.ffhM);
+    if (!pick.curve) out.why = pick.why;
+    else if (!canRead) out.why = "floor height above grade not known";
+    const ratio = (d) => (canRead ? ratioAt(pick.curve, d, inputs.ffhM, inputs.basement) : null);
+    for (const t of coastalMeta.shown_y) {
+      const i = T.indexOf(t);
+      const row = { t, depth: {}, ratio: {} };
+      for (const band of ["central", "high"]) { row.depth[band] = depthAt(band, i); row.ratio[band] = ratio(row.depth[band]); }
+      out.rows.push(row);
+    }
+    if (canRead) {
+      for (const band of ["central", "high"]) {
+        const D = T.map((_, i) => ratio(depthAt(band, i)));
+        if (D.some((d) => d == null)) continue;
+        let e = 0;
+        for (let i = 0; i + 1 < T.length; i++) e += (1 / T[i] - 1 / T[i + 1]) * (D[i] + D[i + 1]) / 2;
+        e += (1 / T[T.length - 1]) * D[D.length - 1]; // years rarer than the cap: the cap's damage (lower bound)
+        out.eal[band] = e;
+      }
+    }
+    return out;
+  }
+
   // CSV of the correction: one row per changed field
   const CSV_COLUMNS = ["bin", "bbl", "address", "timestamp_utc", "field", "public_value", "corrected_value", "unit", "source_note", "tier", "page_version"];
   function csvCell(v) {
@@ -81,7 +121,7 @@
     return lines.join("\r\n") + "\r\n";
   }
 
-  const api = { FOOT_M, specificOccupancyId, curveFor, ratioAt, lossRows, correctionCsv, CSV_COLUMNS };
+  const api = { FOOT_M, specificOccupancyId, curveFor, coastalCurveFor, ratioAt, lossRows, coastalLoss, correctionCsv, CSV_COLUMNS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MineCalc = api;
 })(typeof window !== "undefined" ? window : globalThis);

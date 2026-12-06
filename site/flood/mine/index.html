@@ -23,8 +23,8 @@
 <main class="col">
   <h1>What would a flood cost my building?</h1>
   <p class="lede">Type a New York City address. You will see what the city has on record for the building, how deep its
-    stormwater flood maps say rain water gets there, and what that would do to the building. Correct what is wrong and download your correction.</p>
-  <p class="note-draft">Draft, not reviewed. A screening estimate from public data: rain flooding only, no sea or river flooding.</p>
+    flood maps say rain water and the sea get there, and what that would do to the building. Correct what is wrong and download your correction.</p>
+  <p class="note-draft">Draft, not reviewed. A screening estimate from public data: rain flooding and storm tide from the sea, no river flooding.</p>
 
   <form class="search" id="search" autocomplete="off" role="search">
     <label for="q">Address</label>
@@ -44,12 +44,20 @@
       <p class="msg" id="record-msg"></p>
     </section>
 
+    <section aria-labelledby="h-map">
+      <h2 id="h-map">Flood maps around your building</h2>
+      <div id="map-wrap" class="mapwrap"></div>
+    </section>
+
     <section aria-labelledby="h-depth">
       <h2 id="h-depth">Flood depth at your building</h2>
+      <h3>Rain</h3>
       <p class="tier" id="tier"></p>
       <ul class="depths" id="depths"></ul>
       <p class="small" id="depth-rule"></p>
       <p class="small" id="complaints"></p>
+      <h3>Storm tide from the sea</h3>
+      <div id="coastal"></div>
     </section>
 
     <section aria-labelledby="h-know">
@@ -63,6 +71,9 @@
       <p class="small" id="cost-intro"></p>
       <div class="tablewrap"><table class="cost" id="cost"></table></div>
       <p class="small" id="curve-note"></p>
+      <h3>Storm tide from the sea</h3>
+      <div class="tablewrap"><table class="cost" id="coastal-cost"></table></div>
+      <p class="small" id="coastal-note"></p>
     </section>
 
     <section aria-labelledby="h-export">
@@ -80,6 +91,7 @@
   </section>
 </main>
 <script src="calc.js"></script>
+<script src="map.js"></script>
 <script src="mine.js"></script>
 </body>
 </html>

@@ -39,6 +39,9 @@ button:disabled { opacity: .5; cursor: default; }
 .record dd { margin: 0; overflow-wrap: anywhere; }
 .na { color: var(--mute); font-style: italic; }
 
+h3 { margin: var(--s5) 0 var(--s2); font-size: var(--t-m); }
+.mapwrap { min-height: 120px; }
+
 /* depth */
 .tier { display: inline-block; margin: 0 0 var(--s3); padding: 2px var(--s2); border-radius: var(--radius); font-size: var(--t-s); background: var(--hover); }
 .tier.detailed { background: var(--accent-soft); }

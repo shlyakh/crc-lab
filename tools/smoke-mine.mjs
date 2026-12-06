@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const [S, URL = "http://127.0.0.1:8772/flood/mine/"] = process.argv.slice(2);
 const port = Number(process.env.CDP_PORT) || 9343; mkdirSync(S, { recursive: true });
-const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${port}`, `--user-data-dir=${S}/cdp-profile-mine`, "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox", `--remote-debugging-port=${port}`, `--user-data-dir=${S}/cdp-profile-mine`, "about:blank"], { stdio: "ignore" });
 process.on("exit", () => chrome.kill());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets; for (let i = 0; i < 50 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); } }
@@ -60,6 +60,20 @@ for (let i = 0; i < 60 && /Counting/.test(await ev("document.getElementById('com
 check("311 reports line is filled", /311 reports within 200 m since January 2020: \d+ of street flooding, \d+ of sewer backup/.test(await ev("document.getElementById('complaints').textContent")), await ev("document.getElementById('complaints').textContent"));
 const dry = await lookup("851 Grand Concourse, Bronx");
 check("851 Grand Concourse reads no flooding in every storm", dry.depths.length === 4 && dry.depths.every((d) => /No flooding mapped/.test(d)), dry.depths);
+
+check("851 Grand Concourse has no storm-tide estimate", /no storm-tide estimate/.test(await ev("document.getElementById('coastal').textContent")));
+
+// coastal: storm tide in Red Hook (FEMA zone AE)
+const rh = await lookup("147 Van Brunt Street, Brooklyn");
+const coastalText = await ev("document.getElementById('coastal').textContent");
+check("147 Van Brunt Street: FEMA zone AE with a base flood elevation, and storm-tide depths", rh.bin === "3004841" && /zone AE/.test(coastalText) && /base flood elevation/.test(coastalText) && /1 in 100 years/.test(coastalText), { bin: rh.bin, coastalText: coastalText.slice(0, 300) });
+const cRows = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coastal-cost tr')].map(r => r.textContent))"));
+check("storm-tide table: three storms and an expected loss a year, with figures", cRows.length === 5 && /Expected loss a year/.test(cRows[4]) && /%/.test(cRows[2]), cRows);
+const cl = JSON.parse(await ev("JSON.stringify(window.__mine.currentCoastal())"));
+check("storm-tide damage never falls as the storm gets rarer", cl.rows.every((r, i) => i === 0 || r.ratio.central >= cl.rows[i - 1].ratio.central) && cl.eal.high >= cl.eal.central, cl);
+for (let i = 0; i < 40 && !(await ev("!!(window.MineMap && window.MineMap.state && window.MineMap.state.loaded && window.MineMap.state.loaded.length > 0)")); i++) await sleep(500);
+check("the map loaded flood tiles around the building", await ev("!!(window.MineMap && window.MineMap.state && window.MineMap.state.loaded && window.MineMap.state.loaded.length > 0)"), await ev("JSON.stringify(window.MineMap && window.MineMap.state ? Object.keys(window.MineMap.state) : null)"));
+await shot("coastal-1440");
 
 // 3. placeholder BIN goes to the location match
 const gi = await lookup("Governors Island");

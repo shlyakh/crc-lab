@@ -10,6 +10,8 @@ Maps (``sources.nyc_flood_maps``) and FAST's riverine curve assignment, and writ
   and split by the BIN's first ``PREFIX`` digits (fields in ``compact``);
 - ``curves.json``: FAST's Specific Occupancy ID to curve table and the curves it names, in metres
   above first floor and damage ratios, with the loss rules the page applies;
+- ``coastal/<save point>.json``: still-water levels on a grid of return periods at each NACCS save
+  point a building uses (``page_mine_coastal``, rules MC-1 to MC-5);
 - ``meta.json``: scenarios, class meanings, the rule, counts and the files read.
 
 Rules (each also stated on the page):
@@ -44,16 +46,19 @@ import shapely
 from lab_common.io import write_text_atomic
 
 from . import cache, paths
+from . import page_mine_coastal as coastal
 from .assets import buildings, exposures
 from .curves import hazus
 from .curves.readers import FOOT_M
 from .page_analyse import OCCUPANCY
-from .sources import citywide, nyc_flood_maps
+from .sources import chs_city, citywide, fema_zones, nyc_flood_maps
 
 OUT = paths.SITE / "data" / "mine"
 #: M-2 [P]: radius around the point within which a polygon counts, metres
 NEAR_M = 10.0
 LUT = "hazus-flood-functions/fast/Building_DDF_Riverine_LUT_Hazus4p0.csv"
+#: MC-4: FAST's coastal A-zone table (C10, decision D4)
+LUT_COASTAL = "hazus-flood-functions/fast/Building_DDF_CoastalA_LUT_Hazus4p0.csv"
 LIBRARY = "hazus-flood-functions/fast/flBldgStructDmgFn.csv"
 STUDY_AREA = paths.SITE / "data" / "study_area.geojson"
 PREFIX = 4
@@ -150,15 +155,20 @@ def compact(
 
 
 def curves_file(root: Path) -> dict[str, Any]:
-    """FAST's riverine assignment and the structure curves it names, metres and ratios."""
-    lut = hazus.read_assignment(root / LUT)
+    """FAST's riverine and coastal A-zone assignments and the structure curves they name, metres
+    and ratios."""
     library = hazus.read_library(root / LIBRARY)
-    assign = {
-        str(r.SpecificOccupId): int(r.DDF_ID)
-        for r in lut.drop_duplicates("SpecificOccupId", keep="first").itertuples()
-    }
+
+    def table(path: str) -> dict[str, int]:
+        lut = hazus.read_assignment(root / path)
+        return {
+            str(r.SpecificOccupId): int(r.DDF_ID)
+            for r in lut.drop_duplicates("SpecificOccupId", keep="first").itertuples()
+        }
+
+    assign, assign_coastal = table(LUT), table(LUT_COASTAL)
     curves = {}
-    for ddf in sorted(set(assign.values())):
+    for ddf in sorted(set(assign.values()) | set(assign_coastal.values())):
         c = library[ddf]
         curves[str(ddf)] = {
             "occupancy": c.occupancy,
@@ -169,8 +179,9 @@ def curves_file(root: Path) -> dict[str, Any]:
         }
     return {
         "datum": "metres above first floor",
-        "assignment": "FEMA FAST riverine Building DDF lookup table (Hazus 4.0), first row per ID",
-        "files": [LUT, LIBRARY],
+        "assignment": "FEMA FAST Building DDF lookup tables (Hazus 4.0), riverine for rain and "
+        "coastal A-zone for storm tide (else the rain curve), first row per ID",
+        "files": [LUT, LUT_COASTAL, LIBRARY],
         "rules": {
             "BD-1/BD-6": "a building whose ground is dry has no loss",
             "BD-2": "the curve is read at depth on the ground less first-floor height",
@@ -181,6 +192,7 @@ def curves_file(root: Path) -> dict[str, Any]:
         "class_depth_m": {str(k): list(v) for k, v in CLASS_DEPTH_M.items()},
         "occupancy": OCCUPANCY,
         "lut": assign,
+        "lut_coastal": assign_coastal,
         "curves": curves,
     }
 
@@ -207,7 +219,8 @@ def build(root: Path) -> dict[str, Any]:
 
     area = gpd.read_file(STUDY_AREA).to_crs(4326).geometry.union_all()
     in_study = shapely.contains_xy(area, keyed["longitude"], keyed["latitude"])
-    written = (depth > 0).any(axis=1) | tidal.any(axis=1) | in_study
+    arrays, sp_files, coastal_meta = coastal.build_city(root, lonlat, NEAR_M)
+    written = (depth > 0).any(axis=1) | tidal.any(axis=1) | in_study | (arrays["area"] > 0)
 
     shards: dict[str, dict[str, Any]] = {}
     for n in np.flatnonzero(written):
@@ -216,11 +229,22 @@ def build(root: Path) -> dict[str, Any]:
         rec = compact(
             depth[n].tolist(), tidal[n].astype(int).tolist(), b, inputs, bool(in_study[n])
         )
+        if arrays["area"][n] > 0:
+            rec["fz"] = int(arrays["area"][n])
+            rec["fzz"] = arrays["zone"][n]
+            if arrays["bfe"][n] is not None:
+                rec["bfe"] = arrays["bfe"][n]
+            rec["sp"] = arrays["sp"][n]
+            rec["spd"] = round(float(arrays["dist_m"][n]))
         shards.setdefault(b["bin"][:PREFIX], {})[b["bin"]] = rec
 
     if OUT.exists():
-        for old in (OUT / "b").glob("*.json"):
+        for old in [*(OUT / "b").glob("*.json"), *(OUT / "coastal").glob("*.json")]:
             old.unlink()
+    for sp, doc in sp_files.items():
+        write_text_atomic(
+            OUT / "coastal" / f"{sp}.json", json.dumps(doc, separators=(",", ":")) + "\n"
+        )
     for prefix, recs in sorted(shards.items()):
         text = json.dumps(dict(sorted(recs.items())), separators=(",", ":"))
         write_text_atomic(OUT / "b" / f"{prefix}.json", text + "\n")
@@ -251,6 +275,7 @@ def build(root: Path) -> dict[str, Any]:
         "prefix": PREFIX,
         "shards": sorted(shards),
         "counts": counts,
+        "coastal": coastal_meta,
         "sources": {
             "bsin-59hv": {
                 "rows": bes_query["rows"],
@@ -277,6 +302,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.fetch:
         citywide.fetch_bes(root)
         citywide.fetch_pluto(root)
+        fema_zones.fetch(root)
+        chs_city.fetch(root)
     meta = build(root)
     print(json.dumps(meta["counts"], indent=1))
 

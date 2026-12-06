@@ -125,12 +125,19 @@
     let rec = null;
     try { rec = bin ? (await shard(bin))[bin] || null : null; } catch { recordMsg += " The page's flood data could not be loaded."; }
     if (!record && rec) { record = { bin, bbl: rec.bbl, z_grade: rec.zg, z_floor: rec.zf, subgrade: rec.sg }; match = match || "copy"; }
+    let spDoc = null;
+    if (rec && rec.sp) {
+      try { spDoc = await getJson(`${DATA}coastal/${rec.sp}.json`); } catch { recordMsg += " The page's storm-tide data could not be loaded."; }
+    }
+    state.spDoc = spDoc;
     state.record = record; state.rec = rec; state.match = match; state.bin = bin;
     state.recordMsg = recordMsg; state.failed = failed;
     setInputs();
     render();
     $("result").hidden = false;
     complaints(lat, lon, place);
+    const at = record && record.latitude && record.longitude ? { lat: +record.latitude, lon: +record.longitude } : { lat, lon };
+    if (window.MineMap) window.MineMap.show($("map-wrap"), at.lat, at.lon).catch(() => {});
     const u = new URL(location.href); u.searchParams.set("q", place.label); history.replaceState(null, "", u);
     state.done = (state.done || 0) + 1;
   }
@@ -250,10 +257,67 @@
     }).join("");
     $("depth-rule").textContent = `A building takes the deepest class mapped within ${META.near_m} m of its point in the city's table, because the point is not the whole building and water at the edge of a building still gets in. The city's maps give classes, not depths: "nuisance" is 4 inches to under 1 foot of water on the ground, "deep and contiguous" is 1 foot or more, with no upper figure.`;
 
+    renderCoastalDepth();
     $("fields").innerHTML = FIELDS.map(fieldHtml).join("");
     for (const fd of FIELDS) $(`f-${fd.key}`).addEventListener("input", () => { readInputs(); renderCost(); });
     readInputs();
     renderCost();
+  }
+
+  function groundM() {
+    const r = state.record || {};
+    const zg = measured(r.z_grade);
+    return zg == null ? null : zg * M_PER_FT;
+  }
+  function zoneLine(rec) {
+    return rec.fz === 1
+      ? `FEMA flood zone ${esc(rec.fzz)}: the 1% annual-chance flood area${rec.bfe ? `, base flood elevation ${esc(rec.bfe)} ft above sea level (NAVD88)` : ""}.`
+      : "FEMA's 0.2% annual-chance flood area (zone X, shaded).";
+  }
+  function renderCoastalDepth() {
+    const rec = state.rec, el = $("coastal"), C = META.coastal;
+    if (!state.bin) { el.innerHTML = `<p>${NA}</p>`; return; }
+    if (!rec || !rec.fz) {
+      el.innerHTML = `<p class="small">Not within ${META.near_m} m of FEMA's 1% or 0.2% annual-chance flood areas (preliminary maps): no storm-tide estimate. The sea is not mapped as reaching this building.</p>`;
+      return;
+    }
+    if (!state.spDoc) { el.innerHTML = `<p>${zoneLine(rec)}</p><p>${NA}</p>`; return; }
+    const g = groundM();
+    const L = currentCoastal();
+    const items = L.rows.map((r) => {
+      const c = r.depth.central, h = r.depth.high;
+      const txt = g == null ? NA
+        : c >= 0.05 ? `${ftIn(c)} of water on the ground (up to ${ftIn(h)})`
+        : h >= 0.05 ? `stays below the ground at the central level; up to ${ftIn(h)} at the high level`
+        : "stays below the ground";
+      return `<li><span class="sc">1 in ${r.t} years</span><span class="cl">${txt}</span></li>`;
+    }).join("");
+    el.innerHTML = `<p>${zoneLine(rec)}</p><ul class="depths">${items}</ul>
+      <p class="small">Still-water level of the sea at the nearest point of the US Army Corps of Engineers' Coastal Hazards System (NACCS save point ${esc(rec.sp)}, ${esc(rec.spd)} m away), at 2026 sea level, less the city's ground elevation at the building${g == null ? " (not measured for this building)" : ` (${(g / M_PER_FT).toFixed(1)} ft)`}. Central is the study's expected level, "up to" its 95% upper limit. Water is taken to stand at the sea's level wherever FEMA maps it reaching: no walls, no waves, no time for water to travel, so this is an upper bound.</p>`;
+  }
+  function currentCoastal() {
+    const i = state.inputs;
+    return K.coastalLoss(CURVES, META.coastal, state.spDoc, groundM(), {
+      occ: i.occupancy, storeys: i.storeys, basement: i.basement,
+      ffhM: i.ffh_ft == null ? null : i.ffh_ft * M_PER_FT,
+    });
+  }
+  function renderCoastalCost(hasValue, v) {
+    const rec = state.rec, tbl = $("coastal-cost"), note = $("coastal-note");
+    if (!rec || !rec.fz || !state.spDoc) {
+      tbl.innerHTML = ""; note.textContent = !rec || !rec.fz ? "No storm-tide estimate: the building is outside FEMA's mapped flood areas." : "";
+      return;
+    }
+    const L = currentCoastal();
+    const share = (x) => (x == null ? NA : pct(x));
+    const money = (x) => (x == null ? NA : usd(x * v));
+    const head = `<tr><th>Storm tide</th><th class="num">Damage, share of value</th><th class="num">Up to</th>${hasValue ? '<th class="num">Damage</th><th class="num">Up to</th>' : ""}</tr>`;
+    const rows = L.rows.map((r) => `<tr data-t="${r.t}"><td>1 in ${r.t} years</td><td class="num big">${share(r.ratio.central)}</td><td class="num">${share(r.ratio.high)}</td>${hasValue ? `<td class="num">${money(r.ratio.central)}</td><td class="num">${money(r.ratio.high)}</td>` : ""}</tr>`).join("");
+    const eal = `<tr class="eal"><td>Expected loss a year</td><td class="num big">${share(L.eal.central)}</td><td class="num">${share(L.eal.high)}</td>${hasValue ? `<td class="num">${money(L.eal.central)}</td><td class="num">${money(L.eal.high)}</td>` : ""}</tr>`;
+    tbl.innerHTML = head + rows + eal;
+    note.innerHTML = (L.why ? `Not available: ${esc(L.why)}. ` : "")
+      + (L.pick.curve ? `Damage curve: Hazus ${esc(L.pick.soid)} from FEMA FAST's ${esc(L.pick.table)} table (curve ${esc(L.pick.ddf)}: ${esc(L.pick.curve.description)}). ` : "")
+      + `The expected loss a year averages the damage of each year's highest storm tide over all years; storms rarer than 1 in ${META.coastal.cap_y} years count at the 1-in-${META.coastal.cap_y} damage, so it is a lower bound on that side. Rain and storm tide are separate estimates and are not added.`;
   }
 
   function currentLoss() {
@@ -282,6 +346,8 @@
       return `<tr data-id="${r.id}"><td>${esc(r.title)}</td><td>${depth}</td><td class="num big">${share}</td>${hasValue ? `<td class="num">${dollars}</td>` : ""}</tr>`;
     }).join("");
     $("cost").innerHTML = head + body;
+    renderCoastalCost(hasValue, v);
+    if (state.spDoc) renderCoastalDepth();
     const i = state.inputs, pick = K.curveFor(CURVES, i.occupancy, i.storeys, i.basement);
     $("curve-note").innerHTML = pick.curve
       ? `Damage curve: Hazus ${esc(pick.soid)} (FEMA FAST riverine table, curve ${esc(pick.ddf)}: ${esc(pick.curve.occupancy)}, ${esc(pick.curve.description)}; source ${esc(pick.curve.source)}). Structure only: contents and equipment are not included. Per storm, not per year: the city's maps do not say how often each storm comes.`
@@ -323,6 +389,7 @@
     const items = [
       `Flood depth: <a href="https://data.cityofnewyork.us/d/9i7c-xyvv">NYC Stormwater Flood Maps</a> (NYC Open Data 9i7c-xyvv), four storms of the city's planning scenarios, rain only. They do not include flooding from the sea or rivers.`,
       `Building record: <a href="https://data.cityofnewyork.us/d/bsin-59hv">Building Elevation and Subgrade</a> (NYC Open Data bsin-59hv), read from street-level imagery in 2021–2022; "none seen" means no space below street level was visible from outside. The page's copy for flood classes was fetched ${esc(s["bsin-59hv"].fetched_at.slice(0, 10))} (${n.rows_read.toLocaleString("en-US")} buildings).`,
+      `Storm tide: still-water levels of the <a href="https://chs.erdc.dren.mil/">US Army Corps of Engineers' Coastal Hazards System</a> (North Atlantic Coast Comprehensive Study, ${esc(META.coastal.counts.save_points_complete)} points around the city), moved to 2026 sea level (+${esc(META.coastal.shift_m)} m from 1992), and <a href="https://hazards.fema.gov/femaportal/prelimdownload/">FEMA's preliminary flood maps</a> for where the sea reaches. The same rule as the Brooklyn coastal study's site figures: level of the sea less the ground. Its low curve exists only for the study's site, so here there is no low figure.`,
       `Building type, floors and basement where known: <a href="https://data.cityofnewyork.us/d/64uk-42ks">PLUTO</a> (64uk-42ks), which describes tax lots: on a lot with several buildings the floors are those of the tallest. Matched to Hazus occupancy classes with the rules of the Brooklyn study.`,
       `Damage: FEMA Hazus depth-damage curves for the structure, chosen by occupancy, floors and basement as FEMA's FAST tool does, read at the water depth above the lowest floor. Below the curve's lowest point a building with a basement takes the curve's lowest value, one without takes none.`,
       `What is sent where: the address you type goes to the <a href="https://geosearch.planninglabs.nyc/">NYC Planning Labs address search</a>, and the building number or location goes to NYC Open Data, as ordinary requests. This site has no server: nothing you type is stored or sent to us.`,
@@ -348,7 +415,7 @@
     $("hits").addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); choose(hits[+li.dataset.i]); } });
     $("search").addEventListener("submit", (e) => { e.preventDefault(); if (active >= 0 && hits[active]) choose(hits[active]); else if (q.value.trim()) lookUp(q.value.trim()); });
     $("download").addEventListener("click", download);
-    window.__mine = { state, currentLoss, csv, changes, choose, lookUp };
+    window.__mine = { state, currentLoss, currentCoastal, csv, changes, choose, lookUp };
     document.body.dataset.ready = "1";
     const start = new URLSearchParams(location.search).get("q");
     if (start) { q.value = start; await lookUp(start); }

@@ -478,9 +478,10 @@ flood-page2:
 flood-analyse:
     uv run --extra flood python -m flood_lab.page_analyse
 
-# Flood "my building" page data: flood class per building, citywide (--fetch asks the city's API first)
+# Flood "my building" page data: rain class and storm tide per building, map tiles (--fetch downloads the sources first)
 flood-mine *args:
     uv run --extra flood python -m flood_lab.page_mine {{args}}
+    uv run --extra flood python -m flood_lab.page_mine_map
 
 # Flood lab FP10: re-run F6 and F7 for one substation and one raise height (metres), card and record
 flood-rerun H SITE="S-383102724":

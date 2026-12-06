@@ -170,3 +170,108 @@ def test_correction_csv_parses_with_one_row_per_change() -> None:
     assert rows[0]["address"] == "350 JAY STREET, Brooklyn, NY, USA"
     assert rows[0]["source_note"] == 'measured, "by tape"'
     assert rows[1]["corrected_value"] == "Y"
+
+
+# --- coastal (page_mine_coastal, rules MC-1 to MC-5) ------------------------------------------
+
+from flood_lab import page_mine_coastal as coastal  # noqa: E402
+from flood_lab.coastal import hazard  # noqa: E402
+
+
+def test_chs_reader_matches_the_coastal_study() -> None:
+    """MC-2: the same curve as ``hazard.load_chs`` from the same normalised file."""
+    sp = "13850"
+    text = hazard.chs_path(sp).read_text()
+    key = hazard.chs_savepoints()[sp]["msl_to_navd88_m"]
+    for conf in ("mean", "cl95"):
+        ours, theirs = coastal.chs_curve(text, key, conf, sp), hazard.load_chs(sp, conf)
+        assert np.array_equal(ours.return_period_y, theirs.return_period_y)
+        assert np.allclose(ours.level_m, theirs.level_m, rtol=0, atol=1e-12)
+
+
+def test_grid_holds_the_shown_return_periods() -> None:
+    grid = coastal.GRID_Y
+    assert grid[0] == 1.0 and grid[-1] == 1000.0
+    assert all(t in grid for t in coastal.SHOWN_Y)
+    assert list(grid) == sorted(set(grid))
+
+
+def test_fema_area_prefers_the_one_percent_area_and_keeps_its_highest_bfe() -> None:
+    zones = gpd.GeoDataFrame(
+        {
+            "area": ["0.2pct", "1pct", "1pct"],
+            "FLD_ZONE": ["X", "AE", "VE"],
+            "STATIC_BFE": [-9999.0, 11.0, 13.0],
+        },
+        geometry=[
+            shapely.box(0, 0, 1000, 1000),
+            shapely.box(0, 0, 500, 1000),
+            shapely.box(500 + 5 * M, 0, 1000, 1000),
+        ],
+        crs="EPSG:2263",
+    )
+    points = shapely.points([(250, 500), (500, 500), (750, 500), (5000, 5000)])
+    area, zone, bfe = coastal.fema_near(points, zones, NEAR_FT)
+    assert area.tolist() == [1, 1, 1, 0]
+    assert bfe == [11.0, 13.0, 13.0, None]  # the second point is within 10 m of both
+    assert zone[3] == ""
+
+
+def test_nearest_save_point() -> None:
+    idx, dist = coastal.nearest(
+        shapely.points([(0, 0), (100, 0)]), shapely.points([(90, 0), (0, 30)])
+    )
+    assert idx.tolist() == [1, 0]
+    assert dist.tolist() == [30.0, 10.0]
+
+
+def _eal(curve: dict, levels: list[float], grid: list[float], ground: float, ffh: float, bs: str):
+    d = [_ratio(curve, z - ground, ffh, bs) for z in levels]
+    if any(x is None for x in d):
+        return None
+    p = 1 / np.asarray(grid)
+    return float(
+        np.sum((p[:-1] - p[1:]) * (np.array(d[:-1]) + np.array(d[1:])) / 2) + p[-1] * d[-1]
+    )
+
+
+@pytest.mark.skipif(NODE is None or not CURVES.exists(), reason="needs node and curves.json")
+def test_page_coastal_loss_matches_python() -> None:
+    data = json.loads(CURVES.read_text(encoding="utf-8"))
+    grid = list(coastal.GRID_Y)
+    meta = {"grid_y": grid, "shown_y": list(coastal.SHOWN_Y), "cap_y": 1000.0}
+    sp = {
+        "central": [1.6 + 0.9 * np.log10(t) for t in grid],
+        "high": [2.2 + 1.0 * np.log10(t) for t in grid],
+    }
+    cases = [
+        (occ, st, bs, ground, ffh)
+        for occ, st in (("RES1", 2), ("RES3B", 3), ("COM1", 1))
+        for bs in ("Y", "N")
+        for ground in (1.0, 2.5, 4.0, 9.0)
+        for ffh in (0.0, 0.6, 1.5)
+    ]
+    script = (
+        "const K=require(process.argv[1]);const d=JSON.parse(require('fs').readFileSync(0));"
+        "process.stdout.write(JSON.stringify(d.cases.map(([o,s,b,g,f])=>K.coastalLoss(d.C,d.meta,d.sp,g,"
+        "{occ:o,storeys:s,basement:b,ffhM:f}))))"
+    )
+    payload = json.dumps({"cases": cases, "C": data, "meta": meta, "sp": sp})
+    out = subprocess.run(  # noqa: S603
+        [NODE, "-e", script, str(CALC)], input=payload, capture_output=True, text=True, check=True
+    )
+    from flood_lab.curves import hazus
+
+    for (occ, st, bs, ground, ffh), got in zip(cases, json.loads(out.stdout), strict=True):
+        soid = hazus.specific_occupancy_id(occ, st, bs == "Y")
+        ddf = data["lut_coastal"].get(soid, data["lut"].get(soid))
+        assert got["pick"]["ddf"] == ddf
+        curve = data["curves"][str(ddf)]
+        for band in ("central", "high"):
+            want = _eal(curve, sp[band], grid, ground, ffh, bs)
+            assert got["eal"][band] == pytest.approx(want, abs=1e-12), (occ, st, bs, ground, ffh)
+        row = got["rows"][1]  # 100 years
+        assert row["t"] == 100.0
+        assert row["ratio"]["central"] == pytest.approx(
+            _ratio(curve, sp["central"][grid.index(100.0)] - ground, ffh, bs), abs=1e-12
+        )

@@ -268,8 +268,10 @@ MINE_FILES = (
     "mine/mine.js",
     "mine/calc.js",
     "mine/mine.css",
+    "mine/map.js",
     "data/mine/meta.json",
     "data/mine/curves.json",
+    "data/mine/map/index.json",
 )
 
 
@@ -284,6 +286,19 @@ def mine_faults(root: Path = paths.ROOT) -> list[str]:
     present = {f.name for f in (site / "data" / "mine" / "b").glob("*.json")}
     found += [f"missing: site/flood/data/mine/b/{n}" for n in sorted(listed - present)]
     found += [f"not in meta.json: site/flood/data/mine/b/{n}" for n in sorted(present - listed)]
+    coastal = {f.stem for f in (site / "data" / "mine" / "coastal").glob("*.json")}
+    if len(coastal) != meta["coastal"]["counts"]["save_points_used"]:
+        found.append(
+            f"site/flood/data/mine/coastal/: {len(coastal)} files, meta.json says "
+            f"{meta['coastal']['counts']['save_points_used']}"
+        )
+    index = json.loads((site / "data" / "mine" / "map" / "index.json").read_text(encoding="utf-8"))
+    tiles = {f.stem for f in (site / "data" / "mine" / "map").glob("*.json")} - {"index"}
+    cells = set(index["cells"])
+    found += [f"missing: site/flood/data/mine/map/{c}.json" for c in sorted(cells - tiles)]
+    found += [
+        f"not in map/index.json: site/flood/data/mine/map/{c}.json" for c in sorted(tiles - cells)
+    ]
     return found
 
 
