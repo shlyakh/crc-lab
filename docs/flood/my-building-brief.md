@@ -1,6 +1,6 @@
-# Flood "my building" lookup: build brief
+# Proposal: flood "my building" lookup, build brief
 
-Date: 2026-12-06. Status: draft for Yuri's review, on branch `docs/flood-my-building-brief`.
+Date: 2026-12-06. Status: proposal. Not yet reviewed or accepted by Yuri; nothing in it is built.
 
 ## Goal
 
