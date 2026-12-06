@@ -670,7 +670,8 @@ src/flood_lab/facts/; do not edit -->
 <main>
 <section class="intro">
   <h1>Visual tests and source facts</h1>
-  <p>One card per check record: what ran, the rules and whether each passed. Thresholds marked
+  <p>One card per check record written so far: what ran, the rules and whether each passed. Steps
+  without a record are not shown, and some checks are reported without a verdict. Thresholds marked
   <i>proposed</i> are starting values. Parameters carry their tags [S] [I] [P] [V]
   (docs/flood/requirements.md, section 4). Sources list the outcome of each fact read from the
   primary source (FS6), with the level of check named as in FS7.</p>

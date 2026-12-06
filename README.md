@@ -2,7 +2,7 @@
 
 A lab for working with [Climate Risk Commons](https://climateriskcommons.org/) (CRC) data, Texas first.
 
-**Now:** three projects on one site (https://shlyakh.github.io/crc-lab/):
+**Now:** four projects on one site (https://shlyakh.github.io/crc-lab/):
 
 - **Texas hail risk** (`src/crc_lab/`, page `/hail/`): hail and gust curves from NOAA Storm Events, solar
   plants with value and hail exposure, impact curves v0 and loss per plant.
@@ -10,6 +10,9 @@ A lab for working with [Climate Risk Commons](https://climateriskcommons.org/) (
   reaches, for Texas, Fremont and the Rhine.
 - **Source validation** (`src/data_source_check/`, page `/validation/`): crc-sdk's data sources checked
   against the publisher's originals, with a register of findings.
+- **Flood lab** (`src/flood_lab/`, pages `/flood/analyse/` for the analysis, `/flood/tests/` for the checks
+  and their records, and `/flood/mine/` for the address lookup, "What would a flood cost my building?"):
+  a screening-grade study of rain flooding on the Brooklyn waterfront, not reviewed.
 
 Start with `docs/baseline-crc-sdk-0.11.1.md` (what exists and how it uses CRC), `AGENTS.md` (layout and
 rules), `docs/upstream-updates.md` (how the pin follows CRC releases) and `docs/reports/u3-crc-1.0.0.md`
