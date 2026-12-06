@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What would a flood cost my building? (draft)</title>
+<meta name="description" content="Draft. Type any New York City address, see what the city has on record for the building and its mapped stormwater flood depth, correct the record, and read the damage per storm.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="mine.css">
+<link rel="stylesheet" href="../../shared/site-header.css">
+</head>
+<body>
+<!-- Every number on this page comes from ../data/mine/ (python -m flood_lab.page_mine), from the city's
+     building elevation table (bsin-59hv) asked by BIN, or from what the reader types; none is typed here.
+     The page does two calculations itself (calc.js): it reads a Hazus depth-damage curve at depth on the ground
+     less first-floor height, and multiplies the damage share by the value the reader enters. -->
+<header class="top" data-project="flood">
+  <div class="top-right"><span class="draft-badge">Draft</span></div>
+</header>
+<script src="../../shared/site-header.js"></script>
+
+<main class="col">
+  <h1>What would a flood cost my building?</h1>
+  <p class="lede">Type a New York City address. You will see what the city has on record for the building, how deep its
+    stormwater flood maps say rain water gets there, and what that would do to the building. Correct what is wrong and download your correction.</p>
+  <p class="note-draft">Draft, not reviewed. A screening estimate from public data: rain flooding only, no sea or river flooding.</p>
+
+  <form class="search" id="search" autocomplete="off" role="search">
+    <label for="q">Address</label>
+    <div class="combo">
+      <input id="q" type="text" inputmode="search" placeholder="e.g. 350 Jay Street, Brooklyn" aria-autocomplete="list" aria-controls="hits" aria-expanded="false">
+      <button type="submit">Look up</button>
+      <ul id="hits" class="hits" role="listbox" hidden></ul>
+    </div>
+    <p class="msg" id="search-msg" role="status"></p>
+  </form>
+
+  <div id="result" hidden>
+    <section aria-labelledby="h-record">
+      <h2 id="h-record">What the city has on record</h2>
+      <p class="match" id="match"></p>
+      <dl class="record" id="record"></dl>
+      <p class="msg" id="record-msg"></p>
+    </section>
+
+    <section aria-labelledby="h-depth">
+      <h2 id="h-depth">Flood depth at your building</h2>
+      <p class="tier" id="tier"></p>
+      <ul class="depths" id="depths"></ul>
+      <p class="small" id="depth-rule"></p>
+    </section>
+
+    <section aria-labelledby="h-know">
+      <h2 id="h-know">What you know</h2>
+      <p class="small">The fields start from the city's record. Change any that are wrong; the estimate below follows.</p>
+      <div class="fields" id="fields"></div>
+    </section>
+
+    <section aria-labelledby="h-cost">
+      <h2 id="h-cost">What a flood would cost</h2>
+      <p class="small" id="cost-intro"></p>
+      <div class="tablewrap"><table class="cost" id="cost"></table></div>
+      <p class="small" id="curve-note"></p>
+    </section>
+
+    <section aria-labelledby="h-export">
+      <h2 id="h-export">Download my correction</h2>
+      <p class="small">A CSV file with one row for each field you changed. It holds no name, email or apartment number, and nothing is sent anywhere: the file is made in your browser.</p>
+      <label class="wide" for="source-note">How do you know? <span class="small">(optional, e.g. measured, from building plans, estimate)</span></label>
+      <input id="source-note" type="text" maxlength="200">
+      <p><button type="button" id="download">Download my correction</button> <span class="msg" id="download-msg"></span></p>
+    </section>
+  </div>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">About these numbers</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<script src="calc.js"></script>
+<script src="mine.js"></script>
+</body>
+</html>

@@ -261,12 +261,39 @@ def analyse_faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
+#: the "my building" page's own files (docs/flood/my-building-brief.md); its data needs the
+#: citywide tables in the cache, so it is checked for completeness here, not rebuilt
+MINE_FILES = (
+    "mine/index.html",
+    "mine/mine.js",
+    "mine/calc.js",
+    "mine/mine.css",
+    "data/mine/meta.json",
+    "data/mine/curves.json",
+)
+
+
+def mine_faults(root: Path = paths.ROOT) -> list[str]:
+    """The "my building" page: its files exist and every shard ``meta.json`` lists is there."""
+    site = root / paths.SITE.relative_to(paths.ROOT)
+    found = [f"missing: site/flood/{name}" for name in MINE_FILES if not (site / name).is_file()]
+    if found:
+        return found
+    meta = json.loads((site / "data" / "mine" / "meta.json").read_text(encoding="utf-8"))
+    listed = {f"{p}.json" for p in meta["shards"]}
+    present = {f.name for f in (site / "data" / "mine" / "b").glob("*.json")}
+    found += [f"missing: site/flood/data/mine/b/{n}" for n in sorted(listed - present)]
+    found += [f"not in meta.json: site/flood/data/mine/b/{n}" for n in sorted(present - listed)]
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
     found += page2_faults(root) if not found else []
     found += page_about.faults(root) if not found else []
     found += analyse_faults(root) if not found else []
+    found += mine_faults(root) if not found else []
     for line in found:
         print(line)
     if found:

@@ -20,6 +20,7 @@
       id: "flood", name: "Brooklyn flood", href: "flood/",
       pages: [
         { name: "Analyse", href: "flood/analyse/" },
+        { name: "My building", href: "flood/mine/" },
         { name: "Loss", href: "flood/" },
         { name: "Triggers", href: "flood/triggers/" },
         { name: "Test gallery", href: "flood/tests/" },
