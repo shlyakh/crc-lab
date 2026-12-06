@@ -17,11 +17,11 @@
   const state = { place: null, record: null, rec: null, match: "", inputs: {}, pub: {} };
 
   // --- network, with retries (the city's API answers 503 now and then) ---
-  async function getJson(url, tries = 3) {
+  async function getJson(url, tries = 5, timeoutMs = 20000) {
     let last;
     for (let i = 0; i < tries; i++) {
       try {
-        const r = await fetch(url);
+        const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
         if (r.ok) return await r.json();
         last = new Error(`HTTP ${r.status}`);
         if (r.status < 500) break;
@@ -67,10 +67,11 @@
     try {
       const j = await getJson(`${GEOSEARCH}/search?text=${encodeURIComponent(text)}&size=1`);
       const f = (j.features || [])[0];
-      if (!f) { $("search-msg").textContent = "No New York City address found. Check the spelling and add the borough."; return; }
+      if (!f) { $("search-msg").textContent = "No New York City address found. Check the spelling and add the borough."; state.done = (state.done || 0) + 1; return; }
       await choose(f);
     } catch {
       $("search-msg").textContent = "The address search service did not answer. Try again in a minute.";
+      state.done = (state.done || 0) + 1;
     }
   }
 
@@ -106,7 +107,7 @@
     const [lon, lat] = f.geometry.coordinates;
     const place = { label: f.properties.label, borough: f.properties.borough, bin: normalBin(pad.bin), bbl: pad.bbl || "", lat, lon };
     state.place = place;
-    let record = null, match = "", recordMsg = "";
+    let record = null, match = "", recordMsg = "", failed = false;
     try {
       if (place.bin && !isMillionBin(place.bin)) {
         record = await besByBin(place.bin);
@@ -117,6 +118,7 @@
         if (near) { record = near.row; match = `location:${Math.round(near.dist)}`; }
       }
     } catch {
+      failed = true;
       recordMsg = "The city's building elevation table did not answer; the record below comes from the page's own copy where it has one.";
     }
     const bin = record ? normalBin(record.bin) : place.bin && !isMillionBin(place.bin) ? place.bin : "";
@@ -124,11 +126,34 @@
     try { rec = bin ? (await shard(bin))[bin] || null : null; } catch { recordMsg += " The page's flood data could not be loaded."; }
     if (!record && rec) { record = { bin, bbl: rec.bbl, z_grade: rec.zg, z_floor: rec.zf, subgrade: rec.sg }; match = match || "copy"; }
     state.record = record; state.rec = rec; state.match = match; state.bin = bin;
-    state.recordMsg = recordMsg;
+    state.recordMsg = recordMsg; state.failed = failed;
     setInputs();
     render();
     $("result").hidden = false;
+    complaints(lat, lon, place);
     const u = new URL(location.href); u.searchParams.set("q", place.label); history.replaceState(null, "", u);
+    state.done = (state.done || 0) + 1;
+  }
+
+  // --- 311: street flooding and sewer backup reports nearby (both naming schemes, facts nyc-311) ---
+  const SR = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
+  const SR_RADIUS_M = 200;
+  const SR_KIND = { "Street Flooding (SJ)": "street flooding", "Flooding on Street": "street flooding", "Sewer Backup (Use Comments) (SA)": "sewer backup", "Backup": "sewer backup" };
+  async function complaints(lat, lon, token) {
+    const el = $("complaints");
+    el.textContent = "Counting 311 flooding reports nearby…";
+    const where = `within_circle(location, ${lat}, ${lon}, ${SR_RADIUS_M}) AND ((complaint_type='Sewer' AND descriptor in('Street Flooding (SJ)','Sewer Backup (Use Comments) (SA)')) OR (complaint_type='Sewer Maintenance' AND descriptor in('Flooding on Street','Backup')))`;
+    const q = new URLSearchParams({ $select: "descriptor, count(*) as n, max(created_date) as last", $where: where, $group: "descriptor" });
+    try {
+      const rows = await getJson(`${SR}?${q}`);
+      if (token !== state.place) return;
+      const n = { "street flooding": 0, "sewer backup": 0 };
+      let last = "";
+      for (const r of rows) { n[SR_KIND[r.descriptor]] += Number(r.n); if (r.last > last) last = r.last; }
+      el.textContent = `311 reports within ${SR_RADIUS_M} m since January 2020: ${n["street flooding"]} of street flooding, ${n["sewer backup"]} of sewer backup${last ? ` (latest ${last.slice(0, 10)})` : ""}. A report is a call, not a measured flood, and no report does not mean no flooding.`;
+    } catch {
+      if (token === state.place) el.textContent = "311 reports nearby: the city's API did not answer.";
+    }
   }
 
   // --- inputs: public values, then what the reader types ---
@@ -192,7 +217,8 @@
   function render() {
     const r = state.record, p = state.place, rec = state.rec;
     const m = state.match;
-    $("match").innerHTML = !r ? `No building found in the city's elevation table at this address or within ${NEAR_MATCH_M} m of it.`
+    $("match").innerHTML = !r && state.failed ? "The city's table did not answer and the page's copy has no record for this building. Try again in a minute."
+      : !r ? `No building found in the city's elevation table at this address or within ${NEAR_MATCH_M} m of it.`
       : m === "bin" ? `Matched by building number (BIN) from the address search: <b>${esc(p.label)}</b>.`
       : m === "copy" ? `From the page's copy of the city's table (BIN ${esc(state.bin)}).`
       : `Matched by location: the nearest building in the city's table, ${esc(m.split(":")[1])} m from the address point. Check that it is yours.`;

@@ -30,9 +30,10 @@ const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok 
 const close = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 const set = (sel, value) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event("change")); return true; })()`);
 const lookup = async (text) => {
-  await ev(`window.__mine.state.bin = null; window.__mine.lookUp(${JSON.stringify(text)})`);
-  for (let i = 0; i < 60; i++) { await sleep(250); if (await ev("!document.getElementById('result').hidden && document.getElementById('q').value !== '' && window.__mine.state.place != null")) break; }
-  await sleep(300);
+  const before = await ev("window.__mine.state.done || 0");
+  await ev(`window.__mine.lookUp(${JSON.stringify(text)})`);
+  for (let i = 0; i < 480; i++) { await sleep(250); if ((await ev("window.__mine.state.done || 0")) > before) break; }
+  await sleep(200);
   return JSON.parse(await ev("JSON.stringify({bin: window.__mine.state.bin, match: window.__mine.state.match, rec: window.__mine.state.rec, label: window.__mine.state.place && window.__mine.state.place.label, tier: document.getElementById('tier').textContent, depths: [...document.querySelectorAll('#depths .cl')].map(e => e.textContent), msg: document.getElementById('record-msg').textContent + document.getElementById('search-msg').textContent})"));
 };
 const setField = (key, value) => ev(`(() => { const e = document.getElementById("f-${key}"); e.value = ${JSON.stringify(String(value))}; e.dispatchEvent(new Event("input")); return true; })()`);
@@ -55,6 +56,8 @@ check("10 Richmond Terrace: no row for its BIN, so matched by location or report
 const wet = await lookup("149 Baltic Street, Brooklyn");
 check("149 Baltic Street reads deep flooding in the most frequent storm", wet.bin === "3003316" && /Deep/.test(wet.depths[0]), wet);
 await shot("flooded-1440");
+for (let i = 0; i < 60 && /Counting/.test(await ev("document.getElementById('complaints').textContent")); i++) await sleep(500);
+check("311 reports line is filled", /311 reports within 200 m since January 2020: \d+ of street flooding, \d+ of sewer backup/.test(await ev("document.getElementById('complaints').textContent")), await ev("document.getElementById('complaints').textContent"));
 const dry = await lookup("851 Grand Concourse, Bronx");
 check("851 Grand Concourse reads no flooding in every storm", dry.depths.length === 4 && dry.depths.every((d) => /No flooding mapped/.test(d)), dry.depths);
 
