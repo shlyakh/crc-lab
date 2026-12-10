@@ -1,120 +1,170 @@
-# Demo script, Friday 11 December 2026: validation on crc-sdk 1.2.0, and the Brooklyn flood study
+# Demo script, Friday 11 December 2026: working with Climate Risk Commons
 
-Draft for Yuri to rewrite, written 2026-12-10. Assumed audience: the CRC maintainers, about 20 minutes,
-live on a call. Validation comes first because it is new since the demos of 1 and 4 December; the flood
-study follows as the worked example. Slots marked **[V9]** are filled from
-`docs/validation/reports/V9-crc-1.2.0.md` once the staged re-run is read; nothing in them is to be
-said before then.
+Draft for Yuri to rewrite, written 2026-12-10. Audience: one person outside CRC who works in
+resilience and wants to see what it is like to build on CRC: what was used, how CRC was checked, a few
+small projects, then the Brooklyn flood study, and the citywide work if it is ready. Assumed length:
+about 30 minutes including questions. Slots marked **[V9]** are filled from
+`docs/validation/reports/V9-crc-1.2.0.md` once the 1.2.0 re-run is read and accepted; slots marked
+**[W]** from the citywide W-reports. Nothing in a slot is said before it is filled.
 
-What the audience should leave with: crc-sdk 1.2.0 was checked against the publishers' own files the
-day after its release, what passed and what did not is on one page, and a decision-grade flood result
-was carried through CRC and survives the version change unchanged.
+What they should leave with: what CRC gives you and what you still build yourself; that its outputs can
+be checked against the publishers' own files, and were; and one decision-grade answer (should this
+substation be raised?) carried end to end, with its limits stated.
+
+Words to avoid or explain on first use: "crc-sdk" (say "CRC's Python library"), "crc-framework" ("its
+numerical core"), "quantile curve" ("a curve of depth against how often"), "staged record", "[P]"
+("placeholder, marked as such on the page").
 
 ## Before the call (15 minutes ahead)
 
-1. `cd ~/work/crc/crc-lab && git status --short --branch`: on `main`, pins at 1.2.0
-   (`uv run python -c "import crc_sdk; print(crc_sdk.__version__)"`).
-2. `just serve` (http://127.0.0.1:8000). Open four tabs: `/validation/`, `/flood/`,
-   `/flood/about/`, `/flood/triggers/`. Keep the public copy (https://shlyakh.github.io/crc-lab/) as
-   the fallback.
-3. Warm the live re-run once: `just flood-rerun 0.6` (under 1 s). Do **not** run `just flood-f6` on the
-   call: it now takes about 36 minutes of wall time (its CRC steps take 213 s).
-4. Have the V9 report open in a second window for numbers asked about.
+1. `cd ~/work/crc/crc-lab && git status --short --branch`: on `main`, CRC at 1.2.0.
+2. `just serve` (http://127.0.0.1:8000). Tabs, in order: `/` (landing), `/validation/`,
+   `/validation/explore/`, `/hail/`, `/flood/`, `/flood/about/`, `/flood/mine/`. Public fallback:
+   https://shlyakh.github.io/crc-lab/.
+3. Warm the live re-run: `just flood-rerun 0.6` (under a second). Do **not** run `just flood-f6` on the
+   call (about 36 minutes).
+4. Pick an address for the my-building page beforehand; check it shows a depth class.
+5. The V9 report open in a second window.
 
 ## Running order
 
 | Minutes | Part | On screen |
 | --- | --- | --- |
-| 0–2 | What was done since the last demo | none, or the changelog row |
-| 2–9 | Validation of 1.2.0: summary, one pass, one failure, one finding closed | `/validation/`; V9 figures |
-| 9–15 | The flood question and answer, unchanged on 1.2.0 | `/flood/`: lead card, break-even chart |
-| 15–17 | What CRC carried; live re-run | `/flood/about/` diagram; terminal |
-| 17–20 | Asks and next | none |
+| 0–4 | What CRC is, what I used, and the catches | landing page |
+| 4–10 | How I checked CRC | `/validation/` |
+| 10–15 | Small projects | `/validation/explore/`, `/hail/`, `/flood/mine/` |
+| 15–23 | Brooklyn: the question, the answer, how we know | `/flood/`, `/flood/about/`, terminal |
+| 23–25 | Citywide, if ready | [W] |
+| 25–30 | What it was like; questions | none |
 
-If the slot shrinks: drop the live re-run, then shorten the flood part to the answer sentence and the
-break-even chart.
+If time is short: drop the hail page, then the live re-run.
 
-## 0–2. Since the last demo
+## 0–4. What CRC is, what I used, and the catches
 
-**Say.** crc-sdk and crc-framework 1.2.0 came out on [date of release]. The same day the lab moved its
-pins, re-ran the offline tests and the flood study, and then re-ran every validated source in full
-against the publishers' own files. Two things changed for us in the release: IBTrACS now returns each
-agency's points at the agency's own position, and a GHCNh station-year that cannot be decoded is set
-aside instead of failing the read. The second came from our own pull request (#99).
+**Say.** Climate Risk Commons is an open climate-risk framework: a Python library that reads public
+hazard data (storm tracks, weather stations, climate projections, flood maps) with its provenance, and a
+numerical core for the probability side: hazard curves, damage functions, loss distributions. RiskThinking
+maintains it; it has been at version 1 since late November and moves fast (1.2.0 came out this week).
 
-## 2–9. Validation of 1.2.0
+**What I used.**
+- Its data readers, for four public sources: IBTrACS storm tracks, GHCNh weather stations, NASA's
+  NEX-GDDP climate projections, and the JRC global flood maps.
+- Its numerical core, in the flood study: damage curves, the measures as modified curves, the loss
+  distribution, expected annual loss, the 1-in-100 figures.
+- Its agent files: the whole lab was built with AI coding agents working from CRC's documented
+  interfaces, with an independent recomputation at every stage.
 
-**What validation means here (30 seconds).** For each source a transformation statement says what CRC
-does to the publisher's data; an independent reader, written without crc-sdk, recomputes it from the
-publisher's original files; each step is a check with a value and a limit. Findings are worded neutrally:
-what is documented, what is observed, the consequence. Nothing is graded.
+**The catches, said up front.**
+- CRC's own hazard dataset (CRC Open) is CC BY-NC: non-commercial use only. The code is AGPL.
+- It gives you hazard and damage as probability objects. It does not give you asset values, protective
+  measures, benefit-cost, or storms that hit many buildings at once; I built those (below).
+- I found no published validation of CRC Open or of its built-in damage functions. Hence the next part.
 
-**Show the summary** (`/validation/`, or V9 figure 1). **[V9]** One sentence per source:
+## 4–10. How I checked CRC
 
-| Source | Checks | Confirmed | Differs | Not checked | Change since the published records |
-| --- | ---: | ---: | ---: | ---: | --- |
-| IBTrACS | [V9] | [V9] | [V9] | [V9] | [V9] |
-| GHCNh | [V9] | [V9] | [V9] | [V9] | [V9] |
-| NEX-GDDP-CMIP6 | [V9] | [V9] | [V9] | [V9] | [V9] |
-| JRC flood | [V9] | [V9] | [V9] | [V9] | [V9] |
+**Say (one minute).** For each source, I wrote down what CRC claims to do between the publisher's file
+and its output. Then a second reader, written without CRC, reads the publisher's original file and
+recomputes the same result. Each step is a check with a value and a limit. Differences are written up
+neutrally: what is documented, what we observed, what it means for a user. No grades.
 
-**One that passed** (about 90 seconds). Pick the clearest confirmed step from V9 and open its detail:
-the value, the limit, and the publisher file it was recomputed from.
+**Show `/validation/`**, the summary, then one source.
 
-**One that did not** (about 90 seconds). Pick from V9 the check that differs or the source that could
-not be re-run. Say what differs, by how much, and whether it is CRC's behaviour, the publisher's data,
-or our reader. If nothing failed, say so and show the "not checked" items instead: what was out of
-reach and why.
+| Source | Checks | Passed | Differs | Not checked |
+| --- | ---: | ---: | ---: | ---: |
+| IBTrACS | [V9] | [V9] | [V9] | [V9] |
+| GHCNh | [V9] | [V9] | [V9] | [V9] |
+| NEX-GDDP-CMIP6 | [V9] | [V9] | [V9] | [V9] |
+| JRC flood | [V9] | [V9] | [V9] | [V9] |
 
-**One finding moved** (about 60 seconds). **[V9]** If the re-run shows CRC-036-GHC (a GHCNh file with
-one undecodable report failed the whole read) gone, this is the loop to show: found by the lab, sent
-upstream as a pull request, released in 1.2.0, confirmed by the re-run, closed as "fixed in 1.2.0" on
-the page. Likewise CRC-028-IBT (IBTrACS positions) if the re-run confirms it. Use only what V9
-records as fixed.
+What the earlier runs found, for scale (records on 1.0.0; replace with the 1.2.0 figures if V9 gives
+them): IBTrACS 233,822,080 values compared, 0 differ; NEX 17,264 cell values, 0 differ; GHCNh 1,000
+station-years, 0 differ.
 
-**Where the evidence is thin** (say if asked): four of the sources CRC reaches are validated; the rest
-are not; the validation records are drafts until accepted, and acceptance is a person's step.
+**One that did not pass** (about 90 seconds). **[V9]** Pick the clearest check that differs: what
+differs, by how much, and whose it is (CRC, the publisher, or our reader).
 
-## 9–15. The flood question, unchanged on 1.2.0
+**What happened to what we found.** This is the experience part. Findings went upstream as issues and
+pull requests, and the response was fast: four pull requests merged and released within days in
+November; issues answered in the next release; in the second round, the maintainers opened fixes the
+same day. **[V9]** If V9 confirms them: in 1.2.0 two of ours are fixed: a weather-station file with one
+bad report no longer stops the whole read (our own pull request), and storm-track winds now sit at the
+reporting agency's own position.
 
-**Say.** The worked example is a rain-flood study of a 4 km square of the Brooklyn waterfront: 150
-storms run through a 5 m hydraulic model, 16,827 buildings and the substations in the loss sums.
-Moving to 1.2.0 changed none of its numbers: F6, F7 and the component prototype were re-run and agree
-with 1.1.0 value by value.
+**Limit, said plainly:** four of CRC's seventeen data sources are checked here; none of its built-in
+damage functions was tested against outside data.
 
-**Show the lead card.** The question: should the Hudson Avenue substation be raised by 0.9 m? The
-answer sentence on the page: against rain alone the raise removes all of the modelled loss, and that
-loss is small, expected annual loss $10.4k to $234.4k at the mid replacement value across the four
-curve families. Deepest modelled depth at the site: 0.415 m in the Ida replay, 0.504 m in the catalogue.
+## 10–15. Small projects (about 90 seconds each)
 
-**Show the break-even chart.** The raise pays (benefit-cost ratio of 1 or more at FEMA's 7%) only if it
-costs less than $128.5k to $2.91 M over 30 years. The answer does not depend on trusting the
-placeholder value: the chart shows where the ratio is 1 across the placeholder range. What moves the
-answer most is the replacement value and the curve family, not the discount rate.
+1. **Data explorer** (`/validation/explore/`). Maps of what CRC's readers reach, for Texas, Fremont and
+   the Rhine; a layer per finding, so you can see on the map where a difference sits. Note: the map data
+   is a frozen build from CRC 0.11.2, before the version-1 rewrite.
+2. **Texas hail and solar** (`/hail/`). How much hail damage should a utility-scale solar plant in Texas
+   expect each year? Hail curves from NOAA storm reports, corrected for where people report, checked
+   against radar; damage curves v0; loss per plant. Regional screening, not site engineering; also on
+   the frozen 0.11.2 build, waiting to be ported.
+3. **What would a flood cost my building?** (`/flood/mine/`). Type a New York address: the city's
+   stormwater flood class at the building, the storm-tide area, and a damage range from FEMA's Hazus
+   curves for that building type. Show the address picked beforehand. This is the citywide front door.
 
-**Limits, said once:** screening grade; rain here, storm tide in the coastal section; placeholder values
-are marked [P] on the page.
+## 15–23. Brooklyn: the question, the answer, how we know
 
-## 15–17. What CRC carried; live re-run
+**Say.** The main worked example: rain flooding on a 4 km square of the Brooklyn waterfront. 150
+synthetic storm years run through a 5 m hydraulic model; 16,827 buildings and the substations in the
+loss sums. CRC carries the damage curves, the measures and the loss distribution.
 
-**Show `/flood/about/`.** The diagram names CRC 1.2.0. Green is CRC (damage curves, measures, damage per
-storm, the loss distribution); teal is the lab's `crc_event_loss` (losses that occur together, year
-weights).
+**The question** (`/flood/`, lead card). Should the Hudson Avenue substation be raised by 0.9 m?
 
-**Live re-run.** Ask for a height; run `just flood-rerun <height>`; reload the card. It updates in under
-a second and writes its check record.
+**The answer, as the page says it.** Against rain alone the raise removes all of the modelled loss, and
+that loss is small: expected annual loss $10.4k to $234.4k at the mid replacement value across four
+damage-curve families. Deepest modelled water at the site: 0.415 m in the Ida replay, 0.504 m in the
+catalogue.
 
-## 17–20. Asks and next
+**When it pays** (break-even chart). At FEMA's 7% over 30 years the raise pays only if it costs less than
+$128.5k to $2.91 M. You do not have to trust the placeholder value: the chart shows where the
+benefit-cost ratio is 1 across the whole placeholder range. Replacement value and the choice of damage
+curve move the answer far more than the discount rate. For a resilience reader: no measure cost is
+assumed; the chart is read against your own quote.
 
-1. Acceptance of the 1.2.0 records, and which release to validate next (1.3 is in alpha).
-2. The findings still open after 1.2.0 **[V9]**, and the drafts awaiting review in
-   `local/upstream-review.md`.
-3. Next: the citywide flood table for Open Data Week 2027 ("What Would a Flood Cost My Building?"),
-   built on the same engine, due as a starting point by 11 December. Say only what is built by then.
+**How we know** (one minute each, pick two):
+- The calibration card shows a red badge, and that is the point: overlap with the city's flood maps is
+  0.31 and 0.41 against a proposed 0.5. It was accepted as the best fit and the page says so.
+- The publisher's clock: FloodNet sensors publish in GMT. Dated that way, Ida's flooding falls on
+  2 September; by the New York day, 1 September. 824 of 3,611 events change day. A second, independent
+  reader caught it.
+- The version change: moving to CRC 1.2.0 this week changed none of these numbers; the loss runs were
+  re-done and agree value by value.
+
+**What CRC did and what I added** (`/flood/about/` diagram). Green is CRC; teal is the event-loss layer I
+built because CRC has a curve per location and no storms that hit many places at once.
+
+**Live re-run.** Ask them for a raise height; `just flood-rerun <height>`; reload the card. It updates
+in under a second, with its check record.
+
+## 23–25. Citywide, if ready
+
+**[W]** Only what is built and checked by the morning. If the per-building table exists: the same
+engine run for every mapped building in the city, rain per storm and per year, storm tide per year,
+two measures (basement fill, dry floodproofing to 3 ft) with their break-even; the workshop at Open Data
+Week 2027 ("What Would a Flood Cost My Building?") starts from it. If it is not ready: one sentence on
+the plan and the date.
+
+## 25–30. What it was like
+
+Three things that worked, three that I built myself, one that surprised me. Pick from:
+
+- **Worked:** provenance travels with every result (licence, source, retrieval time, checksum), which
+  is what made independent checking possible; probability objects that refuse to guess outside the data
+  instead of extrapolating; a maintainer team that answers in days.
+- **Built myself:** asset values; measures as modified damage curves and the benefit-cost arithmetic;
+  losses from storms that hit many assets at once; arithmetic on damage curves (raises, component sums).
+- **Surprised me:** the pace. The interface was rewritten at 1.0 and there were nine releases in a month;
+  following it is a process of its own (pin, re-run, re-check, report), which this lab automates.
+
+Then ask what they would want to see for their own assets.
 
 ## Open points for Yuri
 
-- The audience and length are assumed (CRC maintainers, 20 minutes).
-- Fill the [V9] slots and pick the pass and failure examples once the report is read and the records
-  are accepted.
-- Whether to mention the citywide work at all if it is not merged by then.
+- Length and format are assumed (30 minutes, screen share).
+- Fill the [V9] slots after reading V9 and accepting the records; the page shows only accepted records.
+- Decide whether the hail page is worth the time for this audience.
+- Citywide: show only if the W-reports say it passed.
