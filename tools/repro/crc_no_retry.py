@@ -22,12 +22,14 @@ from importlib.metadata import version
 import crc_sdk._observed_sources
 from crc_sdk import IBTrACS
 
+# USA_LAT and USA_LON added on 2026-12-10: crc-sdk 1.2.0 reads the agency's own position and
+# requires them; earlier versions ignore them
 CSV = (
-    b"SID,ISO_TIME,LAT,LON,USA_WIND,USA_PRES\n"
-    b" ,Year,degrees_north,degrees_east,kts,mb\n"
-    b"2024181N09320,2024-07-08 06:00:00,28.6,-95.6,70,979\n"
-    b"2024181N09320,2024-07-08 09:00:00,29.0,-95.7,70,980\n"
-    b"2024181N09320,2024-07-08 12:00:00,29.6,-95.8,55,984\n"
+    b"SID,ISO_TIME,LAT,LON,USA_LAT,USA_LON,USA_WIND,USA_PRES\n"
+    b" ,Year,degrees_north,degrees_east,degrees_north,degrees_east,kts,mb\n"
+    b"2024181N09320,2024-07-08 06:00:00,28.6,-95.6,28.6,-95.6,70,979\n"
+    b"2024181N09320,2024-07-08 09:00:00,29.0,-95.7,29.0,-95.7,70,980\n"
+    b"2024181N09320,2024-07-08 12:00:00,29.6,-95.8,29.6,-95.8,55,984\n"
 )
 seen: list[str] = []
 

@@ -1,0 +1,4 @@
+(2.639, 3.768) float32: closed form loc=-1.208051 scale=0.672357 sse=2.67902 | framework: {"specification": {"constraints": null, "family": "gumbel_r", "kind": "quantiles", "minimum_knots": 4, "weights": null}, "status": "converged"}
+(2.639, 3.768) decimal: closed form loc=-1.208051 scale=0.672357 sse=2.67902 | framework: {"specification": {"constraints": null, "family": "gumbel_r", "kind": "quantiles", "minimum_knots": 4, "weights": null}, "status": "converged"}
+(1.016, 1.13) float32: closed form loc=0.913148 scale=0.025521 sse=0.00705881 | framework: {"specification": {"constraints": null, "family": "gumbel_r", "kind": "quantiles", "minimum_knots": 4, "weights": null}, "status": "converged"}
+(1.016, 1.13) decimal: closed form loc=0.913148 scale=0.025521 sse=0.00705881 | framework: {"specification": {"constraints": null, "family": "gumbel_r", "kind": "quantiles", "minimum_knots": 4, "weights": null}, "status": "converged"}

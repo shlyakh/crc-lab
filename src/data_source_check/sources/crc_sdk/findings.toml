@@ -492,7 +492,7 @@ basis = "reproduced"
 status = "open"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Seen again on crc-framework 1.0.1 and 1.1.0 (tools/repro/crc_026_fit_float32.py, 2026-11-26): both pixels converge as 32-bit values and fail as decimals, as on 1.0.0."
+note = "Seen again on crc-framework 1.0.1 and 1.1.0 (tools/repro/crc_026_fit_float32.py, 2026-11-26): both pixels converge as 32-bit values and fail as decimals, as on 1.0.0. Not reproduced on crc-framework 1.2.0 (2026-12-10): tools/repro/crc_026_fit_float32.py gives 'the two forms differ in outcome for 0 of 2 pixels' (tools/repro/out/crc_026_fit_float32.1.2.0.txt; also on 1.2.0a3); tools/repro/gumbel_closed_form.py: both forms converge to the closed-form optimum. The release notes say the 1.2 fit solves location and scale exactly for each trial shape; no fix of this finding was announced and it was not reported upstream. Left open for Yuri to decide."
 
 [[finding]]
 id = "CRC-027-FWK"
@@ -528,10 +528,12 @@ evidence = [
   "check records ibtracs/values[*] (records of ibtracs, run of 2026-11-24 on crc-sdk 1.0.0)",
 ]
 basis = "reproduced"
-status = "reported upstream"
+status = "fixed"
+fixed_in = "1.2.0"
 upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/93"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
+note = "Fixed by pull request #97 (answer to issues #93 and #94), released in crc-sdk 1.2.0: an agency returns only the points it reported, at its own position; WMO returns the points with a responsible agency in WMO_AGENCY at the combined position. Shown on 1.2.0 on 2026-12-10: tools/repro/crc_028_ibtracs_position.py on 1.2.0: 'of the 40012 rows where the two differ, 0 carry LAT/LON', NOT REPRODUCED (tools/repro/out/crc_028_ibtracs_position.1.2.0.txt). The staged re-run of 2026-12-10 on NOAA's file (last modified 6 December 2026) recomputes every row of the ten agencies at the agency's own position (WMO: the combined one) and agrees on all of them (checks values[<agency>], 40,587,616 values, 0 differ)."
 
 [[finding]]
 id = "CRC-029-IBT"
@@ -546,10 +548,12 @@ evidence = [
   "table 'What crc-sdk returns for each agency' (records of ibtracs, run of 2026-11-24 on crc-sdk 1.0.0)",
 ]
 basis = "reproduced"
-status = "reported upstream"
+status = "fixed"
+fixed_in = "1.2.0"
 upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/94"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
+note = "Fixed by pull request #97 (answer to issues #93 and #94), released in crc-sdk 1.2.0: an agency returns only the points it reported, at its own position; WMO returns the points with a responsible agency in WMO_AGENCY at the combined position. Shown on 1.2.0 on 2026-12-10: tools/repro/crc_029_ibtracs_empty_rows.py on 1.2.0: New Delhi returns 21,518 rows for 10,759 reported points, 3,446 without a value (16.0 %, against 98.8 % before), NOT REPRODUCED (tools/repro/out/crc_029_ibtracs_empty_rows.1.2.0.txt). The staged re-run of 2026-12-10 finds no wind or pressure value of any agency on a point it did not report (checks selection[<agency>]), so leaving those points out drops no value in that file."
 
 [[finding]]
 id = "CRC-030-IBT"
@@ -567,7 +571,7 @@ basis = "code reading"
 status = "open"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_030_ibtracs_default_agency.py, offline, 2026-11-26): IBTrACS() is accepted and reads the USA agency."
+note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_030_ibtracs_default_agency.py, offline, 2026-11-26): IBTrACS() is accepted and reads the USA agency. On crc-sdk 1.2.0 (2026-12-10) `IBTrACS()` still reads `Agency.USA` (tools/repro/crc_030_ibtracs_default_agency.py, REPRODUCED for the constructor), but docs/sources.md:43 at v1.2.0 now reads 'Native storm point observations of one `Agency` (default `USA`)', changed by pull request #97. The repro script prints the 1.0.0 wording from a constant. The documentation part no longer applies; no fix of this finding was announced. Left open for Yuri to decide."
 
 [[finding]]
 id = "CRC-031-NEX"
@@ -587,6 +591,7 @@ status = "reported upstream"
 upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/95"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
+note = "Seen again on crc-sdk 1.2.0 (2026-12-10): staged re-run, check versions-served differs (revisions 1.0 and 1.1 served beside 2.0 cannot be requested); tools/repro/crc_031_nex_version.py REPRODUCED. Upstream closed issue #95 with documentation only (pull request #98, in 1.2.0, docs/sources.md: 'Earlier revisions cannot be selected'); the behaviour is unchanged. Whether this becomes 'by design' is Yuri's decision."
 
 [[finding]]
 id = "CRC-032-NEX"
@@ -688,11 +693,12 @@ evidence = [
   "tests/validation/test_data_source_check_ghcnh.py (the refusal cases on constructed files)",
 ]
 basis = "reproduced"
-status = "reported upstream"
+status = "fixed"
+fixed_in = "1.2.0"
 upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/92"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_036_ghcnh_bad_report.py, 2026-11-26): one duplicated report in the second station's file raises for the whole selection."
+note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_036_ghcnh_bad_report.py, 2026-11-26): one duplicated report in the second station's file raises for the whole selection. Fixed by pull request #99 (answer to issue #92), released in crc-sdk 1.2.0: in the named annual reads a station-year whose file holds an unusable report is set aside as an `UnavailableStationYear` (stage decoding) and the other stations are returned; `observations()` still raises. Shown on 1.2.0 on 2026-12-10 by the repro script ('observed: rows for ['USW00012960']; diagnostics [('USW00012918', 2020, 'decoding', \"The file holds an unusable report (duplicate evidence record: ...)\")]', NOT REPRODUCED; tools/repro/out/crc_036_ghcnh_bad_report.1.2.0.txt) and by the offline assessment, which now reads the six constructed stations in one call: the four station-years with an unusable report are set aside and the other station-years are returned. One unusable report still sets the whole station-year aside; that limit is stated in #99."
 
 [[finding]]
 id = "CRC-037-GHC"
@@ -735,7 +741,7 @@ basis = "reproduced"
 status = "open"
 found_on = "2026-11-25"
 framework_version = "1.0.0"
-note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_no_retry.py, offline, 2026-11-26 and 2026-11-27): the first dropped connection ends the read; none of the 51 crc_sdk files mentions a retry. Line references are to v1.1.0 (280 and 407-420 at 1.0.0)."
+note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_no_retry.py, offline, 2026-11-26 and 2026-11-27): the first dropped connection ends the read; none of the 51 crc_sdk files mentions a retry. Line references are to v1.1.0 (280 and 407-420 at 1.0.0). Seen again on crc-sdk 1.2.0 (2026-12-10): tools/repro/crc_no_retry.py REPRODUCED (one request, the read raises RemoteDisconnected; installed .py files containing 'retry': 0 of 52). The script's constructed CSV gained USA_LAT and USA_LON, which 1.2.0 requires."
 
 [[finding]]
 id = "CRC-039-NEX"
@@ -793,7 +799,7 @@ basis = "reproduced"
 status = "open"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Continues the part of CRC-034-NEX that pull request #56 did not address. Shown on 1.0.0 and on the branch of #56; not re-run on the released 1.0.1 or 1.1.0 with NASA's files (about 250 MB of range requests)."
+note = "Continues the part of CRC-034-NEX that pull request #56 did not address. Shown on 1.0.0 and on the branch of #56; not re-run on the released 1.0.1 or 1.1.0 with NASA's files (about 250 MB of range requests). Seen again on crc-sdk 1.2.0 with NASA's files (2026-12-10): staged re-run, check year-without-file[rx1day historical 2015], crc-sdk read pr_day_ACCESS-CM2_historical_r1i1p1f1_gn_2014_v2.0.nc for 2015; tools/repro/crc_034_nex_missing_year.py: 'files read: [...2014_v2.0.nc]' with the warning source_year_unavailable."
 
 [[finding]]
 id = "CRC-042-GHC"
@@ -812,4 +818,4 @@ basis = "reproduced"
 status = "open"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Continues the licence and version part of CRC-037-GHC, which pull request #53 left out. On v1.1.0 the licence constant is unchanged (code reading; tools/repro/crc_037_ghcnh_attribution.py prints the attribution only)."
+note = "Continues the licence and version part of CRC-037-GHC, which pull request #53 left out. On v1.1.0 the licence constant is unchanged (code reading; tools/repro/crc_037_ghcnh_attribution.py prints the attribution only). Seen again on crc-sdk 1.2.0 (2026-12-10): staged re-run, checks provenance[*], licence 'NOAA open-use terms; originator terms may apply' on every resource; no GHCNh version recorded."

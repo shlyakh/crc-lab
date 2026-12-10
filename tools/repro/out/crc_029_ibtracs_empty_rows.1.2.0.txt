@@ -1,0 +1,11 @@
+crc-sdk 1.2.0, crc-framework 1.2.0
+call: IBTrACS(agency=IBTrACS.Agency.NEWDELHI).read(runtime=Runtime(cache=Cache.reuse(...)))
+rows returned:            21518
+distinct storm points:    10759  (rows per point: 2)
+rows with a value:        18072
+rows with no value:       3446  (16.0%)
+failure codes:            [(None, 18072), ('source_no_data', 3446)]
+report counts:            produced=21518, no_data=3446
+expected: the New Delhi agency's observations (rows where it reported a value)
+observed: 21518 rows, of which 3446 have no value
+NOT REPRODUCED
