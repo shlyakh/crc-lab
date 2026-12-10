@@ -221,6 +221,7 @@ def _sources(records: pd.DataFrame) -> pd.DataFrame:
 
 def build(root: Path, tag: str = TAG) -> tuple[pd.DataFrame, dict[str, Any], pd.DataFrame]:
     t0 = time.time()
+    commit = _commit()  # the code that runs is the code at the start
     clock: dict[str, float] = {}
     recs = engine.read_records()
     curves = engine.read_curves()
@@ -292,6 +293,7 @@ def build(root: Path, tag: str = TAG) -> tuple[pd.DataFrame, dict[str, Any], pd.
     t = conform(t)
 
     meta = metadata(t, tag, unjoined, bes_query, area_query, clock)
+    meta["commit"] = commit
     return t, meta, unjoined
 
 
