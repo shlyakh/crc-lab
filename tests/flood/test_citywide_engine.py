@@ -243,3 +243,84 @@ def test_basement_below_the_curve() -> None:
     n = engine.rain_per_storm(_toy(c=[1, 0, 0, 0], bs="N", **high_floor), TOY)
     assert y["rain_limited_current_ratio_low"].iat[0] == pytest.approx(0.1)
     assert n["rain_limited_current_ratio_low"].iat[0] == 0
+
+
+# --- W2: per year -------------------------------------------------------------------------------
+
+
+def test_wet_only_at_extreme_is_trapezoid_plus_tail() -> None:
+    """Amendment A-1: d x (0.5 x 0.09 + 0.01) = 0.055 d under section 6, not the tail alone."""
+    storm = engine.rain_per_storm(_toy(c=[0, 0, 0, 1]), TOY)
+    d = storm["rain_extreme_2080_ratio_low"].iat[0]
+    assert d > 0
+    year = engine.rain_per_year(storm)
+    assert year["rain_eal_ratio_low"].iat[0] == pytest.approx(0.055 * d, rel=1e-12)
+    # Atlas 14 has the same tail and the same last interval end
+    assert year["rain_eal_ratio_low_atlas14"].iat[0] == pytest.approx(
+        d * (0.5 * (0.055 - 0.01) + 0.01), rel=1e-12
+    )
+
+
+def test_dry_building_has_no_loss() -> None:
+    year = engine.rain_per_year(engine.rain_per_storm(_toy(zf=0.0, occ=""), TOY))
+    for col in ("rain_eal_ratio_low", "rain_eal_ratio_high", "rain_eal_ratio_low_atlas14"):
+        assert year[col].iat[0] == 0
+    assert year["rain_eal_why"].iat[0] == ""
+
+
+def test_all_points_by_hand() -> None:
+    storm = engine.rain_per_storm(_toy(c=[1, 1, 2, 2]), TOY)
+    r1 = storm["rain_limited_current_ratio_low"].iat[0]
+    r2 = storm["rain_extreme_2080_ratio_low"].iat[0]
+    want = 0.3 * r1 / 2 + 0.1 * r1 + 0.09 * (r1 + r2) / 2 + 0.01 * r2
+    year = engine.rain_per_year(storm)
+    assert year["rain_eal_ratio_low"].iat[0] == pytest.approx(want, rel=1e-12)
+
+
+def test_falling_class_is_carried_forward() -> None:
+    falling = engine.rain_per_storm(_toy(c=[2, 1, 0, 1]), TOY)
+    steady = engine.rain_per_storm(_toy(c=[2, 2, 0, 2]), TOY)
+    a, b = engine.rain_per_year(falling), engine.rain_per_year(steady)
+    assert bool(a["rain_class_carried"].iat[0]) and not bool(b["rain_class_carried"].iat[0])
+    assert a["rain_eal_ratio_low"].iat[0] == b["rain_eal_ratio_low"].iat[0]
+    assert falling["rain_moderate_current_class"].iat[0] == 1  # per storm stays as mapped
+
+
+def test_baseline_is_at_least_atlas14_everywhere(drawn) -> None:
+    s, curves = drawn
+    year = engine.rain_per_year(engine.rain_per_storm(s, curves))
+    for end in ("low", "high"):
+        a, b = year[f"rain_eal_ratio_{end}"], year[f"rain_eal_ratio_{end}_atlas14"]
+        both = a.notna() & b.notna()
+        assert both.sum() > 400
+        assert (a[both] >= b[both] - 1e-15).all()
+        assert (a.isna() == b.isna()).all()
+
+
+def test_storm_tide_per_year_is_crc_ground_expectation(drawn) -> None:
+    from flood_lab.coastal.buildings_loss import ground_points
+    from flood_lab.risk import coastal_crc
+
+    s, curves = drawn
+    s = s[(s["fz"] > 0) & (s["sp"] != "")].reset_index(drop=True)
+    coast = engine.coast_per_year(s, curves, bands=("central",))
+    meta = engine.read_meta()["coastal"]
+    grid = np.asarray(meta["grid_y"], float)
+    docs = engine.read_save_points(s["sp"])
+    ffh, ground = engine.ffh_m(s), engine.ground_m(s)
+    compared = 0
+    for i in range(len(s)):
+        got = coast["coast_eal_ratio"].iat[i]
+        if np.isnan(got):
+            assert coast["coast_why"].iat[i] != ""
+            continue
+        depth = np.maximum(np.asarray(docs[s["sp"].iat[i]]["central"]) - ground[i], 0.0)
+        if depth[0] > 0:
+            continue  # wet at 1 year: CRC needs the supplied lower end (completed_from_supplied)
+        c = curves["curves"][coast["coast_curve_id"].iat[i]]
+        pts = [[x, r] for x, r in zip(c["depth_m"], c["ratio"], strict=True)]
+        g = ground_points(pts, ffh[i], s["bs"].iat[i], engine.WET_M)
+        want = coastal_crc.ground_expectation(g, 1 - 1 / grid, depth)
+        assert got == pytest.approx(want, abs=1e-12)
+        compared += 1
+    assert compared >= 20
