@@ -30,8 +30,8 @@ BD-5, read on the baseline's ends, give the same cases.
   ``H = 0`` seals nothing (the interval ``0 <= x < H`` is empty): the baseline points are returned.
 * **Basement fill** (citywide W3, WR-7; residential buildings with a basement), on a Hazus curve
   indexed by depth above the first floor ``x``: ``r*(x) = 0`` for ``x < 0`` (the filled basement
-  takes no damage), the baseline from the first floor up **[P]** (requirement WR-7 as written: no
-  source gives the filled building's curve). One step of ``STEP_M``: ``(-STEP_M, 0)`` to
+  takes no damage), the baseline from the first floor up **[P]** (agreed, citywide D-20; WR-7 as
+  written: no source gives the filled building's curve). One step of ``STEP_M``: ``(-STEP_M, 0)`` to
   ``(0, r(0))``. The lowest point keeps its depth with ratio 0, so BD-3 with a basement now reads 0.
 
 numpy only; no crc import.

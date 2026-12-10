@@ -15,8 +15,8 @@ is assumed (``f7-assumptions.md``). Costs for display are in ``MEASURE_COSTS`` (
 
 FM8 "zero" drops the curve at the first floor, so a deeper class can read less damage than a
 shallower one; for the per-year integration the measure's damage is carried forward over
-severity as a running maximum [P] (``measure_<m>_damage_carried`` marks where that changed a
-value): the deeper flood does at least the shallower one's damage.
+severity as a running maximum [P] (agreed, D-20; ``measure_<m>_damage_carried`` marks where
+that changed a value): the deeper flood does at least the shallower one's damage.
 
 Rain uses the baseline frequencies (``engine.BASELINE``); storm tide is computed separately on the
 central level and never added to rain (requirements section 3).
@@ -38,9 +38,11 @@ from flood_lab.risk import measures as fm
 
 #: FEMA's discount rate since 2025-04-08 [S] (fema-bca)
 RATE = bc.FEMA_RATE
-#: amendment A-7 [P]
+#: amendment A-7 [P] (agreed placeholder, D-20)
 FILL_LIFE = bc.Life(30, 15, 50)
-FILL_LIFE_NOTE = "same as FM1; pending Yuri's reading of the BCA Reference Guide"
+FILL_LIFE_NOTE = (
+    "same as FM1; agreed placeholder (D-20), pending Yuri's reading of the BCA Reference Guide"
+)
 #: D-15: 3 ft above the first floor, m (3 x 0.3048, exact)
 DFP_HEIGHT_M = 3 * 0.3048
 

@@ -12,14 +12,14 @@ never imports crc itself (rule FG1).
 Rules of this module (amendments of 10 Dec 2026, ``docs/flood/reports/W0-inspect.md``):
 
 * Class depths: class 1 is 4 in to 1 ft [S, map legend]; class 2 is 1 ft to ``CLASS2_HIGH_M``
-  (2 ft) [P] (D-13), ``CLASS2_HIGH_SENS_M`` (3 ft) as a sensitivity. The page keeps class 2
-  open-ended.
+  (2 ft) [P] (D-13; agreed placeholder, D-20), ``CLASS2_HIGH_SENS_M`` (3 ft) as a sensitivity.
+  The page keeps class 2 open-ended.
 * Future high tides (code 3) are not a rain depth: they add nothing to rain loss; a scenario with
   no class and the tidal flag carries ``TIDAL_WHY``. Where a class is mapped as well, the class
   counts, as on the page.
 * Per year: the classes at Limited, Moderate (current sea level) and Extreme (2080) are carried
-  forward as a running maximum before integration [P] (``rain_class_carried`` marks where that
-  changed a class); the per-storm columns keep the mapped classes.
+  forward as a running maximum before integration [P] (agreed, D-20; ``rain_class_carried``
+  marks where that changed a class); the per-storm columns keep the mapped classes.
 * First-floor height is the city table's lowest floor less its ground (``zf - zg``, feet, 0 means
   not measured), unrounded.
 """
@@ -47,7 +47,7 @@ SCENARIOS = ("limited-current", "moderate-current", "moderate-2050", "extreme-20
 STEM = {s: s.replace("-", "_") for s in SCENARIOS}
 #: BD-6: a depth on the ground under this counts as dry, m [P] (CH-34; calc.js's 0.05)
 WET_M = DRY_M
-#: D-13: high end of class 2 ("1 ft or more"), m [P]; and its sensitivity [P]
+#: D-13: high end of class 2 ("1 ft or more"), m [P]; and its sensitivity [P] (both agreed, D-20)
 CLASS2_HIGH_M = 0.6096
 CLASS2_HIGH_SENS_M = 0.9144
 TIDAL_WHY = "future high tides (tidal); see coastal"
@@ -84,9 +84,10 @@ _DEP = (
 )
 _NPCC4 = "https://climateassessment.nyc/wp-content/uploads/2024/05/NPCC4_FloodingInterimR3.pdf"
 _TAIL = (
-    "D-14: conservative; the Extreme map includes 2080s sea level and the City's composite method"
+    "D-14: conservative; the Extreme map includes 2080s sea level and the City's composite "
+    "method (agreed placeholder, D-20)"
 )
-_ANCHOR = "zero-damage anchor at the 2-year storm (requirements section 6)"
+_ANCHOR = "zero-damage anchor at the 2-year storm (requirements section 6; agreed, D-20)"
 
 #: requirements section 6, City labels
 BASELINE = FrequencySet(
@@ -406,9 +407,9 @@ def rain_per_year(
     first set with class 2 high at ``CLASS2_HIGH_SENS_M``; ``rain_class_carried`` and
     ``rain_eal_why``.
 
-    ``carry_damage`` (for a measure's curve that is not monotone, FM8 "zero"): the damage ratio
-    is carried forward over severity as a running maximum [P], so that a deeper class never
-    counts less damage than a shallower one; ``rain_damage_carried`` marks the buildings where
+    ``carry_damage`` (for a measure's curve that is not monotone, FM8 "zero"): the damage ratio is
+    carried forward over severity as a running maximum [P] (agreed, D-20), so that a deeper class
+    never counts less damage than a shallower one; ``rain_damage_carried`` marks the buildings where
     that changed a value. Without it a falling damage ratio is an error (CRC's quantile curve)."""
     out = pd.DataFrame(index=storm.index)
     first = frequencies[0]

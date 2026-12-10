@@ -1,6 +1,6 @@
 # Citywide NYC flood cost — workshop starting point — requirements
 
-**Status:** draft, reviewed by Yuri 10 Dec 2026 (decisions D-13 to D-18 in §9). Nothing in it is built.
+**Status:** draft, reviewed by Yuri 10 Dec 2026 (decisions D-13 to D-20 in §9). Nothing in it is built.
 **Proposed path:** `docs/flood/citywide_requirements.md`
 **Companion:** `docs/flood/citywide_implementation_plan.md`
 **Stage prefix:** W (workshop starting point), alongside F (rain study), C (coastal) and the my-building
@@ -215,6 +215,8 @@ The repo wins over this table wherever they differ (W0 checks).
 | D-16 | Building value | Hazus replacement cost per square foot times PLUTO floor area. Accepted, noted on every output: "replacement value from Hazus unit costs, not market value." |
 | D-17 | Brooklyn detailed tier | In Scope A, worked on Friday (W6 is no longer cut). |
 | D-18 | Deadline | Friday 11 Dec 2026, possibly Saturday 12 Dec; plan for Friday. |
+| D-19 | Brooklyn tier: 7.1% of the study's buildings do not join by BIN (W6) | Option d: minor structures are left out of the count for the 5% limit (4.3% then), both shares stated; the strict BIN join stays; the missing buildings are listed in `detailed_unjoined.csv`, with their count, reasons and F6 dollars in the data card and `meta.json`, never forced onto another building. |
+| D-20 | Placeholders introduced in W0–W4 | Agreed as placeholders (they stay labelled [P]; agreed, not sourced): class 2 high end 0.6096 m with 0.9144 m as sensitivity; zero-damage anchor at AEP 0.5; Extreme map as the 0.01 tail; running maximum of classes over severity; running maximum of a measure's damage over severity; the basement-fill curve (no damage below the first floor); basement-fill life Life(30, 15, 50), still pending Yuri's reading of the BCA Reference Guide (the placeholder is agreed, not the source); footprint-area share to split a shared lot's floor area. |
 
 ## 10. Sources
 

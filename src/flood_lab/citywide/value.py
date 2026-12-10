@@ -14,14 +14,14 @@ brought from 2022 to 2026 prices (``exposures.to_2026``, CWCCIS) [S]/[P] as the 
 A replacement value from unit costs, not a market value (D-16), and a screening value.
 
 Floor area (``floor_area_sqft``): PLUTO ``bldgarea`` (gross floor area of every structure on the
-lot) [S]. Where the lot holds one building of the city's elevation table (one BIN on the BBL),
-the lot's area, which then includes any minor structure PLUTO counts on the lot (``numbldgs``
-counts every footprint, garages and sheds too). Where the lot holds several buildings of the
-city's table, the lot's area is split by footprint
-area share [P] using the cached NYC building footprints (the Brooklyn box only) when the
-building's BIN has a footprint and the lot's footprints are there; otherwise it stays empty with
-a reason (``value_why``). Missing occupancy, storeys for RES1, or a zero floor area also leave it
-empty with a reason. A missing value leaves every dollar column empty; the ratios stay.
+lot) [S]. Where the lot holds one building of the city's elevation table (one BIN on the BBL), the
+lot's area, which then includes any minor structure PLUTO counts on the lot (``numbldgs`` counts
+every footprint, garages and sheds too). Where the lot holds several buildings of the city's table,
+the lot's area is split by footprint area share [P] (agreed, D-20) using the cached NYC building
+footprints (the Brooklyn box only) when the building's BIN has a footprint and the lot's footprints
+are there; otherwise it stays empty with a reason (``value_why``). Missing occupancy, storeys for
+RES1, or a zero floor area also leave it empty with a reason. A missing value leaves every dollar
+column empty; the ratios stay.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ VALUE_SOURCE = (
     "(26v3), to 2026 USD (CWCCIS); screening value, replacement value from Hazus unit costs, "
     "not market value"
 )
-SPLIT_NOTE = "; lot floor area split by footprint area share [P]"
+SPLIT_NOTE = "; lot floor area split by footprint area share [P] (agreed, D-20)"
 
 
 def borough(bbl: pd.Series) -> pd.Series:

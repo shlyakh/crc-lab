@@ -59,6 +59,12 @@ Time: about 0:10 of 0:30. **Verdict: pass** (the per-building files read back in
 | A-8 | W4 builds the release files and notes; `just flood-nyc-release` prints the `gh release create` command and does not run it. | rule |
 | A-9 | W5: Yuri runs the Colab install test; the agent writes it and runs the main notebook locally. | rule |
 
+Decision D-20 (Yuri, 10 Dec 2026, after the build; requirements §9): every placeholder introduced in W0–W4 is
+agreed as a placeholder and stays labelled [P]: class 2 high end 0.6096 m (0.9144 m sensitivity), the 0.5 AEP
+anchor, the 0.01 tail, the running maximum of classes (A-2), the running maximum of a measure's damage (W3), the
+basement-fill curve (W3), `FILL_LIFE` Life(30, 15, 50) (A-7; the note on Yuri's reading of the BCA Reference Guide
+stays, since the placeholder is agreed, not a source) and the footprint-area share (A-6).
+
 Other notes:
 - FM8 at 3 ft: the citywide measure uses 0.9144 m (3 ft exactly, D-15), not `FM8_HEIGHT_M` = 0.9 m.
 - First-floor height: the page rounds it to 0.01 ft before use (`mine.js` `setInputs`); Python uses
