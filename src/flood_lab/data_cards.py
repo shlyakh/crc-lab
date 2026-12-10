@@ -292,24 +292,30 @@ def _detailed_lines(d: dict | None) -> list[str]:
     ]
 
 
+def own(text: str) -> str:
+    """Our own text (not a web page's) made safe for a Markdown table cell: quotes stay as typed."""
+    escaped = _MD_SPECIAL.sub(r"\\\1", html.escape(text.strip(), quote=False))
+    return "<br>".join(line for line in escaped.splitlines()) or "–"
+
+
 def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
     """The data card of the citywide table (and its release notes), from ``meta.json``."""
     c = meta["counts"]
     lines = [
         RELEASE_MARKER,
         "",
-        f"# Data card: NYC flood cost per building, release {cell(meta['release'])}",
+        f"# Data card: NYC flood cost per building, release {own(meta['release'])}",
         "",
-        *[f"> {cell(x)}" for x in meta["labels"]],
+        *[f"> {own(x)}" for x in meta["labels"]],
         "",
         "| | |",
         "| --- | --- |",
-        f"| Table | {cell(meta['name'])} (Parquet and CSV), one row per building |",
-        f"| Release | {cell(meta['release'])}, commit {cell(meta['commit'] or 'not recorded')}, "
-        f"built {cell(meta['built_at'])} |",
-        f"| Engine | crc-sdk {cell(meta['versions']['crc-sdk'])}, crc-framework "
-        f"{cell(meta['versions']['crc-framework'])}; rules {cell(meta['rules']['loss_rules'])}, "
-        f"{cell(meta['rules']['page_rules'])} |",
+        f"| Table | {own(meta['name'])} (Parquet and CSV), one row per building |",
+        f"| Release | {own(meta['release'])}, commit {own(meta['commit'] or 'not recorded')}, "
+        f"built {own(meta['built_at'])} |",
+        f"| Engine | crc-sdk {own(meta['versions']['crc-sdk'])}, crc-framework "
+        f"{own(meta['versions']['crc-framework'])}; rules {own(meta['rules']['loss_rules'])}, "
+        f"{own(meta['rules']['page_rules'])} |",
         "| Licences | NYC Open Data terms of use (city tables, maps, PLUTO, NTAs, footprints); "
         "FEMA and NOAA/USACE data with attribution; Hazus curves and unit costs via FEMA FAST "
         "(public domain). No CRC Open data is used. Code AGPL-3.0-or-later. |",
@@ -322,16 +328,16 @@ def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
         "",
         f"- Rain expected annual loss: figure for {c['rain_eal_figure']:,} buildings "
         f"({c['rain_eal_positive']:,} above 0); without: "
-        + cell(", ".join(f"{k} {v:,}" for k, v in c["rain_eal_without"].items() if k)),
+        + own(", ".join(f"{k} {v:,}" for k, v in c["rain_eal_without"].items() if k)),
         f"- Storm tide: {c['coastal']:,} buildings near FEMA's areas, figure for "
         f"{c['coast_eal_figure']:,}; without: "
-        + cell(", ".join(f"{k} {v:,}" for k, v in c["coast_eal_without"].items())),
+        + own(", ".join(f"{k} {v:,}" for k, v in c["coast_eal_without"].items())),
         f"- Value: {c['with_value']:,} buildings ({c['value_split_by_footprint']:,} by footprint "
-        "share); without: " + cell(", ".join(f"{k} {v:,}" for k, v in c["value_without"].items())),
+        "share); without: " + own(", ".join(f"{k} {v:,}" for k, v in c["value_without"].items())),
         "- Tier: "
-        + cell(", ".join(f"{k} {v:,}" for k, v in c["tier"].items()))
+        + own(", ".join(f"{k} {v:,}" for k, v in c["tier"].items()))
         + f"; Brooklyn study buildings not joined by BIN: {c['detailed_unjoined']:,} ("
-        + cell(", ".join(f"{k} {v:,}" for k, v in c["detailed_unjoined_reasons"].items()))
+        + own(", ".join(f"{k} {v:,}" for k, v in c["detailed_unjoined_reasons"].items()))
         + "), listed in detailed\\_unjoined.csv.",
         *_detailed_lines(meta.get("detailed_tier")),
         "",
@@ -341,7 +347,7 @@ def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
     ]
     for g, v in c["by_group"].items():
         lines.append(
-            f"| {cell(g)} | {v['buildings']:,} | {v['with_value']:,} | "
+            f"| {own(g)} | {v['buildings']:,} | {v['with_value']:,} | "
             f"{v['rain_eal_low_usd']:,.0f} | {v['rain_eal_high_usd']:,.0f} | "
             f"{v['rain_eal_low_atlas14_usd']:,.0f} | {v['rain_eal_high_atlas14_usd']:,.0f} | "
             f"{v['coast_eal_usd']:,.0f} |"
@@ -349,8 +355,8 @@ def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
     lines += ["", "## Frequencies and parameters", ""]
     for name, pts in meta["frequency_sets"].items():
         lines.append(
-            f"- {cell(name)}: "
-            + "; ".join(f"{cell(p['scenario'])} AEP {p['aep']} \\[{p['tag']}\\]" for p in pts)
+            f"- {own(name)}: "
+            + "; ".join(f"{own(p['scenario'])} AEP {p['aep']} \\[{p['tag']}\\]" for p in pts)
         )
     d = meta["class_depth_m"]
     lines.append(
@@ -359,12 +365,12 @@ def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
     )
     for m in meta["measures"].values():
         lines.append(
-            f"- {cell(m['title'])} ({cell(m['scope'])}): rate {cell(m['rate_label'])}, life "
-            f"{m['life_years']['main']} years \\[P\\] ({cell(m['life_note'])}); applies to "
+            f"- {own(m['title'])} ({own(m['scope'])}): rate {own(m['rate_label'])}, life "
+            f"{m['life_years']['main']} years \\[P\\] ({own(m['life_note'])}); applies to "
             f"{m['applies']:,}; median break-even (avoided rain EAL > 0, low end) "
             f"${(m['median_break_even_usd_low'] or 0):,.0f}."
         )
-    lines += ["", "## Known biases", "", *[f"- {cell(b)}" for b in RELEASE_BIASES], ""]
+    lines += ["", "## Known biases", "", *[f"- {own(b)}" for b in RELEASE_BIASES], ""]
     lines += ["## Columns", "", "| Column | Kind |", "| --- | --- |"]
-    lines += [f"| {cell(name)} | {kind} |" for name, kind in columns]
+    lines += [f"| {own(name)} | {kind} |" for name, kind in columns]
     return "\n".join(lines) + "\n"
