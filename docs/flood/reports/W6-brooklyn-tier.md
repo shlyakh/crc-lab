@@ -1,9 +1,27 @@
 # W6: Brooklyn detailed tier joined by BIN
 
 Date: 2026-12-10. Branch `flood/citywide-w`. Time: about 0:10 of 1:00.
-**Verdict: not judged — stop-and-ask reached.** 7.1% of the study's buildings do not join by BIN, above the plan's
-5% limit. The strict BIN join is built and used in the table (no fallback key chosen); the choice of a fallback is
-Yuri's (options below). Cut line: none (W6 is not cut).
+**Verdict: pass, under decision D-19.** The stop-and-ask was reached first (7.1% of the study's buildings do not
+join by BIN, above the plan's 5% limit) and answered by Yuri the same day (D-19, below): without minor structures
+4.3% do not join, under the limit. The strict BIN join stays; the missing buildings are listed, not forced. Cut
+line: none (W6 is not cut).
+
+## Decision D-19 (Yuri, 10 Dec 2026): option d
+
+Leave minor structures (F6 `exposures.csv` `minor_structure`: sheds, garages; not buildings in the city's
+elevation table) out of the count for the 5% limit, stating the count and share both ways; keep the strict BIN
+join; keep and note the missing buildings: `detailed_unjoined.csv` stays in the release, and the data card and
+`meta.json` (`detailed_tier`, from `tiers.summary`) state how many study buildings are not joined, the reason counts
+and the dollars a year they hold in F6.
+
+| Count | Not joined | Study buildings | Share |
+|---|---|---|---|
+| all buildings | 1,267 | 17,744 | 7.1% |
+| without minor structures (D-19, the plan's limit 5%) | 738 | 17,145 | 4.3% |
+
+The 1,267 hold $6.36 M a year of F6's $88.78 M (7.2%): 422 with an EAL above 0, 177 with 0, 668 without one. The
+test now asserts the share without minor structures is at most `tiers.LIMIT` (0.05) and that both shares and
+the reason counts are stated.
 
 ## What was built
 
@@ -51,9 +69,9 @@ The detailed model finds loss at about five times as many buildings as the map c
 the ground within 10 m; the model wets buildings at shallower depths and in more storms), and about twice to three
 times the dollars. This is the comparison the notebook will show.
 
-## Stop and ask (plan W6): 7.1% do not join by BIN
+## Stop and ask (plan W6): 7.1% do not join by BIN — answered: option 4 (D-19)
 
-Options for Yuri:
+Options as put to Yuri:
 1. **Keep the strict BIN join (built, in the table now).** List the 1,267 in the data card; the detailed tier
    covers 16,228 buildings and 92.8% of F6's dollars.
 2. **Add the unjoined study buildings as their own rows** (`tier = detailed`), from F6's own position, occupancy and
@@ -61,5 +79,5 @@ Options for Yuri:
    have (529 of them minor structures).
 3. **Fallback key** by BBL plus nearest point to a citywide row of the same lot. Risks putting a shed's EAL on the
    main building; the plan says not to choose it without Yuri.
-4. Drop minor structures from the count (they are not buildings in the city's table): 738 of 17,215 = 4.3% then
-   fail, under the 5% limit; the rest as option 1.
+4. Drop minor structures from the count (they are not buildings in the city's table): 738 of 17,145 = 4.3% then
+   fail, under the 5% limit; the rest as option 1. **Chosen (D-19).**

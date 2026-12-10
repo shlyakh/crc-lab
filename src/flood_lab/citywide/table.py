@@ -244,7 +244,8 @@ def build(root: Path, tag: str = TAG) -> tuple[pd.DataFrame, dict[str, Any], pd.
     lat = pts["latitude"].reindex(recs["bin"].to_numpy()).to_numpy(float)
     lon = pts["longitude"].reindex(recs["bin"].to_numpy()).to_numpy(float)
     nta_code, nta_name = value.nta(lat, lon, root / value.NTA)
-    tier, unjoined = tiers.join(recs["bin"], tiers.read_detailed(), set(pts.index))
+    detailed = tiers.read_detailed()
+    tier, unjoined = tiers.join(recs["bin"], detailed, set(pts.index))
 
     t = pd.DataFrame(index=recs.index)
     t["bin"] = recs["bin"]
@@ -293,6 +294,7 @@ def build(root: Path, tag: str = TAG) -> tuple[pd.DataFrame, dict[str, Any], pd.
     t = conform(t)
 
     meta = metadata(t, tag, unjoined, bes_query, area_query, clock)
+    meta["detailed_tier"] = tiers.summary(detailed, unjoined)
     meta["commit"] = commit
     return t, meta, unjoined
 

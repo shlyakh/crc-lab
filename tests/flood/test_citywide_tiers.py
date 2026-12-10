@@ -16,6 +16,7 @@ def _detailed(rows: list[tuple[str, float | None, str]]) -> pd.DataFrame:
             "eal_event_table": [e for _, e, _ in rows],
             "failure": [f for _, _, f in rows],
             "value_mid_usd_2026": [1e6] * len(rows),
+            "minor_structure": [False] * len(rows),
         }
     )
 
@@ -53,3 +54,9 @@ def test_f6_join_is_clean_and_keeps_screening_columns() -> None:
     again = engine.rain_per_storm(recs[joined])
     pd.testing.assert_frame_equal(again, storm[joined])
     assert set(out["tier"]) == {"screening", "both"}
+    # D-19: the plan's 5% limit, counted without minor structures; both shares are stated
+    got = tiers.summary(detailed, unmatched)
+    assert got["unjoined"] == len(unmatched)
+    assert got["unjoined_share_excluding_minor"] <= tiers.LIMIT
+    assert got["unjoined_share"] >= got["unjoined_share_excluding_minor"]
+    assert sum(got["reasons"].values()) == got["unjoined"]

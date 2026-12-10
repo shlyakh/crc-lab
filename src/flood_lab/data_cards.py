@@ -275,6 +275,23 @@ RELEASE_BIASES = (
 )
 
 
+def _detailed_lines(d: dict | None) -> list[str]:
+    if not d:
+        return []
+    return [
+        f"- Brooklyn detailed tier ({cell(d['decision'])}): {d['joined']:,} of "
+        f"{d['study_buildings']:,} study buildings joined by BIN; {d['unjoined']:,} not joined "
+        f"({d['unjoined_share']:.1%}), of which {d['unjoined_minor_structures']:,} minor "
+        f"structures; without minor structures {d['unjoined_excluding_minor']:,} of "
+        f"{d['study_buildings'] - d['minor_structures']:,} "
+        f"({d['unjoined_share_excluding_minor']:.1%}, limit {d['limit']:.0%}). The buildings "
+        f"not joined hold ${d['unjoined_eal_usd']:,.0f} a year of F6's "
+        f"${d['study_eal_usd']:,.0f} ({d['unjoined_with_eal_above_0']:,} with an EAL above 0, "
+        f"{d['unjoined_without_eal']:,} without one); they are kept in detailed\\_unjoined.csv, "
+        "not forced onto another building.",
+    ]
+
+
 def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
     """The data card of the citywide table (and its release notes), from ``meta.json``."""
     c = meta["counts"]
@@ -316,6 +333,7 @@ def release_card(meta: dict, columns: list[tuple[str, str]]) -> str:
         + f"; Brooklyn study buildings not joined by BIN: {c['detailed_unjoined']:,} ("
         + cell(", ".join(f"{k} {v:,}" for k, v in c["detailed_unjoined_reasons"].items()))
         + "), listed in detailed\\_unjoined.csv.",
+        *_detailed_lines(meta.get("detailed_tier")),
         "",
         "| Occupancy group | Buildings | With value | Rain EAL low ($) | high ($) | Atlas 14 low "
         "($) | high ($) | Storm tide EAL ($) |",

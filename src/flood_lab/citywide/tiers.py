@@ -19,17 +19,54 @@ import pandas as pd
 from flood_lab import paths
 
 F6 = paths.SITE / "data" / "f6" / "buildings.csv"
+EXPOSURES = paths.SITE / "data" / "exposures.csv"
+#: plan W6: share of study buildings (minor structures left out, D-19) that may fail to join
+LIMIT = 0.05
 NOT_IN_TABLE = "BIN has no row in the citywide table"
 NOT_IN_CITY = "BIN not in the city's building elevation table (bsin-59hv)"
 NOT_WRITTEN = "BIN in the city's building elevation table but not in the page's records"
 DUPLICATE = "BIN appears more than once in F6"
 
 
-def read_detailed(path: Path = F6) -> pd.DataFrame:
+def read_detailed(path: Path = F6, exposures: Path | None = EXPOSURES) -> pd.DataFrame:
+    """F6 buildings with ``bin`` and ``minor_structure`` (from ``exposures.csv``; False where it
+    is not at hand)."""
     b = pd.read_csv(path)
     b = b[b["LocNumber"].astype(str).str.startswith("B-")].copy()
     b["bin"] = b["LocNumber"].str[2:]
-    return b
+    if exposures is not None and Path(exposures).exists():
+        e = pd.read_csv(exposures, usecols=["LocNumber", "minor_structure"])
+        b = b.merge(e, on="LocNumber", how="left")
+    if "minor_structure" not in b:
+        b["minor_structure"] = False
+    b["minor_structure"] = b["minor_structure"].fillna(False).astype(bool)
+    return b.reset_index(drop=True)
+
+
+def summary(detailed: pd.DataFrame, unjoined: pd.DataFrame) -> dict:
+    """Counts and dollars of the study buildings that did not join, both ways (D-19)."""
+    n = len(detailed)
+    minor = int(detailed["minor_structure"].sum())
+    un = len(unjoined)
+    un_minor = int(unjoined["minor_structure"].sum())
+    eal = unjoined["eal_event_table"]
+    return {
+        "study_buildings": n,
+        "joined": n - un,
+        "unjoined": un,
+        "unjoined_share": un / n if n else 0.0,
+        "minor_structures": minor,
+        "unjoined_minor_structures": un_minor,
+        "unjoined_excluding_minor": un - un_minor,
+        "unjoined_share_excluding_minor": (un - un_minor) / (n - minor) if n > minor else 0.0,
+        "limit": LIMIT,
+        "reasons": {str(k): int(v) for k, v in unjoined["reason"].value_counts().items()},
+        "unjoined_eal_usd": round(float(eal.sum()), 0),
+        "unjoined_with_eal_above_0": int((eal > 0).sum()),
+        "unjoined_without_eal": int(eal.isna().sum()),
+        "study_eal_usd": round(float(detailed["eal_event_table"].sum()), 0),
+        "decision": "D-19 (Yuri, 10 Dec 2026): option d; missing buildings listed, not forced",
+    }
 
 
 def join(
@@ -50,7 +87,9 @@ def join(
         in_city = detailed["bin"].isin(city_bins)
         reason = np.where(missing & in_city, NOT_WRITTEN, reason)
         reason = np.where(missing & ~in_city, NOT_IN_CITY, reason)
-    unmatched = detailed.loc[~ok, ["LocNumber", "bin", "eal_event_table", "failure"]].copy()
+    cols = ["LocNumber", "bin", "eal_event_table", "failure"]
+    cols += ["minor_structure"] if "minor_structure" in detailed else []
+    unmatched = detailed.loc[~ok, cols].copy()
     unmatched["reason"] = reason[~ok.to_numpy()]
     d = detailed[ok].set_index("bin")
     out = pd.DataFrame(index=bins.index)
