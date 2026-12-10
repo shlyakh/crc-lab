@@ -396,13 +396,20 @@ def _ratio_matrix(storm: pd.DataFrame, carried: np.ndarray, end: str) -> np.ndar
 
 
 def rain_per_year(
-    storm: pd.DataFrame, frequencies: tuple[FrequencySet, ...] = FREQUENCY_SETS
+    storm: pd.DataFrame,
+    frequencies: tuple[FrequencySet, ...] = FREQUENCY_SETS,
+    carry_damage: bool = False,
 ) -> pd.DataFrame:
     """WR-3: expected annual damage ratio, low and high, for each frequency set, through CRC
     (``risk.rain_frequency``). Columns ``rain_eal_ratio_<end>`` for the first set and
     ``rain_eal_ratio_<end>_<name>`` for the others; ``rain_eal_ratio_high_class2_3ft`` the
     first set with class 2 high at ``CLASS2_HIGH_SENS_M``; ``rain_class_carried`` and
-    ``rain_eal_why``."""
+    ``rain_eal_why``.
+
+    ``carry_damage`` (for a measure's curve that is not monotone, FM8 "zero"): the damage ratio
+    is carried forward over severity as a running maximum [P], so that a deeper class never
+    counts less damage than a shallower one; ``rain_damage_carried`` marks the buildings where
+    that changed a value. Without it a falling damage ratio is an error (CRC's quantile curve)."""
     out = pd.DataFrame(index=storm.index)
     first = frequencies[0]
     for fs in frequencies:
@@ -425,6 +432,12 @@ def rain_per_year(
             if key == "high_sens":
                 v = storm["_r2_high_sens"].to_numpy(float)
                 m = np.where(carried == 2, v[:, None], m)
+            if carry_damage:
+                held = np.fmax.accumulate(m, axis=1)
+                held[np.isnan(m)] = np.nan
+                if end == "low" and fs is first:
+                    out["rain_damage_carried"] = (held > m).any(axis=1)
+                m = held
             eal = rain_frequency.expected_annual_ratios(fs.aeps, np.hstack([anchor, m]))
             out[f"rain_eal_ratio_{end}{suffix}"] = eal
     why = np.full(len(storm), "", dtype=object)

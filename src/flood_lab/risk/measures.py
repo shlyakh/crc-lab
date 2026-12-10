@@ -28,6 +28,11 @@ BD-5, read on the baseline's ends, give the same cases.
     the water below its floor is kept); baseline once overtopped. Monotone where the baseline is.
 
   ``H = 0`` seals nothing (the interval ``0 <= x < H`` is empty): the baseline points are returned.
+* **Basement fill** (citywide W3, WR-7; residential buildings with a basement), on a Hazus curve
+  indexed by depth above the first floor ``x``: ``r*(x) = 0`` for ``x < 0`` (the filled basement
+  takes no damage), the baseline from the first floor up **[P]** (requirement WR-7 as written: no
+  source gives the filled building's curve). One step of ``STEP_M``: ``(-STEP_M, 0)`` to
+  ``(0, r(0))``. The lowest point keeps its depth with ratio 0, so BD-3 with a basement now reads 0.
 
 numpy only; no crc import.
 """
@@ -140,6 +145,19 @@ def dry_floodproof(
     top = height + STEP_M
     knots.append((top, _at(xs, ys, top)))
     knots += [(x, y) for x, y in zip(xs, ys, strict=True) if x > top]
+    return _clean(knots)
+
+
+def basement_fill(points: Sequence[Sequence[float]]) -> Points:
+    """Basement fill: no damage below the first floor, the baseline from it up (see the module
+    text)."""
+    xs, ys = _arrays(points)
+    lo, hi = xs[0], xs[-1]
+    if not (lo < -STEP_M and hi > 0):
+        raise ValueError("basement fill needs a curve that runs below and above the first floor")
+    knots = [(x, 0.0) for x in xs if x < -STEP_M]
+    knots += [(-STEP_M, 0.0), (0.0, _at(xs, ys, 0.0))]
+    knots += [(x, y) for x, y in zip(xs, ys, strict=True) if x > 0]
     return _clean(knots)
 
 
