@@ -36,8 +36,11 @@ Earlier scope (energy infrastructure, ERA5 layers, dependence) is in `docs/archi
 ## State on crc-sdk 1.0.0 (2026-11-24)
 
 The pins moved to crc-sdk 1.0.0 and crc-framework 1.0.0, a rewrite of both interfaces
-(`docs/reports/u3-crc-1.0.0.md`, `docs/crc-1.0-briefing.md`), and on 2026-11-26 to 1.1.0 of both
-(`docs/reports/u4-crc-1.1.0.md`; the published validation records still state 1.0.0). Only the source validation project is ported,
+(`docs/reports/u3-crc-1.0.0.md`, `docs/crc-1.0-briefing.md`), on 2026-11-26 to 1.1.0 of both
+(`docs/reports/u4-crc-1.1.0.md`) and on 2026-12-10 to 1.2.0 of both (`docs/reports/u5-crc-1.2.0.md`).
+The published validation records still state 1.0.0; the four sources were re-run on 1.2.0 into the
+staging folder on 2026-12-10 and await Yuri's acceptance (`docs/validation/reports/V9-crc-1.2.0.md`).
+Only the source validation project is ported,
 for its four assessed sources; each statement describes what 1.0 does by default (nothing is fitted). The
 explorer, the hail project where it calls CRC, `lab_common/horizons.py`, the ERA5 and NOAA water-level
 drafts and `adapters/crc/jrc_flood_011.py` still use 0.11 names: do not run them, and do not "fix" one
