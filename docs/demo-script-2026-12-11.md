@@ -142,11 +142,27 @@ in under a second, with its check record.
 
 ## 23–25. Citywide, if ready
 
-**[W]** Only what is built and checked by the morning. If the per-building table exists: the same
-engine run for every mapped building in the city, rain per storm and per year, storm tide per year,
-two measures (basement fill, dry floodproofing to 3 ft) with their break-even; the workshop at Open Data
-Week 2027 ("What Would a Flood Cost My Building?") starts from it. If it is not ready: one sentence on
-the plan and the date.
+Built on 10 December on branch `flood/citywide-w` (W-reports in `docs/flood/reports/W0..W7`); not
+merged or published yet. Say "first build, screening estimate" before any number.
+
+**Say.** The same engine, through CRC, run for every building in a mapped rain or storm-tide area of the
+city: 249,900 buildings in one table, one row each, with depth class per storm, damage per storm and per
+year, and the break-even of two measures. The page's in-browser calculation and the Python engine agree
+to 1e-9 on 869 sampled buildings. This table is the starting point for the Open Data Week 2027 workshop
+"What Would a Flood Cost My Building?".
+
+**Numbers safe to show** (rain, City frequencies; replacement value from Hazus unit costs, not market
+value; the 1% point is the 2080 Extreme map, so conservative):
+- Rain, expected loss a year, citywide: $332 M to $507 M. With NOAA Atlas 14 frequencies: $229 M to
+  $348 M.
+- 96% of rain loss sits in residential buildings, as the City's own reports lead you to expect.
+- Basement fill: median break-even $7,553 per home over 70,332 homes where it avoids rain loss, against
+  a published cost of $8,500 to $30,000. Read: for the median home it does not pay against rain alone.
+- Dry floodproofing to 3 ft (non-residential): median break-even $14,209 over 3,328 buildings.
+
+**Do not show as losses:** the storm-tide totals ($544 M central, $2.37 B at the 95% level). They ignore
+berms and dunes; the largest buildings reach 55–84% of their value a year. They are upper bounds, and
+the build labels them so.
 
 ## 25–30. What it was like
 
@@ -167,4 +183,4 @@ Then ask what they would want to see for their own assets.
 - Length and format are assumed (30 minutes, screen share).
 - Fill the [V9] slots after reading V9 and accepting the records; the page shows only accepted records.
 - Decide whether the hail page is worth the time for this audience.
-- Citywide: show only if the W-reports say it passed.
+- Citywide: numbers are from the first build (branch flood/citywide-w, not merged); W6 and W7 are open (below the demo).
