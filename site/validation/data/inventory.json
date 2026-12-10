@@ -1230,7 +1230,7 @@
   ],
   "unclaimed_symbols": []
  },
- "generated": "2026-12-01T11:14:10Z",
+ "generated": "2026-12-10T19:58:28Z",
  "schema": "data_source_check/0.1",
  "sources": [
   {
@@ -2775,7 +2775,7 @@
   }
  ],
  "versions": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0"
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0"
  }
 }
