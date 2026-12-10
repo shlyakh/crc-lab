@@ -219,6 +219,10 @@ flood-nyc-release tag="flood-nyc-v0.1":
     @echo "Built. To publish, Yuri runs (not run here):"
     @echo "gh release create {{tag}} data/release/{{tag}}/flood_nyc_buildings.parquet data/release/{{tag}}/flood_nyc_buildings.csv data/release/{{tag}}/meta.json data/release/{{tag}}/measures.csv data/release/{{tag}}/detailed_unjoined.csv data/release/{{tag}}/DATA_CARD.md --title '{{tag}}: NYC flood cost per building (screening)' --notes-file data/release/{{tag}}/DATA_CARD.md"
 
+# Flood citywide W5: open the workshop notebook locally with the engine (Jupyter Lab, repo environment)
+flood-nyc-notebook:
+    uv run --extra flood --group dev jupyter lab docs/flood/notebooks/flood_nyc_start.ipynb
+
 # Flood lab F6: exposures (PLUTO and Hazus substitutes; --fetch asks the PLUTO API), CH-31
 flood-exposures *flags:
     uv run --extra flood python -m flood_lab.assets.exposures {{flags}}

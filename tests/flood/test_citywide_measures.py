@@ -101,3 +101,17 @@ def test_measures_avoid_loss_and_never_add_it() -> None:
     assert (out["measure_fill_avoided_eal_ratio_low"] > 0).sum() > 100
     costs = pd.read_csv(io.StringIO(measures.costs_csv()))
     assert costs["measure"].tolist() == ["fill", "dfp3ft"]
+
+
+@pytest.mark.skipif(not (engine.MINE / "curves.json").exists(), reason="curves.json not built")
+def test_a_measure_of_ones_own_equals_the_built_in_one() -> None:
+    recs = engine.read_records()
+    s = recs[recs["occ"].str.startswith("RES") & (recs["bs"] == "Y")].head(400)
+    s = s.reset_index(drop=True)
+    year = engine.rain_per_year(engine.rain_per_storm(s))
+    built_in = measures.run(s, year, None)
+    own = measures.avoided_rain(s, fm.basement_fill)
+    for end in ("low", "high"):
+        a = own[f"avoided_{end}"].to_numpy()
+        b = built_in[f"measure_fill_avoided_eal_ratio_{end}"].to_numpy()
+        assert np.allclose(a, b, equal_nan=True, rtol=0, atol=1e-15)

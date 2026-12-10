@@ -165,6 +165,27 @@ def run(
     return out
 
 
+def avoided_rain(
+    records: pd.DataFrame, modify, curves: dict[str, Any] | None = None
+) -> pd.DataFrame:
+    """A measure of one's own (``modify``: curve points -> points on the same domain, the
+    ``risk.measures`` contract) on the given buildings: baseline and after-measure rain EAL ratio
+    (baseline frequencies, low and high) through the engine, the avoided ratio, and
+    ``damage_carried`` where the running maximum of damage changed a value. For the notebook."""
+    curves = engine.read_curves() if curves is None else curves
+    before = engine.rain_per_year(engine.rain_per_storm(records, curves), (engine.BASELINE,))
+    storm = engine.rain_per_storm(records, modified_curves(curves, modify))
+    after = engine.rain_per_year(storm, (engine.BASELINE,), carry_damage=True)
+    out = pd.DataFrame(index=records.index)
+    out["bin"] = records["bin"]
+    for end in ("low", "high"):
+        b = before[f"rain_eal_ratio_{end}"]
+        a = after[f"rain_eal_ratio_{end}"]
+        out[f"before_{end}"], out[f"after_{end}"], out[f"avoided_{end}"] = b, a, b - a
+    out["damage_carried"] = after["rain_damage_carried"]
+    return out
+
+
 def costs_csv() -> str:
     cols = ("measure", "title", "low", "high", "unit", "source", "url", "year", "note")
     return pd.DataFrame(list(MEASURE_COSTS), columns=list(cols)).to_csv(index=False)
