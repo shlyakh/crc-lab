@@ -410,9 +410,7 @@ def metadata(
             "coast_ve": int(t["coast_ve_flag"].sum()),
             "with_value": int(t["value_usd"].notna().sum()),
             "value_without": _counts(t.loc[t["value_usd"].isna(), "value_why"]),
-            "value_split_by_footprint": int(
-                t["value_source"].str.endswith(value.SPLIT_NOTE).sum()
-            ),
+            "value_split_by_footprint": int(t["value_source"].str.endswith(value.SPLIT_NOTE).sum()),
             "tier": _counts(t["tier"]),
             "detailed_unjoined": len(unjoined),
             "detailed_unjoined_reasons": _counts(unjoined["reason"]),
