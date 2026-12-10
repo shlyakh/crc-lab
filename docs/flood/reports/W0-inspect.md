@@ -1,7 +1,7 @@
 # W0: inspect the repo for the citywide table
 
 Date: 2026-12-10. Branch `flood/citywide-w` (from `main` at b1d4e38; crc-sdk 1.2.0, crc-framework 1.2.0).
-Time: 0:25 of 0:30. **Verdict: pass** (the per-building files read back into Python in 0.6 s without a fetch).
+Time: about 0:10 of 0:30. **Verdict: pass** (the per-building files read back into Python in 0.6 s without a fetch).
 
 ## Confirmed names
 

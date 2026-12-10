@@ -94,3 +94,26 @@ def ground_expectation(points: Any, probabilities: Sequence[float], values: Sequ
 
     impact = crc_adapter.impact({"id": "building", "datum": "above ground", "points": points})
     return expectation(impact, completed(quantile_curve(probabilities, values)))
+
+
+# --- W2: citywide storm tide on the page's grid ------------------------------------------------
+
+
+def completed_from_supplied(curve: cf.QuantileCurve) -> cf.Distribution:
+    """As ``completed`` (the last knot's value held to 1), for a curve whose first knot already
+    sits at non-exceedance 0: that knot's value is kept as the lower end (CRC refuses a
+    completion that would replace a supplied endpoint). A citywide save-point grid starts at the
+    1-year level, which is above the ground at some buildings."""
+    values = [float(v) for v in curve.values]
+    probabilities = [float(p) for p in curve.probabilities]
+    lower = values[0] if probabilities[0] == 0.0 else 0.0
+    return curve.complete(cf.TailCompletion(lower=lower, upper=max(values)))
+
+
+def grid_ground_expectation(points: Any, probabilities: Sequence[float], values: Sequence[float]):
+    """``ground_expectation`` for a depth-frequency curve on a grid that may start at
+    non-exceedance 0 with a depth above 0 (``completed_from_supplied``)."""
+    from flood_lab.risk import crc_adapter
+
+    impact = crc_adapter.impact({"id": "building", "datum": "above ground", "points": points})
+    return expectation(impact, completed_from_supplied(quantile_curve(probabilities, values)))
