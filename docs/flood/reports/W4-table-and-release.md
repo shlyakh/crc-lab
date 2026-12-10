@@ -90,7 +90,8 @@ value (commercial 5.5 and 2.6).
 
 ## For Yuri
 
-- Publish with the printed command when you are ready; the notebook's first cell then switches with
-  `USE_RELEASE = True`. `REPO` there is `https://github.com/shlyakh/crc-lab` (git remote); Colab can download the
-  assets only if the repository is public.
+- Publish with the printed command when you are ready; the notebook reads the release by URL in Colab and the
+  local build elsewhere (W5).
+- `meta.json` `detailed_tier` and the data card state the Brooklyn study buildings not joined (D-19): 1,267 of
+  17,744 (7.1%), 738 of 17,145 without minor structures (4.3%), holding $6.36 M a year of F6's $88.78 M.
 - The release was built from commit recorded in `meta.json`; rebuild with `just flood-nyc-release` after merging.
