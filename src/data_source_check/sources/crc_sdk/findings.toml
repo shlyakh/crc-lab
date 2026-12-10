@@ -512,7 +512,7 @@ status = "reported upstream"
 upstream_ref = "https://github.com/RiskThinking/crc-sdk/issues/96"
 found_on = "2026-11-24"
 framework_version = "1.0.0"
-note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_027_window_checksum.py, 2026-11-26, the JRC server): two boxes in the same file record two checksums, neither the publisher file's; the file read whole is recorded correctly."
+note = "Seen again on crc-sdk 1.1.0 (tools/repro/crc_027_window_checksum.py, 2026-11-26, the JRC server): two boxes in the same file record two checksums, neither the publisher file's; the file read whole is recorded correctly. Seen again on crc-sdk 1.2.0 (2026-12-10): tools/repro/crc_027_window_checksum.py REPRODUCED (the two window reads record different checksums for RP10/ID18_N40_W130_RP10_depth.tif, neither the publisher file's; read whole, the checksum is the publisher's). Upstream closed issue #96 with documentation only (pull request #98, in 1.2.0, docs/data-licences.md: the checksum of a raster window is of the part extracted and cannot be compared with the publisher's file). Whether this becomes 'by design' is Yuri's decision. Run with SSL_CERT_FILE set to certifi's bundle: the JRC server's certificate of 2 December 2026 chains to GlobalSign Root R46, which the macOS bundle /etc/ssl/cert.pem used by this Python lacks."
 
 [[finding]]
 id = "CRC-028-IBT"
