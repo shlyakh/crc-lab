@@ -2,7 +2,8 @@
 
 The files are built to sit on every rule's boundary (23 against 24 hours, 364 of 365 days,
 329 of 365 against 329 of 366 days at a 0.9 fraction, 61.8 against 61.9 degrees, listed
-against unlisted source codes, a station that moves, reports that stop crc-sdk's read),
+against unlisted source codes, a station that moves, reports that make crc-sdk set a
+station-year aside),
 written in both of NOAA's formats and served to both sides: to the reference through a fake
 ``urlopen``, to crc-sdk through a stand-in for its one download function,
 ``crc_sdk._source_io._download``. A second run replays crc-sdk's cache with ``Cache.offline``.
@@ -27,7 +28,7 @@ from data_source_check.core import inventory
 from data_source_check.reference import ghcnh as reference
 
 A, B = "USW00099901", "USW00099902"  # a station with every edge case; one that moves in 2001
-C, D, E, F = "USW00099903", "USW00099904", "USW00099905", "USW00099906"  # refused by crc-sdk
+C, D, E, F = "USW00099903", "USW00099904", "USW00099905", "USW00099906"  # 2001 set aside
 STATIONS = [A, B, C, D, E, F]
 YEARS = (2001, 2007)
 VERSIONS = {"crc-sdk": "test"}
@@ -228,7 +229,8 @@ def test_reference_rules_on_the_constructed_years(bucket: Path) -> None:
         (E, "a report of another year"),
         (F, "a temperature that is not a finite number"),
     ):
-        assert rows_of(bucket, station, 2001)["error"] == reason
+        refused = rows_of(bucket, station, 2001)
+        assert refused["error"] == reason and refused["unavailable"] and not refused["rows"]
 
 
 def test_assessment_confirms_every_check_on_the_constructed_files(
@@ -240,10 +242,24 @@ def test_assessment_confirms_every_check_on_the_constructed_files(
     assert len(records["checks"]) == 13
     annual = next(c for c in records["checks"] if c["check"] == "annual[temperature_max]")
     result = annual["result"]
-    assert result["stations_refused_reference"] == [C, D, E, F]
-    assert result["stations_refused_framework"] == [C, D, E, F]  # crc-sdk refuses them too
+    # crc-sdk 1.2 sets each station-year with an unusable report aside and reads the others,
+    # in one call for the six stations (crc-sdk 1.0 and 1.1 refused the whole selection)
+    assert result["station_years_set_aside_reference"] == [[s, 2001] for s in (C, D, E, F)]
+    assert result["station_years_set_aside_framework"] == [[s, 2001] for s in (C, D, E, F)]
+    assert result["read_refused_framework"] == []
+    assert all(
+        m.startswith("The file holds an unusable report")
+        for m in result["set_aside_messages_framework"].values()
+    )
     assert result["rows_with_a_value_reference"] == 4  # A 2001, A 2007, B 2002, B 2003
-    assert result["station_years_without_a_row_reference"] == 6  # A 2005 and 2006, B 2004-2007
+    # A 2005 (no file) and 2006 (no report), B 2004-2007, C to F 2001 (set aside) and 2002-2007
+    assert result["station_years_without_a_row_reference"] == 6 + 4 * 7
+    assert result["unavailable_by_reason_reference"] == {
+        "no file": 4 + 4 * 6 + 1,
+        "no reports": 1,
+        "unusable report": 4,
+    }
+    assert result["unavailable_by_reason_framework"] == result["unavailable_by_reason_reference"]
     relaxed = next(
         c for c in records["checks"] if c["check"] == "annual[temperature_min, coverage 0.9]"
     )
@@ -271,7 +287,7 @@ def test_assessment_confirms_every_check_on_the_constructed_files(
         {"sources_for_5": (*reference.Rules1().sources_for_5, "999")},
         {"sources_for_1": (*reference.Rules1().sources_for_1, "999")},
         {"split_positions": False},
-        {"refuse_bad_reports": False},
+        {"set_aside_bad_station_years": False},
         {"cell_resolution": 8},
     ],
     ids=lambda wrong: next(iter(wrong)),

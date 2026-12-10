@@ -1,7 +1,10 @@
-"""IBTrACS: exploration, and verification of crc-sdk 1.0's ``IBTrACS`` against NOAA's file.
+"""IBTrACS: exploration, and verification of crc-sdk 1.x's ``IBTrACS`` against NOAA's file.
 
-crc-sdk 1.0 reads one file, NOAA's ``ALL`` CSV, and returns two observations per track point
-for one agency: its maximum sustained wind and its minimum central pressure. The reference
+crc-sdk 1.x reads one file, NOAA's ``ALL`` CSV, and returns two observations per track point
+for one agency: its maximum sustained wind and its minimum central pressure. From 1.2.0 these
+are the points the agency reported, at its own position (WMO: the points with a responsible
+agency, at the combined position); up to 1.1.0 every point of the file, at the combined
+position. The reference
 side downloads the same file and recomputes, with the standard library (and h3 for the
 cell), every row crc-sdk returns for each of the ten agencies, by default (no selection).
 Every row is compared, value by value; nothing is sampled.
@@ -47,7 +50,15 @@ OUTPUT_COLUMNS = [
 ]
 COMPARED = [*reference.FIELDS, "support_hash_matches_point"]
 #: rules of the reference reader that a test may make deliberately wrong
-POINT_RULES = ("wrap_longitude", "time_separator", "resolution", "empty_as_null", "pressure_first")
+POINT_RULES = (
+    "reported_only",
+    "own_position",
+    "wrap_longitude",
+    "time_separator",
+    "resolution",
+    "empty_as_null",
+    "pressure_first",
+)
 
 Rules = dict[str, Any]
 
@@ -157,6 +168,8 @@ def assess(
 
     checks: list[CheckRecord] = []
     readings: dict[str, dict[str, Any]] = {}
+    log("reference: what each agency reported")
+    selection = reference.agency_counts(ref_path)
     for number, agency in enumerate(agencies):
         mode = ("refresh" if number == 0 else "reuse") if live else "offline"
         log(f"{agency}: every row, crc-sdk against the reference ({mode})")
@@ -233,9 +246,10 @@ def assess(
             make(
                 f"values[{agency}]",
                 "fidelity",
-                "Every data row of NOAA's file, read with Python's csv module, turned into the two "
-                "rows the statement describes (wind, then pressure, at the combined position), "
-                "against every row crc-sdk yields, in order, field by field. The point is decoded "
+                "Every point of NOAA's file the agency reported, read with Python's csv module, "
+                "turned into the two rows the statement describes (wind, then pressure, at the "
+                "agency's own position; WMO at the combined position), against every row "
+                "crc-sdk yields, in order, field by field. The point is decoded "
                 "from crc-sdk's WKB; the part of support_id after '@' is checked against the "
                 "SHA-256 of that WKB.",
                 compare.rows_agree(values) if values["values_compared"] else None,
@@ -257,6 +271,29 @@ def assess(
                     "rows",
                 ),
                 note="" if values["values_compared"] else "the file has no data rows",
+            )
+        )
+
+        kept = selection[agency]
+        checks.append(
+            make(
+                f"selection[{agency}]",
+                "fidelity",
+                "Whether leaving out the points the agency did not report drops any value: every "
+                "wind and pressure value NOAA's file gives in the agency's columns, counted by "
+                "the reference reader, must lie on a point the agency reported (its own "
+                "latitude, or for WMO a responsible agency in WMO_AGENCY).",
+                kept["values_off_reported_points"] == 0,
+                result={
+                    "points_in_the_file": kept["points"],
+                    "points_reported": kept["reported"],
+                    "values_in_the_file": kept["wind"] + kept["pressure"],
+                    "values_off_reported_points": kept["values_off_reported_points"],
+                    "reported_points_not_at_the_combined_position": kept["position_not_combined"],
+                    "rows_framework": after["report"]["produced"],
+                },
+                tolerance={"values off reported points": "none"},
+                steps=("rows",),
             )
         )
 
@@ -352,7 +389,7 @@ def assess(
     log("exploration")
     explored = reference.explore(ref_path)
     explored["file"] = _input("reference download", ours)
-    counts = reference.agency_counts(ref_path)
+    counts = selection
     for agency in agencies:
         counts[agency]["framework_rows"] = readings[agency]["report"]["produced"]
         counts[agency]["framework_no_data"] = readings[agency]["report"]["no_data"]
@@ -391,6 +428,12 @@ def _summary(check: dict[str, Any]) -> str:
         units = ", ".join(sorted(set(result["declared_units"].values())))
         stated = result["output_columns_as_stated"]
         return f"declared units {units}; output columns as stated: {stated}"
+    if "values_off_reported_points" in result:
+        return (
+            f"{compare.number(result['points_reported'])} of "
+            f"{compare.number(result['points_in_the_file'])} points reported; "
+            f"{compare.number(result['values_off_reported_points'])} values off them"
+        )
     if "facts" in result:
         facts = result["facts"]
         missing = [name for name, value in facts.items() if not value]
@@ -446,10 +489,13 @@ def present(run: dict[str, Any]) -> dict[str, Any]:
             "title": "What crc-sdk returns for each agency",
             "note": "Points and values counted from NOAA's file by the reference reader; rows "
             "and rows without a value as crc-sdk's report gives them. crc-sdk returns two rows "
-            "per point of the file for every agency, with or without a value.",
+            "per point the agency reported (its own latitude; WMO: a responsible agency), with "
+            "or without a value.",
             "head": [
                 "Agency",
                 "Points in the file",
+                "Points the agency reported",
+                "Reported points not at the combined position",
                 "Points with a wind",
                 "Points with a pressure",
                 "Storms with a value",
@@ -460,6 +506,8 @@ def present(run: dict[str, Any]) -> dict[str, Any]:
                 [
                     agency,
                     agencies[agency]["points"],
+                    agencies[agency]["reported"],
+                    agencies[agency]["position_not_combined"],
                     agencies[agency]["wind"],
                     agencies[agency]["pressure"],
                     agencies[agency]["storms_with_a_value"],

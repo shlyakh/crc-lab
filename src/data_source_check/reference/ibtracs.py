@@ -293,10 +293,24 @@ def wrapped(text: str) -> float:
     return float(value - 360 if value >= 180 else value)
 
 
+def position_columns(agency: str) -> tuple[str, str]:
+    """The latitude and longitude columns of an agency's own position. WMO has none of its own
+    in NOAA's file; its values are those of the responsible agency, at the combined position."""
+    return ("LAT", "LON") if agency == "WMO" else (f"{agency}_LAT", f"{agency}_LON")
+
+
+def reported_column(agency: str) -> str:
+    """The column that says an agency reported a point: its own latitude, or for WMO the
+    responsible agency named in ``WMO_AGENCY`` (NOAA's column documentation for v04r01)."""
+    return "WMO_AGENCY" if agency == "WMO" else f"{agency}_LAT"
+
+
 def agency_points(
     path: Path,
     agency: str,
     *,
+    reported_only: bool = True,
+    own_position: bool = True,
     wrap_longitude: bool = True,
     time_separator: str = "T",
     resolution: int = 9,
@@ -305,10 +319,12 @@ def agency_points(
 ) -> Iterator[dict[str, Any]]:
     """What one agency's reading of NOAA's file should give, row by row, in file order.
 
-    Each data row gives two records, the agency's wind and then its pressure, at IBTrACS's
-    combined position (``LAT``, ``LON``), whether or not the agency reported a value. The
-    keyword arguments are the rules, so that a test can make one of them deliberately wrong.
-    The H3 cell is computed with h3's string API, a different route from the framework's.
+    Each point the agency reported (``reported_column``) gives two records, the agency's wind
+    and then its pressure, at the agency's own position (``position_columns``), whether or not
+    the agency gave a value. ``reported_only=False`` keeps every row of the file and
+    ``own_position=False`` uses the combined ``LAT`` and ``LON``: the rules of crc-sdk 1.0 to
+    1.1. The keyword arguments are the rules, so that a test can make one of them deliberately
+    wrong. The H3 cell is computed with h3's string API, a different route from the framework's.
     """
     import h3
 
@@ -316,12 +332,18 @@ def agency_points(
     index = {name: position for position, name in enumerate(columns)}
     fields = ("PRES", "WIND") if pressure_first else ("WIND", "PRES")
     names = {"WIND": "maximum_sustained_wind", "PRES": "minimum_central_pressure"}
+    lat_name, lon_name = position_columns(agency) if own_position else ("LAT", "LON")
+    reported = index[reported_column(agency)]
     for row in rows(path):
+        if reported_only and row[reported] is None:
+            continue
         sid, when = row[index["SID"]], str(row[index["ISO_TIME"]]).replace(" ", time_separator)
-        lon_text, lat_text = str(row[index["LON"]]), str(row[index["LAT"]])
-        longitude = wrapped(lon_text) if wrap_longitude else float(lon_text)
-        latitude = float(lat_text)
-        cell = h3.str_to_int(h3.latlng_to_cell(latitude, longitude, resolution))
+        lon_text, lat_text = row[index[lon_name]], row[index[lat_name]]
+        longitude = latitude = cell = None  # no position: only under a rule made wrong
+        if lon_text is not None and lat_text is not None:
+            longitude = wrapped(lon_text) if wrap_longitude else float(lon_text)
+            latitude = float(lat_text)
+            cell = h3.str_to_int(h3.latlng_to_cell(latitude, longitude, resolution))
         for field in fields:
             text = row[index[f"{agency}_{field}"]]
             value = None if text is None else float(text)
@@ -343,7 +365,7 @@ def agency_points(
                 "failure_code": None if value is not None else "source_no_data",
                 "failure_message": None if value is not None else MISSING_MESSAGE,
                 "coverage": None,
-                "wkb": wkb_point(longitude, latitude),
+                "wkb": b"" if cell is None else wkb_point(longitude, latitude),  # type: ignore[arg-type]
             }
 
 
@@ -354,18 +376,38 @@ def release_digest(resources: Iterable[tuple[str, str]]) -> str:
 
 
 def agency_counts(path: Path) -> dict[str, dict[str, int]]:
-    """For each agency: points in the file, points with a wind, with a pressure, storms."""
+    """For each agency: points in the file, points it reported, points with a wind, with a
+    pressure, storms with a value, the values that lie on a point it did not report (which a
+    read of its reported points leaves out), and its reported points whose own position is not
+    the combined one."""
     columns, _ = header(path)
     index = {name: position for position, name in enumerate(columns)}
-    out = {agency: {"points": 0, "wind": 0, "pressure": 0} for agency in AGENCIES}
+    keys = ("points", "reported", "wind", "pressure", "values_off_reported_points",
+            "position_not_combined")  # fmt: skip
+    out = {agency: dict.fromkeys(keys, 0) for agency in AGENCIES}
     storms: dict[str, set[str]] = {agency: set() for agency in AGENCIES}
     for row in rows(path):
         for agency in AGENCIES:
             wind = row[index[f"{agency}_WIND"]]
             pressure = row[index[f"{agency}_PRES"]]
-            out[agency]["points"] += 1
-            out[agency]["wind"] += wind is not None
-            out[agency]["pressure"] += pressure is not None
+            reported = row[index[reported_column(agency)]] is not None
+            lat, lon = (row[index[name]] for name in position_columns(agency))
+            counts = out[agency]
+            counts["points"] += 1
+            counts["reported"] += reported
+            counts["wind"] += wind is not None
+            counts["pressure"] += pressure is not None
+            if not reported:
+                counts["values_off_reported_points"] += (wind is not None) + (pressure is not None)
+            elif (
+                lat is not None
+                and lon is not None
+                and (
+                    float(lat) != float(str(row[index["LAT"]]))
+                    or wrapped(lon) != wrapped(str(row[index["LON"]]))
+                )
+            ):
+                counts["position_not_combined"] += 1
             if wind is not None or pressure is not None:
                 storms[agency].add(str(row[index["SID"]]))
     for agency in AGENCIES:

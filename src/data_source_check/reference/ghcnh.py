@@ -316,9 +316,10 @@ class Rules1:
     #: one output row per distinct reported position; False keeps one row per station
     split_positions: bool = True
     #: a report of another station or year, an unreadable time, missing coordinates, a
-    #: temperature that is not finite, or two reports at one time and position stop the read;
-    #: False drops such a report instead
-    refuse_bad_reports: bool = True
+    #: temperature that is not finite, or two reports at one time and position set the whole
+    #: station-year aside (no row; crc-sdk 1.2 reports it as an unavailable station-year and
+    #: reads the other station-years); False drops such a report instead
+    set_aside_bad_station_years: bool = True
     cell_resolution: int = 9
 
 
@@ -345,7 +346,7 @@ def cell_id(longitude: float, latitude: float, resolution: int) -> int:
 def _bad_report(
     name: Any, text: str, lat: Any, lon: Any, value: Any, station: str, year: int
 ) -> tuple[str, datetime | None]:
-    """The reason a report stops crc-sdk 1.0's read, or "" ; and the report's time."""
+    """The reason a report makes crc-sdk set its station-year aside, or ""; and its time."""
     if name != station:
         return "a report of another station", None
     try:
@@ -396,7 +397,7 @@ def annual_rows(
                 reason = "two reports at one time and position"
             seen.add(key)
         if reason:
-            if rules.refuse_bad_reports:
+            if rules.set_aside_bad_station_years:
                 out["error"] = out["error"] or reason
             excluded[f"bad report: {reason}"] += 1
             continue
@@ -416,6 +417,7 @@ def annual_rows(
         day["values"].append(value)
     out["excluded"] = dict(sorted(excluded.items()))
     if out["error"]:
+        out["unavailable"] = True  # crc-sdk 1.2: no row, a diagnostic for the station-year
         return out
     if not out["reports"]:
         out["unavailable"] = True  # crc-sdk: no row, a diagnostic for the station-year

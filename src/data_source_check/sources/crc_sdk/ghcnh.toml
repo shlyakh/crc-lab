@@ -11,7 +11,7 @@ adds = "From NOAA's hourly station reports crc-sdk makes, per station position a
 compared = "Every station-year of forty Texas stations, 2000 to 2024, is recomputed in Python from NOAA's files with the stated rules and compared with crc-sdk's annual samples, field by field, for both indicators, at the default completeness and at a relaxed one (90 per cent of days); a sample is recomputed again from NOAA's second file format. The stations crc-sdk selects in the box are compared with NOAA's station list, the metadata with the statement, and the checksums crc-sdk records with the reference's own downloads."
 entry_points = ["GHCNh"]
 
-notes = "Assessed on the sample of crc-sdk 0.11.2, so that the two versions can be compared: the first forty USW stations of NOAA's station list in the Texas box, 2000 to 2024. These are small airports whose records begin around 2005 (592 of 1,000 station-years had a file at the 0.11.2 run). What crc-sdk 1.0 returns by default is checked: annual samples, not a fitted curve. Two default rules are stricter than in 0.11: a day needs all 24 hours (0.11: 18) and a year needs every day (0.11: 90 per cent), so few station-years of these airports carry a value by default; the assessment therefore also checks Coverage.minimum_fraction(0.9), which matches 0.11's year rule but not its day rule. Days are UTC days: in Texas a UTC day runs from the local evening to the next. The values are extremes of sampled hourly temperature, not of an instrument's daily maximum and minimum."
+notes = "Assessed on the sample of crc-sdk 0.11.2, so that the two versions can be compared: the first forty USW stations of NOAA's station list in the Texas box, 2000 to 2024. These are small airports whose records begin around 2005 (592 of 1,000 station-years had a file at the 0.11.2 run). What crc-sdk 1.x returns by default is checked: annual samples, not a fitted curve, for the forty stations read together in one call (from crc-sdk 1.2.0; until 1.1.0 one station at a time, because one unusable report stopped the whole read). Two default rules are stricter than in 0.11: a day needs all 24 hours (0.11: 18) and a year needs every day (0.11: 90 per cent), so few station-years of these airports carry a value by default; the assessment therefore also checks Coverage.minimum_fraction(0.9), which matches 0.11's year rule but not its day rule. Days are UTC days: in Texas a UTC day runs from the local evening to the next. The values are extremes of sampled hourly temperature, not of an instrument's daily maximum and minimum."
 
 [options]
 indicator = ["annual_maximum_daily_maximum_temperature", "annual_minimum_daily_minimum_temperature"]
@@ -40,8 +40,9 @@ code_ref = "crc_sdk/_observed_decoders.py:390-404"
 
 [[statement]]
 id = "refusal"
-text = "Stops the read of the whole selection, with no rows, when a file holds a report of another station or of another year, a DATE it cannot read, a coordinate missing or outside WGS84, a temperature that is not a finite number, or two reports with the same time at the same position. A report with no temperature is kept with no value."
-code_ref = "crc_sdk/_observed_decoders.py:35-57, 409-421; crc_sdk/_evidence.py:505-512, 672-674"
+text = "Sets aside a station-year whose file holds a report of another station or of another year, a DATE it cannot read, a coordinate missing or outside WGS84, a temperature that is not a finite number, or two reports with the same time at the same position: that station-year has no row and becomes an `UnavailableStationYear` diagnostic (stage decoding, message 'The file holds an unusable report (<reason>) ...'), counted as requested and incomplete; none of its other reports is used. The other station-years and stations of the selection are returned. A report with no temperature is kept with no value."
+code_ref = "crc_sdk/_observed_sources.py:1420-1490 (v1.2.0); crc_sdk/_observed_decoders.py:35-57, 409-421; crc_sdk/_evidence.py:505-512, 672-674"
+note = "Changed in crc-sdk 1.2.0 (pull request #99, answer to our issue #92, finding CRC-036-GHC): up to 1.1.0 such a report stopped the read of the whole selection with no rows. `observations()` still raises; only the named annual reads changed."
 
 [[statement]]
 id = "quality"
@@ -86,7 +87,7 @@ code_ref = "crc_sdk/_observed_decoders.py:66-76; crc_sdk/_station_reduction.py:4
 
 [[statement]]
 id = "output"
-text = "Returns `Samples`: one row per position and year, with the year as time, the value, its coverage and failure, the station and support identifiers, the H3 cell and the point; declared as annual values with an upper tail for the maximum and a lower tail for the minimum. A station-year with no file, or with a file holding no report, has no row: it is an `UnavailableStationYear` diagnostic, counted as requested and incomplete. The report counts requested, produced, no-data, usable and incomplete years. No curve is fitted: that needs an explicit `fit(SampleFit(...))`."
+text = "Returns `Samples`: one row per position and year, with the year as time, the value, its coverage and failure, the station and support identifiers, the H3 cell and the point; declared as annual values with an upper tail for the maximum and a lower tail for the minimum. A station-year with no file (stage acquisition), with a file holding no report, or set aside for an unusable report (stage decoding) has no row: it is an `UnavailableStationYear` diagnostic, counted as requested and incomplete. The report counts requested, produced, no-data, usable and incomplete years. No curve is fitted: that needs an explicit `fit(SampleFit(...))`."
 code_ref = "crc_sdk/_observed_sources.py:1142-1244, 1374-1513; docs/sources.md:93-96, 252-257"
 
 [[statement]]

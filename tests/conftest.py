@@ -35,22 +35,6 @@ PARKED_TESTS = {
         "true again when every project is ported"
     ),
 }
-#: assessment tests that encode crc-sdk 1.1.0 behaviour which 1.2.0 changed on purpose:
-#: IBTrACS returns an agency's own points at its own position, GHCNh sets aside an unusable
-#: station-year. Yuri deferred re-validation to a later release (2026-12-10, likely 1.3);
-#: restore these when IBTrACS and GHCNh are re-run. Keyed by file, then test name.
-AWAITING_REVALIDATION = {
-    "validation/test_data_source_check_ghcnh.py": {
-        "test_assessment_confirms_every_check_on_the_constructed_files": "GHCNh, crc-sdk 1.2.0",
-    },
-    "validation/test_data_source_check_ibtracs.py": {
-        "test_assessment_confirms_every_step_on_the_excerpt": "IBTrACS, crc-sdk 1.2.0",
-        "test_a_wrong_reference_rule_ends_as_differs": "IBTrACS, crc-sdk 1.2.0",
-        "test_every_step_of_the_statement_is_borne_by_a_check_or_says_why": (
-            "IBTrACS, crc-sdk 1.2.0"
-        ),
-    },
-}
 
 
 def pytest_ignore_collect(collection_path: Path) -> bool | None:
@@ -68,8 +52,6 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         reason = PARKED_TESTS.get(f"{relative}::{name}")
         if reason:
             item.add_marker(pytest.mark.skip(reason=f"awaiting the 1.0 port: {reason}"))
-        elif revalidate := AWAITING_REVALIDATION.get(relative, {}).get(name):
-            item.add_marker(pytest.mark.skip(reason=f"awaiting re-validation: {revalidate}"))
 
 
 def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
@@ -77,8 +59,4 @@ def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
     terminalreporter.write_line(
         f"awaiting the 1.0 port: {len(PARKED_FILES)} test files and {len(PARKED_TESTS)} tests "
         "not run (tests/conftest.py)" + (f"; listed but absent: {missing}" if missing else "")
-    )
-    terminalreporter.write_line(
-        f"awaiting re-validation after a crc-sdk release: "
-        f"{sum(map(len, AWAITING_REVALIDATION.values()))} tests not run (tests/conftest.py)"
     )

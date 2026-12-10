@@ -1,13 +1,16 @@
-"""IBTrACS assessment on fixed excerpts of NOAA's ALL file (three storms, 2023-2025), offline.
+"""IBTrACS assessment on fixed excerpts of NOAA's ALL file (six storms, 2023-2025), offline.
 
 The reference side downloads through a fake ``urlopen``; crc-sdk downloads through its one
 download function, ``crc_sdk._source_io._download``, replaced by one that writes the excerpt
 (crc-sdk's own tests replace the same function). Everything after the bytes runs as it would
 live: crc-sdk's cache index and object store, its decoder and checks, the reference reader,
 the comparison and the records. A second run reads crc-sdk's cache with ``Cache.offline``.
-One storm of ``ibtracs_sample.csv`` crosses 180 degrees east; ``ibtracs_dateline.csv`` is the
-same excerpt with three more longitudes moved to 180.0, 181.3 and 200.1, where the wrap to
--180..180 and the last bit of the result matter.
+Three storms of the excerpt (a West Pacific, a South Pacific and a South Indian one, from the
+file of 2026-11-11) were added for crc-sdk 1.2.0, so that every agency reports some points: an
+agency now returns only the points it reported, at its own position. One storm of
+``ibtracs_sample.csv`` crosses 180 degrees east; ``ibtracs_dateline.csv`` is the same excerpt
+with three of USA's own longitudes moved to 180.0, 181.3 and 200.1, where the wrap to -180..180
+and the last bit of the result matter.
 """
 
 import io
@@ -68,17 +71,27 @@ def test_reference_reader_applies_its_rules() -> None:
     raw = list(reference.rows(SAMPLE, trim=False, empty_as_null=False))
     assert len(rows) == len(raw) > 20
     assert any(value == " " for value in raw[0]) and None in rows[0]
+    columns, _ = reference.header(SAMPLE)
+    usa = [row for row in rows if row[columns.index("USA_LAT")] is not None]
     points = list(reference.agency_points(DATELINE, "USA"))
-    assert len(points) == 2 * len(rows)
+    assert len(points) == 2 * len(usa) < 2 * len(rows)  # only the points USA reported
+    every = list(reference.agency_points(DATELINE, "USA", reported_only=False, own_position=False))
+    assert len(every) == 2 * len(rows)  # the rule of crc-sdk 1.0 and 1.1
     assert [p["variable_id"].rsplit(":", 1)[1] for p in points[:2]] == [
         "maximum_sustained_wind",
         "minimum_central_pressure",
     ]
     longitudes = [p["longitude"] for p in points[::2][:3]]
-    assert longitudes == [-180.0, -178.7, -159.9]  # 180.0, 181.3, 200.1 in the file
+    assert longitudes == [-180.0, -178.7, -159.9]  # 180.0, 181.3, 200.1 in USA_LON
+    assert [p["longitude"] for p in every[::2][:3]] == [92.1, 91.9, 91.7]  # LON
     assert points[0]["time"] == "2023-06-08T12:00:00" and points[0]["value"] == 30.0
-    missing = next(p for p in reference.agency_points(SAMPLE, "TOKYO"))
+    missing = next(p for p in reference.agency_points(SAMPLE, "TOKYO"))  # reported, no wind
     assert missing["value"] is None and missing["failure_code"] == "source_no_data"
+    wmo = list(reference.agency_points(SAMPLE, "WMO"))
+    assert wmo and all(p["time"] for p in wmo)  # points with a responsible agency
+    counts = reference.agency_counts(SAMPLE)
+    assert all(counts[a]["reported"] > 0 for a in reference.AGENCIES)
+    assert all(counts[a]["values_off_reported_points"] == 0 for a in reference.AGENCIES)
     assert reference.wrapped("266.9") == -93.1 and reference.wrapped("92.1") == 92.1
 
 
@@ -88,10 +101,11 @@ def test_assessment_confirms_every_step_on_the_excerpt(
     records = run(tmp_path)
     got = outcomes(records)
     assert set(got.values()) == {"confirmed"}, got
-    assert len(got) == 2 + 3 * len(reference.AGENCIES)
+    assert len(got) == 2 + 4 * len(reference.AGENCIES)
     assert records["agencies_assessed"] == list(reference.AGENCIES)
     values = next(c for c in records["checks"] if c["check"] == "values[USA]")["result"]
-    points = len(list(reference.rows(DATELINE)))
+    points = reference.agency_counts(DATELINE)["USA"]["reported"]
+    assert points < len(list(reference.rows(DATELINE)))
     assert values["rows_framework"] == values["rows_reference"] == 2 * points
     assert values["values_compared"] == 2 * points * len(assessment.COMPARED)
     # crc-sdk computes (lon + 180) % 360 - 180 for every longitude, so 92.1 becomes
@@ -100,17 +114,19 @@ def test_assessment_confirms_every_step_on_the_excerpt(
     assert 0 < values["rows_point_bytes_identical"] < values["rows_point_bytes_compared"]
     provenance = next(c for c in records["checks"] if c["check"] == "provenance[USA]")["result"]
     assert provenance["license"] and "10.25921/82ty-9e16" in provenance["attribution"]
-    assert records["exploration"]["ALL"]["storms"] == 3
+    assert records["exploration"]["ALL"]["storms"] == 6
     assert records["exploration"]["agencies"]["USA"]["framework_rows"] == 2 * points
 
 
 @pytest.mark.parametrize(
     ("rules", "differing"),
     [
-        ({"wrap_longitude": False}, {"values[USA]", "values[TOKYO]"}),
+        ({"reported_only": False}, {"values[USA]", "values[TOKYO]"}),
+        ({"own_position": False}, {"values[USA]", "values[TOKYO]"}),
+        ({"wrap_longitude": False}, {"values[USA]"}),  # TOKYO reports no point east of 180
         ({"time_separator": " "}, {"values[USA]", "values[TOKYO]"}),
         ({"resolution": 8}, {"values[USA]", "values[TOKYO]"}),
-        ({"empty_as_null": False}, {"values[USA]", "values[TOKYO]"}),
+        ({"empty_as_null": False}, {"values[TOKYO]"}),  # every USA point has both values
         ({"pressure_first": True}, {"values[USA]", "values[TOKYO]"}),
         ({"unit_names": {"kts": "knots", "mb": "Pa"}}, {"declaration[USA]", "declaration[TOKYO]"}),
         ({"doi": "10.0000/not-ibtracs"}, {"provenance[USA]", "provenance[TOKYO]"}),

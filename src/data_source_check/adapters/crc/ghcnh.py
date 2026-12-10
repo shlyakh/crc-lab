@@ -1,4 +1,4 @@
-"""GHCNh as crc-sdk 1.0 delivers it. The only place that calls ``crc_sdk.GHCNh``.
+"""GHCNh as crc-sdk 1.x delivers it. The only place that calls ``crc_sdk.GHCNh``.
 
 What is read is the default output of an annual indicator: ``GHCNh(indicator=...)`` selected by
 station and observation years, then ``read()``. Nothing is fitted; ``fit(...)`` is not called.
@@ -150,6 +150,21 @@ def _resources(result: Any) -> list[dict[str, Any]]:
     ]
 
 
+#: the opening of the message crc-sdk 1.2 gives a station-year set aside for a report it cannot
+#: use (crc_sdk/_observed_sources.py, named annual reads)
+UNUSABLE = "The file holds an unusable report"
+
+
+def _unavailable_kind(item: Any) -> str:
+    """Why crc-sdk gives a station-year no row: no file, a file with no report, or a report
+    it cannot use."""
+    from crc_sdk import Stage
+
+    if str(item.message).startswith(UNUSABLE):
+        return "unusable report"
+    return "no file" if item.stage == Stage.ACQUISITION else "no reports"
+
+
 def annual(
     indicator: str,
     stations: Sequence[str],
@@ -160,52 +175,57 @@ def annual(
     fraction: float | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> dict[str, Any]:
-    """crc-sdk's annual samples, one read per station; a station whose read raises is reported.
+    """crc-sdk's annual samples for the whole selection, read in one call as a user would.
 
     ``fraction`` None is the default ``Coverage``; otherwise ``Coverage.minimum_fraction``.
+    If the read raises a ``ValueError`` (crc-sdk 1.0 and 1.1 did so for one unusable report
+    in any station's file), every station is reported with that error and no row.
     """
     from crc_sdk import Period, UnavailableStationYear
 
     runtime = _runtime(cache_dir, live=live)
     rows: list[dict[str, Any]] = []
     errors: dict[str, str] = {}
-    unavailable: list[tuple[str, int]] = []
+    unavailable: list[tuple[str, int, str]] = []
+    unusable: dict[str, str] = {}
     counts: dict[str, int] = {}
     diagnostics: dict[str, int] = {}
     resources: dict[str, dict[str, Any]] = {}
     metadata: dict[str, Any] = {}
-    for station in stations:
-        recipe = _recipe(indicator, fraction).select(stations=[station], time=Period.window(*years))
-        for attempt in range(ATTEMPTS):
-            try:
-                result = recipe.read(runtime=runtime)
-                break
-            except ValueError as error:  # crc-sdk refuses the station's data
-                result = None
-                errors[station] = f"{type(error).__name__}: {error}"
-                break
-            except OSError as error:  # a reset or a timeout part-way through a download
-                if not live or attempt == ATTEMPTS - 1:
-                    raise
-                log(f"crc-sdk: {station}: {error}; trying again")
-                time.sleep(5 * (attempt + 1))
-        if result is None:
-            continue
-        rows += [_row(record) for record in result.table.to_pylist()]
+    recipe = _recipe(indicator, fraction).select(
+        stations=list(stations), time=Period.window(*years)
+    )
+    result = None
+    for attempt in range(ATTEMPTS):
+        try:
+            result = recipe.read(runtime=runtime)
+            break
+        except ValueError as error:  # crc-sdk refuses the selection's data
+            errors = {station: f"{type(error).__name__}: {error}" for station in stations}
+            break
+        except OSError as error:  # a reset or a timeout part-way through a download
+            if not live or attempt == ATTEMPTS - 1:
+                raise
+            log(f"crc-sdk: {error}; trying again (files already read are kept)")
+            time.sleep(5 * (attempt + 1))
+    if result is not None:
+        rows = [_row(record) for record in result.table.to_pylist()]
         for field in dataclasses.fields(result.report.counts):
-            value = int(getattr(result.report.counts, field.name))
-            counts[field.name] = counts.get(field.name, 0) + value
+            counts[field.name] = int(getattr(result.report.counts, field.name))
         for item in result.report.diagnostics:
             diagnostics[item.code] = diagnostics.get(item.code, 0) + 1
             if isinstance(item, UnavailableStationYear):
-                unavailable.append((item.station_id, item.year))
-        for item in _resources(result):
-            resources[item["uri"]] = item
-        metadata = metadata or _metadata(result)
+                kind = _unavailable_kind(item)
+                unavailable.append((item.station_id, item.year, kind))
+                if kind == "unusable report":
+                    unusable[f"{item.station_id} {item.year}"] = str(item.message)
+        resources = {item["uri"]: item for item in _resources(result)}
+        metadata = _metadata(result)
     return {
         "rows": rows,
         "errors": errors,
         "unavailable": sorted(unavailable),
+        "unusable": dict(sorted(unusable.items())),
         "counts": counts,
         "diagnostics": dict(sorted(diagnostics.items())),
         "resources": [resources[uri] for uri in sorted(resources)],

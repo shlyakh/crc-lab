@@ -95,11 +95,17 @@ def _check_name(name: str, label: str, fraction: float | None) -> str:
 def _reference_rows(
     results: Sequence[dict[str, Any]], value: str
 ) -> tuple[list[list[Any]], list[tuple[str, int]]]:
-    """Rows in the compared order, and the station-years with no row."""
+    """Rows in the compared order, and the station-years with no row and why: no file, a file
+    with no report, or a report crc-sdk cannot use (the station-year is set aside)."""
     rows, unavailable = [], []
     for item in results:
         if item["unavailable"]:
-            unavailable.append((item["station"], item["year"]))
+            kind = (
+                "unusable report"
+                if item["error"]
+                else ("no file" if item.get("no_file") else "no reports")
+            )
+            unavailable.append((item["station"], item["year"], kind))
         for row in item["rows"]:
             rows.append(
                 [
@@ -232,20 +238,19 @@ def assess(
     for (station, year), item in zip(jobs, files, strict=True):
         reports = [] if item["missing"] else reference.read_reports(Path(item["path"]), "parquet")
         for fraction in COVERAGES:
-            ours[fraction].append(reference.annual_rows(reports, station, year, rules, fraction))
+            row = reference.annual_rows(reports, station, year, rules, fraction)
+            ours[fraction].append(row | {"no_file": bool(item["missing"])})
         old.append(
             reference.empty_row(station, year)
             if item["missing"]
             else reference.annual_row(reports, station, year)
         )
     default = ours[None]
-    failed = sorted({item["station"] for item in default if item["error"]})
+    set_aside = sorted([item["station"], item["year"]] for item in default if item["error"])
     parquet_input = _files_summary("reference download (Parquet)", files)
 
     with_file = [
-        (item["station"], item["year"])
-        for item in default
-        if item["reports"] and item["station"] not in failed
+        (item["station"], item["year"]) for item in default if item["reports"] and not item["error"]
     ]
     picked = compare.sample(with_file, psv_sample, SEED)
     log(f"reference: {len(picked)} station-years from pipe-separated files")
@@ -273,8 +278,7 @@ def assess(
                 "url": reference.ROOT,
                 "retrieved_at": compare.now() if live else "",
             }
-            kept = [item for item in ours[fraction] if item["station"] not in failed]
-            expected, absent = _reference_rows(kept, value)
+            expected, absent = _reference_rows(ours[fraction], value)
             theirs = _framework_rows(got["rows"])
             result = compare.compare_rows(FIELDS, expected, theirs)
             counts_expected = _expected_counts(expected, len(absent))
@@ -286,19 +290,31 @@ def assess(
                 "rows_with_a_value_reference": sum(1 for row in expected if not row[-1]),
                 "station_years_without_a_row_reference": len(absent),
                 "station_years_without_a_row_framework": len(got["unavailable"]),
+                "unavailable_by_reason_reference": dict(
+                    sorted(Counter(kind for *_, kind in absent).items())
+                ),
+                "unavailable_by_reason_framework": dict(
+                    sorted(Counter(kind for *_, kind in got["unavailable"]).items())
+                ),
                 "unavailable_differing": sorted(
                     [list(key) for key in set(absent) ^ set(got["unavailable"])]
                 )[: compare.MAX_EXAMPLES],
                 "counts_reference": counts_expected,
                 "counts_framework": counts_got,
-                "stations_refused_reference": failed,
-                "stations_refused_framework": sorted(got["errors"]),
-                "refusals_framework": got["errors"],
+                "station_years_set_aside_reference": set_aside,
+                "station_years_set_aside_framework": sorted(
+                    [s, y] for s, y, kind in got["unavailable"] if kind == "unusable report"
+                ),
+                "set_aside_messages_framework": dict(
+                    list(got["unusable"].items())[: compare.MAX_EXAMPLES]
+                ),
+                "read_refused_framework": sorted(got["errors"]),
+                "refusals_framework": dict(list(got["errors"].items())[:1]),
                 "coverage": _coverage_name(fraction),
             }
             agrees = (
                 compare.rows_agree(result)
-                and failed == sorted(got["errors"])
+                and not got["errors"]
                 and absent == got["unavailable"]
                 and counts_expected == counts_got
             )
@@ -311,9 +327,11 @@ def assess(
                     method="Every station-year: the annual rows (one per station position) "
                     "recomputed in Python from NOAA's Parquet file, read without crc-sdk or "
                     f"pyarrow, against crc-sdk's read() with {_coverage_name(fraction)}, field "
-                    "by field; and the station-years with no row, the refused stations and "
-                    "the report's counts.",
-                    agrees=agrees if result["values_compared"] or absent or failed else None,
+                    "by field; and the station-years with no row with their reason (no file, no "
+                    "report, or a report crc-sdk cannot use, which sets the station-year aside), "
+                    "the report's counts, and that the read of the whole selection, in one "
+                    "call, does not fail.",
+                    agrees=agrees if result["values_compared"] or absent else None,
                     versions=versions,
                     inputs=(parquet_input, sdk_input),
                     result=result,
@@ -405,8 +423,7 @@ def assess(
             )
 
             resources = {item["uri"]: item for item in got["resources"]}
-            readable = [(s, y) for s, y in jobs if s not in failed]
-            payload = {reference.url(s, y, "parquet") for s, y in readable}
+            payload = {reference.url(s, y, "parquet") for s, y in jobs}
             listed_uris = set(resources) - {reference.STATION_LIST}
             on_file = [by_url[u] for u in sorted(payload) if not by_url[u]["missing"]]
             checksum_differs = [
@@ -506,7 +523,7 @@ def assess(
                 "complete_years_by_0.11_rules": sum(1 for row in before if row["complete"]),
                 "reports": sum(item["reports"] for item in mine),
                 "accepted_reports": sum(item["accepted_reports"] for item in mine),
-                "refused": next((item["error"] for item in mine if item["error"]), ""),
+                "set_aside": next((item["error"] for item in mine if item["error"]), ""),
             }
         )
     exploration = {
@@ -534,7 +551,7 @@ def assess(
         "reports": sum(item["reports"] for item in by_station),
         "accepted_reports": sum(item["accepted_reports"] for item in by_station),
         "excluded_by_rule": dict(sorted(excluded.items())),
-        "stations_refused": failed,
+        "station_years_set_aside": set_aside,
         "framework_rules": framework.defaults(),
         "framework_diagnostics": {
             label: got["diagnostics"] for label, got in framework_seen.items()
@@ -582,7 +599,13 @@ def _summary(check: dict[str, Any]) -> str:
             text += (
                 f"; {compare.number(result['rows_with_a_value_reference'])} rows carry a value; "
                 f"{compare.number(result['station_years_without_a_row_reference'])} "
-                "station-years have no file"
+                "station-years have no row"
+                + (
+                    f" ({len(result['station_years_set_aside_reference'])} set aside for a "
+                    "report crc-sdk cannot use)"
+                    if result.get("station_years_set_aside_reference")
+                    else ""
+                )
             )
         return text
     if "operations" in result.get("expected", {}):
