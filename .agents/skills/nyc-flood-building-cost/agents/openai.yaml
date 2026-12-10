@@ -1,0 +1,4 @@
+interface:
+  display_name: "NYC Flood Cost per Building"
+  short_description: "What a rain or storm-tide flood could cost an NYC building, and what a measure is worth"
+  default_prompt: "What would a flood cost my building at 147 Van Brunt Street, Brooklyn?"

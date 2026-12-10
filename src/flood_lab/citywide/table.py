@@ -509,3 +509,23 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+SKILL_COLUMNS = paths.ROOT / ".agents" / "skills" / "nyc-flood-building-cost" / "reference"
+
+
+def columns_markdown() -> str:
+    """``reference/columns.md`` of the skill, generated from ``COLUMNS``."""
+    lines = [
+        "<!-- generated from flood_lab.citywide.table.COLUMNS; do not edit -->",
+        "",
+        f"# Columns of {NAME} ({TAG})",
+        "",
+        "Empty means not available, never 0. `*_usd` = the ratio column of the same name x "
+        "`value_usd`. Scenarios: " + ", ".join(f"`{s}`" for s in SCEN) + ".",
+        "",
+        "| Column | Kind |",
+        "| --- | --- |",
+    ]
+    lines += [f"| `{c}` | {k} |" for c, k in COLUMNS]
+    return "\n".join(lines) + "\n"

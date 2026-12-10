@@ -113,3 +113,8 @@ def test_value_is_hazus_cost_times_area_in_2026_dollars() -> None:
         "Staten Island",
         "",
     ]
+
+
+def test_skill_columns_file_is_current() -> None:
+    path = table.SKILL_COLUMNS / "columns.md"
+    assert path.read_text(encoding="utf-8") == table.columns_markdown()
