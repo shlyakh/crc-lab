@@ -33,6 +33,10 @@ BES_FOLDER = "nyc-building-elevation-subgrade/citywide"
 PLUTO_FOLDER = "nyc-pluto/citywide"
 BES_COLUMNS = ("bin", "bbl", "latitude", "longitude", "z_grade", "z_floor", "subgrade")
 PLUTO_COLUMNS = ("bbl", "bldgclass", "numbldgs", "numfloors", "unitsres", "bsmtcode", "version")
+#: citywide W4 (WR-5): gross floor area of the lot's buildings, ft2, fetched on its own (amendment
+#: of 10 Dec 2026) so that the table above stays as the page read it
+PLUTO_AREA_FOLDER = "nyc-pluto/citywide-area"
+PLUTO_AREA_COLUMNS = ("bbl", "bldgarea", "numbldgs", "version")
 
 
 def _url(dataset: str, columns: tuple[str, ...], key: str, offset: int) -> str:
@@ -93,6 +97,19 @@ def fetch_bes(root: Path) -> dict:
 
 def fetch_pluto(root: Path) -> dict:
     return _fetch(root, PLUTO, PLUTO_FOLDER, PLUTO_COLUMNS, "bbl")
+
+
+def fetch_pluto_area(root: Path) -> dict:
+    return _fetch(root, PLUTO, PLUTO_AREA_FOLDER, PLUTO_AREA_COLUMNS, "bbl")
+
+
+def read_pluto_area(root: Path) -> tuple[pd.DataFrame, dict]:
+    """One row per lot keyed by ten-digit ``bbl``: ``bldgarea`` (ft2) and ``numbldgs``, numbers."""
+    table, record = _read(root, PLUTO_AREA_FOLDER)
+    table["bbl"] = table["bbl"].map(normal_bbl)
+    for column in ("bldgarea", "numbldgs"):
+        table[column] = pd.to_numeric(table[column], errors="coerce")
+    return table.drop_duplicates("bbl").set_index("bbl"), record
 
 
 def _read(root: Path, folder: str) -> tuple[pd.DataFrame, dict]:

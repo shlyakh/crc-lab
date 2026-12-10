@@ -37,3 +37,4 @@ site/explainers/
 .claude/worktrees/
 # drafts for Yuri's private review (upstream issues and pull requests); never committed
 local/
+data/release/

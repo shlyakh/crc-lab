@@ -211,6 +211,14 @@ site-flood:
 flood-facts:
     uv run python -m flood_lab.data_cards
 
+# Flood citywide W4: build the table, meta, card and measures of a release into data/release/<tag>/
+# (refuses a dirty tree; ~2 min). It never publishes: it prints the command for Yuri to run.
+flood-nyc-release tag="flood-nyc-v0.1":
+    uv run --extra flood python -m flood_lab.citywide.table --tag {{tag}} --require-clean
+    @echo ""
+    @echo "Built. To publish, Yuri runs (not run here):"
+    @echo "gh release create {{tag}} data/release/{{tag}}/flood_nyc_buildings.parquet data/release/{{tag}}/flood_nyc_buildings.csv data/release/{{tag}}/meta.json data/release/{{tag}}/measures.csv data/release/{{tag}}/detailed_unjoined.csv data/release/{{tag}}/DATA_CARD.md --title '{{tag}}: NYC flood cost per building (screening)' --notes-file data/release/{{tag}}/DATA_CARD.md"
+
 # Flood lab F6: exposures (PLUTO and Hazus substitutes; --fetch asks the PLUTO API), CH-31
 flood-exposures *flags:
     uv run --extra flood python -m flood_lab.assets.exposures {{flags}}
