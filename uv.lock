@@ -408,18 +408,18 @@ wheels = [
 
 [[package]]
 name = "crc-framework"
-version = "1.1.0"
+version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonschema" },
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/78/e72dd04fef667f27b032f457ca4e83b0a9dff426ccd19904779e1f0436e8/crc_framework-1.1.0.tar.gz", hash = "sha256:85927781b7ac352dfb616f7115e6de9a9d51fbd611f861c840cf05d3427018c5", size = 6344477, upload-time = "2026-11-26T20:54:21.826Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/e8/7b1c468710da3a288076eae311bc4c2ae1beda01999e758e17a89dbd6b8b/crc_framework-1.2.0.tar.gz", hash = "sha256:da9ff50066433c08fc650269c3f3d0321c17253dec49275441c2f33a54edc188", size = 6359509, upload-time = "2026-12-01T20:30:00.841Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/77/df/b4ac389ab88a1e1e02cc38a9fd5ffb1f071d4a2ba1e743b52e886263263d/crc_framework-1.1.0-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:3472bbd4664c126b233b9dcb6b245e7773ca34fe653edf4ef8464503d07b554b", size = 8771074, upload-time = "2026-11-26T20:53:43.75Z" },
-    { url = "https://files.pythonhosted.org/packages/22/e6/702ea50f52245bfbee8706b63c5bd926e515b474c8baf24b304ad1baf0b5/crc_framework-1.1.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:9d9324d4786185a1ab5c965b8bb17fb870aeaf703c8572d88f32051177556a1a", size = 8715885, upload-time = "2026-11-26T20:53:46.229Z" },
-    { url = "https://files.pythonhosted.org/packages/12/a1/f8e2ddd2672c9d6770fb23bbf494b739fcca832d0004d4f93e7169d1723e/crc_framework-1.1.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:c69103577faab9c1f8e15e1823951fe9af0069657d4ec967f4bd814e16b586b6", size = 6823241, upload-time = "2026-11-26T20:53:49.992Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/04/82f9160e71040adae121f91a85a30ffaa0fad9d10f370b294c0d7c143908/crc_framework-1.1.0-cp312-cp312-win_amd64.whl", hash = "sha256:cebf7d96658c91df02069f0e65eea450805a107ba811f8909f231f282a456859", size = 6281924, upload-time = "2026-11-26T20:53:51.839Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/81/2ad86220ff6eb9b3448bc18e370561fc07113a43f644bd1798fb77d4c5c1/crc_framework-1.2.0-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:cc4b7e64a99e11f5cb7ef77da6bb14f4ec3ff5594001e03eb83756181533641b", size = 8802616, upload-time = "2026-12-01T20:29:17.302Z" },
+    { url = "https://files.pythonhosted.org/packages/56/70/9c6550d6e61083cb6b2e879e566131f2294b902f34e3cd2ecbff2554a341/crc_framework-1.2.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:c59b663cc7667da226725898e709d6a55e9b86b9396646bb148f359745fabd44", size = 8741018, upload-time = "2026-12-01T20:29:19.663Z" },
+    { url = "https://files.pythonhosted.org/packages/79/d5/539b4f2ca6d0280bce5cd2f9b0ff77ca65073673a7523ef9679b8f44485c/crc_framework-1.2.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:5d69705ee48a3bce8970b7014d358a2e8fc2d8159e1c42e5e249782f6733f429", size = 9146818, upload-time = "2026-12-01T20:29:22.556Z" },
+    { url = "https://files.pythonhosted.org/packages/df/b1/fe259b8be66072fd22acd1d50ec23e7f9b3943205e6cad61ce89cfe06ece/crc_framework-1.2.0-cp312-cp312-win_amd64.whl", hash = "sha256:7723a0598ef9675ef6382bb9de4c5a7e28cec42005a32a32d77ffe7dbd51847b", size = 8597896, upload-time = "2026-12-01T20:29:24.889Z" },
 ]
 
 [[package]]
@@ -473,8 +473,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cfgrib", marker = "extra == 'radar'", specifier = ">=0.9.15.1" },
-    { name = "crc-framework", specifier = "==1.1.0" },
-    { name = "crc-sdk", extras = ["zarr", "raster", "netcdf"], specifier = "==1.1.0" },
+    { name = "crc-framework", specifier = "==1.2.0" },
+    { name = "crc-sdk", extras = ["zarr", "raster", "netcdf"], specifier = "==1.2.0" },
     { name = "eccodes", marker = "extra == 'radar'", specifier = ">=2.50.0" },
     { name = "eccodeslib", marker = "extra == 'radar'", specifier = "==2.48.0.26" },
     { name = "geopandas", marker = "extra == 'assets'", specifier = ">=1.0" },
@@ -506,7 +506,7 @@ dev = [
 
 [[package]]
 name = "crc-sdk"
-version = "1.1.0"
+version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "crc-framework" },
@@ -521,9 +521,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/f5/bf18b0745bd6155698cb377f9267d4ac82b561478f632ffeb8f89f98d0ff/crc_sdk-1.1.0.tar.gz", hash = "sha256:96dd4c6289dc1eaa1ba2e8a1e8d1aa8fc409c152a2c100fac0df6ca084f680e2", size = 444245, upload-time = "2026-11-26T21:15:56.07Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/1b/e11099bf44376b175fa57682b6da3d0d0868fb4d4a842aa2c74610fbaca9/crc_sdk-1.2.0.tar.gz", hash = "sha256:584bcf69154ed2ac6d7673ee98f82fe43e8a81200fae4c787453ff79d3ed2568", size = 454098, upload-time = "2026-12-01T20:44:21.509Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c5/c2/5d3fbce5a8d79d2e3b2c2ac7cd0e21607c35d01c2fbb5b82ae137c290791/crc_sdk-1.1.0-py3-none-any.whl", hash = "sha256:f2a899f4adf39348a16e370a58a478cbe125106ebbb931fed5a7e162e24a2619", size = 339443, upload-time = "2026-11-26T21:15:54.853Z" },
+    { url = "https://files.pythonhosted.org/packages/93/05/ab6dcc06012b4fc2676fed7f8329f6c8e371316ec69d0972185ab8b13095/crc_sdk-1.2.0-py3-none-any.whl", hash = "sha256:05c4b13390ffab40ef6a154d00e548162ea2a35fedf2b96e8122203d5e5b57ca", size = 345688, upload-time = "2026-12-01T20:44:20.263Z" },
 ]
 
 [package.optional-dependencies]
@@ -1784,9 +1784,6 @@ wheels = [
 name = "nvidia-cufft-cu12"
 version = "11.2.1.3"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "nvidia-nvjitlink-cu12" },
-]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/27/94/3266821f65b92b3138631e9c8e7fe1fb513804ac934485a8d05776e1dd43/nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl", hash = "sha256:f083fc24912aa410be21fa16d157fed2055dab1cc4b6934a0e03cba69eb242b9", size = 211459117, upload-time = "2024-04-03T20:57:40.402Z" },
 ]

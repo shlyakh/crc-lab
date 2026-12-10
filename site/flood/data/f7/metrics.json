@@ -5880,9 +5880,9 @@
  },
  "reference_family":"low",
  "seconds":{
-  "buildings":6.2,
-  "substations":2.1,
-  "total":10.9
+  "buildings":5.8,
+  "substations":1.7,
+  "total":10.1
  },
  "site_names":{
   "S-250386730":"Water Street",

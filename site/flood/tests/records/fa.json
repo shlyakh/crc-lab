@@ -166,7 +166,7 @@
    }
   }
  ],
- "created_at": "2026-12-01T12:07:16Z",
+ "created_at": "2026-12-10T17:31:11Z",
  "figures": [
   "docs/flood/figures/fa/fa_curves.png",
   "docs/flood/figures/fa/fa_recombination.png",
@@ -215,7 +215,7 @@
   {
    "bytes": 83214,
    "path": "site/flood/data/fa/metrics.json",
-   "sha256": "60949ef18a412433fdf0c45757a0246dd8c748781e5dbc56889ded1f3f99ca58",
+   "sha256": "780bef90de52de08ffa9e8620763a628ae9356df494893139ad7c15dc330d7e6",
    "url": ""
   },
   {
@@ -761,8 +761,8 @@
  "passed": true,
  "schema": "flood_lab/0.1",
  "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0",
   "python": "3.12.11"
  },
  "stage": "FA",

@@ -114,7 +114,7 @@
    }
   }
  ],
- "created_at": "2026-12-01T12:07:31Z",
+ "created_at": "2026-12-10T17:31:08Z",
  "figures": [
   "docs/flood/figures/f7/curves_substations.png",
   "docs/flood/figures/f7/curves_buildings.png",
@@ -167,7 +167,7 @@
   {
    "bytes": 113874,
    "path": "site/flood/data/f7/metrics.json",
-   "sha256": "0c91dd599dacb29b1e65653dfe8c62e137f3fea2a7325b571cc7425d2b52d7ac",
+   "sha256": "34af3b2089ca9be2272ff4f71871e80eb60671447c7996fe18072023542d89bf",
    "url": ""
   },
   {
@@ -950,8 +950,8 @@
  "passed": true,
  "schema": "flood_lab/0.1",
  "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0",
   "python": "3.12.11"
  },
  "stage": "F7",

@@ -66,7 +66,7 @@ uv sync --all-extras --group dev
 uv run pytest -q
 ```
 
-Pinned: `crc-sdk==1.1.0`, `crc-framework==1.1.0` (see `CHANGELOG-upstream.md`).
+Pinned: `crc-sdk==1.2.0`, `crc-framework==1.2.0` (see `CHANGELOG-upstream.md`).
 
 ## Licence
 

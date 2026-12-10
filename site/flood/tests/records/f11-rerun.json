@@ -1,12 +1,14 @@
 {
  "checks": [
   {
+   "figures": [],
    "name": "baseline reproduces F6 (FR4, FR5)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "expected annual loss of the site without a measure, mid value, each of the four curve families, equals site/flood/data/f6/substations.csv eal_event_table",
    "threshold": 1e-09,
+   "unit": "",
    "value": {
     "differences_usd": {
      "bor": -3.888999344781041e-09,
@@ -18,23 +20,27 @@
    }
   },
   {
+   "figures": [],
    "name": "baseline reproduces F7",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "expected annual loss without a measure, every family and value level, equals site/flood/data/f7/substation_measures.csv eal_baseline",
    "threshold": 1e-09,
+   "unit": "",
    "value": {
     "cases": 12
    }
   },
   {
+   "figures": [],
    "name": "avoided loss agrees with F7 (FM1)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "at an F7 height: equal to F7's avoided EAL; at another height: between F7's avoided EAL at the neighbouring heights (raising further never avoids less)",
    "threshold": "F7 neighbours",
+   "unit": "",
    "value": {
     "cases": 12,
     "f7_heights_m": [
@@ -47,25 +53,29 @@
    }
   },
   {
+   "figures": [],
    "name": "no year's loss rises (FM6)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "loss with the measure minus loss without it, every synthetic year, family and value level, at most the rounding allowance of F7",
    "threshold": 1e-06,
+   "unit": "",
    "value": 0.0
   },
   {
+   "figures": [],
    "name": "re-run under a minute (FP10)",
    "note": "",
    "passed": true,
    "proposed": false,
    "rule": "wall-clock seconds from the module's first line (before its imports) to the card written (imports, reading the catalogue, CRC tables for 4 families x 3 value levels x 2 cases, the card)",
    "threshold": 60.0,
-   "value": 1.98
+   "unit": "",
+   "value": 0.66
   }
  ],
- "created_at": "2026-11-28T23:54:10Z",
+ "created_at": "2026-12-10T17:31:12Z",
  "figures": [],
  "id": "f11-rerun",
  "inputs": [
@@ -131,7 +141,7 @@
    "baseline": 0.0,
    "measure": 0.0
   },
-  "seconds": 1.98,
+  "seconds": 0.66,
   "site": "S-383102724",
   "wet_share_of_years": 0.033
  },
@@ -192,8 +202,8 @@
  "passed": true,
  "schema": "flood_lab/0.1",
  "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0",
   "pyarrow": "26.0.1",
   "python": "3.12.11"
  },

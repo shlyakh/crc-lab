@@ -749,15 +749,15 @@
   0.031
  ],
  "seconds":{
-  "crc":0.58,
-  "read":0.65,
-  "total_to_card":1.97
+  "crc":0.42,
+  "read":0.02,
+  "total_to_card":0.66
  },
  "site":"S-383102724",
  "site_label":"Hudson Avenue",
  "software":{
-  "crc-framework":"1.1.0",
-  "crc-sdk":"1.1.0",
+  "crc-framework":"1.2.0",
+  "crc-sdk":"1.2.0",
   "python":"3.12.11"
  }
 }

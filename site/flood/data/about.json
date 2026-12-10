@@ -248,7 +248,7 @@
    {
     "fill": "#dcfce7",
     "id": "crc",
-    "label": "CRC 1.1.0 (crc-sdk, crc-framework)",
+    "label": "CRC 1.2.0 (crc-sdk, crc-framework)",
     "stroke": "#15803d"
    },
    {
@@ -544,8 +544,8 @@
   }
  },
  "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0",
   "python": "3.12.11"
  },
  "stages": {

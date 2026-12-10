@@ -163,7 +163,7 @@
    "value": 1000.0
   }
  ],
- "created_at": "2026-12-01T12:12:34Z",
+ "created_at": "2026-12-10T17:30:43Z",
  "figures": [
   "docs/flood/figures/f6/substation_S-250386730.png",
   "docs/flood/figures/f6/substation_S-339711332.png",
@@ -1174,7 +1174,7 @@
   {
    "bytes": 62560,
    "path": "site/flood/data/f6/metrics.json",
-   "sha256": "1d0b8adc57d0684ee3e3f6b32b0e63c9959f7044dabeb1a6aa2dc6ee4444d24a",
+   "sha256": "a65f7361fb5df44ed7c4b9286719d0ca08adc78db5c0c931652db479a292713a",
    "url": ""
   }
  ],
@@ -1341,8 +1341,8 @@
  "passed": null,
  "schema": "flood_lab/0.1",
  "software": {
-  "crc-framework": "1.1.0",
-  "crc-sdk": "1.1.0",
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0",
   "python": "3.12.11"
  },
  "stage": "F6",
