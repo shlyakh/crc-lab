@@ -71,24 +71,34 @@ neutrally: what is documented, what we observed, what it means for a user. No gr
 
 | Source | Checks | Passed | Differs | Not checked |
 | --- | ---: | ---: | ---: | ---: |
-| IBTrACS | [V9] | [V9] | [V9] | [V9] |
-| GHCNh | [V9] | [V9] | [V9] | [V9] |
-| NEX-GDDP-CMIP6 | [V9] | [V9] | [V9] | [V9] |
-| JRC flood | [V9] | [V9] | [V9] | [V9] |
+| IBTrACS | 42 | 42 | 0 | 0 |
+| GHCNh | 13 | 13 | 0 | 0 |
+| NEX-GDDP-CMIP6 | 35 | 34 | 1 | 0 |
+| JRC flood | 48 | 48 | 0 | 0 |
+
+Figures from V9 (crc-sdk 1.2.0, run 10 December), except JRC flood: its re-run on 1.2.0 is paused, so its
+row is the 1.0.0 record (25 November). Say so. The page shows only accepted records: until
+`just validation-accept` is run for the three sources, it still states 1.0.0 (IBTrACS there: 32 of 32).
 
 What the earlier runs found, for scale (records on 1.0.0; replace with the 1.2.0 figures if V9 gives
 them): IBTrACS 233,822,080 values compared, 0 differ; NEX 17,264 cell values, 0 differ; GHCNh 1,000
 station-years, 0 differ.
 
-**One that did not pass** (about 90 seconds). **[V9]** Pick the clearest check that differs: what
-differs, by how much, and whose it is (CRC, the publisher, or our reader).
+**One that did not pass** (about 90 seconds). NEX-GDDP-CMIP6, `versions-served`. NASA serves two
+revisions of some files (1.0 and 1.1, e.g. precipitation, historical 2014 and SSP5-8.5 2050); CRC's
+library reads only the highest and offers no way to ask for an earlier one. Whose it is: CRC, by choice.
+We reported it (issue #95); the maintainers closed it with documentation ("earlier revisions cannot be
+selected"). Why it matters to a user: you cannot reproduce a study that used the earlier revision. The
+check keeps saying "differs" until we decide whether to call it by design.
 
 **What happened to what we found.** This is the experience part. Findings went upstream as issues and
 pull requests, and the response was fast: four pull requests merged and released within days in
 November; issues answered in the next release; in the second round, the maintainers opened fixes the
-same day. **[V9]** If V9 confirms them: in 1.2.0 two of ours are fixed: a weather-station file with one
+same day. Confirmed by V9: in 1.2.0 two of ours are fixed: a weather-station file with one
 bad report no longer stops the whole read (our own pull request), and storm-track winds now sit at the
-reporting agency's own position.
+reporting agency's own position (pull request #97; IBTrACS gained ten checks for it, all pass). The
+other answer the maintainers gave twice was documentation instead of a code change (#95, #96): also a
+response, and worth saying.
 
 **Limit, said plainly:** four of CRC's seventeen data sources are checked here; none of its built-in
 damage functions was tested against outside data.
@@ -142,8 +152,9 @@ in under a second, with its check record.
 
 ## 23–25. Citywide, if ready
 
-Built on 10 December on branch `flood/citywide-w` (W-reports in `docs/flood/reports/W0..W7`); not
-merged or published yet. Say "first build, screening estimate" before any number.
+Built on 10 December (W-reports in `docs/flood/reports/W0..W7`); merged, and published as the GitHub
+release flood-nyc-v0.1 with a notebook that opens in Colab
+(docs/flood/notebooks/flood_nyc_start.ipynb). Say "first build, screening estimate" before any number.
 
 **Say.** The same engine, through CRC, run for every building in a mapped rain or storm-tide area of the
 city: 249,900 buildings in one table, one row each, with depth class per storm, damage per storm and per
@@ -181,6 +192,6 @@ Then ask what they would want to see for their own assets.
 ## Open points for Yuri
 
 - Length and format are assumed (30 minutes, screen share).
-- Fill the [V9] slots after reading V9 and accepting the records; the page shows only accepted records.
+- [V9] slots filled from V9 on 11 Dec; the page shows them only after `just validation-accept` for each source.
 - Decide whether the hail page is worth the time for this audience.
-- Citywide: numbers are from the first build (branch flood/citywide-w, not merged); W6 and W7 are open (below the demo).
+- Citywide: numbers are from the first build, merged and released as flood-nyc-v0.1.
