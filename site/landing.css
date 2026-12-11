@@ -6,7 +6,7 @@ body.landing { height: auto; overflow: auto; font-size: var(--t-m); }
 .landing .lead { font-size: var(--t-l); line-height: 1.45; color: var(--ink-2); margin: var(--s3) 0 0; max-width: 62ch; }
 .landing code { font: 13px/1.4 var(--font-mono); background: var(--hover); padding: 0 3px; border-radius: 2px; }
 
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
 .card { background: var(--surface); border: 1px solid var(--rule-2); border-radius: var(--radius-l); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
 .card .label { margin: 0; font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
 .card .draft { color: var(--warn); }

@@ -1,0 +1,3170 @@
+{
+ "release": "flood-nyc-v0.1",
+ "commit": "092007bd6e103dcfd63e34cb05b1066db985d3eb",
+ "built_at": "2026-12-10T20:43:21Z",
+ "versions": {
+  "crc-sdk": "1.2.0",
+  "crc-framework": "1.2.0",
+  "pinned": {
+   "crc-sdk": "1.2.0",
+   "crc-framework": "1.2.0"
+  }
+ },
+ "labels": [
+  "Screening estimate from public data. Rain and storm tide only; no river flooding; still water, no waves. Not a quote, an appraisal or insurance advice.",
+  "Conservative: the Extreme map, used as the 1% rain tail, includes 2080s sea level and the City's composite modelling method (D-14).",
+  "Replacement value from Hazus unit costs, not market value (D-16).",
+  "Storm tide is a bathtub upper bound (still-water level less ground, no walls, no time for water to travel; MC-3); waves are left out, so in zone VE it can understate damage.",
+  "Rain and storm tide are separate estimates; do not add them."
+ ],
+ "totals_usd": {
+  "rain_eal_low_usd": 331978885.0,
+  "rain_eal_high_usd": 506683117.0,
+  "rain_eal_low_atlas14_usd": 228495171.0,
+  "rain_eal_high_atlas14_usd": 348206251.0
+ },
+ "counts": {
+  "buildings": 249900,
+  "by_borough": {
+   "Brooklyn": 102452,
+   "Queens": 90622,
+   "Staten Island": 30846,
+   "Bronx": 18049,
+   "Manhattan": 7931
+  },
+  "nta_missing": 122,
+  "rain_eal_positive": 102518,
+  "coastal": 92991,
+  "fill_homes": 70332,
+  "fill_median_usd": 7553
+ },
+ "groups": [
+  "residential",
+  "commercial",
+  "industrial",
+  "other",
+  "unknown"
+ ],
+ "statement": {
+  "tolerance_m": 15.0,
+  "decimals": 5,
+  "fill_min_homes": 10
+ },
+ "ntas": {
+  "BK0101": {
+   "name": "Greenpoint",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96229,
+    40.71846,
+    -73.93213,
+    40.73912
+   ],
+   "buildings": 2352,
+   "file": "b/BK0101.json"
+  },
+  "BK0102": {
+   "name": "Williamsburg",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.97007,
+    40.70547,
+    -73.94721,
+    40.72532
+   ],
+   "buildings": 3483,
+   "file": "b/BK0102.json"
+  },
+  "BK0103": {
+   "name": "South Williamsburg",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96838,
+    40.69804,
+    -73.94193,
+    40.70843
+   ],
+   "buildings": 2069,
+   "file": "b/BK0103.json"
+  },
+  "BK0104": {
+   "name": "East Williamsburg",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.95348,
+    40.70073,
+    -73.92075,
+    40.72816
+   ],
+   "buildings": 3220,
+   "file": "b/BK0104.json"
+  },
+  "BK0201": {
+   "name": "Brooklyn Heights",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00174,
+    40.68914,
+    -73.98893,
+    40.70313
+   ],
+   "buildings": 55,
+   "file": "b/BK0201.json"
+  },
+  "BK0202": {
+   "name": "Downtown Brooklyn-DUMBO-Boerum Hill",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.99505,
+    40.68249,
+    -73.97808,
+    40.70595
+   ],
+   "buildings": 1001,
+   "file": "b/BK0202.json"
+  },
+  "BK0203": {
+   "name": "Fort Greene",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.98351,
+    40.68201,
+    -73.96284,
+    40.69825
+   ],
+   "buildings": 1602,
+   "file": "b/BK0203.json"
+  },
+  "BK0204": {
+   "name": "Clinton Hill",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.97013,
+    40.68046,
+    -73.95884,
+    40.69833
+   ],
+   "buildings": 1395,
+   "file": "b/BK0204.json"
+  },
+  "BK0261": {
+   "name": "Brooklyn Navy Yard",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.9809,
+    40.69764,
+    -73.96218,
+    40.70908
+   ],
+   "buildings": 99,
+   "file": "b/BK0261.json"
+  },
+  "BK0301": {
+   "name": "Bedford-Stuyvesant (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96167,
+    40.67824,
+    -73.94033,
+    40.70042
+   ],
+   "buildings": 5111,
+   "file": "b/BK0301.json"
+  },
+  "BK0302": {
+   "name": "Bedford-Stuyvesant (East)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94439,
+    40.67702,
+    -73.9163,
+    40.70073
+   ],
+   "buildings": 2276,
+   "file": "b/BK0302.json"
+  },
+  "BK0401": {
+   "name": "Bushwick (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94193,
+    40.69276,
+    -73.91142,
+    40.7094
+   ],
+   "buildings": 888,
+   "file": "b/BK0401.json"
+  },
+  "BK0402": {
+   "name": "Bushwick (East)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.92778,
+    40.67922,
+    -73.9014,
+    40.70149
+   ],
+   "buildings": 1149,
+   "file": "b/BK0402.json"
+  },
+  "BK0471": {
+   "name": "The Evergreens Cemetery",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90576,
+    40.67942,
+    -73.89653,
+    40.69108
+   ],
+   "buildings": 0
+  },
+  "BK0501": {
+   "name": "Cypress Hills",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90405,
+    40.67562,
+    -73.8663,
+    40.69118
+   ],
+   "buildings": 791,
+   "file": "b/BK0501.json"
+  },
+  "BK0502": {
+   "name": "East New York (North)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90347,
+    40.66535,
+    -73.87423,
+    40.68017
+   ],
+   "buildings": 1543,
+   "file": "b/BK0502.json"
+  },
+  "BK0503": {
+   "name": "East New York-New Lots",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90945,
+    40.64663,
+    -73.86718,
+    40.67086
+   ],
+   "buildings": 2223,
+   "file": "b/BK0503.json"
+  },
+  "BK0504": {
+   "name": "Spring Creek-Starrett City",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.89125,
+    40.63887,
+    -73.86054,
+    40.66045
+   ],
+   "buildings": 211,
+   "file": "b/BK0504.json"
+  },
+  "BK0505": {
+   "name": "East New York-City Line",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.87745,
+    40.65508,
+    -73.85568,
+    40.68319
+   ],
+   "buildings": 1241,
+   "file": "b/BK0505.json"
+  },
+  "BK0571": {
+   "name": "Highland Park-Cypress Hills Cemeteries (South)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.88963,
+    40.68256,
+    -73.86806,
+    40.69515
+   ],
+   "buildings": 0
+  },
+  "BK0601": {
+   "name": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.01995,
+    40.66457,
+    -73.97962,
+    40.69255
+   ],
+   "buildings": 2464,
+   "file": "b/BK0601.json"
+  },
+  "BK0602": {
+   "name": "Park Slope",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.99173,
+    40.66115,
+    -73.9688,
+    40.68491
+   ],
+   "buildings": 564,
+   "file": "b/BK0602.json"
+  },
+  "BK0701": {
+   "name": "Windsor Terrace-South Slope",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.99277,
+    40.6473,
+    -73.9714,
+    40.66674
+   ],
+   "buildings": 417,
+   "file": "b/BK0701.json"
+  },
+  "BK0702": {
+   "name": "Sunset Park (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.03254,
+    40.63812,
+    -73.98725,
+    40.67193
+   ],
+   "buildings": 514,
+   "file": "b/BK0702.json"
+  },
+  "BK0703": {
+   "name": "Sunset Park (Central)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.02109,
+    40.63211,
+    -73.99605,
+    40.65295
+   ],
+   "buildings": 102,
+   "file": "b/BK0703.json"
+  },
+  "BK0771": {
+   "name": "Green-Wood Cemetery",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00217,
+    40.64412,
+    -73.98029,
+    40.65967
+   ],
+   "buildings": 0
+  },
+  "BK0801": {
+   "name": "Prospect Heights",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.97618,
+    40.67136,
+    -73.96007,
+    40.68305
+   ],
+   "buildings": 106,
+   "file": "b/BK0801.json"
+  },
+  "BK0802": {
+   "name": "Crown Heights (North)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96318,
+    40.66645,
+    -73.92182,
+    40.68046
+   ],
+   "buildings": 648,
+   "file": "b/BK0802.json"
+  },
+  "BK0891": {
+   "name": "Lincoln Terrace Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.92872,
+    40.6645,
+    -73.92424,
+    40.66865
+   ],
+   "buildings": 0
+  },
+  "BK0901": {
+   "name": "Crown Heights (South)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96257,
+    40.66285,
+    -73.92835,
+    40.67162
+   ],
+   "buildings": 29,
+   "file": "b/BK0901.json"
+  },
+  "BK0902": {
+   "name": "Prospect Lefferts Gardens-Wingate",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96307,
+    40.65484,
+    -73.9309,
+    40.6643
+   ],
+   "buildings": 1140,
+   "file": "b/BK0902.json"
+  },
+  "BK1001": {
+   "name": "Bay Ridge",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.04188,
+    40.6093,
+    -74.01515,
+    40.64431
+   ],
+   "buildings": 916,
+   "file": "b/BK1001.json"
+  },
+  "BK1002": {
+   "name": "Dyker Heights",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.02288,
+    40.61274,
+    -73.99724,
+    40.63591
+   ],
+   "buildings": 793,
+   "file": "b/BK1002.json"
+  },
+  "BK1061": {
+   "name": "Fort Hamilton",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.03604,
+    40.60287,
+    -74.01871,
+    40.61633
+   ],
+   "buildings": 0
+  },
+  "BK1091": {
+   "name": "Dyker Beach Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.02478,
+    40.60358,
+    -74.01171,
+    40.61847
+   ],
+   "buildings": 0
+  },
+  "BK1101": {
+   "name": "Bensonhurst",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.0105,
+    40.60023,
+    -73.97403,
+    40.62683
+   ],
+   "buildings": 2270,
+   "file": "b/BK1101.json"
+  },
+  "BK1102": {
+   "name": "Bath Beach",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.01943,
+    40.59406,
+    -73.99559,
+    40.6139
+   ],
+   "buildings": 1158,
+   "file": "b/BK1102.json"
+  },
+  "BK1103": {
+   "name": "Gravesend (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00204,
+    40.5884,
+    -73.97148,
+    40.60881
+   ],
+   "buildings": 3405,
+   "file": "b/BK1103.json"
+  },
+  "BK1201": {
+   "name": "Sunset Park (East)-Borough Park (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00956,
+    40.63308,
+    -73.98906,
+    40.64834
+   ],
+   "buildings": 353,
+   "file": "b/BK1201.json"
+  },
+  "BK1202": {
+   "name": "Borough Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00702,
+    40.62279,
+    -73.97605,
+    40.64456
+   ],
+   "buildings": 2269,
+   "file": "b/BK1202.json"
+  },
+  "BK1203": {
+   "name": "Kensington",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.98835,
+    40.63128,
+    -73.96804,
+    40.64826
+   ],
+   "buildings": 669,
+   "file": "b/BK1203.json"
+  },
+  "BK1204": {
+   "name": "Mapleton-Midwood (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.99009,
+    40.6087,
+    -73.96286,
+    40.62954
+   ],
+   "buildings": 1172,
+   "file": "b/BK1204.json"
+  },
+  "BK1301": {
+   "name": "Gravesend (South)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00043,
+    40.58291,
+    -73.96026,
+    40.59445
+   ],
+   "buildings": 2628,
+   "file": "b/BK1301.json"
+  },
+  "BK1302": {
+   "name": "Coney Island-Sea Gate",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.01301,
+    40.56954,
+    -73.95939,
+    40.58464
+   ],
+   "buildings": 2888,
+   "file": "b/BK1302.json"
+  },
+  "BK1303": {
+   "name": "Brighton Beach",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96889,
+    40.57343,
+    -73.9524,
+    40.58503
+   ],
+   "buildings": 1805,
+   "file": "b/BK1303.json"
+  },
+  "BK1391": {
+   "name": "Calvert Vaux Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -74.00036,
+    40.58066,
+    -73.98833,
+    40.58811
+   ],
+   "buildings": 1,
+   "file": "b/BK1391.json"
+  },
+  "BK1401": {
+   "name": "Flatbush",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96621,
+    40.62812,
+    -73.94416,
+    40.65563
+   ],
+   "buildings": 695,
+   "file": "b/BK1401.json"
+  },
+  "BK1402": {
+   "name": "Flatbush (West)-Ditmas Park-Parkville",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.97717,
+    40.62598,
+    -73.95685,
+    40.65153
+   ],
+   "buildings": 735,
+   "file": "b/BK1402.json"
+  },
+  "BK1403": {
+   "name": "Midwood",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96608,
+    40.60999,
+    -73.94452,
+    40.63016
+   ],
+   "buildings": 1013,
+   "file": "b/BK1403.json"
+  },
+  "BK1501": {
+   "name": "Gravesend (East)-Homecrest",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.98071,
+    40.58731,
+    -73.95608,
+    40.61255
+   ],
+   "buildings": 2605,
+   "file": "b/BK1501.json"
+  },
+  "BK1502": {
+   "name": "Madison",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.95859,
+    40.59661,
+    -73.93426,
+    40.61605
+   ],
+   "buildings": 2604,
+   "file": "b/BK1502.json"
+  },
+  "BK1503": {
+   "name": "Sheepshead Bay-Manhattan Beach-Gerritsen Beach",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.96035,
+    40.57425,
+    -73.91806,
+    40.60269
+   ],
+   "buildings": 9060,
+   "file": "b/BK1503.json"
+  },
+  "BK1601": {
+   "name": "Ocean Hill",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.92275,
+    40.6671,
+    -73.90005,
+    40.68721
+   ],
+   "buildings": 250,
+   "file": "b/BK1601.json"
+  },
+  "BK1602": {
+   "name": "Brownsville",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.92439,
+    40.6521,
+    -73.89879,
+    40.67551
+   ],
+   "buildings": 1184,
+   "file": "b/BK1602.json"
+  },
+  "BK1701": {
+   "name": "East Flatbush-Erasmus",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.95871,
+    40.63842,
+    -73.94189,
+    40.65626
+   ],
+   "buildings": 1033,
+   "file": "b/BK1701.json"
+  },
+  "BK1702": {
+   "name": "East Flatbush-Farragut",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94841,
+    40.63178,
+    -73.92538,
+    40.64711
+   ],
+   "buildings": 1268,
+   "file": "b/BK1702.json"
+  },
+  "BK1703": {
+   "name": "East Flatbush-Rugby",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94283,
+    40.63992,
+    -73.91974,
+    40.66362
+   ],
+   "buildings": 1663,
+   "file": "b/BK1703.json"
+  },
+  "BK1704": {
+   "name": "East Flatbush-Remsen Village",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.93068,
+    40.64471,
+    -73.90856,
+    40.66638
+   ],
+   "buildings": 882,
+   "file": "b/BK1704.json"
+  },
+  "BK1771": {
+   "name": "Holy Cross Cemetery",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94353,
+    40.64466,
+    -73.93261,
+    40.64957
+   ],
+   "buildings": 0
+  },
+  "BK1801": {
+   "name": "Flatlands",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94733,
+    40.61319,
+    -73.9169,
+    40.64278
+   ],
+   "buildings": 4918,
+   "file": "b/BK1801.json"
+  },
+  "BK1802": {
+   "name": "Marine Park-Mill Basin-Bergen Beach",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.94483,
+    40.60351,
+    -73.8981,
+    40.63207
+   ],
+   "buildings": 8041,
+   "file": "b/BK1802.json"
+  },
+  "BK1803": {
+   "name": "Canarsie",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.91995,
+    40.62523,
+    -73.88077,
+    40.6552
+   ],
+   "buildings": 9401,
+   "file": "b/BK1803.json"
+  },
+  "BK1891": {
+   "name": "Marine Park-Plumb Island",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.93973,
+    40.57677,
+    -73.88769,
+    40.60951
+   ],
+   "buildings": 18,
+   "file": "b/BK1891.json"
+  },
+  "BK1892": {
+   "name": "McGuire Fields",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90419,
+    40.6053,
+    -73.88977,
+    40.62185
+   ],
+   "buildings": 4,
+   "file": "b/BK1892.json"
+  },
+  "BK1893": {
+   "name": "Canarsie Park & Pier",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.90146,
+    40.62247,
+    -73.87714,
+    40.63958
+   ],
+   "buildings": 1,
+   "file": "b/BK1893.json"
+  },
+  "BK5591": {
+   "name": "Prospect Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.98023,
+    40.64826,
+    -73.96096,
+    40.67295
+   ],
+   "buildings": 0
+  },
+  "BK5691": {
+   "name": "Barren Island-Floyd Bennett Field",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.91853,
+    40.57806,
+    -73.87672,
+    40.60621
+   ],
+   "buildings": 6,
+   "file": "b/BK5691.json"
+  },
+  "BK5692": {
+   "name": "Jamaica Bay (West)",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.87974,
+    40.58166,
+    -73.83356,
+    40.63873
+   ],
+   "buildings": 0
+  },
+  "BK5693": {
+   "name": "Shirley Chisholm State Park",
+   "borough": "Brooklyn",
+   "bbox": [
+    -73.87835,
+    40.63629,
+    -73.85717,
+    40.65462
+   ],
+   "buildings": 5,
+   "file": "b/BK5693.json"
+  },
+  "BX0101": {
+   "name": "Mott Haven-Port Morris",
+   "borough": "Bronx",
+   "bbox": [
+    -73.93287,
+    40.79664,
+    -73.90229,
+    40.81856
+   ],
+   "buildings": 532,
+   "file": "b/BX0101.json"
+  },
+  "BX0102": {
+   "name": "Melrose",
+   "borough": "Bronx",
+   "bbox": [
+    -73.92663,
+    40.81228,
+    -73.90129,
+    40.82439
+   ],
+   "buildings": 118,
+   "file": "b/BX0102.json"
+  },
+  "BX0201": {
+   "name": "Hunts Point",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90309,
+    40.80085,
+    -73.86811,
+    40.82295
+   ],
+   "buildings": 186,
+   "file": "b/BX0201.json"
+  },
+  "BX0202": {
+   "name": "Longwood",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90447,
+    40.80986,
+    -73.8861,
+    40.82825
+   ],
+   "buildings": 208,
+   "file": "b/BX0202.json"
+  },
+  "BX0291": {
+   "name": "North & South Brother Islands",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90838,
+    40.79564,
+    -73.89647,
+    40.80416
+   ],
+   "buildings": 0
+  },
+  "BX0301": {
+   "name": "Morrisania",
+   "borough": "Bronx",
+   "bbox": [
+    -73.91677,
+    40.82048,
+    -73.89549,
+    40.83544
+   ],
+   "buildings": 130,
+   "file": "b/BX0301.json"
+  },
+  "BX0302": {
+   "name": "Claremont Village-Claremont (East)",
+   "borough": "Bronx",
+   "bbox": [
+    -73.91049,
+    40.8291,
+    -73.89479,
+    40.84484
+   ],
+   "buildings": 25,
+   "file": "b/BX0302.json"
+  },
+  "BX0303": {
+   "name": "Crotona Park East",
+   "borough": "Bronx",
+   "bbox": [
+    -73.89717,
+    40.82236,
+    -73.88005,
+    40.84011
+   ],
+   "buildings": 174,
+   "file": "b/BX0303.json"
+  },
+  "BX0391": {
+   "name": "Crotona Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90122,
+    40.83434,
+    -73.8866,
+    40.84352
+   ],
+   "buildings": 1,
+   "file": "b/BX0391.json"
+  },
+  "BX0401": {
+   "name": "Concourse-Concourse Village",
+   "borough": "Bronx",
+   "bbox": [
+    -73.93307,
+    40.81325,
+    -73.90869,
+    40.83766
+   ],
+   "buildings": 216,
+   "file": "b/BX0401.json"
+  },
+  "BX0402": {
+   "name": "Highbridge",
+   "borough": "Bronx",
+   "bbox": [
+    -73.93361,
+    40.82816,
+    -73.92132,
+    40.84546
+   ],
+   "buildings": 17,
+   "file": "b/BX0402.json"
+  },
+  "BX0403": {
+   "name": "Mount Eden-Claremont (West)",
+   "borough": "Bronx",
+   "bbox": [
+    -73.92282,
+    40.83394,
+    -73.90483,
+    40.84514
+   ],
+   "buildings": 81,
+   "file": "b/BX0403.json"
+  },
+  "BX0491": {
+   "name": "Yankee Stadium-Macombs Dam Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.93096,
+    40.82572,
+    -73.92222,
+    40.83611
+   ],
+   "buildings": 0
+  },
+  "BX0492": {
+   "name": "Claremont Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90963,
+    40.83696,
+    -73.90502,
+    40.84306
+   ],
+   "buildings": 0
+  },
+  "BX0501": {
+   "name": "University Heights (South)-Morris Heights",
+   "borough": "Bronx",
+   "bbox": [
+    -73.92805,
+    40.84427,
+    -73.90468,
+    40.85962
+   ],
+   "buildings": 56,
+   "file": "b/BX0501.json"
+  },
+  "BX0502": {
+   "name": "Mount Hope",
+   "borough": "Bronx",
+   "bbox": [
+    -73.91419,
+    40.84447,
+    -73.89561,
+    40.85605
+   ],
+   "buildings": 73,
+   "file": "b/BX0502.json"
+  },
+  "BX0503": {
+   "name": "Fordham Heights",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90566,
+    40.85391,
+    -73.89138,
+    40.86276
+   ],
+   "buildings": 22,
+   "file": "b/BX0503.json"
+  },
+  "BX0601": {
+   "name": "West Farms",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88618,
+    40.83442,
+    -73.86786,
+    40.84924
+   ],
+   "buildings": 108,
+   "file": "b/BX0601.json"
+  },
+  "BX0602": {
+   "name": "Tremont",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90132,
+    40.83916,
+    -73.88312,
+    40.8547
+   ],
+   "buildings": 227,
+   "file": "b/BX0602.json"
+  },
+  "BX0603": {
+   "name": "Belmont",
+   "borough": "Bronx",
+   "bbox": [
+    -73.89644,
+    40.84822,
+    -73.88051,
+    40.86726
+   ],
+   "buildings": 265,
+   "file": "b/BX0603.json"
+  },
+  "BX0701": {
+   "name": "University Heights (North)-Fordham",
+   "borough": "Bronx",
+   "bbox": [
+    -73.91902,
+    40.85592,
+    -73.89016,
+    40.87355
+   ],
+   "buildings": 42,
+   "file": "b/BX0701.json"
+  },
+  "BX0702": {
+   "name": "Bedford Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90042,
+    40.86348,
+    -73.88147,
+    40.88302
+   ],
+   "buildings": 28,
+   "file": "b/BX0702.json"
+  },
+  "BX0703": {
+   "name": "Norwood",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88717,
+    40.8666,
+    -73.87015,
+    40.88712
+   ],
+   "buildings": 14,
+   "file": "b/BX0703.json"
+  },
+  "BX0801": {
+   "name": "Kingsbridge Heights-Van Cortlandt Village",
+   "borough": "Bronx",
+   "bbox": [
+    -73.90615,
+    40.86788,
+    -73.88705,
+    40.88596
+   ],
+   "buildings": 67,
+   "file": "b/BX0801.json"
+  },
+  "BX0802": {
+   "name": "Kingsbridge-Marble Hill",
+   "borough": "Bronx",
+   "bbox": [
+    -73.91579,
+    40.87216,
+    -73.89668,
+    40.89071
+   ],
+   "buildings": 209,
+   "file": "b/BX0802.json"
+  },
+  "BX0803": {
+   "name": "Riverdale-Spuyten Duyvil",
+   "borough": "Bronx",
+   "bbox": [
+    -73.9249,
+    40.87566,
+    -73.89636,
+    40.91553
+   ],
+   "buildings": 333,
+   "file": "b/BX0803.json"
+  },
+  "BX0901": {
+   "name": "Soundview-Bruckner-Bronx River",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88464,
+    40.81824,
+    -73.8597,
+    40.84109
+   ],
+   "buildings": 889,
+   "file": "b/BX0901.json"
+  },
+  "BX0902": {
+   "name": "Soundview-Clason Point",
+   "borough": "Bronx",
+   "bbox": [
+    -73.87146,
+    40.80446,
+    -73.84577,
+    40.82675
+   ],
+   "buildings": 1275,
+   "file": "b/BX0902.json"
+  },
+  "BX0903": {
+   "name": "Castle Hill-Unionport",
+   "borough": "Bronx",
+   "bbox": [
+    -73.86367,
+    40.81158,
+    -73.83603,
+    40.83452
+   ],
+   "buildings": 464,
+   "file": "b/BX0903.json"
+  },
+  "BX0904": {
+   "name": "Parkchester",
+   "borough": "Bronx",
+   "bbox": [
+    -73.86448,
+    40.83292,
+    -73.85168,
+    40.84247
+   ],
+   "buildings": 188,
+   "file": "b/BX0904.json"
+  },
+  "BX0991": {
+   "name": "Soundview Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88098,
+    40.80995,
+    -73.86111,
+    40.82472
+   ],
+   "buildings": 0
+  },
+  "BX1001": {
+   "name": "Westchester Square",
+   "borough": "Bronx",
+   "bbox": [
+    -73.85334,
+    40.82843,
+    -73.83937,
+    40.8502
+   ],
+   "buildings": 539,
+   "file": "b/BX1001.json"
+  },
+  "BX1002": {
+   "name": "Throgs Neck-Schuylerville",
+   "borough": "Bronx",
+   "bbox": [
+    -73.84233,
+    40.804,
+    -73.79006,
+    40.84534
+   ],
+   "buildings": 3512,
+   "file": "b/BX1002.json"
+  },
+  "BX1003": {
+   "name": "Pelham Bay-Country Club-City Island",
+   "borough": "Bronx",
+   "bbox": [
+    -73.83683,
+    40.83386,
+    -73.77993,
+    40.86053
+   ],
+   "buildings": 1361,
+   "file": "b/BX1003.json"
+  },
+  "BX1004": {
+   "name": "Co-op City",
+   "borough": "Bronx",
+   "bbox": [
+    -73.8348,
+    40.85921,
+    -73.81579,
+    40.88611
+   ],
+   "buildings": 133,
+   "file": "b/BX1004.json"
+  },
+  "BX1071": {
+   "name": "Hart Island",
+   "borough": "Bronx",
+   "bbox": [
+    -73.78386,
+    40.8451,
+    -73.76533,
+    40.8601
+   ],
+   "buildings": 0
+  },
+  "BX1091": {
+   "name": "Ferry Point Park-St. Raymond Cemetery",
+   "borough": "Bronx",
+   "bbox": [
+    -73.84043,
+    40.80494,
+    -73.82317,
+    40.82844
+   ],
+   "buildings": 7,
+   "file": "b/BX1091.json"
+  },
+  "BX1101": {
+   "name": "Pelham Parkway-Van Nest",
+   "borough": "Bronx",
+   "bbox": [
+    -73.8736,
+    40.8396,
+    -73.85334,
+    40.85806
+   ],
+   "buildings": 866,
+   "file": "b/BX1101.json"
+  },
+  "BX1102": {
+   "name": "Morris Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.86304,
+    40.84247,
+    -73.83524,
+    40.85868
+   ],
+   "buildings": 794,
+   "file": "b/BX1102.json"
+  },
+  "BX1103": {
+   "name": "Pelham Gardens",
+   "borough": "Bronx",
+   "bbox": [
+    -73.85961,
+    40.85728,
+    -73.82841,
+    40.87422
+   ],
+   "buildings": 931,
+   "file": "b/BX1103.json"
+  },
+  "BX1104": {
+   "name": "Allerton",
+   "borough": "Bronx",
+   "bbox": [
+    -73.871,
+    40.85728,
+    -73.85664,
+    40.87139
+   ],
+   "buildings": 133,
+   "file": "b/BX1104.json"
+  },
+  "BX1161": {
+   "name": "Hutchinson Metro Center",
+   "borough": "Bronx",
+   "bbox": [
+    -73.84494,
+    40.84028,
+    -73.82855,
+    40.86075
+   ],
+   "buildings": 69,
+   "file": "b/BX1161.json"
+  },
+  "BX1201": {
+   "name": "Williamsbridge-Olinville",
+   "borough": "Bronx",
+   "bbox": [
+    -73.87094,
+    40.86966,
+    -73.84744,
+    40.89538
+   ],
+   "buildings": 1183,
+   "file": "b/BX1201.json"
+  },
+  "BX1202": {
+   "name": "Eastchester-Edenwald-Baychester",
+   "borough": "Bronx",
+   "bbox": [
+    -73.85364,
+    40.86216,
+    -73.79301,
+    40.89414
+   ],
+   "buildings": 1272,
+   "file": "b/BX1202.json"
+  },
+  "BX1203": {
+   "name": "Wakefield-Woodlawn",
+   "borough": "Bronx",
+   "bbox": [
+    -73.87712,
+    40.88698,
+    -73.83839,
+    40.91045
+   ],
+   "buildings": 1233,
+   "file": "b/BX1203.json"
+  },
+  "BX1271": {
+   "name": "Woodlawn Cemetery",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88036,
+    40.87995,
+    -73.86356,
+    40.89664
+   ],
+   "buildings": 0
+  },
+  "BX2691": {
+   "name": "Van Cortlandt Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.8999,
+    40.88271,
+    -73.8679,
+    40.91142
+   ],
+   "buildings": 0
+  },
+  "BX2791": {
+   "name": "Bronx Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.88397,
+    40.84152,
+    -73.86825,
+    40.87851
+   ],
+   "buildings": 2,
+   "file": "b/BX2791.json"
+  },
+  "BX2891": {
+   "name": "Pelham Bay Park",
+   "borough": "Bronx",
+   "bbox": [
+    -73.83285,
+    40.84108,
+    -73.76668,
+    40.88673
+   ],
+   "buildings": 67,
+   "file": "b/BX2891.json"
+  },
+  "MN0101": {
+   "name": "Financial District-Battery Park City",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.01934,
+    40.69407,
+    -73.9948,
+    40.71913
+   ],
+   "buildings": 364,
+   "file": "b/MN0101.json"
+  },
+  "MN0102": {
+   "name": "Tribeca-Civic Center",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.01638,
+    40.70981,
+    -73.99931,
+    40.72579
+   ],
+   "buildings": 395,
+   "file": "b/MN0102.json"
+  },
+  "MN0191": {
+   "name": "The Battery-Governors Island-Ellis Island-Liberty Island",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.04773,
+    40.68292,
+    -74.0007,
+    40.70484
+   ],
+   "buildings": 15,
+   "file": "b/MN0191.json"
+  },
+  "MN0201": {
+   "name": "SoHo-Little Italy-Hudson Square",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.0152,
+    40.71623,
+    -73.9926,
+    40.7291
+   ],
+   "buildings": 489,
+   "file": "b/MN0201.json"
+  },
+  "MN0202": {
+   "name": "Greenwich Village",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.00282,
+    40.72414,
+    -73.98987,
+    40.73736
+   ],
+   "buildings": 99,
+   "file": "b/MN0202.json"
+  },
+  "MN0203": {
+   "name": "West Village",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.01439,
+    40.72817,
+    -73.99684,
+    40.7426
+   ],
+   "buildings": 550,
+   "file": "b/MN0203.json"
+  },
+  "MN0301": {
+   "name": "Chinatown-Two Bridges",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.00157,
+    40.70798,
+    -73.9845,
+    40.71846
+   ],
+   "buildings": 143,
+   "file": "b/MN0301.json"
+  },
+  "MN0302": {
+   "name": "Lower East Side",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.99481,
+    40.70554,
+    -73.97357,
+    40.72414
+   ],
+   "buildings": 164,
+   "file": "b/MN0302.json"
+  },
+  "MN0303": {
+   "name": "East Village",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.9926,
+    40.71797,
+    -73.96407,
+    40.73443
+   ],
+   "buildings": 842,
+   "file": "b/MN0303.json"
+  },
+  "MN0401": {
+   "name": "Chelsea-Hudson Yards",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.01215,
+    40.73736,
+    -73.99142,
+    40.76266
+   ],
+   "buildings": 672,
+   "file": "b/MN0401.json"
+  },
+  "MN0402": {
+   "name": "Hell's Kitchen",
+   "borough": "Manhattan",
+   "bbox": [
+    -74.00376,
+    40.75471,
+    -73.98236,
+    40.77328
+   ],
+   "buildings": 220,
+   "file": "b/MN0402.json"
+  },
+  "MN0501": {
+   "name": "Midtown South-Flatiron-Union Square",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.9971,
+    40.73443,
+    -73.98085,
+    40.75219
+   ],
+   "buildings": 66,
+   "file": "b/MN0501.json"
+  },
+  "MN0502": {
+   "name": "Midtown-Times Square",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.99346,
+    40.74775,
+    -73.9698,
+    40.76788
+   ],
+   "buildings": 54,
+   "file": "b/MN0502.json"
+  },
+  "MN0601": {
+   "name": "Stuyvesant Town-Peter Cooper Village",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.98256,
+    40.72388,
+    -73.96201,
+    40.73689
+   ],
+   "buildings": 75,
+   "file": "b/MN0601.json"
+  },
+  "MN0602": {
+   "name": "Gramercy",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.9899,
+    40.73135,
+    -73.97805,
+    40.74332
+   ],
+   "buildings": 92,
+   "file": "b/MN0602.json"
+  },
+  "MN0603": {
+   "name": "Murray Hill-Kips Bay",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.98407,
+    40.72974,
+    -73.96057,
+    40.75212
+   ],
+   "buildings": 140,
+   "file": "b/MN0603.json"
+  },
+  "MN0604": {
+   "name": "East Midtown-Turtle Bay",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.97835,
+    40.75011,
+    -73.95849,
+    40.76291
+   ],
+   "buildings": 137,
+   "file": "b/MN0604.json"
+  },
+  "MN0661": {
+   "name": "United Nations",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.96999,
+    40.74641,
+    -73.96416,
+    40.75269
+   ],
+   "buildings": 0
+  },
+  "MN0701": {
+   "name": "Upper West Side-Lincoln Square",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.99624,
+    40.76739,
+    -73.975,
+    40.78178
+   ],
+   "buildings": 79,
+   "file": "b/MN0701.json"
+  },
+  "MN0702": {
+   "name": "Upper West Side (Central)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.98813,
+    40.77753,
+    -73.96418,
+    40.79827
+   ],
+   "buildings": 244,
+   "file": "b/MN0702.json"
+  },
+  "MN0703": {
+   "name": "Upper West Side-Manhattan Valley",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.9764,
+    40.79236,
+    -73.95817,
+    40.80579
+   ],
+   "buildings": 43,
+   "file": "b/MN0703.json"
+  },
+  "MN0801": {
+   "name": "Upper East Side-Lenox Hill-Roosevelt Island",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.96658,
+    40.7483,
+    -73.93557,
+    40.77428
+   ],
+   "buildings": 164,
+   "file": "b/MN0801.json"
+  },
+  "MN0802": {
+   "name": "Upper East Side-Carnegie Hill",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.97301,
+    40.76155,
+    -73.94933,
+    40.78791
+   ],
+   "buildings": 181,
+   "file": "b/MN0802.json"
+  },
+  "MN0803": {
+   "name": "Upper East Side-Yorkville",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.95729,
+    40.77012,
+    -73.9376,
+    40.78519
+   ],
+   "buildings": 129,
+   "file": "b/MN0803.json"
+  },
+  "MN0901": {
+   "name": "Morningside Heights",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.97111,
+    40.80116,
+    -73.9521,
+    40.81809
+   ],
+   "buildings": 44,
+   "file": "b/MN0901.json"
+  },
+  "MN0902": {
+   "name": "Manhattanville-West Harlem",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.96203,
+    40.81144,
+    -73.94608,
+    40.82432
+   ],
+   "buildings": 44,
+   "file": "b/MN0902.json"
+  },
+  "MN0903": {
+   "name": "Hamilton Heights-Sugar Hill",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.95914,
+    40.82083,
+    -73.93864,
+    40.8343
+   ],
+   "buildings": 76,
+   "file": "b/MN0903.json"
+  },
+  "MN1001": {
+   "name": "Harlem (South)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.95965,
+    40.79687,
+    -73.94177,
+    40.81144
+   ],
+   "buildings": 390,
+   "file": "b/MN1001.json"
+  },
+  "MN1002": {
+   "name": "Harlem (North)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.9521,
+    40.80709,
+    -73.93383,
+    40.83606
+   ],
+   "buildings": 346,
+   "file": "b/MN1002.json"
+  },
+  "MN1101": {
+   "name": "East Harlem (South)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.95578,
+    40.78266,
+    -73.93505,
+    40.79813
+   ],
+   "buildings": 608,
+   "file": "b/MN1101.json"
+  },
+  "MN1102": {
+   "name": "East Harlem (North)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.94831,
+    40.79156,
+    -73.92651,
+    40.8197
+   ],
+   "buildings": 782,
+   "file": "b/MN1102.json"
+  },
+  "MN1191": {
+   "name": "Randall's Island",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.93607,
+    40.78092,
+    -73.91378,
+    40.802
+   ],
+   "buildings": 37,
+   "file": "b/MN1191.json"
+  },
+  "MN1201": {
+   "name": "Washington Heights (South)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.95021,
+    40.83046,
+    -73.93139,
+    40.85047
+   ],
+   "buildings": 33,
+   "file": "b/MN1201.json"
+  },
+  "MN1202": {
+   "name": "Washington Heights (North)",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.94696,
+    40.84743,
+    -73.92463,
+    40.86984
+   ],
+   "buildings": 40,
+   "file": "b/MN1202.json"
+  },
+  "MN1203": {
+   "name": "Inwood",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.92873,
+    40.85566,
+    -73.91043,
+    40.87324
+   ],
+   "buildings": 164,
+   "file": "b/MN1203.json"
+  },
+  "MN1291": {
+   "name": "Highbridge Park",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.94035,
+    40.83037,
+    -73.92228,
+    40.86158
+   ],
+   "buildings": 0
+  },
+  "MN1292": {
+   "name": "Inwood Hill Park",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.93221,
+    40.86674,
+    -73.91152,
+    40.87896
+   ],
+   "buildings": 0
+  },
+  "MN6491": {
+   "name": "Central Park",
+   "borough": "Manhattan",
+   "bbox": [
+    -73.98168,
+    40.76428,
+    -73.94923,
+    40.80058
+   ],
+   "buildings": 0
+  },
+  "QN0101": {
+   "name": "Astoria (North)-Ditmars-Steinway",
+   "borough": "Queens",
+   "bbox": [
+    -73.92398,
+    40.76586,
+    -73.88773,
+    40.79095
+   ],
+   "buildings": 1352,
+   "file": "b/QN0101.json"
+  },
+  "QN0102": {
+   "name": "Old Astoria-Hallets Point",
+   "borough": "Queens",
+   "bbox": [
+    -73.93786,
+    40.76449,
+    -73.92398,
+    40.77808
+   ],
+   "buildings": 700,
+   "file": "b/QN0102.json"
+  },
+  "QN0103": {
+   "name": "Astoria (Central)",
+   "borough": "Queens",
+   "bbox": [
+    -73.93215,
+    40.75396,
+    -73.91194,
+    40.77462
+   ],
+   "buildings": 705,
+   "file": "b/QN0103.json"
+  },
+  "QN0104": {
+   "name": "Astoria (East)-Woodside (North)",
+   "borough": "Queens",
+   "bbox": [
+    -73.92563,
+    40.75214,
+    -73.89854,
+    40.76901
+   ],
+   "buildings": 826,
+   "file": "b/QN0104.json"
+  },
+  "QN0105": {
+   "name": "Queensbridge-Ravenswood-Dutch Kills",
+   "borough": "Queens",
+   "bbox": [
+    -73.95084,
+    40.74842,
+    -73.92416,
+    40.77116
+   ],
+   "buildings": 572,
+   "file": "b/QN0105.json"
+  },
+  "QN0151": {
+   "name": "Rikers Island",
+   "borough": "Bronx",
+   "bbox": [
+    -73.89282,
+    40.78536,
+    -73.87079,
+    40.79875
+   ],
+   "buildings": 0
+  },
+  "QN0161": {
+   "name": "Sunnyside Yards (North)",
+   "borough": "Queens",
+   "bbox": [
+    -73.93609,
+    40.74941,
+    -73.90984,
+    40.75386
+   ],
+   "buildings": 8,
+   "file": "b/QN0161.json"
+  },
+  "QN0171": {
+   "name": "St. Michael's Cemetery",
+   "borough": "Queens",
+   "bbox": [
+    -73.90351,
+    40.75963,
+    -73.89432,
+    40.76732
+   ],
+   "buildings": 2,
+   "file": "b/QN0171.json"
+  },
+  "QN0191": {
+   "name": "Astoria Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.92828,
+    40.77462,
+    -73.91797,
+    40.78264
+   ],
+   "buildings": 0
+  },
+  "QN0201": {
+   "name": "Long Island City-Hunters Point",
+   "borough": "Queens",
+   "bbox": [
+    -73.96256,
+    40.7379,
+    -73.93664,
+    40.75522
+   ],
+   "buildings": 897,
+   "file": "b/QN0201.json"
+  },
+  "QN0202": {
+   "name": "Sunnyside",
+   "borough": "Queens",
+   "bbox": [
+    -73.94594,
+    40.72593,
+    -73.90971,
+    40.7502
+   ],
+   "buildings": 776,
+   "file": "b/QN0202.json"
+  },
+  "QN0203": {
+   "name": "Woodside",
+   "borough": "Queens",
+   "bbox": [
+    -73.91245,
+    40.7324,
+    -73.88725,
+    40.75415
+   ],
+   "buildings": 1185,
+   "file": "b/QN0203.json"
+  },
+  "QN0261": {
+   "name": "Sunnyside Yards (South)",
+   "borough": "Queens",
+   "bbox": [
+    -73.9442,
+    40.74288,
+    -73.90944,
+    40.75164
+   ],
+   "buildings": 6,
+   "file": "b/QN0261.json"
+  },
+  "QN0271": {
+   "name": "Calvary & Mount Zion Cemeteries",
+   "borough": "Queens",
+   "bbox": [
+    -73.91902,
+    40.72747,
+    -73.90108,
+    40.74241
+   ],
+   "buildings": 3,
+   "file": "b/QN0271.json"
+  },
+  "QN0301": {
+   "name": "Jackson Heights",
+   "borough": "Queens",
+   "bbox": [
+    -73.89974,
+    40.74681,
+    -73.86942,
+    40.76691
+   ],
+   "buildings": 1754,
+   "file": "b/QN0301.json"
+  },
+  "QN0302": {
+   "name": "East Elmhurst",
+   "borough": "Queens",
+   "bbox": [
+    -73.88773,
+    40.75663,
+    -73.85464,
+    40.77185
+   ],
+   "buildings": 1149,
+   "file": "b/QN0302.json"
+  },
+  "QN0303": {
+   "name": "North Corona",
+   "borough": "Queens",
+   "bbox": [
+    -73.87366,
+    40.74916,
+    -73.8522,
+    40.75847
+   ],
+   "buildings": 520,
+   "file": "b/QN0303.json"
+  },
+  "QN0401": {
+   "name": "Elmhurst",
+   "borough": "Queens",
+   "bbox": [
+    -73.89564,
+    40.72787,
+    -73.86462,
+    40.74916
+   ],
+   "buildings": 1720,
+   "file": "b/QN0401.json"
+  },
+  "QN0402": {
+   "name": "Corona",
+   "borough": "Queens",
+   "bbox": [
+    -73.86942,
+    40.73428,
+    -73.84756,
+    40.75266
+   ],
+   "buildings": 952,
+   "file": "b/QN0402.json"
+  },
+  "QN0501": {
+   "name": "Maspeth",
+   "borough": "Queens",
+   "bbox": [
+    -73.92849,
+    40.71248,
+    -73.88163,
+    40.73519
+   ],
+   "buildings": 1401,
+   "file": "b/QN0501.json"
+  },
+  "QN0502": {
+   "name": "Ridgewood",
+   "borough": "Queens",
+   "bbox": [
+    -73.92404,
+    40.69159,
+    -73.88553,
+    40.71401
+   ],
+   "buildings": 1473,
+   "file": "b/QN0502.json"
+  },
+  "QN0503": {
+   "name": "Glendale",
+   "borough": "Queens",
+   "bbox": [
+    -73.90003,
+    40.69195,
+    -73.85252,
+    40.71338
+   ],
+   "buildings": 2160,
+   "file": "b/QN0503.json"
+  },
+  "QN0504": {
+   "name": "Middle Village",
+   "borough": "Queens",
+   "bbox": [
+    -73.89424,
+    40.70645,
+    -73.86548,
+    40.73072
+   ],
+   "buildings": 1827,
+   "file": "b/QN0504.json"
+  },
+  "QN0571": {
+   "name": "Mount Olivet & All Faiths Cemeteries",
+   "borough": "Queens",
+   "bbox": [
+    -73.90063,
+    40.71222,
+    -73.88685,
+    40.7239
+   ],
+   "buildings": 0
+  },
+  "QN0572": {
+   "name": "Middle Village Cemetery",
+   "borough": "Queens",
+   "bbox": [
+    -73.88938,
+    40.70629,
+    -73.87761,
+    40.71265
+   ],
+   "buildings": 0
+  },
+  "QN0573": {
+   "name": "St. John Cemetery",
+   "borough": "Queens",
+   "bbox": [
+    -73.87239,
+    40.70923,
+    -73.85965,
+    40.72028
+   ],
+   "buildings": 0
+  },
+  "QN0574": {
+   "name": "Highland Park-Cypress Hills Cemeteries (North)",
+   "borough": "Queens",
+   "bbox": [
+    -73.90189,
+    40.68234,
+    -73.86892,
+    40.70289
+   ],
+   "buildings": 2,
+   "file": "b/QN0574.json"
+  },
+  "QN0601": {
+   "name": "Rego Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.87524,
+    40.71147,
+    -73.85626,
+    40.73594
+   ],
+   "buildings": 572,
+   "file": "b/QN0601.json"
+  },
+  "QN0602": {
+   "name": "Forest Hills",
+   "borough": "Queens",
+   "bbox": [
+    -73.86204,
+    40.7064,
+    -73.82983,
+    40.73906
+   ],
+   "buildings": 1499,
+   "file": "b/QN0602.json"
+  },
+  "QN0701": {
+   "name": "College Point",
+   "borough": "Queens",
+   "bbox": [
+    -73.86923,
+    40.76545,
+    -73.82249,
+    40.79851
+   ],
+   "buildings": 1017,
+   "file": "b/QN0701.json"
+  },
+  "QN0702": {
+   "name": "Whitestone-Beechhurst",
+   "borough": "Queens",
+   "bbox": [
+    -73.82703,
+    40.77561,
+    -73.79058,
+    40.80101
+   ],
+   "buildings": 1162,
+   "file": "b/QN0702.json"
+  },
+  "QN0703": {
+   "name": "Bay Terrace-Clearview",
+   "borough": "Queens",
+   "bbox": [
+    -73.80379,
+    40.77304,
+    -73.76678,
+    40.79175
+   ],
+   "buildings": 566,
+   "file": "b/QN0703.json"
+  },
+  "QN0704": {
+   "name": "Murray Hill-Broadway Flushing",
+   "borough": "Queens",
+   "bbox": [
+    -73.83159,
+    40.7578,
+    -73.79032,
+    40.7817
+   ],
+   "buildings": 1584,
+   "file": "b/QN0704.json"
+  },
+  "QN0705": {
+   "name": "East Flushing",
+   "borough": "Queens",
+   "bbox": [
+    -73.82426,
+    40.74614,
+    -73.79458,
+    40.76142
+   ],
+   "buildings": 1143,
+   "file": "b/QN0705.json"
+  },
+  "QN0706": {
+   "name": "Queensboro Hill",
+   "borough": "Queens",
+   "bbox": [
+    -73.83592,
+    40.73702,
+    -73.79629,
+    40.75183
+   ],
+   "buildings": 888,
+   "file": "b/QN0706.json"
+  },
+  "QN0707": {
+   "name": "Flushing-Willets Point",
+   "borough": "Queens",
+   "bbox": [
+    -73.84671,
+    40.74783,
+    -73.81789,
+    40.77256
+   ],
+   "buildings": 711,
+   "file": "b/QN0707.json"
+  },
+  "QN0761": {
+   "name": "Fort Totten",
+   "borough": "Queens",
+   "bbox": [
+    -73.78332,
+    40.7863,
+    -73.77063,
+    40.79669
+   ],
+   "buildings": 16,
+   "file": "b/QN0761.json"
+  },
+  "QN0791": {
+   "name": "Kissena Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.81431,
+    40.74193,
+    -73.79458,
+    40.75014
+   ],
+   "buildings": 0
+  },
+  "QN0801": {
+   "name": "Kew Gardens Hills",
+   "borough": "Queens",
+   "bbox": [
+    -73.83386,
+    40.71579,
+    -73.80782,
+    40.73983
+   ],
+   "buildings": 1315,
+   "file": "b/QN0801.json"
+  },
+  "QN0802": {
+   "name": "Pomonok-Electchester-Hillcrest",
+   "borough": "Queens",
+   "bbox": [
+    -73.81523,
+    40.716,
+    -73.79037,
+    40.73899
+   ],
+   "buildings": 940,
+   "file": "b/QN0802.json"
+  },
+  "QN0803": {
+   "name": "Fresh Meadows-Utopia",
+   "borough": "Queens",
+   "bbox": [
+    -73.80467,
+    40.72579,
+    -73.77011,
+    40.74337
+   ],
+   "buildings": 1237,
+   "file": "b/QN0803.json"
+  },
+  "QN0804": {
+   "name": "Jamaica Estates-Holliswood",
+   "borough": "Queens",
+   "bbox": [
+    -73.79361,
+    40.71071,
+    -73.75497,
+    40.73019
+   ],
+   "buildings": 376,
+   "file": "b/QN0804.json"
+  },
+  "QN0805": {
+   "name": "Jamaica Hills-Briarwood",
+   "borough": "Queens",
+   "bbox": [
+    -73.82558,
+    40.70227,
+    -73.79071,
+    40.71927
+   ],
+   "buildings": 366,
+   "file": "b/QN0805.json"
+  },
+  "QN0871": {
+   "name": "Mount Hebron & Cedar Grove Cemeteries",
+   "borough": "Queens",
+   "bbox": [
+    -73.83711,
+    40.73055,
+    -73.82481,
+    40.74323
+   ],
+   "buildings": 0
+  },
+  "QN0891": {
+   "name": "Cunningham Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.77804,
+    40.72239,
+    -73.75678,
+    40.74584
+   ],
+   "buildings": 0
+  },
+  "QN0901": {
+   "name": "Kew Gardens",
+   "borough": "Queens",
+   "bbox": [
+    -73.84315,
+    40.70139,
+    -73.81648,
+    40.71576
+   ],
+   "buildings": 198,
+   "file": "b/QN0901.json"
+  },
+  "QN0902": {
+   "name": "Richmond Hill",
+   "borough": "Queens",
+   "bbox": [
+    -73.84948,
+    40.68916,
+    -73.81373,
+    40.70421
+   ],
+   "buildings": 1311,
+   "file": "b/QN0902.json"
+  },
+  "QN0903": {
+   "name": "South Richmond Hill",
+   "borough": "Queens",
+   "bbox": [
+    -73.83811,
+    40.68484,
+    -73.81073,
+    40.69713
+   ],
+   "buildings": 848,
+   "file": "b/QN0903.json"
+  },
+  "QN0904": {
+   "name": "Ozone Park (North)",
+   "borough": "Queens",
+   "bbox": [
+    -73.8663,
+    40.67935,
+    -73.83595,
+    40.69129
+   ],
+   "buildings": 1837,
+   "file": "b/QN0904.json"
+  },
+  "QN0905": {
+   "name": "Woodhaven",
+   "borough": "Queens",
+   "bbox": [
+    -73.86868,
+    40.68319,
+    -73.84496,
+    40.70074
+   ],
+   "buildings": 1943,
+   "file": "b/QN0905.json"
+  },
+  "QN1001": {
+   "name": "South Ozone Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.84013,
+    40.66279,
+    -73.80132,
+    40.69192
+   ],
+   "buildings": 3261,
+   "file": "b/QN1001.json"
+  },
+  "QN1002": {
+   "name": "Ozone Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.86335,
+    40.66677,
+    -73.83335,
+    40.68335
+   ],
+   "buildings": 1205,
+   "file": "b/QN1002.json"
+  },
+  "QN1003": {
+   "name": "Howard Beach-Lindenwood",
+   "borough": "Queens",
+   "bbox": [
+    -73.86317,
+    40.6478,
+    -73.82639,
+    40.67502
+   ],
+   "buildings": 5537,
+   "file": "b/QN1003.json"
+  },
+  "QN1091": {
+   "name": "Spring Creek Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.86054,
+    40.6441,
+    -73.83592,
+    40.65973
+   ],
+   "buildings": 0
+  },
+  "QN1101": {
+   "name": "Auburndale",
+   "borough": "Queens",
+   "bbox": [
+    -73.7973,
+    40.73842,
+    -73.77164,
+    40.77614
+   ],
+   "buildings": 1945,
+   "file": "b/QN1101.json"
+  },
+  "QN1102": {
+   "name": "Bayside",
+   "borough": "Queens",
+   "bbox": [
+    -73.78459,
+    40.7442,
+    -73.74681,
+    40.7791
+   ],
+   "buildings": 1130,
+   "file": "b/QN1102.json"
+  },
+  "QN1103": {
+   "name": "Douglaston-Little Neck",
+   "borough": "Queens",
+   "bbox": [
+    -73.75557,
+    40.74285,
+    -73.71333,
+    40.7826
+   ],
+   "buildings": 704,
+   "file": "b/QN1103.json"
+  },
+  "QN1104": {
+   "name": "Oakland Gardens-Hollis Hills",
+   "borough": "Queens",
+   "bbox": [
+    -73.76776,
+    40.72631,
+    -73.74019,
+    40.75203
+   ],
+   "buildings": 701,
+   "file": "b/QN1104.json"
+  },
+  "QN1191": {
+   "name": "Alley Pond Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.7592,
+    40.73844,
+    -73.73374,
+    40.76755
+   ],
+   "buildings": 2,
+   "file": "b/QN1191.json"
+  },
+  "QN1201": {
+   "name": "Jamaica",
+   "borough": "Queens",
+   "bbox": [
+    -73.81648,
+    40.69087,
+    -73.76845,
+    40.71426
+   ],
+   "buildings": 1310,
+   "file": "b/QN1201.json"
+  },
+  "QN1202": {
+   "name": "South Jamaica",
+   "borough": "Queens",
+   "bbox": [
+    -73.81073,
+    40.68291,
+    -73.77396,
+    40.70542
+   ],
+   "buildings": 1831,
+   "file": "b/QN1202.json"
+  },
+  "QN1203": {
+   "name": "Baisley Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.80586,
+    40.66652,
+    -73.76974,
+    40.69103
+   ],
+   "buildings": 2605,
+   "file": "b/QN1203.json"
+  },
+  "QN1204": {
+   "name": "Springfield Gardens (North)-Rochdale Village",
+   "borough": "Queens",
+   "bbox": [
+    -73.78941,
+    40.66645,
+    -73.75636,
+    40.68379
+   ],
+   "buildings": 1273,
+   "file": "b/QN1204.json"
+  },
+  "QN1205": {
+   "name": "St. Albans",
+   "borough": "Queens",
+   "bbox": [
+    -73.78277,
+    40.67419,
+    -73.74359,
+    40.70964
+   ],
+   "buildings": 3658,
+   "file": "b/QN1205.json"
+  },
+  "QN1206": {
+   "name": "Hollis",
+   "borough": "Queens",
+   "bbox": [
+    -73.77712,
+    40.70291,
+    -73.75047,
+    40.72106
+   ],
+   "buildings": 1091,
+   "file": "b/QN1206.json"
+  },
+  "QN1301": {
+   "name": "Glen Oaks-Floral Park-New Hyde Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.72865,
+    40.72723,
+    -73.70001,
+    40.75973
+   ],
+   "buildings": 1185,
+   "file": "b/QN1301.json"
+  },
+  "QN1302": {
+   "name": "Bellerose",
+   "borough": "Queens",
+   "bbox": [
+    -73.74674,
+    40.72308,
+    -73.7105,
+    40.75039
+   ],
+   "buildings": 1650,
+   "file": "b/QN1302.json"
+  },
+  "QN1303": {
+   "name": "Queens Village",
+   "borough": "Queens",
+   "bbox": [
+    -73.75944,
+    40.69955,
+    -73.72678,
+    40.73258
+   ],
+   "buildings": 2683,
+   "file": "b/QN1303.json"
+  },
+  "QN1304": {
+   "name": "Cambria Heights",
+   "borough": "Queens",
+   "bbox": [
+    -73.74773,
+    40.68324,
+    -73.72586,
+    40.70348
+   ],
+   "buildings": 1134,
+   "file": "b/QN1304.json"
+  },
+  "QN1305": {
+   "name": "Laurelton",
+   "borough": "Queens",
+   "bbox": [
+    -73.76031,
+    40.6664,
+    -73.72718,
+    40.68589
+   ],
+   "buildings": 1563,
+   "file": "b/QN1305.json"
+  },
+  "QN1306": {
+   "name": "Springfield Gardens (South)-Brookville",
+   "borough": "Queens",
+   "bbox": [
+    -73.80215,
+    40.64437,
+    -73.73849,
+    40.66803
+   ],
+   "buildings": 1872,
+   "file": "b/QN1306.json"
+  },
+  "QN1307": {
+   "name": "Rosedale",
+   "borough": "Queens",
+   "bbox": [
+    -73.75205,
+    40.63489,
+    -73.72498,
+    40.6836
+   ],
+   "buildings": 2495,
+   "file": "b/QN1307.json"
+  },
+  "QN1371": {
+   "name": "Montefiore Cemetery",
+   "borough": "Queens",
+   "bbox": [
+    -73.75002,
+    40.68245,
+    -73.73395,
+    40.68932
+   ],
+   "buildings": 0
+  },
+  "QN1401": {
+   "name": "Far Rockaway-Bayswater",
+   "borough": "Queens",
+   "bbox": [
+    -73.77417,
+    40.59073,
+    -73.73799,
+    40.61429
+   ],
+   "buildings": 3140,
+   "file": "b/QN1401.json"
+  },
+  "QN1402": {
+   "name": "Rockaway Beach-Arverne-Edgemere",
+   "borough": "Queens",
+   "bbox": [
+    -73.82525,
+    40.58126,
+    -73.76964,
+    40.60312
+   ],
+   "buildings": 3887,
+   "file": "b/QN1402.json"
+  },
+  "QN1403": {
+   "name": "Breezy Point-Belle Harbor-Rockaway Park-Broad Channel",
+   "borough": "Queens",
+   "bbox": [
+    -73.93222,
+    40.55309,
+    -73.81408,
+    40.61518
+   ],
+   "buildings": 4937,
+   "file": "b/QN1403.json"
+  },
+  "QN1491": {
+   "name": "Rockaway Community Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.78916,
+    40.59608,
+    -73.77413,
+    40.6098
+   ],
+   "buildings": 1,
+   "file": "b/QN1491.json"
+  },
+  "QN8081": {
+   "name": "LaGuardia Airport",
+   "borough": "Queens",
+   "bbox": [
+    -73.88945,
+    40.76373,
+    -73.85505,
+    40.78604
+   ],
+   "buildings": 25,
+   "file": "b/QN8081.json"
+  },
+  "QN8191": {
+   "name": "Flushing Meadows-Corona Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.86094,
+    40.71431,
+    -73.8193,
+    40.76407
+   ],
+   "buildings": 74,
+   "file": "b/QN8191.json"
+  },
+  "QN8291": {
+   "name": "Forest Park",
+   "borough": "Queens",
+   "bbox": [
+    -73.87067,
+    40.69473,
+    -73.83696,
+    40.70922
+   ],
+   "buildings": 0
+  },
+  "QN8381": {
+   "name": "John F. Kennedy International Airport",
+   "borough": "Queens",
+   "bbox": [
+    -73.83271,
+    40.61923,
+    -73.74694,
+    40.66541
+   ],
+   "buildings": 128,
+   "file": "b/QN8381.json"
+  },
+  "QN8491": {
+   "name": "Jamaica Bay (East)",
+   "borough": "Queens",
+   "bbox": [
+    -73.8435,
+    40.58904,
+    -73.76672,
+    40.63995
+   ],
+   "buildings": 8,
+   "file": "b/QN8491.json"
+  },
+  "QN8492": {
+   "name": "Jacob Riis Park-Fort Tilden-Breezy Point Tip",
+   "borough": "Queens",
+   "bbox": [
+    -73.94074,
+    40.54183,
+    -73.86269,
+    40.57606
+   ],
+   "buildings": 43,
+   "file": "b/QN8492.json"
+  },
+  "SI0101": {
+   "name": "St. George-New Brighton",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.1009,
+    40.63547,
+    -74.06998,
+    40.64889
+   ],
+   "buildings": 263,
+   "file": "b/SI0101.json"
+  },
+  "SI0102": {
+   "name": "Tompkinsville-Stapleton-Clifton-Fox Hills",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.08785,
+    40.61331,
+    -74.06802,
+    40.63824
+   ],
+   "buildings": 696,
+   "file": "b/SI0102.json"
+  },
+  "SI0103": {
+   "name": "Rosebank-Shore Acres-Park Hill",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.09056,
+    40.60214,
+    -74.05677,
+    40.62693
+   ],
+   "buildings": 894,
+   "file": "b/SI0103.json"
+  },
+  "SI0104": {
+   "name": "West New Brighton-Silver Lake-Grymes Hill",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.12489,
+    40.609,
+    -74.07972,
+    40.64556
+   ],
+   "buildings": 921,
+   "file": "b/SI0104.json"
+  },
+  "SI0105": {
+   "name": "Westerleigh-Castleton Corners",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.15368,
+    40.60768,
+    -74.09766,
+    40.63115
+   ],
+   "buildings": 2351,
+   "file": "b/SI0105.json"
+  },
+  "SI0106": {
+   "name": "Port Richmond",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.14753,
+    40.62422,
+    -74.11684,
+    40.64189
+   ],
+   "buildings": 1276,
+   "file": "b/SI0106.json"
+  },
+  "SI0107": {
+   "name": "Mariner's Harbor-Arlington-Graniteville",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.1962,
+    40.61235,
+    -74.14313,
+    40.64527
+   ],
+   "buildings": 1709,
+   "file": "b/SI0107.json"
+  },
+  "SI0191": {
+   "name": "Snug Harbor",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.1078,
+    40.6389,
+    -74.09957,
+    40.64574
+   ],
+   "buildings": 0
+  },
+  "SI0201": {
+   "name": "Grasmere-Arrochar-South Beach-Dongan Hills",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.10526,
+    40.57789,
+    -74.05964,
+    40.609
+   ],
+   "buildings": 4176,
+   "file": "b/SI0201.json"
+  },
+  "SI0202": {
+   "name": "New Dorp-Midland Beach",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.1249,
+    40.55895,
+    -74.07602,
+    40.58594
+   ],
+   "buildings": 6226,
+   "file": "b/SI0202.json"
+  },
+  "SI0203": {
+   "name": "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.16983,
+    40.56011,
+    -74.09056,
+    40.6111
+   ],
+   "buildings": 1097,
+   "file": "b/SI0203.json"
+  },
+  "SI0204": {
+   "name": "New Springville-Willowbrook-Bulls Head-Travis",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.20603,
+    40.57083,
+    -74.14002,
+    40.63469
+   ],
+   "buildings": 2088,
+   "file": "b/SI0204.json"
+  },
+  "SI0291": {
+   "name": "Freshkills Park (North)",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.20058,
+    40.56109,
+    -74.16342,
+    40.60298
+   ],
+   "buildings": 4,
+   "file": "b/SI0291.json"
+  },
+  "SI0301": {
+   "name": "Oakwood-Richmondtown",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.14439,
+    40.54778,
+    -74.1001,
+    40.57641
+   ],
+   "buildings": 2772,
+   "file": "b/SI0301.json"
+  },
+  "SI0302": {
+   "name": "Great Kills-Eltingville",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.18073,
+    40.5273,
+    -74.13174,
+    40.57089
+   ],
+   "buildings": 3175,
+   "file": "b/SI0302.json"
+  },
+  "SI0303": {
+   "name": "Arden Heights-Rossville",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.22132,
+    40.54113,
+    -74.17185,
+    40.56538
+   ],
+   "buildings": 978,
+   "file": "b/SI0303.json"
+  },
+  "SI0304": {
+   "name": "Annadale-Huguenot-Prince's Bay-Woodrow",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.22672,
+    40.50254,
+    -74.15988,
+    40.55015
+   ],
+   "buildings": 1293,
+   "file": "b/SI0304.json"
+  },
+  "SI0305": {
+   "name": "Tottenville-Charleston",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.25559,
+    40.49613,
+    -74.2057,
+    40.55852
+   ],
+   "buildings": 848,
+   "file": "b/SI0305.json"
+  },
+  "SI0391": {
+   "name": "Freshkills Park (South)",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.21324,
+    40.55594,
+    -74.17758,
+    40.58017
+   ],
+   "buildings": 3,
+   "file": "b/SI0391.json"
+  },
+  "SI9561": {
+   "name": "Fort Wadsworth",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.06517,
+    40.59385,
+    -74.05223,
+    40.6079
+   ],
+   "buildings": 3,
+   "file": "b/SI9561.json"
+  },
+  "SI9591": {
+   "name": "Hoffman & Swinburne Islands",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.0549,
+    40.56532,
+    -74.04924,
+    40.58055
+   ],
+   "buildings": 0
+  },
+  "SI9592": {
+   "name": "Miller Field",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.10874,
+    40.56273,
+    -74.08469,
+    40.57401
+   ],
+   "buildings": 24,
+   "file": "b/SI9592.json"
+  },
+  "SI9593": {
+   "name": "Great Kills Park",
+   "borough": "Staten Island",
+   "bbox": [
+    -74.14061,
+    40.52928,
+    -74.11338,
+    40.5573
+   ],
+   "buildings": 7,
+   "file": "b/SI9593.json"
+  }
+ },
+ "bytes": {
+  "nta.geojson": 362079,
+  "buildings": 12146438
+ }
+}

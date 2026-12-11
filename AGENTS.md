@@ -163,6 +163,9 @@ none of them).
   (`tokens.css` colours and type, `site-header.js` + `site-header.css` the header of every page, `style.css` the map pages, `sources.css`, `util.js`, `sources.js` + `views/` the map viewer used by Hail
   evidence and Texas data), `layers.json` (registry), `sources.json` (hand-written catalogue);
   `site/next/index.html` only forwards old links
+- `site/citywide/` — "NYC citywide flood": the city map (neighbourhood layers, buildings and flood maps at street
+  zoom); data from `python -m flood_lab.page_citywide` (`just flood-citywide-page`, needs a built release),
+  smoke test `tools/smoke-citywide.mjs`. The my-building page stays at `site/flood/mine/` and belongs to this project
 - `site/flood/analyse/` — the flood project's Analyse page (pick an asset, enter a value, read loss and break-even);
   data from `python -m flood_lab.page_analyse` (`just flood-analyse`), smoke test `tools/smoke-analyse.mjs`
 - `src/crc_lab/risk_layer.py` — the Risk tab's data files (plants with measures and class breaks, report

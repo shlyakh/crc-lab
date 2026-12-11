@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC citywide flood: map (draft)</title>
+<meta name="description" content="Draft. Rain flood loss a year, buildings in mapped flood areas and the break-even of basement fill for every New York City neighbourhood, with the City's flood maps and every building at street zoom.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="citywide.css">
+<link rel="stylesheet" href="../shared/site-header.css">
+</head>
+<body>
+<!-- Every number on this page comes from data/meta.json, data/nta.geojson and data/b/<nta>.json
+     (python -m flood_lab.page_citywide, from the release table flood-nyc-v0.1); none is typed here.
+     The page computes nothing but class breaks for colouring (quintiles of the neighbourhood values shown)
+     and the sums of the borough figures in the list. Flood map tiles at street zoom are those of the
+     my-building page (../flood/data/mine/map/, python -m flood_lab.page_mine_map). -->
+<header class="top" data-project="citywide">
+  <div class="top-right"><span class="draft-badge">Draft</span></div>
+</header>
+<script src="../shared/site-header.js"></script>
+<p class="draft-note" id="draft-note">Draft, first build: a screening estimate from public data for every building in a mapped rain or storm-tide area of New York City. Not a quote, an appraisal or insurance advice.</p>
+
+<section class="band">
+  <div>
+    <h1>Where in New York does flooding cost buildings most?</h1>
+    <p class="q" id="lede">Loading…</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<main>
+  <aside class="pane left" aria-label="Map layers and neighbourhoods">
+    <div class="sec">
+      <p class="lab">Colour neighbourhoods by</p>
+      <div class="seg" id="metric" role="group" aria-label="Neighbourhood figure"></div>
+      <div class="opts" id="rain-opts">
+        <div class="seg small" id="range" role="group" aria-label="Damage range"></div>
+        <div class="seg small" id="freq" role="group" aria-label="Rain frequencies"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <p class="lab">Show at street zoom</p>
+      <label class="chk"><input type="checkbox" id="show-b" checked> Buildings, coloured like the map</label>
+      <label class="chk"><input type="checkbox" id="show-rain" checked> City stormwater flood map, moderate storm</label>
+      <label class="chk"><input type="checkbox" id="show-fema" checked> FEMA preliminary 1% and 0.2% areas</label>
+      <p class="hint" id="zoom-hint">Zoom in on a neighbourhood to see them.</p>
+    </div>
+    <div class="sec" style="padding-bottom: 6px"><p class="lab" id="rank-title">Neighbourhoods</p></div>
+    <ol class="rank" id="rank"></ol>
+    <div class="foot" id="foot"></div>
+  </aside>
+
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="Map of New York City neighbourhoods coloured by the figure chosen on the left"></div>
+    <div class="legend" id="legend"></div>
+    <p class="map-msg" id="map-msg" role="status"></p>
+  </div>
+
+  <aside class="pane right" aria-label="Neighbourhood or building" id="detail"></aside>
+</main>
+<script src="citywide.js"></script>
+</body>
+</html>

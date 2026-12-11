@@ -20,12 +20,19 @@
       id: "flood", name: "Brooklyn flood", href: "flood/",
       pages: [
         { name: "Analyse", href: "flood/analyse/" },
-        { name: "My building", href: "flood/mine/" },
         { name: "Loss", href: "flood/" },
         { name: "Triggers", href: "flood/triggers/" },
         { name: "Test gallery", href: "flood/tests/" },
         { name: "About", href: "flood/about/" },
         { name: "Requirements", href: "https://github.com/shlyakh/crc-lab/blob/main/docs/flood/requirements.md" },
+      ],
+    },
+    {
+      id: "citywide", name: "NYC citywide flood", href: "citywide/",
+      pages: [
+        { name: "City map", href: "citywide/" },
+        { name: "My building", href: "flood/mine/" },
+        { name: "Building table", href: "https://github.com/shlyakh/crc-lab/releases/tag/flood-nyc-v0.1" },
       ],
     },
   ];

@@ -302,6 +302,43 @@ def mine_faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
+CITYWIDE_FILES = (
+    "index.html",
+    "citywide.js",
+    "citywide.css",
+    "data/meta.json",
+    "data/nta.geojson",
+)
+
+
+def citywide_faults(root: Path = paths.ROOT) -> list[str]:
+    """The citywide map page: its files exist, every building file ``meta.json`` names is there and
+    no other, and the neighbourhood counts add up to the release's building count."""
+    site = root / "site" / "citywide"
+    found = [
+        f"missing: site/citywide/{name}" for name in CITYWIDE_FILES if not (site / name).is_file()
+    ]
+    if found:
+        return found
+    meta = json.loads((site / "data" / "meta.json").read_text(encoding="utf-8"))
+    geo = json.loads((site / "data" / "nta.geojson").read_text(encoding="utf-8"))
+    listed = {n["file"] for n in meta["ntas"].values() if "file" in n}
+    present = {f"b/{f.name}" for f in (site / "data" / "b").glob("*.json")}
+    found += [f"missing: site/citywide/data/{n}" for n in sorted(listed - present)]
+    found += [f"not in meta.json: site/citywide/data/{n}" for n in sorted(present - listed)]
+    codes = {f["properties"]["nta"] for f in geo["features"]}
+    if codes != set(meta["ntas"]):
+        found.append("site/citywide/data/: nta.geojson and meta.json list different neighbourhoods")
+    in_ntas = sum(f["properties"]["buildings"] for f in geo["features"])
+    if in_ntas + meta["counts"]["nta_missing"] != meta["counts"]["buildings"]:
+        found.append(
+            f"site/citywide/data/nta.geojson: {in_ntas} buildings in neighbourhoods + "
+            f"{meta['counts']['nta_missing']} without one != "
+            f"{meta['counts']['buildings']} in the release"
+        )
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
@@ -309,6 +346,7 @@ def main(root: Path = paths.ROOT) -> int:
     found += page_about.faults(root) if not found else []
     found += analyse_faults(root) if not found else []
     found += mine_faults(root) if not found else []
+    found += citywide_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -326,6 +364,7 @@ def main(root: Path = paths.ROOT) -> int:
     print("Flood lab: Analyse page data current (site/flood/data/analyse/)")
     print("Flood lab: Demo 2 page data current (site/flood/triggers/)")
     print("Flood lab: About page data and diagrams current (site/flood/about/)")
+    print("Flood lab: citywide map data complete and adds up (site/citywide/data/)")
     return 0
 
 

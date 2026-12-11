@@ -49,7 +49,7 @@ Every page has the same header. A page writes only this, right after `<body>`:
 <script src="<root>/shared/site-header.js"></script>
 ```
 
-- `data-project` is `hail`, `validation` or `flood`; leave it out on the landing page.
+- `data-project` is `hail`, `validation`, `flood` or `citywide`; leave it out on the landing page.
 - `site-header.js` adds the home link, the project switcher and the project's pages, and marks the current one. It
   computes relative links itself, so the same markup works at any depth and under any site root.
 - Projects and their pages are listed once, in `PROJECTS` at the top of `site-header.js`. A new page is added there,
@@ -83,7 +83,7 @@ The pattern, first built for Brooklyn flood (`site/flood/analyse/`) and the one 
 ## 5. Writing on the page
 
 - Plain words a client knows; say what a control does ("Show buildings", not "Toggle layer").
-- One name per project: "Texas hail risk", "Source validation", "Brooklyn flood".
+- One name per project: "Texas hail risk", "Source validation", "Brooklyn flood", "NYC citywide flood".
 - Section headings are real headings, not small uppercase labels. Uppercase labels are for field and column labels.
 - Explain a tag where it appears (a `title` on [P], [I], [S]), not only in a key on another page.
 
