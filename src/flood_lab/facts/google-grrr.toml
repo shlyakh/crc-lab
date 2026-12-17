@@ -1,0 +1,89 @@
+id = "google-grrr"
+title = "Google Runoff Reanalysis & Reforecast (GRRR), model_id_8583a5c2_v0: daily streamflow reanalysis and return periods at HydroBASINS outlets"
+publisher = "Google Research (Flood Forecasting)"
+checked_on = "2026-12-17"
+stage = "M7"
+level = "facts"
+second_reader_stage = ""
+used_for = ["FR-14"]
+known_biases = "A machine-learning hydrological model, not gauged flow; whether it represents Massingir or other reservoirs is not stated in what was read. Its floods on the lower Limpopo are four to ten times smaller than GloFAS v4.0 and GEOGLOWS v2 (2000 at Chókwè about 4,000 m³/s against a reported range of 9,214 to 19,967). Basins are HydroBASINS level-12 outlets, located through an outlet table that Google marks UNOFFICIAL. Ends 23 Dec 2023: no 2026 values. The method behind its published return periods is not stated in the notebook read."
+
+[[fact]]
+name = "identifier"
+claimed = "Google GRRR (requirements section 6)"
+observed = "gs://flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/: reanalysis/streamflow.zarr, return_periods.zarr, hybas_outlet_locations_UNOFFICIAL.zarr (zarr v2, consolidated metadata, blosc lz4)."
+outcome = "confirmed"
+source_url = "https://colab.research.google.com/drive/1FnXXSEQqU1TJhMPiNeWUTr9LnbJwZzMm"
+passage = "base_directory = 'gs://flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/'"
+note = "The notebook is linked from https://sites.research.google/gr/floodforecasting/resources/ ; read as its JSON through Google Drive's export address."
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "https://storage.googleapis.com/flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/<store>/<variable>/<chunk>, anonymous HTTPS; the notebook opens it with token='anon'."
+outcome = "confirmed"
+source_url = "https://storage.googleapis.com/flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reanalysis/streamflow.zarr/.zmetadata"
+passage = "streamflow/.zarray: shape [1031646, 16063], chunks [128, 11680], dtype <f4, compressor blosc lz4"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = "CC BY 4.0 [L] (M0)"
+observed = "CC BY 4.0, stated in the GRRR notebook."
+outcome = "confirmed"
+source_url = "https://colab.research.google.com/drive/1FnXXSEQqU1TJhMPiNeWUTr9LnbJwZzMm"
+passage = "The dataset is available under a CC-BY-4.0 license: https://creativecommons.org/licenses/by/4.0/"
+note = "The resources page itself names no licence for GRRR."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = ""
+observed = "streamflow (m³/s, float32) by gauge_id (hybas_<id>, sorted) and time (days since 1980-01-01, left-labelled daily means); return_period_<T> for T in 2, 5, 7, 10, 15, 20, 25, 50, 100, 200; outlet latitude and longitude."
+outcome = "confirmed"
+source_url = "https://colab.research.google.com/drive/1FnXXSEQqU1TJhMPiNeWUTr9LnbJwZzMm"
+passage = "The time T refers to the average daily streamflow at the outlet of the modeled basin (in the range [T, T+1d]"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "1,031,646 HydroBASINS basins; outlets within 3 km of Combomune and Chókwè, and 13.5 km east of Massingir dam, on the main stems."
+outcome = "confirmed"
+source_url = "https://storage.googleapis.com/flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/hybas_outlet_locations_UNOFFICIAL.zarr/.zmetadata"
+passage = "latitude/.zarray shape [1034083]"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = "1981 to 2025 or 1980 to 2023 on two Google pages (M0: differs)"
+observed = "1980-01-01 to 2023-12-23 in the reanalysis time array."
+outcome = "differs"
+source_url = "https://sites.research.google/gr/floodforecasting/resources/"
+passage = "Access global river discharge estimates from 1980 to 2023."
+note = "The resources page agrees with the data; the 1981 to 2025 page of M0 does not."
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "model_id_8583a5c2_v0 (the folder name); no release date stated."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "SHA-256 of each chunk file in the M7 record inputs."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""

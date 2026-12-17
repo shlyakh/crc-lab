@@ -1917,6 +1917,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 12,
+    "id": "m7",
+    "stage": "M7",
+    "title": "Mozambique: flow forcing, Massingir release cases and flow envelope (2000, 2013, 2026)",
+    "verdict": "fail"
+   },
+   {
     "checks": 22,
     "id": "v-plausibility",
     "stage": "B2a",
@@ -2211,6 +2218,32 @@
     "second_reader": null,
     "stage": "M6",
     "title": "Global Flood Database v1 (benchmark-only): event DFO 4023, Mozambique, 17 Jan to 4 Mar 2013"
+   },
+   {
+    "facts": {
+     "confirmed": 3,
+     "differs": 3,
+     "not applicable": 0,
+     "not checked": 2
+    },
+    "id": "glofas-v4-open-meteo",
+    "level": "facts checked",
+    "second_reader": null,
+    "stage": "M7",
+    "title": "GloFAS v4.0 daily river discharge as re-served by the Open-Meteo Flood API (Combomune, Elefantes below Massingir, Chókwè)"
+   },
+   {
+    "facts": {
+     "confirmed": 5,
+     "differs": 1,
+     "not applicable": 0,
+     "not checked": 2
+    },
+    "id": "google-grrr",
+    "level": "facts checked",
+    "second_reader": null,
+    "stage": "M7",
+    "title": "Google Runoff Reanalysis & Reforecast (GRRR), model_id_8583a5c2_v0: daily streamflow reanalysis and return periods at HydroBASINS outlets"
    },
    {
     "facts": {
