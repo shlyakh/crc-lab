@@ -462,6 +462,13 @@ flood-m7 *args:
     uv run --extra flood --extra radar --with matplotlib python -m flood_lab.checks.m7_flow_forcing {{args}}
     uv run python -m flood_lab.gallery
 
+# Mozambique M8 steps 1-3: SFINCS (Docker) on the M5 domain, driven by a synthetic wave only.
+# `plane` (solver test), `build --cell 200` (HydroMT-SFINCS in its own environment), `run --cell 200
+# --label <l> [--used]`, `analyse --cell 200 --label <l>`, `record` (record, figures, report MZ8a).
+# Every solver run is logged in $FLOOD_CACHE/mozambique/m8/runs.jsonl
+flood-m8 *args:
+    uv run --extra flood --with matplotlib python -m flood_lab.checks.m8_sfincs_build {{args}}
+
 # FABDEM as a local reference only (licence CC BY-NC-SA 4.0; never published): GLO-30, corrected terrain
 # and FABDEM in 0.25 x 0.25 degrees around Chókwè. Needs `just flood-m5` first and the archive in the
 # cache (`--fetch`, 841 MB); writes only to local/mozambique/fabdem/ of the main checkout
