@@ -449,12 +449,17 @@ flood-m6 *args:
     uv run --extra flood --with matplotlib --with opencv-python-headless==5.1.0.95 --with astropy==8.0.3 python -m flood_lab.checks.m6_truth_set {{args}}
     uv run python -m flood_lab.gallery
 
-# Mozambique M7: flow forcing at Combomune, below Massingir and at Chókwè from GloFAS v4.0 (Open-Meteo;
-# v5.0 needs an EWDS account), Google GRRR and GEOGLOWS v2 (M5's series); Massingir release cases for
-# January 2026 (hold-out); return levels per source; peaks beside reported values. `--fetch` first
-# (about 55 MB, mostly GRRR chunks)
+# GloFAS v5.0 from the Early Warning Data Store (needs ~/.cdsapirc): one request at a time, never
+# retried, logged under $FLOOD_CACHE/mozambique/m7/; held files are skipped (`--test`, `--all`, `--v4-2026`)
+flood-m7-ewds *args:
+    uv run python -m flood_lab.mozambique.ewds_fetch {{args}}
+
+# Mozambique M7: flow forcing at Combomune, below Massingir and at Chókwè from GloFAS v5.0 (EWDS GRIB
+# files fetched once by `flood-m7-ewds`), GloFAS v4.0 (Open-Meteo), Google GRRR and GEOGLOWS v2 (M5's
+# series); Massingir release cases for January 2026 (hold-out); return levels per source; peaks beside
+# reported values. `--fetch` first (about 55 MB, mostly GRRR chunks)
 flood-m7 *args:
-    uv run --extra flood --with matplotlib python -m flood_lab.checks.m7_flow_forcing {{args}}
+    uv run --extra flood --extra radar --with matplotlib python -m flood_lab.checks.m7_flow_forcing {{args}}
     uv run python -m flood_lab.gallery
 
 # FABDEM as a local reference only (licence CC BY-NC-SA 4.0; never published): GLO-30, corrected terrain

@@ -1917,7 +1917,7 @@
     "verdict": "pass"
    },
    {
-    "checks": 12,
+    "checks": 14,
     "id": "m7",
     "stage": "M7",
     "title": "Mozambique: flow forcing, Massingir release cases and flow envelope (2000, 2013, 2026)",
@@ -2231,6 +2231,19 @@
     "second_reader": null,
     "stage": "M7",
     "title": "GloFAS v4.0 daily river discharge as re-served by the Open-Meteo Flood API (Combomune, Elefantes below Massingir, Chókwè)"
+   },
+   {
+    "facts": {
+     "confirmed": 5,
+     "differs": 1,
+     "not applicable": 0,
+     "not checked": 2
+    },
+    "id": "glofas-v5-ewds",
+    "level": "facts checked",
+    "second_reader": null,
+    "stage": "M7",
+    "title": "GloFAS v5.0 historical daily river discharge from the CEMS Early Warning Data Store (Combomune, Elefantes below Massingir, Chókwè)"
    },
    {
     "facts": {

@@ -55,9 +55,10 @@ ANCHORS = (
     Anchor(
         _t(14),
         8000.0,
-        "L",
-        "about 8,000 m³/s on 14 Jan, six gates open (ARA-Sul division director via Rádio "
-        f"Moçambique, 15 Jan 2026; lead in {REPORT}, not opened at source)",
+        "S",
+        "8,000 m³/s on Wednesday 14 Jan, reservoir 91 % full, six gates (ARA-Sul via Rádio "
+        "Moçambique, 15 Jan 2026: 'forçando descargas de oito mil metros cúbicos por segundo'; "
+        "checked at source in docs/research/mozambique-m7-research-checked.md R1-26)",
     ),
     Anchor(
         _t(16, 0),

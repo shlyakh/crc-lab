@@ -90,3 +90,10 @@ fallback stopped it), which source's return levels drive FR-21, and Q13.
 >
 > Rules: every statement comes with the URL of the page or document where it is written and a short quote (at
 > most 25 words). Say plainly when something is not found.
+
+Partly answered on 18 Dec 2026 from the EWDS dataset pages, read with the owner's account (data card
+`glofas-v5-ewds`): question 1 in part (v5.0 consolidated runs from 1980-01-01 to 2026-09-30, so January 2026
+is covered; v4.0 consolidated is still offered to 2026-09-30; the date v5.0 replaced v4.0 operationally was
+not read) and question 3 in part (the CEMS-FLOODS terms allow distribution and adaptation with the notice
+"Contains modified Copernicus Emergency Management Service information [Year]"). Questions 2, 4 and 5 stay
+open; the dataset pages read do not name Massingir or a reservoir list.

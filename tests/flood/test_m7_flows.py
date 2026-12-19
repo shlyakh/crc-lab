@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 
 from flood_lab import net, paths
+from flood_lab.mozambique import ewds_fetch as ef
 from flood_lab.mozambique import flows as fl
 from flood_lab.mozambique import holdout as ho
 from flood_lab.mozambique import m7_fetch as mf
@@ -228,6 +229,87 @@ def test_non_holdout_flow_modules_name_no_2026() -> None:
     for name in ("flows.py", "m7_fetch.py"):
         text = (paths.ROOT / "src" / "flood_lab" / "mozambique" / name).read_text("utf-8")
         assert "2026-01" not in text  # no 2026 event dates outside the hold-out modules
+
+
+# ---------------------------------------------------------------------------- EWDS requests
+def _fields(body: dict) -> int:
+    """Days a request asks for: one field per day (the EWDS costing endpoint, 18 Dec 2026)."""
+    n = 0
+    for y in body["year"]:
+        for m in body["month"]:
+            for d in body["day"]:
+                try:
+                    date(int(y), int(m), int(d))
+                except ValueError:
+                    continue
+                n += 1
+    return n
+
+
+def test_ewds_requests_use_only_the_published_values_and_stay_under_500_fields() -> None:
+    bodies = [ef.request(y) for y in ef.plan()] + [ef.request_v4_2026()]
+    for body in bodies:
+        assert body["hydrological_model"] == ["lisflood"]
+        assert body["product_type"] == ["consolidated"]
+        assert body["timespan"] == ["time_mean"]
+        assert body["variable"] == ["average_river_discharge_in_the_last_24_hours"]
+        assert body["system_version"][0] in ("version_4_0", "version_5_0")
+        n, w, s, e = body["area"]
+        assert n > s and e > w
+        assert _fields(body) <= 500
+    assert ef.request_v4_2026()["system_version"] == ["version_4_0"]
+    assert len(ef.plan()) + 1 <= ef.CAP
+
+
+def test_ewds_plan_covers_every_wet_season_once() -> None:
+    years = [int(y) for pair in ef.PAIRS for y in pair]
+    assert years == list(range(1980, 2026))
+    assert set(ef.SEASON_MONTHS) == {"10", "11", "12", "01", "02", "03", "04"}
+    # Combomune, below Massingir and Chókwè lie inside the box
+    n, w, s, e = ef.AREA
+    for lat, lon in ((-23.50, 32.47), (-23.91, 32.16), (-24.52, 33.00)):
+        assert s < lat < n and w < lon < e
+
+
+def test_ewds_files_with_the_last_year_sit_under_the_holdout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("FLOOD_CACHE", str(tmp_path))
+    assert ho.is_holdout(ef.target(ef.TEST))
+    assert ho.is_holdout(ef.target(ef.V4_2026, "version_4_0"))
+    assert not ho.is_holdout(ef.target(ef.PAIRS[10]))
+    for f in (ef.target(ef.TEST), ef.target(ef.PAIRS[0])):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"")
+    assert ef.files() == [ef.target(ef.PAIRS[0])]
+    assert len(ef.files(held_out=True)) == 2
+
+
+def test_ewds_fetch_submits_once_and_never_retries(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import sys
+    import types
+
+    monkeypatch.setenv("FLOOD_CACHE", str(tmp_path))
+    seen: dict = {}
+
+    class Failing:
+        def __init__(self, **kw: object) -> None:
+            seen["kw"] = kw
+
+        def retrieve(self, name: str, body: dict) -> None:
+            seen["calls"] = seen.get("calls", 0) + 1
+            raise RuntimeError("403 User is disabled")
+
+    monkeypatch.setitem(sys.modules, "cdsapi", types.SimpleNamespace(Client=Failing))
+    with pytest.raises(RuntimeError, match="User is disabled"):
+        ef.main(["--all"])
+    assert seen["calls"] == 1
+    assert seen["kw"]["retry_max"] == 1 and seen["kw"]["delete"] is False
+    log = [json.loads(x) for x in ef.log_path().read_text("utf-8").splitlines()]
+    assert [x["event"] for x in log] == ["submit_error"]
+    assert "key" not in json.dumps(log).lower()
 
 
 # ---------------------------------------------------------------------------- network (opt-in)

@@ -1,23 +1,25 @@
 """M7 check: flow forcing, Massingir release cases and the flow envelope at Chókwè.
 
-    uv run --extra flood --with matplotlib python -m flood_lab.checks.m7_flow_forcing [--fetch]
+    uv run --extra flood --extra radar --with matplotlib \
+        python -m flood_lab.checks.m7_flow_forcing [--fetch]
 
 Mozambique stage M7 (docs/flood/mozambique_implementation_plan.md; requirements FR-13, FR-14,
 FR-21, section 6, Q13).
 
 1. GloFAS daily flow at Combomune, on the Elefantes below Massingir and below the confluence
-   (Chókwè), for the 2000 and 2013 windows. GloFAS v5.0 needs an Early Warning Data Store account
-   (``m7_fetch.EWDS_STATUS``) and is not extracted; GloFAS v4.0 is read through the Open-Meteo
-   Flood API, which serves it without an account (``m7_fetch``), and is labelled so everywhere.
-2. January 2026 from GloFAS v4.0 (Open-Meteo serves only the day-one operational forecast for
-   2026, not the reanalysis) and from GEOGLOWS v2; v5.0 blocked as in step 1 (Q13 stays open).
+   (Chókwè), for the 2000 and 2013 windows. GloFAS v5.0 is read from the GRIB files the Early
+   Warning Data Store returned (``ewds_fetch``; the cube is never fetched here); GloFAS v4.0
+   through the Open-Meteo Flood API (``m7_fetch``), labelled so everywhere.
+2. January 2026 from GloFAS v5.0 and v4.0 reanalyses (v4.0 from EWDS when held, else
+   Open-Meteo's day-one forecast, labelled) and from GEOGLOWS v2. Q13 stays open.
 3. The three Massingir release cases and the optional 15,000 m³/s case (``release_2026``).
 4. Google GRRR (public bucket, CC BY 4.0) and GEOGLOWS v2 (M5's series) at the same points.
 5. Return levels per source and point: GEV (and Gumbel beside it) through crc-framework with 90%
    bootstrap intervals (``risk.flow_frequency``), on the full record and on the common water
    years of all three sources; GRRR's own published return periods beside the lab's fit.
 6. Peaks and dates beside reported values per event; the 2026 combined-flow check of section 6.
-7. Return-period inflow pairs for FR-21 (from GloFAS v5.0: blocked; v4.0 shown, not adopted).
+7. Return-period inflow pairs for FR-21: not defined; GloFAS v5.0 and v4.0 levels shown, not
+   adopted (the owner decides).
 8. Gauge series requested in M0: not arrived; not judged.
 
 Every 2026 output lies under ``holdout_2026`` and this module is a hold-out module (FR-16).
@@ -47,6 +49,7 @@ import numpy as np
 
 from flood_lab import net, paths
 from flood_lab.mozambique import domain as dm
+from flood_lab.mozambique import ewds_fetch as ef
 from flood_lab.mozambique import flows as fl
 from flood_lab.mozambique import holdout as ho
 from flood_lab.mozambique import m5_fetch
@@ -116,7 +119,10 @@ POINTS = (
         "context: modelled combined flow at Chókwè, where the reported values are",
     ),
 )
-SOURCES = ("glofas_v4", "grrr", "geoglows")
+SOURCES = ("glofas_v5", "glofas_v4", "grrr", "geoglows")
+#: sources with values in January 2026
+SOURCES_2026 = ("glofas_v5", "glofas_v4", "geoglows")
+GLOFAS = ("glofas_v5", "glofas_v4")
 SOURCE_LABEL = {
     "glofas_v4": "GloFAS v4.0 (via Open-Meteo)",
     "glofas_v5": "GloFAS v5.0 (EWDS)",
@@ -124,13 +130,21 @@ SOURCE_LABEL = {
     "geoglows": "GEOGLOWS v2 retrospective",
 }
 SOURCE_TAG = {
-    "glofas_v4": "reanalysis, GloFAS v4.0 consolidated (2026: v4.0 day-one forecast)",
+    "glofas_v5": "reanalysis, GloFAS v5.0 consolidated (EWDS cems-glofas-historical), Oct to "
+    "Apr only",
+    "glofas_v4": "reanalysis, GloFAS v4.0 consolidated (Open-Meteo copy to May 2025; Oct 2025 "
+    "to Apr 2026 from EWDS cems-glofas-historical when held, else Open-Meteo's day-one "
+    "forecast, labelled)",
     "grrr": "reanalysis, GRRR model_id_8583a5c2_v0",
     "geoglows": "reanalysis (retrospective simulation), GEOGLOWS v2 REST 2.3.0",
 }
 GLOFAS_START = "1997-01-01"
 GLOFAS_END = "2025-12-31"
 GLOFAS_2026 = ("2025-12-01", "2026-02-28")
+#: GloFAS v5.0 days from this day on are used only for the 2026 window (hold-out, FR-16)
+V5_RECORD_END = date(2025, 10, 1)
+#: the last water year in any return-level fit: water year 2026 holds the hold-out flood (FR-16)
+LAST_WATER_YEAR = 2025
 #: water years shared by the three sources (GloFAS via Open-Meteo from Jan 1997, GRRR to Dec 2023)
 COMMON = (1998, 2023)
 WINDOW_2026 = (date(2025, 12, 15), date(2026, 2, 28))
@@ -142,21 +156,55 @@ FR21_PERIODS = (10, 20, 50, 100)
 #: largest among the candidates; the nearest such one is taken
 MAIN_STEM_SHARE = 0.9
 
+M7_CHECKED = (
+    "docs/research/mozambique-m7-research-checked.md (commit 832185d on branch "
+    "docs/mozambique-m7-research)"
+)
+
 #: reported values beside the modelled peaks (plan step 6). "checked" = read at source.
 REPORTED: tuple[dict[str, Any], ...] = (
     {
         "event": "2000",
         "point": "elefantes",
-        "what": "peak flow at Massingir dam, February 2000",
+        "what": "peak flow 'au droit du barrage', February 2000: most likely the INFLOW to "
+        "Massingir (the reservoir was low and ungated and damped the flood); no 2000 outflow is "
+        "published",
         "value_m3s": 15800.0,
         "low_m3s": None,
         "high_m3s": None,
         "date": None,
-        "status": "checked at source",
-        "use": "fallback comparison (magnitude only; no date stated)",
+        "status": "checked at source (inflow inferred)",
+        "use": "fallback comparison, labelled as against the inflow (magnitude only; no date "
+        "stated)",
         "source": "CFBR paper (Del Rey, Munguambe, Moquet): 'Un débit de pointe de 15 800 m3/s "
-        "fut relevé au droit du barrage' (docs/research/mozambique-massingir-releases-checked.md "
-        "item 9)",
+        f"fut relevé au droit du barrage'; {M7_CHECKED} R1-12, R1-13",
+    },
+    {
+        "event": "2013",
+        "point": "elefantes",
+        "what": "Massingir daily mean OUTFLOW 1,200 m³/s on 22 Jan and 1,270 m³/s on 23 Jan "
+        "2013 (not necessarily the peak); press figures of 3,000 to 3,500 are contradicted",
+        "value_m3s": None,
+        "low_m3s": None,
+        "high_m3s": None,
+        "date": "2013-01-23",
+        "status": "checked at source; daily means, not a peak",
+        "use": "comparison on the same days (Elefantes table), not the fallback",
+        "source": f"DNA, Boletim Hidrológico Nacional no. 038, 23 Jan 2013; {M7_CHECKED} R2-16, "
+        "R1-19, R1-20",
+    },
+    {
+        "event": "2026",
+        "point": "elefantes",
+        "what": "Massingir release 8,000 m³/s on Wed 14 Jan 2026, six gates (a release on the "
+        "rise, not the peak)",
+        "value_m3s": None,
+        "low_m3s": None,
+        "high_m3s": None,
+        "date": "2026-01-14",
+        "status": "checked at source",
+        "use": "release-case anchor; comparison on the same day (Elefantes table)",
+        "source": f"ARA-Sul via Rádio Moçambique, 15 Jan 2026; {M7_CHECKED} R1-26",
     },
     {
         "event": "2000",
@@ -225,6 +273,35 @@ REPORTED: tuple[dict[str, Any], ...] = (
         "source": "docs/research/mozambique-massingir-releases-checked.md item 5",
     },
 )
+#: Massingir values on given days (m³/s), compared with each source's flow on the same day
+ELEFANTES_DAYS: tuple[tuple[str, date, float, str], ...] = (
+    ("2013", date(2013, 1, 22), 1200.0, "daily mean outflow (DNA bulletin 038)"),
+    ("2013", date(2013, 1, 23), 1270.0, "daily mean outflow (DNA bulletin 038)"),
+    ("2026", date(2026, 1, 14), 8000.0, "release (ARA-Sul via Rádio Moçambique)"),
+)
+#: IWMI basin report (2022), Table 4.4 p. 59, from Aurecon (2013a): mean annual maximum and the
+#: 20-, 50- and 100-year floods (m³/s); compared with each source's annual maxima and GEV levels
+IWMI_T44: dict[str, dict[str, Any]] = {
+    "combomune": {"site": "E33 (Combomune)", "mean": 1730.0, 20: 5882.0, 50: 9325.0, 100: 12889.0},
+    "elefantes": {
+        "site": "Lower Olifants (place not stated in the table)",
+        "mean": 960.0,
+        20: 3456.0,
+        50: 6432.0,
+        100: 9888.0,
+    },
+    "chokwe": {"site": "E35 (Chókwè)", "mean": 1952.0, 20: 6637.0, 50: 10521.0, 100: 14542.0},
+}
+IWMI_SOURCE = (
+    "IWMI, E-flows for the Limpopo River Basin: basin report (2022, doi 10.5337/2022.217), "
+    f"Table 4.4 p. 59, from Aurecon (2013a); {M7_CHECKED} R2-4"
+)
+#: Combomune peak of 1988 (water year 1988)
+COMBOMUNE_1988 = {
+    "value_m3s": 3363.0,
+    "day": "1988-02-29",
+    "source": f"Dgedge (2022), MedCrave MOJES, 1988 paragraph; {M7_CHECKED} R2-8",
+}
 #: the 5-year flood at E-35 (Chókwè), compared with the fitted 5-year flow below the confluence
 E35_Q5 = {
     "value_m3s": 3639.0,
@@ -246,7 +323,7 @@ def _input(path: Path, url: str = "") -> Input:
 
 
 # ---------------------------------------------------------------------------- extraction
-def glofas(point: FlowPoint, live: bool) -> dict[str, Any]:
+def glofas(point: FlowPoint, live: bool, v4_cube: Any = None) -> dict[str, Any]:
     cells = mf.glofas_cells(point.key, point.lon, point.lat, live=live, east_of=point.east_of)
     cell = main_stem(cells, "mean_m3s")
     path, days, q = mf.glofas_series(
@@ -261,13 +338,22 @@ def glofas(point: FlowPoint, live: bool) -> dict[str, Any]:
     s = fl.series(days, q)
     ok = np.isfinite(s.flows)
     s = fl.Series(tuple(d for d, k in zip(s.days, ok, strict=True) if k), s.flows[ok])
-    p26, d26, q26 = mf.glofas_series(
-        cell["lat"], cell["lon"], "forecast_v4", *GLOFAS_2026, live=live, held_out=True
-    )
+    files = [path, mf.folder() / "glofas_v4" / f"cells_{point.key}.json"]
+    if v4_cube is not None:
+        s26 = cube_series(v4_cube, cell["lat"], cell["lon"])
+        files += cube_files("version_4_0")
+        model_2026 = "consolidated v4.0 from EWDS cems-glofas-historical (Oct 2025 to Apr 2026)"
+    else:
+        p26, d26, q26 = mf.glofas_series(
+            cell["lat"], cell["lon"], "forecast_v4", *GLOFAS_2026, live=live, held_out=True
+        )
+        s26 = fl.series(d26, q26)
+        files.append(p26)
+        model_2026 = "forecast_v4 via Open-Meteo (day-one forecasts; no reanalysis held)"
     return {
         "series": s,
-        "series_2026": fl.series(d26, q26),
-        "files": [path, mf.folder() / "glofas_v4" / f"cells_{point.key}.json", p26],
+        "series_2026": s26,
+        "files": files,
         "site": {
             "cell_lat": cell["lat"],
             "cell_lon": cell["lon"],
@@ -277,7 +363,72 @@ def glofas(point: FlowPoint, live: bool) -> dict[str, Any]:
             "largest_mean_m3s_2000": round(cells[0]["mean_m3s"], 1),
             "rule": f"of the 7 x 7 cells around the point, the nearest whose mean 2000 flow is at "
             f"least {MAIN_STEM_SHARE:.0%} of the largest (the main stem)",
-            "model": "consolidated_v4 (reanalysis), forecast_v4 for 2026",
+            "model": f"consolidated_v4 via Open-Meteo to May 2025; 2026: {model_2026}",
+        },
+    }
+
+
+def cube_files(version: str) -> list[Path]:
+    return ef.files(version, held_out=True)
+
+
+def cube_series(cube: Any, lat: float, lon: float) -> fl.Series:
+    days, lats, lons, q = cube
+    i = int(np.argmin(np.abs(lats - lat)))
+    j = int(np.argmin(np.abs(lons - lon)))
+    if abs(lats[i] - lat) > 0.01 or abs(lons[j] - lon) > 0.01:
+        raise ValueError(f"cell {lat}, {lon} not on the EWDS grid")
+    return fl.series(days, [float(x) for x in q[:, i, j]])
+
+
+def glofas_v5(point: FlowPoint, cube: Any) -> dict[str, Any]:
+    """The v5.0 cell: the same rule as v4.0, on the v5.0 grid and its 2000 flows."""
+    days, lats, lons, q = cube
+    i0 = int(np.argmin(np.abs(lats - point.lat)))
+    j0 = int(np.argmin(np.abs(lons - point.lon)))
+    in_2000 = np.array([d.year == mf.CELL_RANK_YEAR for d in days])
+    cells = []
+    h = mf.CELL_HALF_WIDTH
+    for i in range(max(i0 - h, 0), min(i0 + h + 1, len(lats))):
+        for j in range(max(j0 - h, 0), min(j0 + h + 1, len(lons))):
+            lat, lon = float(lats[i]), float(lons[j])
+            if point.east_of is not None and lon <= point.east_of:
+                continue
+            col = q[in_2000, i, j]
+            if not np.isfinite(col).any():
+                continue
+            cells.append(
+                {
+                    "lat": round(lat, 4),
+                    "lon": round(lon, 4),
+                    "mean_m3s": float(np.nanmean(col)),
+                    "km_from_point": mf._km(point.lat, point.lon, lat, lon),
+                }
+            )
+    cells.sort(key=lambda c: -c["mean_m3s"])
+    cell = main_stem(cells, "mean_m3s")
+    s26 = cube_series(cube, cell["lat"], cell["lon"])
+    ok = np.isfinite(s26.flows)
+    s26 = fl.Series(tuple(d for d, k in zip(s26.days, ok, strict=True) if k), s26.flows[ok])
+    # the record for return levels ends with water year 2025; 2026 is held out (FR-16)
+    keep = np.array([d < V5_RECORD_END for d in s26.days])
+    s = fl.Series(tuple(d for d, k in zip(s26.days, keep, strict=True) if k), s26.flows[keep])
+    return {
+        "series": s,
+        "series_2026": s26,
+        "files": cube_files("version_5_0"),
+        "site": {
+            "cell_lat": cell["lat"],
+            "cell_lon": cell["lon"],
+            "km_from_point": cell["km_from_point"],
+            "cell_mean_m3s_2000": round(cell["mean_m3s"], 1),
+            "candidates": len(cells),
+            "largest_mean_m3s_2000": round(cells[0]["mean_m3s"], 1),
+            "rule": f"of the 7 x 7 cells around the point, the nearest whose mean flow over the "
+            f"held days of 2000 (Jan to Apr, Oct to Dec) is at least {MAIN_STEM_SHARE:.0%} of the "
+            "largest",
+            "model": "version_5_0, lisflood, consolidated, time_mean (EWDS)",
+            "days_held": f"{days[0]} to {days[-1]}, October to April of each year",
         },
     }
 
@@ -389,7 +540,7 @@ def event_peaks(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[str
                 got = fl.peak(s, e.window_start, e.window_end)
                 rows.append(_peak_row(ev, p.key, src, got, (e.peak_first, e.peak_last)))
     for p in POINTS:
-        for src in ("glofas_v4", "geoglows"):
+        for src in SOURCES_2026:
             s = extracts[p.key][src].get("series_2026") or extracts[p.key][src]["series"]
             got = fl.peak(s, *WINDOW_2026)
             rows.append(_peak_row("2026", p.key, src, got, PEAK_2026))
@@ -415,11 +566,92 @@ def _peak_row(ev: str, point: str, src: str, got: Any, window: tuple[date, date]
     return row
 
 
+def flow_on(s: fl.Series, day: date) -> float | None:
+    try:
+        v = float(s.flows[s.days.index(day)])
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
+
+
+def elefantes_days(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Each source's Elefantes flow on the days a Massingir value is checked (ELEFANTES_DAYS)."""
+    rows = []
+    for ev, day, value, what in ELEFANTES_DAYS:
+        for src in SOURCES:
+            ex = extracts["elefantes"][src]
+            s = (ex.get("series_2026") or ex["series"]) if ev == "2026" else ex["series"]
+            q = flow_on(s, day)
+            rows.append(
+                {
+                    "event": ev,
+                    "day": str(day),
+                    "reported_m3s": value,
+                    "reported_what": what,
+                    "source": src,
+                    "modelled_m3s": None if q is None else round(q, 1),
+                    "ratio": None if q is None else round(q / value, 2),
+                    "within_factor_2": None if q is None else 0.5 <= q / value <= 2.0,
+                }
+            )
+    return rows
+
+
+def iwmi_beside(levels: dict[str, Any]) -> dict[str, Any]:
+    """Each source's mean annual maximum and GEV 20-, 50- and 100-year flows beside IWMI T4.4."""
+    out: dict[str, Any] = {}
+    for p, ref in IWMI_T44.items():
+        out[p] = {
+            "site": ref["site"],
+            "reported": {str(k): v for k, v in ref.items() if k != "site"},
+        }
+        for src in SOURCES:
+            v = levels[p][src]
+            mx = [q for q, _ in v["maxima"].values()]
+            g = v["full"]["gev"]
+            row: dict[str, Any] = {
+                "years": v["full"]["years"],
+                "mean_annual_max_m3s": round(float(np.mean(mx)), 1) if mx else None,
+                "mean_ratio": round(float(np.mean(mx)) / ref["mean"], 2) if mx else None,
+            }
+            for t in (20, 50, 100):
+                lv = (g.get("levels") or {}).get(str(t))
+                row[str(t)] = (
+                    None
+                    if lv is None
+                    else {
+                        "value": round(lv["value"], 1),
+                        "low": round(lv["low"], 1),
+                        "high": round(lv["high"], 1),
+                        "extrapolated": lv["extrapolated"],
+                        "ratio": round(lv["value"] / ref[t], 2),
+                    }
+                )
+            out[p][src] = row
+    return out
+
+
+def combomune_1988(levels: dict[str, Any]) -> dict[str, Any]:
+    out = {}
+    for src in SOURCES:
+        got = levels["combomune"][src]["maxima"].get(1988)
+        out[src] = (
+            None
+            if got is None
+            else {
+                "peak_m3s": round(got[0], 1),
+                "day": str(got[1]),
+                "ratio": round(got[0] / COMBOMUNE_1988["value_m3s"], 2),
+            }
+        )
+    return out
+
+
 def fallback(peaks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """GloFAS peaks against reported peak flows checked at source, and against the windows."""
     out = []
     for r in peaks:
-        if r["source"] != "glofas_v4" or r["peak_m3s"] is None:
+        if r["source"] not in GLOFAS or r["peak_m3s"] is None:
             continue
         reported = next(
             (
@@ -428,7 +660,7 @@ def fallback(peaks: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if x["event"] == r["event"]
                 and x["point"] == r["point"]
                 and x["value_m3s"] is not None
-                and x["status"] == "checked at source"
+                and x["status"].startswith("checked at source")
             ),
             None,
         )
@@ -445,12 +677,18 @@ def fallback(peaks: list[dict[str, Any]]) -> list[dict[str, Any]]:
             {
                 "event": r["event"],
                 "point": r["point"],
+                "version": r["source"],
                 "glofas_peak_m3s": r["peak_m3s"],
                 "glofas_peak_day": r["peak_day"],
                 "reported_m3s": reported["value_m3s"] if reported else None,
                 **c,
                 "stop": bool(c["factor_flag"] or c["days_flag"]),
                 "timing_note": "" if timing_applies else "no reported date on the Elefantes",
+                "reported_is": "inflow to Massingir (most likely)"
+                if r["point"] == "elefantes" and reported
+                else "flow at the point"
+                if reported
+                else "",
             }
         )
     return out
@@ -458,7 +696,7 @@ def fallback(peaks: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def combined_2026(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[str, Any]]:
     rows = []
-    for src in ("glofas_v4", "geoglows"):
+    for src in SOURCES_2026:
         s = extracts["combomune"][src].get("series_2026") or extracts["combomune"][src]["series"]
         got = fl.peak(s, *PEAK_2026)
         if got is None:
@@ -491,7 +729,7 @@ def combined_2026(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[s
 def modelled_chokwe_2026(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[str, Any]]:
     """Each source's own combined flow below the confluence on 15 to 16 Jan, against the range."""
     rows = []
-    for src in ("glofas_v4", "geoglows"):
+    for src in SOURCES_2026:
         s = extracts["chokwe"][src].get("series_2026") or extracts["chokwe"][src]["series"]
         got = fl.peak(s, *PEAK_2026)
         if got is None:
@@ -503,12 +741,53 @@ def modelled_chokwe_2026(extracts: dict[str, dict[str, dict[str, Any]]]) -> list
                 "day": str(got[1]),
                 "inside_11000_22000": COMBINED_RANGE[0] <= got[0] <= COMBINED_RANGE[1],
                 "massingir_modelled": {
+                    "glofas_v5": "likely, not confirmed by name: Massingir meets every stated v5.0 "
+                    "reservoir criterion; its parameters come from v4.0 flows (checked note "
+                    "R1-8, R3-14, R3-15)",
                     "glofas_v4": "not stated in what was read",
                     "geoglows": "no (GEOGLOWS v2 runs no reservoirs)",
                 }[src],
             }
         )
     return rows
+
+
+def ewds_log_summary() -> dict[str, Any]:
+    path = ef.log_path()
+    if not path.exists():
+        return {"requests": 0}
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    done = [r for r in rows if r.get("event") == "downloaded"]
+    errors = [r for r in rows if r.get("event", "").endswith(("error", "failed"))]
+    return {
+        "requests": sum(1 for r in rows if r.get("event") == "submitted"),
+        "downloaded": len(done),
+        "errors": len(errors),
+        "queue_s_total": round(sum(r.get("queue_s") or 0 for r in done)),
+        "run_s_total": round(sum(r.get("run_s") or 0 for r in done)),
+        "wall_s_total": round(sum(r.get("wall_s") or 0 for r in done)),
+        "queue_s_max": round(max((r.get("queue_s") or 0 for r in done), default=0)),
+        "bytes_total": sum(r.get("bytes") or 0 for r in done),
+        "failed": [
+            {
+                "job": r.get("job"),
+                "at": r.get("at"),
+                "event": r.get("event"),
+                "years": next(
+                    (
+                        s.get("years")
+                        for s in rows
+                        if s.get("job") == r.get("job") and s.get("years")
+                    ),
+                    None,
+                ),
+            }
+            for r in errors
+        ],
+        "first": rows[0]["at"] if rows else None,
+        "last": rows[-1]["at"] if rows else None,
+        "log": "$FLOOD_CACHE/mozambique/m7/ewds_requests.log",
+    }
 
 
 # ---------------------------------------------------------------------------- outputs
@@ -598,7 +877,18 @@ def run_tests() -> dict[str, Any]:
 def _tokens() -> dict[str, str]:
     from flood_lab.page_mozambique import TOKENS, token_colours
 
-    names = ["--ink", "--ink-2", "--mute", "--rule", "--c1", "--c2", "--c3", "--c4", "--report"]
+    names = [
+        "--ink",
+        "--ink-2",
+        "--mute",
+        "--rule",
+        "--c0",
+        "--c1",
+        "--c2",
+        "--c3",
+        "--c4",
+        "--report",
+    ]
     return token_colours(TOKENS.read_text(encoding="utf-8"), names)
 
 
@@ -621,9 +911,14 @@ def figures(
     import matplotlib.pyplot as plt
 
     tk = _tokens()
-    colour = {"glofas_v4": tk["--c1"], "grrr": tk["--c4"], "geoglows": tk["--ink-2"]}
-    style = {"glofas_v4": "-", "grrr": "--", "geoglows": ":"}
-    marker = {"glofas_v4": "o", "grrr": "s", "geoglows": "^"}
+    colour = {
+        "glofas_v5": tk["--c3"],
+        "glofas_v4": tk["--c0"] if "--c0" in tk else tk["--c1"],
+        "grrr": tk["--c4"],
+        "geoglows": tk["--ink-2"],
+    }
+    style = {"glofas_v5": "-", "glofas_v4": "-.", "grrr": "--", "geoglows": ":"}
+    marker = {"glofas_v5": "D", "glofas_v4": "o", "grrr": "s", "geoglows": "^"}
     out = []
     for ev in ("2000", "2013", "2026"):
         if ev == "2026":
@@ -636,7 +931,7 @@ def figures(
         for ax, p in zip(axes, POINTS, strict=True):
             for src in SOURCES:
                 ex = extracts[p.key][src]
-                s = ex.get("series_2026") if ev == "2026" and src == "glofas_v4" else ex["series"]
+                s = (ex.get("series_2026") or ex["series"]) if ev == "2026" else ex["series"]
                 w = s.window(start, end)
                 if not w.days:
                     continue
@@ -737,11 +1032,44 @@ def parameters() -> list[Parameter]:
     P = Parameter
     out = [
         P(
+            "glofas_v5_request",
+            {
+                "dataset": ef.DATASET,
+                "system_version": "version_5_0",
+                "hydrological_model": "lisflood",
+                "product_type": "consolidated",
+                "timespan": "time_mean",
+                "variable": "average_river_discharge_in_the_last_24_hours",
+                "area_N_W_S_E": ef.AREA,
+                "months": ef.SEASON_MONTHS,
+                "years_per_request": 2,
+                "format": "grib, unarchived",
+            },
+            "S",
+            "values listed by the EWDS process description and constraints of "
+            "cems-glofas-historical (read 18 Dec 2026); cost limit 500 fields per request, one "
+            "field per day (costing endpoint)",
+        ),
+        P(
+            "glofas_v5_cell_rule",
+            f"nearest of the 7 x 7 cells whose mean flow over the held days of 2000 is at least "
+            f"{MAIN_STEM_SHARE:.0%} of the largest",
+            "I",
+            "the same rule as for v4.0, on the v5.0 grid: the v4.0 Combomune cell is off the main "
+            "stem in v5.0",
+        ),
+        P(
+            "glofas_v5_record_end",
+            str(V5_RECORD_END),
+            "I",
+            "return levels end with water year 2025; 2026 is held out (FR-16)",
+        ),
+        P(
             "glofas_v4_access",
             "Open-Meteo Flood API, models consolidated_v4 and forecast_v4",
             "I",
-            "the only GloFAS route open without an account (EWDS needs one); labelled on every "
-            "hydrograph",
+            "the v4.0 reanalysis without a long EWDS request plan (Open-Meteo's copy); labelled on "
+            "every hydrograph; 2026 from EWDS when held",
         ),
         P(
             "glofas_cell_rule",
@@ -775,6 +1103,13 @@ def parameters() -> list[Parameter]:
             "1 Oct to 30 Sep, labelled by its end year",
             "I",
             "one Limpopo wet season (Nov to Apr) per year",
+        ),
+        P(
+            "last_water_year",
+            LAST_WATER_YEAR,
+            "I",
+            "return levels end with water year 2025 for every source; water year 2026 holds the "
+            "hold-out flood (FR-16)",
         ),
         P(
             "season_complete",
@@ -872,9 +1207,23 @@ def build(args: argparse.Namespace) -> Record:
 
     extracts: dict[str, dict[str, dict[str, Any]]] = {}
     files: list[Path] = []
+    v5_cube = ef.read_cube("version_5_0", held_out=True)
+    v4_cube = ef.read_cube("version_4_0", held_out=True) if cube_files("version_4_0") else None
+    numbers["glofas_v5_held"] = {
+        "first_day": str(v5_cube[0][0]),
+        "last_day": str(v5_cube[0][-1]),
+        "days": len(v5_cube[0]),
+        "files": len(cube_files("version_5_0")),
+        "months": "October to April of each year (one request holds two seasons; 500 fields "
+        "per request)",
+        "dataset_coverage": "version_5_0 consolidated 1980-01-01 to 2026-09-30 (constraints file "
+        "read 18 Dec 2026); intermediate 2026-06-01 to 2026-12-15",
+    }
+    numbers["ewds_requests"] = ewds_log_summary()
     for p in POINTS:
         extracts[p.key] = {
-            "glofas_v4": glofas(p, live),
+            "glofas_v5": glofas_v5(p, v5_cube),
+            "glofas_v4": glofas(p, live, v4_cube),
             "grrr": grrr(p, live),
             "geoglows": geoglows(p, live),
         }
@@ -887,7 +1236,9 @@ def build(args: argparse.Namespace) -> Record:
         seen.add(f)
         inputs.append(_input(f))
     numbers["download_bytes"] = {
-        "glofas_v4": sum(f.stat().st_size for f in seen if "glofas_v4" in str(f)),
+        "glofas_v5_ewds": sum(f.stat().st_size for f in seen if "glofas_v5_" in f.name),
+        "glofas_v4_ewds": sum(f.stat().st_size for f in seen if "glofas_v4_consolidated" in f.name),
+        "glofas_v4_open_meteo": sum(f.stat().st_size for f in seen if "/glofas_v4/" in str(f)),
         "grrr": sum(f.stat().st_size for f in seen if "/grrr/" in str(f)),
         "geoglows_m5_cache": sum(f.stat().st_size for f in seen if "geoglows" in str(f)),
     }
@@ -920,7 +1271,11 @@ def build(args: argparse.Namespace) -> Record:
     for p in POINTS:
         levels[p.key] = {}
         for src in SOURCES:
-            mx = fl.annual_maxima(extracts[p.key][src]["series"])
+            mx = {
+                y: v
+                for y, v in fl.annual_maxima(extracts[p.key][src]["series"]).items()
+                if y <= LAST_WATER_YEAR
+            }
             full = fits(mx, None)
             common = fits(mx, COMMON)
             levels[p.key][src] = {
@@ -965,7 +1320,11 @@ def build(args: argparse.Namespace) -> Record:
         p.key: {k: round(v, 1) for k, v in extracts[p.key]["grrr"]["published_levels"].items()}
         for p in POINTS
     }
-    numbers["glofas_v5_thresholds"] = "blocked: " + mf.EWDS_STATUS
+    numbers["glofas_v5_thresholds"] = (
+        "not read in M7: Gumbel by L-moments on the 1980-2025 annual maxima of the ERA5-forced "
+        "reanalysis, no trend adjustment described; public files on the GloFAS Auxiliary Data "
+        f"page ({M7_CHECKED} R3-12, R3-13)"
+    )
     q5 = {
         src: levels["chokwe"][src]["full"]["gev"]["levels"]["5"]
         for src in SOURCES
@@ -990,6 +1349,10 @@ def build(args: argparse.Namespace) -> Record:
     fb = fallback(peaks)
     numbers["fallback"] = fb
     numbers["reported"] = list(REPORTED)
+    numbers["elefantes_days"] = elefantes_days(extracts)
+    numbers["iwmi_t44"] = iwmi_beside(levels)
+    numbers["iwmi_source"] = IWMI_SOURCE
+    numbers["combomune_1988"] = {**COMBOMUNE_1988, "by_source": combomune_1988(levels)}
     range_2000 = next(x for x in REPORTED if x["event"] == "2000" and x["low_m3s"])
     numbers["chokwe_2000_against_range"] = [
         {
@@ -1010,36 +1373,42 @@ def build(args: argparse.Namespace) -> Record:
     numbers["modelled_chokwe_2026"] = modelled_chokwe_2026(extracts)
 
     # step 7: FR-21 pairs
-    fr21 = {
-        "status": "not defined: FR-21 takes GloFAS v5.0 return levels, which are blocked "
-        "(EWDS account); the v4.0 levels below are shown, not adopted",
-        "v4_provisional": {},
+    fr21: dict[str, Any] = {
+        "status": "not defined: the owner decides the Elefantes approach and the pairs; the "
+        "GloFAS levels below are shown, not adopted",
+        "by_version": {},
     }
-    for p in ("combomune", "elefantes"):
-        g = levels[p]["glofas_v4"]["full"]["gev"]
-        stopped = any(x["point"] == p and x["stop"] for x in fb)
-        fr21["v4_provisional"][p] = {
-            "stopped_by_fallback": stopped,
-            "years": levels[p]["glofas_v4"]["full"]["years"],
-            "levels": {
-                str(t): {
-                    "flow_m3s": round(g["levels"][str(t)]["value"], 1),
-                    "low_m3s": round(g["levels"][str(t)]["low"], 1),
-                    "high_m3s": round(g["levels"][str(t)]["high"], 1),
-                    "extrapolated": g["levels"][str(t)]["extrapolated"],
+    for src in GLOFAS:
+        fr21["by_version"][src] = {}
+        for p in ("combomune", "elefantes"):
+            g = levels[p][src]["full"]["gev"]
+            fr21["by_version"][src][p] = {
+                "stopped_by_fallback": any(
+                    x["point"] == p and x["stop"] and x["version"] == src for x in fb
+                ),
+                "years": levels[p][src]["full"]["years"],
+                "levels": {
+                    str(t): {
+                        "flow_m3s": round(g["levels"][str(t)]["value"], 1),
+                        "low_m3s": round(g["levels"][str(t)]["low"], 1),
+                        "high_m3s": round(g["levels"][str(t)]["high"], 1),
+                        "extrapolated": g["levels"][str(t)]["extrapolated"],
+                    }
+                    for t in FR21_PERIODS
                 }
-                for t in FR21_PERIODS
+                if "levels" in g
+                else None,
             }
-            if "levels" in g
-            else None,
-        }
     numbers["fr21_pairs"] = fr21
     numbers["gauge_series"] = (
         "not arrived: the Mathe and Persson series and ARA-Sul/DNGRH data requested in M0 "
         "(Appendix A of docs/flood/mozambique_m0_inventory.md) are not in the repository or "
         "local/ on 17 Dec 2026"
     )
-    numbers["glofas_v5"] = mf.EWDS_STATUS
+    numbers["glofas_v5"] = (
+        f"extracted from EWDS cems-glofas-historical: {numbers['glofas_v5_held']['first_day']} "
+        f"to {numbers['glofas_v5_held']['last_day']}, October to April"
+    )
 
     # outputs
     DATA.mkdir(parents=True, exist_ok=True)
@@ -1076,7 +1445,7 @@ def build(args: argparse.Namespace) -> Record:
             for ev in ("2000", "2013"):
                 e = sat.EVENTS[ev]
                 window_series.append(ex["series"].window(e.window_start, e.window_end))
-            s26 = ex.get("series_2026") if src == "glofas_v4" else ex["series"]
+            s26 = ex.get("series_2026") or ex["series"]
             w26 = s26.window(*WINDOW_2026)
             if w26.days:
                 window_series.append(w26)
@@ -1087,6 +1456,9 @@ def build(args: argparse.Namespace) -> Record:
         )
     bad = 0
     for s in window_series[: -len(rel.CASES)]:
+        if not s.days:  # nothing held in the window
+            bad += 1
+            continue
         c = fl.continuity(s)
         bad += c["missing_days"] + c["nonfinite"] + c["negative"]
     for s in window_series[-len(rel.CASES) :]:
@@ -1133,40 +1505,51 @@ def build(args: argparse.Namespace) -> Record:
                 figures=("m7_hydrographs_2000.png", "m7_hydrographs_2013.png"),
             )
         )
-    stops = [x for x in fb if x["stop"]]
-    judged = [x for x in fb if x["ratio"] is not None or x["days_outside"] is not None]
-    checks.append(
-        Check(
-            "glofas_v4_fallback",
-            "GloFAS v4.0 meets every reported event peak checked at source within 5 days and a "
-            "factor of 2 (plan M7 fallback); a miss stops that part and goes to the owner",
-            not stops,
-            value=len(stops),
-            threshold=0,
-            unit="event peaks missed",
-            note=(
-                "missed: "
-                + "; ".join(
-                    f"{x['event']} {x['point']}: {x['glofas_peak_m3s']:,.0f} m³/s on "
-                    f"{x['glofas_peak_day']}, ratio {x['ratio']} to {x['reported_m3s']:,.0f}"
-                    if x["ratio"] is not None
-                    else f"{x['event']} {x['point']}: {x['days_outside']:+d} days"
-                    for x in stops
+    for src in GLOFAS:
+        mine = [x for x in fb if x["version"] == src]
+        stops = [x for x in mine if x["stop"]]
+        judged = [x for x in mine if x["ratio"] is not None or x["days_outside"] is not None]
+        version = "v5.0" if src == "glofas_v5" else "v4.0"
+        checks.append(
+            Check(
+                f"{src}_fallback",
+                f"GloFAS {version} meets every reported event peak checked at source within 5 "
+                "days and a factor of 2 (plan M7 fallback); a miss stops that part and goes to "
+                "the owner",
+                not stops,
+                value=len(stops),
+                threshold=0,
+                unit="event peaks missed",
+                note=(
+                    "missed: "
+                    + "; ".join(
+                        f"{x['event']} {x['point']}: {x['glofas_peak_m3s']:,.0f} m³/s on "
+                        f"{x['glofas_peak_day']}, ratio {x['ratio']} to {x['reported_m3s']:,.0f}"
+                        if x["ratio"] is not None
+                        else f"{x['event']} {x['point']}: {x['days_outside']:+d} days"
+                        for x in stops
+                    )
+                    if stops
+                    else "none"
                 )
-                if stops
-                else "none"
+                + f"; {len(judged)} comparisons judged",
             )
-            + f"; {len(judged)} comparisons judged",
         )
-    )
+    held_v5 = numbers["glofas_v5_held"]
+    covers_2026 = held_v5["last_day"] >= "2026-01-31"
+    missing_pairs = ["_".join(y) for y in (ef.TEST, *ef.PAIRS) if not ef.target(y).exists()]
     checks.append(
         Check(
             "glofas_v5_extracted",
-            "GloFAS v5.0 daily flow extracted at the points for 2000, 2013 and, where it covers "
-            "it, January 2026 (FR-13, plan steps 1 and 2; Q13 side by side with v4.0)",
-            None,
-            threshold="blocked",
-            note=mf.EWDS_STATUS,
+            "GloFAS v5.0 historical (consolidated) daily flow held at the points for 1980 to "
+            "January 2026 (FR-13, plan steps 1 and 2; Q13 side by side with v4.0)",
+            held_v5["first_day"] <= "1980-01-31" and covers_2026 and not missing_pairs,
+            value=held_v5["days"],
+            threshold="1980-01 to 2026-01 held, every planned file",
+            unit="days held",
+            note=f"{held_v5['first_day']} to {held_v5['last_day']} ({held_v5['months']}); "
+            f"files missing: {', '.join(missing_pairs) or 'none'}; "
+            f"{held_v5['files']} files; requests: {numbers['ewds_requests'].get('requests')}",
         )
     )
     n_rl = sum(1 for src in SOURCES if "levels" in levels["combomune"][src]["full"]["gev"])
@@ -1174,7 +1557,7 @@ def build(args: argparse.Namespace) -> Record:
         Check(
             "envelope_table",
             "return levels with 90% intervals at Combomune from each source that could be "
-            "reached (FR-14); GloFAS v5.0 blocked",
+            "reached (FR-14)",
             n_rl >= 1,
             value=n_rl,
             threshold=">= 1",
@@ -1247,20 +1630,40 @@ def build(args: argparse.Namespace) -> Record:
     figs = figures(extracts, levels) if not args.no_figures else []
     numbers["seconds"] = round(time.perf_counter() - started, 1)
     notes += [
-        "GloFAS v4.0 is read from Open-Meteo's copy, not from the Early Warning Data Store: "
-        "values may differ from the publisher's files by Open-Meteo's processing (its API data "
-        "are CC BY 4.0, crediting GloFAS). The GloFAS licence named on EWDS (CEMS-FLOODS) could "
-        "not be read: the PDF address Open-Meteo links returns an error page (17 Dec 2026).",
-        "January 2026 GloFAS v4.0 values are Open-Meteo's forecast_v4 series (day-one "
-        "operational forecasts), not the reanalysis; consolidated_v4 ends on 31 May 2025.",
+        "GloFAS v4.0 to 2025 is read from Open-Meteo's copy, not from the Early Warning Data "
+        "Store: values may differ from the publisher's files by Open-Meteo's processing (its API "
+        "data are CC BY 4.0, crediting GloFAS).",
+        "GloFAS licence (CEMS-FLOODS datasets licence rev. 1, read 18 Dec 2026): free "
+        "reproduction, distribution, communication to the public and adaptation, with no "
+        "non-commercial clause; the data must not be presented as a flood warning; notice "
+        "'Generated using Copernicus Emergency Management Service information [Year]', and "
+        "'Contains modified Copernicus Emergency Management Service information [Year]' when "
+        "modified; provided as is, without warranty.",
+        "January 2026 GloFAS v4.0 values: "
+        + _v4_2026_words({"sites": numbers["sites"]})
+        + "; Open-Meteo's consolidated_v4 ends on 31 May 2025.",
+        "GloFAS v5.0 files not held: "
+        + (", ".join("_".join(y) for y in ef.PAIRS if not ef.target(y).exists()) or "none")
+        + ". Every v5.0 number for a missing period (including the 2013 event when 2012_2013 "
+        "is missing) is absent, not estimated; return levels use the water years held.",
+        "GloFAS v5.0 is held for October to April only (the wet season; a request holds two "
+        "seasons within the 500-field limit). Its records therefore show the May to September "
+        "days as missing; annual maxima need every day of November to April.",
         "GRRR ends on 23 Dec 2023: no 2026 values. GEOGLOWS v2 runs no reservoirs: the "
-        "Elefantes flow below Massingir is unregulated in it. Whether GloFAS v4.0 and GRRR "
-        "model Massingir is not stated in what was read (research prompt R1).",
+        "Elefantes flow below Massingir is unregulated in it. Whether GloFAS v4.0, v5.0 and GRRR "
+        "model Massingir is not stated in what was read, including the EWDS dataset pages "
+        "(research prompt R1).",
+        "The GloFAS v5.0 reservoir parameters were computed from GloFAS v4.0 reanalysis flows "
+        "upstream of each reservoir (LISFLOOD documentation: 'GloFASv4 reanalysis upstream of "
+        f"the reservoir for GloFASv5 tables'; {M7_CHECKED} R3-15), so v4.0's low bias on the "
+        "Elefantes may carry into v5.0 at Massingir. Massingir meets every stated v5.0 reservoir "
+        "criterion, but no named list was reachable (R1-8, R3-14).",
         "Every reported value in the peak table is context or a plausibility check, never a "
         "parameter; leads and ranges are labelled as such.",
         "2026 hydrographs, release cases and their figure lie under holdout_2026; this record "
         "and report name 2026 numbers and are hold-out files (FR-16).",
-        "Model and agents: built by Opus 5.5 (subagent) on 17 Dec 2026; no subagents.",
+        "Model and agents: built by Opus 5.5 (subagent) on 17 to 19 Dec 2026; no subagents. "
+        "EWDS requests were sent one at a time by ewds_fetch (log under $FLOOD_CACHE).",
     ]
     return Record(
         id=RECORD_ID,
@@ -1298,6 +1701,29 @@ def _fig(f: str) -> str:
     return f"![{Path(f).stem}](../figures/{f.split('docs/flood/figures/', 1)[1]})"
 
 
+def _v4_2026_words(n: dict[str, Any]) -> str:
+    model = n["sites"]["chokwe"]["glofas_v4"]["model"]
+    if "EWDS" in model:
+        return "its consolidated reanalysis from EWDS (October 2025 to April 2026)"
+    return "Open-Meteo's day-one operational forecast (no v4.0 reanalysis held for 2026)"
+
+
+def _ewds_words(r: dict[str, Any]) -> str:
+    if not r.get("requests"):
+        return "none logged"
+    failed = "; ".join(
+        f"job {x['job']} ({'-'.join(x['years'] or [])}) {x['event']} at {x['at']}"
+        for x in r.get("failed", [])
+    )
+    return (
+        (f"FAILED: {failed} (MARS error; not retried, downloading stopped); " if failed else "")
+        + f"{r['requests']} submitted, {r['downloaded']} downloaded, {r['errors']} errors; queue "
+        f"{r['queue_s_total']} s in all (longest {r['queue_s_max']} s), run {r['run_s_total']} s, "
+        f"wall {r['wall_s_total']} s; {r['bytes_total'] / 1e6:.1f} MB; {r['first']} to "
+        f"{r['last']} (log {r['log']})"
+    )
+
+
 def report(doc: dict[str, Any]) -> str:
     """The MZ7 report, every number read from the record ``doc``."""
     n = doc["numbers"]
@@ -1315,9 +1741,11 @@ def report(doc: dict[str, Any]) -> str:
         "> **Hold-out (FR-16).** 2026 hydrographs, release cases and the 2026 figure lie under "
         "`holdout_2026`; this report and its record name 2026 numbers and are hold-out files.",
         "",
-        "> **GloFAS version.** GloFAS v5.0 could not be extracted (no Early Warning Data Store "
-        "account). Every GloFAS number below is **v4.0, read through the Open-Meteo Flood API**; "
-        "for 2026 it is v4.0's day-one operational forecast. Q13 stays open.",
+        "> **GloFAS version (Q13 stays open).** GloFAS v5.0 is read from the Early Warning Data "
+        "Store (EWDS, dataset cems-glofas-historical, consolidated reanalysis, October to April "
+        "of each year); v4.0 from the Open-Meteo Flood API copy of its reanalysis to May 2025 "
+        "and, for 2026, " + _v4_2026_words(n) + ". The two are shown side by side; neither is "
+        "chosen here.",
         "",
         "## Checks",
         "",
@@ -1343,7 +1771,7 @@ def report(doc: dict[str, Any]) -> str:
         for src in SOURCES:
             s = site[src]
             r = n["records"][p][src]
-            if src == "glofas_v4":
+            if src in GLOFAS:
                 where = (
                     f"cell {s['cell_lat']}, {s['cell_lon']} ({s['km_from_point']} km); "
                     f"{s['candidates']} cells, 2000 mean {s['cell_mean_m3s_2000']} against "
@@ -1363,7 +1791,9 @@ def report(doc: dict[str, Any]) -> str:
             )
     L += [
         "",
-        f"- GloFAS v5.0: {n['glofas_v5']}.",
+        f"- GloFAS v5.0: {n['glofas_v5']}. Dataset coverage: "
+        f"{n['glofas_v5_held']['dataset_coverage']}.",
+        f"- EWDS requests: {_ewds_words(n['ewds_requests'])}.",
         f"- Downloads (bytes): {n['download_bytes']}.",
         "",
         "## 2. Peaks and dates beside reported values (plan step 6)",
@@ -1413,17 +1843,44 @@ def report(doc: dict[str, Any]) -> str:
         "",
         "### GloFAS fallback (plan M7)",
         "",
-        "| Event | Point | GloFAS v4.0 peak | Day | Reported (checked) | Ratio | Days outside | "
-        "Stop |",
-        "| --- | --- | ---: | --- | ---: | ---: | ---: | --- |",
+        "| Version | Event | Point | GloFAS peak | Day | Reported (checked) | Ratio | Days "
+        "outside | Stop |",
+        "| --- | --- | --- | ---: | --- | ---: | ---: | ---: | --- |",
     ]
     for x in n["fallback"]:
         L.append(
-            f"| {x['event']} | {x['point']} | {_fmt(x['glofas_peak_m3s'])} | "
-            f"{x['glofas_peak_day']} | {_fmt(x['reported_m3s'])} | {_fmt(x['ratio'])} | "
+            f"| {SOURCE_LABEL[x['version']]} | {x['event']} | {x['point']} | "
+            f"{_fmt(x['glofas_peak_m3s'])} | "
+            f"{x['glofas_peak_day']} | {_fmt(x['reported_m3s'])} {x.get('reported_is', '')} | "
+            f"{_fmt(x['ratio'])} | "
             f"{_fmt(x['days_outside'])} {x['timing_note']} | {_fmt(x['stop'])} |"
         )
-    L += [""]
+    L += [
+        "",
+        "The 2000 Elefantes value (15,800 m³/s 'au droit du barrage') is most likely the inflow "
+        "to Massingir; no 2000 outflow is published. A modelled cell below the dam is the "
+        "model's outflow when the model holds the reservoir, so the ratio compares unlike "
+        "quantities there.",
+        "",
+        "### Elefantes below Massingir on the days a Massingir value is checked",
+        "",
+        "| Event | Day | Reported (m³/s) | What | Source | Modelled (m³/s) | Ratio | Within a "
+        "factor of 2 |",
+        "| --- | --- | ---: | --- | --- | ---: | ---: | --- |",
+    ]
+    for x in n["elefantes_days"]:
+        L.append(
+            f"| {x['event']} | {x['day']} | {_fmt(x['reported_m3s'])} | {x['reported_what']} | "
+            f"{SOURCE_LABEL[x['source']]} | {_fmt(x['modelled_m3s'])} | {_fmt(x['ratio'])} | "
+            f"{_fmt(x['within_factor_2'])} |"
+        )
+    L += [
+        "",
+        "2013: daily mean outflows, not necessarily the peak; the press figures of 3,000 to "
+        "3,500 m³/s are contradicted by the same DNA bulletin. 2026: a release on the rise, "
+        "not the peak. The Elefantes approach is not chosen here.",
+        "",
+    ]
     for f in doc["figures"]:
         if "hydrographs" in f:
             L += [_fig(f), ""]
@@ -1520,7 +1977,55 @@ def report(doc: dict[str, Any]) -> str:
         )
         + ".",
         "",
-        f"GloFAS v5.0 published trend-adjusted thresholds: {n['glofas_v5_thresholds']}.",
+        f"GloFAS v5.0 published thresholds: {n['glofas_v5_thresholds']}.",
+        "",
+        "### Beside the IWMI basin report, Table 4.4",
+        "",
+        f"Reported values: {n['iwmi_source']}. Mean annual maximum over each source's full "
+        "record; GEV levels with the 90% interval; ratio = fitted / reported.",
+        "",
+        "| Point | Source | Years | Mean annual max (ratio) | 20 yr (ratio) | 50 yr (ratio) | "
+        "100 yr (ratio) |",
+        "| --- | --- | ---: | --- | --- | --- | --- |",
+    ]
+    for p, d in n["iwmi_t44"].items():
+        r = d["reported"]
+        L.append(
+            f"| {d['site']} | reported | – | {_fmt(r['mean'])} | {_fmt(r['20'])} | "
+            f"{_fmt(r['50'])} | {_fmt(r['100'])} |"
+        )
+        for src in SOURCES:
+            v = d[src]
+            cells = []
+            for t in ("20", "50", "100"):
+                lv = v[t]
+                cells.append(
+                    "–"
+                    if lv is None
+                    else f"{lv['value']:,.0f}{'*' if lv['extrapolated'] else ''} "
+                    f"[{lv['low']:,.0f}–{lv['high']:,.0f}] ({lv['ratio']})"
+                )
+            L.append(
+                f"| {p} | {SOURCE_LABEL[src]} | {v['years']} | "
+                f"{_fmt(v['mean_annual_max_m3s'])} ({_fmt(v['mean_ratio'])}) | "
+                + " | ".join(cells)
+                + " |"
+            )
+    c88 = n["combomune_1988"]
+    L += [
+        "",
+        f"Combomune, 1988: reported {c88['value_m3s']:,.0f} m³/s on {c88['day']} "
+        f"({c88['source']}). Water-year 1988 maximum per source: "
+        + "; ".join(
+            f"{SOURCE_LABEL[s]} "
+            + (
+                "not in the record"
+                if v is None
+                else f"{v['peak_m3s']:,.0f} on {v['day']} (ratio {v['ratio']})"
+            )
+            for s, v in c88["by_source"].items()
+        )
+        + ".",
         "",
         f"5-year flood at E-35 (Chókwè): reported {n['e35_q5']['value_m3s']:,.0f} m³/s "
         f"({n['e35_q5']['status']}; {n['e35_q5']['source']}). Fitted 5-year flow below the "
@@ -1542,12 +2047,13 @@ def report(doc: dict[str, Any]) -> str:
         "",
         f"**{fr['status']}.**",
         "",
-        "| Branch | Stopped by fallback | Years | 10 | 20 | 50 | 100 |",
-        "| --- | --- | ---: | --- | --- | --- | --- |",
+        "| Version | Branch | Stopped by fallback | Years | 10 | 20 | 50 | 100 |",
+        "| --- | --- | --- | ---: | --- | --- | --- | --- |",
     ]
-    for p, v in fr["v4_provisional"].items():
+    for src, p, v in ((src, p, v) for src, d in fr["by_version"].items() for p, v in d.items()):
+        head = f"| {SOURCE_LABEL[src]} | {p} | {_fmt(v['stopped_by_fallback'])} | {v['years']} |"
         if not v["levels"]:
-            L.append(f"| {p} | {_fmt(v['stopped_by_fallback'])} | {v['years']} | – | – | – | – |")
+            L.append(head + " – | – | – | – |")
             continue
         cells = [
             f"{v['levels'][str(t)]['flow_m3s']:,.0f}"
@@ -1555,9 +2061,7 @@ def report(doc: dict[str, Any]) -> str:
             f"[{v['levels'][str(t)]['low_m3s']:,.0f}–{v['levels'][str(t)]['high_m3s']:,.0f}]"
             for t in FR21_PERIODS
         ]
-        L.append(
-            f"| {p} | {_fmt(v['stopped_by_fallback'])} | {v['years']} | " + " | ".join(cells) + " |"
-        )
+        L.append(head + " " + " | ".join(cells) + " |")
     L += [
         "",
         "The independent-peaks case at 100 years and the GRRR and GEOGLOWS runs wait for the "

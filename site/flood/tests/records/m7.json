@@ -3,7 +3,7 @@
   {
    "figures": [],
    "name": "synthetic_tests",
-   "note": "15 passed, 1 skipped in 0.84s",
+   "note": "19 passed, 1 skipped in 1.06s",
    "passed": true,
    "proposed": false,
    "rule": "the M7 synthetic tests pass (tests/flood/test_m7_flows.py); counted: tests failed, with pytest's exit code 0",
@@ -17,13 +17,27 @@
     "m7_hydrographs_2013.png"
    ],
    "name": "hydrographs_continuous_nonnegative",
-   "note": "28 series",
-   "passed": true,
+   "note": "37 series",
+   "passed": false,
    "proposed": false,
    "rule": "every hydrograph of the event windows (three points x three sources x three events, and the four release cases) has no missing day, no non-finite and no negative flow",
    "threshold": 0,
    "unit": "days missing, non-finite or negative",
-   "value": 0
+   "value": 3
+  },
+  {
+   "figures": [
+    "m7_hydrographs_2000.png",
+    "m7_hydrographs_2013.png"
+   ],
+   "name": "peak_dates_glofas_v5",
+   "note": "4 peaks; outside the window: 2026 combomune 2026-01-14 (-1 d)",
+   "passed": true,
+   "proposed": false,
+   "rule": "GloFAS v5.0 (EWDS): on the Limpopo (Combomune and Ch\u00f3kw\u00e8), each event peak falls within 5 days of the reported peak window at Ch\u00f3kw\u00e8 (the plan's tolerance; Combomune lies upstream); the Elefantes has no reported date",
+   "threshold": 5,
+   "unit": "days outside the window, largest",
+   "value": 1
   },
   {
    "figures": [
@@ -69,6 +83,17 @@
   },
   {
    "figures": [],
+   "name": "glofas_v5_fallback",
+   "note": "missed: 2000 elefantes: 2,060 m\u00b3/s on 2000-02-25, ratio 0.13 to 15,800; 5 comparisons judged",
+   "passed": false,
+   "proposed": false,
+   "rule": "GloFAS v5.0 meets every reported event peak checked at source within 5 days and a factor of 2 (plan M7 fallback); a miss stops that part and goes to the owner",
+   "threshold": 0,
+   "unit": "event peaks missed",
+   "value": 1
+  },
+  {
+   "figures": [],
    "name": "glofas_v4_fallback",
    "note": "missed: 2000 elefantes: 3,845 m\u00b3/s on 2000-02-11, ratio 0.243 to 15,800; 7 comparisons judged",
    "passed": false,
@@ -81,26 +106,26 @@
   {
    "figures": [],
    "name": "glofas_v5_extracted",
-   "note": "not fetched: the Early Warning Data Store (ewds.climate.copernicus.eu) needs an account and an API key in ~/.cdsapirc; none is on this machine (checked 17 Dec 2026, as in M0)",
-   "passed": null,
+   "note": "1980-01-01 to 2026-04-30 (October to April of each year (one request holds two seasons; 500 fields per request)); files missing: 2012_2013, 2014_2015, 2016_2017, 2018_2019, 2020_2021, 2022_2023, 2024_2025; 17 files; requests: 18",
+   "passed": false,
    "proposed": false,
-   "rule": "GloFAS v5.0 daily flow extracted at the points for 2000, 2013 and, where it covers it, January 2026 (FR-13, plan steps 1 and 2; Q13 side by side with v4.0)",
-   "threshold": "blocked",
-   "unit": "",
-   "value": null
+   "rule": "GloFAS v5.0 historical (consolidated) daily flow held at the points for 1980 to January 2026 (FR-13, plan steps 1 and 2; Q13 side by side with v4.0)",
+   "threshold": "1980-01 to 2026-01 held, every planned file",
+   "unit": "days held",
+   "value": 6912
   },
   {
    "figures": [
     "m7_return_levels.png"
    ],
    "name": "envelope_table",
-   "note": "216 rows in site/flood/data/mozambique/m7/m7_return_levels.csv",
+   "note": "288 rows in site/flood/data/mozambique/m7/m7_return_levels.csv",
    "passed": true,
    "proposed": false,
-   "rule": "return levels with 90% intervals at Combomune from each source that could be reached (FR-14); GloFAS v5.0 blocked",
+   "rule": "return levels with 90% intervals at Combomune from each source that could be reached (FR-14)",
    "threshold": ">= 1",
    "unit": "sources with return levels",
-   "value": 3
+   "value": 4
   },
   {
    "figures": [],
@@ -119,7 +144,7 @@
   {
    "figures": [],
    "name": "combined_flow_2026",
-   "note": "3 of 8 combinations inside the range; Combomune is about a day upstream of Ch\u00f3kw\u00e8 and the peaks are added without routing",
+   "note": "6 of 12 combinations inside the range; Combomune is about a day upstream of Ch\u00f3kw\u00e8 and the peaks are added without routing",
    "passed": null,
    "proposed": false,
    "rule": "Combomune flow on 15 to 16 Jan plus each release case peak against 11,000 to 22,000 m\u00b3/s below the confluence (requirements section 6)",
@@ -150,7 +175,7 @@
    "value": null
   }
  ],
- "created_at": "2026-12-17T14:48:39Z",
+ "created_at": "2026-12-19T12:10:02Z",
  "figures": [
   "docs/flood/figures/m7/m7_hydrographs_2000.png",
   "docs/flood/figures/m7/m7_hydrographs_2013.png",
@@ -159,6 +184,108 @@
  ],
  "id": "m7",
  "inputs": [
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1980_1981.grib",
+   "sha256": "ab51a786f5c4de9d8bf93ab47ab92fa365c2d2515f2548acd75088064476037b",
+   "url": "ewds:cems-glofas-historical:b7c2606e-6433-4811-9806-06c3619d3de4"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1982_1983.grib",
+   "sha256": "b7b27a8dc5207e67fd6dec6ae6a0a12a931a8caeb4d1d06ba62af7a2c6ba7f7f",
+   "url": "ewds:cems-glofas-historical:de781a9b-df32-45c6-8940-2cdb621eaef8"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1984_1985.grib",
+   "sha256": "5f469146eff551edccea9dbcd85b64adbbf373df5e3f663b8457902c61e91aff",
+   "url": "ewds:cems-glofas-historical:ba31c479-6d14-4b7d-a6d5-95cb919410c7"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1986_1987.grib",
+   "sha256": "e309fdc1e186e8deb2a68cc687f0083b26dccd8034736f9c78550e2dbf0e5901",
+   "url": "ewds:cems-glofas-historical:91cbdd6e-eb40-486f-8dbf-5fc0475ad9c7"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1988_1989.grib",
+   "sha256": "ebc434f8de7e5e46eccfa6870bcd42012860ab4df4f81d6f5227541262cbbda5",
+   "url": "ewds:cems-glofas-historical:850ab2b5-55ea-4e37-ba0d-e49edb239f49"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1990_1991.grib",
+   "sha256": "506f91ad6155e27f9820cb41abb3ee2a0207f7e0df54301a7e583197161fe080",
+   "url": "ewds:cems-glofas-historical:ed129e1a-8d08-4ef9-afac-29ee3b08c96e"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1992_1993.grib",
+   "sha256": "b688a433e21d3cc60c85ca9fa4dc90465c8181fb0b2416f130d399a78ed8c2f1",
+   "url": "ewds:cems-glofas-historical:6aaf99a1-0dc5-4fb2-b82e-f3eee35b0901"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1994_1995.grib",
+   "sha256": "7a206c5a48b3c657106aaf7dfc670ab15f21adfc028fddc2e94b79723a5c11ab",
+   "url": "ewds:cems-glofas-historical:f843f781-bb9b-419b-b265-5e3f8726feec"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1996_1997.grib",
+   "sha256": "ef970b91ac20ba406e2c796b061dc3ea86913c3247697c68f8d2f083bdab1bcb",
+   "url": "ewds:cems-glofas-historical:67883ec8-245d-4e1a-bc9f-156580c804e0"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_1998_1999.grib",
+   "sha256": "d8990a9f33b84decf3725a4427e1e1c7999c305ac37f1895400d95212c7a80d5",
+   "url": "ewds:cems-glofas-historical:77115c84-7b5e-4086-8ea0-574b152b0d78"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2000_2001.grib",
+   "sha256": "2750b313c2792123c6ec6d101fb1587e7ac47369dd1fe451645afe6703bc9cbf",
+   "url": "ewds:cems-glofas-historical:db17948d-1b4a-472a-9443-f4b34cf2c20d"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2002_2003.grib",
+   "sha256": "f3c11d7f2449c23734e503b4d30db917fb31aff0fd9976f4745fc4ea2adfdadb",
+   "url": "ewds:cems-glofas-historical:efc2ef4a-6683-4531-ab09-d92315c7e8cf"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2004_2005.grib",
+   "sha256": "4a0941106d03e6256a6727f1adb17ab9d1d339d1c97134aec7fed8a318a5fb06",
+   "url": "ewds:cems-glofas-historical:d54ded78-9f70-41de-bfd7-407b8a10542e"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2006_2007.grib",
+   "sha256": "34eb31f674ea09e0d94a88719fa96eb8907444de6df7efcb816767551e1f8d05",
+   "url": "ewds:cems-glofas-historical:15fdb4d8-c35b-4575-aba0-ea986c27ce5c"
+  },
+  {
+   "bytes": 1059525,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2008_2009.grib",
+   "sha256": "2acc595bc544e5b04b4d015172c279199f2e4cdcd961b6c0c6af5c3c7f5fe538",
+   "url": "ewds:cems-glofas-historical:c372d308-fb2f-4c04-9bde-ea98f442c7aa"
+  },
+  {
+   "bytes": 1057032,
+   "path": "$FLOOD_CACHE/mozambique/m7/glofas_v5/glofas_v5_consolidated_2010_2011.grib",
+   "sha256": "ee477e93b21d55d620107a132ad77ada4bd507c1f89be1c8d822b1ddb67c1734",
+   "url": "ewds:cems-glofas-historical:6954cbe8-cdef-4ecb-97d4-6ad2d2fcfa26"
+  },
+  {
+   "bytes": 299160,
+   "path": "$FLOOD_CACHE/mozambique/m7/holdout_2026/glofas_ewds/glofas_v5_consolidated_2026.grib",
+   "sha256": "646cfc4c252e6628fc2ddb22cf7009a34bd308120402addc0fbba0dc89b55ff3",
+   "url": "ewds:cems-glofas-historical:ec39bab1-8fec-48cd-81bf-95707bbbf32c"
+  },
   {
    "bytes": 199645,
    "path": "$FLOOD_CACHE/mozambique/m7/glofas_v4/consolidated_v4_-23.5250_32.4250_1997-01-01_2025-12-31.json",
@@ -696,15 +823,25 @@
  ],
  "notes": [
   "Independent screening study using public data. Not an official flood hazard map and not endorsed by any Mozambican authority.",
-  "GloFAS v4.0 is read from Open-Meteo's copy, not from the Early Warning Data Store: values may differ from the publisher's files by Open-Meteo's processing (its API data are CC BY 4.0, crediting GloFAS). The GloFAS licence named on EWDS (CEMS-FLOODS) could not be read: the PDF address Open-Meteo links returns an error page (17 Dec 2026).",
-  "January 2026 GloFAS v4.0 values are Open-Meteo's forecast_v4 series (day-one operational forecasts), not the reanalysis; consolidated_v4 ends on 31 May 2025.",
-  "GRRR ends on 23 Dec 2023: no 2026 values. GEOGLOWS v2 runs no reservoirs: the Elefantes flow below Massingir is unregulated in it. Whether GloFAS v4.0 and GRRR model Massingir is not stated in what was read (research prompt R1).",
+  "GloFAS v4.0 to 2025 is read from Open-Meteo's copy, not from the Early Warning Data Store: values may differ from the publisher's files by Open-Meteo's processing (its API data are CC BY 4.0, crediting GloFAS).",
+  "GloFAS licence (CEMS-FLOODS datasets licence rev. 1, read 18 Dec 2026): free reproduction, distribution, communication to the public and adaptation, with no non-commercial clause; the data must not be presented as a flood warning; notice 'Generated using Copernicus Emergency Management Service information [Year]', and 'Contains modified Copernicus Emergency Management Service information [Year]' when modified; provided as is, without warranty.",
+  "January 2026 GloFAS v4.0 values: Open-Meteo's day-one operational forecast (no v4.0 reanalysis held for 2026); Open-Meteo's consolidated_v4 ends on 31 May 2025.",
+  "GloFAS v5.0 files not held: 2012_2013, 2014_2015, 2016_2017, 2018_2019, 2020_2021, 2022_2023, 2024_2025. Every v5.0 number for a missing period (including the 2013 event when 2012_2013 is missing) is absent, not estimated; return levels use the water years held.",
+  "GloFAS v5.0 is held for October to April only (the wet season; a request holds two seasons within the 500-field limit). Its records therefore show the May to September days as missing; annual maxima need every day of November to April.",
+  "GRRR ends on 23 Dec 2023: no 2026 values. GEOGLOWS v2 runs no reservoirs: the Elefantes flow below Massingir is unregulated in it. Whether GloFAS v4.0, v5.0 and GRRR model Massingir is not stated in what was read, including the EWDS dataset pages (research prompt R1).",
+  "The GloFAS v5.0 reservoir parameters were computed from GloFAS v4.0 reanalysis flows upstream of each reservoir (LISFLOOD documentation: 'GloFASv4 reanalysis upstream of the reservoir for GloFASv5 tables'; docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R3-15), so v4.0's low bias on the Elefantes may carry into v5.0 at Massingir. Massingir meets every stated v5.0 reservoir criterion, but no named list was reachable (R1-8, R3-14).",
   "Every reported value in the peak table is context or a plausibility check, never a parameter; leads and ranges are labelled as such.",
   "2026 hydrographs, release cases and their figure lie under holdout_2026; this record and report name 2026 numbers and are hold-out files (FR-16).",
-  "Model and agents: built by Opus 5.5 (subagent) on 17 Dec 2026; no subagents."
+  "Model and agents: built by Opus 5.5 (subagent) on 17 to 19 Dec 2026; no subagents. EWDS requests were sent one at a time by ewds_fetch (log under $FLOOD_CACHE)."
  ],
  "numbers": {
   "chokwe_2000_against_range": [
+   {
+    "inside_9214_19967": false,
+    "peak_day": "2000-02-27",
+    "peak_m3s": 8922.0,
+    "source": "glofas_v5"
+   },
    {
     "inside_9214_19967": true,
     "peak_day": "2000-02-26",
@@ -725,6 +862,46 @@
    }
   ],
   "combined_2026": [
+   {
+    "case": "low",
+    "combined_m3s": 15589.6,
+    "combomune_day": "2026-01-15",
+    "combomune_peak_15_16_jan_m3s": 5589.6,
+    "inside_11000_22000": true,
+    "limpopo_source": "glofas_v5",
+    "main_stem_vs_7000_12000": "below",
+    "release_peak_m3s": 10000.0
+   },
+   {
+    "case": "central",
+    "combined_m3s": 19589.6,
+    "combomune_day": "2026-01-15",
+    "combomune_peak_15_16_jan_m3s": 5589.6,
+    "inside_11000_22000": true,
+    "limpopo_source": "glofas_v5",
+    "main_stem_vs_7000_12000": "below",
+    "release_peak_m3s": 14000.0
+   },
+   {
+    "case": "high",
+    "combined_m3s": 22589.6,
+    "combomune_day": "2026-01-15",
+    "combomune_peak_15_16_jan_m3s": 5589.6,
+    "inside_11000_22000": false,
+    "limpopo_source": "glofas_v5",
+    "main_stem_vs_7000_12000": "below",
+    "release_peak_m3s": 17000.0
+   },
+   {
+    "case": "sensitivity_15000",
+    "combined_m3s": 20589.6,
+    "combomune_day": "2026-01-15",
+    "combomune_peak_15_16_jan_m3s": 5589.6,
+    "inside_11000_22000": true,
+    "limpopo_source": "glofas_v5",
+    "main_stem_vs_7000_12000": "below",
+    "release_peak_m3s": 15000.0
+   },
    {
     "case": "low",
     "combined_m3s": 28322.2,
@@ -806,24 +983,55 @@
     "release_peak_m3s": 15000.0
    }
   ],
+  "combomune_1988": {
+   "by_source": {
+    "geoglows": {
+     "day": "1988-03-03",
+     "peak_m3s": 1514.5,
+     "ratio": 0.45
+    },
+    "glofas_v4": null,
+    "glofas_v5": {
+     "day": "1988-03-16",
+     "peak_m3s": 920.8,
+     "ratio": 0.27
+    },
+    "grrr": {
+     "day": "1988-03-15",
+     "peak_m3s": 1272.7,
+     "ratio": 0.38
+    }
+   },
+   "day": "1988-02-29",
+   "source": "Dgedge (2022), MedCrave MOJES, 1988 paragraph; docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R2-8",
+   "value_m3s": 3363.0
+  },
   "download_bytes": {
    "geoglows_m5_cache": 3044803,
-   "glofas_v4": 1641009,
+   "glofas_v4_ewds": 0,
+   "glofas_v4_open_meteo": 1641009,
+   "glofas_v5_ewds": 17231616,
    "grrr": 53958936
   },
   "e35_q5": {
    "fitted": {
     "geoglows": {
-     "high": 5491.4,
-     "low": 3952.5,
-     "ratio_to_reported": 1.29,
-     "value": 4683.8
+     "high": 5126.2,
+     "low": 3785.0,
+     "ratio_to_reported": 1.22,
+     "value": 4454.3
     },
     "glofas_v4": {
      "high": 8189.3,
      "low": 3690.1,
      "ratio_to_reported": 1.5,
      "value": 5448.6
+    },
+    "glofas_v5": {
+     "high": 3282.7,
+     "low": 1214.2,
+     "ratio_to_reported": 0.55,
+     "value": 1993.5
     },
     "grrr": {
      "high": 1128.7,
@@ -836,7 +1044,168 @@
    "status": "checked at source",
    "value_m3s": 3639.0
   },
+  "elefantes_days": [
+   {
+    "day": "2013-01-22",
+    "event": "2013",
+    "modelled_m3s": null,
+    "ratio": null,
+    "reported_m3s": 1200.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "glofas_v5",
+    "within_factor_2": null
+   },
+   {
+    "day": "2013-01-22",
+    "event": "2013",
+    "modelled_m3s": 4942.1,
+    "ratio": 4.12,
+    "reported_m3s": 1200.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "glofas_v4",
+    "within_factor_2": false
+   },
+   {
+    "day": "2013-01-22",
+    "event": "2013",
+    "modelled_m3s": 1129.3,
+    "ratio": 0.94,
+    "reported_m3s": 1200.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "grrr",
+    "within_factor_2": true
+   },
+   {
+    "day": "2013-01-22",
+    "event": "2013",
+    "modelled_m3s": 9410.7,
+    "ratio": 7.84,
+    "reported_m3s": 1200.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "geoglows",
+    "within_factor_2": false
+   },
+   {
+    "day": "2013-01-23",
+    "event": "2013",
+    "modelled_m3s": null,
+    "ratio": null,
+    "reported_m3s": 1270.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "glofas_v5",
+    "within_factor_2": null
+   },
+   {
+    "day": "2013-01-23",
+    "event": "2013",
+    "modelled_m3s": 3961.8,
+    "ratio": 3.12,
+    "reported_m3s": 1270.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "glofas_v4",
+    "within_factor_2": false
+   },
+   {
+    "day": "2013-01-23",
+    "event": "2013",
+    "modelled_m3s": 851.5,
+    "ratio": 0.67,
+    "reported_m3s": 1270.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "grrr",
+    "within_factor_2": true
+   },
+   {
+    "day": "2013-01-23",
+    "event": "2013",
+    "modelled_m3s": 9862.7,
+    "ratio": 7.77,
+    "reported_m3s": 1270.0,
+    "reported_what": "daily mean outflow (DNA bulletin 038)",
+    "source": "geoglows",
+    "within_factor_2": false
+   },
+   {
+    "day": "2026-01-14",
+    "event": "2026",
+    "modelled_m3s": 8238.4,
+    "ratio": 1.03,
+    "reported_m3s": 8000.0,
+    "reported_what": "release (ARA-Sul via R\u00e1dio Mo\u00e7ambique)",
+    "source": "glofas_v5",
+    "within_factor_2": true
+   },
+   {
+    "day": "2026-01-14",
+    "event": "2026",
+    "modelled_m3s": 1728.8,
+    "ratio": 0.22,
+    "reported_m3s": 8000.0,
+    "reported_what": "release (ARA-Sul via R\u00e1dio Mo\u00e7ambique)",
+    "source": "glofas_v4",
+    "within_factor_2": false
+   },
+   {
+    "day": "2026-01-14",
+    "event": "2026",
+    "modelled_m3s": null,
+    "ratio": null,
+    "reported_m3s": 8000.0,
+    "reported_what": "release (ARA-Sul via R\u00e1dio Mo\u00e7ambique)",
+    "source": "grrr",
+    "within_factor_2": null
+   },
+   {
+    "day": "2026-01-14",
+    "event": "2026",
+    "modelled_m3s": 2045.1,
+    "ratio": 0.26,
+    "reported_m3s": 8000.0,
+    "reported_what": "release (ARA-Sul via R\u00e1dio Mo\u00e7ambique)",
+    "source": "geoglows",
+    "within_factor_2": false
+   }
+  ],
+  "ewds_requests": {
+   "bytes_total": 17231616,
+   "downloaded": 17,
+   "errors": 1,
+   "failed": [
+    {
+     "at": "2026-12-19T12:06:08Z",
+     "event": "job_failed",
+     "job": "ec3324e9-704a-4277-a0dd-b9f91625b02f",
+     "years": [
+      "2012",
+      "2013"
+     ]
+    }
+   ],
+   "first": "2026-12-18T11:54:29Z",
+   "last": "2026-12-19T12:06:08Z",
+   "log": "$FLOOD_CACHE/mozambique/m7/ewds_requests.log",
+   "queue_s_max": 13244,
+   "queue_s_total": 63183,
+   "requests": 18,
+   "run_s_total": 11239,
+   "wall_s_total": 76228
+  },
   "fallback": [
+   {
+    "days_flag": false,
+    "days_outside": 0,
+    "event": "2000",
+    "factor_flag": null,
+    "glofas_peak_day": "2000-02-26",
+    "glofas_peak_m3s": 8567.8,
+    "point": "combomune",
+    "ratio": null,
+    "reported_is": "",
+    "reported_m3s": null,
+    "stop": false,
+    "timing_note": "",
+    "version": "glofas_v5"
+   },
    {
     "days_flag": false,
     "days_outside": 0,
@@ -846,9 +1215,26 @@
     "glofas_peak_m3s": 16748.4,
     "point": "combomune",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
+   },
+   {
+    "days_flag": null,
+    "days_outside": null,
+    "event": "2000",
+    "factor_flag": true,
+    "glofas_peak_day": "2000-02-25",
+    "glofas_peak_m3s": 2060.2,
+    "point": "elefantes",
+    "ratio": 0.13,
+    "reported_is": "inflow to Massingir (most likely)",
+    "reported_m3s": 15800.0,
+    "stop": true,
+    "timing_note": "no reported date on the Elefantes",
+    "version": "glofas_v5"
    },
    {
     "days_flag": null,
@@ -859,9 +1245,26 @@
     "glofas_peak_m3s": 3844.9,
     "point": "elefantes",
     "ratio": 0.243,
+    "reported_is": "inflow to Massingir (most likely)",
     "reported_m3s": 15800.0,
     "stop": true,
-    "timing_note": "no reported date on the Elefantes"
+    "timing_note": "no reported date on the Elefantes",
+    "version": "glofas_v4"
+   },
+   {
+    "days_flag": false,
+    "days_outside": 0,
+    "event": "2000",
+    "factor_flag": null,
+    "glofas_peak_day": "2000-02-27",
+    "glofas_peak_m3s": 8922.0,
+    "point": "chokwe",
+    "ratio": null,
+    "reported_is": "",
+    "reported_m3s": null,
+    "stop": false,
+    "timing_note": "",
+    "version": "glofas_v5"
    },
    {
     "days_flag": false,
@@ -872,9 +1275,11 @@
     "glofas_peak_m3s": 18878.9,
     "point": "chokwe",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
    },
    {
     "days_flag": false,
@@ -885,9 +1290,11 @@
     "glofas_peak_m3s": 11323.0,
     "point": "combomune",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
    },
    {
     "days_flag": null,
@@ -898,9 +1305,11 @@
     "glofas_peak_m3s": 4942.1,
     "point": "elefantes",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": "no reported date on the Elefantes"
+    "timing_note": "no reported date on the Elefantes",
+    "version": "glofas_v4"
    },
    {
     "days_flag": false,
@@ -911,9 +1320,26 @@
     "glofas_peak_m3s": 17138.6,
     "point": "chokwe",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
+   },
+   {
+    "days_flag": false,
+    "days_outside": -1,
+    "event": "2026",
+    "factor_flag": null,
+    "glofas_peak_day": "2026-01-14",
+    "glofas_peak_m3s": 6670.0,
+    "point": "combomune",
+    "ratio": null,
+    "reported_is": "",
+    "reported_m3s": null,
+    "stop": false,
+    "timing_note": "",
+    "version": "glofas_v5"
    },
    {
     "days_flag": false,
@@ -924,9 +1350,26 @@
     "glofas_peak_m3s": 18322.2,
     "point": "combomune",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
+   },
+   {
+    "days_flag": null,
+    "days_outside": null,
+    "event": "2026",
+    "factor_flag": null,
+    "glofas_peak_day": "2026-01-12",
+    "glofas_peak_m3s": 12778.6,
+    "point": "elefantes",
+    "ratio": null,
+    "reported_is": "",
+    "reported_m3s": null,
+    "stop": false,
+    "timing_note": "no reported date on the Elefantes",
+    "version": "glofas_v5"
    },
    {
     "days_flag": null,
@@ -937,9 +1380,26 @@
     "glofas_peak_m3s": 6575.6,
     "point": "elefantes",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": "no reported date on the Elefantes"
+    "timing_note": "no reported date on the Elefantes",
+    "version": "glofas_v4"
+   },
+   {
+    "days_flag": false,
+    "days_outside": 0,
+    "event": "2026",
+    "factor_flag": null,
+    "glofas_peak_day": "2026-01-16",
+    "glofas_peak_m3s": 16087.1,
+    "point": "chokwe",
+    "ratio": null,
+    "reported_is": "",
+    "reported_m3s": null,
+    "stop": false,
+    "timing_note": "",
+    "version": "glofas_v5"
    },
    {
     "days_flag": false,
@@ -950,79 +1410,153 @@
     "glofas_peak_m3s": 28378.2,
     "point": "chokwe",
     "ratio": null,
+    "reported_is": "",
     "reported_m3s": null,
     "stop": false,
-    "timing_note": ""
+    "timing_note": "",
+    "version": "glofas_v4"
    }
   ],
   "fr21_pairs": {
-   "status": "not defined: FR-21 takes GloFAS v5.0 return levels, which are blocked (EWDS account); the v4.0 levels below are shown, not adopted",
-   "v4_provisional": {
-    "combomune": {
-     "levels": {
-      "10": {
-       "extrapolated": false,
-       "flow_m3s": 8430.6,
-       "high_m3s": 14907.3,
-       "low_m3s": 5069.1
+   "by_version": {
+    "glofas_v4": {
+     "combomune": {
+      "levels": {
+       "10": {
+        "extrapolated": false,
+        "flow_m3s": 8430.6,
+        "high_m3s": 14907.3,
+        "low_m3s": 5069.1
+       },
+       "100": {
+        "extrapolated": true,
+        "flow_m3s": 45053.9,
+        "high_m3s": 236245.7,
+        "low_m3s": 14263.1
+       },
+       "20": {
+        "extrapolated": false,
+        "flow_m3s": 14220.9,
+        "high_m3s": 31919.2,
+        "low_m3s": 7330.7
+       },
+       "50": {
+        "extrapolated": false,
+        "flow_m3s": 27585.1,
+        "high_m3s": 105635.2,
+        "low_m3s": 10701.6
+       }
       },
-      "100": {
-       "extrapolated": true,
-       "flow_m3s": 45053.9,
-       "high_m3s": 236245.7,
-       "low_m3s": 14263.1
-      },
-      "20": {
-       "extrapolated": false,
-       "flow_m3s": 14220.9,
-       "high_m3s": 31919.2,
-       "low_m3s": 7330.7
-      },
-      "50": {
-       "extrapolated": false,
-       "flow_m3s": 27585.1,
-       "high_m3s": 105635.2,
-       "low_m3s": 10701.6
-      }
+      "stopped_by_fallback": false,
+      "years": 28
      },
-     "stopped_by_fallback": false,
-     "years": 28
+     "elefantes": {
+      "levels": {
+       "10": {
+        "extrapolated": false,
+        "flow_m3s": 1369.6,
+        "high_m3s": 3201.5,
+        "low_m3s": 704.3
+       },
+       "100": {
+        "extrapolated": true,
+        "flow_m3s": 10071.0,
+        "high_m3s": 68748.6,
+        "low_m3s": 2493.8
+       },
+       "20": {
+        "extrapolated": false,
+        "flow_m3s": 2505.1,
+        "high_m3s": 7985.1,
+        "low_m3s": 1048.4
+       },
+       "50": {
+        "extrapolated": false,
+        "flow_m3s": 5535.5,
+        "high_m3s": 27134.2,
+        "low_m3s": 1720.4
+       }
+      },
+      "stopped_by_fallback": true,
+      "years": 28
+     }
     },
-    "elefantes": {
-     "levels": {
-      "10": {
-       "extrapolated": false,
-       "flow_m3s": 1369.6,
-       "high_m3s": 3201.5,
-       "low_m3s": 704.3
+    "glofas_v5": {
+     "combomune": {
+      "levels": {
+       "10": {
+        "extrapolated": false,
+        "flow_m3s": 3948.5,
+        "high_m3s": 6834.5,
+        "low_m3s": 2334.4
+       },
+       "100": {
+        "extrapolated": true,
+        "flow_m3s": 33647.3,
+        "high_m3s": 155453.9,
+        "low_m3s": 9407.5
+       },
+       "20": {
+        "extrapolated": false,
+        "flow_m3s": 7668.2,
+        "high_m3s": 17247.0,
+        "low_m3s": 3744.1
+       },
+       "50": {
+        "extrapolated": false,
+        "flow_m3s": 17899.9,
+        "high_m3s": 60782.1,
+        "low_m3s": 6443.6
+       }
       },
-      "100": {
-       "extrapolated": true,
-       "flow_m3s": 10071.0,
-       "high_m3s": 68748.6,
-       "low_m3s": 2493.8
-      },
-      "20": {
-       "extrapolated": false,
-       "flow_m3s": 2505.1,
-       "high_m3s": 7985.1,
-       "low_m3s": 1048.4
-      },
-      "50": {
-       "extrapolated": false,
-       "flow_m3s": 5535.5,
-       "high_m3s": 27134.2,
-       "low_m3s": 1720.4
-      }
+      "stopped_by_fallback": false,
+      "years": 31
      },
-     "stopped_by_fallback": true,
-     "years": 28
+     "elefantes": {
+      "levels": {
+       "10": {
+        "extrapolated": false,
+        "flow_m3s": 1873.2,
+        "high_m3s": 8935.8,
+        "low_m3s": 616.0
+       },
+       "100": {
+        "extrapolated": true,
+        "flow_m3s": 149521.5,
+        "high_m3s": 5684449.9,
+        "low_m3s": 15957.1
+       },
+       "20": {
+        "extrapolated": false,
+        "flow_m3s": 7139.6,
+        "high_m3s": 62284.9,
+        "low_m3s": 1714.8
+       },
+       "50": {
+        "extrapolated": false,
+        "flow_m3s": 40602.7,
+        "high_m3s": 828475.5,
+        "low_m3s": 6209.5
+       }
+      },
+      "stopped_by_fallback": true,
+      "years": 31
+     }
     }
-   }
+   },
+   "status": "not defined: the owner decides the Elefantes approach and the pairs; the GloFAS levels below are shown, not adopted"
   },
   "gauge_series": "not arrived: the Mathe and Persson series and ARA-Sul/DNGRH data requested in M0 (Appendix A of docs/flood/mozambique_m0_inventory.md) are not in the repository or local/ on 17 Dec 2026",
-  "glofas_v5": "not fetched: the Early Warning Data Store (ewds.climate.copernicus.eu) needs an account and an API key in ~/.cdsapirc; none is on this machine (checked 17 Dec 2026, as in M0)",
-  "glofas_v5_thresholds": "blocked: not fetched: the Early Warning Data Store (ewds.climate.copernicus.eu) needs an account and an API key in ~/.cdsapirc; none is on this machine (checked 17 Dec 2026, as in M0)",
+  "glofas_v5": "extracted from EWDS cems-glofas-historical: 1980-01-01 to 2026-04-30, October to April",
+  "glofas_v5_held": {
+   "dataset_coverage": "version_5_0 consolidated 1980-01-01 to 2026-09-30 (constraints file read 18 Dec 2026); intermediate 2026-06-01 to 2026-12-15",
+   "days": 6912,
+   "files": 17,
+   "first_day": "1980-01-01",
+   "last_day": "2026-04-30",
+   "months": "October to April of each year (one request holds two seasons; 500 fields per request)"
+  },
+  "glofas_v5_thresholds": "not read in M7: Gumbel by L-moments on the 1980-2025 annual maxima of the ERA5-forced reanalysis, no trend adjustment described; public files on the GloFAS Auxiliary Data page (docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R3-12, R3-13)",
   "grrr_published_levels": {
    "chokwe": {
     "10": 1422.6,
@@ -1061,7 +1595,356 @@
     "7": 522.9
    }
   },
+  "iwmi_source": "IWMI, E-flows for the Limpopo River Basin: basin report (2022, doi 10.5337/2022.217), Table 4.4 p. 59, from Aurecon (2013a); docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R2-4",
+  "iwmi_t44": {
+   "chokwe": {
+    "geoglows": {
+     "100": {
+      "extrapolated": false,
+      "high": 25840.8,
+      "low": 11212.9,
+      "ratio": 1.18,
+      "value": 17171.0
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 11156.5,
+      "low": 6854.9,
+      "ratio": 1.32,
+      "value": 8756.4
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 17964.8,
+      "low": 9265.8,
+      "ratio": 1.23,
+      "value": 12950.2
+     },
+     "mean_annual_max_m3s": 3224.6,
+     "mean_ratio": 1.65,
+     "years": 85
+    },
+    "glofas_v4": {
+     "100": {
+      "extrapolated": true,
+      "high": 366403.8,
+      "low": 17653.1,
+      "ratio": 4.57,
+      "value": 66417.9
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 43732.8,
+      "low": 8556.8,
+      "ratio": 2.71,
+      "value": 17983.1
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 145015.9,
+      "low": 12917.1,
+      "ratio": 3.61,
+      "value": 37991.1
+     },
+     "mean_annual_max_m3s": 4122.2,
+     "mean_ratio": 2.11,
+     "years": 28
+    },
+    "glofas_v5": {
+     "100": {
+      "extrapolated": true,
+      "high": 361156.1,
+      "low": 16146.6,
+      "ratio": 4.66,
+      "value": 67821.3
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 27405.2,
+      "low": 4600.1,
+      "ratio": 1.62,
+      "value": 10747.8
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 122701.5,
+      "low": 9754.7,
+      "ratio": 2.93,
+      "value": 30841.5
+     },
+     "mean_annual_max_m3s": 1438.7,
+     "mean_ratio": 0.74,
+     "years": 31
+    },
+    "grrr": {
+     "100": {
+      "extrapolated": true,
+      "high": 14119.7,
+      "low": 2322.8,
+      "ratio": 0.34,
+      "value": 4917.3
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 3561.9,
+      "low": 1261.9,
+      "ratio": 0.31,
+      "value": 2026.5
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 7700.7,
+      "low": 1806.6,
+      "ratio": 0.32,
+      "value": 3381.5
+     },
+     "mean_annual_max_m3s": 649.3,
+     "mean_ratio": 0.33,
+     "years": 43
+    },
+    "reported": {
+     "100": 14542.0,
+     "20": 6637.0,
+     "50": 10521.0,
+     "mean": 1952.0
+    },
+    "site": "E35 (Ch\u00f3kw\u00e8)"
+   },
+   "combomune": {
+    "geoglows": {
+     "100": {
+      "extrapolated": false,
+      "high": 19557.4,
+      "low": 8632.7,
+      "ratio": 1.0,
+      "value": 12867.4
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 8440.6,
+      "low": 5182.0,
+      "ratio": 1.13,
+      "value": 6645.5
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 13726.5,
+      "low": 7016.0,
+      "ratio": 1.05,
+      "value": 9771.3
+     },
+     "mean_annual_max_m3s": 2401.1,
+     "mean_ratio": 1.39,
+     "years": 85
+    },
+    "glofas_v4": {
+     "100": {
+      "extrapolated": true,
+      "high": 236245.7,
+      "low": 14263.1,
+      "ratio": 3.5,
+      "value": 45053.9
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 31919.2,
+      "low": 7330.7,
+      "ratio": 2.42,
+      "value": 14220.9
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 105635.2,
+      "low": 10701.6,
+      "ratio": 2.96,
+      "value": 27585.1
+     },
+     "mean_annual_max_m3s": 3494.5,
+     "mean_ratio": 2.02,
+     "years": 28
+    },
+    "glofas_v5": {
+     "100": {
+      "extrapolated": true,
+      "high": 155453.9,
+      "low": 9407.5,
+      "ratio": 2.61,
+      "value": 33647.3
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 17247.0,
+      "low": 3744.1,
+      "ratio": 1.3,
+      "value": 7668.2
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 60782.1,
+      "low": 6443.6,
+      "ratio": 1.92,
+      "value": 17899.9
+     },
+     "mean_annual_max_m3s": 1397.5,
+     "mean_ratio": 0.81,
+     "years": 31
+    },
+    "grrr": {
+     "100": {
+      "extrapolated": true,
+      "high": 11164.0,
+      "low": 2338.6,
+      "ratio": 0.38,
+      "value": 4911.5
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 3352.8,
+      "low": 1302.8,
+      "ratio": 0.35,
+      "value": 2074.7
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 6677.1,
+      "low": 1842.7,
+      "ratio": 0.37,
+      "value": 3415.1
+     },
+     "mean_annual_max_m3s": 669.8,
+     "mean_ratio": 0.39,
+     "years": 43
+    },
+    "reported": {
+     "100": 12889.0,
+     "20": 5882.0,
+     "50": 9325.0,
+     "mean": 1730.0
+    },
+    "site": "E33 (Combomune)"
+   },
+   "elefantes": {
+    "geoglows": {
+     "100": {
+      "extrapolated": false,
+      "high": 12126.8,
+      "low": 4376.2,
+      "ratio": 0.72,
+      "value": 7132.0
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 4575.9,
+      "low": 2642.0,
+      "ratio": 0.99,
+      "value": 3433.3
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 7931.4,
+      "low": 3554.9,
+      "ratio": 0.81,
+      "value": 5226.5
+     },
+     "mean_annual_max_m3s": 1338.2,
+     "mean_ratio": 1.39,
+     "years": 85
+    },
+    "glofas_v4": {
+     "100": {
+      "extrapolated": true,
+      "high": 68748.6,
+      "low": 2493.8,
+      "ratio": 1.02,
+      "value": 10071.0
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 7985.1,
+      "low": 1048.4,
+      "ratio": 0.72,
+      "value": 2505.1
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 27134.2,
+      "low": 1720.4,
+      "ratio": 0.86,
+      "value": 5535.5
+     },
+     "mean_annual_max_m3s": 744.4,
+     "mean_ratio": 0.78,
+     "years": 28
+    },
+    "glofas_v5": {
+     "100": {
+      "extrapolated": true,
+      "high": 5684449.9,
+      "low": 15957.1,
+      "ratio": 15.12,
+      "value": 149521.5
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 62284.9,
+      "low": 1714.8,
+      "ratio": 2.07,
+      "value": 7139.6
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 828475.5,
+      "low": 6209.5,
+      "ratio": 6.31,
+      "value": 40602.7
+     },
+     "mean_annual_max_m3s": 472.1,
+     "mean_ratio": 0.49,
+     "years": 31
+    },
+    "grrr": {
+     "100": {
+      "extrapolated": true,
+      "high": 5141.6,
+      "low": 1016.1,
+      "ratio": 0.23,
+      "value": 2262.2
+     },
+     "20": {
+      "extrapolated": false,
+      "high": 1442.1,
+      "low": 554.2,
+      "ratio": 0.27,
+      "value": 917.5
+     },
+     "50": {
+      "extrapolated": false,
+      "high": 2997.0,
+      "low": 786.8,
+      "ratio": 0.24,
+      "value": 1545.0
+     },
+     "mean_annual_max_m3s": 289.9,
+     "mean_ratio": 0.3,
+     "years": 43
+    },
+    "reported": {
+     "100": 9888.0,
+     "20": 3456.0,
+     "50": 6432.0,
+     "mean": 960.0
+    },
+    "site": "Lower Olifants (place not stated in the table)"
+   }
+  },
   "modelled_chokwe_2026": [
+   {
+    "day": "2026-01-16",
+    "inside_11000_22000": true,
+    "massingir_modelled": "likely, not confirmed by name: Massingir meets every stated v5.0 reservoir criterion; its parameters come from v4.0 flows (checked note R1-8, R3-14, R3-15)",
+    "peak_15_16_jan_m3s": 16087.1,
+    "source": "glofas_v5"
+   },
    {
     "day": "2026-01-15",
     "inside_11000_22000": false,
@@ -1078,6 +1961,15 @@
    }
   ],
   "peaks": [
+   {
+    "days_outside_window": 0,
+    "event": "2000",
+    "peak_day": "2000-02-26",
+    "peak_m3s": 8567.8,
+    "point": "combomune",
+    "reported_window": "2000-02-26 to 2000-02-27",
+    "source": "glofas_v5"
+   },
    {
     "days_outside_window": 0,
     "event": "2000",
@@ -1104,6 +1996,15 @@
     "point": "combomune",
     "reported_window": "2000-02-26 to 2000-02-27",
     "source": "geoglows"
+   },
+   {
+    "days_outside_window": -1,
+    "event": "2000",
+    "peak_day": "2000-02-25",
+    "peak_m3s": 2060.2,
+    "point": "elefantes",
+    "reported_window": "2000-02-26 to 2000-02-27",
+    "source": "glofas_v5"
    },
    {
     "days_outside_window": -15,
@@ -1135,6 +2036,15 @@
    {
     "days_outside_window": 0,
     "event": "2000",
+    "peak_day": "2000-02-27",
+    "peak_m3s": 8922.0,
+    "point": "chokwe",
+    "reported_window": "2000-02-26 to 2000-02-27",
+    "source": "glofas_v5"
+   },
+   {
+    "days_outside_window": 0,
+    "event": "2000",
     "peak_day": "2000-02-26",
     "peak_m3s": 18878.9,
     "point": "chokwe",
@@ -1158,6 +2068,15 @@
     "point": "chokwe",
     "reported_window": "2000-02-26 to 2000-02-27",
     "source": "geoglows"
+   },
+   {
+    "event": "2013",
+    "note": "no value in the window",
+    "peak_day": null,
+    "peak_m3s": null,
+    "point": "combomune",
+    "reported_window": "2013-01-23 to 2013-01-23",
+    "source": "glofas_v5"
    },
    {
     "days_outside_window": -1,
@@ -1187,6 +2106,15 @@
     "source": "geoglows"
    },
    {
+    "event": "2013",
+    "note": "no value in the window",
+    "peak_day": null,
+    "peak_m3s": null,
+    "point": "elefantes",
+    "reported_window": "2013-01-23 to 2013-01-23",
+    "source": "glofas_v5"
+   },
+   {
     "days_outside_window": -1,
     "event": "2013",
     "peak_day": "2013-01-22",
@@ -1212,6 +2140,15 @@
     "point": "elefantes",
     "reported_window": "2013-01-23 to 2013-01-23",
     "source": "geoglows"
+   },
+   {
+    "event": "2013",
+    "note": "no value in the window",
+    "peak_day": null,
+    "peak_m3s": null,
+    "point": "chokwe",
+    "reported_window": "2013-01-23 to 2013-01-23",
+    "source": "glofas_v5"
    },
    {
     "days_outside_window": -1,
@@ -1241,6 +2178,15 @@
     "source": "geoglows"
    },
    {
+    "days_outside_window": -1,
+    "event": "2026",
+    "peak_day": "2026-01-14",
+    "peak_m3s": 6670.0,
+    "point": "combomune",
+    "reported_window": "2026-01-15 to 2026-01-16",
+    "source": "glofas_v5"
+   },
+   {
     "days_outside_window": 0,
     "event": "2026",
     "peak_day": "2026-01-15",
@@ -1259,6 +2205,15 @@
     "source": "geoglows"
    },
    {
+    "days_outside_window": -3,
+    "event": "2026",
+    "peak_day": "2026-01-12",
+    "peak_m3s": 12778.6,
+    "point": "elefantes",
+    "reported_window": "2026-01-15 to 2026-01-16",
+    "source": "glofas_v5"
+   },
+   {
     "days_outside_window": 0,
     "event": "2026",
     "peak_day": "2026-01-16",
@@ -1275,6 +2230,15 @@
     "point": "elefantes",
     "reported_window": "2026-01-15 to 2026-01-16",
     "source": "geoglows"
+   },
+   {
+    "days_outside_window": 0,
+    "event": "2026",
+    "peak_day": "2026-01-16",
+    "peak_m3s": 16087.1,
+    "point": "chokwe",
+    "reported_window": "2026-01-15 to 2026-01-16",
+    "source": "glofas_v5"
    },
    {
     "days_outside_window": 0,
@@ -1315,7 +2279,17 @@
      "missing_days": 0,
      "negative": 0,
      "nonfinite": 0,
-     "tag": "reanalysis, GloFAS v4.0 consolidated (2026: v4.0 day-one forecast)"
+     "tag": "reanalysis, GloFAS v4.0 consolidated (Open-Meteo copy to May 2025; Oct 2025 to Apr 2026 from EWDS cems-glofas-historical when held, else Open-Meteo's day-one forecast, labelled)"
+    },
+    "glofas_v5": {
+     "days": 6792,
+     "first": "1980-01-01",
+     "last": "2011-12-31",
+     "mean_m3s": 143.1,
+     "missing_days": 4896,
+     "negative": 0,
+     "nonfinite": 0,
+     "tag": "reanalysis, GloFAS v5.0 consolidated (EWDS cems-glofas-historical), Oct to Apr only"
     },
     "grrr": {
      "days": 16063,
@@ -1347,7 +2321,17 @@
      "missing_days": 0,
      "negative": 0,
      "nonfinite": 0,
-     "tag": "reanalysis, GloFAS v4.0 consolidated (2026: v4.0 day-one forecast)"
+     "tag": "reanalysis, GloFAS v4.0 consolidated (Open-Meteo copy to May 2025; Oct 2025 to Apr 2026 from EWDS cems-glofas-historical when held, else Open-Meteo's day-one forecast, labelled)"
+    },
+    "glofas_v5": {
+     "days": 6792,
+     "first": "1980-01-01",
+     "last": "2011-12-31",
+     "mean_m3s": 120.3,
+     "missing_days": 4896,
+     "negative": 0,
+     "nonfinite": 0,
+     "tag": "reanalysis, GloFAS v5.0 consolidated (EWDS cems-glofas-historical), Oct to Apr only"
     },
     "grrr": {
      "days": 16063,
@@ -1379,7 +2363,17 @@
      "missing_days": 0,
      "negative": 0,
      "nonfinite": 0,
-     "tag": "reanalysis, GloFAS v4.0 consolidated (2026: v4.0 day-one forecast)"
+     "tag": "reanalysis, GloFAS v4.0 consolidated (Open-Meteo copy to May 2025; Oct 2025 to Apr 2026 from EWDS cems-glofas-historical when held, else Open-Meteo's day-one forecast, labelled)"
+    },
+    "glofas_v5": {
+     "days": 6792,
+     "first": "1980-01-01",
+     "last": "2011-12-31",
+     "mean_m3s": 52.6,
+     "missing_days": 4896,
+     "negative": 0,
+     "nonfinite": 0,
+     "tag": "reanalysis, GloFAS v5.0 consolidated (EWDS cems-glofas-historical), Oct to Apr only"
     },
     "grrr": {
      "days": 16063,
@@ -1462,11 +2456,35 @@
     "high_m3s": null,
     "low_m3s": null,
     "point": "elefantes",
-    "source": "CFBR paper (Del Rey, Munguambe, Moquet): 'Un d\u00e9bit de pointe de 15 800 m3/s fut relev\u00e9 au droit du barrage' (docs/research/mozambique-massingir-releases-checked.md item 9)",
-    "status": "checked at source",
-    "use": "fallback comparison (magnitude only; no date stated)",
+    "source": "CFBR paper (Del Rey, Munguambe, Moquet): 'Un d\u00e9bit de pointe de 15 800 m3/s fut relev\u00e9 au droit du barrage'; docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R1-12, R1-13",
+    "status": "checked at source (inflow inferred)",
+    "use": "fallback comparison, labelled as against the inflow (magnitude only; no date stated)",
     "value_m3s": 15800.0,
-    "what": "peak flow at Massingir dam, February 2000"
+    "what": "peak flow 'au droit du barrage', February 2000: most likely the INFLOW to Massingir (the reservoir was low and ungated and damped the flood); no 2000 outflow is published"
+   },
+   {
+    "date": "2013-01-23",
+    "event": "2013",
+    "high_m3s": null,
+    "low_m3s": null,
+    "point": "elefantes",
+    "source": "DNA, Boletim Hidrol\u00f3gico Nacional no. 038, 23 Jan 2013; docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R2-16, R1-19, R1-20",
+    "status": "checked at source; daily means, not a peak",
+    "use": "comparison on the same days (Elefantes table), not the fallback",
+    "value_m3s": null,
+    "what": "Massingir daily mean OUTFLOW 1,200 m\u00b3/s on 22 Jan and 1,270 m\u00b3/s on 23 Jan 2013 (not necessarily the peak); press figures of 3,000 to 3,500 are contradicted"
+   },
+   {
+    "date": "2026-01-14",
+    "event": "2026",
+    "high_m3s": null,
+    "low_m3s": null,
+    "point": "elefantes",
+    "source": "ARA-Sul via R\u00e1dio Mo\u00e7ambique, 15 Jan 2026; docs/research/mozambique-m7-research-checked.md (commit 832185d on branch docs/mozambique-m7-research) R1-26",
+    "status": "checked at source",
+    "use": "release-case anchor; comparison on the same day (Elefantes table)",
+    "value_m3s": null,
+    "what": "Massingir release 8,000 m\u00b3/s on Wed 14 Jan 2026, six gates (a release on the rise, not the peak)"
    },
    {
     "date": null,
@@ -1654,49 +2672,49 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gev",
-       "ks_pvalue": 0.999254982371775,
+       "ks_pvalue": 0.9915897055699222,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 8570.903011070543,
-         "low": 5582.684285426231,
-         "value": 6948.205728836274
+         "high": 7598.1750380762305,
+         "low": 5270.202193534159,
+         "value": 6363.2085116179005
         },
         "100": {
          "extrapolated": false,
-         "high": 35900.18623714004,
-         "low": 13570.78940161761,
-         "value": 21574.542967594174
+         "high": 25840.775455385556,
+         "low": 11212.921209983913,
+         "value": 17171.049171651724
         },
         "2": {
          "extrapolated": false,
-         "high": 2823.581679476092,
-         "low": 2046.4773002750348,
-         "value": 2413.9659774069432
+         "high": 2795.0413399852996,
+         "low": 2035.1493702593593,
+         "value": 2400.8578660179082
         },
         "20": {
          "extrapolated": false,
-         "high": 13338.628194378087,
-         "low": 7469.540200510106,
-         "value": 9951.751517411241
+         "high": 11156.545256096279,
+         "low": 6854.878110000931,
+         "value": 8756.36911704378
         },
         "5": {
          "extrapolated": false,
-         "high": 5491.354424138136,
-         "low": 3952.5199686568753,
-         "value": 4683.833663836858
+         "high": 5126.194471938245,
+         "low": 3785.03089755258,
+         "value": 4454.30907642328
         },
         "50": {
          "extrapolated": false,
-         "high": 23581.167533427153,
-         "low": 10618.216671182932,
-         "value": 15565.295637997931
+         "high": 17964.836136282207,
+         "low": 9265.765755246382,
+         "value": 12950.176196097813
         }
        },
-       "location": 1891.7144577980112,
-       "n": 86,
-       "scale": 1312.7633393606181,
-       "shape_crc": -0.4414080815363131
+       "location": 1898.8713050183067,
+       "n": 85,
+       "scale": 1280.1735246269031,
+       "shape_crc": -0.36451831073072144
       },
       "gumbel": {
        "bootstrap": {
@@ -1707,54 +2725,54 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gumbel",
-       "ks_pvalue": 0.2555283509837113,
+       "ks_pvalue": 0.5297719048471948,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 7650.736100054985,
-         "low": 5118.977185857957,
-         "value": 6314.981567306671
+         "high": 6704.405390885553,
+         "low": 4875.6717248598225,
+         "value": 5760.6947447285775
         },
         "100": {
          "extrapolated": false,
-         "high": 12956.474007392511,
-         "low": 8377.224050938961,
-         "value": 10540.59508219026
+         "high": 11152.561095626463,
+         "low": 7910.430303704527,
+         "value": 9498.788487283338
         },
         "2": {
          "extrapolated": false,
-         "high": 3410.9506901796003,
-         "low": 2498.2451563511163,
-         "value": 2927.245606377715
+         "high": 3148.7322981821912,
+         "low": 2384.038814585629,
+         "value": 2763.8104929218566
         },
         "20": {
          "extrapolated": false,
-         "high": 9256.531457832407,
-         "low": 6123.54030009371,
-         "value": 7609.4483410720695
+         "high": 8037.942290780908,
+         "low": 5809.534136563706,
+         "value": 6905.8155963904655
         },
         "5": {
          "extrapolated": false,
-         "high": 5959.8813354202985,
-         "low": 4081.1649831046857,
-         "value": 4965.487849229365
+         "high": 5286.524025683351,
+         "low": 3891.729216225348,
+         "value": 4566.895547193421
         },
         "50": {
          "extrapolated": false,
-         "high": 11377.965440798347,
-         "low": 7415.109222034782,
-         "value": 9285.002800795617
+         "high": 9811.921646532086,
+         "low": 7018.9834742192625,
+         "value": 8388.057078992044
         }
        },
-       "location": 2268.1453082000303,
-       "n": 86,
-       "scale": 1798.3003085721439,
+       "location": 2180.752271516614,
+       "n": 85,
+       "scale": 1590.8258308599754,
        "shape_crc": null
       },
-      "last_year": 2026,
-      "years": 86
+      "last_year": 2025,
+      "years": 85
      },
-     "in_season_share": 0.977,
+     "in_season_share": 0.976,
      "maxima": {
       "1941": [
        8155.6,
@@ -2095,10 +3113,6 @@
       "2025": [
        7851.4,
        "2025-01-29"
-      ],
-      "2026": [
-       27777.5,
-       "2026-01-20"
       ]
      }
     },
@@ -2438,6 +3452,357 @@
       "2025": [
        7412.1,
        "2025-02-23"
+      ]
+     }
+    },
+    "glofas_v5": {
+     "common": {
+      "first_year": 1998,
+      "gev": {
+       "bootstrap": {
+        "failed": 162,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.655974773240405,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 42039.17582313758,
+         "low": 2955.4068906001194,
+         "value": 8711.598175943283
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 26725301.00637503,
+         "low": 4110.72840001606,
+         "value": 157523.65686595687
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 2518.533348885894,
+         "low": 387.04264783592413,
+         "value": 851.2542964006541
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 325795.9971913617,
+         "low": 3244.1395969253117,
+         "value": 21150.20420852215
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 6360.074081068256,
+         "low": 1880.873870744996,
+         "value": 3453.6770304444317
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 3581503.0854045744,
+         "low": 4067.9247713278155,
+         "value": 66653.00162089079
+        }
+       },
+       "location": 540.1943133493094,
+       "n": 14,
+       "scale": 671.4906591766937,
+       "shape_crc": -1.2317669886045879
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.8609173046487437,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 6330.281854491537,
+         "low": 2445.1209822801648,
+         "value": 4275.790225960023
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 11201.314775706796,
+         "low": 4308.472352808973,
+         "value": 7531.946996440666
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 2568.266384536413,
+         "low": 945.2591810794802,
+         "value": 1665.2818709185997
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 7820.404279741138,
+         "low": 3030.4822114713215,
+         "value": 5273.275380414465
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 4798.022088541493,
+         "low": 1861.1973882232317,
+         "value": 3235.902623518092
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 9732.361818182524,
+         "low": 3751.9284866390153,
+         "value": 6564.417596597046
+        }
+       },
+       "location": 1157.394935500134,
+       "n": 14,
+       "scale": 1385.7272333331052,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 14
+     },
+     "full": {
+      "first_year": 1981,
+      "gev": {
+       "bootstrap": {
+        "failed": 11,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.9434892398016913,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 9480.823266885222,
+         "low": 2579.0898190243192,
+         "value": 4736.887411713101
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 361156.1270824657,
+         "low": 16146.647560294252,
+         "value": 67821.31344790864
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 872.5510561726867,
+         "low": 284.9941398563023,
+         "value": 505.32535853937554
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 27405.23768873218,
+         "low": 4600.110296329765,
+         "value": 10747.7859985261
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 3282.6648975681846,
+         "low": 1214.2149190999178,
+         "value": 1993.5379089319345
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 122701.45158793703,
+         "low": 9754.701456592093,
+         "value": 30841.51574312846
+        }
+       },
+       "location": 310.6586133080568,
+       "n": 31,
+       "scale": 428.9802450377254,
+       "shape_crc": -1.126850251964818
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.19391573494359496,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 4393.963268257267,
+         "low": 1915.105381979124,
+         "value": 3064.168476082707
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 7890.183541888272,
+         "low": 3443.099950637677,
+         "value": 5535.756849389702
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 1598.9801173781998,
+         "low": 690.3910082769793,
+         "value": 1082.660043431672
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 5441.378046112653,
+         "low": 2382.7824027832485,
+         "value": 3821.3103719048836
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 3274.029119355123,
+         "low": 1421.12775815526,
+         "value": 2274.840968561569
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 6848.2504274528665,
+         "low": 2978.520802845148,
+         "value": 4801.352892809565
+        }
+       },
+       "location": 697.1480631993727,
+       "n": 31,
+       "scale": 1051.837353020142,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 31
+     },
+     "in_season_share": 1.0,
+     "maxima": {
+      "1981": [
+       4833.7,
+       "1981-02-05"
+      ],
+      "1982": [
+       199.4,
+       "1981-12-03"
+      ],
+      "1983": [
+       12.8,
+       "1982-11-08"
+      ],
+      "1984": [
+       1042.9,
+       "1984-03-29"
+      ],
+      "1985": [
+       664.8,
+       "1984-12-01"
+      ],
+      "1986": [
+       584.1,
+       "1986-04-26"
+      ],
+      "1987": [
+       50.2,
+       "1987-02-14"
+      ],
+      "1988": [
+       843.6,
+       "1988-03-18"
+      ],
+      "1989": [
+       88.8,
+       "1989-03-07"
+      ],
+      "1990": [
+       128.8,
+       "1990-02-08"
+      ],
+      "1991": [
+       211.4,
+       "1991-03-03"
+      ],
+      "1992": [
+       16.2,
+       "1992-02-07"
+      ],
+      "1993": [
+       1678.1,
+       "1992-12-28"
+      ],
+      "1994": [
+       395.7,
+       "1993-12-04"
+      ],
+      "1995": [
+       444.9,
+       "1995-02-26"
+      ],
+      "1996": [
+       4156.5,
+       "1996-02-17"
+      ],
+      "1997": [
+       192.5,
+       "1997-04-11"
+      ],
+      "1998": [
+       1048.4,
+       "1998-02-05"
+      ],
+      "1999": [
+       4120.7,
+       "1999-02-09"
+      ],
+      "2000": [
+       8922.0,
+       "2000-02-27"
+      ],
+      "2001": [
+       2585.2,
+       "2001-03-06"
+      ],
+      "2002": [
+       2805.8,
+       "2001-11-18"
+      ],
+      "2003": [
+       3273.6,
+       "2003-03-09"
+      ],
+      "2004": [
+       834.5,
+       "2004-03-12"
+      ],
+      "2005": [
+       176.4,
+       "2004-12-20"
+      ],
+      "2006": [
+       527.1,
+       "2006-03-12"
+      ],
+      "2007": [
+       113.9,
+       "2007-03-07"
+      ],
+      "2008": [
+       2282.0,
+       "2007-12-22"
+      ],
+      "2009": [
+       287.8,
+       "2009-02-12"
+      ],
+      "2010": [
+       180.9,
+       "2010-02-25"
+      ],
+      "2011": [
+       1897.1,
+       "2011-01-14"
       ]
      }
     },
@@ -2965,49 +4330,49 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gev",
-       "ks_pvalue": 0.9992167637568405,
+       "ks_pvalue": 0.9994323122522982,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 6103.817277786483,
-         "low": 4110.01883406851,
-         "value": 5049.953371247842
+         "high": 5852.576124349592,
+         "low": 3923.020364013158,
+         "value": 4832.043082088236
         },
         "100": {
          "extrapolated": false,
-         "high": 21828.500568822335,
-         "low": 9534.445768540512,
-         "value": 14106.600690000323
+         "high": 19557.399934108118,
+         "low": 8632.73749574066,
+         "value": 12867.39833149032
         },
         "2": {
          "extrapolated": false,
-         "high": 2078.5706677977123,
-         "low": 1506.171033310713,
-         "value": 1779.3645759952446
+         "high": 2035.4196749562757,
+         "low": 1495.2744491799072,
+         "value": 1756.3059689520608
         },
         "20": {
          "extrapolated": false,
-         "high": 8952.762233433568,
-         "low": 5414.67649776104,
-         "value": 7041.952921504455
+         "high": 8440.564953731202,
+         "low": 5182.003974900189,
+         "value": 6645.541949879393
         },
         "5": {
          "extrapolated": false,
-         "high": 4034.330287037998,
-         "low": 2924.0043448974566,
-         "value": 3469.10572535494
+         "high": 3912.5047513528666,
+         "low": 2846.2172252895925,
+         "value": 3364.2983952008176
         },
         "50": {
          "extrapolated": false,
-         "high": 14733.95041768246,
-         "low": 7550.853229432032,
-         "value": 10553.073524843794
+         "high": 13726.482119278897,
+         "low": 7016.030652937888,
+         "value": 9771.26529248571
         }
        },
-       "location": 1368.5340814042297,
-       "n": 86,
-       "scale": 1046.3451313549358,
-       "shape_crc": -0.3714548403298637
+       "location": 1357.0558866108795,
+       "n": 85,
+       "scale": 1021.9621007615731,
+       "shape_crc": -0.3446805159702038
       },
       "gumbel": {
        "bootstrap": {
@@ -3018,54 +4383,54 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gumbel",
-       "ks_pvalue": 0.2968228920964273,
+       "ks_pvalue": 0.40238980993364515,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 5338.507405912433,
-         "low": 3791.9032420400335,
-         "value": 4563.769599685159
+         "high": 5147.583508223553,
+         "low": 3661.451004894535,
+         "value": 4395.4160065266005
         },
         "100": {
          "extrapolated": false,
-         "high": 9013.633938115345,
-         "low": 6296.390965506941,
-         "value": 7655.529546364235
+         "high": 8718.989578483242,
+         "low": 6028.187218267283,
+         "value": 7347.739550791045
         },
         "2": {
          "extrapolated": false,
-         "high": 2404.642046581862,
-         "low": 1785.5945707829023,
-         "value": 2085.060575058934
+         "high": 2334.4855451341127,
+         "low": 1726.7464603827457,
+         "value": 2028.4951785867972
         },
         "20": {
          "extrapolated": false,
-         "high": 6467.6991812804445,
-         "low": 4567.4202282333135,
-         "value": 5510.893729551304
+         "high": 6236.588786539422,
+         "low": 4380.850133656579,
+         "value": 5299.825441983668
         },
         "5": {
          "extrapolated": false,
-         "high": 4164.112293297151,
-         "low": 2996.116499185559,
-         "value": 3576.3838363751456
+         "high": 4007.0218327690463,
+         "low": 2891.0830725688907,
+         "value": 3452.560711624801
         },
         "50": {
          "extrapolated": false,
-         "high": 7926.381598941351,
-         "low": 5553.943976123448,
-         "value": 6736.848765146999
+         "high": 7652.242822512358,
+         "low": 5318.542870682096,
+         "value": 6470.490687093145
         }
        },
-       "location": 1602.8158322369818,
-       "n": 86,
-       "scale": 1315.764644958815,
+       "location": 1567.9993662064498,
+       "n": 85,
+       "scale": 1256.4244983492808,
        "shape_crc": null
       },
-      "last_year": 2026,
-      "years": 86
+      "last_year": 2025,
+      "years": 85
      },
-     "in_season_share": 0.977,
+     "in_season_share": 0.976,
      "maxima": {
       "1941": [
        6572.4,
@@ -3406,10 +4771,6 @@
       "2025": [
        7304.9,
        "2025-01-27"
-      ],
-      "2026": [
-       9468.6,
-       "2026-01-18"
       ]
      }
     },
@@ -3749,6 +5110,357 @@
       "2025": [
        5753.4,
        "2025-02-17"
+      ]
+     }
+    },
+    "glofas_v5": {
+     "common": {
+      "first_year": 1998,
+      "gev": {
+       "bootstrap": {
+        "failed": 135,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.7473312933933345,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 15601.065846322057,
+         "low": 2623.894884916426,
+         "value": 5726.6448924793785
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 1096473.0995903702,
+         "low": 4546.306072981278,
+         "value": 45958.58360609194
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 2002.169253343781,
+         "low": 495.3959581106392,
+         "value": 1002.6198104879732
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 52714.31583873346,
+         "low": 3184.8287010102026,
+         "value": 10881.328767187126
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 4845.770075754585,
+         "low": 1710.1909430068413,
+         "value": 2906.685847150114
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 290636.15254118555,
+         "low": 4091.105769176204,
+         "value": 24825.65017201442
+        }
+       },
+       "location": 695.6435194904416,
+       "n": 14,
+       "scale": 709.8607919175536,
+       "shape_crc": -0.8791028175727296
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.9034002311851504,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 6080.145781757909,
+         "low": 2248.560471458323,
+         "value": 3933.2026776168886
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 10570.522580306475,
+         "low": 3772.0801187170455,
+         "value": 6861.927513765121
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 2405.054250679421,
+         "low": 961.0930246794096,
+         "value": 1585.2012780240384
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 7448.268483168517,
+         "low": 2713.171983706611,
+         "value": 4830.382927666292
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 4590.161716972675,
+         "low": 1756.2159068593037,
+         "value": 2997.8838761131246
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 9216.62450816022,
+         "low": 3324.68949615446,
+         "value": 5991.690733793581
+        }
+       },
+       "location": 1128.3863312744968,
+       "n": 14,
+       "scale": 1246.381562823395,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 14
+     },
+     "full": {
+      "first_year": 1981,
+      "gev": {
+       "bootstrap": {
+        "failed": 1,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.9119860878318685,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 6834.470545826437,
+         "low": 2334.4489103861147,
+         "value": 3948.5319062257518
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 155453.86896124523,
+         "low": 9407.472481514598,
+         "value": 33647.25027874073
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 989.1902920246464,
+         "low": 368.8675902022498,
+         "value": 611.567768448274
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 17247.02943080576,
+         "low": 3744.1110874296264,
+         "value": 7668.2148902161725
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 2913.8292210904574,
+         "low": 1249.7347327797697,
+         "value": 1942.5900675923017
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 60782.1497872497,
+         "low": 6443.560305066917,
+         "value": 17899.868674490976
+        }
+       },
+       "location": 400.455453493668,
+       "n": 31,
+       "scale": 486.3375234703246,
+       "shape_crc": -0.8986990197761804
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.21893088745561018,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 4112.1647818665715,
+         "low": 1898.222911064952,
+         "value": 2884.627074296206
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 7359.385372091964,
+         "low": 3330.482058697054,
+         "value": 5145.79241518205
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 1551.0816446628135,
+         "low": 714.2679402898644,
+         "value": 1071.8178545357982
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 5122.654902345832,
+         "low": 2332.671075434957,
+         "value": 3577.3083603288846
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 3078.799144387045,
+         "low": 1429.700252310323,
+         "value": 2162.5003553448064
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 6387.543685929596,
+         "low": 2911.71291504699,
+         "value": 4473.913233857638
+        }
+       },
+       "location": 719.1271162187228,
+       "n": 31,
+       "scale": 962.2873260711988,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 31
+     },
+     "in_season_share": 1.0,
+     "maxima": {
+      "1981": [
+       4199.6,
+       "1981-02-04"
+      ],
+      "1982": [
+       250.5,
+       "1981-11-30"
+      ],
+      "1983": [
+       21.7,
+       "1982-11-03"
+      ],
+      "1984": [
+       1425.4,
+       "1984-03-26"
+      ],
+      "1985": [
+       608.9,
+       "1985-02-13"
+      ],
+      "1986": [
+       697.3,
+       "1986-04-24"
+      ],
+      "1987": [
+       75.1,
+       "1987-02-10"
+      ],
+      "1988": [
+       920.8,
+       "1988-03-16"
+      ],
+      "1989": [
+       120.3,
+       "1989-03-03"
+      ],
+      "1990": [
+       150.1,
+       "1990-02-05"
+      ],
+      "1991": [
+       267.2,
+       "1991-03-01"
+      ],
+      "1992": [
+       32.3,
+       "1992-02-01"
+      ],
+      "1993": [
+       1651.0,
+       "1992-12-27"
+      ],
+      "1994": [
+       500.6,
+       "1993-12-01"
+      ],
+      "1995": [
+       605.2,
+       "1995-02-23"
+      ],
+      "1996": [
+       3771.8,
+       "1996-01-29"
+      ],
+      "1997": [
+       259.3,
+       "1997-04-08"
+      ],
+      "1998": [
+       1243.3,
+       "1998-02-03"
+      ],
+      "1999": [
+       1553.0,
+       "1999-02-08"
+      ],
+      "2000": [
+       8567.8,
+       "2000-02-26"
+      ],
+      "2001": [
+       3177.1,
+       "2001-03-04"
+      ],
+      "2002": [
+       1943.6,
+       "2001-11-17"
+      ],
+      "2003": [
+       4470.3,
+       "2003-03-08"
+      ],
+      "2004": [
+       1118.8,
+       "2004-03-09"
+      ],
+      "2005": [
+       260.0,
+       "2004-12-17"
+      ],
+      "2006": [
+       624.3,
+       "2006-03-10"
+      ],
+      "2007": [
+       179.9,
+       "2007-03-04"
+      ],
+      "2008": [
+       2600.0,
+       "2007-12-21"
+      ],
+      "2009": [
+       411.4,
+       "2008-12-29"
+      ],
+      "2010": [
+       245.0,
+       "2010-02-22"
+      ],
+      "2011": [
+       1371.5,
+       "2010-12-17"
       ]
      }
     },
@@ -4276,49 +5988,49 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gev",
-       "ks_pvalue": 0.9697521642090327,
+       "ks_pvalue": 0.9311465888649506,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 3446.490435280256,
-         "low": 2145.639544269319,
-         "value": 2707.081988987877
+         "high": 3008.336531762168,
+         "low": 2037.123912475956,
+         "value": 2466.377944538996
         },
         "100": {
          "extrapolated": false,
-         "high": 17832.43193283748,
-         "low": 5207.307910615669,
-         "value": 9170.427782785164
+         "high": 12126.826865688667,
+         "low": 4376.211246089651,
+         "value": 7131.979667832519
         },
         "2": {
          "extrapolated": false,
-         "high": 1130.466982836298,
-         "low": 878.6610769562187,
-         "value": 996.5750895450451
+         "high": 1123.111613470623,
+         "low": 870.3049312694153,
+         "value": 990.6230982379893
         },
         "20": {
          "extrapolated": false,
-         "high": 5538.845395990133,
-         "low": 2886.5429124876027,
-         "value": 3941.1046925379196
+         "high": 4575.898487193956,
+         "low": 2642.0353119249526,
+         "value": 3433.2680084437393
         },
         "5": {
          "extrapolated": false,
-         "high": 2162.7425850824957,
-         "low": 1554.3893215336584,
-         "value": 1824.6942916725566
+         "high": 1988.861344907752,
+         "low": 1484.3915376134053,
+         "value": 1732.5036741548233
         },
         "50": {
          "extrapolated": false,
-         "high": 10824.81301628017,
-         "low": 4076.6108516626778,
-         "value": 6391.486023724436
+         "high": 7931.398900071673,
+         "low": 3554.931928279301,
+         "value": 5226.471076569744
         }
        },
-       "location": 816.6683250727398,
-       "n": 86,
-       "scale": 446.1131492472379,
-       "shape_crc": -0.5135529134835084
+       "location": 818.6832235776154,
+       "n": 85,
+       "scale": 432.9474174632045,
+       "shape_crc": -0.4322070002950227
       },
       "gumbel": {
        "bootstrap": {
@@ -4329,54 +6041,54 @@
        "engine": "crc-framework/1.2.0",
        "estimator": "maximum likelihood (crc-framework SampleFit default)",
        "family": "gumbel",
-       "ks_pvalue": 0.02082813366381111,
+       "ks_pvalue": 0.10303914520724039,
        "levels": {
         "10": {
          "extrapolated": false,
-         "high": 3197.665312666467,
-         "low": 2003.5591196581668,
-         "value": 2546.221168339419
+         "high": 2719.8407894348743,
+         "low": 1857.8976201284095,
+         "value": 2258.3878952065447
         },
         "100": {
          "extrapolated": false,
-         "high": 5418.899670792791,
-         "low": 3171.845423552831,
-         "value": 4181.485362114124
+         "high": 4465.6334657301895,
+         "low": 2917.9289283451494,
+         "value": 3634.890278475541
         },
         "2": {
          "extrapolated": false,
-         "high": 1447.5759157973102,
-         "low": 1057.54247388259,
-         "value": 1235.2060233533828
+         "high": 1320.092333554698,
+         "low": 1012.1615044713488,
+         "value": 1154.825866242034
         },
         "20": {
          "extrapolated": false,
-         "high": 3875.467881165231,
-         "low": 2362.6606728885954,
-         "value": 3047.165033109298
+         "high": 3244.73175301788,
+         "low": 2184.1747258626147,
+         "value": 2680.0631366536286
         },
         "5": {
          "extrapolated": false,
-         "high": 2494.203832183235,
-         "low": 1627.6555091065832,
-         "value": 2023.9825042678165
+         "high": 2158.15079603808,
+         "low": 1519.8201391125983,
+         "value": 1818.7875123042468
         },
         "50": {
          "extrapolated": false,
-         "high": 4763.375093429842,
-         "low": 2821.369140859055,
-         "value": 3695.5854821292123
+         "high": 3943.126354697581,
+         "low": 2606.632599583092,
+         "value": 3225.8784836991563
         }
        },
-       "location": 980.1417317611852,
-       "n": 86,
-       "scale": 695.9216913483016,
+       "location": 940.1225745047907,
+       "n": 85,
+       "scale": 585.8000623729832,
        "shape_crc": null
       },
-      "last_year": 2026,
-      "years": 86
+      "last_year": 2025,
+      "years": 85
      },
-     "in_season_share": 0.942,
+     "in_season_share": 0.941,
      "maxima": {
       "1941": [
        4023.3,
@@ -4717,10 +6429,6 @@
       "2025": [
        1946.2,
        "2025-01-19"
-      ],
-      "2026": [
-       14039.3,
-       "2026-01-18"
       ]
      }
     },
@@ -5060,6 +6768,357 @@
       "2025": [
        2332.5,
        "2025-02-22"
+      ]
+     }
+    },
+    "glofas_v5": {
+     "common": {
+      "first_year": 1998,
+      "gev": {
+       "bootstrap": {
+        "failed": 286,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.9788809407974062,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 18721.75415304216,
+         "low": 783.8908115063136,
+         "value": 3716.4781707997317
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 5929686.33638531,
+         "low": 2687.9239706707135,
+         "value": 271998.94857684185
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 1463.8975566152205,
+         "low": 65.36799715691794,
+         "value": 133.53928855037373
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 107159.68699233909,
+         "low": 2019.917169679969,
+         "value": 13819.799857573447
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 2908.5887322722965,
+         "low": 290.323913260172,
+         "value": 953.7273385741071
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 1013198.5384729553,
+         "low": 2677.4399759913267,
+         "value": 75876.0399958744
+        }
+       },
+       "location": 75.87084441662341,
+       "n": 14,
+       "scale": 110.4601336773543,
+       "shape_crc": -1.8287380860254472
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.2828173781164413,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 2434.138055842506,
+         "low": 697.5434753396363,
+         "value": 1564.1154281124304
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 4364.535433113651,
+         "low": 1276.290114294712,
+         "value": 2871.12180507462
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 911.1718492777493,
+         "low": 221.73816308904657,
+         "value": 516.2693605999696
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 3015.3529155683605,
+         "low": 878.7852868216441,
+         "value": 1964.5013891374665
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 1827.9273411595716,
+         "low": 510.477966710716,
+         "value": 1146.7093191569015
+        },
+        "50": {
+         "extrapolated": true,
+         "high": 3783.950792586793,
+         "low": 1104.7371611151432,
+         "value": 2482.7599464079235
+        }
+       },
+       "location": 312.4058766959887,
+       "n": 14,
+       "scale": 556.2245488656848,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 14
+     },
+     "full": {
+      "first_year": 1981,
+      "gev": {
+       "bootstrap": {
+        "failed": 48,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gev",
+       "ks_pvalue": 0.8176894586396214,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 8935.772137535467,
+         "low": 615.9527603346359,
+         "value": 1873.2073818333747
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 5684449.8774793595,
+         "low": 15957.14267247116,
+         "value": 149521.54860169714
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 119.51768454658216,
+         "low": 42.97504797768019,
+         "value": 70.89125832411887
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 62284.93231771267,
+         "low": 1714.7890693392278,
+         "value": 7139.584734476907
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 1233.064389959451,
+         "low": 215.77264960398932,
+         "value": 473.19305433262724
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 828475.4886707201,
+         "low": 6209.493789758767,
+         "value": 40602.6835666967
+        }
+       },
+       "location": 43.58905069049909,
+       "n": 31,
+       "scale": 51.8844023493576,
+       "shape_crc": -1.8674738795335424
+      },
+      "gumbel": {
+       "bootstrap": {
+        "failed": 0,
+        "resamples": 1000,
+        "seed": 20261217
+       },
+       "engine": "crc-framework/1.2.0",
+       "estimator": "maximum likelihood (crc-framework SampleFit default)",
+       "family": "gumbel",
+       "ks_pvalue": 0.00421895391498944,
+       "levels": {
+        "10": {
+         "extrapolated": false,
+         "high": 1628.9054444622248,
+         "low": 552.0804574639536,
+         "value": 1057.7549419286909
+        },
+        "100": {
+         "extrapolated": true,
+         "high": 2992.4129309500954,
+         "low": 1035.320142931586,
+         "value": 1976.0385967643742
+        },
+        "2": {
+         "extrapolated": false,
+         "high": 529.2544261438483,
+         "low": 169.14327336586413,
+         "value": 321.5535480097253
+        },
+        "20": {
+         "extrapolated": false,
+         "high": 2046.7359119561916,
+         "low": 699.2154885212293,
+         "value": 1339.0602898716136
+        },
+        "5": {
+         "extrapolated": false,
+         "high": 1192.549150616721,
+         "low": 400.23393703160815,
+         "value": 764.4914858059262
+        },
+        "50": {
+         "extrapolated": false,
+         "high": 2584.5313660325664,
+         "low": 891.3456349690583,
+         "value": 1703.181208107922
+        }
+       },
+       "location": 178.32203178560923,
+       "n": 31,
+       "scale": 390.7952712739414,
+       "shape_crc": null
+      },
+      "last_year": 2011,
+      "years": 31
+     },
+     "in_season_share": 0.935,
+     "maxima": {
+      "1981": [
+       1957.5,
+       "1981-02-02"
+      ],
+      "1982": [
+       53.5,
+       "1982-02-07"
+      ],
+      "1983": [
+       17.4,
+       "1982-10-01"
+      ],
+      "1984": [
+       43.0,
+       "1984-02-20"
+      ],
+      "1985": [
+       194.8,
+       "1984-11-29"
+      ],
+      "1986": [
+       21.3,
+       "1986-03-03"
+      ],
+      "1987": [
+       27.5,
+       "1987-04-09"
+      ],
+      "1988": [
+       183.1,
+       "1987-12-19"
+      ],
+      "1989": [
+       41.3,
+       "1989-03-13"
+      ],
+      "1990": [
+       51.2,
+       "1990-02-10"
+      ],
+      "1991": [
+       65.4,
+       "1991-04-06"
+      ],
+      "1992": [
+       19.9,
+       "1991-10-01"
+      ],
+      "1993": [
+       596.1,
+       "1992-12-25"
+      ],
+      "1994": [
+       19.6,
+       "1994-01-02"
+      ],
+      "1995": [
+       53.2,
+       "1994-12-28"
+      ],
+      "1996": [
+       1489.0,
+       "1996-02-15"
+      ],
+      "1997": [
+       49.0,
+       "1997-02-21"
+      ],
+      "1998": [
+       30.5,
+       "1998-01-31"
+      ],
+      "1999": [
+       2692.1,
+       "1999-02-06"
+      ],
+      "2000": [
+       2060.2,
+       "2000-02-25"
+      ],
+      "2001": [
+       257.7,
+       "2000-12-02"
+      ],
+      "2002": [
+       1970.7,
+       "2001-11-17"
+      ],
+      "2003": [
+       51.1,
+       "2003-03-25"
+      ],
+      "2004": [
+       682.0,
+       "2004-01-23"
+      ],
+      "2005": [
+       20.2,
+       "2005-03-23"
+      ],
+      "2006": [
+       107.9,
+       "2006-04-07"
+      ],
+      "2007": [
+       39.9,
+       "2007-04-02"
+      ],
+      "2008": [
+       331.4,
+       "2007-12-20"
+      ],
+      "2009": [
+       67.9,
+       "2009-03-28"
+      ],
+      "2010": [
+       57.0,
+       "2010-02-22"
+      ],
+      "2011": [
+       1384.9,
+       "2011-01-13"
       ]
      }
     },
@@ -5464,7 +7523,7 @@
     }
    }
   },
-  "seconds": 39.8,
+  "seconds": 58.0,
   "sites": {
    "chokwe": {
     "geoglows": {
@@ -5478,8 +7537,19 @@
      "cell_mean_m3s_2000": 1245.8,
      "km_from_point": 2.16,
      "largest_mean_m3s_2000": 1246.3,
-     "model": "consolidated_v4 (reanalysis), forecast_v4 for 2026",
+     "model": "consolidated_v4 via Open-Meteo to May 2025; 2026: forecast_v4 via Open-Meteo (day-one forecasts; no reanalysis held)",
      "rule": "of the 7 x 7 cells around the point, the nearest whose mean 2000 flow is at least 90% of the largest (the main stem)"
+    },
+    "glofas_v5": {
+     "candidates": 49,
+     "cell_lat": -24.525,
+     "cell_lon": 33.025,
+     "cell_mean_m3s_2000": 1182.4,
+     "days_held": "1980-01-01 to 2026-04-30, October to April of each year",
+     "km_from_point": 2.16,
+     "largest_mean_m3s_2000": 1197.5,
+     "model": "version_5_0, lisflood, consolidated, time_mean (EWDS)",
+     "rule": "of the 7 x 7 cells around the point, the nearest whose mean flow over the held days of 2000 (Jan to Apr, Oct to Dec) is at least 90% of the largest"
     },
     "grrr": {
      "candidates": 31,
@@ -5509,8 +7579,19 @@
      "cell_mean_m3s_2000": 893.5,
      "km_from_point": 5.43,
      "largest_mean_m3s_2000": 893.5,
-     "model": "consolidated_v4 (reanalysis), forecast_v4 for 2026",
+     "model": "consolidated_v4 via Open-Meteo to May 2025; 2026: forecast_v4 via Open-Meteo (day-one forecasts; no reanalysis held)",
      "rule": "of the 7 x 7 cells around the point, the nearest whose mean 2000 flow is at least 90% of the largest (the main stem)"
+    },
+    "glofas_v5": {
+     "candidates": 49,
+     "cell_lat": -23.525,
+     "cell_lon": 32.475,
+     "cell_mean_m3s_2000": 970.8,
+     "days_held": "1980-01-01 to 2026-04-30, October to April of each year",
+     "km_from_point": 3.0,
+     "largest_mean_m3s_2000": 982.6,
+     "model": "version_5_0, lisflood, consolidated, time_mean (EWDS)",
+     "rule": "of the 7 x 7 cells around the point, the nearest whose mean flow over the held days of 2000 (Jan to Apr, Oct to Dec) is at least 90% of the largest"
     },
     "grrr": {
      "candidates": 16,
@@ -5540,8 +7621,19 @@
      "cell_mean_m3s_2000": 324.0,
      "km_from_point": 3.74,
      "largest_mean_m3s_2000": 340.5,
-     "model": "consolidated_v4 (reanalysis), forecast_v4 for 2026",
+     "model": "consolidated_v4 via Open-Meteo to May 2025; 2026: forecast_v4 via Open-Meteo (day-one forecasts; no reanalysis held)",
      "rule": "of the 7 x 7 cells around the point, the nearest whose mean 2000 flow is at least 90% of the largest (the main stem)"
+    },
+    "glofas_v5": {
+     "candidates": 28,
+     "cell_lat": -23.925,
+     "cell_lon": 32.275,
+     "cell_mean_m3s_2000": 297.8,
+     "days_held": "1980-01-01 to 2026-04-30, October to April of each year",
+     "km_from_point": 11.73,
+     "largest_mean_m3s_2000": 299.5,
+     "model": "version_5_0, lisflood, consolidated, time_mean (EWDS)",
+     "rule": "of the 7 x 7 cells around the point, the nearest whose mean flow over the held days of 2000 (Jan to Apr, Oct to Dec) is at least 90% of the largest"
     },
     "grrr": {
      "candidates": 16,
@@ -5562,16 +7654,58 @@
   },
   "synthetic_tests": {
    "failed": 0,
-   "passed": 15,
+   "passed": 19,
    "returncode": 0,
    "skipped": 1,
-   "summary": "15 passed, 1 skipped in 0.84s"
+   "summary": "19 passed, 1 skipped in 1.06s"
   }
  },
  "parameters": [
   {
+   "name": "glofas_v5_request",
+   "source": "values listed by the EWDS process description and constraints of cems-glofas-historical (read 18 Dec 2026); cost limit 500 fields per request, one field per day (costing endpoint)",
+   "tag": "S",
+   "value": {
+    "area_N_W_S_E": [
+     -23.3,
+     31.95,
+     -24.75,
+     33.25
+    ],
+    "dataset": "cems-glofas-historical",
+    "format": "grib, unarchived",
+    "hydrological_model": "lisflood",
+    "months": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "10",
+     "11",
+     "12"
+    ],
+    "product_type": "consolidated",
+    "system_version": "version_5_0",
+    "timespan": "time_mean",
+    "variable": "average_river_discharge_in_the_last_24_hours",
+    "years_per_request": 2
+   }
+  },
+  {
+   "name": "glofas_v5_cell_rule",
+   "source": "the same rule as for v4.0, on the v5.0 grid: the v4.0 Combomune cell is off the main stem in v5.0",
+   "tag": "I",
+   "value": "nearest of the 7 x 7 cells whose mean flow over the held days of 2000 is at least 90% of the largest"
+  },
+  {
+   "name": "glofas_v5_record_end",
+   "source": "return levels end with water year 2025; 2026 is held out (FR-16)",
+   "tag": "I",
+   "value": "2025-10-01"
+  },
+  {
    "name": "glofas_v4_access",
-   "source": "the only GloFAS route open without an account (EWDS needs one); labelled on every hydrograph",
+   "source": "the v4.0 reanalysis without a long EWDS request plan (Open-Meteo's copy); labelled on every hydrograph; 2026 from EWDS when held",
    "tag": "I",
    "value": "Open-Meteo Flood API, models consolidated_v4 and forecast_v4"
   },
@@ -5614,6 +7748,12 @@
    "source": "one Limpopo wet season (Nov to Apr) per year",
    "tag": "I",
    "value": "1 Oct to 30 Sep, labelled by its end year"
+  },
+  {
+   "name": "last_water_year",
+   "source": "return levels end with water year 2025 for every source; water year 2026 holds the hold-out flood (FR-16)",
+   "tag": "I",
+   "value": 2025
   },
   {
    "name": "season_complete",
@@ -5715,8 +7855,8 @@
   },
   {
    "name": "release_anchor_0114_12",
-   "source": "[L] lead, not checked at source: about 8,000 m\u00b3/s on 14 Jan, six gates open (ARA-Sul division director via R\u00e1dio Mo\u00e7ambique, 15 Jan 2026; lead in docs/research/deep-research/mozambique-massingir-releases-2026-12-15.md, not opened at source)",
-   "tag": "I",
+   "source": "[S] 8,000 m\u00b3/s on Wednesday 14 Jan, reservoir 91 % full, six gates (ARA-Sul via R\u00e1dio Mo\u00e7ambique, 15 Jan 2026: 'for\u00e7ando descargas de oito mil metros c\u00fabicos por segundo'; checked at source in docs/research/mozambique-m7-research-checked.md R1-26)",
+   "tag": "S",
    "value": 8000.0
   },
   {
@@ -5784,14 +7924,17 @@
  "stage": "M7",
  "tables": {
   "hydrographs_2000": {
-   "bytes": 4424,
+   "bytes": 5676,
    "columns": [
+    "combomune_glofas_v5",
     "combomune_glofas_v4",
     "combomune_grrr",
     "combomune_geoglows",
+    "elefantes_glofas_v5",
     "elefantes_glofas_v4",
     "elefantes_grrr",
     "elefantes_geoglows",
+    "chokwe_glofas_v5",
     "chokwe_glofas_v4",
     "chokwe_grrr",
     "chokwe_geoglows"
@@ -5814,12 +7957,15 @@
    "path": "site/flood/data/mozambique/m7/m7_hydrographs_2013.csv"
   },
   "hydrographs_2026": {
-   "bytes": 3866,
+   "bytes": 5078,
    "columns": [
+    "combomune_glofas_v5",
     "combomune_glofas_v4",
     "combomune_geoglows",
+    "elefantes_glofas_v5",
     "elefantes_glofas_v4",
     "elefantes_geoglows",
+    "chokwe_glofas_v5",
     "chokwe_glofas_v4",
     "chokwe_geoglows"
    ],
@@ -5831,9 +7977,9 @@
    "step_h": 3
   },
   "return_levels": {
-   "bytes": 15501,
+   "bytes": 20781,
    "path": "site/flood/data/mozambique/m7/m7_return_levels.csv",
-   "rows": 216
+   "rows": 288
   }
  },
  "title": "Mozambique: flow forcing, Massingir release cases and flow envelope (2000, 2013, 2026)"

@@ -5,8 +5,8 @@ checked_on = "2026-12-17"
 stage = "M7"
 level = "facts"
 second_reader_stage = ""
-used_for = ["FR-13 (v4.0 in place of v5.0, blocked)", "FR-14"]
-known_biases = "A third-party copy: values may differ from the publisher's EWDS files by Open-Meteo's processing, which is not documented in what was read. The API snaps a coordinate to the nearest 0.05° cell, often off the main stem (its documentation says so); the lab takes the nearest cell whose 2000 mean flow is at least 90% of the largest in a 7 x 7 block. consolidated_v4 runs from 1 Jan 1997 to 31 May 2025 only (the page says 1984), so a record of 28 water years; January 2026 exists only as forecast_v4 (day-one operational forecasts), not as reanalysis. Whether GloFAS v4.0 models Massingir as a reservoir is not stated in what was read; its 2000 Elefantes peak is a quarter of the 15,800 m³/s measured at the dam. Mean flows at Combomune (152 m³/s) are close to GEOGLOWS (141) but its floods are much larger than GRRR's."
+used_for = ["FR-13 (v4.0 beside v5.0, Q13 open)", "FR-14"]
+known_biases = "A third-party copy: values may differ from the publisher's EWDS files by Open-Meteo's processing, which is not documented in what was read. The API snaps a coordinate to the nearest 0.05° cell, often off the main stem (its documentation says so); the lab takes the nearest cell whose 2000 mean flow is at least 90% of the largest in a 7 x 7 block. consolidated_v4 runs from 1 Jan 1997 to 31 May 2025 only (the page says 1984), so a record of 28 water years; January 2026 exists here only as forecast_v4 (day-one operational forecasts), not as reanalysis; the v4.0 reanalysis for October 2025 to April 2026 is read from EWDS instead when held (glofas-v5-ewds card, same dataset). Whether GloFAS v4.0 models Massingir as a reservoir is not stated in what was read; its 2000 Elefantes peak is a quarter of the 15,800 m³/s measured at the dam. Mean flows at Combomune (152 m³/s) are close to GEOGLOWS (141) but its floods are much larger than GRRR's."
 
 [[fact]]
 name = "identifier"
@@ -15,7 +15,7 @@ observed = "GloFAS v4.0 only, models consolidated_v4 (reanalysis) and forecast_v
 outcome = "differs"
 source_url = "https://open-meteo.com/en/docs/flood-api"
 passage = "Per default, GloFAS version 4 with seamless data from 1984 until 7 months of forecast is used."
-note = "v5.0 needs the Early Warning Data Store, which needs an account (blocked, M0 and M7)."
+note = "v5.0 is read from the Early Warning Data Store since 18 Dec 2026 (card glofas-v5-ewds)."
 verdict_note = ""
 
 [[fact]]
@@ -31,11 +31,11 @@ verdict_note = ""
 [[fact]]
 name = "licence"
 claimed = "GloFAS on EWDS: 'CEMS-FLOODS datasets licence', text shown only after login (M0)"
-observed = "Open-Meteo API data under CC BY 4.0, crediting 'Flood forecasts from Global Flood Awareness System GloFAS (Licence)'. The linked CEMS-FLOODS licence PDF returned an XML error page (257 bytes) on 17 Dec 2026, so its text is still not read."
+observed = "Open-Meteo API data under CC BY 4.0, crediting 'Flood forecasts from Global Flood Awareness System GloFAS (Licence)'. The linked CEMS-FLOODS licence PDF returned an XML error page (257 bytes) on 17 Dec 2026; the same licence was read on 18 Dec 2026 from the EWDS collection's link (card glofas-v5-ewds)."
 outcome = "differs"
 source_url = "https://open-meteo.com/en/licence"
 passage = "API data are offered under Attribution 4.0 International (CC BY 4.0)"
-note = "Attribution: 'Weather data by Open-Meteo.com' with GloFAS credited. The publisher's own licence text remains to be read before anything beyond the committed event-window tables ships."
+note = "Attribution: 'Weather data by Open-Meteo.com' with GloFAS credited. The publisher's terms (CEMS-FLOODS) allow reproduction, distribution and adaptation with the notice 'Contains modified Copernicus Emergency Management Service information [Year]'."
 verdict_note = ""
 
 [[fact]]
