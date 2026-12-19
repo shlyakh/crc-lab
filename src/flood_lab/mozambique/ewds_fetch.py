@@ -47,7 +47,13 @@ CAP = 60
 LAST_YEAR = "2026"
 TEST = (LAST_YEAR,)
 #: v5.0 consolidated runs from 1980-01-01 to 2026-09-30 (constraints file, 18 Dec 2026)
-PAIRS = tuple((str(y), str(y + 1)) for y in range(1980, 2025, 2))
+#: 2012-2013 as two one-year requests: the two-year request failed in MARS on 19 Dec 2026 (job
+#: ec3324e9, "MarsRuntimeError"); the owner chose to resend it split (19 Dec 2026)
+PAIRS = tuple(
+    p
+    for y in range(1980, 2025, 2)
+    for p in (((str(y),), (str(y + 1),)) if y == 2012 else ((str(y), str(y + 1)),))
+)
 
 
 def folder() -> Path:
