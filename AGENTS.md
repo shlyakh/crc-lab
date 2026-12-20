@@ -240,7 +240,10 @@ polygon. Browser libraries are pinned by URL in `index.html` (h3-js before deck.
   `just serve`), not on every change.
 - Everything under `site/data/` is committed. Since the port of 2026-12-12 it is built with crc-sdk 1.2.0,
   except `site/data/sources/`, still the 0.11.2 build (`site/data/README.md`). The pages workflow rebuilds
-  the explorer hazards, the Storm Events layer and the hail and gust curves on deploy.
+  the explorer hazards, the Storm Events layer and the hail and gust curves on deploy; the last two through
+  `tools/pages-storm-events.sh`, which gives each a time limit (15 and 10 minutes) and, when either fails or runs
+  out of time, publishes the committed copies under `site/data/storm-events/` and `site/data/hazards/` with a warning
+  on the run (NOAA served the runner slowly on 2026-12-20). The build job stops at 60 minutes.
 - Source groups in `site/layers.json`: "Reached through crc-sdk" and "Experimental new sources" (second).
 
 ## Task runner: why `just`
