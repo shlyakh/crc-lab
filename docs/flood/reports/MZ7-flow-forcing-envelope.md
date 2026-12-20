@@ -1,10 +1,10 @@
 # MZ7. Flow forcing, Massingir release cases and flow envelope (stage M7)
 
-Generated from `site/flood/tests/records/m7.json` (2026-12-20T03:04:30Z); do not edit.
+Generated from `site/flood/tests/records/m7.json` (2026-12-20T11:01:42Z); do not edit.
 
 > Independent screening study using public data. Not an official flood hazard map and not endorsed by any Mozambican authority.
 
-**Verdict: fail.** Requirements FR-13, FR-14, FR-21 (pairs), section 6; plan M7 steps 1 to 8.
+**Verdict: not judged.** Requirements FR-13, FR-14, FR-21 (pairs), section 6; plan M7 steps 1 to 8.
 
 > **Hold-out (FR-16).** 2026 hydrographs, release cases and the 2026 figure lie under `holdout_2026`; this report and its record name 2026 numbers and are hold-out files.
 
@@ -14,12 +14,12 @@ Generated from `site/flood/tests/records/m7.json` (2026-12-20T03:04:30Z); do not
 
 | Check | Verdict | Value | Threshold | Note |
 | --- | --- | --- | --- | --- |
-| synthetic_tests | pass | 0 tests failed | 0 | 20 passed, 1 skipped in 1.10s |
+| synthetic_tests | pass | 0 tests failed | 0 | 20 passed, 1 skipped in 0.81s |
 | hydrographs_continuous_nonnegative | pass | 0 days missing, non-finite or negative | 0 | 37 series |
 | peak_dates_glofas_v5 | pass | 1 days outside the window, largest | 5 | 6 peaks; outside the window: 2013 chokwe 2013-01-24 (+1 d); 2026 combomune 2026-01-14 (-1 d) |
 | peak_dates_glofas_v4 | pass | 1 days outside the window, largest | 5 | 6 peaks; outside the window: 2013 combomune 2013-01-22 (-1 d); 2013 chokwe 2013-01-22 (-1 d) |
 | peak_dates_grrr | pass | 2 days outside the window, largest | 5 | 4 peaks; outside the window: 2000 combomune 2000-02-29 (+2 d); 2013 combomune 2013-01-21 (-2 d); 2013 chokwe 2013-01-24 (+1 d) |
-| peak_dates_geoglows | fail | 10 days outside the window, largest | 5 | 6 peaks; outside the window: 2000 combomune 2000-03-03 (+5 d); 2000 chokwe 2000-03-05 (+7 d); 2013 combomune 2013-02-02 (+10 d); 2013 chokwe 2013-01-25 (+2 d); 2026 combomune 2026-01-18 (+2 d); 2026 chokwe 2026-01-20 (+4 d) |
+| peak_dates_geoglows | not judged | 10 days outside the window, largest | shown, not judged: cut from the pass test (owner, 20 Dec 2026; plan M7 Cut) | 6 peaks; outside the window: 2000 combomune 2000-03-03 (+5 d); 2000 chokwe 2000-03-05 (+7 d); 2013 combomune 2013-02-02 (+10 d); 2013 chokwe 2013-01-25 (+2 d); 2026 combomune 2026-01-18 (+2 d); 2026 chokwe 2026-01-20 (+4 d) |
 | glofas_v5_fallback | pass | 0 event peaks missed | 0 | none; decided by Q14 (release figures): 2000 elefantes ratio 0.13; 7 comparisons judged |
 | glofas_v4_fallback | pass | 0 event peaks missed | 0 | none; decided by Q14 (release figures): 2000 elefantes ratio 0.243; 7 comparisons judged |
 | glofas_v5_extracted | pass | 9884 days held | 1980-01 to 2026-01 held, every planned file | 1980-01-01 to 2026-04-30 (October to April of each year (one request holds two seasons; 500 fields per request)); files missing: none; 25 files; requests: 26 |
@@ -331,4 +331,4 @@ not arrived: the Mathe and Persson series and ARA-Sul/DNGRH data requested in M0
 - 2026 hydrographs, release cases and their figure lie under holdout_2026; this record and report name 2026 numbers and are hold-out files (FR-16).
 - Model and agents: built by Opus 5.5 (subagent) on 17 to 19 Dec 2026; no subagents. EWDS requests were sent one at a time by ewds_fetch (log under $FLOOD_CACHE).
 
-Run time 53.2 s.
+Run time 54.8 s.

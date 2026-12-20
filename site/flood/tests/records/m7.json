@@ -3,7 +3,7 @@
   {
    "figures": [],
    "name": "synthetic_tests",
-   "note": "20 passed, 1 skipped in 1.10s",
+   "note": "20 passed, 1 skipped in 0.81s",
    "passed": true,
    "proposed": false,
    "rule": "the M7 synthetic tests pass (tests/flood/test_m7_flows.py); counted: tests failed, with pytest's exit code 0",
@@ -74,10 +74,10 @@
    ],
    "name": "peak_dates_geoglows",
    "note": "6 peaks; outside the window: 2000 combomune 2000-03-03 (+5 d); 2000 chokwe 2000-03-05 (+7 d); 2013 combomune 2013-02-02 (+10 d); 2013 chokwe 2013-01-25 (+2 d); 2026 combomune 2026-01-18 (+2 d); 2026 chokwe 2026-01-20 (+4 d)",
-   "passed": false,
+   "passed": null,
    "proposed": false,
    "rule": "GEOGLOWS v2 retrospective: on the Limpopo (Combomune and Ch\u00f3kw\u00e8), each event peak falls within 5 days of the reported peak window at Ch\u00f3kw\u00e8 (the plan's tolerance; Combomune lies upstream); the Elefantes has no reported date",
-   "threshold": 5,
+   "threshold": "shown, not judged: cut from the pass test (owner, 20 Dec 2026; plan M7 Cut)",
    "unit": "days outside the window, largest",
    "value": 10
   },
@@ -175,7 +175,7 @@
    "value": null
   }
  ],
- "created_at": "2026-12-20T03:04:30Z",
+ "created_at": "2026-12-20T11:01:42Z",
  "figures": [
   "docs/flood/figures/m7/m7_hydrographs_2000.png",
   "docs/flood/figures/m7/m7_hydrographs_2013.png",
@@ -7818,7 +7818,7 @@
     }
    }
   },
-  "seconds": 53.2,
+  "seconds": 54.8,
   "sites": {
    "chokwe": {
     "geoglows": {
@@ -7952,7 +7952,7 @@
    "passed": 20,
    "returncode": 0,
    "skipped": 1,
-   "summary": "20 passed, 1 skipped in 1.10s"
+   "summary": "20 passed, 1 skipped in 0.81s"
   }
  },
  "parameters": [
@@ -8209,7 +8209,7 @@
    "value": 15000.0
   }
  ],
- "passed": false,
+ "passed": null,
  "schema": "flood_lab/0.1",
  "software": {
   "crc-framework": "1.2.0",
