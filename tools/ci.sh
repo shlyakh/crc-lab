@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 step() { printf '\n== %s\n' "$*"; "$@"; }
 step uv sync -q --group dev --extra flood --extra radar
-step uv run pytest -q
+# in parallel, one worker per core (pytest-xdist): about 50 s against 146 s on 8 cores
+step uv run pytest -q -n auto
 step uv run ruff check src tests
 step uv run ruff format --check src tests
 # Source validation: rebuild the inventory offline so it matches the pinned crc-sdk (date-stamped,
@@ -20,3 +21,11 @@ step uv run python -m crc_data_explorer.check_site
 step uv run python -m data_source_check.check_site
 step uv run python -m flood_lab.check_site
 echo "ci: all checks passed"
+# Remember the tree that passed, so the pre-push hook can skip a second run of the same tree. Only a
+# clean working tree (no changes, no untracked files) is recorded: then the checks ran on exactly that
+# tree. Kept in the common git folder, so a pass in one worktree counts for a push from another.
+if [ -z "${GITHUB_ACTIONS:-}" ] && [ -z "$(git status --porcelain)" ]; then
+    passed="$(git rev-parse --git-common-dir)/ci-passed-trees"
+    git rev-parse 'HEAD^{tree}' >> "$passed"
+    tail -n 50 "$passed" > "$passed.tmp" && mv "$passed.tmp" "$passed"
+fi

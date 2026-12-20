@@ -11,7 +11,7 @@ setup:
 
 # Offline tests, including the version-pin guard
 test:
-    uv run pytest -q
+    uv run pytest -q -n auto
 
 # crc_event_loss against Oasis LMF's EP tables (BSD-3; P-6 of docs/research/event-loss-prior-art.md).
 # Not a project dependency: it brings numba and about 40 other packages; first run compiles ~25 s.
