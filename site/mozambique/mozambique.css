@@ -175,3 +175,7 @@ pre.code code { font: inherit; color: inherit; }
   .cat { left: 0; } .insp { right: 0; }
   .status-pos { display: none; }
 }
+
+/* future climate (forward trial): the period and colour controls of a cell dataset, and its block in the Here tab */
+.ds-op select { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: 1px 4px; }
+.insp-body h2.here-fc { margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: var(--f-l); font-weight: 700; }
