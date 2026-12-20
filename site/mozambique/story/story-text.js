@@ -4,7 +4,6 @@
 // sources.json, entries checked "S" (docs/research/mozambique-story-context-checked.md).
 //
 //   const T = await MozStoryText.load("./");      // base: the story folder, relative to the page
-//   MozStoryText.load("../", { text: "article/article-text.html" })  // another text on the same engine (an illustrated article)
 //   T.chapters()                                   // the <section class="chapter"> elements, cloned, in order
 //   T.fill(root)                                   // fill everything under root (after inserting the parts)
 "use strict";
@@ -87,10 +86,10 @@
   const at = (V, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), V);
   const present = (v) => v != null && v !== "" && v !== false;
 
-  async function load(base = "./", opts = {}) {
+  async function load(base = "./") {
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
-    const textUrl = new URL(opts.text || "story-text.html", story);
+    const textUrl = new URL("story-text.html", story);
     const [L, M, ledger, html, areas] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
       get(new URL("areas.json", story)).catch(() => null)]); // without the reference areas the story only loses its comparisons
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
@@ -122,8 +121,7 @@
       const [kind, which] = el.dataset.n.split(":");
       const rp = rpOf(which);
       el.textContent = kind === "rp" ? String(rp) : kind === "land" ? int(per(rp).land_km2) : kind === "people" ? int(peopleAt(rp).total)
-        : kind === "population" ? int(S.population.total) : kind === "crop" ? int(CROP.total_ha) : kind === "cellkm" ? String(S.people.cell_km)
-        : kind === "chokweland" ? int(per(rp).chokwe_land_km2) : "";
+        : kind === "population" ? int(S.population.total) : kind === "crop" ? int(CROP.total_ha) : kind === "cellkm" ? String(S.people.cell_km) : "";
     }
     for (const el of root.querySelectorAll("[data-v]")) { const v = at(V, el.dataset.v); if (present(v)) el.textContent = v; else el.innerHTML = P; }
     for (const el of root.querySelectorAll("[data-h]")) { const v = at(V, el.dataset.h); el.innerHTML = present(v) ? v : P; }
@@ -164,14 +162,6 @@
     key("b6b-key", [extentKey, [ramp(riceLegend), `${esc(riceLegend.title)}: ${esc(riceLegend.classes[0].label)} to ${esc(riceLegend.classes.at(-1).label)}`]]);
     key("b6d-key", [[ramp(layer("rice-screen-chokwe").legend), "Cropland under deep water (the screen)"], obsKey]);
     key("sat-legend", SAT.image.legend.map((x) => [sw(x.token), esc(x.label)]));
-    // the same keys by name, for a text that shows a view more than once: <ul class="key" data-key="depth extent">
-    const riceChokweKey = [ramp(layer("rice-screen-chokwe").legend), "Cropland under deep water (the screen)"];
-    const KEYS = { depth: depthKey, extent: [extentKey], population: [popKey], observed: [obsKey, edgeKey], chokwe: [ringKey],
-      places: [[`<span class="sw ring"></span>`, "The three places"]], crop: [[sw(CROP.colour, "square"), "Cropland on flooded land, per square"]],
-      rice: [[ramp(riceLegend), `${esc(riceLegend.title)}: ${esc(riceLegend.classes[0].label)} to ${esc(riceLegend.classes.at(-1).label)}`]],
-      "rice-chokwe": [riceChokweKey], satellite: SAT.image.legend.map((x) => [sw(x.token), esc(x.label)]),
-      provinces: [[PV.ranked.map((r) => r.class).filter((c, i, a) => a.indexOf(c) === i).map((c) => sw(PV.tokens[c])).join(""), `People on flooded land, by province, once in ${PV.period} years: darker is more`]] };
-    for (const el of root.querySelectorAll("ul.key[data-key]")) el.innerHTML = el.dataset.key.split(/\s+/).flatMap((k) => KEYS[k] || []).map(([sws, label]) => `<li>${sws}<span>${label}</span></li>`).join("");
 
     // event chips (beat 1) and tabs (beat 7): the shown flood pressed, the others named with their state
     const shown = E26 ? E26.id : null;

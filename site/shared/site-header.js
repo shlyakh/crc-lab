@@ -45,7 +45,7 @@
     },
     {
       id: "mozambique", name: "Mozambique river flood", href: "mozambique/",
-      pages: [{ name: "Story", href: "mozambique/story/" }, { name: "Illustrated article", href: "mozambique/story/article/" }, { name: "Explorer", href: "mozambique/" }],
+      pages: [{ name: "Story", href: "mozambique/story/" }, { name: "Explorer", href: "mozambique/" }],
     },
   ];
 

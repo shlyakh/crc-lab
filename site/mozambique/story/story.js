@@ -15,9 +15,7 @@
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
   const LIB_CSS = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css";
   const STYLE = "https://tiles.openfreemap.org/styles/positron";
-  // a page in a folder of its own (an illustrated article) names the story folder and its text file on <body>
-  const BASE = document.body.dataset.base || "./", TEXT = document.body.dataset.text || null, UNIT = document.body.dataset.unit || "Chapter";
-  const DATA = `${BASE}../data/`;
+  const DATA = "../data/";
   const FADE_MS = 400, FLY_MS = 1200;
 
   const $ = (id) => document.getElementById(id);
@@ -31,7 +29,7 @@
 
   let L, M, T;
   try {
-    T = await MozStoryText.load(BASE, TEXT ? { text: TEXT } : {});
+    T = await MozStoryText.load("./");
     ({ L, M } = T);
   } catch (e) {
     document.body.dataset.error = "data";
@@ -61,15 +59,7 @@
     ch.hidden = true;
     for (const item of itemsOf(ch)) {
       const h = item.querySelector(":scope > h2"), more = item.querySelector(":scope > .more");
-      if (!h) {
-        // a paragraph card of an illustrated article: the whole card picks it; the cover has nothing to pick
-        if (item.classList.contains("para")) {
-          item.tabIndex = 0;
-          item.onclick = (e) => { if (!e.target.closest("a, button, summary")) pick(item); };
-          item.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === item) { pick(item); e.preventDefault(); } };
-        }
-        continue;
-      }
+      if (!h) continue; // the cover: no headline to pick, nothing folded
       const head = document.createElement("button");
       head.type = "button"; head.className = "head";
       head.append(...h.childNodes); h.append(head);
@@ -114,7 +104,7 @@
     state.chapter = i;
     CHAPTERS.forEach((ch, k) => { ch.hidden = k !== i; });
     const ch = CHAPTERS[i];
-    $("kicker").textContent = i ? `${UNIT} ${i} of ${CHAPTERS.length - 1} · ${ch.dataset.title}` : "";
+    $("kicker").textContent = i ? `Chapter ${i} of ${CHAPTERS.length - 1} · ${ch.dataset.title}` : "";
     $("kicker").hidden = !i;
     for (const b of strip.children) { const on = Number(b.dataset.i) === i; b.setAttribute("aria-current", on ? "step" : "false"); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     $("prev").disabled = i === 0; $("next").disabled = i === CHAPTERS.length - 1;
@@ -134,9 +124,9 @@
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(state.chapter - 1); e.preventDefault(); }
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       // up and down step through the chapter's headlines
-      const items = itemsOf(CHAPTERS[state.chapter]).filter((x) => x.querySelector(".head") || x.classList.contains("para"));
+      const items = itemsOf(CHAPTERS[state.chapter]).filter((x) => x.querySelector(".head"));
       const k = items.indexOf(state.item) + (e.key === "ArrowDown" ? 1 : -1);
-      if (items[k]) { pick(items[k]); (items[k].querySelector(".head") || items[k]).focus({ preventScroll: true }); items[k].scrollIntoView({ block: "nearest" }); e.preventDefault(); }
+      if (items[k]) { pick(items[k]); items[k].querySelector(".head").focus({ preventScroll: true }); items[k].scrollIntoView({ block: "nearest" }); e.preventDefault(); }
     }
   });
   // a sideways swipe on the panel steps a chapter
@@ -316,7 +306,6 @@
     observed: () => ["observed-2026", "coverage-2026"],
     population: () => ["population"],
     depth: () => ["depth-country", "water-country"],
-    "depth-chokwe": () => ["depth-frame", "water-frame", "depth-chokwe", "water-chokwe", "chokwe-box"],
     people: () => ["population", "extent"],
     provinces: () => ["provinces-fill", ...(state.province ? ["province-pick"] : [])],
     hotspot: () => (state.place === "chokwe" ? ["depth-frame", "water-frame", "hotspot-chokwe", "chokwe-box"] : [`${state.place}-frame`, state.place]),
@@ -333,7 +322,6 @@
     observed: () => `<b>Observed water</b> · ${E26 ? esc(day(E26.date)) : "[P]"} · ${esc(where())}`,
     population: () => `<b>People per km²</b> · ${esc(where())} · about 1 km`,
     depth: () => `<b>Flood depth</b> · 1 in ${state.rp} years · ${esc(where())}`,
-    "depth-chokwe": () => `<b>Flood depth</b> · 1 in ${state.rp} years · ${esc(where())} · 90 m`,
     people: () => `<b>People and flooded land</b> · 1 in ${state.rp} years · ${esc(where())}`,
     provinces: () => `<b>People on flooded land by province</b> · 1 in ${PV.period} years`,
     hotspot: () => `<b>${esc(where())}</b> · people and depth · 90 m inside, about 1 km outside`,

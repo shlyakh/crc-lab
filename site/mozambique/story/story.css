@@ -69,20 +69,6 @@ button { font: inherit; color: inherit; }
 .hero-figure .big { font-size: var(--p-xxl); font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--accent); }
 .hero-figure .what { font-size: var(--p-m); color: var(--ink-2); line-height: 1.4; }
 
-/* ---------- an illustrated article (article/): the article's own words in paragraph cards, each with a view of the
-   map; "On the map" is the study's note on that view, set apart from the article's words ---------- */
-.sec { margin: 0 0 4px; font-size: var(--p-xl); line-height: 1.15; font-weight: 800; letter-spacing: -.018em; text-wrap: balance; }
-.item.para { cursor: pointer; border-left: 4px solid var(--rule-2); }
-.item.para.is-active { cursor: default; border-left-color: var(--accent); }
-.item.para:not(.is-active):not(.cover) > .art { display: block; }
-.item.para:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.panel .art { font-size: var(--p-m); line-height: 1.55; color: var(--ink); }
-.item.para:not(.is-active) .art { color: var(--ink-2); }
-.on-map { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; }
-.on-map .label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.on-map p { font-size: var(--p-s); line-height: 1.5; }
-.standfirst { font-size: var(--p-l); line-height: 1.4; color: var(--ink-2); }
-
 /* ---------- stepping between chapters ---------- */
 .step { all: unset; box-sizing: border-box; position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%;
   display: grid; place-items: center; cursor: pointer; background: var(--ink); color: var(--page); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }

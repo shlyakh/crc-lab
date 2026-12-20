@@ -152,7 +152,6 @@ could not be (a blocked CDN, a map that did not load in a sandbox), and what is 
 | `references/scrollytelling.md` | Stage forms, layout, phone rules, honesty rules, QA traps |
 | `references/context-ledger.md` | Format of the context ledger (`sources.json`) and the rule for using an entry |
 | `references/copy-rules.md` | Voice, banned words and frames, chapter text structure |
-| `references/illustrate-article.md` | A finished article shown with the story's maps: paragraph cards, a map view per paragraph, "On the map" notes from the data |
 | `scripts/check-copy.mjs` | Copy linter (from interactivedatastory, plus project word lists) |
 | `scripts/qa-scrolly.mjs` | Scroll QA at three widths over Chrome's DevTools protocol, with the card-fit check |
 | `scripts/capture-stills.mjs` | Stills (one per step) and short MP4 clips of the stage, for an illustrated version; CDP and ffmpeg, config in JSON |
