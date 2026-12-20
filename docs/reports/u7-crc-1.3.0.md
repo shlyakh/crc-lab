@@ -5,7 +5,7 @@ Date: 2026-12-20 · crc-sdk 1.2.0 to 1.3.0, crc-framework 1.2.0 to 1.3.0 · awai
 Fifth move of the pins, made at Yuri's word ("switch all crc projects to 1.3"), three days after both
 releases (2026-12-17). Both packages move together: crc-sdk 1.3.0 requires `crc-framework>=1.3,<2`
 (`just upstream-bump crc-sdk 1.3.0 --with crc-framework=1.3.0`). Branch `upstream/crc-1.3.0` from main
-f648957. Not pushed, nothing sent upstream, no source accepted. The state before is
+f648957. Pushed to main at Yuri's word; nothing sent upstream; GHCNh re-run accepted, the other sources not re-run. The state before is
 `docs/reports/u5-crc-1.2.0.md` and `docs/reports/u6-hail-explorer-1.2.0.md`.
 
 ## What the releases change
@@ -19,7 +19,7 @@ Mostly an addition: insured annual losses (`LossRun`, `PolicyTerms`, `SecondaryU
 | spei and built-in models | spei falls back to the world row per table; built-in models move to 2026.12.1; an `Impact` resolved from a built-in and saved with 1.2 no longer reads | None: we bind no built-in model; the hail and flood impacts are `Impact.tabulated` and our own curves |
 | Measurements | Equality by remembered canonical text (speed) | None seen: flood lab values identical (below) |
 | CRC Open | `inspect()` faster | The explorer's data is not rebuilt by this move |
-| GHCNh, ISD | Air temperatures outside the WMO world records (−89.2 °C to 56.7 °C) are missing with `source_no_data` (before: ISD's storage range, −93.2 °C to 61.8 °C; pull request #111) | Ported: statement `range`, the reference reader's limits and the constructed-file tests (below). The published GHCNh records, assessed on 1.2.0, are not re-run |
+| GHCNh, ISD | Air temperatures outside the WMO world records (−89.2 °C to 56.7 °C) are missing with `source_no_data` (before: ISD's storage range, −93.2 °C to 61.8 °C; pull request #111) | Ported: statement `range`, the reference reader's limits and the constructed-file tests (below). Re-run on 1.3.0 and accepted (below) |
 | ECCC daily | Flagged amounts missing; temperatures bounded; empty catalogue named | Not used |
 | NEX | Records the licence of the file it reads its calendar from as well | CRC-039-NEX not affected (the archive-level CC0 statement is still not recorded) |
 | Docs | How to join IBTrACS results to NOAA's columns | CRC-030-IBT not affected (the agency default is unchanged) |
@@ -59,6 +59,20 @@ Two follow-ups, not done here:
   were removed by hand before the re-run above. A stored answer with an `error` from a transport failure
   should probably not be reused.
 
+### GHCNh re-run on 1.3.0
+
+Two staged re-runs (`just validation-monitor-rerun --only ghcnh`) failed when NOAA's server reset
+crc-sdk's downloads (crc-sdk does not retry, CRC-038-FWK). crc-sdk's own cache cannot be kept across
+versions: it holds daily values reduced under the old rules, not NOAA's files. At Yuri's word crc-sdk
+now reads the reference's copies of NOAA's files in a live run (`adapters/crc/ghcnh.py`
+`held_copies`): each checked against the SHA-256 recorded at download, 404 where NOAA has no file, and
+no fallback to the network; the records name this in `read_from`. Both sides now read the same bytes,
+so the checksum check shows that crc-sdk records the checksum of what it read, not that it fetched the
+right file (as for JRC flood). The third run, 14 minutes: 13 of 13 checks confirmed, as on 1.2.0, and
+no summary figure changed (no report of the forty stations lies between the old and the new limits).
+Accepted by Yuri on 2026-12-20 (`just validation-accept ghcnh`); the assessment is a draft until he
+signs it again.
+
 ## Findings
 
 Every finding that is not `fixed` or `by design` was checked against the diff by reading it; none was
@@ -69,10 +83,8 @@ skew-normal only. No new finding.
 
 ## Left for Yuri
 
-- Re-validation: `src/data_source_check/revalidate.toml` lists no release, so the published records stay
-  "assessed on 1.2.0" and the monitor calls them current. GHCNh is the one source whose behaviour
-  changed: its statement now describes 1.3.0 while its published record was run on 1.2.0, so a staged
-  GHCNh re-run (`just validation-monitor-rerun --only ghcnh`, from the cached files) would bring the
-  two together. IBTrACS and NEX are unchanged in what is assessed; JRC flood passed the quick profile.
-- Push and merge of `upstream/crc-1.3.0`. Branches of other sessions (wt-m7, wt-m8, wt-gpd and others)
+- Signing the GHCNh assessment again (re-run accepted on 2026-12-20). IBTrACS, NEX and JRC flood stay
+  "assessed on 1.2.0" (`revalidate.toml` lists no release): unchanged in what is assessed; JRC flood
+  passed the quick profile.
+- Branches of other sessions (wt-m7, wt-m8, wt-gpd and others)
   still pin 1.2.0 until they merge main.

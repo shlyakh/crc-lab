@@ -1,6 +1,6 @@
 # NOAA GHCNh station temperatures: assessment
 
-Generated from the records of the run of 2026-12-10T20:13:24Z against crc-framework 1.2.0, crc-sdk 1.2.0. **Draft: not yet reviewed.**
+Generated from the records of the run of 2026-12-20T14:27:32Z against crc-framework 1.3.0, crc-sdk 1.3.0. **Draft: not yet reviewed.**
 Do not edit: change the source file or re-run the assessment and rebuild.
 
 - **What the framework adds:** From NOAA's hourly station reports crc-sdk makes, per station position and year, the highest daily maximum or the lowest daily minimum temperature of the year, using its own rules for which reports, days and years count. By default a day counts only when all 24 hours hold an accepted report and a year only when every day counts; a year that falls short keeps its row with no value, its coverage and the reason. No curve is fitted unless the user asks for one. The hourly reports themselves are not in the output.
@@ -35,9 +35,9 @@ A rule with no row excluded nothing in these files.
 | Reports | Count | Share |
 | --- | --- | --- |
 | All reports | 13,885,491 | 100 % |
-| Accepted | 13,703,240 | 98.69 % |
+| Accepted | 13,703,223 | 98.69 % |
 | Excluded: no temperature | 174,166 | 1.2543 % |
-| Excluded: outside the physical range | 7 | 0.0001 % |
+| Excluded: outside the physical range | 24 | 0.0002 % |
 | Excluded: quality code not accepted | 8,078 | 0.0582 % |
 
 ### Stations
@@ -162,11 +162,11 @@ The resources crc-sdk records with its output: every station-year file requested
 
 | Role | File | SHA-256 | Retrieved |
 | --- | --- | --- | --- |
-| reference download (station list) | ghcnh-station-list.csv | 812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef | 2026-12-10T19:51:14Z |
+| reference download (station list) | ghcnh-station-list.csv | 812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef | 2026-12-20T12:39:53Z |
 | crc-sdk inspect() | ghcnh-station-list.csv |  |  |
-| reference download (Parquet) | by-year (592 files) | 0f445170ef39f1b6557ff6180c85111faf3fb394817bc6a07a3ab70852954cbf | 2026-12-10T19:51:52Z |
-| crc-sdk read() of the annual indicator | by-year |  | 2026-12-10T20:04:31Z |
-| reference download (pipe-separated) | by-year (8 files) | 335618cc39cb4e85a4ec7009f9383981ffa475fbe3989302893ac7c34df01522 | 2026-12-10T19:57:53Z |
+| reference download (Parquet) | by-year (592 files) | 0f445170ef39f1b6557ff6180c85111faf3fb394817bc6a07a3ab70852954cbf | 2026-12-20T12:40:57Z |
+| crc-sdk read() of the annual indicator | by-year |  | 2026-12-20T14:18:37Z |
+| reference download (pipe-separated) | by-year (8 files) | 335618cc39cb4e85a4ec7009f9383981ffa475fbe3989302893ac7c34df01522 | 2026-12-20T12:42:19Z |
 
 ## Findings
 
@@ -181,6 +181,6 @@ Details are in [the inventory](../inventory.md#findings).
 
 ## What this does not cover
 
-- A `confirmed` outcome holds for these files, these options and crc-framework 1.2.0, crc-sdk 1.2.0.
+- A `confirmed` outcome holds for these files, these options and crc-framework 1.3.0, crc-sdk 1.3.0.
 - Verification says nothing about whether the publisher's values are right.
 - Validation (fitness for a stated use) is not assessed.
