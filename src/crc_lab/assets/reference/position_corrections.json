@@ -1,0 +1,44 @@
+{
+ "decided": "Yuri, 2026-12-20: use the centre of the arrays where the EIA position is known to be wrong",
+ "rule": "USPVDB has no polygon; the OpenStreetMap outline lies more than 5 km from the EIA position and in the county EIA lists",
+ "position": "centroid of the outline, or the outline's point nearest to it when the centroid is outside",
+ "osm_fetched_at": "2026-12-18T23:39:09+00:00",
+ "plants": [
+  {
+   "asset_id": "eia-63194",
+   "plant_name": "Delilah Solar Energy LLC",
+   "eia_lon": -95.163557,
+   "eia_lat": 33.284418,
+   "lon": -95.30162,
+   "lat": 33.46453,
+   "moved_km": 23.8,
+   "eia_county": "Red River",
+   "outline_county": "Red River",
+   "osm": [
+    {
+     "type": "relation",
+     "id": 20057187,
+     "version": 1
+    }
+   ]
+  },
+  {
+   "asset_id": "eia-69320",
+   "plant_name": "Parliament Solar",
+   "eia_lon": -95.943,
+   "eia_lat": 29.979,
+   "lon": -95.85983,
+   "lat": 30.20804,
+   "moved_km": 26.7,
+   "eia_county": "Waller",
+   "outline_county": "Waller",
+   "osm": [
+    {
+     "type": "relation",
+     "id": 20188458,
+     "version": 2
+    }
+   ]
+  }
+ ]
+}

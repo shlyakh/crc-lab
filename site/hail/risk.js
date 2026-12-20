@@ -4,7 +4,7 @@ import * as maplibregl from "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dis
 import { histogram, curve, bars } from "./charts.js";
 import { $, esc, css, rgb, classOf, classVar, fmtMeasure, fmtBreak, fmtInt, fmtMW, fmtUSD, fmtPct, circleRing } from "../shared/util.js";
 
-const { MapboxOverlay, ScatterplotLayer, GeoJsonLayer, PolygonLayer } = globalThis.deck;
+const { MapboxOverlay, ScatterplotLayer, GeoJsonLayer, PolygonLayer, LineLayer } = globalThis.deck;
 const BASIS = ["as reported", "bias-corrected per cell", "bias-corrected per region"];
 const COMPOSITE_NOTE = "Composite of hail (v1), thunderstorm wind and tornado. Wind and tornado damage curves are placeholders [P]; thunderstorm wind only, no hurricanes (decision S-c).";
 // The table shows reports as they are and one corrected column: per region when that basis is on, per cell otherwise.
@@ -136,7 +136,13 @@ function renderLayers() {
   }
   // a plant whose outline lies at its dot gets a small dot, and the outline is drawn above the dots, so a
   // large plant's dot does not hide its own outline at the zoom of its report circle (open item 3, 2026-12-20)
-  const compact = !!(d?.outline.length && !d.outline_osm?.far_in_eia_county);
+  const compact = !!(d?.outline.length && (!d.outline_osm?.far_in_eia_county || d.eia_position));
+  // a plant moved off a wrong EIA position (decision of 2026-12-20): the EIA position as a hollow ring, joined to the dot
+  const eiaPos = d?.eia_position;
+  if (eiaPos) {
+    layers.push(new LineLayer({ id: "sel-eia-link", data: [[eiaPos, sel]], getSourcePosition: (l) => [l[0].lon, l[0].lat], getTargetPosition: (l) => [l[1].lon, l[1].lat], getColor: rgb(css("--ink-2"), 160), widthUnits: "pixels", getWidth: 1 }));
+    layers.push(new ScatterplotLayer({ id: "sel-eia", data: [eiaPos], getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: 5, filled: false, stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.5 }));
+  }
   const dotPx = (p) => (compact && p.id === sel.id ? 3 : radiusPx(p.mw));
   // largest first so small plants stay on top and clickable
   const plants = visible().sort((a, b) => b.mw - a.mw);
@@ -154,6 +160,7 @@ function renderLayers() {
     // with a small dot the name sits above the outline's northern edge, not on the outline
     const top = compact ? Math.max(sel.lat, ...d.outline.flat().map((q) => q[1])) : sel.lat;
     S.tags.push(tag([sel.lon, top], `${sel.name} · ${fmtMW(sel.mw)} MW`, "", top === sel.lat ? dotPx(sel) : 0));
+    if (eiaPos) S.tags.push(tag([eiaPos.lon, eiaPos.lat], `EIA position (${eiaPos.km.toFixed(0)} km off)`, "light", 5));
     if (d) { const north = circleRing(sel.lon, sel.lat, d.circle.radius_km, 4)[0]; S.tags.push(tag(north, `report circle r = ${d.circle.radius_km.toFixed(1)} km · ${d.circle.reports} reports ${S.data.periods.reports}`, "light", 0)); }
   }
 }
@@ -215,7 +222,7 @@ export async function select(id, { fly = false, duration = 700 } = {}) {
     if (fly) {
       const d = S.detail?.[sel.id]; const r = d?.circle.radius_km ?? sel.radius_km;
       // the report circle and the outline (an outline far from the EIA position must be in view too)
-      const pts = [...circleRing(sel.lon, sel.lat, r, 4), ...(d?.outline ?? []).flat()];
+      const pts = [...circleRing(sel.lon, sel.lat, r, 4), ...(d?.outline ?? []).flat(), ...(d?.eia_position ? [[d.eia_position.lon, d.eia_position.lat]] : [])];
       const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
       S.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 60, right: 40, bottom: 40, left: 270 }, duration, maxZoom: 11 });
     }
@@ -232,7 +239,8 @@ function outlineLegend(d) {
 function osmNote(d) {
   if (d?.outline_source !== "OpenStreetMap") return "";
   const o = d.outline_osm, shared = o.shared_with.length ? `; one outline for this plant and ${esc(o.shared_with.join(", "))}` : "";
-  const far = o.far_in_eia_county ? ` The outline lies ${o.offset_from_eia_point_km.toFixed(0)} km from the plant's dot (its EIA position), in ${esc(o.far_in_eia_county)} County, the county EIA lists for the plant, so the EIA coordinates are likely off; the report circle and every hail figure use the EIA position.` : "";
+  const moved = d.eia_position ? ` The plant is placed at the centre of this outline: its EIA position, ${d.eia_position.km.toFixed(0)} km away (hollow ring), is likely wrong, since the outline lies in ${esc(o.far_in_eia_county ?? "the")} County, the county EIA lists. The report circle and every hail figure are taken at the outline's centre.` : "";
+  const far = moved ? moved : o.far_in_eia_county ? ` The outline lies ${o.offset_from_eia_point_km.toFixed(0)} km from the plant's dot (its EIA position), in ${esc(o.far_in_eia_county)} County, the county EIA lists for the plant, so the EIA coordinates are likely off; the report circle and every hail figure use the EIA position.` : "";
   return `<p class="osm-note" title="${esc(o.licence)}">Outline ${OSM_COPYRIGHT} (ODbL), shown only: USPVDB has no polygon, and the area used for the loss is estimated from capacity${shared}.${far}</p>`;
 }
 

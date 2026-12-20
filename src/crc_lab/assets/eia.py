@@ -145,8 +145,14 @@ def join_uspvdb(eia: pa.Table, uspvdb: pa.Table) -> tuple[pa.Table, dict[str, An
                    CASE WHEN up.uspvdb_lon IS NOT NULL THEN 'USPVDB (imagery-verified)' ELSE 'EIA' END AS location_source
             FROM e LEFT JOIN up USING (eia_id) ORDER BY e.eia_id"""
     ).to_arrow_table()
-    table = table.drop_columns(["longitude", "latitude"]).rename_columns(
-        {"lon_used": "longitude", "lat_used": "latitude"}
+    # the EIA position stays beside the one used (assets/positions.py may move a plant off a wrong EIA position)
+    table = table.rename_columns(
+        {
+            "longitude": "eia_longitude",
+            "latitude": "eia_latitude",
+            "lon_used": "longitude",
+            "lat_used": "latitude",
+        }
     )
     return table, {"area_m2_per_mw_ac_median": ratio}
 

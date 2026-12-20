@@ -142,10 +142,20 @@ def counties(tracts: Path = TRACTS) -> dict[str, Any]:
     return {str(k).removesuffix(" County"): g for k, g in frame.geometry.items()}
 
 
+def eia_record(plant: dict[str, Any]) -> dict[str, Any]:
+    """The plant at its EIA position, also when assets/positions.py moved it to its outline."""
+    from crc_lab.assets import positions
+
+    c = positions.load().get(plant.get("id", ""))
+    return plant | {"lon": c["eia_lon"], "lat": c["eia_lat"]} if c else plant
+
+
 def place(shape: Any, plant: dict[str, Any], county_shapes: dict[str, Any]) -> dict[str, Any]:
     """Where the outline lies against the plant's EIA record, and whether the map draws it."""
     import shapely.ops
     from shapely.geometry import Point
+
+    plant = eia_record(plant)
 
     # degrees to km at the plant's latitude, enough for a 5 km test
     lat_km, lon_km = 111.32, 111.32 * math.cos(math.radians(plant["lat"]))

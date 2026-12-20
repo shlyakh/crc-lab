@@ -18,7 +18,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from crc_lab import PINNED
-from crc_lab.assets import eia, exposure, solar, value
+from crc_lab.assets import eia, exposure, positions, solar, value
 from crc_lab.curves import annual_maxima as am_mod
 from crc_lab.curves import fit
 from crc_lab.curves.sensitivity import CITIES
@@ -245,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     eia_plants = eia.plants(args.cache)
     comparison = eia.compare(eia_plants, uspvdb)
     assets, join_info = eia.join_uspvdb(eia_plants, uspvdb)
+    # plants whose EIA position is known to be wrong sit at their outline's centre (decision of 2026-12-20)
+    assets = positions.apply(assets, positions.load())
     no_location = assets.filter(pc.is_null(assets["latitude"])).num_rows
     assets = assets.filter(pc.is_valid(assets["latitude"]))
     occ, cost = value.cost_per_kw()

@@ -75,6 +75,12 @@ the resampling itself (`HazardDataset.from_table` with a curve-fit policy); crc-
 
 **For:** the local hail report rate and the local mix of hail sizes at a plant.
 
+**Centre.** The plant's position, used by every statistic around a plant (this circle, radar cells, regions): USPVDB's
+where USPVDB has the plant, otherwise EIA's; where EIA's is known to be wrong, the centre of the plant's OpenStreetMap
+outline (decision of 2026-12-20: outline more than 5 km from the EIA position and in the county EIA lists; Delilah
+and Parliament; `src/crc_lab/assets/positions.py`, `reference/position_corrections.json`). The EIA position stays in
+the asset table (`eia_longitude`, `eia_latitude`) and on the map.
+
 **Rule.** Grow a circle around the plant until it holds N located hail reports, but never smaller than a
 minimum radius or larger than a maximum.
 

@@ -33,7 +33,7 @@ import duckdb
 import numpy as np
 import pyarrow.parquet as pq
 
-from crc_lab.assets import exposure, osm_outlines, solar
+from crc_lab.assets import exposure, osm_outlines, positions, solar
 from crc_lab.curves import annual_maxima as am_mod
 from crc_lab.impacts import hail_curves as hc
 from crc_lab.impacts import pv_hail_v1 as v1
@@ -250,6 +250,22 @@ def osm_detail(osm_plant: dict[str, Any], names: dict[str, str]) -> dict[str, An
         "far_in_eia_county": osm_plant["eia_county"]
         if osm_plant["drawn_because"] == "in the county EIA lists"
         else None,
+    }
+
+
+def eia_position(r: dict[str, Any]) -> dict[str, Any] | None:
+    """EIA's position of a plant moved off it (assets/positions.py), for the map."""
+    if not str(r.get("location_source") or "").startswith("OpenStreetMap outline centre"):
+        return None
+    return {
+        "lon": round(r["eia_longitude"], 5),
+        "lat": round(r["eia_latitude"], 5),
+        "km": round(
+            positions.offset_km(
+                r["eia_longitude"], r["eia_latitude"], r["longitude"], r["latitude"]
+            ),
+            1,
+        ),
     }
 
 
@@ -483,6 +499,9 @@ def build(
         }
         if osm_plant and rings:
             detail[r["asset_id"]]["outline_osm"] = osm_detail(osm_plant, names)
+        moved = eia_position(r)
+        if moved:
+            detail[r["asset_id"]]["eia_position"] = moved
 
     measures = []
     for m in MEASURES:

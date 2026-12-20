@@ -62,6 +62,32 @@ ch8a): Midway 2019, Fighting Jays and its stowed neighbours 2024, Texas Solar No
 incidents against 73% of losses, each a ledger entry from the [S] statements of
 `docs/research/solar-story-context-checked.md`; tagged "reported, not modelled" instead of [P]; report 14 §"Past storms".
 
+## Plant positions off a wrong EIA position (added 2026-12-20 at Yuri's request; code built, rebuild pending)
+
+Yuri, 2026-12-20: "EIA position is known to be wrong sometimes. In those cases ... update our position to be in the
+center of the solar fields and gather statistics around that point. We could still show 'incorrect' EIA position."
+
+Check of the same day (EIA position against the plant's own outline, all 209 plants with one): the 185 USPVDB plants
+all have their EIA position inside the outline; 18 OSM plants have it outside, 5 by more than 2 km, 2 by more than
+5 km (Parliament 24 km, Delilah 20 km); next Rockhound A and C (2.6 km) and Sequoia 1 (2.3 km).
+
+| # | Decision | Chosen |
+| --- | --- | --- |
+| E-a | Which plants | Delilah and Parliament only: no USPVDB polygon, OSM outline more than 5 km off and in the county EIA lists (Yuri, 2026-12-20) |
+| E-b | Samson | left at its EIA position (EIA's county and city disagree; no imagery check) |
+| E-c | New position | centroid of the outline, or the outline's point nearest to it when the centroid is outside (Parliament) |
+| E-d | Map | dot at the new position; EIA position as a hollow ring joined to the dot; panel text says which is used |
+| E-e | Rebuild | from the caches on this Mac, later (Yuri, 2026-12-20); until then the code waits on branch `solar/eia-positions` |
+
+Built on the branch: `src/crc_lab/assets/positions.py` and `reference/position_corrections.json` (`--write`), applied
+in the asset build after the USPVDB join; `eia_longitude`/`eia_latitude` kept in the asset table; `risk_layer` writes
+`eia_position` in `plants_detail.json` for a moved plant; `osm_outlines` keeps measuring offsets from the EIA position;
+the Risk tab draws the ring and link; `tests/test_positions.py`.
+
+To finish: rebuild from caches in the order of `docs/briefs/status-2026-12-18.md` (keep the machine awake), check that
+only Delilah and Parliament change (every other plant's figures equal, totals moved by their difference), smoke test,
+a short report (16), merge to `main` on Yuri's yes.
+
 ## Beyond solar (added 2026-12-18 at Yuri's request; not started)
 
 The hazard side (radar hail event sets statewide, gust and tornado curves) does not depend on the asset. New asset
