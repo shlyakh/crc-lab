@@ -1,4 +1,5 @@
-// Mozambique river flood, the story: one full-screen map and chapters stepped through sideways (design of 20 Dec 2026, owner).
+// Mozambique river flood, the story: cards on the left, one map beside them, chapters stepped through sideways
+// (design of 20 Dec 2026, owner).
 // Reads ../data/layers.json and ../data/meta.json (written by python -m flood_lab.page_mozambique) and types no number.
 // The words come from story-text.html, filled by story-text.js; this file lays them out as chapters, runs the map and
 // the charts. The page computes only date text and bar lengths.
@@ -161,12 +162,8 @@
 
   // ---------- map ----------
   let map = null;
-  // the map fills the screen; the camera keeps its subject clear of the panel (left) and the chapter strip (bottom)
-  const pad = () => {
-    if (narrow()) return { top: 56, left: 16, right: 16, bottom: Math.round(innerHeight * 0.5) };
-    const p = $("panel").getBoundingClientRect();
-    return { top: 64, bottom: 88, right: 88, left: Math.round(p.right + 72) };
-  };
+  // the map has its own part of the screen, beside the cards; the padding keeps its subject clear of the arrows and the chip
+  const pad = () => (narrow() ? { top: 48, left: 24, right: 24, bottom: 24 } : { top: 64, bottom: 40, left: 88, right: 88 });
   const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
   const PLACES = { country: box(L.views.country.bounds), chokwe: box(L.views.chokwe.bounds) };
   for (const p of HOT) PLACES[`hotspot-${p.rank}`] = box(p.cell.bounds.map((v, i) => v + [-1, -1, 1, 1][i] * 0.6 * (p.cell.bounds[2] - p.cell.bounds[0])));

@@ -65,8 +65,6 @@ for (const rp of RPS) {
   const used = [...new Set([...TEXT.matchAll(/data-src="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)))];
   const bad = used.filter((i) => LEDGER.get(i)?.checked !== "S");
   check(`story-text.html: all ${used.length} data-src ids are sources.json entries checked "S"`, used.length > 0 && bad.length === 0, bad.map((i) => [i, LEDGER.get(i)?.checked ?? "missing"]));
-  const e26 = META.story.events.find((e) => e.id === "2026");
-  check("the 2026 image date is the one the context sentences of beat 1 assume (18 Jan 2026, C3 and C4)", e26 && e26.date === "2026-01-18" && /18 Jan 2026 14:55 UTC/.test(LEDGER.get("C4").notes), e26 && e26.date);
 }
 check(`the province table adds up to the national figure (${ST.provinces.variant})`, Math.abs(ST.provinces.ranked.reduce((a, r) => a + r.people, 0) - ST.provinces.province_sum) <= 1);
 check("the story is the spurious_masked variant, clipped to the country", ST.variant === "spurious_masked" && META.exposure.variant === "spurious_masked" && !!ST.clipped_to);
@@ -90,7 +88,7 @@ check("the story opens on the cover, with no way back and a way forward", (await
 await shot("story-cover-1440");
 // 3. chapters: the strip, the arrows, the keys, the address
 const CH = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, head: !!i.querySelector('.head'), more: !!i.querySelector(':scope > .more') })) })))"));
-check("11 screens: the cover and chapters 1 to 10", CH.length === 11 && CH[0].id === "start", CH.map((c) => c.id));
+check("10 screens: the cover and chapters 1 to 9, with no chapter on the observed floods (the check chapter shows them)", CH.length === 10 && CH[0].id === "start" && !CH.some((c) => c.id === "observed"), CH.map((c) => c.id));
 check("the chapter strip names every chapter", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#strip .name')].map((b) => b.textContent))"))) === JSON.stringify(CH.map((c) => c.title)));
 check("no chapter shows more than five headlines", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
 await ev("document.getElementById('next').click()"); await sleep(300);
@@ -102,6 +100,7 @@ await key("ArrowLeft"); await key("ArrowLeft");
 check("the left key steps back, to the cover", (await ev("document.body.dataset.chapter")) === "start");
 await ev(`document.querySelector('#strip button[data-i="4"]').click()`); await sleep(300);
 check("the strip jumps to a chapter and marks it", (await ev("document.body.dataset.chapter")) === CH[4].id && (await ev("document.querySelector('#strip [aria-current=step] .name').textContent")) === CH[4].title);
+check("the cards sit beside the map, not over it", await ev("(() => { const p = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(); return p.right <= m.left + 1 && m.width > innerWidth * 0.55; })()"));
 check("only one chapter is shown at a time", (await ev("window.__mozambiqueStory.chapters.filter((c) => !c.hidden).length")) === 1);
 // 4. every headline: only headlines show until one is picked; its layers, place and period; "…" opens its text
 check("seven return-period bars of people", (await ev("document.querySelectorAll('#bars button').length")) === RPS.length && RPS.length === 7);
@@ -113,8 +112,8 @@ const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqu
 check("the map drew the story layers", mapOk);
 if (mapOk) check("the circles of people are gone from the map", !(await ev("!!window.__mozambiqueStory.map().getLayer('people-cells')")) && !(await ev("!!document.querySelector('.sw.circle')")));
 if (mapOk) check("the map can be zoomed with the wheel and dragged, and does not rotate", await ev("(() => { const m = window.__mozambiqueStory.map(); return m.scrollZoom.isEnabled() && m.dragPan.isEnabled() && !m.dragRotate.isEnabled(); })()"));
-const SHOTS = { "beat-0": "ch1-project", "beat-0b": "ch1-hazard", "beat-1": "ch2", "beat-2": "ch3", "beat-3": "ch4", "beat-4": "ch5", "beat-4b": "ch5-provinces", "beat-5-short": "ch6-places", "beat-5": "ch6-place1",
-  "beat-5-chokwe": "ch6-chokwe", "beat-6": "ch7", "beat-6-screen": "ch7-screen", "beat-6-observed": "ch7-observed", "beat-7": "ch8", "beat-8": "ch9", "beat-9": "ch10" };
+const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
+  "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built" };
 for (let c = 1; c < CH.length; c++) {
   await story(`go(${c})`); await sleep(200);
   const shown = JSON.parse(await ev(`JSON.stringify([...window.__mozambiqueStory.chapters[${c}].querySelectorAll(':scope > .item')].map((i) => [...i.children].filter((x) => x.offsetParent && !x.matches('h2')).length))`));
@@ -156,12 +155,12 @@ for (let c = 1; c < CH.length; c++) {
   check(`chapter ${c}: at most one headline is open at a time`, one <= 1, one);
 }
 // 5. the people bars change the flood drawn; the map can be reset after the reader moves it
-await story("go(5)"); await ev("document.querySelector('#beat-4 .dots').click()"); await sleep(200);
+await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await ev("document.querySelector('#beat-4 .dots').click()"); await sleep(200);
 await ev(`document.querySelector('#bars button[data-rp="${MAX}"]').click()`); await settle();
 check(`a bar picks its flood: the story is at once in ${MAX} years, and the map draws that extent`, (await story("state.rp")) === MAX && (!mapOk || (await ev("window.__mozambiqueStory.map().getSource('extent').url || window.__mozambiqueStory.map().getStyle().sources.extent.url")).includes(`rp${MAX}`)));
 const table = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#bars-table tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent]))"));
 check("Read the chart values: people per return period from meta.json", JSON.stringify(table) === JSON.stringify(RPS.map((rp) => [String(rp), ST.people.by_period[String(rp)].total.toLocaleString("en-GB")])), table);
-check("the shown event is one of three, the others named", (await ev("document.querySelectorAll('#event-chips .chip').length")) === ST.events_summary.count && (await ev("document.querySelectorAll('#event-tabs .chip').length")) === ST.events_summary.count);
+check("the shown event is one of three, the others named", (await ev("document.querySelectorAll('#event-tabs .chip').length")) === ST.events_summary.count);
 const caps = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.cap')].map((c) => c.textContent))"));
 check("the figure notes carry no reference list (no Source: line, no ↗ link)", caps.length >= 8 && caps.every((c) => !c.includes("Source:") && !c.includes("↗")), caps.length);
 // 6. limits, the crc-sdk call, credits
@@ -185,7 +184,7 @@ check("the last chapter has no way forward", await ev("document.getElementById('
   check(`areas.json: ${AREAS.length} reference areas, each with a source, a quote and checked "S", for UK and US readers`, AREAS.length >= 10 && AREAS.every((x) => x.checked === "S" && x.km2 > 0 && /^https:/.test(x.url) && x.quote && x.source && ["UK", "US"].includes(x.audience)));
   const got = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-area]')].map((e) => [e.dataset.area, e.textContent]))"));
   const AREA = { land: landOf(DEF), crop: ST.cropland.total_ha / 100, rice: ST.rice_screen.total_ha / 100 };
-  check("every area comparison on the page is filled and names a UK and a US place", got.length >= 6 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.some((x) => x.audience === "UK" && t.includes(x.name)) && AREAS.some((x) => x.audience === "US" && t.includes(x.name))), got);
+  check("every area comparison on the page is filled and names a UK and a US place", got.length >= 5 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.some((x) => x.audience === "UK" && t.includes(x.name)) && AREAS.some((x) => x.audience === "US" && t.includes(x.name))), got);
   const bad = [];
   for (const [k, km2] of Object.entries(AREA)) { const t = got.find(([a]) => a.split(":")[0] === k)[1];
     for (const x of AREAS.filter((y) => t.includes(y.name))) { const r = km2 / x.km2; if (r < 0.2 || r > 30) bad.push([k, x.name, r]);
@@ -209,9 +208,9 @@ for (const [w, h] of [[390, 844], [320, 780]]) {
   await size(w, h); await open();
   check(`no sideways scroll of the page at ${w} px`, (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
   const tall = [];
-  for (let c = 0; c < CH.length; c++) { await story(`go(${c})`); await sleep(120); const r = JSON.parse(await ev("JSON.stringify((() => { const p = document.getElementById('panel').getBoundingClientRect(); return [p.height / innerHeight, p.right <= innerWidth + 0.5, p.left >= 0]; })())")); if (r[0] > 0.56 || !r[1] || !r[2]) tall.push([c, r]); }
-  check(`at ${w} px the panel never covers more than about half the screen`, tall.length === 0, tall);
-  if (w === 390) { await story("go(5)"); await sleep(2500); await shot("story-ch5-390"); }
+  for (let c = 0; c < CH.length; c++) { await story(`go(${c})`); await sleep(120); const r = JSON.parse(await ev("JSON.stringify((() => { const p = document.getElementById('panel').getBoundingClientRect(); return [p.height / innerHeight, p.right <= innerWidth + 0.5, p.left >= 0]; })())")); if (r[0] > 0.6 || !r[1] || !r[2]) tall.push([c, r]); }
+  check(`at ${w} px the cards stay under the map, in no more than about half the screen`, tall.length === 0, tall);
+  if (w === 390) { await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await sleep(2500); await shot("story-ch5-390"); }
 }
 // 10. reduced motion: the camera jumps and layers switch without a fade
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });

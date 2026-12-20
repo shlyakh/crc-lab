@@ -21,9 +21,10 @@
 <link rel="stylesheet" href="../../shared/site-header.css">
 </head>
 <body>
-<!-- Mozambique river flood, the story (design of 20 Dec 2026, owner): one map that fills the screen and stays in place,
-     and chapters that the reader steps through sideways (arrows, the left and right keys, a swipe, the chapter strip).
-     A chapter shows a few headlines in the panel on the left; a headline sets the map, and "…" opens its text.
+<!-- Mozambique river flood, the story (design of 20 Dec 2026, owner): one screen: cards on the left, the map in the centre
+     and right (the cards do not float over the map: owner, 20 Dec 2026), and chapters that the reader steps through
+     sideways (arrows, the left and right keys, a swipe, the chapter strip). A chapter shows a few headline cards;
+     a headline sets the map, and "…" opens its text.
      Reads ../data/meta.json and ../data/layers.json (python -m flood_lab.page_mozambique); no number is typed here:
      every figure is filled from those files. The words are in story-text.html, filled by story-text.js. Outside
      context only from sources.json entries checked "S", each sentence in a span with data-src (its ledger ids). -->
@@ -33,18 +34,20 @@
 <script src="../../shared/site-header.js"></script>
 
 <main class="deck" id="deck">
-  <div id="map" role="img" aria-label="Map of Mozambique; it changes with the story"></div>
-  <p class="stage-chip" id="stage-chip" aria-live="polite"></p>
-  <p class="stage-msg" id="stage-msg" role="status"></p>
-  <button type="button" class="reset" id="reset" hidden>Reset the map</button>
-
   <aside class="panel" id="panel" aria-label="The story">
     <p class="kicker" id="kicker"></p>
     <div id="chapters"><noscript><p>This story needs JavaScript.</p></noscript></div>
   </aside>
 
-  <button type="button" class="step prev" id="prev" aria-label="Previous chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
-  <button type="button" class="step next" id="next" aria-label="Next chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+  <div class="stage">
+    <div id="map" role="img" aria-label="Map of Mozambique; it changes with the story"></div>
+    <p class="stage-chip" id="stage-chip" aria-live="polite"></p>
+    <p class="stage-msg" id="stage-msg" role="status"></p>
+    <button type="button" class="reset" id="reset" hidden>Reset the map</button>
+    <button type="button" class="step prev" id="prev" aria-label="Previous chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <button type="button" class="step next" id="next" aria-label="Next chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+  </div>
+
   <nav class="strip" id="strip" aria-label="Chapters"></nav>
 </main>
 

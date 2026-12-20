@@ -8,8 +8,10 @@ two can collide.
 
 - **Two displays** (owner, 20 Dec 2026): **Story** (`site/mozambique/story/`) and **Explorer** (`site/mozambique/`,
   the former "Flood map"). The illustrated article is removed, with its capture recipe and `?still=1`.
-- **Story:** one screen. The map fills it and can be zoomed and dragged in every chapter. A panel on the left shows a
-  few headlines per chapter; a headline sets the map, and "…" opens its text. Chapters step sideways: arrows, the
+- **Story:** one screen. Headline cards in a column on the left, the map in the centre and right (the cards do not
+  float over the map); the map can be zoomed and dragged in every chapter. A chapter shows a few headline cards; a
+  headline sets the map, and "…" opens its text. The chapter on the observed floods at Chókwè is removed (owner: the
+  check chapter shows that flood better); the cover and nine chapters remain. Chapters step sideways: arrows, the
   left and right keys, a swipe, the chapter strip; each has an address (`#flood`, `#places`, ...). The wheel zooms
   the map and never steps a chapter.
 - **Text file:** `story-text.html` is now `<section class="chapter" data-chapter data-title>` holding
