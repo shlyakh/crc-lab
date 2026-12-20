@@ -1,0 +1,163 @@
+<!-- article-text.html: an article written outside the study, illustrated with the study's maps. Read by ../story-text.js
+     through ../story.js (the page: index.html).
+
+     Two kinds of words, kept apart:
+       <p class="art">      the article's own words, as supplied by the owner on 20 Dec 2026. Not edited, except that
+                            the author's name and biography are left out until the fuller article (owner); those
+                            places are marked "author:" in the comments below. Its statements are the author's and are
+                            NOT checked against the study's ledger (../sources.json).
+       <div class="on-map"> the study's note on the map view of that paragraph. Every figure in it is a data-n or
+                            data-v span filled from ../../data/meta.json; no number is typed and no outside fact added.
+     One <section class="chapter"> per part of the article; one <article class="item para"> per paragraph, with the
+     view of the map it is illustrated by (data-place, data-layer, data-rp; the views are listed in
+     .claude/skills/scrolly-data-story/references/illustrate-article.md). -->
+
+<section class="chapter" data-chapter="start" data-title="Start">
+  <article class="item cover" id="cover" data-place="country" data-layer="project" data-rp="default">
+    <p class="eyebrow">An illustrated article · Mozambique river floods</p>
+    <!-- author: the title's "Dr. Ron Dembo:" prefix is left out -->
+    <h1 id="hero-title">Chókwè Deserves the Same Climate Risk Tools as JPMorgan</h1>
+    <p class="standfirst art">Communities hit hardest by climate change can now measure their risk as effectively as the world's largest financial institutions—and there are far more vulnerable communities than banks.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Mozambique, with <span data-v="chokwe.name"></span> circled. Each paragraph of the article has a map: pick a paragraph to see it.</p></div>
+    <p class="try"><b>How to read it:</b> move between the parts of the article with the arrows or the ← → keys, and between paragraphs with ↑ ↓ or a click. The map can be zoomed and dragged.</p>
+    <p class="fine">Draft. The article's statements are its author's; the maps and the notes marked "On the map" are from this study. <span id="disclaimer"></span></p>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="chokwe" data-title="Chókwè, January 2026">
+  <article class="item para" id="a-1" data-place="chokwe" data-layer="observed" data-rp="default">
+    <p class="art">In January, the Limpopo River flooded Chókwè once again. The town in southern Mozambique sits at the heart of the country’s primary agricultural district. In 2000, severe flooding claimed roughly 200 lives in the area. This year, the waters rose even higher. Local authorities reported that flooding reached areas spared in both 2000 and 2013, submerging 88% of the district and disrupting the lives of 170,000 residents.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p data-if="e26">Dark grey is the water a radar satellite saw around Chókwè on <span data-v="e26.day"></span>: <b><span data-v="e26.km2"></span> km²</b> where it imaged the box. Water beyond the dashed line was not imaged.</p>
+      <ul class="key" data-key="observed"></ul></div>
+  </article>
+  <article class="item para" id="a-2" data-place="country" data-layer="people" data-rp="default">
+    <p class="art">Across Mozambique, government estimates indicated that more than 720,000 people were affected between early January and early February, with nearly 400,000 displaced from their homes.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Blue is the land a river flood reaches once in <span data-n="rp:default"></span> years, by the published global maps; orange is where people live. <b><span data-n="people:default"></span></b> people live on that land. This is a count of who lives there, not of the people affected in 2026.</p>
+      <ul class="key" data-key="extent population"></ul></div>
+  </article>
+  <article class="item para" id="a-3" data-place="chokwe" data-layer="hotspot" data-hot="chokwe" data-rp="default">
+    <!-- author: the paragraph opened "A central question drives Ron Dembo's work: before the floodwaters arrive, can …" -->
+    <p class="art">Before the floodwaters arrive, can local communities accurately assess how their long-term risk profile is changing? While early warning systems provide critical short-term alerts that save lives, long-term planning requires a different set of insights—determining safe locations for infrastructure, appropriate heights for flood barriers, and updated probabilities for recurring agricultural damage.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Chókwè and Guijá at 90 m: where people live on land that floods once in <span data-v="hot.period"></span> years, and how deep the water is. In the box, <b><span data-v="chokwe.people"></span></b> people and <b><span data-v="chokwe.cropland"></span> ha</b><span data-area="chokwe:ha"></span> of cropland lie on that land.</p>
+      <p><span data-h="hot.key"></span></p></div>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="economics" data-title="Unequal economics">
+  <h2 class="sec">The Unequal Economics of Climate Risk</h2>
+  <article class="item para" id="a-4" data-place="country" data-layer="project-extent" data-rp="default">
+    <p class="art">Major financial institutions maintain the resources to model physical climate risks across global asset portfolios using sophisticated simulation software. For perspective, major global banks invest tens of billions annually in technology infrastructure, a scale comparable to the entire annual economic output of nations like Mozambique.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>What public data already says: the land the published global flood maps give to a river flood that comes once in <span data-n="rp:default"></span> years, <b><span data-n="land:default"></span> km²</b><span data-area="land:km2"></span>. The maps are free to read.</p>
+      <ul class="key" data-key="extent chokwe"></ul></div>
+  </article>
+  <article class="item para" id="a-5" data-place="country" data-layer="population" data-rp="default">
+    <p class="art">Most developing regions lack access to these analytical capabilities. Roughly 80% of the global population resides in low- and middle-income countries, bearing a disproportionate share of climate impact while lacking basic analytical tools.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Where Mozambique's <b><span data-n="population"></span></b> people live, in squares of about 1 km. The lines of people follow the rivers and the coast.</p>
+      <ul class="key" data-key="population"></ul></div>
+  </article>
+  <article class="item para" id="a-6" data-place="country" data-layer="provinces" data-rp="default">
+    <p class="art">This pattern recurs across vulnerable nations globally: high exposure to physical risks, constrained public budgets, and a lack of localized risk models.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Exposure is uneven inside the country too: <span data-v="provinces.count_words"></span> provinces (<span data-v="provinces.names"></span>) hold <span data-v="provinces.words"></span> of the people on land that floods once in <span data-v="provinces.period"></span> years.</p>
+      <ul class="key" data-key="provinces"></ul></div>
+  </article>
+  <article class="item para" id="a-7" data-place="country" data-layer="depth" data-rp="max">
+    <p class="art">While public debate often focuses on emissions targets and adaptation funding, it pays less attention to standardized risk measurement. Capital allocation often depends on data: development banks require quantified risk assessments, insurers rely on actuarial models, and governments depend on detailed mapping. Without standard measurement tools, vulnerable regions struggle to secure defensive infrastructure and financial protection.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>A quantified risk: the depth of a river flood that comes once in <span data-n="rp:max"></span> years, <b><span data-n="land:max"></span> km²</b> of land, against <span data-n="land:min"></span> km² once in <span data-n="rp:min"></span> years. Darker is deeper.</p>
+      <ul class="key" data-key="depth"></ul></div>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="open" data-title="An open engine">
+  <!-- author: the article's heading here is "Four Decades of Measuring Risk", and the part opens with three sentences
+       on the author's career (Algorithmics, 1989; RiskThinking.AI). They are left out with the name; "the company" in
+       the next sentence is RiskThinking.AI, named there. -->
+  <h2 class="sec">Opening the Engine</h2>
+  <article class="item para" id="a-8" data-place="country" data-layer="project" data-rp="default">
+    <p class="art">This year, the company did something unusual for a commercial company. It opened the core of its engine to the world.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>The company is RiskThinking.AI; the engine is Climate Risk Commons. This study runs on it, for Mozambique, with the detailed model planned for <span data-v="chokwe.name"></span> (circled).</p>
+      <ul class="key" data-key="chokwe"></ul></div>
+  </article>
+  <article class="item para" id="a-9" data-place="country" data-layer="depth" data-rp="default">
+    <p class="art">The Climate Risk Commons provides open-source software under a license allowing free access and modification. It incorporates the core computational pipelines and methodologies used in institutional settings, configured to run on standard computing hardware without proprietary access restrictions.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Every flood depth on these maps comes from the <span data-v="jrc.short"></span>. Climate Risk Commons reads them with this call:</p>
+      <pre class="code" id="crc-code"><code data-v="crc.call"></code></pre>
+      <ul class="key" data-key="depth"></ul></div>
+  </article>
+  <article class="item para" id="a-10" data-place="places" data-layer="places" data-rp="default">
+    <p class="art">Using accessible interfaces and public datasets, researchers and urban planners can execute local risk analyses. Early participation includes researchers from dozens of international institutions, including central banks and international development organizations.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>A local analysis from public data: the three places with the most people on land that floods once in <span data-v="hot.period"></span> years, one per province.</p>
+      <ol class="place-list" data-h="hot.list"></ol>
+      <ul class="key" data-key="extent population places"></ul></div>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="same" data-title="The same analysis">
+  <h2 class="sec">Bringing the Same Analysis to Chókwè</h2>
+  <article class="item para" id="a-11" data-place="chokwe" data-layer="depth-chokwe" data-rp="min">
+    <p class="art">For municipal planners in regions like Chókwè, open tools provide access to standardized analytical frameworks comparable to those used by international institutions.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Chókwè and Guijá in a flood that comes once in <span data-n="rp:min"></span> years: <b><span data-n="chokweland:min"></span> km²</b> of land under water in the box, at 90 m.</p>
+      <ul class="key" data-key="depth"></ul></div>
+  </article>
+  <article class="item para" id="a-12" data-place="chokwe" data-layer="depth-chokwe" data-rp="max">
+    <p class="art">This enables local authorities to evaluate shifting flood probabilities over multi-year horizons, prioritize adaptation projects, present standardized data to international donors, and independently verify external risk assessments.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>The same box in a flood that comes once in <span data-n="rp:max"></span> years: <b><span data-n="chokweland:max"></span> km²</b>. These are the odds as the published maps give them today; how they shift in coming years is not on this map.</p>
+      <ul class="key" data-key="depth"></ul></div>
+  </article>
+  <article class="item para" id="a-13" data-place="chokwe" data-layer="screen-chokwe" data-rp="default">
+    <p class="art">She can see how the odds of an extreme flood are shifting over the next decade, not just the next week. She can rank her adaptation options. She can bring credible numbers to a donor. And she can check the numbers that outside lenders and insurers use to judge her town.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>A number a planner could bring: cropland in the box under <span data-v="rice.depth_m"></span> m of water or more, once in <span data-v="crop.period"></span> years. <span data-if="rc">The screen flags <b><span data-v="rc.screen_ha"></span> ha</b> inside the irrigation scheme.</span> The depth is a placeholder of this study, not a sourced value.</p>
+      <ul class="key" data-key="rice-chokwe"></ul></div>
+  </article>
+  <article class="item para" id="a-14" data-place="chokwe" data-layer="satellite" data-rp="sat">
+    <p class="art">Independent verification matters especially because proprietary climate models often produce conflicting outputs without transparent methodologies. When external assessments deem a region uninsurable or high-risk, open standards allow local entities to evaluate and respond to those findings.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p id="sat-text">A check anyone can repeat: the published map for a flood that comes once in <b><span data-v="sat.period"></span></b> years against the satellite's outline of <span data-v="sat.day"></span>. Agreement is <b><span data-v="sat.csi"></span></b> on a scale where 1 is perfect.</p>
+      <ul class="key" data-key="satellite"></ul></div>
+  </article>
+  <article class="item para" id="a-15" data-place="chokwe" data-layer="satellite" data-rp="sat">
+    <p class="art">That last point matters more than it sounds. Today, physical climate risk is measured with closed models that give different answers and cannot be checked from outside. When a model says a region is too risky to lend to or insure, the region has no way to argue back. An open, shared standard gives it a voice.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>What the check found at Chókwè:</p>
+      <ul class="tiles" id="sat-tiles"></ul></div>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="real" data-title="In the real world">
+  <h2 class="sec">Making Open Access Work in the Real World</h2>
+  <article class="item para" id="a-16" data-place="country" data-layer="screen" data-rp="default">
+    <p class="art">Effective implementation requires more than software availability; localized data collection, technical training, and accessible documentation are essential to translate analytical outputs into operational decisions.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p>Where local data is missing: the land-cover map does not separate rice, so the study can only flag cropland under deep water as possible rice fields, <b><span data-v="rice.total_ha"></span> ha</b><span data-area="rice:ha"></span> in the country. A screen, not a field map.</p>
+      <ul class="key" data-key="extent rice"></ul></div>
+  </article>
+  <article class="item para" id="a-17" data-place="chokwe" data-layer="screen-observed" data-rp="default">
+    <p class="art">Global datasets also require local validation to achieve high precision. Establishing open analytical standards encourages rigorous peer evaluation, strengthening overall model reliability over time.</p>
+    <div class="on-map"><p class="label">On the map</p>
+      <p data-if="rc">Local validation at Chókwè: FAO's map of the irrigation scheme has <b><span data-v="rc.fao_rice_ha"></span> ha</b> of rice. <span data-v="rc.share_fao_flagged"></span> of it lies on pixels the screen flags, and <span data-v="rc.share_screen_on_fao"></span> of what the screen flags lies on FAO's rice. On top, the water the satellite saw in 2026.</p>
+      <ul class="key" data-key="rice-chokwe observed"></ul></div>
+  </article>
+  <article class="item para" id="a-credits" data-place="country" data-layer="project-extent" data-rp="default">
+    <p class="art credits" id="credits">Maps: river flood depth, JRC global river flood maps <span data-v="jrc.version"></span>, European Commission Joint Research Centre and Copernicus Emergency Management Service (ODbL 1.0 / CC BY 4.0);
+      observed flood outline, Copernicus Emergency Management Service rapid mapping (© European Union);
+      population, GHSL, European Commission Joint Research Centre (CC BY 4.0);
+      cropland, ESA WorldCover 2021 (© ESA WorldCover project, CC BY 4.0);
+      rice check, FAO WaPOR;
+      province outlines, OCHA COD-AB (CC BY-IGO).
+      Background map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap.</p>
+    <p class="crc-close">Built on Climate Risk Commons: <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk on GitHub ↗</a></p>
+  </article>
+</section>
