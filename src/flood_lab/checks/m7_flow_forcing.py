@@ -123,6 +123,9 @@ SOURCES = ("glofas_v5", "glofas_v4", "grrr", "geoglows")
 #: sources with values in January 2026
 SOURCES_2026 = ("glofas_v5", "glofas_v4", "geoglows")
 GLOFAS = ("glofas_v5", "glofas_v4")
+#: sources shown beside the others but not judged (owner, 20 Dec 2026, the plan's M7 Cut):
+#: GEOGLOWS v2 runs no reservoirs, so its Limpopo peaks come late and its Elefantes is unregulated
+CUT_FROM_PASS = ("geoglows",)
 SOURCE_LABEL = {
     "glofas_v4": "GloFAS v4.0 (via Open-Meteo)",
     "glofas_v5": "GloFAS v5.0 (EWDS)",
@@ -1540,9 +1543,13 @@ def build(args: argparse.Namespace) -> Record:
                 f"{SOURCE_LABEL[src]}: on the Limpopo (Combomune and Chókwè), each event peak "
                 f"falls within {fl.FALLBACK_DAYS} days of the reported peak window at Chókwè (the "
                 "plan's tolerance; Combomune lies upstream); the Elefantes has no reported date",
-                worst <= fl.FALLBACK_DAYS,
+                None if src in CUT_FROM_PASS else worst <= fl.FALLBACK_DAYS,
                 value=worst,
-                threshold=fl.FALLBACK_DAYS,
+                threshold=(
+                    "shown, not judged: cut from the pass test (owner, 20 Dec 2026; plan M7 Cut)"
+                    if src in CUT_FROM_PASS
+                    else fl.FALLBACK_DAYS
+                ),
                 unit="days outside the window, largest",
                 note=f"{len(limpopo)} peaks; outside the window: "
                 + ("; ".join(late) if late else "none"),
