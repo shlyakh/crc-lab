@@ -1,0 +1,9 @@
+asset_id,longitude,latitude,kind,picked_from
+town,33.01,-24.53,town,"the plan: Chókwè town centre, about 33.01 E, 24.53 S"
+channel-1,32.795,-24.36168,channel,JRC pixel deepest at 10 years between 32.6 and 32.8 E
+channel-2,32.87333,-24.44918,channel,JRC pixel deepest at 10 years between 32.8 and 33.0 E
+channel-3,33.13417,-24.60418,channel,JRC pixel deepest at 10 years between 33.0 and 33.2 E
+channel-4,33.32167,-24.66585,channel,JRC pixel deepest at 10 years between 33.2 and 33.4 E
+floodplain-1,32.98083,-24.53585,floodplain,"JRC pixel nearest the town, at least 3 km away, that is dry at 10 years and at least 0.5 m deep at 100 years (stand-in for the irrigation scheme)"
+floodplain-2,33.04083,-24.52668,floodplain,"JRC pixel nearest the town, at least 3 km away, that is dry at 10 years and at least 0.5 m deep at 100 years (stand-in for the irrigation scheme)"
+upland,32.65,-24.849999999999998,upland control,box corner farthest from JRC water at 500 years (5.5 km away)
