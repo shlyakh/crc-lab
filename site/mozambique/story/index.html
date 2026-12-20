@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where the rivers reach the sea: Mozambique river floods (draft story)</title>
-<meta name="description" content="Draft. A scrolling story, told with maps, on where Mozambique's rivers flood and who lives and farms on that land, from the JRC global river flood maps, checked against Climate Risk Commons.">
+<meta name="description" content="Draft. A story told with maps, chapter by chapter, on where Mozambique's rivers flood and who lives and farms on that land, from the JRC global river flood maps, checked against Climate Risk Commons.">
 <!-- social cards: the image is written by python -m flood_lab.page_mozambique (meta.json "social") -->
 <meta property="og:type" content="article">
 <meta property="og:title" content="Where the rivers reach the sea: Mozambique river floods (draft story)">
-<meta property="og:description" content="Draft. A scrolling story, told with maps, on where Mozambique's rivers flood and who lives and farms on that land, from the JRC global river flood maps, checked against Climate Risk Commons.">
+<meta property="og:description" content="Draft. A story told with maps, chapter by chapter, on where Mozambique's rivers flood and who lives and farms on that land, from the JRC global river flood maps, checked against Climate Risk Commons.">
 <meta property="og:url" content="https://shlyakh.github.io/crc-lab/mozambique/story/">
 <meta property="og:image" content="https://shlyakh.github.io/crc-lab/mozambique/data/social_story.png">
 <meta property="og:image:width" content="1200">
@@ -17,62 +17,40 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../shared/tokens.css">
-<link rel="stylesheet" href="../../shared/scrolly/scrolly.css">
 <link rel="stylesheet" href="story.css">
 <link rel="stylesheet" href="../../shared/site-header.css">
 </head>
 <body>
-<!-- Mozambique river flood, story v2, "a story told with maps" (docs/flood/work-items/mozambique-story-maps-design.md).
-     Reads the same files as the map page (../data/meta.json and ../data/layers.json, written by
-     python -m flood_lab.page_mozambique); no number is typed here: every figure is a <span data-n> or a list filled from
-     meta.json. The words (headings, paragraphs, captions) are in story-text.html, shared with the illustrated article
-     (illustrated/); story-text.js fills them. Outside context only from sources.json entries checked "S", each sentence
-     in a span with data-src (its ledger ids).
-     Each step changes what the map shows; the camera moves only when the place changes (data-place).
-     Scroll engine: ../../shared/scrolly/ (framework-free; method after StanAlt/interactivedatastory, MIT). -->
+<!-- Mozambique river flood, the story (design of 20 Dec 2026, owner): one screen: cards on the left, the map in the centre
+     and right (the cards do not float over the map: owner, 20 Dec 2026), and chapters that the reader steps through
+     sideways (arrows, the left and right keys, a swipe, the chapter strip). A chapter shows a few headline cards;
+     a headline sets the map, and "…" opens its text.
+     Reads ../data/meta.json and ../data/layers.json (python -m flood_lab.page_mozambique); no number is typed here:
+     every figure is filled from those files. The words are in story-text.html, filled by story-text.js. Outside
+     context only from sources.json entries checked "S", each sentence in a span with data-src (its ledger ids). -->
 <header class="top" data-project="mozambique">
   <div class="top-right"><span class="draft-badge">Draft</span></div>
 </header>
 <script src="../../shared/site-header.js"></script>
-<div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
 
-<!-- 0. Title card: the only dark screen. One line and the headline figure. -->
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-text" id="hero-text">
-    <noscript><p>This story needs JavaScript. <a href="illustrated/">Read it as an illustrated article</a>.</p></noscript>
-    <a class="scroll-cue" href="#beat-0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>Scroll to start</a>
-    <a class="alt-link" href="illustrated/">Read as an illustrated article</a>
-  </div>
-  <!-- The title card cycles through the return periods (one dark-palette image per period, from the generator); it plays
-       on its own, stops for good on the first pointer, key, wheel or scroll input, pauses off-screen, and under reduced
-       motion steps without a fade and shows a Pause button. -->
-  <figure class="hero-map">
-    <img id="hero-img" alt="Mozambique with the once-in-100-years river flood drawn in light blue">
-    <figcaption class="hero-cap"><span id="hero-rp"></span>
-      <button type="button" class="hero-pause" id="hero-pause" aria-pressed="false" hidden>Pause</button></figcaption>
-  </figure>
-</section>
+<main class="deck" id="deck">
+  <aside class="panel" id="panel" aria-label="The story">
+    <p class="kicker" id="kicker"></p>
+    <div id="chapters"><noscript><p>This story needs JavaScript.</p></noscript></div>
+  </aside>
 
-<section class="scrolly" aria-label="The story, told over a map">
-  <div class="scrolly-stage">
+  <div class="stage">
     <div id="map" role="img" aria-label="Map of Mozambique; it changes with the story"></div>
     <p class="stage-chip" id="stage-chip" aria-live="polite"></p>
     <p class="stage-msg" id="stage-msg" role="status"></p>
+    <button type="button" class="reset" id="reset" hidden>Reset the map</button>
+    <button type="button" class="step prev" id="prev" aria-label="Previous chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <button type="button" class="step next" id="next" aria-label="Next chapter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
   </div>
 
-  <!-- The steps come from story-text.html (one card per step; data-place, data-layer, data-rp, data-hot set the map). -->
-  <div class="scrolly-steps"></div>
-</section>
+  <nav class="strip" id="strip" aria-label="Chapters"></nav>
+</main>
 
-<!-- 8. Limits, method and the crc-sdk call: from story-text.html; the footer ends with the credits and the CRC link -->
-<section class="after" id="beat-8" aria-labelledby="b8-title"></section>
-
-<footer class="end" id="end">
-  <p class="fine"><a href="illustrated/">Read as an illustrated article</a>: the same words, with one map for each chapter.</p>
-</footer>
-
-<script src="../../shared/scrolly/scrolly.js"></script>
-<script src="../../shared/scrolly/maplibre-stage.js"></script>
 <script src="story-text.js"></script>
 <script src="story.js"></script>
 </body>

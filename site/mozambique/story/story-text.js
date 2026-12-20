@@ -1,11 +1,10 @@
-// story-text.js: the story's words (story-text.html), filled from the data files, for both renderings: the interactive
-// story (index.html + story.js) and the illustrated article (illustrated/). Types no number: every figure comes from
+// story-text.js: the story's words (story-text.html), filled from the data files, for the story page
+// (index.html + story.js). Types no number: every figure comes from
 // ../data/meta.json and ../data/layers.json (python -m flood_lab.page_mozambique); outside context only from
 // sources.json, entries checked "S" (docs/research/mozambique-story-context-checked.md).
 //
 //   const T = await MozStoryText.load("./");      // base: the story folder, relative to the page
-//   T.part("hero"), T.part("after"), T.part("end") // <section data-part> elements, cloned (end: credits and the CRC link)
-//   T.steps()                                      // the .scrolly-step elements of this version (?places=long for the first one), cloned
+//   T.chapters()                                   // the <section class="chapter"> elements, cloned, in order
 //   T.fill(root)                                   // fill everything under root (after inserting the parts)
 "use strict";
 (function (global) {
@@ -18,7 +17,31 @@
   const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
   const P = `<span class="p" title="Placeholder: the generator has not written this number yet">[P]</span>`;
-  const util = { esc, int, pct, day, list, upper, sw, P };
+  // An area said by comparison with a place the reader knows, one per audience in areas.json (US places only since
+  // 20 Dec 2026, owner), from the reference areas of areas.json (each read at its source: docs/research/mozambique-area-comparisons-checked.md).
+  // For each audience: the reference closest in size, a multiple preferred to a fraction and nothing under a fifth.
+  // Returns "" when there is no reference to compare with.
+  const TIMES = [[1.5, "one and a half times"], [2, "twice"], [2.5, "two and a half times"], [3, "three times"]];
+  const PARTS = [[0.25, "a quarter"], [1 / 3, "a third"], [0.5, "half"], [2 / 3, "two-thirds"], [0.75, "three-quarters"]];
+  const nearest = (xs, r) => xs.reduce((a, b) => (Math.abs(b[0] - r) < Math.abs(a[0] - r) ? b : a));
+  function sizeOf(km2, refs) {
+    const score = (x) => { const r = km2 / x.km2; return r < 0.2 ? Infinity : Math.abs(Math.log(r)) + (r < 0.85 ? 0.3 : 0); };
+    const fit = refs.filter((x) => Number.isFinite(score(x))).sort((a, b) => score(a) - score(b))[0];
+    if (!fit) return null;
+    const r = km2 / fit.km2;
+    const how = r >= 0.85 && r <= 1.2 ? "" : r < 0.85 ? nearest(PARTS, r)[1] : r < 3.25 ? nearest(TIMES, r)[1] : `${int(r < 20 ? Math.round(r) : Number(r.toPrecision(2)))} times`;
+    return { id: fit.id, ratio: r, how, name: fit.name };
+  }
+  function areaPhrase(km2, areas) {
+    if (!(km2 > 0) || !areas) return "";
+    const ok = areas.filter((x) => x.checked === "S");
+    const both = [...new Set(ok.map((x) => x.audience))].map((a) => sizeOf(km2, ok.filter((x) => x.audience === a))).filter(Boolean);
+    if (!both.length) return "";
+    const say = (x) => `${x.how} the size of ${x.name}`.trim();
+    const same = both.length === 2 && both[0].how === both[1].how;
+    return ` (about ${same ? `${say(both[0])} or ${both[1].name}` : both.map(say).join(", or ")})`;
+  }
+  const util = { esc, int, pct, day, list, upper, sw, P, areaPhrase, sizeOf };
 
   // every value the words refer to (data-v, data-h, data-href, data-if), from the data files only
   function values(M, L) {
@@ -62,29 +85,25 @@
   }
   const at = (V, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), V);
   const present = (v) => v != null && v !== "" && v !== false;
-  const PLACES_MODE = new URLSearchParams(location.search).get("places") === "long" ? "long" : "short";
 
   async function load(base = "./") {
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
     const textUrl = new URL("story-text.html", story);
-    const [L, M, ledger, html] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl)]);
+    const [L, M, ledger, html, areas] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
+      get(new URL("areas.json", story)).catch(() => null)]); // without the reference areas the story only loses its comparisons
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
     // links in the words are written relative to the story folder; make them work from any page
     for (const a of doc.querySelectorAll("a[href]")) { const h = a.getAttribute("href"); if (!/^(https?:|#|mailto:)/.test(h)) a.setAttribute("href", new URL(h, textUrl).href); }
     const V = values(M, L);
     return {
-      L, M, V, ledger, data: data.href, util,
-      part: (name) => document.importNode(doc.querySelector(`[data-part="${name}"]`), true),
-      // the places chapter as one map and a list, then Chókwè (the default since 18 Dec 2026, owner); ?places=long keeps
-      // the first version, one step per place: data-places="short" steps show by default, data-places="long" ones with the flag
-      places: PLACES_MODE,
-      steps: () => [...doc.querySelectorAll(".scrolly-step")].filter((s) => !s.dataset.places || s.dataset.places === PLACES_MODE).map((s) => document.importNode(s, true)),
-      fill: (root) => fill(root, { L, M, V, ledger }),
+      L, M, V, ledger, areas, data: data.href, util,
+      chapters: () => [...doc.querySelectorAll("section.chapter")].map((s) => document.importNode(s, true)),
+      fill: (root) => fill(root, { L, M, V, ledger, areas }),
     };
   }
 
-  function fill(root, { L, M, V, ledger }) {
+  function fill(root, { L, M, V, ledger, areas }) {
     const S = M.story, $ = (id) => root.querySelector(`#${id}`);
     const per = (rp) => M.computed.periods[String(rp)];
     const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: M.satellite.period };
@@ -107,6 +126,16 @@
     for (const el of root.querySelectorAll("[data-v]")) { const v = at(V, el.dataset.v); if (present(v)) el.textContent = v; else el.innerHTML = P; }
     for (const el of root.querySelectorAll("[data-h]")) { const v = at(V, el.dataset.h); el.innerHTML = present(v) ? v : P; }
     for (const el of root.querySelectorAll("[data-href]")) { const v = at(V, el.dataset.href); if (present(v)) el.setAttribute("href", v); }
+    // areas said by comparison: data-area="<which>:<unit>" (unit km2 or ha), the figure from the data files
+    {
+      const R = S.rice_screen, HS = S.hotspots;
+      const AREA = { land: per(RP.default).land_km2, observed: E26 && E26.observed_km2, crop: CROP.total_ha, rice: R.total_ha, chokwe: HS.chokwe.cropland_ha };
+      for (const p of HS.places) AREA[`hot${p.rank}`] = p.cropland_ha;
+      for (const el of root.querySelectorAll("[data-area]")) {
+        const [which, unit] = el.dataset.area.split(":");
+        el.textContent = areaPhrase(unit === "ha" ? AREA[which] / 100 : AREA[which], areas);
+      }
+    }
     const disclaimer = $("disclaimer"); if (disclaimer) disclaimer.textContent = M.disclaimer;
 
     // keys: legends live in the card, never over the map
@@ -118,12 +147,16 @@
     const edgeKey = [`<span class="sw edge"></span>`, "Edge of the satellite image"];
     const ringKey = [`<span class="sw ring"></span>`, `${esc(S.hotspots.chokwe.name)}: the area of the detailed model`];
     key("b0b-key", [extentKey, ringKey]);
-    key("b5s-key", [extentKey, [sw(S.people.colour, "circle"), "People on flooded land, per square"], [`<span class="sw ring"></span>`, "The three places"]]);
+    const popKey = [ramp(S.population.legend), `${esc(S.population.legend.title)}: ${esc(S.population.legend.classes[0].label)} to ${esc(S.population.legend.classes.at(-1).label)}`];
+    key("b5s-key", [extentKey, popKey, [`<span class="sw ring"></span>`, "The three places"]]);
     key("b1-key", [obsKey, edgeKey]);
-    key("b2-key", [[ramp(S.population.legend), `${esc(S.population.legend.title)}: ${esc(S.population.legend.classes[0].label)} to ${esc(S.population.legend.classes.at(-1).label)}`]]);
+    key("b2-key", [popKey]);
+    const depthKey = [[ramp(depthLegend), `Model flood depth: ${esc(depthLegend.classes[0].label)} to ${esc(depthLegend.classes.at(-1).label)}`],
+      [sw(waterLegend.classes[0].token), `${esc(waterLegend.title)}`]];
+    key("cover-key", depthKey);
     key("b3-key", [[ramp(depthLegend), `Model flood depth: ${esc(depthLegend.classes[0].label)} to ${esc(depthLegend.classes.at(-1).label)}`],
       [sw(waterLegend.classes[0].token), `${esc(waterLegend.title)}`]]);
-    key("b4-key", [extentKey, [sw(S.people.colour, "circle"), "People on flooded land, per square"]]);
+    key("b4-key", [extentKey, popKey]);
     key("b6-key", [extentKey, [sw(CROP.colour, "square"), "Cropland on flooded land, per square"]]);
     const riceLegend = layer("rice-screen-country").legend;
     key("b6b-key", [extentKey, [ramp(riceLegend), `${esc(riceLegend.title)}: ${esc(riceLegend.classes[0].label)} to ${esc(riceLegend.classes.at(-1).label)}`]]);

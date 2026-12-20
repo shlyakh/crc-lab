@@ -1,325 +1,694 @@
-// Mozambique river flood, map page. Reads data/layers.json (sources and layers) and data/meta.json (numbers, disclaimer,
-// limitations), written by `python -m flood_lab.page_mozambique`; types no number. The page computes only the date text of
-// each layer, the bar heights of the return-period chart and, for its smoke test, the count of coloured cells in one image
-// (countWet). Images are MapLibre image sources whose rows the generator already spaced for Web Mercator; colours are the
-// tokens the generator wrote into them.
+// Mozambique river flood, the Explorer: a map workbench (second design of 20 Dec 2026, owner: "significantly different
+// from the Story, more datasets, easier to explore"). Toolbar (period, Go to, basemap, view), dataset catalogue (left),
+// map (middle), inspector (right: Summary, Here, Provinces, Places, Check, Tables, Method). State in the address.
 //
-// Fields from the 15 Dec 2026 redesign (docs/flood/work-items/mozambique-page-redesign.md) are read when the generator has
-// written them and skipped otherwise: periods.<rp>.land_km2 (G1), reference_area (G2), crc (G3), exposure (G4),
-// periods.<rp>.chokwe_land_km2 (G6), chokwe_events (G7). Without G1 the headline falls back to the total wet area and says
-// that it includes permanent water.
+// Reads data/layers.json and data/meta.json (python -m flood_lab.page_mozambique) and the files they name, and types no
+// number. What the page computes itself, all from those files: date text; bar lengths; the class breaks of the two 20 km
+// grids (fifths and quarters of the squares' values, shown in the legend); the outline of each 20 km square (from the
+// grid row and column in its id and the size and origin of the hot-spot squares in meta.json); which province holds a
+// point (point in polygon); the depth, people and check class under a clicked point (the colour of the published image
+// at that pixel, matched to the legend); file sizes summed; CSV text. countWet is the smoke test's count.
+//
+// Basemaps: OpenFreeMap Positron (OpenStreetMap via OpenMapTiles) and EOX Sentinel-2 cloudless 2016 (CC BY 4.0, checked
+// 20 Dec 2026: tiles answer 200 with CORS). The population circles (people-cells) are not drawn (owner).
 "use strict";
 (async () => {
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
   const LIB_CSS = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css";
   const STYLE = "https://tiles.openfreemap.org/styles/positron";
+  const EOX = { tiles: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",
+    attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener">Sentinel-2 cloudless 2016 by EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016), CC BY 4.0' };
+  const DATA = "data/";
+  const FADE_MS = 200, FLY_MS = 1000;
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const int = (v) => Number(v).toLocaleString("en-GB");
+  const pct = (x) => `${Math.round(100 * x)}%`;
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  // "d MMM yyyy" of an ISO date, read as UTC
   const day = (iso) => { const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const list = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-  const narrow = () => matchMedia("(max-width: 760px)").matches;
+  const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const words = (k) => upper(String(k).replace(/_/g, " "));
+  const narrow = () => matchMedia("(max-width: 900px)").matches;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
+  const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
+  const ramp = (tokens) => tokens.map((t) => sw(t)).join("");
+  // 2 significant figures, for class breaks computed by the page
+  const sig2 = (v) => { if (v <= 0) return 0; const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
 
   let L, M;
   try {
-    [L, M] = await Promise.all(["layers.json", "meta.json"].map((f) => fetch(`data/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })));
+    [L, M] = await Promise.all(["layers.json", "meta.json"].map((f) => fetch(DATA + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })));
   } catch (e) {
     document.body.dataset.error = "data";
-    $("lede").textContent = `The page's data did not load (${e.message}). Run python -m flood_lab.page_mozambique.`;
+    $("cat-body").innerHTML = `<p class="muted">The page's data did not load (${esc(e.message)}). Run python -m flood_lab.page_mozambique.</p>`;
     return;
   }
+
+  // ---------- the data, by name ----------
+  const S = M.story, SAT = M.satellite, PV = S.provinces, CROP = S.cropland, R = S.rice_screen, RC = R.check, H = S.hotspots;
+  const HOT = H.places, HP = H.parameters.period, CHOKWE = L.views.chokwe.title, PERIODS = L.periods;
+  const EV = S.events, SHOWN = EV.filter((e) => e.state === "shown"), E26 = SHOWN[SHOWN.length - 1];
   const sources = new Map(L.sources.map((s) => [s.id, s]));
-  const state = { rp: L.default_period, view: "country", show: { depth: true, water: true, provinces: true } };
-  const layerOf = (group, view = state.view) => L.layers.find((l) => l.group === group && (l.view == null || l.view === view));
+  const JRC = sources.get("jrc-flood-maps");
+  const layer = (id) => L.layers.find((l) => l.id === id);
   const per = (rp) => M.computed.periods[String(rp)];
-  const hasLand = L.periods.every((rp) => per(rp).land_km2 != null);
-  const chartValue = (rp) => (hasLand ? per(rp).land_km2 : per(rp).area_km2);
-  const chokweTitle = L.views.chokwe.title;
-
-  // ---------- fixed text ----------
+  const item = (id) => M.exposure.items.find((x) => x.id === id);
+  const peopleAt = (rp) => S.people.by_period[String(rp)];
+  const DEPTH = layer("depth-country").legend, WATER = layer("water-country").legend, POP = S.population.legend;
+  const recordUrl = (file) => `../${String(file).replace(/^site\//, "")}`;
   $("disclaimer").textContent = M.disclaimer;
-  const jrc = sources.get("jrc-flood-maps");
-  $("lede").textContent = `Modelled river flood depth from the ${jrc.short}, about 1 km across the whole country and 90 m around ${chokweTitle}. `
-    + `Pick how rare a flood is; zoom in to see more detail.`;
-  $("limits").innerHTML = M.limitations.map((l) => `<li>${esc(l)}</li>`).join("");
-  $("computed-link").innerHTML = `<a href="${esc(M.how_computed)}" target="_blank" rel="noopener">How computed ↗</a> · `
-    + `<a href="#how-made" id="to-how-made">How this map was made</a> · <a href="story/">Read the story</a>`;
-  $("foot").innerHTML = `Built ${esc(M.built_at.slice(0, 10))} from the stage ${esc(M.record.id.toUpperCase())} check of ${esc(M.from_record.find((x) => x.name === "record_created_at").value.slice(0, 10))}. `
-    + `<a href="${esc(M.how_computed)}" target="_blank" rel="noopener">How computed ↗</a> · <a href="../flood/tests/" >Test gallery</a> · `
-    + `<a href="${esc(M.generator)}" target="_blank" rel="noopener">How the map images are made ↗</a>`;
-  $("to-how-made").onclick = () => { $("how-made").open = true; };
 
-  // "How this map was made" (G3 when present, a stand-in until then)
-  {
-    const sdk = M.versions["crc-sdk (M1)"];
-    const body = [];
-    if (M.crc) {
-      body.push(`<p>Climate Risk Commons (crc-sdk ${esc(M.crc.sdk_version)}) reads these flood maps with one call:</p>`);
-      body.push(`<pre><code>${esc(M.crc.call)}</code></pre>`);
-      body.push(`<p>Checked on ${esc(day(M.crc.checked_on))}: all ${int(M.crc.matched_pixels)} pixels it returned match ${esc(M.crc.compared_with)}.</p>`);
-    } else {
-      body.push(`<p>The flood depths are read from the ${esc(jrc.short)} through Climate Risk Commons (crc-sdk ${esc(sdk)}), in one call, and checked pixel by pixel against an independent reader.</p>`);
-      body.push(`<p><span class="p">[P]</span> The exact call and the check's figures appear here once the page generator writes them.</p>`);
-    }
-    body.push(`<p>Reading the whole country through Climate Risk Commons is slow, so the images, the areas and the chart are drawn from the same published files by that independent reader, and generated from them and the stage ${esc(M.record.id.toUpperCase())} record; no number is typed by hand. `
-      + `<a href="${esc(M.how_computed)}" target="_blank" rel="noopener">How computed ↗</a> · <a href="${esc(M.generator)}" target="_blank" rel="noopener">The generator ↗</a></p>`);
-    $("how-made-body").innerHTML = body.join("");
-  }
+  // the 20 km grid: size and origin from the hot-spot squares (row, column and bounds in meta.json)
+  const G = (() => {
+    const c = HOT[0].cell, size = c.bounds[2] - c.bounds[0];
+    return { size, x0: c.bounds[0] - c.col * size, y0: c.bounds[3] + c.row * size };
+  })();
+  const cellOf = (lng, lat) => ({ row: Math.floor((G.y0 - lat) / G.size), col: Math.floor((lng - G.x0) / G.size) });
+  const cellBox = (row, col) => [G.x0 + col * G.size, G.y0 - (row + 1) * G.size, G.x0 + (col + 1) * G.size, G.y0 - row * G.size];
+  const cellId = (row, col) => `r${row}c${col}`;
 
-  // ---------- panel ----------
-  function headline() {
-    const p = per(state.rp);
-    const rpText = `in a flood that comes once in ${state.rp} years on average`;
-    if (hasLand) {
-      $("rp-figure").innerHTML = `<span class="big">${int(p.land_km2)} km²</span><span class="unit">of land under water</span>`
-        + `<span class="sub">${rpText}. Counting permanent lakes and rivers too, the map gives a depth to ${int(p.area_km2)} km².</span>`;
-    } else {
-      $("rp-figure").innerHTML = `<span class="big">${int(p.area_km2)} km²</span><span class="unit">given a flood depth</span>`
-        + `<span class="sub">${rpText}, of which ${int(p.area_in_permanent_water_km2)} km² is permanent lakes and rivers. <span class="p">[P]</span> land alone once the generator writes it.</span>`;
-    }
-    const R = M.reference_area;
-    const ratio = p.reference_ratio ?? (state.rp === 100 && R ? R.ratio_100 : null);
-    $("compare").hidden = !(R && ratio != null);
-    if (R && ratio != null) $("compare").innerHTML = `About ${esc(ratio)} times the area of ${esc(R.name)} `
-      + `(<a href="${esc(R.source_url)}" target="_blank" rel="noopener">${esc(R.source_title)} ↗</a>).`;
+  // ---------- state ----------
+  const DEFAULT_ON = ["depth", "water", "chokwe90", "provlines", "osm-roads", "osm-places", "osm-buildings"];
+  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods" };
+
+  // ---------- extra files: the 20 km grids (people for every period, cropland) and the province outlines ----------
+  let GRID = null, PROV = null;
+  try {
+    const get = (f) => fetch(DATA + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+    const [people, crop, prov] = await Promise.all([Promise.all(PERIODS.map((rp) => get(peopleAt(rp).file))), get(CROP.file), get(layer("provinces").file)]);
+    const cells = new Map();
+    const at = (id) => { if (!cells.has(id)) { const [, r, c] = id.match(/^r(\d+)c(\d+)$/); cells.set(id, { id, row: Number(r), col: Number(c) }); } return cells.get(id); };
+    PERIODS.forEach((rp, i) => { for (const f of people[i].features) at(f.properties.id)[`p${rp}`] = f.properties.people; });
+    for (const f of crop.features) at(f.properties.id).ha = f.properties.ha;
+    const quant = (vals, k) => { const v = [...vals].sort((a, b) => a - b); return [...Array(k - 1).keys()].map((i) => sig2(v[Math.floor(((i + 1) * v.length) / k)])); };
+    GRID = { cells, people: quant(people[PERIODS.indexOf(L.default_period)].features.map((f) => f.properties.people), 5), crop: quant(crop.features.map((f) => f.properties.ha), 4),
+      fc: { type: "FeatureCollection", features: [...cells.values()].map((c) => { const b = cellBox(c.row, c.col);
+        return { type: "Feature", properties: c, geometry: { type: "Polygon", coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] } }; }) } };
+    PROV = prov;
+  } catch (e) { GRID = null; }
+
+  // which province holds a point (even-odd rule over every ring)
+  const inRing = (x, y, ring) => { let inside = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside; } return inside; };
+  const polys = (g) => (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []);
+  const provinceAt = (lng, lat) => { if (!PROV) return null; for (const f of PROV.features) { if (f.properties.kind !== "outline") continue; let n = 0; for (const p of polys(f.geometry)) for (const r of p) if (inRing(lng, lat, r)) n++; if (n % 2) return f.properties.name; } return null; };
+  const provinceBox = (name) => { const f = PROV && PROV.features.find((x) => x.properties.kind === "outline" && x.properties.name === name); if (!f) return null;
+    const pts = polys(f.geometry).flat(2); return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]; };
+
+  // ---------- the catalogue ----------
+  const gridKey = (breaks, tokens, unit) => tokens.map((t, i) => [sw(t), i === 0 ? `under ${int(breaks[0])} ${unit}` : i === tokens.length - 1 ? `${int(breaks[i - 1])} ${unit} and over` : `${int(breaks[i - 1])} to ${int(breaks[i])} ${unit}`]);
+  const classKey = (classes) => classes.map((c) => [sw(c.token), esc(c.label)]);
+  const OSM = { short: "OpenStreetMap, via OpenMapTiles and OpenFreeMap", licence: "ODbL (OpenStreetMap contributors); OpenMapTiles", note: "Drawn from the background map's own vector tiles; restyled or hidden by the page." };
+  const GROUPS = [["hazard", "Hazard"], ["exposure", "Exposure"], ["obs", "Observations"], ["ref", "Reference"]];
+  const DS = [
+    { key: "depth", group: "hazard", name: "Flood depth", rp: true, src: "jrc-flood-maps", res: "about 1 km (deepest 90 m pixel in each square); 90 m in the Chókwè box", key_: () => classKey(DEPTH.classes), about: () => esc(DEPTH.source_note || "") },
+    { key: "water", group: "hazard", name: "Permanent water", src: "jrc-flood-maps", res: "about 1 km; 90 m in the Chókwè box", key_: () => classKey(WATER.classes), about: () => "The publisher's permanent-water mask. Land figures leave it out." },
+    { key: "extent", group: "hazard", name: "Flood extent", rp: true, src: "jrc-flood-maps", res: layer("extent").title, key_: () => [[sw("--c0"), "Land the flood reaches"]], about: () => "The same map as flood depth, in one colour." },
+    { key: "chokwe90", group: "hazard", name: `${CHOKWE}, 90 m`, src: "jrc-flood-maps", res: layer("depth-chokwe").title, key_: () => [[`<span class="sw edge ink"></span>`, "Edge of the 90 m box"]], about: () => "Inside the box, flood depth and permanent water show every 90 m pixel; outside it, about 1 km squares." },
+    { key: "population", group: "exposure", name: "People per km²", src: "ghsl-pop", res: layer("population").title, key_: () => classKey(POP.classes), about: () => "" },
+    { key: "grid-people", group: "exposure", name: "People on flooded land, 20 km grid", rp: true, src: "crc-lab-story", res: `squares about ${S.people.cell_km} km across`, need: () => GRID,
+      key_: () => gridKey(GRID.people, ["--people-0", "--people-1", "--people-2", "--people-3", "--people-4"], "people"),
+      about: () => `Squares with fewer than ${int(S.people.min_people)} people on flooded land are not in the files and are left blank. Classes: fifths of the squares at ${L.default_period} years, computed by the page. Click a square to see every period.` },
+    { key: "grid-crop", group: "exposure", name: `Cropland on flooded land, 20 km grid (${CROP.period} years)`, src: "crc-lab-story", res: `squares about ${S.people.cell_km} km across`, need: () => GRID,
+      key_: () => gridKey(GRID.crop, ["--crop-0", "--crop-1", "--crop-2", "--crop-3"], "ha"),
+      about: () => `Squares with less than ${int(CROP.min_ha)} ha are not in the file: ${int(CROP.dropped_ha)} ha in ${int(CROP.dropped_cells)} squares. Classes: quarters of the squares, computed by the page.` },
+    { key: "rice", group: "exposure", name: `Rice screen (${CROP.period} years)`, src: "crc-lab-story", res: layer("rice-screen-country").title, key_: () => classKey(layer("rice-screen-country").legend.classes), about: () => esc(R.what) },
+    { key: "rice90", group: "exposure", name: `Rice screen at ${CHOKWE}, 90 m`, src: "crc-lab-story", res: layer("rice-screen-chokwe").title, key_: () => classKey(layer("rice-screen-chokwe").legend.classes), about: () => esc(layer("rice-screen-chokwe").legend.title) },
+    { key: "provfill", group: "exposure", name: `Provinces by people on flooded land (${PV.period} years)`, src: "crc-lab-story", res: "provinces (COD-AB)", key_: () => PV.tokens.map((t, i) => [sw(t), esc(PV.labels[i])]), about: () => esc(PV.note) },
+    { key: "closeups", group: "exposure", name: `Place close-ups, 90 m (${HP} years)`, src: "crc-lab-story", res: "90 m inside each place's window",
+      key_: () => [...classKey(H.legend.people), ...classKey(H.legend.depth), [sw(H.legend.water.token), "Permanent water"]], about: () => "People on flooded land over flood depth, every 90 m pixel. Switch flood depth off to see the close-ups alone." },
+    { key: "satellite", group: "obs", name: `Satellite check (map ${SAT.period} years)`, src: "copernicus-ems", res: "pixels of the published map, scored against the outline", key_: () => SAT.image.legend.map((x) => [sw(x.token), esc(x.label)]), about: () => `${esc(SAT.service)}, product ${esc(SAT.product)}.` },
+    { key: "observed", group: "obs", name: E26 ? `Observed water, ${day(E26.date)}` : "Observed water", src: "copernicus-ems", res: layer("observed-2026").title, key_: () => [[sw("--obs", "obs"), "Water seen by the satellite"]], about: () => (E26 ? `${esc(E26.sensors.join(", "))}; ${esc(E26.source)}.` : "") },
+    { key: "coverage", group: "obs", name: "Edge of the satellite image", src: "copernicus-ems", res: layer("coverage-2026").title, key_: () => [[`<span class="sw edge"></span>`, "Water beyond it was not imaged"]], about: () => "" },
+    { key: "provlines", group: "ref", name: "Province outlines", src: "cod-ab-moz", res: "simplified", key_: () => [[`<span class="sw line"></span>`, "Province outline"]], about: () => "" },
+    { key: "provnames", group: "ref", name: "Province names", src: "cod-ab-moz", res: "", key_: () => [], about: () => "" },
+    { key: "rings", group: "ref", name: "Places circled", src: "crc-lab-story", res: "", key_: () => [[`<span class="sw ring"></span>`, `The ${HOT.length} places and ${esc(CHOKWE)}`]], about: () => esc(H.rule) },
+    { key: "osm-rivers", group: "ref", name: "Rivers and streams, emphasised", src: "osm", res: "vector tiles", key_: () => [[`<span class="sw line river"></span>`, "River or stream"]], about: () => OSM.note },
+    { key: "osm-roads", group: "ref", name: "Roads and railways", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
+    { key: "osm-places", group: "ref", name: "Towns and place names", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
+    { key: "osm-buildings", group: "ref", name: "Buildings (close zoom)", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
+  ];
+  const DSK = new Map(DS.map((d) => [d.key, d]));
+  const srcOf = (d) => (d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] } : sources.get(d.src));
+  const opOf = (k) => (state.op[k] ?? 100) / 100;
+  const openAbout = new Set();
+  function catalogue() {
+    const q = $("cat-filter").value.trim().toLowerCase();
+    $("cat-body").innerHTML = GROUPS.map(([g, title]) => {
+      const rows = DS.filter((d) => d.group === g && (!d.need || d.need()) && (!q || `${d.name} ${srcOf(d).title}`.toLowerCase().includes(q)));
+      if (!rows.length) return "";
+      return `<section class="cat-group"><h3>${title}</h3><ul>${rows.map((d) => {
+        const on = state.on.has(d.key), s = srcOf(d), k = d.key_();
+        return `<li class="ds${on ? " on" : ""}" data-key="${d.key}">
+          <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}</label>
+          <button type="button" class="ds-info" data-act="about" data-key="${d.key}" aria-expanded="${openAbout.has(d.key)}" aria-label="About ${esc(d.name)}">i</button></div>
+          ${on && k.length ? `<ul class="ds-key">${k.map(([s2, label]) => `<li>${s2}<span>${label}</span></li>`).join("")}</ul>` : ""}
+          ${on && !d.key.startsWith("osm-") && d.key !== "provnames" ? `<label class="ds-op">Opacity <input type="range" min="0" max="100" step="5" value="${Math.round(opOf(d.key) * 100)}" data-act="opacity" data-key="${d.key}" aria-label="Opacity of ${esc(d.name)}"></label>` : ""}
+          ${openAbout.has(d.key) ? `<div class="ds-about"><p><b>${esc(s.title)}</b>, ${esc(s.provider)}.</p>${d.res ? `<p>Resolution: ${esc(d.res)}.</p>` : ""}
+            ${s.added ? `<p>Data added ${esc(day(s.added))}${s.updated && s.updated !== s.added ? `, updated ${esc(day(s.updated))}` : ""}.</p>` : ""}<p>Licence: ${esc(s.licence)}.</p>
+            ${d.about() ? `<p>${d.about()}</p>` : ""}${(s.caveats || []).length ? `<ul>${s.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>` : ""}
+        </li>`;
+      }).join("")}</ul></section>`;
+    }).join("") || `<p class="muted">No dataset matches.</p>`;
   }
-  function chart() {
-    const max = Math.max(...L.periods.map(chartValue));
-    $("rp").innerHTML = L.periods.map((rp) => {
-      const v = chartValue(rp), h = Math.max(2, Math.round((v / max) * 72));
-      return `<button type="button" data-id="${rp}" aria-pressed="${state.rp === rp}" aria-label="Once in ${rp} years: ${int(v)} km²">`
-        + `<span class="v">${int(v)}</span><span class="bar" style="height:${h}px"></span><span class="t">${rp}</span></button>`;
-    }).join("");
-    $("rp-axis").textContent = `${hasLand ? "Land under water" : "Area with a flood depth"}, km², for each return period in years. Bars start at zero.`;
-    // "Read the chart values": the chart's numbers as a table, from meta.json; the chosen period is marked
-    $("rp-table").innerHTML = `<table><thead><tr><th scope="col">Once in … years</th><th scope="col">${hasLand ? "Land under water, km²" : "Area with a flood depth, km²"}</th>`
-      + `${hasLand ? `<th scope="col">With permanent water, km²</th>` : ""}</tr></thead><tbody>`
-      + L.periods.map((rp) => `<tr${rp === state.rp ? ' class="on"' : ""}><th scope="row">${rp}</th><td>${int(chartValue(rp))}</td>${hasLand ? `<td>${int(per(rp).area_km2)}</td>` : ""}</tr>`).join("")
-      + `</tbody></table>`;
+  $("cat-filter").addEventListener("input", catalogue);
+  $("cat-body").addEventListener("change", (e) => {
+    const t = e.target, k = t.dataset.key;
+    if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); update(); }
+  });
+  $("cat-body").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.act === "opacity") { state.op[t.dataset.key] = Number(t.value); paint(); saveHash(); }
+  });
+  $("cat-body").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act=about]"); if (!b) return;
+    const k = b.dataset.key; if (openAbout.has(k)) openAbout.delete(k); else openAbout.add(k);
+    catalogue(); $("cat-body").querySelector(`[data-act=about][data-key="${k}"]`)?.focus();
+  });
+
+  // ---------- the toolbar ----------
+  function toolbar() {
+    $("rp-seg").innerHTML = PERIODS.map((rp) => `<button type="button" data-rp="${rp}" aria-pressed="${state.rp === rp}" aria-label="Once in ${rp} years">${rp}</button>`).join("");
+    $("rp-down").disabled = state.rp === PERIODS[0]; $("rp-up").disabled = state.rp === PERIODS.at(-1);
   }
-  $("rp").onclick = (e) => { const b = e.target.closest("button"); if (b) { state.rp = Number(b.dataset.id); render(); } };
-  $("rp").onkeydown = (e) => {
-    const i = L.periods.indexOf(state.rp), d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-    if (!d) return;
-    const j = Math.min(L.periods.length - 1, Math.max(0, i + d));
-    e.preventDefault(); state.rp = L.periods[j]; render(); $("rp").querySelector(`button[data-id="${state.rp}"]`).focus();
+  $("rp-seg").onclick = (e) => { const b = e.target.closest("button"); if (b) setRp(Number(b.dataset.rp)); };
+  $("rp-seg").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); step(d); $("rp-seg").querySelector("[aria-pressed=true]").focus(); };
+  const step = (d) => setRp(PERIODS[Math.max(0, Math.min(PERIODS.length - 1, PERIODS.indexOf(state.rp) + d))]);
+  $("rp-down").onclick = () => step(-1); $("rp-up").onclick = () => step(1);
+  function setRp(rp) { if (!PERIODS.includes(rp)) return; state.rp = rp; update(); }
+  $("goto").innerHTML = `<option value="">Go to a place…</option><optgroup label="Views"><option value="view:country">${esc(L.views.country.title)}</option><option value="view:chokwe">${esc(CHOKWE)} (90 m)</option></optgroup>`
+    + `<optgroup label="Places">${HOT.map((p) => `<option value="hot:${p.rank}">${p.rank} · ${esc(p.name)}</option>`).join("")}</optgroup>`
+    + `<optgroup label="Provinces">${[...M.provinces.names].sort((a, b) => a.localeCompare(b)).map((n) => `<option value="prov:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;
+  $("goto").onchange = (e) => { const [kind, v] = e.target.value.split(/:(.*)/); e.target.value = ""; if (kind === "view") flyBox(L.views[v].bounds); else if (kind === "hot") pickPlace(v); else if (kind === "prov") pickProvince(v, true); };
+  const BASES = [["streets", "Streets"], ["satellite", "Sentinel-2 satellite, 2016"], ["plain", "Plain"]];
+  const baseLabel = (t) => `Basemap: ${t}`;
+  $("basemap").innerHTML = BASES.map(([v, t]) => `<option value="${v}">${esc(baseLabel(t))}</option>`).join("");
+  $("basemap").onchange = (e) => { state.base = e.target.value; basemap(); saveHash(); status(); };
+  $("reset-view").onclick = () => flyBox(L.views.country.bounds);
+  $("share").onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); $("share").textContent = "Link copied"; } catch { $("share").textContent = "Link in the address bar"; } setTimeout(() => ($("share").textContent = "Copy link"), 2000); };
+  const side = (which, open) => { document.body.classList.toggle(`${which}-open`, open); $(which === "cat" ? "toggle-cat" : "toggle-insp").setAttribute("aria-expanded", String(open));
+    if (open && narrow()) side(which === "cat" ? "insp" : "cat", false); setTimeout(() => map && map.resize(), 220); };
+  $("toggle-cat").onclick = () => side("cat", !document.body.classList.contains("cat-open"));
+  $("toggle-insp").onclick = () => side("insp", !document.body.classList.contains("insp-open"));
+
+  // ---------- the inspector ----------
+  const TABS = [["summary", "Summary"], ["here", "Here"], ["provinces", "Provinces"], ["places", "Places"], ["check", "Check"], ["tables", "Tables"], ["method", "Method"]];
+  $("tabs").innerHTML = TABS.map(([id, t]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-selected="false">${t}</button>`).join("");
+  $("tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); };
+  $("tabs").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = TABS.findIndex(([id]) => id === state.tab); setTab(TABS[(i + d + TABS.length) % TABS.length][0]); $(`tab-${state.tab}`).focus(); };
+  function setTab(t) { state.tab = t; inspector(); saveHash(); if (narrow()) side("insp", true); }
+
+  const tiles = (rows) => `<ul class="tiles">${rows.map(([n, k, attr = ""]) => `<li><span class="n"${attr}>${n}</span><span class="k">${k}</span></li>`).join("")}</ul>`;
+  const htable = (head, rows, o = {}) => `<div class="tscroll"><table class="dt"><thead><tr>${head.map((h, i) => `<th scope="col"${o.sort ? ` data-sort="${i}"` : ""}>${h}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map((r, i) => `<tr${o.mark && o.mark(i) ? ' class="on"' : ""}${o.rowAttr ? o.rowAttr(i) : ""}><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+  // small bar chart across the periods; a bar sets the period
+  const mini = (title, value, fig) => {
+    const vals = PERIODS.map(value), max = Math.max(...vals);
+    return `<figure class="mini"><figcaption>${title}</figcaption><div class="mini-bars" role="group" aria-label="${esc(title)}">${PERIODS.map((rp, i) => `<button type="button" data-act="rp" data-rp="${rp}" aria-pressed="${state.rp === rp}" title="Once in ${rp} years: ${int(vals[i])}">`
+      + `<span class="bar" style="height:${Math.max(2, Math.round((vals[i] / max) * 100))}%"></span><span class="t">${rp}</span></button>`).join("")}</div>`
+      + `<p class="mini-v"${fig ? ` data-fig="${fig}"` : ""}>${int(value(state.rp))}</p></figure>`;
   };
-  function place() {
-    const ev = Array.isArray(M.chokwe_events) && M.chokwe_events.length ? `, which flooded in ${list(M.chokwe_events)}` : "";
-    const S = M.satellite;
-    const sat = S
-      ? ` Against the satellite outline of ${esc(day(S.acquired))}, the flood that comes once in ${S.period} years matches best: it covers `
-        + `${Math.round(100 * S.scores.hit_rate)}% of what the satellite saw flooded, and ${Math.round(100 * S.scores.false_alarm_ratio)}% of its own flood there was seen dry. `
-        + `<a href="story/">See it in the story</a>.`
-      : "";
-    $("place").innerHTML = `${esc(chokweTitle)}, on the Limpopo${esc(ev)}.${sat} Later stages of this study model the floods here in detail.`;
-    $("to-chokwe").textContent = state.view === "chokwe" ? "Back to the whole country" : `Zoom to ${chokweTitle} (90 m detail)`;
-  }
-  $("to-chokwe").onclick = () => go(state.view === "chokwe" ? "country" : "chokwe");
-  function exposure() {
-    const E = M.exposure || { status: "placeholder", stage: "M2", items: [
-      { id: "people", label: "People" }, { id: "buildings", label: "Buildings" },
-      { id: "cropland", label: "Cropland (ha)" }, { id: "infrastructure", label: "Infrastructure" }] };
-    // an item the stage did not compute carries a note and shows a dash, not [P]
-    $("exposure").innerHTML = E.items.map((it) => {
-      const v = it.values ? it.values[String(state.rp)] : undefined;
-      if (v == null && it.note) return `<li title="${esc(it.note)}"><span class="n na">–</span><span class="k">${esc(it.label)}: not computed</span></li>`;
-      return `<li><span class="n${v == null ? " p" : ""}">${v == null ? "[P]" : int(v)}</span><span class="k">${esc(it.label)}</span></li>`;
-    }).join("");
-    // a one-line caption; the caveats and the notes of items not computed go into "Limits of these counts"
-    const limits = [...(E.caveats || []), ...E.items.filter((it) => it.note).map((it) => it.note)];
-    $("exposure-note").innerHTML = E.status === "placeholder"
-      ? `Placeholders: these counts come with stage ${esc(E.stage)} of the study.`
-      : `In water once in ${state.rp} years, from stage ${esc(E.stage)} of the study.`
-        + (E.report ? ` Source: <a href="${esc(E.report)}" target="_blank" rel="noopener">how the counts were made ↗</a>` : "");
-    $("exposure-caveats").innerHTML = limits.map((l) => `<li>${esc(l)}</li>`).join("");
-    $("exposure-limits").hidden = E.status === "placeholder" || !limits.length;
-  }
-  function chip() {
-    if (!map) { $("detail-chip").textContent = ""; return; }
-    if (state.view === "chokwe") {
-      const c = per(state.rp).chokwe_land_km2;
-      // on phones the chip keeps to one line: the parts in .wide-only are dropped there
-      $("detail-chip").innerHTML = `<b>Detail</b> · 90 m<span class="wide-only"> inside the dashed box, about 1 km outside</span>`
-        + `${c != null ? ` · ${int(c)} km²<span class="wide-only"> of land under water</span>` : ""}<span class="wide-only"> · ${esc(chokweTitle)}</span>`;
-    } else {
-      $("detail-chip").innerHTML = `<b>Overview</b> · about 1 km cells<span class="wide-only"> · zoom into the dashed box for 90 m</span>`;
+
+  // every table of the data files, for the Tables tab and CSV
+  function tables() {
+    const T = [];
+    const ex = M.exposure.items.filter((x) => x.values);
+    T.push({ id: "periods", title: "Return periods: land, water, people and cropland", head: ["Once in … years", "Land under water, km²", "With permanent water, km²", "Permanent water given a depth, km²", "Squares of about 1 km with water", "Wet 90 m pixels", `Land under water in the ${CHOKWE} box, km²`, ...ex.map((x) => `${x.label} on flooded land`)],
+      rows: PERIODS.map((rp) => [rp, per(rp).land_km2, per(rp).area_km2, per(rp).area_in_permanent_water_km2, per(rp).wet_cells_1km, per(rp).wet_pixels, per(rp).chokwe_land_km2, ...ex.map((x) => x.values[String(rp)])]),
+      note: `${M.exposure.items.filter((x) => !x.values).map((x) => `${x.label}: ${x.note || x.status}`).join(" ")}` });
+    T.push({ id: "provinces", title: `Provinces: people on flooded land, once in ${PV.period} years`, head: ["Province", "People on flooded land"], rows: [...PV.ranked.map((r) => [r.name, r.people]), ["Mozambique", PV.national]], note: PV.note });
+    T.push({ id: "places", title: `Places: people and cropland on flooded land, once in ${HP} years`, head: ["Place", "Rank", "District", "Province", "People on flooded land", "Cropland, ha", "West", "South", "East", "North"],
+      rows: [...HOT.map((p) => [p.name, p.rank, p.district, p.province, p.people, p.cropland_ha, ...p.cell.bounds]), [H.chokwe.name, "", "", "", H.chokwe.people, H.chokwe.cropland_ha, ...H.chokwe.bounds]], note: H.rule });
+    if (GRID) {
+      const cs = [...GRID.cells.values()].sort((a, b) => a.row - b.row || a.col - b.col);
+      T.push({ id: "grid", title: `People and cropland on flooded land by ${S.people.cell_km} km square`, head: ["Square", "Row", "Column", ...PERIODS.map((rp) => `People, ${rp} years`), `Cropland ha, ${CROP.period} years`, "West", "South", "East", "North"],
+        rows: cs.map((c) => [c.id, c.row, c.col, ...PERIODS.map((rp) => c[`p${rp}`] ?? ""), c.ha ?? "", ...cellBox(c.row, c.col).map((v) => Number(v.toFixed(4)))]),
+        note: `Empty: under ${int(S.people.min_people)} people or ${int(CROP.min_ha)} ha, not in the files.` });
     }
+    const s = SAT.scores, iv = SAT.intervals;
+    T.push({ id: "check", title: `Satellite check: map once in ${SAT.period} years against ${day(SAT.acquired)}`, head: ["Score", "Value", "95% low", "95% high"],
+      rows: [...Object.keys(s).map((k) => [k, s[k], iv[k]?.low ?? "", iv[k]?.high ?? ""]), ["csi of the terrain-only guess", SAT.terrain_fill.csi, SAT.terrain_fill.interval.low, SAT.terrain_fill.interval.high],
+        ["csi difference, map less terrain-only guess", SAT.paired_csi_difference.value, SAT.paired_csi_difference.interval.low, SAT.paired_csi_difference.interval.high]] });
+    T.push({ id: "events", title: `Floods at ${CHOKWE}`, head: ["Flood", "State", "Date", "Observed water, km²", "Share of the box imaged", "Source"],
+      rows: EV.map((e) => [`${e.month} ${e.year}`, e.note || e.state, e.date || "", e.observed_km2 ?? "", e.share_of_box ?? "", e.source || ""]) });
+    if (RC) T.push({ id: "rice", title: `Rice screen checked against FAO's rice map at ${CHOKWE}`, head: ["Figure", "Value"],
+      rows: Object.entries(RC).filter(([, v]) => typeof v === "number").map(([k, v]) => [words(k), v]), note: RC.how });
+    T.push({ id: "versions", title: "Versions", head: ["What", "Version"], rows: Object.entries(M.versions) });
+    T.push({ id: "parameters", title: "Parameters of the generator", head: ["Parameter", "Value"], rows: Object.entries(M.parameters).map(([k, v]) => [k, Array.isArray(v) ? v.join(" ") : v]) });
+    T.push({ id: "how", title: "How each figure was computed", head: ["Figure", "How"], rows: Object.entries(M.computed.how) });
+    T.push({ id: "record", title: `Read from record ${M.record.id.toUpperCase()}`, head: ["Name", "Path", "Value"], rows: M.from_record.map((x) => [x.name, x.path, x.value]) });
+    T.push({ id: "checks", title: "Checks at build: people on flooded land", head: ["Once in … years", "Here", "Record"], rows: Object.entries(S.checks.people_in_water).map(([k, v]) => [k, v.here, v.record]) });
+    T.push({ id: "sources", title: "Sources", head: ["Id", "Title", "Provider", "Licence", "Added", "Updated"], rows: L.sources.map((x) => [x.id, x.title, x.provider, x.licence, x.added || "", x.updated || ""]) });
+    T.push({ id: "files", title: "Data files", head: ["File", "Bytes"], rows: Object.entries(M.bytes) });
+    return T;
+  }
+  const TABLES = tables();
+  const cellText = (v) => (typeof v === "number" ? (Number.isInteger(v) ? int(v) : String(v)) : esc(v));
+  const csv = (id) => { const t = TABLES.find((x) => x.id === id); const q = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v)); return [t.head, ...t.rows].map((r) => r.map(q).join(",")).join("\n") + "\n"; };
+  const csvLink = (id) => `<a class="btn-s" download="mozambique-${id}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv(id))}" data-csv="${id}">Download CSV</a> <button type="button" class="btn-s" data-act="copy" data-csv="${id}">Copy CSV</button>`;
+
+  const SEC = {
+    summary() {
+      const p = per(state.rp), A = M.reference_area, ppl = item("people"), bld = item("buildings"), crop = item("cropland");
+      return `<h2>Once in ${state.rp} years</h2><p class="muted">A flood with a 1 in ${state.rp} chance of being reached or exceeded in any year. Click a bar to change the period.</p>
+        ${tiles([[int(p.land_km2), "km² of land under water", ` data-fig="land"`], [int(peopleAt(state.rp).total), "people on flooded land", ` data-fig="people"`],
+          ...(bld ? [[int(bld.values[String(state.rp)]), "buildings on flooded land"]] : []), ...(crop ? [[int(crop.values[String(state.rp)]), "ha of cropland on flooded land", ` data-fig="crop"`]] : []),
+          [int(p.chokwe_land_km2), `km² of land under water in the ${esc(CHOKWE)} box`], [int(p.wet_cells_1km), "squares of about 1 km with water"]])}
+        ${A && p.reference_ratio != null ? `<p data-fig="compare">About <b>${esc(p.reference_ratio)}</b> times the area of ${esc(A.name)} (${ext(A.source_url, esc(A.source_title))}).</p>` : ""}
+        <div class="minis">${mini("Land under water, km²", (rp) => per(rp).land_km2)}${mini("People on flooded land", (rp) => ppl.values[String(rp)])}
+          ${bld ? mini("Buildings on flooded land", (rp) => bld.values[String(rp)]) : ""}${crop ? mini("Cropland on flooded land, ha", (rp) => crop.values[String(rp)]) : ""}</div>
+        <p class="muted">Bars start at zero. ${M.exposure.items.filter((x) => !x.values).map((x) => `${esc(x.label)}: ${esc(x.note || x.status)}`).join(" ")}</p>
+        <h3>Across the country</h3>
+        ${tiles([[int(S.population.total), `people in Mozambique (${esc(sources.get("ghsl-pop").short)}, modelled)`], [int(R.total_ha), `ha in the rice screen (${CROP.period} years)`],
+          [int(p.area_in_permanent_water_km2), "km² of permanent water also given a depth"], [int(GRID ? GRID.cells.size : 0), `${S.people.cell_km} km squares in the grid files`]])}
+        <details class="more"><summary>Limits of these counts</summary><ul class="bul">${[...(M.exposure.caveats || []), `Publisher's spurious-depth areas: ${M.exposure.spurious_depth_mask}.`, `Clipped to ${S.clipped_to}.`].map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+          <p class="muted">From stage ${esc(M.exposure.stage)}: ${ext(M.exposure.report, "how the counts were made")}</p></details>
+        <p>${csvLink("periods")}</p>`;
+    },
+    here() {
+      if (!state.at) return `<h2>Here</h2><p class="muted">Click the map to inspect a point: the flood depth there for every return period, the ${S.people.cell_km} km square with its people and cropland on flooded land, the province and the place.</p>`;
+      return `<h2>Here</h2><div id="here-body"><p class="muted">Reading the maps…</p></div>`;
+    },
+    provinces() {
+      const k = state.sort.key, d = state.sort.dir;
+      const rows = [...PV.ranked].sort((a, b) => (k === "name" ? a.name.localeCompare(b.name) : a.people - b.people) * d);
+      const max = PV.ranked[0].people;
+      return `<h2>Provinces</h2><p class="muted">People on land that floods once in ${PV.period} years. Click a province to outline it and fly there; click a heading to sort.</p>
+        <div class="tscroll"><table class="dt prov"><thead><tr><th scope="col"><button type="button" class="sort" data-act="sort" data-key="name">Province${k === "name" ? (d > 0 ? " ▲" : " ▼") : ""}</button></th>
+          <th scope="col"><button type="button" class="sort" data-act="sort" data-key="people">People on flooded land${k === "people" ? (d > 0 ? " ▲" : " ▼") : ""}</button></th></tr></thead><tbody>
+          ${rows.map((r) => `<tr class="${state.province === r.name ? "on" : ""}"><th scope="row"><button type="button" class="linkish" data-act="prov" data-name="${esc(r.name)}" aria-pressed="${state.province === r.name}">${sw(PV.tokens[r.class])} ${esc(r.name)}</button></th>
+            <td><span class="hb"><span style="width:${Math.max(1, Math.round((100 * r.people) / max))}%"></span></span>${int(r.people)}</td></tr>`).join("")}
+          <tr><th scope="row">Mozambique</th><td data-fig="national">${int(PV.national)}</td></tr></tbody></table></div>
+        <p class="muted">${esc(list(PV.top.names))} hold ${int(PV.top.people)} of the ${int(PV.national)} (${pct(PV.top.share)}). ${esc(PV.note)}</p>
+        <p>${csvLink("provinces")}</p>`;
+    },
+    places() {
+      const rows = [...HOT.map((p) => ({ k: String(p.rank), rank: p.rank, name: p.name, people: p.people, ha: p.cropland_ha })), { k: "chokwe", rank: "·", name: H.chokwe.name, people: H.chokwe.people, ha: H.chokwe.cropland_ha }];
+      return `<h2>Places</h2><p class="muted">Squares about ${H.parameters.cell_km} km across with the most people on land that floods once in ${HP} years, one per ${esc(H.parameters.one_per)}; and ${esc(H.chokwe.name)}, ${esc(H.chokwe.why)}. Click one to fly there and show its 90 m close-up.</p>
+        ${htable(["Place", "Rank", "People on flooded land", "Cropland, ha"], rows.map((r) => [`<button type="button" class="linkish" data-act="place" data-k="${r.k}">${esc(r.name)}</button>`, r.rank, `<span data-fig="hot-${r.k}">${int(r.people)}</span>`, int(r.ha)]))}
+        <details class="more"><summary>How the places were picked</summary><p>${esc(H.rule)}</p>${htable(["Parameter", "Value"], Object.entries(H.parameters).map(([k, v]) => [esc(words(k)), esc(v)]))}</details>
+        <p>${csvLink("places")}</p>`;
+    },
+    check() {
+      const s = SAT.scores, iv = SAT.intervals, r = (x) => `${x.low.toFixed(2)}–${x.high.toFixed(2)}`, rp = (x) => `${pct(x.low)}–${pct(x.high)}`, acq = String(SAT.acquired);
+      return `<h2>Satellite check at ${esc(CHOKWE)}</h2><p class="muted">The published map for a flood once in ${SAT.period} years, scored against the water a satellite saw on ${esc(day(acq))}, where it imaged the box. 1 is perfect agreement.</p>
+        <p><button type="button" class="btn-s" data-act="show-check">Show the check on the map</button></p>
+        ${tiles([[s.csi.toFixed(2), `agreement (critical success index); 95% range ${r(iv.csi)}`, ` data-fig="csi"`], [pct(s.hit_rate), `of the satellite's flood is on the map; ${rp(iv.hit_rate)}`],
+          [pct(s.false_alarm_ratio), `of the map's flood was seen dry; ${rp(iv.false_alarm_ratio)}`], [s.bias.toFixed(2), `bias: map's flooded pixels over the satellite's; ${r(iv.bias)}`],
+          [SAT.terrain_fill.csi.toFixed(2), `agreement of a terrain-only guess; ${r(SAT.terrain_fill.interval)}`], [`+${SAT.paired_csi_difference.value.toFixed(2)}`, `the map over that guess; ${r(SAT.paired_csi_difference.interval)}`]])}
+        <p>The satellite saw <b>${int(SAT.observed_km2)} km²</b> of water; its image covers ${pct(SAT.share_of_box)} of the box. ${esc(SAT.sensors.join(", "))}, ${esc(day(acq))}, ${esc(acq.slice(11, 16))}.</p>
+        <ul class="bul"><li>Agreement is the share of pixels flooded on both among those flooded on either.</li><li>Bias above 1: the map draws more water than the satellite saw.</li>
+          <li>The ranges are 95% intervals. The image is used only to check the map, never to tune it.</li>${(sources.get("copernicus-ems").caveats || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+        <h3>Floods at ${esc(CHOKWE)}</h3>
+        <ul class="bul">${[...EV].reverse().map((e) => `<li><b>${esc(e.month)} ${esc(e.year)}</b>: ${e.state === "shown" ? `outline shown${e.scored ? " and scored" : ""}` : esc(e.note || e.state)}</li>`).join("")}</ul>
+        <p class="muted">${esc(SAT.service)}, product ${esc(SAT.product)}: ${ext(SAT.product_url, "the outline")} · ${ext(SAT.report, "the scoring report")} · ${ext(recordUrl(SAT.record.file), `record ${esc(SAT.record.id.toUpperCase())}`)}</p>
+        <p>${csvLink("check")}</p>
+        ${RC ? `<h3>Rice screen against FAO's rice map</h3>${tiles([[int(RC.fao_rice_ha), "ha of rice on FAO's map"], [int(RC.screen_ha), "ha the screen flags there"], [pct(RC.share_of_fao_rice_flagged), "of FAO's rice is flagged"], [pct(RC.share_of_screen_on_fao_rice), "of what is flagged is FAO's rice"]])}
+          <p class="muted">Against the ${esc(RC.against)}, inside ${esc(RC.scheme)} (${int(RC.scheme_km2)} km²). ${esc(upper(RC.how))}. ${ext(RC.source_url, "FAO's map")}</p>
+          <p class="muted"><span class="p" title="Placeholder: not a sourced value">[P]</span> The ${esc(R.depth_m)} m depth of the screen is a ${esc(R.depth_status)}.</p>` : ""}`;
+    },
+    tables() {
+      const t = TABLES.find((x) => x.id === state.table) || TABLES[0];
+      return `<h2>Tables</h2><label class="field">Table <select data-act="table" aria-label="Table">${TABLES.map((x) => `<option value="${x.id}"${x.id === t.id ? " selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
+        <p>${csvLink(t.id)} <span class="muted">${t.rows.length} rows</span></p>
+        <div class="tscroll tall"><table class="dt" data-table="${t.id}"><thead><tr>${t.head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>
+          ${t.rows.map((r) => `<tr><th scope="row">${cellText(r[0])}</th>${r.slice(1).map((c) => `<td>${cellText(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        ${t.note ? `<p class="muted">${esc(t.note)}</p>` : ""}`;
+    },
+    method() {
+      const files = Object.entries(M.bytes), mb = files.reduce((a, [, b]) => a + b, 0) / 1e6, created = M.from_record.find((x) => x.name === "record_created_at");
+      return `<h2>Method and data</h2><p class="muted">Every figure here is read from the study's records by the page generator; none is typed by hand.</p>
+        ${tiles([[esc(day(M.built_at)), "built", ` data-fig="built"`], [`${esc(M.seconds)} s`, "to build"], [`${mb.toFixed(1)} MB`, `in ${files.length} files`], [int(M.crc.matched_pixels), "pixels matched by crc-sdk"]])}
+        <h3>Built with Climate Risk Commons</h3>
+        <p>crc-sdk ${esc(M.crc.sdk_version)} reads the ${esc(JRC.short)} with this call (<code>${esc(M.crc.file)}</code>, <code>${esc(M.crc.function)}</code>, lines ${esc(M.crc.lines.join("–"))}):</p>
+        <pre class="code"><code>${esc(M.crc.call)}</code></pre>
+        <p>Checked on ${esc(day(M.crc.checked_on))}: the ${int(M.crc.matched_pixels)} pixels it returned in the test box (${esc(M.crc.box.join(", "))}) were compared with ${esc(M.crc.compared_with)}. Reading the whole country through the call is slow, so the images, areas and charts are drawn from the same published files by that reader. ${ext("https://github.com/RiskThinking/crc-sdk", "crc-sdk on GitHub")}</p>
+        <h3>Versions</h3>${htable(["What", "Version"], Object.entries(M.versions).map(([k, v]) => [esc(k), esc(v)]))}
+        <h3>How each figure was computed</h3>${htable(["Figure", "How"], Object.entries(M.computed.how).map(([k, v]) => [`<code>${esc(k)}</code>`, esc(v)]))}
+        <details class="more"><summary>Parameters, the record and the checks at build</summary>
+          ${htable(["Parameter", "Value"], Object.entries(M.parameters).map(([k, v]) => [esc(words(k)), esc(Array.isArray(v) ? v.join(", ") : v)]))}
+          ${htable(["Read from record " + esc(M.record.id.toUpperCase()), "Value"], M.from_record.map((x) => [`<code>${esc(x.name)}</code>`, cellText(x.value)]))}
+          <p class="muted">Reference: <code>${esc(M.reference.name)}</code> = ${int(M.reference.value)}, ${esc(M.reference.how)}. ${esc(S.checks.rice_screen_ha.note)}.</p></details>
+        <h3>Sources</h3>
+        <ul class="srcs">${L.sources.map((s) => `<li><b>${esc(s.title)}</b>, ${esc(s.provider)}. Licence: ${esc(s.licence)}. Data added ${esc(day(s.added))}${s.updated !== s.added ? `, updated ${esc(day(s.updated))}` : ""}.${s.status === "draft" ? ` <span class="badge">Draft</span>` : ""}${(s.caveats || []).length ? `<ul class="bul">${s.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</li>`).join("")}
+          <li><b>${esc(OSM.short)}</b>: background map, rivers, roads, places, buildings. ${esc(OSM.licence)}.</li>
+          <li><b>Sentinel-2 cloudless 2016</b>, EOX IT Services GmbH: the satellite basemap. CC BY 4.0.</li></ul>
+        <h3>Limits</h3><ul class="bul" data-fig="limits">${M.limitations.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+        <h3>Records and reports</h3>
+        <ul class="bul"><li>${ext(M.how_computed, "How computed")}: the flood maps, record ${esc(M.record.id.toUpperCase())} of ${esc(day(created ? created.value : M.built_at))} (${ext(recordUrl(M.record.file), "record")})</li>
+          <li>${ext(M.exposure.report, "People and cropland")}: record ${esc(M.exposure.record.id.toUpperCase())} (${ext(recordUrl(M.exposure.record.file), "record")})</li>
+          <li>${ext(SAT.report, "The satellite check")}: record ${esc(SAT.record.id.toUpperCase())} (${ext(recordUrl(SAT.record.file), "record")})</li>
+          <li>${ext(M.generator, "The page generator")} · <a href="../flood/tests/">Test gallery</a> · <a href="story/">The story</a></li></ul>`;
+    },
+  };
+  function inspector() {
+    for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
+    $("insp-body").innerHTML = SEC[state.tab]();
+    $("insp-body").scrollTop = 0;
+    if (state.tab === "here" && state.at) here();
+  }
+  $("insp-body").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act;
+    if (a === "rp") setRp(Number(b.dataset.rp));
+    else if (a === "prov") pickProvince(b.dataset.name, true);
+    else if (a === "sort") { const k = b.dataset.key; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : k === "name" ? 1 : -1 }; inspector(); }
+    else if (a === "place") pickPlace(b.dataset.k);
+    else if (a === "show-check") {
+      // the check alone, over the background and the reference layers: everything that would cover it is switched off
+      state.on = new Set([...[...state.on].filter((k) => DSK.get(k).group === "ref"), "water", "chokwe90", "satellite", "coverage"]);
+      setRp(SAT.period); flyBox(L.views.chokwe.bounds);
+    }
+    else if (a === "copy") { try { await navigator.clipboard.writeText(csv(b.dataset.csv)); b.textContent = "Copied"; } catch { b.textContent = "Copy failed: use Download"; } setTimeout(() => (b.textContent = "Copy CSV"), 2000); }
+  });
+  $("insp-body").addEventListener("change", (e) => { if (e.target.dataset.act === "table") { state.table = e.target.value; inspector(); saveHash(); } });
+
+  function pickProvince(name, fly) {
+    state.province = state.province === name && !fly ? null : name;
+    update();
+    const b = provinceBox(name); if (fly && b) flyBox(b);
+  }
+  function pickPlace(k) {
+    for (const x of ["closeups", "rings"]) state.on.add(x);
+    setRp(HP);
+    flyBox(k === "chokwe" ? H.chokwe.bounds : HOT.find((p) => String(p.rank) === String(k)).window);
   }
 
-  // ---------- legend, layers, sources ----------
-  function dates(s) {
-    return `Data added ${day(s.added)}${s.updated !== s.added ? `, updated ${day(s.updated)}` : ""}.`;
+  // ---------- Here: what lies under a clicked point ----------
+  const canvases = new Map(), prefixes = new Map();
+  const loadCanvas = (url) => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0); res({ ctx, w: img.width, h: img.height }); }; img.onerror = rej; img.src = url; });
+  async function pixel(l, file, lng, lat) {
+    const [w, s, e, n] = l.bounds; if (lng < w || lng > e || lat < s || lat > n) return null;
+    if (!canvases.has(file)) canvases.set(file, loadCanvas(DATA + file));
+    const { ctx, w: W } = await canvases.get(file);
+    if (!prefixes.has(l.id)) { const p = [0]; for (const r of l.grid.row_repeats) p.push(p.at(-1) + Number(r)); prefixes.set(l.id, p); }
+    const g = l.grid, row = Math.min(g.rows - 1, Math.floor((n - lat) / g.row_deg)), x = Math.min(W - 1, Math.floor(((lng - w) / (e - w)) * W));
+    return ctx.getImageData(x, prefixes.get(l.id)[row], 1, 1).data;
   }
-  function layerList() {
-    $("layers").innerHTML = ["depth", "water", "provinces"].map((g) => {
-      const l = layerOf(g);
-      return `<li><label><input type="checkbox" data-group="${g}" ${state.show[g] ? "checked" : ""}> ${esc(l.title)}</label></li>`;
-    }).join("");
+  const hex = (h) => { const m = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); };
+  const classOf = (px, classes) => { if (!px || px[3] === 0) return null; let best = null, bd = Infinity;
+    for (const c of classes) { const [r, g, b] = hex(css(c.token)); const d = (px[0] - r) ** 2 + (px[1] - g) ** 2 + (px[2] - b) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
+  function inspect(lng, lat) {
+    state.at = [Number(lng.toFixed(4)), Number(lat.toFixed(4))];
+    const c = cellOf(...state.at);
+    if (map && map.getLayer("grid-pick")) map.setFilter("grid-pick", ["==", ["get", "id"], cellId(c.row, c.col)]);
+    state.tab = "here"; inspector(); saveHash();
+    if (narrow()) side("insp", true);
   }
-  $("layers").onchange = (e) => { const g = e.target.dataset.group; if (g) { state.show[g] = e.target.checked; render(); } };
-  function sourceList() {
-    $("sources").innerHTML = ["depth", "water", "provinces"].map((g) => {
-      const l = layerOf(g), s = sources.get(l.source_id);
-      return `<li><b>${esc(l.title)}</b>: ${esc(s.title)}, ${esc(s.provider)}. <span class="meta">${dates(s)} Licence: ${esc(s.licence)}.</span> `
-        + `<span class="status" title="Not reviewed yet">${esc(s.status === "draft" ? "Draft" : s.status)}</span></li>`;
-    }).join("");
-  }
-  function legend() {
-    const rows = [];
-    const d = layerOf("depth").legend;
-    rows.push(`<b>${esc(d.title)}, 1 in ${state.rp} years</b>`);
-    for (const c of d.classes) rows.push(`<div class="row"><i style="background:var(${c.token})"></i>${esc(c.label)}</div>`);
-    const w = layerOf("water").legend;
-    rows.push(`<div class="gap"></div>`);
-    for (const c of w.classes) rows.push(`<div class="row"><i style="background:var(${c.token})"></i>${esc(w.title)}: ${esc(c.label)}</div>`);
-    rows.push(`<div class="row"><i class="line"></i>Province outline</div>`);
-    rows.push(`<p class="fig">${state.view === "country" ? "Each square is about 1 km and shows the deepest water in it." : "Inside the dashed box each square is one 90 m pixel of the published map; outside it, about 1 km squares showing the deepest water in each."}</p>`);
-    $("legend").innerHTML = rows.join("");
+  async function here() {
+    const [lng, lat] = state.at, c = cellOf(lng, lat), id = cellId(c.row, c.col), cell = GRID && GRID.cells.get(id);
+    const inBox = (b) => lng >= b[0] && lng <= b[2] && lat >= b[1] && lat <= b[3];
+    const dc = layer("depth-country"), d90 = layer("depth-chokwe"), in90 = inBox(L.views.chokwe.bounds);
+    const depthText = async (l, rp) => { const px = await pixel(l, l.files[String(rp)], lng, lat); const k = classOf(px, l.legend.classes); return k ? esc(k.label) : "dry"; };
+    const waterAt = async (l) => !!classOf(await pixel(l, l.file, lng, lat), l.legend.classes);
+    try {
+      const inCountry = inBox(L.views.country.bounds);
+      const water1 = inCountry && await waterAt(layer("water-country")), water90 = in90 && await waterAt(layer("water-chokwe"));
+      const rows = inCountry ? await Promise.all(PERIODS.map(async (rp) => [rp, await depthText(dc, rp), ...(in90 ? [await depthText(d90, rp)] : [])])) : [];
+      const pop = inCountry ? classOf(await pixel(layer("population"), layer("population").file, lng, lat), POP.classes) : null;
+      const satL = { bounds: [SAT.image.coordinates[0][0], SAT.image.coordinates[2][1], SAT.image.coordinates[1][0], SAT.image.coordinates[0][1]] };
+      const satPx = inBox(satL.bounds) ? await (async () => { const img = await (canvases.get(SAT.image.file) || (canvases.set(SAT.image.file, loadCanvas(DATA + SAT.image.file)), canvases.get(SAT.image.file)));
+        const x = Math.min(img.w - 1, Math.floor(((lng - satL.bounds[0]) / (satL.bounds[2] - satL.bounds[0])) * img.w)), y = Math.min(img.h - 1, Math.floor(((satL.bounds[3] - lat) / (satL.bounds[3] - satL.bounds[1])) * img.h));
+        return img.ctx.getImageData(x, y, 1, 1).data; })() : null;
+      const sat = classOf(satPx, SAT.image.legend);
+      const prov = provinceAt(lng, lat), pr = prov && PV.ranked.find((r) => r.name === prov), rank = pr ? PV.ranked.indexOf(pr) + 1 : null;
+      const place = HOT.find((p) => inBox(p.window));
+      const max = cell ? Math.max(...PERIODS.map((rp) => cell[`p${rp}`] || 0)) : 0;
+      const body = `<p class="muted">${Math.abs(lat).toFixed(4)}° ${lat < 0 ? "S" : "N"}, ${lng.toFixed(4)}° E${in90 ? ` · inside the ${esc(CHOKWE)} box` : ""}</p>
+        ${!inCountry ? `<p>Outside the area of the flood maps.</p>` : `
+        <h3>Flood depth here</h3>
+        <p class="muted">${water1 || water90 ? `Permanent water here (${esc(WATER.classes[0].label)}). ` : ""}The class of the published map at this point${in90 ? "" : "; each square is about 1 km and shows its deepest pixel"}.</p>
+        ${htable(["Once in … years", "About 1 km square", ...(in90 ? ["90 m pixel"] : [])], rows.map((r) => r.map(String)), { mark: (i) => PERIODS[i] === state.rp })}
+        ${pop ? `<p>People per km² here: <b>${esc(pop.label)}</b> (${esc(sources.get("ghsl-pop").short)}, modelled).</p>` : ""}
+        ${sat ? `<p>Satellite check (map once in ${SAT.period} years): <b>${esc(sat.label)}</b>.</p>` : ""}
+        <h3>The ${S.people.cell_km} km square ${esc(id)}</h3>
+        ${cell ? `<div class="here-chart" role="img" aria-label="People on flooded land in this square for every return period">${PERIODS.map((rp) => { const v = cell[`p${rp}`]; return `<button type="button" data-act="rp" data-rp="${rp}" aria-pressed="${state.rp === rp}"><span class="lab">${rp}</span><span class="hb"><span style="width:${v ? Math.max(1, Math.round((100 * v) / max)) : 0}%"></span></span><span class="v" data-here="p${rp}">${v != null ? int(v) : "–"}</span></button>`; }).join("")}</div>
+          <p class="muted">People on flooded land in the square, by return period in years. – : under ${int(S.people.min_people)}, not in the file.</p>
+          <p>Cropland on flooded land (${CROP.period} years): <b data-here="ha">${cell.ha != null ? `${int(cell.ha)} ha` : `under ${int(CROP.min_ha)} ha (not in the file)`}</b></p>`
+          : `<p class="muted" data-here="none">No figures for this square: under ${int(S.people.min_people)} people and ${int(CROP.min_ha)} ha of cropland on flooded land, or outside the country.</p>`}`}
+        ${prov ? `<h3>Province: ${esc(prov)}</h3><p><b data-here="prov">${int(pr.people)}</b> people on land that floods once in ${PV.period} years, ${rank} of ${PV.ranked.length} provinces. <button type="button" class="btn-s" data-act="prov" data-name="${esc(prov)}">Outline it</button></p>` : ""}
+        ${place ? `<h3>Place ${place.rank} of ${HOT.length}: ${esc(place.name)}</h3><p>In its ${H.parameters.cell_km} km square: ${int(place.people)} people and ${int(place.cropland_ha)} ha of cropland on flooded land (${HP} years).</p>` : ""}
+        ${in90 ? `<h3>${esc(H.chokwe.name)}</h3><p>${int(H.chokwe.people)} people and ${int(H.chokwe.cropland_ha)} ha of cropland on flooded land in the box (${HP} years); ${esc(H.chokwe.why)}.</p>` : ""}`;
+      if (state.tab === "here" && $("here-body")) $("here-body").innerHTML = body;
+    } catch (err) {
+      if ($("here-body")) $("here-body").innerHTML = `<p class="muted">The map images could not be read here (${esc(err.message || err)}).</p>`;
+    }
   }
 
   // ---------- map ----------
-  let lib = null, map = null, detailZoom = Infinity;
-  const msg = (t) => ($("map-msg").textContent = t);
-  const VIEWS = ["country", "chokwe"];
-  const PANE_W = 392; // floating panel width plus its margins, kept clear when framing the map on wide screens
-  const pad = () => (narrow() ? 16 : { top: 56, bottom: 24, left: PANE_W, right: 260 });
-  const bbox = (v) => { const b = L.views[v].bounds; return [[b[0], b[1]], [b[2], b[3]]]; };
-  function imageUrl(view, group) {
-    const l = layerOf(group, view);
-    return `data/${l.files ? l.files[String(state.rp)] : l.file}`;
-  }
-  function frameUrl(group) {
-    const l = layerOf(group, "country");
-    return `data/${l.frame_files ? l.frame_files[String(state.rp)] : l.frame_file}`;
-  }
-  async function makeMap() {
+  let map = null, BASE = [];
+  const pad = () => (narrow() ? 24 : 40);
+  const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
+  function flyBox(b) { if (!map) return; const cam = map.cameraForBounds(box(b), { padding: pad() }); if (!cam) return; if (reducedMotion.matches) map.jumpTo(cam); else map.flyTo({ ...cam, duration: FLY_MS, essential: false }); }
+  const ring = (props, b) => {
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = Math.cos((cy * Math.PI) / 180), r = Math.hypot((b[2] - b[0]) * k, b[3] - b[1]) / 2;
+    const line = [...Array(65).keys()].map((i) => { const a = (2 * Math.PI * i) / 64; return [cx + (r * Math.cos(a)) / k, cy + r * Math.sin(a)]; });
+    return [{ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: line } }, { type: "Feature", properties: { ...props, label: true }, geometry: { type: "Point", coordinates: [cx, cy + r] } }];
+  };
+  const imageUrl = (id) => { const l = layer(id); return DATA + (l.files ? l.files[String(state.rp)] : l.file); };
+  const frameUrl = (id) => { const l = layer(id); return DATA + (l.frame_files ? l.frame_files[String(state.rp)] : l.frame_file); };
+  const OPACITY = {}, KIND = {};
+  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"] };
+  const addImage = (id, url, coordinates, opacity, before) => {
+    map.addSource(id, { type: "image", url, coordinates });
+    map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": 0 } }, before);
+    OPACITY[id] = opacity; KIND[id] = "raster";
+  };
+  const managed = (id, kind, opacity) => { OPACITY[id] = opacity; KIND[id] = kind; };
+  let ORIGINAL_RIVER = null;
+  async function makeMap(view) {
     const link = document.createElement("link"); link.rel = "stylesheet"; link.href = LIB_CSS;
     const cssReady = new Promise((res) => { link.onload = res; link.onerror = res; setTimeout(res, 5000); });
     document.head.appendChild(link);
+    let lib;
     try { lib = await import(LIB); } catch (e) { return false; }
     await cssReady;
     const maplibregl = lib.default || lib;
-    map = new maplibregl.Map({ container: "map", style: STYLE, bounds: bbox("country"), fitBoundsOptions: { padding: pad() },
-      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Boundaries: OCHA COD-AB` } });
+    const opts = view ? { center: [view[2], view[1]], zoom: view[0] } : { bounds: box(L.views.country.bounds), fitBoundsOptions: { padding: pad() } };
+    map = new maplibregl.Map({ container: "map", style: STYLE, ...opts, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)` } });
+    map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
     const ok = await new Promise((res) => { map.on("load", () => res(true)); map.on("error", () => {}); setTimeout(() => res(map.loaded()), 15000); });
     if (!ok) return false;
-    // keep the attribution folded to its (i) button, as on a phone it would cover the map
     document.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
+    BASE = map.getStyle().layers.map((l) => ({ id: l.id, type: l.type, sl: l["source-layer"] || "" }));
+    const firstAfterBg = BASE.find((l) => l.type !== "background");
+    map.addSource("eox", { type: "raster", tiles: [EOX.tiles], tileSize: 256, maxzoom: 14, attribution: EOX.attribution });
+    map.addLayer({ id: "eox", type: "raster", source: "eox", layout: { visibility: "none" } }, firstAfterBg && firstAfterBg.id);
+    const wl = map.getLayer("waterway") ? "waterway" : null;
+    if (wl) ORIGINAL_RIVER = { color: map.getPaintProperty(wl, "line-color"), width: map.getPaintProperty(wl, "line-width") };
     const before = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
-    for (const view of VIEWS) {
-      // around the 90 m images: the country images with the Chókwè box cut out, drawn beneath them
-      if (view === "chokwe") for (const group of ["depth", "water"]) {
-        const l = layerOf(group, "country"), id = `${group}-frame`;
-        if (!l.frame_files && !l.frame_file) continue;
-        map.addSource(id, { type: "image", url: frameUrl(group), coordinates: l.coordinates });
-        map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" },
-          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": group === "depth" ? 0.9 : 0.85 } }, before);
-      }
-      for (const group of ["depth", "water"]) {
-        const l = layerOf(group, view), id = `${group}-${view}`;
-        map.addSource(id, { type: "image", url: imageUrl(view, group), coordinates: l.coordinates });
-        map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" },
-          paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": group === "depth" ? 0.9 : 0.85 } }, before);
-      }
+    for (const [id, frame] of [["depth-country"], ["water-country"], ["depth-frame", "depth-country"], ["water-frame", "water-country"], ["depth-chokwe"], ["water-chokwe"]]) {
+      const l = layer(frame || id); addImage(id, frame ? frameUrl(frame) : imageUrl(id), l.coordinates, id.startsWith("depth") ? 0.9 : 0.85, before);
     }
-    const prov = layerOf("provinces");
-    const geo = await fetch(`data/${prov.file}`).then((r) => r.json());
-    map.addSource("provinces", { type: "geojson", data: geo });
-    map.addLayer({ id: "provinces", type: "line", source: "provinces", filter: ["==", ["get", "kind"], "outline"],
-      paint: { "line-color": css("--ink-2"), "line-width": 1, "line-opacity": 0.7 } }, before);
-    map.addLayer({ id: "province-names", type: "symbol", source: "provinces", filter: ["==", ["get", "kind"], "label"],
-      layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12 },
-      paint: { "text-color": css("--ink-2"), "text-halo-color": css("--surface"), "text-halo-width": 1.5 } });
-    // the Chókwè and Guijá box: outline, an invisible fill to click, and its label
-    const box = L.views.chokwe.bounds;
-    const ring = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]], [box[0], box[1]]];
-    map.addSource("chokwe-box", { type: "geojson", data: { type: "FeatureCollection", features: [
-      { type: "Feature", properties: { kind: "area" }, geometry: { type: "Polygon", coordinates: [ring] } },
-      { type: "Feature", properties: { kind: "label", name: `${chokweTitle} · 90 m detail` }, geometry: { type: "Point", coordinates: [(box[0] + box[2]) / 2, box[3]] } }] } });
-    map.addLayer({ id: "chokwe-hit", type: "fill", source: "chokwe-box", filter: ["==", ["get", "kind"], "area"], paint: { "fill-color": css("--ink"), "fill-opacity": 0.04 } });
-    map.addLayer({ id: "chokwe-box", type: "line", source: "chokwe-box", filter: ["==", ["get", "kind"], "area"],
-      paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2] } });
-    map.addLayer({ id: "chokwe-label", type: "symbol", source: "chokwe-box", filter: ["==", ["get", "kind"], "label"],
-      layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-anchor": "bottom", "text-offset": [0, -0.4] },
-      paint: { "text-color": css("--ink"), "text-halo-color": css("--surface"), "text-halo-width": 2 } });
-    map.on("click", "chokwe-hit", () => { if (state.view === "country") go("chokwe"); });
-    map.on("mouseenter", "chokwe-hit", () => { if (state.view === "country") map.getCanvas().style.cursor = "pointer"; });
-    map.on("mouseleave", "chokwe-hit", () => { map.getCanvas().style.cursor = ""; });
-    // the 90 m layer takes over once the box is about half the screen or more
-    const setDetailZoom = () => { const cam = map.cameraForBounds(bbox("chokwe"), { padding: pad() }); detailZoom = cam ? cam.zoom - 1 : Infinity; };
-    setDetailZoom(); map.on("resize", setDetailZoom);
-    map.on("moveend", () => { const v = viewFromCamera(); if (v !== state.view) { state.view = v; render(); } });
+    addImage("population", imageUrl("population"), layer("population").coordinates, 0.85, before);
+    addImage("extent", imageUrl("extent"), layer("extent").coordinates, Math.max(0.6, layer("extent").opacity ?? S.extent.opacity), before);
+    for (const id of ["rice-screen-country", "rice-screen-chokwe", "observed-2026"]) addImage(id, imageUrl(id), layer(id).coordinates, id === "observed-2026" ? 1 : 0.95, before);
+    for (const p of HOT) addImage(`hotspot-${p.rank}`, imageUrl(`hotspot-${p.rank}`), layer(`hotspot-${p.rank}`).coordinates, 0.95, before);
+    addImage("hotspot-chokwe", imageUrl("hotspot-chokwe"), layer("hotspot-chokwe").coordinates, 0.95, before);
+    addImage("satellite", DATA + SAT.image.file, SAT.image.coordinates, 0.95, before);
+    // provinces
+    if (PROV) {
+      map.addSource("provinces", { type: "geojson", data: PROV });
+      const fill = ["match", ["get", "name"]]; for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class])); fill.push("rgba(0,0,0,0)");
+      map.addLayer({ id: "provinces-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" }, paint: { "fill-color": fill, "fill-opacity": 0 } }, before);
+      managed("provinces-fill", "fill", 0.8);
+      map.addLayer({ id: "provinces", type: "line", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" }, paint: { "line-color": css("--ink-2"), "line-width": 1, "line-opacity": 0 } });
+      managed("provinces", "line", 0.7);
+      map.addLayer({ id: "province-pick", type: "line", source: "provinces", filter: ["==", ["get", "name"], ""], layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 3, "line-opacity": 0 } });
+      managed("province-pick", "line", 1);
+      map.addLayer({ id: "province-names", type: "symbol", source: "provinces", filter: ["==", ["get", "kind"], "label"], layout: { visibility: "none", "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12 },
+        paint: { "text-color": css("--ink"), "text-halo-color": "#ffffff", "text-halo-width": 1.5, "text-opacity": 0 } });
+      managed("province-names", "text", 1);
+    }
+    // the 20 km grids
+    if (GRID) {
+      map.addSource("grid", { type: "geojson", data: GRID.fc });
+      map.addLayer({ id: "grid-people", type: "fill", source: "grid", layout: { visibility: "none" }, paint: { "fill-opacity": 0, "fill-outline-color": "rgba(255,255,255,0.6)" } }, before);
+      managed("grid-people", "fill", 0.7);
+      map.addLayer({ id: "grid-crop", type: "fill", source: "grid", filter: ["has", "ha"], layout: { visibility: "none" }, paint: { "fill-opacity": 0, "fill-outline-color": "rgba(255,255,255,0.6)",
+        "fill-color": ["step", ["get", "ha"], css("--crop-0"), GRID.crop[0], css("--crop-1"), GRID.crop[1], css("--crop-2"), GRID.crop[2], css("--crop-3")] } }, before);
+      managed("grid-crop", "fill", 0.7);
+      map.addLayer({ id: "grid-pick", type: "line", source: "grid", filter: ["==", ["get", "id"], ""], paint: { "line-color": css("--ink"), "line-width": 2.5 } });
+    }
+    const cov = layer("coverage-2026");
+    map.addSource("coverage-2026", { type: "geojson", data: DATA + cov.file });
+    map.addLayer({ id: "coverage-2026", type: "line", source: "coverage-2026", layout: { visibility: "none" }, paint: { "line-color": css(cov.colour), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
+    managed("coverage-2026", "line", 1);
+    const b = L.views.chokwe.bounds;
+    map.addSource("chokwe-box", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } } });
+    map.addLayer({ id: "chokwe-box", type: "line", source: "chokwe-box", layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
+    managed("chokwe-box", "line", 1);
+    const font = (map.getStyle().layers.find((l) => l.layout && l.layout["text-font"]) || { layout: { "text-font": ["Noto Sans Regular"] } }).layout["text-font"];
+    map.addSource("rings", { type: "geojson", data: { type: "FeatureCollection", features: [...ring({ name: CHOKWE }, L.views.chokwe.bounds), ...HOT.flatMap((p) => ring({ name: `${p.rank} · ${p.district}` }, p.window))] } });
+    map.addLayer({ id: "rings", type: "line", source: "rings", filter: ["!", ["has", "label"]], layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 2, "line-opacity": 0 } });
+    map.addLayer({ id: "rings-label", type: "symbol", source: "rings", filter: ["has", "label"], layout: { visibility: "none", "text-field": ["get", "name"], "text-font": font, "text-size": 13, "text-anchor": "bottom", "text-allow-overlap": true },
+      paint: { "text-color": css("--ink"), "text-halo-color": "#ffffff", "text-halo-width": 2, "text-opacity": 0 } });
+    managed("rings", "line", 1); managed("rings-label", "text", 1);
+    for (const id of Object.keys(OPACITY)) for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, `${p}-transition`, { duration: reducedMotion.matches ? 0 : FADE_MS, delay: 0 });
+    // inspect, hover, the view in the address, the cursor position
+    map.on("click", (e) => inspect(e.lngLat.lng, e.lngLat.lat));
+    map.on("mousemove", (e) => {
+      $("status-pos") && ($("status-pos").textContent = `${Math.abs(e.lngLat.lat).toFixed(3)}° ${e.lngLat.lat < 0 ? "S" : "N"}, ${e.lngLat.lng.toFixed(3)}° E`);
+      const ids = ["grid-people", "grid-crop", "provinces-fill"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "visible");
+      const f = ids.length ? map.queryRenderedFeatures(e.point, { layers: ids })[0] : null;
+      const tip = $("tip");
+      if (!f) { tip.hidden = true; return; }
+      const p = f.properties;
+      tip.innerHTML = f.layer.id === "provinces-fill" ? `<b>${esc(p.name)}</b><br>${int((PV.ranked.find((r) => r.name === p.name) || {}).people || 0)} people on flooded land (${PV.period} years)`
+        : f.layer.id === "grid-crop" ? `<b>Square ${esc(p.id)}</b><br>${int(p.ha)} ha of cropland on flooded land (${CROP.period} years)`
+        : `<b>Square ${esc(p.id)}</b><br>${p[`p${state.rp}`] != null ? int(p[`p${state.rp}`]) : "–"} people on flooded land (${state.rp} years)`;
+      tip.hidden = false; tip.style.left = `${e.point.x + 14}px`; tip.style.top = `${e.point.y + 14}px`;
+    });
+    map.on("mouseout", () => { $("tip").hidden = true; });
+    map.on("moveend", saveHash);
     return true;
   }
-  function viewFromCamera() {
-    const c = map.getCenter(), b = L.views.chokwe.bounds, m = 0.5;
-    const near = c.lng > b[0] - m && c.lng < b[2] + m && c.lat > b[1] - m && c.lat < b[3] + m;
-    return map.getZoom() >= detailZoom && near ? "chokwe" : "country";
-  }
-  function go(view) {
-    state.view = view; render();
-    if (map) map.fitBounds(bbox(view), { padding: pad(), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900 });
+
+  // the map layers the reader's choice draws, each with the dataset that owns it (for its opacity)
+  function visible() {
+    const on = (k) => state.on.has(k), out = new Map(), add = (k, ...ids) => ids.forEach((id) => out.set(id, k));
+    const c90 = on("chokwe90");
+    if (on("depth")) add("depth", ...(c90 ? ["depth-frame", "depth-chokwe"] : ["depth-country"]));
+    if (on("water")) add("water", ...(c90 ? ["water-frame", "water-chokwe"] : ["water-country"]));
+    if (on("extent")) add("extent", "extent");
+    if (on("population")) add("population", "population");
+    if (on("rice")) add("rice", "rice-screen-country");
+    if (on("rice90")) add("rice90", "rice-screen-chokwe");
+    if (on("closeups")) add("closeups", ...HOT.map((p) => `hotspot-${p.rank}`), "hotspot-chokwe");
+    if (on("satellite")) add("satellite", "satellite");
+    if (on("observed")) add("observed", "observed-2026");
+    if (on("coverage")) add("coverage", "coverage-2026");
+    if (on("provfill")) add("provfill", "provinces-fill");
+    if (on("grid-people") && GRID) add("grid-people", "grid-people");
+    if (on("grid-crop") && GRID) add("grid-crop", "grid-crop");
+    if (c90) add("chokwe90", "chokwe-box");
+    if (on("provlines")) add("provlines", "provinces");
+    if (state.province) add("provlines", "province-pick");
+    if (on("provnames")) add("provnames", "province-names");
+    if (on("rings")) add("rings", "rings", "rings-label");
+    return out;
   }
   let shownRp = null;
+  const fading = {};
   function paint() {
+    const vis = visible();
+    state.visible = [...vis.keys()];
     if (!map || !map.getSource("depth-country")) return;
     if (shownRp !== state.rp) {
-      for (const view of VIEWS) map.getSource(`depth-${view}`).updateImage({ url: imageUrl(view, "depth") });
-      if (map.getSource("depth-frame")) map.getSource("depth-frame").updateImage({ url: frameUrl("depth") });
+      for (const id of ["depth-country", "depth-chokwe", "extent"]) map.getSource(id).updateImage({ url: imageUrl(id) });
+      map.getSource("depth-frame").updateImage({ url: frameUrl("depth-country") });
+      if (map.getLayer("grid-people")) {
+        const k = `p${state.rp}`, t = ["--people-0", "--people-1", "--people-2", "--people-3", "--people-4"].map(css);
+        map.setFilter("grid-people", ["has", k]);
+        map.setPaintProperty("grid-people", "fill-color", ["step", ["get", k], t[0], GRID.people[0], t[1], GRID.people[1], t[2], GRID.people[2], t[3], GRID.people[3], t[4]]);
+      }
       shownRp = state.rp;
     }
-    for (const view of VIEWS) {
-      map.setLayoutProperty(`depth-${view}`, "visibility", state.show.depth && state.view === view ? "visible" : "none");
-      map.setLayoutProperty(`water-${view}`, "visibility", state.show.water && state.view === view ? "visible" : "none");
+    if (map.getLayer("province-pick")) map.setFilter("province-pick", ["==", ["get", "name"], state.province || ""]);
+    for (const id of Object.keys(OPACITY)) {
+      if (!map.getLayer(id)) continue;
+      const shown = map.getLayoutProperty(id, "visibility") === "visible";
+      if (vis.has(id)) {
+        clearTimeout(fading[id]);
+        if (!shown) map.setLayoutProperty(id, "visibility", "visible");
+        for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, p, OPACITY[id] * opOf(vis.get(id)));
+      } else if (shown) {
+        for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, p, 0);
+        clearTimeout(fading[id]);
+        fading[id] = setTimeout(() => { if (!state.visible.includes(id)) map.setLayoutProperty(id, "visibility", "none"); }, reducedMotion.matches ? 0 : FADE_MS + 20);
+      }
     }
-    for (const id of ["provinces", "province-names"]) map.setLayoutProperty(id, "visibility", state.show.provinces ? "visible" : "none");
-    for (const group of ["depth", "water"]) {
-      if (map.getLayer(`${group}-frame`)) map.setLayoutProperty(`${group}-frame`, "visibility", state.show[group] && state.view === "chokwe" ? "visible" : "none");
-    }
-    // the dashed box stays in the detail view, where it marks the edge of the 90 m images
-    for (const id of ["chokwe-label", "chokwe-hit"]) map.setLayoutProperty(id, "visibility", state.view === "country" ? "visible" : "none");
-    map.setLayoutProperty("chokwe-box", "visibility", "visible");
+    osm();
   }
+  // the background map: basemap choice and the OpenStreetMap layers inside its tiles
+  function basemap() {
+    $("basemap").value = state.base;
+    if (!map || !BASE.length) return;
+    const fills = BASE.filter((l) => (l.type === "fill" && l.sl !== "building") || l.type === "background" || l.type === "raster");
+    for (const l of fills) if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", state.base === "streets" || (l.type === "background" && state.base === "plain") ? "visible" : "none");
+    map.setLayoutProperty("eox", "visibility", state.base === "satellite" ? "visible" : "none");
+    osm();
+  }
+  function osm() {
+    if (!map || !BASE.length) return;
+    const set = (pred, on) => { for (const l of BASE.filter(pred)) if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", on ? "visible" : "none"); };
+    set((l) => ["transportation", "transportation_name", "aeroway"].includes(l.sl), state.on.has("osm-roads"));
+    set((l) => ["place", "aerodrome_label", "water_name"].includes(l.sl), state.on.has("osm-places"));
+    set((l) => l.sl === "building", state.on.has("osm-buildings"));
+    set((l) => l.sl === "boundary", state.base !== "plain");
+    if (map.getLayer("waterway") && ORIGINAL_RIVER) {
+      const em = state.on.has("osm-rivers");
+      map.setPaintProperty("waterway", "line-color", em ? css("--c4") : ORIGINAL_RIVER.color);
+      map.setPaintProperty("waterway", "line-width", em ? ["interpolate", ["linear"], ["zoom"], 4, 0.8, 8, 1.6, 12, 3] : ORIGINAL_RIVER.width);
+      set((l) => l.sl === "waterway", state.base === "streets" || em);
+    }
+  }
+
+  // ---------- the line that says what the map shows ----------
+  function status() {
+    const names = DS.filter((d) => state.on.has(d.key) && !d.key.startsWith("osm-") && !["provlines", "provnames", "chokwe90"].includes(d.key)).map((d) => esc(d.name) + (d.rp ? ` (${state.rp} years)` : ""));
+    $("status").innerHTML = `<span class="status-what"><b>On the map:</b> ${names.length ? names.join(" · ") : "background only"}${state.province ? ` · ${esc(state.province)} outlined` : ""} · Basemap: ${esc(BASES.find(([v]) => v === state.base)[1])}</span><span class="status-pos" id="status-pos"></span>`;
+  }
+
+  // ---------- the address: period, layers, opacity, tab, table, basemap, province, point, map view ----------
+  let hashTimer = null;
+  function saveHash() {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(() => {
+      const p = new URLSearchParams();
+      p.set("rp", state.rp); p.set("on", [...state.on].join(","));
+      const ops = Object.entries(state.op).filter(([k, v]) => v !== 100 && state.on.has(k)); if (ops.length) p.set("op", ops.map(([k, v]) => `${k}:${v}`).join(","));
+      p.set("tab", state.tab); if (state.tab === "tables") p.set("table", state.table);
+      if (state.base !== "streets") p.set("base", state.base);
+      if (state.province) p.set("prov", state.province);
+      if (state.at) p.set("at", state.at.join(","));
+      if (map) { const c = map.getCenter(); p.set("map", `${map.getZoom().toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`); }
+      history.replaceState(null, "", `#${p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%2F/g, "/")}`);
+    }, 150);
+  }
+  function loadHash() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (p.has("rp") && PERIODS.includes(Number(p.get("rp")))) state.rp = Number(p.get("rp"));
+    if (p.has("on")) state.on = new Set(p.get("on").split(",").filter((k) => DSK.has(k)));
+    if (p.has("op")) for (const x of p.get("op").split(",")) { const [k, v] = x.split(":"); if (DSK.has(k) && !Number.isNaN(Number(v))) state.op[k] = Math.max(0, Math.min(100, Number(v))); }
+    if (TABS.some(([id]) => id === p.get("tab"))) state.tab = p.get("tab");
+    if (TABLES.some((t) => t.id === p.get("table"))) state.table = p.get("table");
+    if (BASES.some(([v]) => v === p.get("base"))) state.base = p.get("base");
+    if (PV.ranked.some((r) => r.name === p.get("prov"))) state.province = p.get("prov");
+    if (p.has("at")) { const a = p.get("at").split(",").map(Number); if (a.length === 2 && a.every(Number.isFinite)) state.at = a; }
+    if (p.has("map")) { const v = p.get("map").split("/").map(Number); if (v.length === 3 && v.every(Number.isFinite)) return v; }
+    return null;
+  }
+
+  function update() { toolbar(); catalogue(); status(); paint(); if (["summary", "here", "provinces"].includes(state.tab)) inspector(); saveHash(); }
 
   // ---------- the smoke test's count: coloured cells of one image, one output row per grid row ----------
   async function countWet(view = "country", rp = L.default_period) {
-    const l = layerOf("depth", view), url = `data/${l.files[String(rp)]}`;
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-    const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
-    const px = ctx.getImageData(0, 0, img.width, img.height).data;
+    const l = layer(`depth-${view}`), url = DATA + l.files[String(rp)];
+    const { ctx, w, h } = await loadCanvas(url);
+    const px = ctx.getImageData(0, 0, w, h).data;
     let n = 0, row = 0;
-    for (const r of l.grid.row_repeats) {
-      for (let x = 0, at = row * img.width * 4; x < img.width; x++, at += 4) if (px[at + 3] > 0) n++;
-      row += Number(r);
-    }
+    for (const r of l.grid.row_repeats) { for (let x = 0, at = row * w * 4; x < w; x++, at += 4) if (px[at + 3] > 0) n++; row += Number(r); }
     return n;
   }
 
-  function render() {
-    headline();
-    chart();
-    place();
-    exposure();
-    layerList();
-    sourceList();
-    legend();
-    chip();
-    paint();
-  }
+  // ---------- start ----------
+  const view = loadHash();
+  if (narrow()) { document.body.classList.remove("cat-open", "insp-open"); $("toggle-cat").setAttribute("aria-expanded", "false"); $("toggle-insp").setAttribute("aria-expanded", "false"); }
+  toolbar(); catalogue(); status(); inspector();
+  const ok = await makeMap(view);
+  if (!ok) $("map-msg").textContent = "The map could not be loaded: the map library or the background map did not answer. The catalogue, figures and tables work without it.";
+  basemap(); paint();
+  if (state.at && map && map.getLayer("grid-pick")) { const c = cellOf(...state.at); map.setFilter("grid-pick", ["==", ["get", "id"], cellId(c.row, c.col)]); }
 
-  if (narrow()) $("maplegend").open = false;
-  render();
-  const ok = await makeMap();
-  if (!ok) msg("The map could not be loaded: the map library or the background map did not answer. The figures and legend work without it.");
-  render();
-  window.__mozambique = { state, layers: L, meta: M, map: () => map, countWet, go };
+  window.__mozambique = { state, setRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
+    imageUrl: () => (map && map.getSource("depth-country") ? map.getSource("depth-country").url : imageUrl("depth-country")), opacityOf: (id) => (map && map.getLayer(id) ? map.getPaintProperty(id, PROPS[KIND[id]][0]) : null) };
   document.body.dataset.ready = "1";
 })();
