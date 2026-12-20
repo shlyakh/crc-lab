@@ -322,3 +322,65 @@ def test_open_meteo_answers_with_daily_discharge(
         -23.575, 32.425, "consolidated_v4", "2000-02-20", "2000-02-28", live=True, held_out=False
     )
     assert len(days) == 9 and all(v is not None for v in q)
+
+
+def test_q14_forces_each_event_by_v5_only_within_a_factor_of_2() -> None:
+    from flood_lab.checks.m7_flow_forcing import elefantes_forcing
+
+    fb = [
+        {
+            "event": "2000",
+            "point": "elefantes",
+            "version": "glofas_v5",
+            "ratio": 0.13,
+            "glofas_peak_m3s": 2060.0,
+            "reported_m3s": 15800.0,
+            "reported_is": "inflow",
+        },
+        {
+            "event": "2000",
+            "point": "elefantes",
+            "version": "glofas_v4",
+            "ratio": 1.0,
+            "glofas_peak_m3s": 15800.0,
+            "reported_m3s": 15800.0,
+            "reported_is": "inflow",
+        },
+    ]
+    days = [
+        {
+            "event": "2013",
+            "day": "2013-01-22",
+            "source": "glofas_v5",
+            "ratio": 1.9,
+            "modelled_m3s": 2280.0,
+            "reported_m3s": 1200.0,
+        },
+        {
+            "event": "2013",
+            "day": "2013-01-23",
+            "source": "glofas_v5",
+            "ratio": 2.56,
+            "modelled_m3s": 3250.0,
+            "reported_m3s": 1270.0,
+        },
+        {
+            "event": "2026",
+            "day": "2026-01-14",
+            "source": "glofas_v5",
+            "ratio": 1.03,
+            "modelled_m3s": 8238.0,
+            "reported_m3s": 8000.0,
+        },
+        {
+            "event": "2026",
+            "day": "2026-01-14",
+            "source": "grrr",
+            "ratio": 9.0,
+            "modelled_m3s": 72000.0,
+            "reported_m3s": 8000.0,
+        },
+    ]
+    got = {x["event"]: x["forcing"] for x in elefantes_forcing(fb, days)}
+    # v4.0 and other sources never decide; one v5.0 day outside the factor is enough
+    assert got == {"2000": "release figures", "2013": "release figures", "2026": "glofas_v5"}

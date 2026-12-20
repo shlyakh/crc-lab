@@ -597,6 +597,46 @@ def elefantes_days(extracts: dict[str, dict[str, dict[str, Any]]]) -> list[dict[
     return rows
 
 
+def elefantes_forcing(fb: list[dict[str, Any]], days: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The Elefantes forcing of each event under Q14 (owner, 19 Dec 2026): GloFAS v5.0 where it lies
+    within a factor of 2 of every figure checked at source for that event, else the published
+    release figures."""
+    out = []
+    events = sorted(
+        {x["event"] for x in fb if x["point"] == "elefantes"} | {x["event"] for x in days}
+    )
+    for ev in events:
+        comps = [
+            (
+                x["ratio"],
+                f"peak {x['glofas_peak_m3s']:,.0f} against {x['reported_m3s']:,.0f} m³/s "
+                f"({x['reported_is']})",
+            )
+            for x in fb
+            if x["event"] == ev
+            and x["point"] == "elefantes"
+            and x["version"] == "glofas_v5"
+            and x["ratio"] is not None
+        ] + [
+            (
+                x["ratio"],
+                f"{x['day']}: {x['modelled_m3s']:,.0f} against {x['reported_m3s']:,.0f} m³/s",
+            )
+            for x in days
+            if x["event"] == ev and x["source"] == "glofas_v5" and x["ratio"] is not None
+        ]
+        within = bool(comps) and all(0.5 <= r <= 2.0 for r, _ in comps)
+        out.append(
+            {
+                "event": ev,
+                "forcing": None if not comps else "glofas_v5" if within else "release figures",
+                "ratios": [r for r, _ in comps],
+                "compared": [w for _, w in comps],
+            }
+        )
+    return out
+
+
 def iwmi_beside(levels: dict[str, Any]) -> dict[str, Any]:
     """Each source's mean annual maximum and GEV 20-, 50- and 100-year flows beside IWMI T4.4."""
     out: dict[str, Any] = {}
@@ -1350,6 +1390,10 @@ def build(args: argparse.Namespace) -> Record:
     numbers["fallback"] = fb
     numbers["reported"] = list(REPORTED)
     numbers["elefantes_days"] = elefantes_days(extracts)
+    numbers["elefantes_forcing"] = elefantes_forcing(fb, numbers["elefantes_days"])
+    by_release = {
+        x["event"] for x in numbers["elefantes_forcing"] if x["forcing"] == "release figures"
+    }
     numbers["iwmi_t44"] = iwmi_beside(levels)
     numbers["iwmi_source"] = IWMI_SOURCE
     numbers["combomune_1988"] = {**COMBOMUNE_1988, "by_source": combomune_1988(levels)}
@@ -1374,8 +1418,8 @@ def build(args: argparse.Namespace) -> Record:
 
     # step 7: FR-21 pairs
     fr21: dict[str, Any] = {
-        "status": "not defined: the owner decides the Elefantes approach and the pairs; the "
-        "GloFAS levels below are shown, not adopted",
+        "status": "not defined: Q14 sets the Elefantes forcing of each event, not the pairs; the "
+        "owner decides the pairs, and the GloFAS levels below are shown, not adopted",
         "by_version": {},
     }
     for src in GLOFAS:
@@ -1507,7 +1551,11 @@ def build(args: argparse.Namespace) -> Record:
         )
     for src in GLOFAS:
         mine = [x for x in fb if x["version"] == src]
-        stops = [x for x in mine if x["stop"]]
+        # Q14: a miss on the Elefantes in an event forced by release figures is decided, not open
+        handled = [
+            x for x in mine if x["stop"] and x["point"] == "elefantes" and x["event"] in by_release
+        ]
+        stops = [x for x in mine if x["stop"] and x not in handled]
         judged = [x for x in mine if x["ratio"] is not None or x["days_outside"] is not None]
         version = "v5.0" if src == "glofas_v5" else "v4.0"
         checks.append(
@@ -1515,7 +1563,7 @@ def build(args: argparse.Namespace) -> Record:
                 f"{src}_fallback",
                 f"GloFAS {version} meets every reported event peak checked at source within 5 "
                 "days and a factor of 2 (plan M7 fallback); a miss stops that part and goes to "
-                "the owner",
+                "the owner, except an Elefantes miss in an event Q14 forces by release figures",
                 not stops,
                 value=len(stops),
                 threshold=0,
@@ -1531,6 +1579,12 @@ def build(args: argparse.Namespace) -> Record:
                     )
                     if stops
                     else "none"
+                )
+                + (
+                    "; decided by Q14 (release figures): "
+                    + "; ".join(f"{x['event']} {x['point']} ratio {x['ratio']}" for x in handled)
+                    if handled
+                    else ""
                 )
                 + f"; {len(judged)} comparisons judged",
             )
@@ -1644,8 +1698,8 @@ def build(args: argparse.Namespace) -> Record:
         + "; Open-Meteo's consolidated_v4 ends on 31 May 2025.",
         "GloFAS v5.0 files not held: "
         + (", ".join("_".join(y) for y in ef.PAIRS if not ef.target(y).exists()) or "none")
-        + ". Every v5.0 number for a missing period (including the 2013 event when 2012_2013 "
-        "is missing) is absent, not estimated; return levels use the water years held.",
+        + ". Every v5.0 number for a missing period (including the 2013 event when 2013 is "
+        "missing) is absent, not estimated; return levels use the water years held.",
         "GloFAS v5.0 is held for October to April only (the wet season; a request holds two "
         "seasons within the 500-field limit). Its records therefore show the May to September "
         "days as missing; annual maxima need every day of November to April.",
@@ -1716,7 +1770,16 @@ def _ewds_words(r: dict[str, Any]) -> str:
         for x in r.get("failed", [])
     )
     return (
-        (f"FAILED: {failed} (MARS error; not retried, downloading stopped); " if failed else "")
+        (
+            (
+                f"one request failed and was not retried: {failed} (MARS error); its years were "
+                "requested again one year per request at the owner's word (19 Dec 2026); "
+                if all(ef.target(y).exists() for y in ef.PAIRS)
+                else f"FAILED: {failed} (MARS error; not retried, downloading stopped); "
+            )
+            if failed
+            else ""
+        )
         + f"{r['requests']} submitted, {r['downloaded']} downloaded, {r['errors']} errors; queue "
         f"{r['queue_s_total']} s in all (longest {r['queue_s_max']} s), run {r['run_s_total']} s, "
         f"wall {r['wall_s_total']} s; {r['bytes_total'] / 1e6:.1f} MB; {r['first']} to "
@@ -1878,9 +1941,23 @@ def report(doc: dict[str, Any]) -> str:
         "",
         "2013: daily mean outflows, not necessarily the peak; the press figures of 3,000 to "
         "3,500 m³/s are contradicted by the same DNA bulletin. 2026: a release on the rise, "
-        "not the peak. The Elefantes approach is not chosen here.",
+        "not the peak.",
         "",
+        "### Elefantes forcing by event (Q14, owner, 19 Dec 2026)",
+        "",
+        "GloFAS v5.0 is used for an event where it lies within a factor of 2 of every figure "
+        "checked at source for that event; otherwise the event uses published release figures.",
+        "",
+        "| Event | GloFAS v5.0 compared | Ratios | Forcing |",
+        "| --- | --- | --- | --- |",
     ]
+    for x in n["elefantes_forcing"]:
+        L.append(
+            f"| {x['event']} | {'; '.join(x['compared']) or '–'} | "
+            f"{', '.join(str(r) for r in x['ratios']) or '–'} | "
+            f"{SOURCE_LABEL.get(x['forcing'], x['forcing']) if x['forcing'] else 'not decided'} |"
+        )
+    L += [""]
     for f in doc["figures"]:
         if "hydrographs" in f:
             L += [_fig(f), ""]
