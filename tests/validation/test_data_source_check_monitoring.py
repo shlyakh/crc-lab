@@ -1,6 +1,7 @@
 """Monitoring: stale assessments are found, a re-run is compared, nothing is published."""
 
 import json
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -31,10 +32,16 @@ RECORDS = {
 
 @pytest.fixture
 def as_assessed(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
-    """The installed versions reported as those the committed records were assessed at, so
-    that these tests say the same thing whichever version is pinned."""
+    """The installed versions reported as those most committed records were assessed at, so
+    that these tests say the same thing whichever version is pinned. Records may differ: a
+    source re-validated alone on a later release (GHCNh on crc-sdk 1.3.0) is then reported as
+    assessed on another version, which is not stale."""
     offered = monitor.crc.offered()
-    versions = dict(build.load_records("ghcnh")["versions"])
+    found = [
+        json.dumps(build.load_records(path.stem)["versions"], sort_keys=True)
+        for path in sorted((build.PAGE_DATA / "records").glob("*.json"))
+    ]
+    versions = json.loads(Counter(found).most_common(1)[0][0])
     monkeypatch.setattr(monitor.crc, "offered", lambda: offered | {"versions": versions})
     return versions
 
