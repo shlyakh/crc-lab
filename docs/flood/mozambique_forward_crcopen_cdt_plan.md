@@ -127,6 +127,20 @@ Read from `../upstream/crc-docs` at `db5aa98` (16 Dec 2026), cloned on this Mac 
 Not reused: `cmip6_rx1day_projection.ipynb` and `era5_historical_baseline.ipynb` (other sources; candidates for a rain
 baseline if the owner asks for one).
 
+## Part A2: a small page for the Chókwè area (owner, 20 Dec 2026)
+
+Asked for after the notebook: show how the once-in-100-years map changes every 10 years, and show the H3 cells the
+projections are stored on.
+
+- Page `site/mozambique/forward/` (`index.html`, `forward.js`, `forward.css`), data `data/forward.json` from
+  `python -m flood_lab.mozambique.page_forward` (`just flood-mozambique-forward-page`), which reads the trial's cache.
+- Each hexagon is one CRC Open cell as stored: river flood at H3 resolution 7, rain at resolution 5. A period slider
+  stops every 10 years (every period on request); cells are coloured by level or by change since the first period;
+  the JRC present-day map can be shown per cell or as its 90 m image underneath; a click gives a cell's series.
+- Draft, on the trial branch only: not in the site header's `PROJECTS`, not in `check_site` or `just regen`, marked
+  `noindex`. Those come if the page is kept. Tests `tests/flood/test_mozambique_page_forward.py`; smoke test
+  `node tools/smoke-mozambique-forward.mjs <out> <url>`.
+
 ## Part B: after the demo (each needs the owner's go)
 
 - **B1 (draft's stage 3), paired loss change with `LossRun`**, only where a variable changes between windows. The test
