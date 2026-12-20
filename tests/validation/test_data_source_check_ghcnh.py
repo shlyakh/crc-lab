@@ -1,7 +1,7 @@
 """GHCNh assessment on constructed station files, offline (crc-sdk 1.0).
 
 The files are built to sit on every rule's boundary (23 against 24 hours, 364 of 365 days,
-329 of 365 against 329 of 366 days at a 0.9 fraction, 61.8 against 61.9 degrees, listed
+329 of 365 against 329 of 366 days at a 0.9 fraction, 56.7 against 56.8 degrees, listed
 against unlisted source codes, a station that moves, reports that make crc-sdk set a
 station-year aside),
 written in both of NOAA's formats and served to both sides: to the reference through a fake
@@ -56,18 +56,18 @@ def reports(station: str, year: int) -> list[tuple]:
     day = lambda d, h, m=10: (start + timedelta(days=d, hours=h, minutes=m)).isoformat()  # noqa: E731
     step = (year - 2001) * 0.7  # extremes differ by year
     extra = [
-        (61.8 - step, "", "343", 100),  # in 2001 the upper limit itself: accepted
-        (61.9, "", "343", 100),  # just above it is not
-        (-93.2 + step, " 1 ", "220", 101),  # code 1 from a listed source, with padding
-        (-93.3, "1", "220", 101),  # below the lower limit
-        (60.5, "A", "343", 102),  # a quality code that is not accepted
-        (60.6, "5", "999", 102),  # code 5 from an unlisted source
-        (60.7, "1", "999", 102),  # code 1 from an unlisted source
-        (60.8, "5", "220", 102),  # code 5 from a source listed only for code 1
+        (56.7 - step, "", "343", 100),  # in 2001 the upper limit itself: accepted
+        (56.8, "", "343", 100),  # just above it is not
+        (-89.2 + step, " 1 ", "220", 101),  # code 1 from a listed source, with padding
+        (-89.3, "1", "220", 101),  # below the lower limit
+        (55.4, "A", "343", 102),  # a quality code that is not accepted
+        (55.5, "5", "999", 102),  # code 5 from an unlisted source
+        (55.6, "1", "999", 102),  # code 1 from an unlisted source
+        (55.7, "5", "220", 102),  # code 5 from a source listed only for code 1
         (None, "", "343", 103),  # no temperature: kept with no value
     ]
     if short:  # the year's extremes on its first day, which has 23 hours
-        extra += [(61.7, "", "343", 0), (-93.1, "", "343", 0)]
+        extra += [(56.6, "", "343", 0), (-89.1, "", "343", 0)]
     for minute, (value, quality, code, d) in enumerate(extra, start=10):  # each at its own time
         rows.append((station, day(d, 5, minute), 30.0, -97.5, 204.2, value, quality, code))
     rows.append((station, day(0, 3, 5), 30.0, -97.5, 204.2, 21.0, "", "343"))  # a second report
@@ -200,7 +200,7 @@ def rows_of(bucket: Path, station: str, year: int, fraction: float | None = None
 def test_reference_rules_on_the_constructed_years(bucket: Path) -> None:
     first = rows_of(bucket, A, 2001)
     (row,) = first["rows"]
-    assert (row["value_max"], row["value_min"]) == (61.8, -93.2)  # the limits, nothing beyond
+    assert (row["value_max"], row["value_min"]) == (56.7, -89.2)  # the limits, nothing beyond
     assert (row["valid_days"], row["complete"], row["minimum_fraction"]) == (365, True, 1.0)
     assert row["support_id"] == reference.support_id(A, -97.5, 30.0)
     assert first["excluded"] == {
@@ -214,7 +214,7 @@ def test_reference_rules_on_the_constructed_years(bucket: Path) -> None:
     one_short = rows_of(bucket, A, 2002)["rows"][0]
     assert (one_short["valid_days"], one_short["complete"]) == (364, False)  # every day, by default
     relaxed = rows_of(bucket, A, 2002, 0.9)["rows"][0]
-    assert relaxed["complete"] and relaxed["value_max"] == 61.8 - 0.7  # the 23-hour day is ignored
+    assert relaxed["complete"] and relaxed["value_max"] == 56.7 - 0.7  # the 23-hour day is ignored
     assert rows_of(bucket, A, 2003, 0.9)["rows"][0]["complete"]  # 329 of 365 >= 0.9
     assert not rows_of(bucket, A, 2004, 0.9)["rows"][0]["complete"]  # 329 of 366 < 0.9
     assert rows_of(bucket, A, 2006)["unavailable"]  # a file with no report: no row
@@ -281,8 +281,8 @@ def test_assessment_confirms_every_check_on_the_constructed_files(
         {"hours_per_day": 23},
         {"complete_fraction": 0.99},
         {"day_offset_hours": -6},
-        {"highest": 62.0},
-        {"lowest": -93.3},
+        {"highest": 57.0},
+        {"lowest": -89.3},
         {"quality_codes": ("", "1", "5", "A")},
         {"sources_for_5": (*reference.Rules1().sources_for_5, "999")},
         {"sources_for_1": (*reference.Rules1().sources_for_1, "999")},

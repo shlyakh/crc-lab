@@ -153,3 +153,4 @@ On each move, every finding that is not `fixed` or `by design` is checked again 
 | 2026-11-26 | crc-sdk 1.0.0 to 1.0.1 to 1.1.0 and crc-framework 1.0.0 to 1.0.1 to 1.1.0, four commits (no staged re-run: downloads) | `docs/reports/u4-crc-1.1.0.md` |
 | 2026-12-10 | crc-sdk 1.1.0 to 1.2.0 and crc-framework 1.1.0 to 1.2.0 (pin move; re-validation the same day) | `docs/reports/u5-crc-1.2.0.md`, `docs/validation/reports/V9-crc-1.2.0.md` |
 | 2026-12-12 | Hail project and explorer ported from 0.11.2 to crc-sdk 1.2.0 and crc-framework 1.2.0; explorer on CRC Open `ssp585-global-2026-11-30-dataset2-v1` | `docs/reports/u6-hail-explorer-1.2.0.md` |
+| 2026-12-20 | crc-sdk 1.2.0 to 1.3.0 and crc-framework 1.2.0 to 1.3.0 (GHCNh temperature limits ported; no full re-run) | `docs/reports/u7-crc-1.3.0.md` |

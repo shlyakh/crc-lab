@@ -19,8 +19,8 @@
   "plants": "2026-12-18T12:21:53+00:00"
  },
  "versions": {
-  "crc-sdk": "1.2.0",
-  "crc-framework": "1.2.0"
+  "crc-sdk": "1.3.0",
+  "crc-framework": "1.3.0"
  },
  "versions_in_reports": {
   "crc-framework": "1.2.0",

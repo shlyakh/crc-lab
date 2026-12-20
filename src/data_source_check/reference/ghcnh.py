@@ -68,8 +68,9 @@ class Rules:
         "313", "314", "315", "322", "335", "343", "344", "346",
         "220", "221", "222", "223", "347", "348",
     )  # fmt: skip
-    lowest: float = -93.2
-    highest: float = 61.8
+    #: the WMO world records, as crc-sdk 1.3.0 bounds air temperature (until 1.2.0: -93.2 to 61.8)
+    lowest: float = -89.2
+    highest: float = 56.7
     hours_per_day: int = 18  # ceil(24 * 0.75)
     day_fraction: float = 0.9
     day_offset_hours: int = 0  # days are UTC

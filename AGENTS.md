@@ -24,12 +24,12 @@ Read first:
 
 Reference clones, read-only, pinned to the versions this repo uses (see `../README.md`):
 
-- `../upstream/crc-sdk/` (v1.2.0) — `docs/README.md` indexes every page; `docs/concepts.md` for plans, the
+- `../upstream/crc-sdk/` (v1.3.0) — `docs/README.md` indexes every page; `docs/concepts.md` for plans, the
   canonical dataset and probability conventions; `docs/sources/crc-open.md` for the release layout;
   `crc_sdk/workflows/*.py` docstrings are the parameter reference.
 - `../upstream/crc-docs/` — notebooks, pipelines, and the five end-user skills under `.agents/skills/`
   (the pattern for any skill this repo ships later; not needed for building the explorer).
-- `../upstream/crc-framework-rs/` (v1.2.0) — the Rust numerical core; reference only.
+- `../upstream/crc-framework-rs/` (v1.3.0) — the Rust numerical core; reference only.
 
 Earlier scope (energy infrastructure, ERA5 layers, dependence) is in `docs/archive/` and is not current.
 
@@ -37,7 +37,8 @@ Earlier scope (energy infrastructure, ERA5 layers, dependence) is in `docs/archi
 
 The pins moved to crc-sdk 1.0.0 and crc-framework 1.0.0, a rewrite of both interfaces
 (`docs/reports/u3-crc-1.0.0.md`, `docs/crc-1.0-briefing.md`), on 2026-11-26 to 1.1.0 of both
-(`docs/reports/u4-crc-1.1.0.md`) and on 2026-12-10 to 1.2.0 of both (`docs/reports/u5-crc-1.2.0.md`).
+(`docs/reports/u4-crc-1.1.0.md`), on 2026-12-10 to 1.2.0 of both (`docs/reports/u5-crc-1.2.0.md`) and on
+2026-12-20 to 1.3.0 of both (`docs/reports/u7-crc-1.3.0.md`; the published records still state 1.2.0).
 The published validation records state 1.2.0 since Yuri accepted the staged re-runs of IBTrACS, GHCNh,
 NEX (2026-12-10) and JRC flood (2026-12-12) on 2026-12-13 (`docs/validation/reports/V9-crc-1.2.0.md`);
 the 1.0.0 records are kept under `site/validation/data/records/1.0.0/`. From 2026-12-12 the JRC re-run is a regression test
