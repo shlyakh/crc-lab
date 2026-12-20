@@ -419,17 +419,22 @@ check("deep link restores plant, measure and basis", d.selected === other.id && 
 await shot("n4-deep-link");
 // OpenStreetMap outline (report 15, display only): Hornet Solar has no USPVDB polygon; its outline comes from OSM with the attribution
 await open(`${HAIL}#tab=risk&plant=eia-65463`); await sleep(2500);
-{ const o = JSON.parse(await ev("JSON.stringify((() => { const l = __risk.overlay._props.layers.find((x) => x.id === 'sel-outline'); return { sel: document.body.dataset.selected, rings: l ? l.props.data.length : 0, src: __risk.detail?.['eia-65463']?.outline_source, panel: document.getElementById('risk-detail').innerText, legend: document.getElementById('risk-legend').innerText }; })())"));
+{ const o = JSON.parse(await ev("JSON.stringify((() => { const l = __risk.overlay._props.layers.find((x) => x.id.startsWith('sel-outline')); return { sel: document.body.dataset.selected, rings: l ? l.props.data.length : 0, src: __risk.detail?.['eia-65463']?.outline_source, panel: document.getElementById('risk-detail').innerText, legend: document.getElementById('risk-legend').innerText }; })())"));
   check("Hornet Solar draws its OpenStreetMap outline with the attribution", o.sel === "eia-65463" && o.rings > 0 && o.src === "OpenStreetMap" && /© OpenStreetMap contributors/.test(o.panel) && /area used for the loss is estimated from capacity/.test(o.panel) && /Array outline \(OpenStreetMap/.test(o.legend), { ...o, panel: o.panel.slice(0, 300) });
   await shot("r-osm-outline"); }
 // open item 3 (2026-12-20): the selected plant's outline is drawn above the dots and its own dot is small
 { const o = JSON.parse(await ev("JSON.stringify((() => { const ids = __risk.overlay._props.layers.map((l) => l.id); const pl = __risk.overlay._props.layers.find((l) => l.id === 'plants'); const p = pl.props.data.find((x) => x.id === 'eia-65463'); return { ids, r: pl.props.getRadius(p) }; })())"));
-  check("Hornet Solar: outline above the plant dots, small selected dot", o.ids.indexOf("sel-outline") > o.ids.indexOf("plants") && o.r <= 3, o); }
+  check("Hornet Solar: outline above the plant dots, small selected dot", o.ids.findIndex((i) => i.startsWith("sel-outline")) > o.ids.indexOf("plants") && o.r <= 3, o); }
 // open item 2 (2026-12-20): Delilah's outline lies 20 km from its EIA position, in the county EIA lists; drawn, in view, and said
 await open(`${HAIL}#tab=risk&plant=eia-63194`); await sleep(2500);
 { const o = JSON.parse(await ev("JSON.stringify((() => { const d = __risk.detail['eia-63194']; const b = __risk.map.getBounds(); const inView = d.outline.flat().every(([x, y]) => b.contains([x, y])); return { src: d.outline_source, inView, panel: document.getElementById('risk-detail').innerText }; })())"));
   check("Delilah Solar: far OpenStreetMap outline drawn in view, with the EIA position caveat", o.src === "OpenStreetMap" && o.inView && /Red River County, the county EIA lists/.test(o.panel) && /every hail figure use the EIA position/.test(o.panel), { ...o, panel: o.panel.slice(0, 400) });
   await shot("r-osm-far"); }
+// a fresh outline layer per plant: an in-place update left a strip of the previous outline (eia-64233 then Sequoia 1, 2026-12-20)
+await ev("__app.selectPlant('eia-64233')"); await sleep(800); await ev("document.querySelector('#plants tr[data-id=\"eia-68200\"]')?.click() ?? __app.selectPlant('eia-68200')"); await sleep(2500);
+{ const ids = JSON.parse(await ev("JSON.stringify(__risk.overlay._props.layers.map((l) => l.id))"));
+  check("outline layer is made anew for each plant (no strip from the previous outline)", ids.filter((i) => i.startsWith("sel-outline")).join() === "sel-outline-eia-68200", ids);
+  await shot("r-outline-switch"); }
 
 // ---------- third basis (bias-corrected per region), thin-film flag, EIA wording ----------
 await open(HAIL); await sleep(500);

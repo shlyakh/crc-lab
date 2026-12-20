@@ -143,7 +143,9 @@ function renderLayers() {
   layers.push(new ScatterplotLayer({ id: "plants", data: plants, getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: dotPx,
     getFillColor: (p) => rgb(css(colourVar(p)), sel && sel.id !== p.id ? 150 : 235), stroked: true, getLineColor: surface, lineWidthUnits: "pixels", getLineWidth: 1, pickable: true,
     updateTriggers: { getFillColor: [S.measure.id, S.basis, S.selected], getRadius: [S.selected, compact] } }));
-  if (d?.outline.length) layers.push(new PolygonLayer({ id: "sel-outline", data: d.outline, getPolygon: (r) => r, filled: true, getFillColor: rgb(css("--c2"), 70), stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.5 }));
+  // one layer per plant: updating one layer in place from a plant's outline to another's left a stray strip of the
+  // previous outline's vertices on the map (seen going from eia-64233 to Sequoia 1, 2026-12-20)
+  if (d?.outline.length) layers.push(new PolygonLayer({ id: `sel-outline-${sel.id}`, data: d.outline, getPolygon: (r) => r, filled: true, getFillColor: rgb(css("--c2"), 70), stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.5 }));
   if (sel) layers.push(new ScatterplotLayer({ id: "sel-ring", data: [sel], getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: (p) => dotPx(p) + 4, filled: false, stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 2.5 }));
   S.overlay.setProps({ layers });
 
