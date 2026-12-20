@@ -1,5 +1,5 @@
 // Headless check of the Mozambique river flood story (Chrome DevTools protocol, no npm dependencies). The same harness
-// as tools/smoke-mozambique.mjs; checks of docs/flood/work-items/mozambique-story-maps-design.md §7 (story v2).
+// as tools/smoke-mozambique.mjs; for the story as chapters stepped through sideways over one full-screen map (20 Dec 2026).
 //   python3 -m http.server 8000 --bind 127.0.0.1 --directory site   (or just serve, in another shell)
 //   node tools/smoke-mozambique-story.mjs <out dir> [url]
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
@@ -38,9 +38,6 @@ const landOf = (rp) => per(rp).land_km2 ?? per(rp).area_km2;
 const CRC = "https://github.com/RiskThinking/crc-sdk";
 const RPS = LAYERS.periods, DEF = LAYERS.default_period, MAX = RPS[RPS.length - 1];
 
-// scroll step i to the middle of the screen and wait for the story to follow
-const toStep = async (i) => { await ev(`(() => { const el = document.querySelectorAll('.scrolly-step')[${i}]; const r = el.getBoundingClientRect(); scrollTo(0, scrollY + r.top + r.height / 2 - innerHeight / 2); })()`);
-  for (let k = 0; k < 25; k++) { await sleep(120); if ((await ev("document.body.dataset.step")) === String(i)) break; } await sleep(1600); };
 const ST = META.story;
 const geo = (f) => JSON.parse(readFileSync(new globalThis.URL(`../site/mozambique/data/${f}`, import.meta.url)));
 const sum = (fc, k) => fc.features.reduce((a, f) => a + f.properties[k], 0);
@@ -75,171 +72,155 @@ check(`the province table adds up to the national figure (${ST.provinces.variant
 check("the story is the spurious_masked variant, clipped to the country", ST.variant === "spurious_masked" && META.exposure.variant === "spurious_masked" && !!ST.clipped_to);
 
 await size(1440, 900); await open();
+const story = (js) => ev(`window.__mozambiqueStory.${js}`);
+const settle = () => sleep(1700);
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique river flood and Interactive story", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Interactive story");
-// 2. figures
-const empty = await ev("[...document.querySelectorAll('[data-n]')].filter((e) => !e.textContent.trim()).length");
-check("every [data-n] figure is filled", empty === 0 && (await ev("document.querySelectorAll('[data-n]').length")) > 0, empty);
+check("the shared header marks Mozambique river flood and Story, and offers the Explorer", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer"]));
+check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);
+// 2. figures and the cover
+const empty = await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length");
+check("every [data-n] and [data-v] figure is filled", empty === 0 && (await ev("document.querySelectorAll('[data-n]').length")) > 0, empty);
 const heroWant = ST.people.by_period[String(DEF)].total.toLocaleString("en-GB");
 const heroGot = await ev(`document.querySelector('.hero-figure [data-n="people:${DEF}"]').textContent`);
-check("the hero figure is the people on flooded land at the default period", heroGot === heroWant, [heroGot, heroWant]);
+check("the cover's figure is the people on flooded land at the default period", heroGot === heroWant, [heroGot, heroWant]);
 check("the disclaimer is printed", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer);
-const HEROES = Object.values(META.story_hero_files || {});
-const heroSrc = () => ev("document.getElementById('hero-img').getAttribute('src')");
-check("the title card shows a dark-palette hero image", HEROES.includes((await heroSrc()).split("/").pop()) && (await ev("document.getElementById('hero-img').naturalWidth")) > 0, await heroSrc());
-await shot("story-hero-1440");
-{
-  const ms = await ev("window.__mozambiqueStory.heroFrameMs"), seen = new Set();
-  for (let k = 0; k < 4; k++) { seen.add((await heroSrc()).split("/").pop()); await sleep(ms); }
-  check("the title card plays through the return periods on its own", (await ev("window.__mozambiqueStory.hero.playing")) && seen.size >= 3, [...seen]);
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Shift", code: "ShiftLeft" }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Shift", code: "ShiftLeft" });
-  await sleep(400); const after = await heroSrc(); await sleep(ms * 1.5);
-  check("the first key press stops it for good, on the default period", !(await ev("window.__mozambiqueStory.hero.playing")) && after.endsWith(META.story_hero_files[String(DEF)]) && (await heroSrc()) === after, [after, await heroSrc()]);
-}
-// 3. beats: each step's layers (state and map after the fade), its place, its period
-const STEPS = await ev("document.querySelectorAll('.scrolly-step').length");
-check("18 scroll steps in chapters 1 to 9 (three in The project, two in Places)", STEPS === 18, STEPS);
-// steps by id, so the checks below follow the order of story-text.html
-const IDS = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.scrolly-step')].map((s) => s.id))"));
-const AT = (id) => IDS.indexOf(id);
+check("the story opens on the cover, with no way back and a way forward", (await ev("document.body.dataset.chapter")) === "start" && (await ev("document.getElementById('prev').disabled")) && !(await ev("document.getElementById('next').disabled")));
+await shot("story-cover-1440");
+// 3. chapters: the strip, the arrows, the keys, the address
+const CH = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, head: !!i.querySelector('.head'), more: !!i.querySelector(':scope > .more') })) })))"));
+check("11 screens: the cover and chapters 1 to 10", CH.length === 11 && CH[0].id === "start", CH.map((c) => c.id));
+check("the chapter strip names every chapter", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#strip .name')].map((b) => b.textContent))"))) === JSON.stringify(CH.map((c) => c.title)));
+check("no chapter shows more than five headlines", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
+await ev("document.getElementById('next').click()"); await sleep(300);
+check("the next arrow steps to chapter 1 and writes its address", (await ev("document.body.dataset.chapter")) === CH[1].id && (await ev("location.hash")) === `#${CH[1].id}`);
+const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k }); await sleep(300); };
+await key("ArrowRight");
+check("the right key steps a chapter on", (await ev("document.body.dataset.chapter")) === CH[2].id);
+await key("ArrowLeft"); await key("ArrowLeft");
+check("the left key steps back, to the cover", (await ev("document.body.dataset.chapter")) === "start");
+await ev(`document.querySelector('#strip button[data-i="4"]').click()`); await sleep(300);
+check("the strip jumps to a chapter and marks it", (await ev("document.body.dataset.chapter")) === CH[4].id && (await ev("document.querySelector('#strip [aria-current=step] .name').textContent")) === CH[4].title);
+check("only one chapter is shown at a time", (await ev("window.__mozambiqueStory.chapters.filter((c) => !c.hidden).length")) === 1);
+// 4. every headline: only headlines show until one is picked; its layers, place and period; "…" opens its text
 check("seven return-period bars of people", (await ev("document.querySelectorAll('#bars button').length")) === RPS.length && RPS.length === 7);
 const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": ["extent", "ring-chokwe", "ring-chokwe-label"],
-  places: ["extent", "people-cells", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["extent", "people-cells"],
+  places: ["population", "extent", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["population", "extent"],
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"] };
-const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqueStory.map().getLayer('people-cells')");
+const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqueStory.map().getLayer('extent')");
 check("the map drew the story layers", mapOk);
-const order = []; const shots = Object.fromEntries([["beat-0", "ch1-project"], ["beat-0b", "ch1-hazard"], ["beat-0c", "ch1-sea"], ["beat-1", "ch2"], ["beat-2", "ch3"], ["beat-3", "ch4"], ["beat-4", "ch5"],
-  ["beat-4-bars", "ch5-bars"], ["beat-4b", "ch5-provinces"], ["beat-5-short", "ch6-places"], ["beat-5-chokwe", "ch6-chokwe"], ["beat-6", "ch7"], ["beat-6-screen", "ch7-screen"],
-  ["beat-6-observed", "ch7-observed"], ["beat-7", "ch8"], ["beat-7-scores", "ch8-scores"]].map(([id, n]) => [AT(id), n]));
-for (let i = 0; i < STEPS; i++) {
-  await toStep(i);
-  order.push(await ev("document.body.dataset.step"));
-  const [layer, place, rpKey, hot] = JSON.parse(await ev(`JSON.stringify((({ layer, place, rp, hot }) => [layer, place, rp, hot])(document.querySelectorAll('.scrolly-step')[${i}].dataset))`));
-  const want = layer === "hotspot" ? (hot === "chokwe" ? ["depth-frame", "water-frame", "hotspot-chokwe", "chokwe-box"] : [`hotspot-${hot}-frame`, `hotspot-${hot}`]) : WANT[layer];
-  const st = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.state)"));
-  const rp = { min: RPS[0], default: DEF, max: MAX, sat: META.satellite ? META.satellite.period : DEF }[rpKey] ?? Number(rpKey);
-  check(`step ${i} (${layer}, ${place}, ${rp} years): the story shows ${want.join(" + ")}`, st.layer === layer && st.place === place && st.rp === rp && JSON.stringify(st.visible) === JSON.stringify(want), st);
-  if (mapOk) {
-    const vis = JSON.parse(await ev(`JSON.stringify((() => { const m = window.__mozambiqueStory.map(); return window.__mozambiqueStory.managed().filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') === 'visible'); })())`));
-    const extra = vis.filter((v) => !want.includes(v) && v !== "province-pick"), missing = want.filter((w) => !vis.includes(w));
-    check(`step ${i}: after the fade the map shows exactly those layers`, extra.length === 0 && missing.length === 0, { extra, missing });
+if (mapOk) check("the circles of people are gone from the map", !(await ev("!!window.__mozambiqueStory.map().getLayer('people-cells')")) && !(await ev("!!document.querySelector('.sw.circle')")));
+if (mapOk) check("the map can be zoomed with the wheel and dragged, and does not rotate", await ev("(() => { const m = window.__mozambiqueStory.map(); return m.scrollZoom.isEnabled() && m.dragPan.isEnabled() && !m.dragRotate.isEnabled(); })()"));
+const SHOTS = { "beat-0": "ch1-project", "beat-0b": "ch1-hazard", "beat-1": "ch2", "beat-2": "ch3", "beat-3": "ch4", "beat-4": "ch5", "beat-4b": "ch5-provinces", "beat-5-short": "ch6-places", "beat-5": "ch6-place1",
+  "beat-5-chokwe": "ch6-chokwe", "beat-6": "ch7", "beat-6-screen": "ch7-screen", "beat-6-observed": "ch7-observed", "beat-7": "ch8", "beat-8": "ch9", "beat-9": "ch10" };
+for (let c = 1; c < CH.length; c++) {
+  await story(`go(${c})`); await sleep(200);
+  const shown = JSON.parse(await ev(`JSON.stringify([...window.__mozambiqueStory.chapters[${c}].querySelectorAll(':scope > .item')].map((i) => [...i.children].filter((x) => x.offsetParent && !x.matches('h2')).length))`));
+  check(`chapter ${c} (${CH[c].title}): the first headline is picked, the others show their headline only, nothing is open`, shown.slice(1).every((n) => n === 0) && (await ev(`window.__mozambiqueStory.chapters[${c}].querySelectorAll('.is-open').length`)) === 0
+    && (await ev(`window.__mozambiqueStory.chapters[${c}].querySelector('.item').classList.contains('is-active')`)), shown);
+  for (const [k, it] of CH[c].items.entries()) {
+    if (k) { await ev(`document.querySelector('#${it.id} .head').click()`); }
+    await settle();
+    const want = it.layer === "hotspot" ? (it.hot === "chokwe" ? ["depth-frame", "water-frame", "hotspot-chokwe", "chokwe-box"] : [`hotspot-${it.hot}-frame`, `hotspot-${it.hot}`]) : WANT[it.layer];
+    const st = JSON.parse(await ev("JSON.stringify((({ layer, place, rp, visible }) => ({ layer, place, rp, visible }))(window.__mozambiqueStory.state))"));
+    const rp = { min: RPS[0], default: DEF, max: MAX, sat: META.satellite ? META.satellite.period : DEF }[it.rp] ?? Number(it.rp);
+    check(`${it.id} (${it.layer}, ${it.place}, ${rp} years): the story shows ${want.join(" + ")}`, st.layer === it.layer && st.place === it.place && st.rp === rp && JSON.stringify(st.visible) === JSON.stringify(want), st);
+    if (mapOk) {
+      const vis = JSON.parse(await ev(`JSON.stringify((() => { const m = window.__mozambiqueStory.map(); return window.__mozambiqueStory.managed().filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') === 'visible'); })())`));
+      const extra = vis.filter((v) => !want.includes(v) && v !== "province-pick"), missing = want.filter((w) => !vis.includes(w));
+      check(`${it.id}: after the fade the map shows exactly those layers`, extra.length === 0 && missing.length === 0, { extra, missing });
+    }
+    if (it.more) {
+      // a headline picked by a click opens; the first of a chapter opens with its "…" button
+      if (!k) await ev(`document.querySelector('#${it.id} .dots').click()`);
+      await sleep(150);
+      const fits = JSON.parse(await ev(`JSON.stringify((() => { const i = document.getElementById('${it.id}'), p = document.getElementById('panel').getBoundingClientRect(); return [i.classList.contains('is-open'), !i.querySelector(':scope > .more').hidden, i.querySelector('.dots').getAttribute('aria-expanded'), p.bottom <= innerHeight, p.right <= innerWidth]; })())`));
+      check(`${it.id}: its text opens, inside a panel that stays on the screen`, fits[0] && fits[1] && fits[2] === "true" && fits[3] && fits[4], fits);
+      if (SHOTS[it.id]) await shot(`story-${SHOTS[it.id]}-1440`);
+    }
+    if (it.id === "beat-4b") {
+      const names = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#province-bars button')].map((b) => b.dataset.name))"));
+      check("one bar per province, largest first, as in meta.json", JSON.stringify(names) === JSON.stringify(ST.provinces.ranked.map((r) => r.name)), names);
+    }
+    if (it.id === "beat-5-short") {
+      const items = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#beat-5-short .place-list li')].map((li) => li.textContent))"));
+      check("places: the list names each place with its people from meta.json", items.length === ST.hotspots.places.length && ST.hotspots.places.every((p, k) => items[k].includes(p.name) && items[k].includes(p.people.toLocaleString("en-GB"))), items);
+    }
+    if (it.hot && it.hot !== "chokwe") { const p = ST.hotspots.places[Number(it.hot) - 1];
+      check(`place ${it.hot}: the headline names ${p.name} and its people from meta.json`, (await ev(`document.querySelector('#${it.id} .hot-title').textContent`)).includes(p.district) && (await ev(`document.querySelector('#${it.id} .hot-title').textContent`)).includes(p.people.toLocaleString("en-GB"))); }
+    if (it.id === "beat-7" && META.satellite) check("the check states the M3 score from meta.json", (await ev("document.getElementById('sat-text').textContent")).includes(META.satellite.scores.csi.toFixed(2)));
   }
-  if (shots[i]) await shot(`story-${shots[i]}-1440`);
-  if (i === AT("beat-4b")) {
-    const names = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#province-bars button')].map((b) => b.dataset.name))"));
-    check("one bar per province, largest first, as in meta.json", JSON.stringify(names) === JSON.stringify(ST.provinces.ranked.map((r) => r.name)), names);
-  }
-  if (i === AT("beat-5-short")) {
-    check("places: the step comes right before Chókwè", IDS[i + 1] === "beat-5-chokwe", IDS[i + 1]);
-    const items = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#beat-5-short .place-list li')].map((li) => li.textContent))"));
-    check("places: the list names each place with its people from meta.json", items.length === ST.hotspots.places.length && ST.hotspots.places.every((p, k) => items[k].includes(p.name) && items[k].includes(p.people.toLocaleString("en-GB"))), items);
-  }
-  if (i === AT("beat-7") && META.satellite) check("beat 7 states the M3 score from meta.json", (await ev("document.getElementById('sat-text').textContent")).includes(META.satellite.scores.csi.toFixed(2)));
+  const one = await ev(`window.__mozambiqueStory.chapters[${c}].querySelectorAll('.is-open').length`);
+  check(`chapter ${c}: at most one headline is open at a time`, one <= 1, one);
 }
-check(`the active step follows 0..${STEPS - 1} in order`, order.join() === [...Array(STEPS).keys()].join(), order);
-// 4. the people bars, captions, Try this
+// 5. the people bars change the flood drawn; the map can be reset after the reader moves it
+await story("go(5)"); await ev("document.querySelector('#beat-4 .dots').click()"); await sleep(200);
+await ev(`document.querySelector('#bars button[data-rp="${MAX}"]').click()`); await settle();
+check(`a bar picks its flood: the story is at once in ${MAX} years, and the map draws that extent`, (await story("state.rp")) === MAX && (!mapOk || (await ev("window.__mozambiqueStory.map().getSource('extent').url || window.__mozambiqueStory.map().getStyle().sources.extent.url")).includes(`rp${MAX}`)));
 const table = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#bars-table tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent]))"));
 check("Read the chart values: people per return period from meta.json", JSON.stringify(table) === JSON.stringify(RPS.map((rp) => [String(rp), ST.people.by_period[String(rp)].total.toLocaleString("en-GB")])), table);
-const caps = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('details.caption .cap')].map((c) => c.textContent))"));
-check("every figure has its About this figure note, with no reference list in it (no Source: line, no ↗ link)", caps.length >= 10 && caps.every((c) => !c.includes("Source:") && !c.includes("↗")), caps.filter((c) => c.includes("Source:") || c.includes("↗")).map((c) => c.slice(0, 60)));
-const kick = (sel) => `JSON.stringify([...new Set([...document.querySelectorAll('${sel}')].map((t) => (t.closest('.scrolly-card, section') .querySelector('.kicker') || {}).textContent?.split(' · ')[0]))])`;
-const tries = JSON.parse(await ev(kick(".try"))), chapters = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Chapter ${n}`);
-check("every chapter 1 to 9 has a Try this line", chapters.every((c) => tries.includes(c)), tries);
 check("the shown event is one of three, the others named", (await ev("document.querySelectorAll('#event-chips .chip').length")) === ST.events_summary.count && (await ev("document.querySelectorAll('#event-tabs .chip').length")) === ST.events_summary.count);
-// 5. beat 8: limits; the end: no reference lists, one credits line, then the link to Climate Risk Commons last
+const caps = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.cap')].map((c) => c.textContent))"));
+check("the figure notes carry no reference list (no Source: line, no ↗ link)", caps.length >= 8 && caps.every((c) => !c.includes("Source:") && !c.includes("↗")), caps.length);
+// 6. limits, the crc-sdk call, credits
 check("every limitation is printed", (await ev("document.querySelectorAll('#limits li').length")) === META.limitations.length);
-const endOk = () => ev(`(() => { const e = document.getElementById('end'), last = e.lastElementChild, c = document.getElementById('credits');
-  return !document.querySelector('#sources, #context-sources, #crc-links') && !!c && c.nextElementSibling === last && last.matches('.crc-close') && !!last.querySelector('a[href="${CRC}"]')
-    && ['JRC', 'Copernicus Emergency Management Service', 'GHSL', 'ESA WorldCover', 'COD-AB', 'OpenStreetMap'].every((w) => c.textContent.includes(w)); })()`);
-check("the page ends with one credits line (JRC, Copernicus EMS, GHSL, WorldCover, COD-AB, OpenStreetMap) and the CRC link", await endOk());
-if (META.crc) check("beat 8 shows the crc-sdk call from meta.json", (await ev("document.querySelector('#crc-code-body code').textContent")) === META.crc.call);
-await ev("document.getElementById('beat-8').scrollIntoView()"); await sleep(600); await shot("story-beat8-1440");
-// 6. outside context: only inside <span data-src>, each id a sources.json entry checked "S" (the ids stay in the markup;
-// the page lists no sources)
+await story(`go(${CH.length - 1})`); await settle();
+if (META.crc) check("the last chapter shows the crc-sdk call from meta.json without opening anything", (await ev("document.querySelector('#crc-code code').textContent")) === META.crc.call && (await ev("!!document.getElementById('crc-code').offsetParent")));
+check("the credits name every data provider, and the story links to Climate Risk Commons", await ev(`(() => { const c = document.getElementById('credits');
+  return !document.querySelector('#sources, #context-sources, #crc-links') && !!document.querySelector('.crc-close a[href="${CRC}"]')
+    && ['JRC', 'Copernicus Emergency Management Service', 'GHSL', 'ESA WorldCover', 'COD-AB', 'OpenStreetMap'].every((w) => c.textContent.includes(w)); })()`));
+check("the last chapter has no way forward", await ev("document.getElementById('next').disabled"));
+// 7. outside context: only inside <span data-src>, each id a sources.json entry checked "S"
 {
   const outside = await ev(`(() => { const c = document.body.cloneNode(true); for (const e of c.querySelectorAll('[data-src], script')) e.remove(); return c.textContent; })()`);
-  check("no stand-in, and outside-context words only inside data-src spans", !outside.includes("[Context") && (await ev("document.querySelectorAll('.standin').length")) === 0 && !/cassava|staple|IRRI|INE\b|UNICEF|Massingir|Macia/.test(outside), (outside.match(/.{30}(?:cassava|staple|IRRI|INE\b|UNICEF|Massingir|Macia).{30}/) || [])[0]);
+  check("no stand-in, and outside-context words only inside data-src spans", !outside.includes("[Context") && (await ev("document.querySelectorAll('.standin').length")) === 0 && !/cassava|staple|IRRI|INE\b|UNICEF|Massingir|Macia/.test(outside));
   const ids = JSON.parse(await ev("JSON.stringify([...new Set([...document.querySelectorAll('[data-src]')].flatMap((e) => e.dataset.src.split(/\\s+/)))])"));
-  check(`every data-src id on the page (${ids.length}) is checked "S" in sources.json`, ids.length > 0 && ids.every((i) => LEDGER.get(i)?.checked === "S") && (await ev("document.querySelectorAll('.src-unchecked').length")) === 0, ids.map((i) => [i, LEDGER.get(i)?.checked]));
+  check(`every data-src id on the page (${ids.length}) is checked "S" in sources.json`, ids.length > 0 && ids.every((i) => LEDGER.get(i)?.checked === "S") && (await ev("document.querySelectorAll('.src-unchecked').length")) === 0, ids);
+}
+// areas said by comparison: one UK and one US place from areas.json (each checked "S"), the ratio computed here again
+{
+  const AREAS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/areas.json", import.meta.url)));
+  check(`areas.json: ${AREAS.length} reference areas, each with a source, a quote and checked "S", for UK and US readers`, AREAS.length >= 10 && AREAS.every((x) => x.checked === "S" && x.km2 > 0 && /^https:/.test(x.url) && x.quote && x.source && ["UK", "US"].includes(x.audience)));
+  const got = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-area]')].map((e) => [e.dataset.area, e.textContent]))"));
+  const AREA = { land: landOf(DEF), crop: ST.cropland.total_ha / 100, rice: ST.rice_screen.total_ha / 100 };
+  check("every area comparison on the page is filled and names a UK and a US place", got.length >= 6 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.some((x) => x.audience === "UK" && t.includes(x.name)) && AREAS.some((x) => x.audience === "US" && t.includes(x.name))), got);
+  const bad = [];
+  for (const [k, km2] of Object.entries(AREA)) { const t = got.find(([a]) => a.split(":")[0] === k)[1];
+    for (const x of AREAS.filter((y) => t.includes(y.name))) { const r = km2 / x.km2; if (r < 0.2 || r > 30) bad.push([k, x.name, r]);
+      if (t.includes(`the size of ${x.name}`) && /about the size of/.test(t.split(", or ")[0]) && t.indexOf(x.name) < (t.indexOf(", or ") < 0 ? 1e9 : t.indexOf(", or ")) && (r < 0.85 || r > 1.2)) bad.push([k, x.name, r, "not about the size"]); } }
+  check("the places named are of a comparable size, by the figures in meta.json and areas.json", bad.length === 0, bad);
 }
 check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.innerText)")));
-// 7. phones: no sideways scroll, the active card below half the screen and no taller than 75%
+// 8. the reader's own view: reset appears after a drag and returns to the item's view
+if (mapOk) {
+  await story("go(4)"); await settle();
+  const z0 = await ev("window.__mozambiqueStory.map().getZoom()");
+  await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 1000, y: 450, deltaX: 0, deltaY: -400 }); await sleep(1500);
+  const z1 = await ev("window.__mozambiqueStory.map().getZoom()");
+  check("the wheel zooms the map, and Reset the map appears", z1 > z0 + 0.2 && !(await ev("document.getElementById('reset').hidden")), [z0, z1]);
+  check("the wheel does not step chapters", (await ev("document.body.dataset.chapter")) === CH[4].id);
+  await ev("document.getElementById('reset').click()"); await settle();
+  check("Reset the map returns to the chapter's view", Math.abs((await ev("window.__mozambiqueStory.map().getZoom()")) - z0) < 0.05 && (await ev("document.getElementById('reset').hidden")));
+}
+// 9. phones: no sideways scroll, the panel in the lower part of the screen and the map above it
 for (const [w, h] of [[390, 844], [320, 780]]) {
   await size(w, h); await open();
-  const overflow = await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth");
-  check(`no sideways scroll of the page at ${w} px`, overflow <= 0, overflow);
+  check(`no sideways scroll of the page at ${w} px`, (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
   const tall = [];
-  for (let i = 0; i < STEPS; i++) { await toStep(i); const r = JSON.parse(await ev("JSON.stringify((() => { const c = document.querySelector('.scrolly-step.is-active .scrolly-card'); return c ? c.getBoundingClientRect().height / innerHeight : null; })())")); if (r == null || r > 0.75) tall.push([i, r]); if (i === AT("beat-7")) await shot(`story-ch8-${w}`); if (i === AT("beat-3")) await shot(`story-ch4-${w}`); if (i === AT("beat-0")) await shot(`story-ch1-${w}`); }
-  check(`at ${w} px no card is over 75% of the screen`, tall.length === 0, tall);
+  for (let c = 0; c < CH.length; c++) { await story(`go(${c})`); await sleep(120); const r = JSON.parse(await ev("JSON.stringify((() => { const p = document.getElementById('panel').getBoundingClientRect(); return [p.height / innerHeight, p.right <= innerWidth + 0.5, p.left >= 0]; })())")); if (r[0] > 0.56 || !r[1] || !r[2]) tall.push([c, r]); }
+  check(`at ${w} px the panel never covers more than about half the screen`, tall.length === 0, tall);
+  if (w === 390) { await story("go(5)"); await sleep(2500); await shot("story-ch5-390"); }
 }
-// 8. reduced motion: the camera jumps and layers switch without a fade
+// 10. reduced motion: the camera jumps and layers switch without a fade
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await size(1440, 900); await open();
-check("under reduced motion the title card still plays, with a visible Pause button", (await ev("window.__mozambiqueStory.hero.playing")) && !(await ev("document.getElementById('hero-pause').hidden")));
-await ev("document.getElementById('hero-pause').click()"); await sleep(300);
-const held = await heroSrc(); await sleep((await ev("window.__mozambiqueStory.heroFrameMs")) * 1.5);
-check("Pause holds the image", !(await ev("window.__mozambiqueStory.hero.playing")) && (await heroSrc()) === held && (await ev("document.getElementById('hero-pause').textContent")) === "Play");
-if (mapOk) {
-  await toStep(AT("beat-2"));
-  check("under reduced motion the layers switch without a fade", (await ev("window.__mozambiqueStory.map().getPaintProperty('population', 'raster-opacity-transition').duration")) === 0);
-}
+if (mapOk) check("under reduced motion the layers switch without a fade", (await ev("window.__mozambiqueStory.map().getPaintProperty('population', 'raster-opacity-transition').duration")) === 0);
 await send("Emulation.setEmulatedMedia", { features: [] });
-// 9. the illustrated article: the same words, at most one calm picture per chapter, links both ways
-{
-  const ILL = new globalThis.URL("illustrated/", URL).href;
-  const MEDIA = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/illustrated/media/media.json", import.meta.url)));
-  await size(1440, 900); await open(ILL);
-  check("illustrated: loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-  const n = await ev("document.querySelectorAll('section.beat').length");
-  check(`illustrated: one section per story step (${STEPS})`, n === STEPS, n);
-  {
-    const perChapter = JSON.parse(await ev(`JSON.stringify((() => { const k = {}; let ch = ""; for (const s of document.querySelectorAll('section.beat')) { const kk = s.querySelector('.kicker'); if (kk) ch = kk.textContent.split(' · ')[0]; k[ch] = (k[ch] || 0) + s.querySelectorAll('figure.still').length; } return k; })())`));
-    const pics = Object.values(perChapter).reduce((a, b) => a + b, 0);
-    check(`illustrated: at most one picture per chapter, 6 to 8 in all (${pics})`, Object.values(perChapter).every((v) => v <= 1) && pics >= 6 && pics <= 8, perChapter);
-  }
-  check(`illustrated: media.json has ${MEDIA.steps.length} stills and at most one clip`, MEDIA.steps.length >= 6 && MEDIA.steps.length <= 8 && MEDIA.clips.length <= 1 && MEDIA.clips.every((c) => c.file.endsWith(".mp4") && c.poster));
-  await ev("Promise.all([...document.querySelectorAll('figure.still img')].map((i) => { i.loading = 'eager'; return i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }); }))");
-  check("illustrated: every still loaded", (await ev("[...document.querySelectorAll('figure.still img')].every((i) => i.naturalWidth > 0)")));
-  check("illustrated: clips are muted, looping, inline, with a poster and a pause button", await ev("[...document.querySelectorAll('video')].every((v) => v.muted && v.loop && v.playsInline && v.poster && v.parentElement.querySelector('.clip-toggle'))"));
-  check("illustrated: every [data-n] and data-v figure is filled", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
-  const words = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('section.beat h2')].map((h) => h.textContent))"));
-  await open();
-  const storyWords = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.scrolly-card h2')].map((h) => h.textContent))"));
-  check("illustrated: the same headings as the interactive story", JSON.stringify(words) === JSON.stringify(storyWords), [words.length, storyWords.length]);
-  await open(ILL);
-  const ids = JSON.parse(await ev("JSON.stringify([...new Set([...document.querySelectorAll('[data-src]')].flatMap((e) => e.dataset.src.split(/\\s+/)))])"));
-  check(`illustrated: every data-src id (${ids.length}) is checked "S"`, ids.length > 0 && ids.every((i) => LEDGER.get(i)?.checked === "S") && (await ev("document.querySelectorAll('.src-unchecked').length")) === 0);
-  check("illustrated: ends with the credits line and the CRC link, no reference lists", await endOk());
-  check("illustrated: no map chip, place buttons or Try this lines", (await ev("document.querySelectorAll('.stage-chip, .places, .try').length")) === 0);
-  check("the two versions link to each other (title card and footer both ways)", (await ev("!!document.querySelector('a.alt-link[href=\"../\"]') && !!document.querySelector('#end a[href=\"../\"]')")) && (await (async () => { await open(); return ev("!!document.querySelector('a.alt-link[href=\"illustrated/\"]') && !!document.querySelector('#end a[href=\"illustrated/\"]')"); })()));
-  await size(390, 844); await open(ILL);
-  check("illustrated: no sideways scroll at 390 px", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
-  await shot("illustrated-390");
-}
-// 10. ?places=long (the first version): one step per place, then Chókwè
-{
-  const LONG = `${URL}${URL.includes("?") ? "&" : "?"}places=long`;
-  await size(1440, 900); await open(LONG);
-  const n = await ev("document.querySelectorAll('.scrolly-step').length");
-  check("?places=long: 20 scroll steps (four in Places)", n === 20, n);
-  const ids = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.scrolly-step')].map((s) => s.id))"));
-  const first = ids.indexOf("beat-5");
-  check("?places=long: three place steps, then Chókwè", first > 0 && ids[first + 3] === "beat-5-chokwe", ids);
-  for (let k = 0; k < 3; k++) {
-    const i = first + k, p = ST.hotspots.places[k];
-    await toStep(i);
-    const st = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.state)"));
-    check(`?places=long: place ${p.rank} shows hotspot ${p.rank}`, st.place === `hotspot-${p.rank}` && JSON.stringify(st.visible) === JSON.stringify([`hotspot-${p.rank}-frame`, `hotspot-${p.rank}`]), st);
-    check(`?places=long: place ${p.rank}: the heading names ${p.name} and its people from meta.json`, (await ev(`document.querySelectorAll('.scrolly-step')[${i}].querySelector('.hot-title').textContent`)).includes(p.district) && (await ev(`document.querySelectorAll('.scrolly-step')[${i}].textContent`)).includes(p.people.toLocaleString("en-GB")));
-    if (k === 0) await shot("story-long-place1-1440");
-  }
-  check("?places=long: place buttons", (await ev("document.querySelectorAll('.places').length")) > 0);
-  await open(new globalThis.URL(`illustrated/?places=long`, URL).href);
-  check("?places=long: the illustrated article follows the flag (20 sections, no list of the places)", (await ev("document.querySelectorAll('section.beat').length")) === 20 && (await ev("document.querySelectorAll('.place-list li').length")) === 0);
-  check("illustrated: the shared header marks Illustrated story", (await ev("document.querySelector('.pages a[aria-current]')?.textContent")) === "Illustrated story");
-}
+// 11. a chapter can be opened by its address
+await open(`${URL}#places`);
+check("the address #places opens the Places chapter", (await ev("document.body.dataset.chapter")) === "places");
 check("no console messages or script errors", messages.length === 0, messages);
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }
