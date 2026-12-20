@@ -335,3 +335,42 @@ def test_committed_records_match_the_inventory() -> None:
     assert set(steps.values()) == {"confirmed"}
     used = {step for check in records["checks"] for step in check["steps"]}
     assert used == set(steps)  # every step has a check and every check names a real step
+
+
+def test_crc_sdk_reads_only_the_references_checked_copies(tmp_path: Path) -> None:
+    import hashlib
+    import json
+
+    from crc_sdk import _source_io
+
+    from data_source_check.adapters.crc import ghcnh as framework
+
+    base = "https://noaa-ghcnh-pds.s3.amazonaws.com/hourly"
+    parquet = tmp_path / "parquet"
+    parquet.mkdir()
+    held = parquet / "GHCNh_USW00000001_2001.parquet"
+    held.write_bytes(b"station-year")
+    sha = hashlib.sha256(b"station-year").hexdigest()
+    (parquet / "GHCNh_USW00000001_2001.json").write_text(
+        json.dumps({"missing": False, "sha256": sha})
+    )
+    (parquet / "GHCNh_USW00000001_2002.json").write_text(json.dumps({"missing": True}))
+    original = _source_io._download
+    out = tmp_path / "out"
+    with framework.held_copies(tmp_path):
+        assert _source_io._download(f"{base}/access/by-year/2001/parquet/{held.name}", out) == 200
+        assert out.read_bytes() == b"station-year"
+        # NOAA has no file for this station-year: 404, as NOAA answers
+        name = "GHCNh_USW00000001_2002.parquet"
+        assert _source_io._download(f"{base}/access/by-year/2002/parquet/{name}", out) == 404
+        # no copy held: the read stops instead of going to NOAA
+        with pytest.raises(RuntimeError, match="no copy"):
+            name = "GHCNh_USW00000001_2003.parquet"
+            _source_io._download(f"{base}/access/by-year/2003/parquet/{name}", out)
+        # a copy that changed since it was fetched is refused
+        held.write_bytes(b"altered")
+        with pytest.raises(RuntimeError, match="SHA-256"):
+            _source_io._download(f"{base}/access/by-year/2001/parquet/{held.name}", out)
+        with pytest.raises(RuntimeError, match="does not hold"):
+            _source_io._download("https://example.org/other.csv", out)
+    assert _source_io._download is original  # restored after the block

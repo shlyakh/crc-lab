@@ -7,10 +7,13 @@ station and observation years, then ``read()``. Nothing is fitted; ``fit(...)`` 
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
+import shutil
 import struct
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +40,56 @@ def _recipe(indicator: str, fraction: float | None) -> Any:
     if fraction is None:
         return GHCNh(indicator=member)
     return GHCNh(indicator=member, coverage=Coverage.minimum_fraction(fraction))
+
+
+#: what the run says crc-sdk read from when it reads the reference's copies
+READ_FROM_COPIES = (
+    "the reference's copies of NOAA's files (station list and station-year Parquet files), each "
+    "checked against the SHA-256 the reference recorded when it downloaded it"
+)
+
+
+def _held(folder: Path, uri: str) -> tuple[Path, Path]:
+    """The reference's copy of a NOAA address and its sidecar."""
+    name = uri.rsplit("/", 1)[-1]
+    if name == "ghcnh-station-list.csv":
+        return folder / "doc" / name, folder / "doc" / "ghcnh-station-list.json"
+    if "/by-year/" in uri and name.endswith(".parquet"):
+        return folder / "parquet" / name, folder / "parquet" / f"{Path(name).stem}.json"
+    raise RuntimeError(f"crc-sdk asked for {uri}, which the reference does not hold")
+
+
+@contextmanager
+def held_copies(folder: Path | None) -> Iterator[None]:
+    """Within the block crc-sdk downloads nothing: each file it asks NOAA for is the reference's
+    copy in ``folder`` (``reference.download_file`` layout: the file and a ``<stem>.json``
+    sidecar), checked against the sidecar's SHA-256 first. A station-year NOAA has no file for
+    (sidecar ``missing``) answers 404, as NOAA does. An address the reference has no copy of
+    stops the read: the run never falls back to the network. None: crc-sdk reads NOAA."""
+    if folder is None:
+        yield
+        return
+    from crc_sdk import _source_io
+
+    def from_copy(uri: str, path: Path) -> int:
+        copy, sidecar = _held(folder, uri)
+        if not sidecar.exists():
+            raise RuntimeError(f"no copy of {uri} in {folder}; the reference downloads it first")
+        record = json.loads(sidecar.read_text(encoding="utf-8"))
+        if record["missing"]:
+            return 404
+        digest = hashlib.sha256(copy.read_bytes()).hexdigest()
+        if digest != record["sha256"]:
+            raise RuntimeError(f"{copy} does not match the SHA-256 recorded when it was fetched")
+        shutil.copyfile(copy, path)
+        return 200
+
+    original = _source_io._download
+    _source_io._download = from_copy  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        _source_io._download = original  # type: ignore[assignment]
 
 
 def defaults() -> dict[str, Any]:

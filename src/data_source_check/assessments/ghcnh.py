@@ -190,7 +190,14 @@ def assess(
     log("stations: NOAA's station list against crc-sdk's inventory for the box")
     listed, list_file = reference.station_list(ref_cache, live=live)
     ours_box = reference.in_box(listed, BOUNDS)
-    theirs_box = framework.catalogue(BOUNDS, years, sdk_cache, live=live)
+    # crc-sdk reads the reference's checked copies of NOAA's files, never NOAA itself (Yuri,
+    # 2026-12-20): the copies are confirmed unchanged at NOAA by the monitor before a re-run, and
+    # crc-sdk's own downloads (hundreds of files, no second try) were reset by NOAA's server
+    copies = ref_cache if live else None
+    with framework.held_copies(copies):
+        theirs_box = framework.catalogue(BOUNDS, years, sdk_cache, live=live)
+    # an offline run replays crc-sdk's cache, which a live run filled from the same copies
+    read_from = {"read_from": framework.READ_FROM_COPIES}
     station_fields = ("station", "name", "longitude", "latitude")
     result = compare.compare_rows(
         station_fields,
@@ -216,7 +223,10 @@ def assess(
             "the same box: identifier, name and position, in order.",
             agrees=compare.rows_agree(result),
             versions=versions,
-            inputs=(list_input, {"role": "crc-sdk inspect()", "url": reference.STATION_LIST}),
+            inputs=(
+                list_input,
+                {"role": "crc-sdk inspect()", "url": reference.STATION_LIST} | read_from,
+            ),
             result=result,
             sample={"bounds": list(BOUNDS)},
             tolerance=EXACT,
@@ -270,14 +280,15 @@ def assess(
         value = VALUE[label]
         for fraction in COVERAGES:
             log(f"crc-sdk: {indicator}, {_coverage_name(fraction)}")
-            got = framework.annual(
-                indicator, chosen, years, sdk_cache, live=live, fraction=fraction, log=log
-            )
+            with framework.held_copies(copies):
+                got = framework.annual(
+                    indicator, chosen, years, sdk_cache, live=live, fraction=fraction, log=log
+                )
             sdk_input = {
                 "role": "crc-sdk read() of the annual indicator",
                 "url": reference.ROOT,
                 "retrieved_at": compare.now() if live else "",
-            }
+            } | read_from
             expected, absent = _reference_rows(ours[fraction], value)
             theirs = _framework_rows(got["rows"])
             result = compare.compare_rows(FIELDS, expected, theirs)
