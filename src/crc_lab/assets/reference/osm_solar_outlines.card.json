@@ -12,23 +12,29 @@
   "plants_with_osm_outline": 25,
   "plants_with_osm_outline_mw_ac": 6901.1,
   "max_offset_km": 5.0,
-  "plants_drawn": 22,
-  "plants_drawn_mw_ac": 5871.1,
-  "not_drawn_too_far_from_eia_point": [
+  "plants_drawn": 24,
+  "plants_drawn_mw_ac": 6651.1,
+  "drawn_far_from_eia_point_in_eia_county": [
    {
     "asset_id": "eia-63194",
     "plant_name": "Delilah Solar Energy LLC",
-    "offset_from_eia_point_km": 20.13
-   },
-   {
-    "asset_id": "eia-63211",
-    "plant_name": "Samson Solar Energy",
-    "offset_from_eia_point_km": 22.02
+    "offset_from_eia_point_km": 20.13,
+    "eia_county": "Red River"
    },
    {
     "asset_id": "eia-69320",
     "plant_name": "Parliament Solar",
-    "offset_from_eia_point_km": 24.11
+    "offset_from_eia_point_km": 24.11,
+    "eia_county": "Waller"
+   }
+  ],
+  "not_drawn_too_far_from_eia_point": [
+   {
+    "asset_id": "eia-63211",
+    "plant_name": "Samson Solar Energy",
+    "offset_from_eia_point_km": 22.02,
+    "eia_county": "Franklin",
+    "outline_county": "Lamar"
    }
   ],
   "outline_shared_by_several_eia_plants": [
@@ -46,6 +52,6 @@
   "not checked against imagery",
   "matched on the ref:US:EIA tag only; a wrong or missing tag gives a wrong or missing outline",
   "one OSM element can carry several EIA ids (a site built in phases); each of those plants then shows the outline of the whole site",
-  "an outline more than 5 km from the plant's EIA position is kept in the file and not drawn (listed under coverage); which position is right is unchecked"
+  "an outline more than 5 km from the plant's EIA position is drawn only when it lies in the county EIA lists for the plant; the EIA coordinates are then the likely error, and the hazard figures still use them (listed under coverage); other far outlines are kept in the file and not drawn"
  ]
 }

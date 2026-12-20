@@ -75,3 +75,46 @@ keeps this as a test against commit `e7b50e3` (skipped where git history is miss
 Volunteer-mapped; the footprint may include the fence line, roads and the substation rather than the arrays; not
 checked against imagery; matched on `ref:US:EIA` only. The snapshot is of 2026-12-18 and is refreshed only by running
 the fetcher again.
+
+## Update 2026-12-20: far outlines in the EIA county, and the outline above the dot
+
+Open items 2 and 3 of `docs/briefs/status-2026-12-19.md`, on Yuri's word the same day ("fix items 2 and 3").
+
+**Far outlines (item 2).** The three outlines 20-24 km off were checked against EIA's own record (EIA-860 via
+PUDL, `data/cache/eia/generators_pv_TX.parquet`) and the 2020 census tracts:
+
+| Plant | EIA county / city | EIA lat/lon falls in | OSM outline falls in | Drawn |
+|---|---|---|---|---|
+| Delilah Solar Energy (eia-63194) | Red River / Bogota | Franklin | Red River | yes |
+| Parliament Solar (eia-69320) | Waller / Waller | Waller (coordinates given to 3 decimals) | Waller | yes |
+| Samson Solar Energy (eia-63211) | Franklin / Cunningham | Franklin | Lamar | no |
+
+[I] For Delilah the EIA coordinates disagree with EIA's own county, and the outline lies beside Delilah Solar Energy
+II (eia-63884), whose outline is 1.5 km from its EIA position. For Samson, EIA's county (Franklin) and city
+(Cunningham, a town in Lamar County) disagree with each other; the outline lies about 2 km from Cunningham. Not
+checked against imagery.
+
+Rule, in `osm_outlines.place`: an outline is drawn when it lies within 5 km of the EIA position, or farther off when
+the county it overlaps most is the county EIA lists for the plant. Each feature now carries `eia_county`,
+`outline_county` and `drawn_because`; the card lists the far plants drawn and the one not drawn.
+`python -m crc_lab.assets.osm_outlines --recheck` applies the rule to the committed snapshot without fetching (the
+snapshot of 2026-12-18 is unchanged otherwise). Coverage now: 24 plants drawn, 6,651.1 MW AC.
+
+The plant's dot, its report circle and every hail figure still use the EIA position. For Delilah and Parliament
+that position is likely wrong; moving it is a rebuild of the hazard stages (not done, needs the built outputs). The
+plant panel says so: "The outline lies 20 km from the plant's dot (its EIA position), in Red River County, the
+county EIA lists for the plant, so the EIA coordinates are likely off; the report circle and every hail figure use
+the EIA position." Selecting the plant fits the map to the report circle and the outline together.
+
+**Outline under the dot (item 3).** Selecting a plant fits the map to its report circle (Hornet: r = 20.7 km), where a
+600 MW dot (12 px plus the selection ring) covered most of the 4 km outline, which was drawn below the dots. Now the
+selected plant's outline is drawn above the plant dots, its own dot shrinks to 3 px when its outline lies at the dot
+(USPVDB or near OSM outlines), and the name label sits above the outline's northern edge.
+
+**Builds.** `python -m crc_lab.risk_layer --outlines-only` refreshes only the OSM outlines in the committed
+`plants_detail.json` (display only; needs no built outputs). Changed: Delilah and Parliament gain `outline`,
+`outline_source`, `outline_osm` and the polygon text; the 22 earlier OSM plants gain `offset_from_eia_point_km` and
+`far_in_eia_county` in `outline_osm`; nothing else. `test_osm_outlines_changed_no_figure` still passes against
+`e7b50e3`. New tests: `test_osm_place_draws_far_outline_only_in_the_eia_county`,
+`test_refresh_outlines_touches_only_osm_outlines`; smoke: "Hornet Solar: outline above the plant dots, small selected
+dot", "Delilah Solar: far OpenStreetMap outline drawn in view, with the EIA position caveat".

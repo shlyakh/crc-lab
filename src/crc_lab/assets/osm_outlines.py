@@ -4,9 +4,14 @@
 ``power=plant`` + ``plant:source=solar`` ways and relations tagged ``ref:US:EIA``, keeps the
 plants of the Risk tab (``site/data/assets/plants.json``) that have no USPVDB polygon, and writes
 the committed reference file ``reference/osm_solar_outlines.geojson`` (one feature per plant) and
-its data card ``reference/osm_solar_outlines.card.json``. Without ``--fetch`` it only prints what
-the committed file holds. The build (``risk_layer.py``) reads the committed file offline and
-never fetches.
+its data card ``reference/osm_solar_outlines.card.json``. ``--recheck`` applies the drawing rule
+again to the committed file without fetching (it needs the census tracts in ``data/cache/census``).
+Without either it only prints what the committed file holds. The build (``risk_layer.py``) reads
+the committed file offline and never fetches.
+
+An outline is drawn when it lies within ``MAX_OFFSET_KM`` of the plant's EIA position, or, farther
+off, when it lies in the county EIA itself lists for the plant: then the EIA coordinates are the
+suspect ones (2026-12-20: Delilah, Samson and Parliament, 20-24 km off).
 
 The outlines are for the map only: the plant's area for the loss stays the estimate from capacity,
 and no loss, area, exposure or value figure uses them. Data © OpenStreetMap contributors, ODbL 1.0.
@@ -30,9 +35,11 @@ from lab_common.texas import write_json_atomic
 REFERENCE = Path(__file__).parent / "reference" / "osm_solar_outlines.geojson"
 CARD = Path(__file__).parent / "reference" / "osm_solar_outlines.card.json"
 PLANTS = Path("site/data/assets/plants.json")
-# An outline farther than this from the plant's EIA position is kept in the file but not drawn: the
-# map would show the plant's dot and its outline apart, and which of the two is right is unchecked.
+# An outline farther than this from the plant's EIA position is drawn only when it lies in the
+# county EIA lists for the plant (then the EIA coordinates, not the outline, are the likely error);
+# otherwise it is kept in the file but not drawn, since which position is right is unchecked.
 MAX_OFFSET_KM = 5.0
+TRACTS = Path("data/cache/census/cb_2020_48_tract_500k.zip")
 URL = "https://overpass-api.de/api/interpreter"
 USER_AGENT = "crc-lab/1.0"
 LICENCE = "ODbL 1.0 (Open Database License), https://opendatacommons.org/licenses/odbl/1-0/"
@@ -125,12 +132,65 @@ def rounded(value: Any, digits: int = 6) -> Any:
     return value
 
 
+def counties(tracts: Path = TRACTS) -> dict[str, Any]:
+    """Texas county polygons by name without " County", dissolved from the census tracts."""
+    import geopandas as gpd
+
+    if not tracts.exists():
+        raise SystemExit(f"osm_outlines: {tracts} missing; it comes with the hail caches")
+    frame = gpd.read_file(f"zip://{tracts}")[["NAMELSADCO", "geometry"]].dissolve("NAMELSADCO")
+    return {str(k).removesuffix(" County"): g for k, g in frame.geometry.items()}
+
+
+def place(shape: Any, plant: dict[str, Any], county_shapes: dict[str, Any]) -> dict[str, Any]:
+    """Where the outline lies against the plant's EIA record, and whether the map draws it."""
+    import shapely.ops
+    from shapely.geometry import Point
+
+    # degrees to km at the plant's latitude, enough for a 5 km test
+    lat_km, lon_km = 111.32, 111.32 * math.cos(math.radians(plant["lat"]))
+    nearest = shapely.ops.nearest_points(shape, Point(plant["lon"], plant["lat"]))[0]
+    offset_km = math.hypot((nearest.x - plant["lon"]) * lon_km, (nearest.y - plant["lat"]) * lat_km)
+    overlap = {name: shape.intersection(g).area for name, g in county_shapes.items()}
+    outline_county = max(overlap, key=lambda k: overlap[k]) if any(overlap.values()) else None
+    near = offset_km <= MAX_OFFSET_KM
+    in_eia_county = outline_county is not None and outline_county == plant["county"]
+    return {
+        "offset_from_eia_point_km": round(offset_km, 2),
+        "eia_county": plant["county"],
+        "outline_county": outline_county,
+        "drawn": near or in_eia_county,
+        "drawn_because": "near the EIA position"
+        if near
+        else "in the county EIA lists"
+        if in_eia_county
+        else None,
+    }
+
+
+def recheck(collection: dict[str, Any], plants: dict[str, Any]) -> dict[str, Any]:
+    """The committed collection with the placement of every feature worked out again."""
+    from shapely.geometry import shape
+
+    by_id = {p["id"]: p for p in plants["plants"]}
+    county_shapes = counties()
+    for f in collection["features"]:
+        props = f["properties"]
+        placed = place(shape(f["geometry"]), by_id[props["asset_id"]], county_shapes)
+        f["properties"] = (
+            {k: v for k, v in props.items() if k not in placed and k not in ("osm", "shared_with")}
+            | placed
+            | {"shared_with": props["shared_with"], "osm": props["osm"]}
+        )
+    return collection
+
+
 def build(answer: dict[str, Any], plants: dict[str, Any], fetched_at: str) -> dict[str, Any]:
     """One feature per plant of ours without a USPVDB polygon that OSM has an outline for."""
-    import shapely.ops
     from shapely.geometry import mapping
     from shapely.ops import unary_union
 
+    county_shapes = counties()
     missing = {p["id"]: p for p in plants["plants"] if not p["polygon"]}
     found: dict[str, list[tuple[dict[str, Any], Any]]] = {}
     for element in answer.get("elements", []):
@@ -140,8 +200,6 @@ def build(answer: dict[str, Any], plants: dict[str, Any], fetched_at: str) -> di
         for eia in eia_ids(element.get("tags", {}).get("ref:US:EIA", "")):
             if f"eia-{eia}" in missing:
                 found.setdefault(f"eia-{eia}", []).append((element, geometry))
-    from shapely.geometry import Point
-
     features = []
     for asset_id in sorted(found, key=lambda a: int(a.split("-")[1])):
         items = sorted(found[asset_id], key=lambda x: (x[0]["type"], x[0]["id"]))
@@ -149,12 +207,6 @@ def build(answer: dict[str, Any], plants: dict[str, Any], fetched_at: str) -> di
         if shape is None:
             continue
         plant = missing[asset_id]
-        # degrees to km at the plant's latitude, enough for a 5 km test
-        lat_km, lon_km = 111.32, 111.32 * math.cos(math.radians(plant["lat"]))
-        nearest = shapely.ops.nearest_points(shape, Point(plant["lon"], plant["lat"]))[0]
-        offset_km = math.hypot(
-            (nearest.x - plant["lon"]) * lon_km, (nearest.y - plant["lat"]) * lat_km
-        )
         shared = sorted(
             {
                 f"eia-{i}"
@@ -171,8 +223,7 @@ def build(answer: dict[str, Any], plants: dict[str, Any], fetched_at: str) -> di
                     "asset_id": asset_id,
                     "eia_plant_id": int(asset_id.split("-")[1]),
                     "plant_name": plant["name"],
-                    "offset_from_eia_point_km": round(offset_km, 2),
-                    "drawn": offset_km <= MAX_OFFSET_KM,
+                    **place(shape, plant, county_shapes),
                     # other EIA plants tagged on the same OSM element(s): one outline for all
                     "shared_with": shared,
                     "osm": [
@@ -210,6 +261,7 @@ def card(collection: dict[str, Any], plants: dict[str, Any], elements: int) -> d
     drawn_ids = {f["asset_id"] for f in props if f["drawn"]}
     drawn = [p for p in missing if p["id"] in drawn_ids]
     far = [f for f in props if not f["drawn"]]
+    far_drawn = [f for f in props if f["drawn_because"] == "in the county EIA lists"]
     shared = [f["asset_id"] for f in props if f["shared_with"]]
     return {
         "name": "OpenStreetMap outlines of Texas solar plants without a USPVDB polygon",
@@ -227,8 +279,24 @@ def card(collection: dict[str, Any], plants: dict[str, Any], elements: int) -> d
             "max_offset_km": MAX_OFFSET_KM,
             "plants_drawn": len(drawn),
             "plants_drawn_mw_ac": round(sum(p["mw"] for p in drawn), 1),
+            "drawn_far_from_eia_point_in_eia_county": [
+                {
+                    k: f[k]
+                    for k in ("asset_id", "plant_name", "offset_from_eia_point_km", "eia_county")
+                }
+                for f in far_drawn
+            ],
             "not_drawn_too_far_from_eia_point": [
-                {k: f[k] for k in ("asset_id", "plant_name", "offset_from_eia_point_km")}
+                {
+                    k: f[k]
+                    for k in (
+                        "asset_id",
+                        "plant_name",
+                        "offset_from_eia_point_km",
+                        "eia_county",
+                        "outline_county",
+                    )
+                }
                 for f in far
             ],
             "outline_shared_by_several_eia_plants": shared,
@@ -244,8 +312,10 @@ def card(collection: dict[str, Any], plants: dict[str, Any], elements: int) -> d
             "outline",
             "one OSM element can carry several EIA ids (a site built in phases); each of those "
             "plants then shows the outline of the whole site",
-            f"an outline more than {MAX_OFFSET_KM:g} km from the plant's EIA position is kept in "
-            "the file and not drawn (listed under coverage); which position is right is unchecked",
+            f"an outline more than {MAX_OFFSET_KM:g} km from the plant's EIA position is drawn "
+            "only when it lies in the county EIA lists for the plant; the EIA coordinates are "
+            "then the likely error, and the hazard figures still use them (listed under "
+            "coverage); other far outlines are kept in the file and not drawn",
         ],
     }
 
@@ -253,8 +323,19 @@ def card(collection: dict[str, Any], plants: dict[str, Any], elements: int) -> d
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="query Overpass and rewrite the file")
+    parser.add_argument(
+        "--recheck", action="store_true", help="apply the drawing rule to the committed file again"
+    )
     parser.add_argument("--plants", type=Path, default=PLANTS)
     args = parser.parse_args(argv)
+    if args.recheck and not args.fetch:
+        plants = json.loads(args.plants.read_text())
+        collection = recheck(json.loads(REFERENCE.read_text()), plants)
+        elements = json.loads(CARD.read_text())["coverage"]["osm_elements_returned"]
+        write_json_atomic(REFERENCE, collection)
+        write_json_atomic(
+            CARD, card(collection, plants, elements), indent=1, separators=(",", ": ")
+        )
     if args.fetch:
         plants = json.loads(args.plants.read_text())
         fetched_at = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")

@@ -229,6 +229,9 @@ def osm_reference(path: Path = osm_outlines.REFERENCE) -> dict[str, dict[str, An
                 for e in f["properties"]["osm"]
             ],
             "shared_with": f["properties"]["shared_with"],
+            "offset_from_eia_point_km": f["properties"]["offset_from_eia_point_km"],
+            "drawn_because": f["properties"]["drawn_because"],
+            "eia_county": f["properties"]["eia_county"],
             "fetched_at": collection["fetched_at"],
             "licence": collection["licence"],
             "attribution": collection["attribution"],
@@ -238,6 +241,43 @@ def osm_reference(path: Path = osm_outlines.REFERENCE) -> dict[str, dict[str, An
     }
 
 
+def osm_detail(osm_plant: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    """The plant panel's provenance for an OpenStreetMap outline."""
+    keys = ("elements", "fetched_at", "licence", "attribution", "offset_from_eia_point_km")
+    return {k: osm_plant[k] for k in keys} | {
+        "shared_with": [names.get(a, a) for a in osm_plant["shared_with"]],
+        # far from the EIA position but in the county EIA lists: the EIA coordinates are suspect
+        "far_in_eia_county": osm_plant["eia_county"]
+        if osm_plant["drawn_because"] == "in the county EIA lists"
+        else None,
+    }
+
+
+def refresh_outlines(detail: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    """The committed plant details with only their OpenStreetMap outlines worked out again.
+
+    Display only, and needs no built outputs: plants with a USPVDB outline are left as they are;
+    for the others the outline, its source, its provenance and the polygon text follow the
+    committed OSM reference file. Every other field is kept.
+    """
+    osm = osm_reference()
+    for asset_id, d in detail.items():
+        if d["outline_source"] == "USPVDB":
+            continue
+        osm_plant = osm.get(asset_id)
+        d.pop("outline_osm", None)
+        if osm_plant:
+            d["outline"], d["outline_source"] = outline([osm_plant["wkb"]]), "OpenStreetMap"
+            d["more"]["polygon"] = OSM_POLYGON_TEXT
+            d["outline_osm"] = osm_detail(osm_plant, names)
+        else:
+            d["outline"], d["outline_source"] = [], None
+            if d["more"].get("polygon") == OSM_POLYGON_TEXT:
+                d["more"]["polygon"] = NO_POLYGON_TEXT  # as assets/build.py writes it
+    return detail
+
+
+NO_POLYGON_TEXT = "none yet (area estimated from capacity)"
 OSM_POLYGON_TEXT = (
     "none in USPVDB; outline shown from OpenStreetMap (ODbL), area for the loss estimated "
     "from capacity"
@@ -442,9 +482,7 @@ def build(
             "notes": params["notes"],
         }
         if osm_plant and rings:
-            detail[r["asset_id"]]["outline_osm"] = {
-                k: osm_plant[k] for k in ("elements", "fetched_at", "licence", "attribution")
-            } | {"shared_with": [names.get(a, a) for a in osm_plant["shared_with"]]}
+            detail[r["asset_id"]]["outline_osm"] = osm_detail(osm_plant, names)
 
     measures = []
     for m in MEASURES:
@@ -636,7 +674,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--events", type=Path, default=Path("data/storm-events/events.parquet"))
     parser.add_argument("--assets", type=Path, default=Path("data/assets"))
     parser.add_argument("--site", type=Path, default=Path("site/data/assets"))
+    parser.add_argument(
+        "--outlines-only",
+        action="store_true",
+        help="refresh only the OpenStreetMap outlines in the committed plants_detail.json "
+        "(display only; needs no built outputs)",
+    )
     args = parser.parse_args(argv)
+    if args.outlines_only:
+        names = {
+            p["id"]: p["name"]
+            for p in json.loads((args.site / "plants.json").read_text())["plants"]
+        }
+        path = args.site / "plants_detail.json"
+        detail = refresh_outlines(json.loads(path.read_text()), names)
+        write_json_atomic(path, detail)
+        shown = sum(d["outline_source"] == "OpenStreetMap" for d in detail.values())
+        print(f"plants_detail.json: {shown} OpenStreetMap outlines drawn")
+        return 0
     payload, detail = build(args.cache, args.events, args.assets, args.site)
     write_json_atomic(args.site / "plants.json", payload)
     write_json_atomic(args.site / "plants_detail.json", detail)

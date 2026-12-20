@@ -174,7 +174,9 @@ none of them).
   checks), `sensitivity.py`, `build.py` (`python -m crc_lab.curves.build [--sensitivity] [--verify]`)
 - `src/crc_lab/assets/` — `solar.py` (USPVDB asset table), `value.py` (NREL ATB cost, `reference/`),
   `osm_outlines.py` (OpenStreetMap outlines for plants USPVDB lacks, display only; `--fetch` once, committed in
-  `reference/osm_solar_outlines.geojson` with a card; ODbL, report 15),
+  `reference/osm_solar_outlines.geojson` with a card; drawn within 5 km of the EIA position or in the EIA county,
+  `--recheck` re-applies that rule; `python -m crc_lab.risk_layer --outlines-only` refreshes just the outlines in
+  `plants_detail.json` without built outputs; ODbL, report 15),
   `exposure.py` (hail at the asset by local report density), `real_estate.py` (Fort Bend comparison),
   `build.py` (`python -m crc_lab.assets.build [--sensitivity]`)
 - `src/crc_lab/radar/` — `mrms.py` (MRMS hail size grid), `swdi.py` (NEXRAD hail signatures 1995 on), `analysis.py`,

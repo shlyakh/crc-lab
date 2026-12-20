@@ -318,14 +318,55 @@ def test_osm_reference_file_and_card_agree() -> None:
     assert card["coverage"]["plants_with_osm_outline"] == len(props)
     drawn = [p for p in props if p["drawn"]]
     assert card["coverage"]["plants_drawn"] == len(drawn)
-    assert all(
-        p["drawn"] == (p["offset_from_eia_point_km"] <= osm_outlines.MAX_OFFSET_KM) for p in props
-    )
+    for p in props:  # near the EIA position, or farther off but in the county EIA lists
+        near = p["offset_from_eia_point_km"] <= osm_outlines.MAX_OFFSET_KM
+        assert p["drawn"] == (near or p["outline_county"] == p["eia_county"]), p["asset_id"]
+        assert p["eia_county"] == plants[p["asset_id"]]["county"]
+    far = {p["asset_id"] for p in props if p["drawn_because"] == "in the county EIA lists"}
+    assert far == {"eia-63194", "eia-69320"}  # Delilah, Parliament (2026-12-20)
     assert all(p["osm"] and all(e["type"] in ("way", "relation") for e in p["osm"]) for p in props)
     detail = json.loads((SITE / "plants_detail.json").read_text())
     assert {k for k, d in detail.items() if d["outline_source"] == "OpenStreetMap"} == {
         p["asset_id"] for p in drawn
     }
+
+
+def test_osm_place_draws_far_outline_only_in_the_eia_county() -> None:
+    from shapely.geometry import box
+
+    from crc_lab.assets import osm_outlines
+
+    counties = {"A": box(0, 0, 1, 1), "B": box(1, 0, 2, 1)}
+    plant = {"lon": 0.1, "lat": 0.5, "county": "A"}
+    near = osm_outlines.place(box(0.11, 0.5, 0.12, 0.51), plant, counties)
+    assert near["drawn"] and near["drawn_because"] == "near the EIA position"
+    far_same = osm_outlines.place(box(0.8, 0.5, 0.9, 0.6), plant, counties)
+    assert far_same["offset_from_eia_point_km"] > osm_outlines.MAX_OFFSET_KM
+    assert far_same["drawn"] and far_same["drawn_because"] == "in the county EIA lists"
+    far_other = osm_outlines.place(box(1.5, 0.5, 1.6, 0.6), plant, counties)
+    assert far_other["outline_county"] == "B" and not far_other["drawn"]
+
+
+def test_refresh_outlines_touches_only_osm_outlines() -> None:
+    import copy
+
+    from crc_lab import risk_layer
+
+    detail = json.loads((SITE / "plants_detail.json").read_text())
+    names = {p["id"]: p["name"] for p in json.loads((SITE / "plants.json").read_text())["plants"]}
+    # the committed file is current: refreshing changes nothing
+    assert risk_layer.refresh_outlines(copy.deepcopy(detail), names) == detail
+    # a plant whose OSM outline is no longer drawn falls back to no outline and the build's text
+    osm_ids = [k for k, d in detail.items() if d["outline_source"] == "OpenStreetMap"]
+    stale = copy.deepcopy(detail)
+    stale["eia-1"] = stale[osm_ids[0]] | {"more": dict(stale[osm_ids[0]]["more"])}
+    out = risk_layer.refresh_outlines(stale, names)
+    assert out["eia-1"]["outline"] == [] and out["eia-1"]["outline_source"] is None
+    assert "outline_osm" not in out["eia-1"]
+    assert out["eia-1"]["more"]["polygon"] == risk_layer.NO_POLYGON_TEXT
+    far = detail["eia-63194"]["outline_osm"]
+    assert far["far_in_eia_county"] == "Red River" and far["offset_from_eia_point_km"] > 20
+    assert detail["eia-65463"]["outline_osm"]["far_in_eia_county"] is None
 
 
 def test_osm_relation_assembles_outer_and_inner_rings() -> None:

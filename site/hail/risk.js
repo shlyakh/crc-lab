@@ -133,19 +133,25 @@ function renderLayers() {
   if (sel && d) {
     layers.push(new PolygonLayer({ id: "sel-circle", data: [circleRing(sel.lon, sel.lat, d.circle.radius_km)], getPolygon: (r) => r, filled: true, getFillColor: [11, 11, 11, 10], stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.25 }));
     layers.push(new ScatterplotLayer({ id: "sel-reports", data: d.reports, getPosition: (r) => [r[0], r[1]], radiusUnits: "pixels", getRadius: (r) => 2 + r[2] / 14, getFillColor: rgb(css("--report"), 200), stroked: true, getLineColor: surface, lineWidthUnits: "pixels", getLineWidth: 0.75, pickable: true }));
-    if (d.outline.length) layers.push(new PolygonLayer({ id: "sel-outline", data: d.outline, getPolygon: (r) => r, filled: true, getFillColor: rgb(css("--c2"), 70), stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.25 }));
   }
+  // a plant whose outline lies at its dot gets a small dot, and the outline is drawn above the dots, so a
+  // large plant's dot does not hide its own outline at the zoom of its report circle (open item 3, 2026-12-20)
+  const compact = !!(d?.outline.length && !d.outline_osm?.far_in_eia_county);
+  const dotPx = (p) => (compact && p.id === sel.id ? 3 : radiusPx(p.mw));
   // largest first so small plants stay on top and clickable
   const plants = visible().sort((a, b) => b.mw - a.mw);
-  layers.push(new ScatterplotLayer({ id: "plants", data: plants, getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: (p) => radiusPx(p.mw),
+  layers.push(new ScatterplotLayer({ id: "plants", data: plants, getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: dotPx,
     getFillColor: (p) => rgb(css(colourVar(p)), sel && sel.id !== p.id ? 150 : 235), stroked: true, getLineColor: surface, lineWidthUnits: "pixels", getLineWidth: 1, pickable: true,
-    updateTriggers: { getFillColor: [S.measure.id, S.basis, S.selected] } }));
-  if (sel) layers.push(new ScatterplotLayer({ id: "sel-ring", data: [sel], getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: (p) => radiusPx(p.mw) + 4, filled: false, stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 2.5 }));
+    updateTriggers: { getFillColor: [S.measure.id, S.basis, S.selected], getRadius: [S.selected, compact] } }));
+  if (d?.outline.length) layers.push(new PolygonLayer({ id: "sel-outline", data: d.outline, getPolygon: (r) => r, filled: true, getFillColor: rgb(css("--c2"), 70), stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 1.5 }));
+  if (sel) layers.push(new ScatterplotLayer({ id: "sel-ring", data: [sel], getPosition: (p) => [p.lon, p.lat], radiusUnits: "pixels", getRadius: (p) => dotPx(p) + 4, filled: false, stroked: true, getLineColor: ink, lineWidthUnits: "pixels", getLineWidth: 2.5 }));
   S.overlay.setProps({ layers });
 
   for (const t of S.tags) t.remove(); S.tags = [];
   if (sel) {
-    S.tags.push(tag([sel.lon, sel.lat], `${sel.name} · ${fmtMW(sel.mw)} MW`, "", radiusPx(sel.mw)));
+    // with a small dot the name sits above the outline's northern edge, not on the outline
+    const top = compact ? Math.max(sel.lat, ...d.outline.flat().map((q) => q[1])) : sel.lat;
+    S.tags.push(tag([sel.lon, top], `${sel.name} · ${fmtMW(sel.mw)} MW`, "", top === sel.lat ? dotPx(sel) : 0));
     if (d) { const north = circleRing(sel.lon, sel.lat, d.circle.radius_km, 4)[0]; S.tags.push(tag(north, `report circle r = ${d.circle.radius_km.toFixed(1)} km · ${d.circle.reports} reports ${S.data.periods.reports}`, "light", 0)); }
   }
 }
@@ -205,8 +211,11 @@ export async function select(id, { fly = false, duration = 700 } = {}) {
   if (sel) {
     document.querySelector(`#plants tr[data-id="${sel.id}"]`)?.scrollIntoView({ block: "center" });
     if (fly) {
-      const r = S.detail?.[sel.id]?.circle.radius_km ?? sel.radius_km; const ring = circleRing(sel.lon, sel.lat, r, 4);
-      S.map.fitBounds([[ring[3][0], ring[2][1]], [ring[1][0], ring[0][1]]], { padding: { top: 60, right: 40, bottom: 40, left: 270 }, duration, maxZoom: 11 });
+      const d = S.detail?.[sel.id]; const r = d?.circle.radius_km ?? sel.radius_km;
+      // the report circle and the outline (an outline far from the EIA position must be in view too)
+      const pts = [...circleRing(sel.lon, sel.lat, r, 4), ...(d?.outline ?? []).flat()];
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      S.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 60, right: 40, bottom: 40, left: 270 }, duration, maxZoom: 11 });
     }
   }
 }
@@ -221,7 +230,8 @@ function outlineLegend(d) {
 function osmNote(d) {
   if (d?.outline_source !== "OpenStreetMap") return "";
   const o = d.outline_osm, shared = o.shared_with.length ? `; one outline for this plant and ${esc(o.shared_with.join(", "))}` : "";
-  return `<p class="osm-note" title="${esc(o.licence)}">Outline ${OSM_COPYRIGHT} (ODbL), shown only: USPVDB has no polygon, and the area used for the loss is estimated from capacity${shared}.</p>`;
+  const far = o.far_in_eia_county ? ` The outline lies ${o.offset_from_eia_point_km.toFixed(0)} km from the plant's dot (its EIA position), in ${esc(o.far_in_eia_county)} County, the county EIA lists for the plant, so the EIA coordinates are likely off; the report circle and every hail figure use the EIA position.` : "";
+  return `<p class="osm-note" title="${esc(o.licence)}">Outline ${OSM_COPYRIGHT} (ODbL), shown only: USPVDB has no polygon, and the area used for the loss is estimated from capacity${shared}.${far}</p>`;
 }
 
 function renderDetail() {
