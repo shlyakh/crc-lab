@@ -70,6 +70,9 @@ body:not(.cat-open) .cat, body:not(.insp-open) .insp { display: none; }
 .ds-name { flex: 1; }
 .ds.on .ds-name { font-weight: 600; }
 .ds-rp { font-size: var(--f-xs); color: var(--c3); background: var(--accent-soft); border-radius: var(--radius); padding: 0 4px; }
+.ds-rp.sea { color: var(--sea-5); background: color-mix(in srgb, var(--sea-1) 60%, transparent); }
+.ds-op select { font-size: var(--f-xs); padding: 1px 4px; border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--surface); }
+.ds-none { margin: 2px 0 4px 23px; font-size: var(--f-s); color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--radius); padding: 4px 6px; }
 .ds-info { all: unset; box-sizing: border-box; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--rule-2); display: grid; place-items: center; font: italic 600 var(--f-s) Georgia, serif;
   color: var(--ink-2); cursor: pointer; }
 .ds-info[aria-expanded="true"] { background: var(--hero-bg); color: var(--surface); border-color: var(--hero-bg); }

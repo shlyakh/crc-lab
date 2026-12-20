@@ -4,6 +4,8 @@
 //   node tools/smoke-mozambique-story.mjs <out dir> [url]
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
 // The map library and the background map come from the network; without them the page must still work.
+// The chapter "The coast" (20 Dec 2026) is checked against site/mozambique/coastal/coastal.json, and the page is opened once
+// more with that file blocked: the chapter must go and the rest must work.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -75,7 +77,7 @@ const settle = () => sleep(1700);
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
 check("the shared header marks Mozambique river flood and Story, and offers the Explorer", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
-  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer"]));
+  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer", "Future climate (trial)"]));
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);
 // 2. figures and the cover
 const empty = await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length");
@@ -88,7 +90,9 @@ check("the story opens on the cover, with no way back and a way forward", (await
 await shot("story-cover-1440");
 // 3. chapters: the strip, the arrows, the keys, the address
 const CH = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, head: !!i.querySelector('.head'), more: !!i.querySelector(':scope > .more') })) })))"));
-check("10 screens: the cover and chapters 1 to 9, with no chapter on the observed floods (the check chapter shows them)", CH.length === 10 && CH[0].id === "start" && !CH.some((c) => c.id === "observed"), CH.map((c) => c.id));
+check("11 screens: the cover and chapters 1 to 10, with no chapter on the observed floods (the check chapter shows them)", CH.length === 11 && CH[0].id === "start" && !CH.some((c) => c.id === "observed"), CH.map((c) => c.id));
+const COAST_I = CH.findIndex((c) => c.id === "coast");
+check("the chapter The coast comes after The fields and before The check", COAST_I > 0 && CH[COAST_I - 1].id === "fields" && CH[COAST_I + 1].id === "check" && CH[COAST_I].title === "The coast", CH.map((c) => c.id));
 check("the chapter strip names every chapter", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#strip .name')].map((b) => b.textContent))"))) === JSON.stringify(CH.map((c) => c.title)));
 check("no chapter shows more than five headlines", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
 await ev("document.getElementById('next').click()"); await sleep(300);
@@ -107,13 +111,15 @@ check("seven return-period bars of people", (await ev("document.querySelectorAll
 const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": ["extent", "ring-chokwe", "ring-chokwe-label"],
   places: ["population", "extent", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["population", "extent"],
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
-  "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"] };
+  "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
+  sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"] };
 const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqueStory.map().getLayer('extent')");
 check("the map drew the story layers", mapOk);
 if (mapOk) check("the circles of people are gone from the map", !(await ev("!!window.__mozambiqueStory.map().getLayer('people-cells')")) && !(await ev("!!document.querySelector('.sw.circle')")));
 if (mapOk) check("the map can be zoomed with the wheel and dragged, and does not rotate", await ev("(() => { const m = window.__mozambiqueStory.map(); return m.scrollZoom.isEnabled() && m.dragPan.isEnabled() && !m.dragRotate.isEnabled(); })()"));
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
-  "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built" };
+  "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
+  "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5" };
 for (let c = 1; c < CH.length; c++) {
   await story(`go(${c})`); await sleep(200);
   const shown = JSON.parse(await ev(`JSON.stringify([...window.__mozambiqueStory.chapters[${c}].querySelectorAll(':scope > .item')].map((i) => [...i.children].filter((x) => x.offsetParent && !x.matches('h2')).length))`));
@@ -124,7 +130,7 @@ for (let c = 1; c < CH.length; c++) {
     await settle();
     const want = it.layer === "hotspot" ? (it.hot === "chokwe" ? ["depth-frame", "water-frame", "hotspot-chokwe", "chokwe-box"] : [`hotspot-${it.hot}-frame`, `hotspot-${it.hot}`]) : WANT[it.layer];
     const st = JSON.parse(await ev("JSON.stringify((({ layer, place, rp, visible }) => ({ layer, place, rp, visible }))(window.__mozambiqueStory.state))"));
-    const rp = { min: RPS[0], default: DEF, max: MAX, sat: META.satellite ? META.satellite.period : DEF }[it.rp] ?? Number(it.rp);
+    const rp = { min: RPS[0], default: DEF, max: MAX, sat: META.satellite ? META.satellite.period : DEF, coastcmp: 100 }[it.rp] ?? Number(it.rp);
     check(`${it.id} (${it.layer}, ${it.place}, ${rp} years): the story shows ${want.join(" + ")}`, st.layer === it.layer && st.place === it.place && st.rp === rp && JSON.stringify(st.visible) === JSON.stringify(want), st);
     if (mapOk) {
       const vis = JSON.parse(await ev(`JSON.stringify((() => { const m = window.__mozambiqueStory.map(); return window.__mozambiqueStory.managed().filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') === 'visible'); })())`));
@@ -153,6 +159,55 @@ for (let c = 1; c < CH.length; c++) {
   }
   const one = await ev(`window.__mozambiqueStory.chapters[${c}].querySelectorAll('.is-open').length`);
   check(`chapter ${c}: at most one headline is open at a time`, one <= 1, one);
+}
+// 4b. the chapter "The coast": every figure equals coastal.json; the images load; the legend colours are the tokens
+{
+  const COASTAL = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url)));
+  const km = (v) => Math.round(v).toLocaleString("en-GB"), n = (v) => Number(v).toLocaleString("en-GB");
+  await story(`go(${COAST_I})`); await sleep(300);
+  for (const id of ["coast-2", "coast-3", "coast-4", "coast-5", "coast-1"]) { await ev(`document.querySelector('#${id} .head') ? document.querySelector('#${id} .head').click() : 0`); }
+  for (const id of ["coast-1", "coast-2", "coast-3", "coast-4", "coast-5"]) await ev(`(() => { const m = document.querySelector('#${id} > .more'); if (m) m.hidden = false; })()`);
+  const text = (id) => ev(`document.getElementById('${id}').textContent.replace(/\\s+/g, ' ')`);
+  const RP = COASTAL.return_periods.includes(DEF) ? DEF : COASTAL.beira.return_period, NAT = COASTAL.national.find((r) => r.return_period === RP);
+  const t1 = await text("coast-1");
+  check(`coast 1: land, people, buildings and cropland once in ${RP} years equal coastal.json`, [km(NAT.area_km2), n(NAT.people), n(NAT.buildings), n(NAT.cropland_ha)].every((v) => t1.includes(v)) && t1.includes(`once in ${RP} years`), t1.slice(0, 400));
+  const rows = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-periods-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent)))"));
+  check("coast 1: the table has all nine return periods, equal to coastal.json", JSON.stringify(rows) === JSON.stringify(COASTAL.national.map((r) => [String(r.return_period), km(r.area_km2), n(r.people), n(r.buildings), n(r.cropland_ha)])), rows);
+  const lead = [...COASTAL.provinces].sort((a, b) => b.by_period[String(RP)].area_km2 - a.by_period[String(RP)].area_km2).slice(0, 4).map((p) => p.province);
+  const prov = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-prov-table tbody th')].map((c) => c.textContent))"));
+  check("coast 1: the four leading provinces by sea-flooded land", JSON.stringify(prov) === JSON.stringify(lead), prov);
+  check("coast 1: every how-computed line", (await ev("document.querySelectorAll('#coast-how li').length")) === COASTAL.how_computed.length);
+  const SR = COASTAL.sea_vs_river_rp100.national, t2 = await text("coast-2");
+  const share = `${Math.round((100 * SR.both.area_km2) / (SR.both.area_km2 + SR.sea_only.area_km2))}%`;
+  check(`coast 2: sea only, both and river only at 100 years equal coastal.json, and the share in both (${share}) is computed`, [km(SR.both.area_km2), km(SR.sea_only.area_km2), km(SR.river_only.area_km2), n(SR.both.people), n(SR.sea_only.people), share].every((v) => t2.includes(v)), t2.slice(0, 400));
+  const B = Object.fromEntries(COASTAL.beira.maps.map((m) => [m.id, m])), csi = (a, b) => COASTAL.beira.csi.find((x) => x.pair[0] === a && x.pair[1] === b).csi.toFixed(2);
+  const t3 = await text("coast-3"), t4 = await text("coast-4");
+  check("coast 3: wet land in the Beira box on Aqueduct's map equals coastal.json", t3.includes(km(B.aqueduct_1km.wet_land_km2)) && t3.includes(B.aqueduct_1km.depth_m.median.toFixed(2)), t3.slice(0, 300));
+  const r = B.deltares_90m.wet_land_km2 / B.aqueduct_1km.wet_land_km2, words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  check(`coast 4: both areas, the agreement, the share over 5 m and the ratio (${r.toFixed(2)}, said in words) from coastal.json`,
+    [km(B.deltares_90m.wet_land_km2), km(B.aqueduct_1km.wet_land_km2), csi("aqueduct_1km", "deltares_90m"), `${(100 * B.deltares_90m.share_over_5m).toFixed(1)}%`, km(B.deltares_1km.wet_land_km2), csi("aqueduct_1km", "deltares_1km"), csi("deltares_1km", "deltares_90m")].every((v) => t4.includes(v))
+    && (r < 3 || r > 10.5 || t4.includes(`about ${words[Math.round(r)]} times as much`)), t4.slice(0, 500));
+  const WL = COASTAL.water_level_check;
+  check("coast 4: the water-level note, with the two marks stated as levels", t4.includes(WL.note) && t4.includes(`${WL.idai_marks_m_amsl.estuary.toFixed(1)} m`) && t4.includes(`${WL.idai_marks_m_amsl.open_coast.toFixed(1)} m`) && t4.includes("levels"));
+  check("coast 5: every limit from coastal.json", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-limits li')].map((l) => l.textContent))"))) === JSON.stringify(COASTAL.limits));
+  check("coast: the depth classes are marked as placeholders", (await ev("document.querySelectorAll('#coast1-key .p, #coast4-key .p').length")) >= 2);
+  const sws = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast4-key .sw')].map((e) => getComputedStyle(e).backgroundColor))"));
+  const tokens = JSON.parse(await ev(`JSON.stringify(${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }))`));
+  check("coast: the Beira key's colours are the five --sea tokens, in order", JSON.stringify(sws.slice(0, tokens.length)) === JSON.stringify(tokens), [sws, tokens]);
+  const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = '../coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.add('rgb(' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2] + ')'); out.push([f, [...seen]]); } return JSON.stringify(out); })()`));
+  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !tokens.includes(c)));
+  check(`coast: all ${COASTAL.images.length} images load, and every colour in them is a --sea token`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
+  if (mapOk) {
+    await ev("document.querySelector('#coast-1 .head').click()"); await settle();
+    check("coast 1: the country sea map is drawn as dots at the whole-country view", (await ev("window.__mozambiqueStory.map().getZoom()")) < 8 && (await ev("window.__mozambiqueStory.map().querySourceFeatures('sea-country-dots').length")) > 0);
+  }
+  // the arrows reach it: from The fields the next arrow, and back with the left key
+  await story(`go(${COAST_I - 1})`); await sleep(200); await ev("document.getElementById('next').click()"); await sleep(300);
+  check("the next arrow steps from The fields to The coast, and writes #coast", (await ev("document.body.dataset.chapter")) === "coast" && (await ev("location.hash")) === "#coast");
+  await key("ArrowRight"); check("the right key steps from The coast to The check", (await ev("document.body.dataset.chapter")) === "check");
+  await key("ArrowLeft"); check("the left key steps back to The coast", (await ev("document.body.dataset.chapter")) === "coast");
 }
 // 5. the people bars change the flood drawn; the map can be reset after the reader moves it
 await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await ev("document.querySelector('#beat-4 .dots').click()"); await sleep(200);
@@ -220,6 +275,18 @@ await send("Emulation.setEmulatedMedia", { features: [] });
 // 11. a chapter can be opened by its address
 await open(`${URL}#places`);
 check("the address #places opens the Places chapter", (await ev("document.body.dataset.chapter")) === "places");
+await open(`${URL}#coast`);
+check("the address #coast opens The coast", (await ev("document.body.dataset.chapter")) === "coast");
 check("no console messages or script errors", messages.length === 0, messages);
+// 12. without coastal.json: the chapter goes, the rest works
+await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true }); await send("Network.setBlockedURLs", { urls: ["*coastal.json"] });
+await send("Page.navigate", { url: "about:blank" }); await sleep(500);
+await open(`${URL}#coast`);
+const CH2 = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter))"));
+check("coastal.json blocked: the story loads with 10 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 10 && !CH2.includes("coast") && (await ev("document.body.dataset.chapter")) === "start", CH2);
+check("coastal.json blocked: every figure is filled, no placeholder from the sea", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0 && !(await ev("document.body.textContent.includes('Sea flood')")));
+const after = messages.filter((m) => !/coastal\.json|ERR_BLOCKED/.test(m));
+check("coastal.json blocked: no console messages or script errors other than the blocked file", after.length === 0, after);
+await send("Network.setBlockedURLs", { urls: [] });
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

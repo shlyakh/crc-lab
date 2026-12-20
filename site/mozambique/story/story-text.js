@@ -83,6 +83,47 @@
       crc: { call: M.crc.call, sdk: M.crc.sdk_version },
     };
   }
+  // the coastal screening, stage M15a (../coastal/coastal.json, written by flood_lab.checks.m15a_coastal): every figure
+  // from that file. The page computes only: areas rounded to whole km², shares, the ratio of the two Beira maps said in
+  // words, and the leading provinces (largest sea-flooded land first). The sea and river maps are compared, never added.
+  const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const timesAsMuch = (r) => (r < 1.25 ? "about as much" : r < 1.75 ? "about one and a half times as much" : r < 2.5 ? "about twice as much"
+    : r < 10.5 ? `about ${NUM[Math.round(r)]} times as much` : `about ${int(Math.round(r))} times as much`);
+  const km = (v) => int(Math.round(v));
+  const pct1 = (x) => `${(100 * x).toFixed(1)}%`;
+  function coastValues(C, L) {
+    const rp = C.return_periods.includes(L.default_period) ? L.default_period : C.beira.return_period;
+    const row = (t) => C.national.find((r) => r.return_period === t);
+    const nat = row(rp), lo = row(C.return_periods[0]), hi = row(C.return_periods.at(-1));
+    const srKey = Object.keys(C).find((k) => /^sea_vs_river_rp\d+$/.test(k)), SR = C[srKey], N = SR.national;
+    const lead = [...C.provinces].sort((a, b) => b.by_period[String(rp)].area_km2 - a.by_period[String(rp)].area_km2).slice(0, 4);
+    const B = C.beira, map = (id) => B.maps.find((m) => m.id === id), A = map("aqueduct_1km"), D1 = map("deltares_1km"), D90 = map("deltares_90m");
+    const csi = (a, b) => B.csi.find((x) => x.pair[0] === a && x.pair[1] === b);
+    const title = (m) => m.title.replace(/^[A-Z]\.\s*/, "");
+    const src = (id) => C.sources.find((x) => x.id === id) || {};
+    const AQ = src("wri-aqueduct-floods-coastal"), DL = src("deltares-global-flood-maps");
+    const WL = C.water_level_check, mk = WL.idai_marks_m_amsl;
+    const short = (m) => title(m).split(",")[0];
+    return {
+      rp: String(rp), land: km(nat.area_km2), people: int(nat.people), buildings: int(nat.buildings), crop: int(nat.cropland_ha),
+      rp_min: String(lo.return_period), land_min: km(lo.area_km2), rp_max: String(hi.return_period), land_max: km(hi.area_km2),
+      lead: list(lead.map((p) => p.province)), lead2: list(lead.slice(0, 2).map((p) => p.province)), lead_share: pct(lead.reduce((a, p) => a + p.by_period[String(rp)].area_km2, 0) / nat.area_km2),
+      disclaimer: C.disclaimer, classes_note: C.depth_classes.note,
+      aq: { title: AQ.title, provider: AQ.provider, licence: AQ.licence, cite: AQ.cite },
+      dl: { title: DL.title, provider: DL.provider, licence: DL.licence, cite: DL.cite },
+      sr: { rp: String(srKey.match(/\d+$/)[0]), both_share: pct(N.both.area_km2 / (N.both.area_km2 + N.sea_only.area_km2)),
+        both_land: km(N.both.area_km2), sea_land: km(N.sea_only.area_km2), river_land: km(N.river_only.area_km2),
+        both_people: int(N.both.people), sea_people: int(N.sea_only.people), river_people: int(N.river_only.people), how: SR.how },
+      beira: { rp: String(B.return_period), a_short: short(A), d_short: short(D90), a_title: title(A), d1_title: title(D1), d90_title: title(D90),
+        a_land: km(A.wet_land_km2), d1_land: km(D1.wet_land_km2), d90_land: km(D90.wet_land_km2), times: timesAsMuch(D90.wet_land_km2 / A.wet_land_km2),
+        a_median: A.depth_m.median.toFixed(2), a_max: A.depth_m.max.toFixed(2),
+        csi_a_d90: csi(A.id, D90.id).csi.toFixed(2), csi_a_d1: csi(A.id, D1.id).csi.toFixed(2), csi_d1_d90: csi(D1.id, D90.id).csi.toFixed(2),
+        both_a_d90: km(csi(A.id, D90.id).both_km2),
+        over5_d90: pct1(D90.share_over_5m), over5_d1: pct1(D1.share_over_5m), over5_a: pct1(A.share_over_5m), how: B.how },
+      wl: { note: WL.note, why: WL.why, estuary: mk.estuary.toFixed(1), open_coast: mk.open_coast.toFixed(1), cite: mk.source.split(/,\s*via\s/)[0] },
+      credits: `sea flood depth, ${esc(AQ.title)}, ${esc(AQ.provider)} (${esc(AQ.licence)}), and ${esc(DL.title)}, ${esc(DL.provider)} (${esc(DL.licence)});`,
+    };
+  }
   const at = (V, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), V);
   const present = (v) => v != null && v !== "" && v !== false;
 
@@ -90,20 +131,23 @@
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
     const textUrl = new URL("story-text.html", story);
-    const [L, M, ledger, html, areas] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
-      get(new URL("areas.json", story)).catch(() => null)]); // without the reference areas the story only loses its comparisons
+    const [L, M, ledger, html, areas, C] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
+      get(new URL("areas.json", story)).catch(() => null), // without the reference areas the story only loses its comparisons
+      get(new URL("../coastal/coastal.json", story)).catch(() => null)]); // without the coastal screening the story loses its chapter "The coast"
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
+    if (!C) for (const s of doc.querySelectorAll('section.chapter[data-chapter="coast"]')) s.remove();
     // links in the words are written relative to the story folder; make them work from any page
     for (const a of doc.querySelectorAll("a[href]")) { const h = a.getAttribute("href"); if (!/^(https?:|#|mailto:)/.test(h)) a.setAttribute("href", new URL(h, textUrl).href); }
     const V = values(M, L);
+    V.coast = C ? coastValues(C, L, M) : null;
     return {
-      L, M, V, ledger, areas, data: data.href, util,
+      L, M, V, C, ledger, areas, data: data.href, util, coast: V.coast,
       chapters: () => [...doc.querySelectorAll("section.chapter")].map((s) => document.importNode(s, true)),
-      fill: (root) => fill(root, { L, M, V, ledger, areas }),
+      fill: (root) => fill(root, { L, M, V, C, ledger, areas }),
     };
   }
 
-  function fill(root, { L, M, V, ledger, areas }) {
+  function fill(root, { L, M, V, C, ledger, areas }) {
     const S = M.story, $ = (id) => root.querySelector(`#${id}`);
     const per = (rp) => M.computed.periods[String(rp)];
     const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: M.satellite.period };
@@ -131,6 +175,7 @@
       const R = S.rice_screen, HS = S.hotspots;
       const AREA = { land: per(RP.default).land_km2, observed: E26 && E26.observed_km2, crop: CROP.total_ha, rice: R.total_ha, chokwe: HS.chokwe.cropland_ha };
       for (const p of HS.places) AREA[`hot${p.rank}`] = p.cropland_ha;
+      if (C) AREA.sea = C.national.find((r) => String(r.return_period) === V.coast.rp).area_km2;
       for (const el of root.querySelectorAll("[data-area]")) {
         const [which, unit] = el.dataset.area.split(":");
         el.textContent = areaPhrase(unit === "ha" ? AREA[which] / 100 : AREA[which], areas);
@@ -190,6 +235,7 @@
     if ($("limits")) $("limits").innerHTML = M.limitations.map((l) => `<li>${esc(l)}</li>`).join("");
     if ($("exposure-caveats")) $("exposure-caveats").insertAdjacentHTML("afterbegin", (M.exposure.caveats || []).map((l) => `<li>${esc(l)}</li>`).join(""));
     if ($("crc-tiles")) $("crc-tiles").innerHTML = tiles([["1", "call to crc-sdk"], [M.versions["crc-sdk (M1)"], "crc-sdk version"], [int(M.crc.matched_pixels), "pixels matched"], [day(M.crc.checked_on), "checked on"]]);
+    if (C) fillCoast(root, C, V.coast, { key, ramp });
     // outside context: each sentence names its ledger entries in data-src (kept in the markup, not shown); a sentence
     // whose entry is missing or not checked "S" is marked, and the smoke test fails on it
     const byId = new Map(ledger.map((e) => [e.id, e]));
@@ -200,6 +246,40 @@
       el.classList.add(ids.every((i) => byId.get(i)?.checked === "S") ? "ctx-src" : "src-unchecked");
     }
     return { used };
+  }
+
+  // the chapter "The coast": keys, tables and lists from coastal.json
+  function fillCoast(root, C, K, { key }) {
+    const $ = (id) => root.querySelector(`#${id}`);
+    const cls = C.legend.classes, n = C.depth_classes.labels.length;
+    const P_ = `<span class="p" title="Placeholder: these depth classes are this study's choice, not from a source">[P]</span>`;
+    // the country map has the four placeholder classes; the Beira maps add the fifth (over 5 m)
+    const seaKey = (k) => [cls.slice(0, k).map((c) => sw(c.token)).join(""), `Sea flood depth: ${esc(k === n ? C.depth_classes.labels[0] : cls[0].label)} to ${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)} ${P_}`];
+    const box = [`<span class="sw box"></span>`, "The Beira box"];
+    key("coast1-key", [seaKey(n)]);
+    key("coast2-key", [[sw("--c0", "faint"), `River flood extent, once in ${esc(K.sr.rp)} years`], seaKey(n)]);
+    key("coast3-key", [seaKey(cls.length), box]);
+    key("coast4-key", [seaKey(cls.length), box]);
+    const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>`
+      + rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+    if ($("coast-periods-table")) $("coast-periods-table").innerHTML = table(["Once in … years", "Land, km²", "People", "Buildings", "Cropland, ha"],
+      C.national.map((r) => [String(r.return_period), km(r.area_km2), int(r.people), int(r.buildings), int(r.cropland_ha)]));
+    if ($("coast-prov-table")) {
+      const rp = K.rp, rows = [...C.provinces].sort((a, b) => b.by_period[rp].area_km2 - a.by_period[rp].area_km2).slice(0, 4);
+      $("coast-prov-table").innerHTML = table(["Province", "Land, km²", "People"], rows.map((p) => [esc(p.province), km(p.by_period[rp].area_km2), int(p.by_period[rp].people)]));
+    }
+    if ($("coast-sr-table")) {
+      const N = C[`sea_vs_river_rp${K.sr.rp}`].national, cat = C[`sea_vs_river_rp${K.sr.rp}`].categories;
+      $("coast-sr-table").innerHTML = table(["Flooded by", "Land, km²", "People"], ["sea_only", "both", "river_only"].map((k) => [esc(upper(cat[k])), km(N[k].area_km2), int(N[k].people)]));
+    }
+    if ($("coast-depths-table")) {
+      const ids = ["aqueduct_1km", "deltares_1km", "deltares_90m"], maps = ids.map((id) => C.beira.maps.find((m) => m.id === id));
+      $("coast-depths-table").innerHTML = table(["Map", "Wet land, km²", "Median depth, m", "99th percentile, m", "Deepest, m", "Over 5 m"],
+        maps.map((m) => [esc(m.title.replace(/^[A-Z]\.\s*/, "")), km(m.wet_land_km2), m.depth_m.median.toFixed(2), m.depth_m.p99.toFixed(2), m.depth_m.max.toFixed(2), pct1(m.share_over_5m)]));
+    }
+    const lis = (id, xs) => { if ($(id)) $(id).innerHTML = xs.map((x) => `<li>${esc(x)}</li>`).join(""); };
+    lis("coast-how", C.how_computed);
+    lis("coast-limits", C.limits);
   }
 
   global.MozStoryText = { load, values, fill, util };

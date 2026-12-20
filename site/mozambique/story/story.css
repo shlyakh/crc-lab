@@ -116,6 +116,7 @@ ul.key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction:
 .sw.faint { opacity: .35; }
 .sw.obs { background: color-mix(in srgb, var(--obs) 27%, transparent); box-shadow: inset 0 0 0 1.5px var(--obs); }
 .sw.edge { background: none; border-top: 2px dashed var(--coverage-edge); height: 0; width: 18px; }
+.sw.box { background: none; border: 1.5px dashed var(--ink); border-radius: 0; }
 .sw.ring { background: none; border: 2px solid var(--ink); border-radius: 50%; }
 .sw.circle { border-radius: 50%; box-shadow: 0 0 0 1.2px #fff inset; opacity: .72; }
 .sw.square { box-shadow: 0 0 0 1px #fff inset; opacity: .78; }
