@@ -40,6 +40,7 @@ HOLDOUT_DIR = "holdout_2026"
 #: module globs below ``src/`` that are tuning code (M8 names its modules to match)
 TUNING_PATTERNS = (
     "flood_lab/mozambique/tuning*.py",
+    "flood_lab/mozambique/sfincs_*.py",
     "flood_lab/mozambique/tune_*.py",
     "flood_lab/checks/m8_*.py",
 )
@@ -54,8 +55,10 @@ HOLDOUT_MODULES = (
     "flood_lab.mozambique.release_2026",
     "flood_lab.page_mozambique",
 )
-#: the one name tuning code may import from this module
-ALLOWED_FROM_HOLDOUT = ("tuning_guard",)
+#: the names tuning code may import from this module: the guard, and the roots as text for the
+#: same guard in a child process (the M8 builder runs in its own environment); naming a root does
+#: not read it
+ALLOWED_FROM_HOLDOUT = ("tuning_guard", "guard_roots")
 _PATH_WORDS = re.compile(
     r"holdout_2026|mozambique/ems\b|chokwe_scores|records/m3\.json|records/m6\.json"
     r"|records/m7\.json"
@@ -88,6 +91,11 @@ def holdout_roots() -> list[Path]:
         paths.DOCS / "reports" / "MZ6-satellite-truth-depth.md",
         paths.DOCS / "reports" / "MZ7-flow-forcing-envelope.md",
     ]
+
+
+def guard_roots() -> list[str]:
+    """The hold-out roots as absolute paths, for a guard in a child process."""
+    return [os.path.abspath(os.fspath(r)) for r in holdout_roots()]
 
 
 def _inside(path: Path, roots: Sequence[Path]) -> bool:

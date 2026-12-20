@@ -1089,7 +1089,7 @@
    ],
    "text": [
     "Each stage writes a record: its inputs with checksums, the software, the parameters with source tags, and each rule with the measured value, the limit and the verdict. The test gallery is generated from the records, and a fail stays visible.",
-    "The gallery holds 46 records: 28 pass, 5 fail, 13 not judged. Depth was compared with Ida's high-water marks and FloodNet sensors (rain) and with Sandy's marks and FEMA's depth grid (coastal)."
+    "The gallery holds 47 records: 29 pass, 5 fail, 13 not judged. Depth was compared with Ida's high-water marks and FloodNet sensors (rain) and with Sandy's marks and FEMA's depth grid (coastal)."
    ],
    "title": "Checks",
    "used": [
