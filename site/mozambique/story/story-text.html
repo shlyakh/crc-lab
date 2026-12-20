@@ -1,0 +1,320 @@
+<!-- story-text.html: the words of the Mozambique river flood story, written once and rendered twice: by the interactive
+     story (../story/index.html with story.js) and by the illustrated article (illustrated/index.html). Read by
+     story-text.js, which fills it from ../data/meta.json and ../data/layers.json (python -m flood_lab.page_mozambique).
+
+     No number is typed here except outside context. Fill-ins:
+       <span data-n="kind:which">   a figure (rp, land, people, population, crop, cellkm), as before
+       <span data-v="path">         a value from the story's values map (story-text.js), set as text
+       <span data-h="path">         generated markup (swatches), set as HTML
+       <a data-href="path">         a link from the data files
+       data-if="path" / data-if-not="path"   kept only when the value is (not) present
+     Outside context: only in a span whose data-src attribute lists ledger ids, each id an entry of sources.json checked "S"
+     (docs/research/mozambique-story-context-checked.md). The smoke test checks every id.
+     Steps: the attributes are those of the interactive page (data-place, data-layer, data-rp, data-hot).
+     No reference lists on the page (owner, 17 Dec 2026): the ledger stays in sources.json and in the data-src
+     attributes; the page ends with one credits line (the attribution the data licences require) and a link to
+     Climate Risk Commons. -->
+
+<section data-part="hero">
+  <p class="eyebrow">A data story · Mozambique river floods</p>
+  <h1 id="hero-title">Where the rivers reach the sea</h1>
+  <p class="hero-lede">Where Mozambique's rivers flood, and who lives and farms on that land.</p>
+  <div class="hero-figure">
+    <span class="big"><span data-n="people:100"></span></span>
+    <span class="what">people live on land that floods once in <span data-n="rp:default"></span> years</span>
+  </div>
+  <p class="hero-note" id="disclaimer"></p>
+</section>
+
+<!-- 1. The project: what the study does, the hazard and what the global maps already show -->
+<div class="scrolly-step" id="beat-0" data-place="country" data-layer="project" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 1 · The project</p>
+    <h2>A study of river floods in Mozambique, in three stages</h2>
+    <p>The study asks where Mozambique's rivers flood, who lives and farms on that land, and what a flood costs. It has three stages:</p>
+    <ol class="stages">
+      <li><b>Built:</b> check the published global river flood maps for the whole country and count the people and cropland on that land (this story).</li>
+      <li><b>Coming:</b> the study's own detailed model of the Limpopo at Chókwè (circled), tested against the floods of <span data-v="events.years"></span>.</li>
+      <li><b>Coming later:</b> the damage a flood does to homes, crops and roads.</li>
+    </ol>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-0b" data-place="country" data-layer="project-extent" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 1 · The project</p>
+    <h2>The hazard is river floods</h2>
+    <p>Faint blue is the land the published global maps say a river flood reaches once in <span data-n="rp:default"></span> years: what we know before a detailed model.</p>
+    <details class="context"><summary>The floods of 2000, 2013 and 2026</summary><div class="ctx">
+      <p><span data-src="A1 A2">The floods of February and March 2000 killed at least 699 people and displaced 544,000 across Mozambique, by government figures.</span>
+      <span data-src="B4">The floods of 2013 killed 113.</span>
+      <span data-src="C6">In the floods of January 2026, about 50 people died and nearly 725,000 were affected, mainly in the south, by the count of the national disaster agency (INGD).</span></p>
+    </div></details>
+    <ul class="key" id="b0b-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b0">
+      <p><b>Map:</b> the JRC global river flood map for a flood that comes once in <span data-n="rp:default"></span> years, drawn faintly, at about 1 km; chapter 4 shows the same map by depth. The circle marks <span data-v="chokwe.name"></span>, the area of the detailed model. A model, not an observation.</p>
+      <p><b>Not shown:</b> floods from the sea.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> follow the faint blue down the rivers to the coast.</p>
+  </div>
+</div>
+
+<div class="scrolly-step" id="beat-0c" data-place="country" data-layer="project-extent" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 1 · The project</p>
+    <h2>The sea floods the coast too</h2>
+    <p><span data-src="G1 G2">Cyclones drive the sea inland in storm surges. Across the country, the World Bank's models put the damage they do to buildings at about US$70 million a year, against about US$500 million for river floods.</span> <span data-src="G3">Around Beira, though, the sea is the largest flood risk.</span> The study's methods work for both: river floods come first, and a coastal stage, from the sea's reach to the damage, is planned after them.</p>
+  </div>
+</div>
+
+<!-- 2. It happened: the observed floods at Chókwè -->
+<div class="scrolly-step" id="beat-1" data-place="chokwe" data-layer="observed" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 2 · Observed floods</p>
+    <h2 id="b1-title">The Limpopo has flooded Chókwè <span data-v="events.count_words"></span> times since <span data-v="events.first_year"></span></h2>
+    <p id="b1-text" data-if="e26">Dark grey is the water a radar satellite saw on <span data-v="e26.day"></span>: <b><span data-v="e26.km2"></span> km²</b> where it imaged the box.
+      <span data-src="C3 C1">The image was taken three days after the river entered the town, while the Massingir dam was still releasing about 14,000 m³/s.</span>
+      <span data-if="events.later">The <span data-v="events.later"></span> floods join this map when their outlines are built.</span></p>
+    <p data-if-not="e26"><span class="p">[P]</span> The satellite outlines appear here once the generator writes them.</p>
+    <div class="chips" id="event-chips" role="group" aria-label="Floods at Chókwè"></div>
+    <ul class="key" id="b1-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b1">
+      <p data-if="e26"><b>Map:</b> observed water, drawn from the satellite outline at about 30 m and not smoothed; observed, not modelled. Sensor: <span data-v="e26.sensors"></span>; image of <span data-v="e26.day"></span><span data-src="C4">, taken at 14:55 UTC</span>. The image covers <span data-v="e26.share"></span> of the Chókwè and Guijá box.</p>
+      <p><b>Not shown:</b> water that had drained before the image was taken. <span data-src="C1">No source we have checked dates the 2026 crest at Chókwè, so the time between the crest and the image is not known.</span> The town and the fields have changed since 2000.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> follow the dashed grey line: water beyond it was not imaged.</p>
+  </div>
+</div>
+
+<!-- 3. Where people live -->
+<div class="scrolly-step" id="beat-2" data-place="country" data-layer="population" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 3 · Who lives where</p>
+    <h2>Many people live along the rivers and the coast</h2>
+    <p><b><span data-n="population"></span></b> people, counted in squares of about 1 km. Darker means more people in the square.</p>
+    <ul class="key" id="b2-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b2">
+      <p><b>Map:</b> people per km² in squares of about 1 km, inside Mozambique's outline only. GHSL 2025 population is modelled, not counted: a census total spread over built-up land, so a square's count is an estimate.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> find the rivers by the lines of people that follow them.</p>
+  </div>
+</div>
+
+<!-- 4. Where the rivers flood -->
+<div class="scrolly-step" id="beat-3" data-place="country" data-layer="depth" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 4 · The model</p>
+    <h2>Where the rivers flood, once in <span data-n="rp:default"></span> years</h2>
+    <p>Blue is where the river flood maps put water in a flood that comes once in <span data-n="rp:default"></span> years on average: <b><span data-n="land:default"></span> km²</b> of land. Darker is deeper.</p>
+    <ul class="key" id="b3-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b3">
+      <p><b>Map:</b> modelled river flood depth in the publisher's <span data-v="depth.classes"></span> classes, and permanent water in grey. Each square is about 1 km and shows the deepest water in it. A model, not an observation.</p>
+      <p>A flood that comes once in <span data-n="rp:default"></span> years on average has a 1 in <span data-n="rp:default"></span> chance of being reached or exceeded in any year.</p>
+      <p><b>Not shown:</b> <span data-v="jrc.caveat0"></span> <span data-v="jrc.caveat1"></span></p>
+    </div></details>
+    <p class="try"><b>Try this:</b> compare the blue lines with the lines of people one step back.</p>
+  </div>
+</div>
+
+<!-- 5. Where the two meet: people in flooded land, at three return periods -->
+<div class="scrolly-step" id="beat-4" data-place="country" data-layer="people" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Where the two meet</p>
+    <h2><span data-n="people:default"></span> people live on land that floods once in <span data-n="rp:default"></span> years</h2>
+    <p>Each circle adds up the people on flooded land in a square about <span data-n="cellkm"></span> km across. A circle's area grows with the number of people in it.</p>
+    <ul class="key" id="b4-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b4">
+      <p><b>Map:</b> people (GHSL 2025, modelled) on flooded land (the JRC map), summed over squares about <span data-n="cellkm"></span> km across; a circle's area grows with its count. Permanent water and the publisher's spurious-depth areas are left out, and so is everything outside Mozambique.</p>
+      <p>Squares under <span data-v="people.min"></span> people are not drawn: once in <span data-n="rp:default"></span> years, <span data-v="people.dropped"></span> people in <span data-v="people.dropped_cells"></span> squares. The headline figure counts these people too.</p>
+      <p><b>Not shown:</b> harm. Screening only: a person on flooded land is not a person harmed.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> scroll on to see the same count for a more frequent and a rarer flood.</p>
+  </div>
+</div>
+<div class="scrolly-step" data-place="country" data-layer="people" data-rp="min">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Where the two meet</p>
+    <p>In a flood that comes once in <span data-n="rp:min"></span> years: <b><span data-n="people:min"></span></b> people on flooded land. Compare the circles with the step before.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-4-bars" data-place="country" data-layer="people" data-rp="max">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Where the two meet</p>
+    <p>Once in <span data-n="rp:max"></span> years: <b><span data-n="people:max"></span></b> people.</p>
+    <div class="bars" id="bars" role="group" aria-label="Pick a return period"></div>
+    <p class="fine">People on flooded land, by return period in years. Bars start at zero.</p>
+    <details class="values"><summary>Read the chart values</summary><div id="bars-table"></div></details>
+    <p class="try"><b>Try this:</b> click a bar to see how many people live where that flood would reach.</p>
+  </div>
+</div>
+
+<!-- 5b. The province tally -->
+<div class="scrolly-step" id="beat-4b" data-place="country" data-layer="provinces" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · By province</p>
+    <h2 id="b4b-title"><span data-v="provinces.count_words"></span> provinces hold <span data-v="provinces.words"></span> of the people on land that floods once in <span data-v="provinces.period"></span> years</h2>
+    <div class="hbars" id="province-bars" role="group" aria-label="People on flooded land by province"></div>
+    <details class="values"><summary>Read the values</summary><div id="province-table"></div></details>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b4b">
+      <p><b>Map:</b> provinces shaded by people on land that floods once in <span data-v="provinces.period"></span> years. <span data-v="provinces.names"></span> hold <span data-v="provinces.people"></span> of Mozambique's <span data-v="provinces.national"></span>.</p>
+      <p><span data-v="provinces.note"></span></p>
+    </div></details>
+    <p class="try"><b>Try this:</b> click a province's bar to outline it on the map.</p>
+  </div>
+</div>
+
+<!-- 6. Places: the hot spots the rule picked, then Chókwè. Two versions: data-places="short" steps
+     show by default (owner, 18 Dec 2026), data-places="long" ones, the first version, with ?places=long (story-text.js, steps()). -->
+<div class="scrolly-step hot" id="beat-5" data-places="long" data-place="hotspot-1" data-layer="hotspot" data-hot="1" data-rp="default">
+  <div class="scrolly-card"><p class="kicker">Chapter 6 · Places</p>
+    <h2 class="hot-title"><span data-v="hot.1.name"></span>: <span data-v="hot.1.people"></span> people on flooded land</h2>
+    <p>The three places in this chapter were picked by the numbers: where the most people live on land the flood map covers, one place per province.</p>
+    <p class="hot-text">Place <span data-v="hot.1.rank"></span> of <span data-v="hot.count"></span>. In this square, about <span data-n="cellkm"></span> km across, <span data-v="hot.1.people"></span> people and <span data-v="hot.1.cropland"></span> ha of cropland lie on land that floods once in <span data-v="hot.period"></span> years. <span data-h="hot.key"></span></p>
+    <div class="places" role="group" aria-label="Jump to a place"></div>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b5">
+      <p><b>How the places were picked:</b> <span data-v="hot.rule"></span></p>
+      <p><b>Map:</b> every 90 m pixel inside the window around each place; about 1 km outside it.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> use the place buttons to jump between the places.</p></div>
+</div>
+<div class="scrolly-step hot" data-places="long" data-place="hotspot-2" data-layer="hotspot" data-hot="2" data-rp="default">
+  <div class="scrolly-card"><p class="kicker">Chapter 6 · Places</p>
+    <h2 class="hot-title"><span data-v="hot.2.name"></span>: <span data-v="hot.2.people"></span> people on flooded land</h2>
+    <p class="hot-text">Place <span data-v="hot.2.rank"></span> of <span data-v="hot.count"></span>. In this square, about <span data-n="cellkm"></span> km across, <span data-v="hot.2.people"></span> people and <span data-v="hot.2.cropland"></span> ha of cropland lie on land that floods once in <span data-v="hot.period"></span> years. <span data-h="hot.key"></span></p>
+    <div class="places" role="group" aria-label="Jump to a place"></div></div>
+</div>
+<div class="scrolly-step hot" data-places="long" data-place="hotspot-3" data-layer="hotspot" data-hot="3" data-rp="default">
+  <div class="scrolly-card"><p class="kicker">Chapter 6 · Places</p>
+    <h2 class="hot-title"><span data-v="hot.3.name"></span>: <span data-v="hot.3.people"></span> people on flooded land</h2>
+    <p class="hot-text">Place <span data-v="hot.3.rank"></span> of <span data-v="hot.count"></span>. In this square, about <span data-n="cellkm"></span> km across, <span data-v="hot.3.people"></span> people and <span data-v="hot.3.cropland"></span> ha of cropland lie on land that floods once in <span data-v="hot.period"></span> years. <span data-h="hot.key"></span></p>
+    <div class="places" role="group" aria-label="Jump to a place"></div></div>
+</div>
+<div class="scrolly-step" id="beat-5-short" data-places="short" data-place="places" data-layer="places" data-rp="default">
+  <div class="scrolly-card"><p class="kicker">Chapter 6 · Places</p>
+    <h2>Three places where many people live on flooded land</h2>
+    <p>They were picked by the numbers: the squares about <span data-n="cellkm"></span> km across with the most people on land that floods once in <span data-v="hot.period"></span> years, one place per province.</p>
+    <ol class="place-list" data-h="hot.list"></ol>
+    <ul class="key" id="b5s-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b5s">
+      <p><b>How the places were picked:</b> <span data-v="hot.rule"></span></p>
+    </div></details>
+    <p class="try"><b>Try this:</b> zoom into a circled place to see the circles of people on flooded land.</p></div>
+</div>
+<div class="scrolly-step hot" id="beat-5-chokwe" data-place="chokwe" data-layer="hotspot" data-hot="chokwe" data-rp="default">
+  <div class="scrolly-card"><p class="kicker">Chapter 6 · Places</p>
+    <h2 class="hot-title"><span data-v="chokwe.name"></span>: <span data-v="chokwe.people"></span> people on flooded land</h2>
+    <p class="hot-text">This place is different: not picked by the numbers, but where the floods of <span data-v="events.years"></span> happened and where the study's own model is being built. The box also holds <span data-v="chokwe.cropland"></span> ha of cropland on land that floods once in <span data-v="hot.period"></span> years. <span data-h="hot.key"></span></p>
+    <details class="context"><summary>Chókwè in 2000, 2013 and 2026</summary><div class="ctx">
+      <p><span data-src="A5">In 2000 the Limpopo burst its banks on 27 February, and all of Chókwè was under water.</span>
+        <span data-src="B1 B2">In January 2013 the river read 9.8 m at Chókwè on the 23rd; the town flooded and its whole population was evacuated to Macia.</span>
+        <span data-src="C2">On 15 January 2026 the national disaster agency ordered the immediate evacuation of Chókwè town and of Caniçado.</span></p>
+      <p><span data-src="C12">In February 2026 the district administrator told the news agency Lusa that 88% of the district had flooded since 15 January, changing the lives of 170,000 people.</span>
+        <span data-src="C11">A preliminary government assessment, reported by UNICEF on 2 February, counted 39,500 people (7,900 households) affected in the district.</span>
+        The two counts are defined differently.
+        <span data-src="E1">The national statistics office (INE) projected 240,560 people for the whole district in 2024.</span>
+        The box on the map is not the district: it also takes in Guijá.</p>
+    </div></details>
+    <div class="places" role="group" aria-label="Jump to a place"></div></div>
+</div>
+
+<!-- 7. The fields -->
+<div class="scrolly-step" id="beat-6" data-place="country" data-layer="crop" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 7 · The fields</p>
+    <h2>The flooded valleys are also the farmed ones</h2>
+    <p>Each square adds up the cropland on flooded land in a square about <span data-n="cellkm"></span> km across: <b><span data-n="crop"></span> ha</b> in all, once in <span data-n="rp:default"></span> years.</p>
+    <ul class="key" id="b6-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6">
+      <p><b>Map:</b> cropland (ESA WorldCover 2021, all crops) on land that floods once in <span data-v="crop.period"></span> years, summed over squares about <span data-n="cellkm"></span> km across. Squares under <span data-v="crop.min_ha"></span> ha are not drawn: <span data-v="crop.dropped_ha"></span> ha in <span data-v="crop.dropped_cells"></span> squares.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> compare the squares with the circles of people two chapters back.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-6-screen" data-place="country" data-layer="screen" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 7 · The fields</p>
+    <p id="b6b-text">Where cropland on flooded land lies under <span data-v="rice.depth_m"></span> m of water or more, the study's rice screen flags it: <b><span data-v="rice.total_ha"></span> ha</b>, <span data-v="rice.share"></span> of the cropland on flooded land. The land-cover map does not separate rice, so the screen marks possible rice fields, not a map of rice.</p>
+    <p><span data-src="D8">A study of rice farming in the south finds that most rice fields of the south and centre lie in two irrigation schemes, Chókwè and Baixo Limpopo.</span>
+      <span data-src="D2">Mozambique also buys rice abroad: about 1.05 million tonnes (milled) in 2026, by a USDA estimate.</span></p>
+    <ul class="key" id="b6b-key"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6b">
+      <p><b>Map:</b> <span data-v="rice.what"></span> The <span data-v="rice.depth_m"></span> m depth is a placeholder of this study, not a sourced value. A screen, not a field map.</p>
+    </div></details>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-6-chokwe" data-place="chokwe" data-layer="screen-chokwe" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 7 · The fields</p>
+    <p><span data-src="D6 D7">The Chókwè irrigation scheme is the largest in the country, with 33,000 ha of land, though only 6,849 ha were irrigated in 2012/13.</span>
+      <span data-src="D7">Rice is its main crop in the hot rainy season, from October to April.</span></p>
+    <p id="b6c-text" data-if="rc">At Chókwè the screen can be checked against a rice map. FAO's map of the irrigation scheme for 2025 has <b><span data-v="rc.fao_rice_ha"></span> ha</b> of rice; the screen flags <b><span data-v="rc.screen_ha"></span> ha</b> there. <span data-v="rc.share_fao_flagged"></span> of FAO's rice lies on pixels the screen flags, and <span data-v="rc.share_screen_on_fao"></span> of what the screen flags lies on FAO's rice.</p>
+    <p data-if-not="rc">At Chókwè, the screen marks possible rice fields under deep water. It has not been checked against a rice map yet.</p>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6c">
+      <p data-if="rc"><b>Map:</b> the rice screen at 90 m in the Chókwè and Guijá box, shaded by the share of each pixel that is cropland.</p>
+      <p data-if="rc"><b>The check:</b> FAO's <span data-v="rc.against"></span>, inside <span data-v="rc.scheme"></span> (<span data-v="rc.scheme_km2"></span> km²), compared with the screen on the same 90 m pixels. <span data-v="rc.share_fao_on_crop"></span> of FAO's rice lies on pixels the land-cover map calls cropland. The years differ: land cover 2021, rice 2025.</p>
+      <p data-if-not="rc"><b>Map:</b> <span data-v="rice.what"></span></p>
+    </div></details>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-6-observed" data-place="chokwe" data-layer="screen-observed" data-rp="default">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 7 · The fields</p>
+    <p id="b6d-text" data-if="e26">On top, the water the satellite saw on <span data-v="e26.day"></span>, where it imaged the scheme.</p>
+    <p><span data-src="F4">Not every flood on a rice field is harm: in Mali, early-season floods help with planting, while floods at flowering cause severe losses.</span> <span data-src="F1 F2">Harm comes when a flood covers the whole plant: most modern high-yielding varieties die within a week, and flash floods often last up to 2 weeks.</span>
+      <span data-src="F3">Deeper water that stays for weeks cuts the yield too, by up to 83%, even when the plant is not covered.</span>
+      The global map gives depth but not how long water stays; that comes from the study's own Chókwè model, later.</p>
+    <p data-if-not="e26"><span class="p">[P]</span></p>
+    <ul class="key" id="b6d-key"></ul>
+  </div>
+</div>
+
+<!-- 8. How good is the map? -->
+<div class="scrolly-step" id="beat-7" data-place="chokwe" data-layer="satellite" data-rp="sat">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Checking the model</p>
+    <h2>The map caught most of the 2026 flood, and drew more water than there was</h2>
+    <div class="chips tabs" id="event-tabs" role="tablist" aria-label="Flood to compare with"></div>
+    <p id="sat-text">Against the published map for a flood that comes once in <b><span data-v="sat.period"></span></b> years, agreement is <b><span data-v="sat.csi"></span></b> on a scale where 1 is perfect.</p>
+    <ul class="key" id="sat-legend"></ul>
+    <p class="try" id="sat-try"><b>Try this:</b> follow the river and compare where the map missed water <span data-h="sat.sw_miss"></span> with where it drew water the satellite saw dry <span data-h="sat.sw_false_alarm"></span>.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="beat-7-scores" data-place="chokwe" data-layer="satellite" data-rp="sat">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Checking the model</p>
+    <ul class="tiles" id="sat-tiles"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b7">
+      <p><b>Map:</b> the published map for a flood that comes once in <span data-v="sat.period"></span> years, scored against the satellite's flood outline of <span data-v="sat.day"></span>, over the part of the box the satellite mapped. Agreement (critical success index) is the share of pixels flooded on both among those flooded on either. The 2026 image is used only to check the map, never to tune it.</p>
+      <p><b>Not shown:</b> water that had drained before the image was taken.</p>
+    </div></details>
+    <a class="btn" href="../">Explore the flood map yourself</a>
+  </div>
+</div>
+
+<!-- 9. Limits, method and the crc-sdk call: plain text after the stage -->
+<section data-part="after">
+  <p class="kicker">Chapter 9 · Limits and method</p>
+  <h2 id="b8-title">Read it as a screen, not a forecast</h2>
+  <ul class="limits" id="limits"></ul>
+  <details class="limits-of" id="exposure-limits"><summary>Limits of the counts of people and cropland</summary><ul id="exposure-caveats">
+    <li>Squares of about <span data-n="cellkm"></span> km under <span data-v="people.min"></span> people, or <span data-v="crop.min_ha"></span> ha of cropland, are not drawn; the totals include those squares.</li>
+    <li>The figures leave out the publisher's spurious-depth areas (M2 variant <span data-v="variant"></span>), and everything outside Mozambique's outline.</li>
+  </ul></details>
+  <h3>One call to Climate Risk Commons</h3>
+  <p id="crc-text">Every flood depth in this story comes from the <span data-v="jrc.short"></span> (<span data-v="jrc.provider"></span>). Climate Risk Commons reads them with the single call below, and a second, independent reader of the published files returned the same depths. Reading the whole country that way is slow, so the maps here are drawn by that reader.</p>
+  <ul class="tiles" id="crc-tiles"></ul>
+  <details class="code" id="crc-code"><summary>Show the code</summary><div id="crc-code-body"><pre><code data-v="crc.call"></code></pre>
+    <p class="fine">The call as it ran, written by the page generator. With crc-sdk <span data-v="crc.sdk"></span> installed, it reads these maps for a box you choose.</p></div></details>
+  <p class="try"><b>Try this:</b> on the <a href="../">flood map</a>, pick a return period and zoom into a valley from this story.</p>
+</section>
+
+<section data-part="end">
+  <p class="credits" id="credits">Data: river flood depth, JRC global river flood maps <span data-v="jrc.version"></span>, European Commission Joint Research Centre and Copernicus Emergency Management Service (ODbL 1.0 / CC BY 4.0);
+    observed flood outline, Copernicus Emergency Management Service rapid mapping (© European Union);
+    population, GHSL, European Commission Joint Research Centre (CC BY 4.0);
+    cropland, ESA WorldCover 2021 (© ESA WorldCover project, CC BY 4.0);
+    rice check, FAO WaPOR;
+    province outlines, OCHA COD-AB (CC BY-IGO).
+    Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap.
+    Scroll method after StanAlt/interactivedatastory (MIT).</p>
+  <p class="crc-close">Built on Climate Risk Commons: <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk on GitHub ↗</a></p>
+</section>

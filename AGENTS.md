@@ -59,7 +59,19 @@ crc-lab holds separate projects. Each has its own package and page; `tests/test_
 packages apart (`crc_lab` may import `lab_common` and, since Stage R, `crc_event_loss`; `crc_data_explorer` may import `lab_common` only; `data_source_check` imports
 none of them).
 
-- **Texas hail risk**: package `src/crc_lab/`, page `site/hail/`, check `just site-hail`.
+- **Texas hail and wind risk** (name since 2026-12-18, decision P-a2 of `docs/plan-solar-page.md`; earlier "Texas solar
+  storm risk"): one project since Stage J, with three parts: Results `site/solar/`, Map and evidence `site/hail/` (tabs Risk
+  and Hail evidence) and Methods (`site/hail/#tab=methods`), plus a Story (`site/solar/story/`, Stage T, 2026-12-18, draft):
+  a scrolling story that teaches a reader to use the three parts; its figures are in `site/solar/data/story.json` (same
+  generator); its only outside context is chapter 8 ("Past storms", reported and not modelled, and "Other asset types"),
+  from the ledger `site/solar/story/sources.json` (entries checked [S]);
+  checks `tools/smoke-solar-story.mjs` and `just solar-checks`; report `docs/reports/14-solar-story.md`. The results page: `site/solar/` (`index.html`, `solar.js`, `solar.css`, `data/results.json`). Data from
+  `python -m crc_lab.page_solar` (in `just regen`), which reads only the committed `docs/reports/*.data.json` and
+  `site/data/assets/plants.json`; checked by `python -m crc_lab.page_solar --check` (in `just site-hail` and
+  `tools/ci.sh`), `tests/test_page_solar.py` and `tools/smoke-solar.mjs`. Same package as the map and evidence page. Renaming it touches `TITLE` in the generator, its `PROJECTS` entry in
+  `site/shared/site-header.js` and its card in `site/index.html`.
+- **Map and evidence** of Texas hail and wind risk (until 2026-12-18 the project "Texas hail risk"): package
+  `src/crc_lab/`, page `site/hail/`, check `just site-hail`.
 - **Texas CRC data explorer**: the map side of the validation project. Package `src/crc_data_explorer/`,
   page `site/validation/explore/`, check `just site-explorer`.
 - **Shared**: `src/lab_common/` (version pins, Texas boundary and cells, atomic JSON writer, the
@@ -125,7 +137,10 @@ none of them).
   3. The statements that set a parameter are checked at their sources in a `docs/research/<topic>-checked.md` note
      before use. Until then each one is a lead.
   Do not replace this with a long web search of your own. Skills that write interactive stories or blogs
-  (`.claude/skills/scrolly-data-story/`) do no research at all: a story tells only what the project built.
+  (`.claude/skills/scrolly-data-story/`) do no research themselves. A story's own figures come from the project's
+  data files. Its outside context (history, places, background) comes only from a Claude Research report, checked
+  at the source, with one fact per entry in the story's ledger (`sources.json`). A sentence with no checked ledger
+  entry is not published.
 - Pin `crc-sdk` and `crc-framework`; record versions in every output. Log upstream changes in `CHANGELOG-upstream.md`.
   Released versions only, one release at a time: `just upstream-check` lists what is newer than the pins,
   `just upstream-bump <package> <version>` moves one (`tools/upstream.py`), `just release-check` gives the first
@@ -158,6 +173,8 @@ none of them).
 - `src/crc_lab/curves/` — `annual_maxima.py` (C1), `fit.py` (C2 pooling, C3 `from_table`, cards, `for_assets`
   checks), `sensitivity.py`, `build.py` (`python -m crc_lab.curves.build [--sensitivity] [--verify]`)
 - `src/crc_lab/assets/` — `solar.py` (USPVDB asset table), `value.py` (NREL ATB cost, `reference/`),
+  `osm_outlines.py` (OpenStreetMap outlines for plants USPVDB lacks, display only; `--fetch` once, committed in
+  `reference/osm_solar_outlines.geojson` with a card; ODbL, report 15),
   `exposure.py` (hail at the asset by local report density), `real_estate.py` (Fort Bend comparison),
   `build.py` (`python -m crc_lab.assets.build [--sensitivity]`)
 - `src/crc_lab/radar/` — `mrms.py` (MRMS hail size grid), `swdi.py` (NEXRAD hail signatures 1995 on), `analysis.py`,
@@ -188,6 +205,11 @@ none of them).
 - `site/citywide/` — "NYC citywide flood": the city map (neighbourhood layers, buildings and flood maps at street
   zoom); data from `python -m flood_lab.page_citywide` (`just flood-citywide-page`, needs a built release),
   smoke test `tools/smoke-citywide.mjs`. The my-building page stays at `site/flood/mine/` and belongs to this project
+- `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
+  band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
+  `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,
+  `story.js`, `story.css`; engine `site/shared/scrolly/`), data `site/solar/data/story.json` from the same generator,
+  smoke test `tools/smoke-solar-story.mjs`
 - `site/flood/analyse/` — the flood project's Analyse page (pick an asset, enter a value, read loss and break-even);
   data from `python -m flood_lab.page_analyse` (`just flood-analyse`), smoke test `tools/smoke-analyse.mjs`
 - `src/crc_lab/risk_layer.py` — the Risk tab's data files (plants with measures and class breaks: v1 radar loss first

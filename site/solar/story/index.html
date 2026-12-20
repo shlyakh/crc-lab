@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to read Texas hail and wind risk: a story (draft)</title>
+<meta name="description" content="Draft. A short scrolling story on what hail and wind cost Texas solar plants, and how to read the answer in the project's Results, Map and evidence, and Methods.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="../../shared/scrolly/scrolly.css">
+<link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="../../shared/site-header.css">
+</head>
+<body>
+<!-- Texas hail and wind risk, the story (plan Stage T, docs/plan-solar-page.md). Every figure comes from
+     ../data/story.json, written by python -m crc_lab.page_solar from the committed report data files, plants.json and
+     curves.json; none is typed here. The words are in story-text.html, filled by story.js. The page computes only
+     layout: bar lengths, circle sizes, the projection of the title card's dots and chart axes.
+     Scroll engine: ../../shared/scrolly/ (framework-free; method after StanAlt/interactivedatastory, MIT). -->
+<header class="top" data-project="solar">
+  <div class="top-right"><span class="draft-badge">Draft</span></div>
+</header>
+<script src="../../shared/site-header.js"></script>
+<div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text" id="hero-text">
+    <noscript><p>This story needs JavaScript. <a href="../">Read the Results page instead</a>.</p></noscript>
+    <a class="scroll-cue" href="#ch1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>Scroll to start</a>
+  </div>
+  <figure class="hero-map">
+    <svg id="hero-dots" role="img" aria-label="The solar plants of Texas as dots, sized by replacement value"></svg>
+    <figcaption class="hero-cap" id="hero-cap"></figcaption>
+  </figure>
+</section>
+
+<section class="scrolly" aria-label="The story, told over a map and charts">
+  <div class="scrolly-stage" id="stage">
+    <div id="map" role="img" aria-label="Map of the solar plants of Texas; it changes with the story"></div>
+    <div class="chart-stage" id="chart" aria-live="polite"><div class="chart-box" id="chart-box"></div></div>
+    <p class="stage-chip" id="stage-chip" aria-live="polite"></p>
+    <p class="stage-msg" id="stage-msg" role="status"></p>
+  </div>
+  <!-- The steps come from story-text.html (data-stage and data-view set the stage). -->
+  <div class="scrolly-steps"></div>
+</section>
+
+<section class="after" id="after" aria-labelledby="after-title"></section>
+
+<footer class="end" id="end"></footer>
+
+<script src="../../shared/scrolly/scrolly.js"></script>
+<script src="../../shared/scrolly/maplibre-stage.js"></script>
+<script src="story.js"></script>
+</body>
+</html>

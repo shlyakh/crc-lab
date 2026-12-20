@@ -34,6 +34,7 @@ regen:
     uv run --extra flood python -m flood_lab.page_about
     uv run --extra flood python -m flood_lab.page_analyse
     uv run --extra flood python -m flood_lab.page_mozambique
+    uv run python -m crc_lab.page_solar
     uv run python -m data_source_check.build
     uv run python -m data_source_check.validation_tier --report-only
 
@@ -298,6 +299,7 @@ site: site-hail site-explorer site-validation site-flood
 # Texas hail risk: page files and the layers of origin crc-lab
 site-hail:
     uv run python -m crc_lab.check_site
+    uv run python -m crc_lab.page_solar --check
 
 # Texas CRC data explorer (under the validation project): page files and the layers of origin crc-sdk
 site-explorer:
@@ -379,12 +381,37 @@ mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     set -u
     root="{{url}}"; root="${root%/}/"
     fail=0
-    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/index.html site/mozambique/mozambique.js || fail=1
+    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/story/illustrated/index.html site/mozambique/story/illustrated/illustrated.js site/mozambique/index.html site/mozambique/mozambique.js || fail=1
     QA_IGNORE=openfreemap node .claude/skills/scrolly-data-story/scripts/qa-scrolly.mjs "{{out}}/qa-scrolly" "${root}mozambique/story/" --figures "#bars" || fail=1
+    QA_IGNORE=openfreemap node .claude/skills/scrolly-data-story/scripts/qa-scrolly.mjs "{{out}}/qa-scrolly-solid" "${root}mozambique/story/?cards=solid" || fail=1
+    QA_IGNORE=openfreemap node .claude/skills/scrolly-data-story/scripts/qa-scrolly.mjs "{{out}}/qa-illustrated" "${root}mozambique/story/illustrated/" --stages "#article" --steps "figure.still" --cards "img, .clip" --card-max 0.95 || fail=1
     node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/" || fail=1
     node tools/smoke-mozambique-story.mjs "{{out}}/smoke-story" "${root}mozambique/story/" || fail=1
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi
     echo "mozambique-checks: all passed; read the screenshots in {{out}}"
+
+# Copy linter, scroll QA at 1440, 390 and 320 px and both smoke tests; url is a served site root (`just serve`) or the live site.
+# Texas hail and wind risk: checks of the results page and the story; screenshots go to `out`
+solar-checks url="http://127.0.0.1:8000/" out="/tmp/solar-checks":
+    #!/usr/bin/env bash
+    set -u
+    root="{{url}}"; root="${root%/}/"
+    fail=0
+    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/solar/story/index.html site/solar/story/story.js site/solar/story/story-text.html || fail=1
+    QA_IGNORE=openfreemap node .claude/skills/scrolly-data-story/scripts/qa-scrolly.mjs "{{out}}/qa-scrolly" "${root}solar/story/" --figures "#chart-box" || fail=1
+    node tools/smoke-solar.mjs "{{out}}/smoke-solar" "${root}solar/" || fail=1
+    node tools/smoke-solar-story.mjs "{{out}}/smoke-story" "${root}solar/story/" || fail=1
+    if [ "$fail" -ne 0 ]; then echo "solar-checks: a check failed (see above)"; exit 1; fi
+    echo "solar-checks: all passed; read the screenshots in {{out}}"
+
+# Mozambique river flood: stills of the story for its illustrated article, one calm map per chapter (site/mozambique/story/illustrated/media/),
+# captured from the served story (`just serve` in another shell) with capture-stills.mjs; commit the media it writes
+mozambique-illustrated url="http://127.0.0.1:8000/":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    root="{{url}}"; root="${root%/}/"
+    node .claude/skills/scrolly-data-story/scripts/capture-stills.mjs tools/mozambique-illustrated-capture.json --url "${root}mozambique/story/?still=1"
+    du -ch site/mozambique/story/illustrated/media/* | tail -1
 
 # Flood citywide W5: open the workshop notebook locally with the engine (Jupyter Lab, repo environment)
 flood-nyc-notebook:

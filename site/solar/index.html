@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results: hail and wind at Texas solar plants (draft)</title>
+<meta name="description" content="Draft. What hail and thunderstorm wind cost the utility-scale solar plants of Texas, and which measures pay to reduce it: a regional screening built on radar hail, station gusts and tornado tracks.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="solar.css">
+<link rel="stylesheet" href="../shared/site-header.css">
+</head>
+<body>
+<!-- Every number on this page comes from data/results.json (python -m crc_lab.page_solar), which reads the
+     committed report data files; none is typed here. The project's name is in that file ("title") and in
+     PROJECTS of ../shared/site-header.js. -->
+<header class="top" data-project="solar">
+  <div class="top-right"><span class="asof" id="asof"></span><span class="draft-badge" id="draft-badge">Draft</span></div>
+</header>
+<script src="../shared/site-header.js"></script>
+<p class="draft-note" id="draft-note">Draft, not yet reviewed. Regional screening, not site engineering: figures are for a portfolio of plants, and inputs marked [P] are placeholders.</p>
+<main>
+  <nav class="jump" aria-label="On this page">
+    <a href="#answer">The answer</a><a href="#where">Where the loss falls</a><a href="#measures">What pays</a><a href="#done">What was done</a><a href="#stand">Where we stand</a><a href="#next">What could come next</a>
+  </nav>
+
+  <section id="answer" aria-labelledby="question">
+    <div class="answer-grid">
+      <div class="answer-main">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h1 id="question"></h1>
+        <p class="headline" id="headline"></p>
+        <p class="explain" id="explain"></p>
+        <p class="cta"><a id="cta-map" href="../hail/">See the plants on the map and the evidence →</a></p>
+        <p class="cta-story"><a id="cta-story" href="story/">New to the project? A short story shows how to read it →</a></p>
+      </div>
+      <div class="answer-figs" id="figs" aria-label="The answer in three figures"></div>
+    </div>
+  </section>
+
+  <section id="where" aria-labelledby="where-title">
+    <div class="sec-head"><h2 id="where-title">Where the loss falls</h2><a class="how" id="how-where" href="#">How computed ↗</a></div>
+    <div class="regions" id="regions"></div>
+    <div class="legend" id="legend"></div>
+    <div class="bands" id="bands" role="list" aria-label="Expected loss a year by band of longitude"></div>
+    <p class="caption" id="cap-bands"></p>
+    <p class="caption" id="lost-revenue"></p>
+  </section>
+
+  <section id="measures" aria-labelledby="measures-title">
+    <div class="sec-head"><h2 id="measures-title">What pays to reduce it</h2><a class="how" id="how-measures" href="#">How computed ↗</a></div>
+    <p class="caption" id="cap-measures"></p>
+    <div class="scroll"><table class="data" id="measures-table"></table></div>
+    <details class="more" id="variants"><summary>Variants, bounds and other combinations</summary><div class="scroll"><table class="data" id="variants-table"></table></div></details>
+    <p class="caption" id="not-valued"></p>
+  </section>
+
+  <section id="done" aria-labelledby="done-title">
+    <div class="sec-head"><h2 id="done-title">What was done</h2></div>
+    <p class="caption" id="cap-done"></p>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <section id="stand" aria-labelledby="stand-title">
+    <div class="sec-head"><h2 id="stand-title">Where we stand</h2><a class="how" id="how-stand" href="../hail/#tab=methods">Methods ↗</a></div>
+    <div class="grid2">
+      <div><h3>Built on sources or measured</h3><ul class="inputs" id="solid"></ul></div>
+      <div><h3>Placeholders still in</h3><ul class="inputs" id="placeholder"></ul></div>
+    </div>
+  </section>
+
+  <section id="next" aria-labelledby="next-title">
+    <div class="sec-head"><h2 id="next-title">What could come next</h2></div>
+    <ol class="next" id="next-list"></ol>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+<script type="module" src="solar.js"></script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+{
+ "generated_by": "python -m crc_lab.page_solar",
+ "title": "Texas hail and wind risk",
+ "question": "What do hail and wind cost Texas solar plants, and what pays to reduce it?",
+ "answer": "About $1,652.6 M a year for the 250 plants (3.7% of their $45.2 B value), 91% of it from hail. Four measures together would avoid 89% of it; the two with a sourced cost (M2 and M4) cost less than their break-even over 15 years.",
+ "label": "regional screening",
+ "draft": true,
+ "data_as_of": "2026-12-18",
+ "built": {
+  "r7w": "2026-12-13T22:14:02+00:00",
+  "r8n": "2026-12-16T11:19:57+00:00",
+  "r8t": "2026-12-16T15:01:43+00:00",
+  "r9": "2026-12-15T22:48:31+00:00",
+  "r10": "2026-12-15T22:51:31+00:00",
+  "r11": "2026-12-16T12:25:51+00:00",
+  "r12": "2026-12-16T12:26:43+00:00",
+  "r13": "2026-12-18T12:21:03+00:00",
+  "r13_night": "2026-12-17T00:00:06+00:00",
+  "plants": "2026-12-18T12:21:53+00:00"
+ },
+ "versions": {
+  "crc-sdk": "1.2.0",
+  "crc-framework": "1.2.0"
+ },
+ "versions_in_reports": {
+  "crc-framework": "1.2.0",
+  "crc-sdk": "1.2.0"
+ },
+ "inputs": [
+  "docs/reports/7w-censored-years.data.json",
+  "docs/reports/8-radar-hail-north.data.json",
+  "docs/reports/8-radar-hail-texas.data.json",
+  "docs/reports/9-joint-hail-wind.data.json",
+  "docs/reports/10-hail-damage-v1.data.json",
+  "docs/reports/11-components.data.json",
+  "docs/reports/12-measures.data.json",
+  "docs/reports/13-statewide.data.json",
+  "site/data/assets/plants.json"
+ ],
+ "portfolio": {
+  "plants": 250,
+  "mw": 34779,
+  "value_usd": 45231916128,
+  "area": "whole of Texas 25.8-36.5 N 93.5-106.65 W"
+ },
+ "lead": [
+  {
+   "id": "v1",
+   "label": "Hail: expected loss a year",
+   "value": 1511792187.9373899,
+   "note": "3.3% of the plants' value; hail damage curve v1",
+   "ranges": [
+    {
+     "label": "hail damage curve v0, same radar events",
+     "value": 812538081.6991767
+    },
+    {
+     "label": "night mix (27.4% of hail events at night)",
+     "value": 1385168885.3140388,
+     "tag": "[I]"
+    },
+    {
+     "label": "lower bound, all hail at night",
+     "value": 1049182271.3239304,
+     "tag": "[I]"
+    }
+   ],
+   "how": {
+    "label": "How computed",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#2-hail-loss-statewide-v0-and-the-v1-cases-s3"
+   }
+  },
+  {
+   "id": "composite",
+   "label": "Hail, wind and tornado",
+   "value": 1652624857.1784987,
+   "note": "3.7% of value; the wind and tornado parts rest on placeholder curves",
+   "tag": "[P]",
+   "ranges": [
+    {
+     "label": "night mix (27.4% of hail events at night)",
+     "value": 1528647836.8070378,
+     "tag": "[I]"
+    },
+    {
+     "label": "lower bound, all hail at night",
+     "value": 1199682958.9038446,
+     "tag": "[I]"
+    }
+   ],
+   "how": {
+    "label": "How computed",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#4-composite-stage-ca-statewide"
+   }
+  },
+  {
+   "id": "avoided",
+   "label": "Avoided by four measures",
+   "value": 1466702509.247107,
+   "note": "88.7% of the loss of hail, wind and tornado; M1 to M4 computed together, not summed",
+   "ranges": [
+    {
+     "label": "night mix (27.4% of hail events at night)",
+     "value": 1347932947.2341244,
+     "tag": "[I]"
+    },
+    {
+     "label": "lower bound, all hail at night",
+     "value": 1032785717.939924,
+     "tag": "[I]"
+    }
+   ],
+   "how": {
+    "label": "How computed",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#5-measures-stage-m-statewide"
+   }
+  }
+ ],
+ "reference": {
+  "what": "hail, expected loss a year statewide (v1)",
+  "id": "v1",
+  "value": 1511792187.9373899
+ },
+ "bands": [
+  {
+   "band": "B1",
+   "region": "North study area",
+   "lon": [
+    -103.1,
+    -99.0
+   ],
+   "lat": [
+    31.0,
+    36.5
+   ],
+   "edges_tag": "[P]",
+   "plants": 59,
+   "value_usd": 15106004400.0,
+   "eal_usd": 678490587.1329659,
+   "v1_hail_usd": 602076498.403988,
+   "by_hazard": {
+    "hail": 595399983.3421688,
+    "wind": 78735192.92877896,
+    "tornado": 4355410.862018237
+   },
+   "share_of_value": 0.044915291242266946
+  },
+  {
+   "band": "B2",
+   "region": "North study area",
+   "lon": [
+    -99.0,
+    -96.0
+   ],
+   "lat": [
+    31.0,
+    36.5
+   ],
+   "edges_tag": "[P]",
+   "plants": 66,
+   "value_usd": 9671354328.0,
+   "eal_usd": 446459382.47260237,
+   "v1_hail_usd": 419757652.2637977,
+   "by_hazard": {
+    "hail": 416254236.65413374,
+    "wind": 24692956.014796954,
+    "tornado": 5512189.803671598
+   },
+   "share_of_value": 0.04616306748063572
+  },
+  {
+   "band": "B3",
+   "region": "North study area",
+   "lon": [
+    -96.0,
+    -93.5
+   ],
+   "lat": [
+    31.0,
+    36.5
+   ],
+   "edges_tag": "[P]",
+   "plants": 21,
+   "value_usd": 5480429784.0,
+   "eal_usd": 154556448.08739394,
+   "v1_hail_usd": 143406785.96928006,
+   "by_hazard": {
+    "hail": 142930944.69446787,
+    "wind": 5510264.129503866,
+    "tornado": 6115239.26342224
+   },
+   "share_of_value": 0.02820151962143886
+  },
+  {
+   "band": "W",
+   "region": "Rest of Texas",
+   "lon": [
+    -106.65,
+    -104.0
+   ],
+   "lat": [
+    29.0,
+    32.0
+   ],
+   "edges_tag": "[P]",
+   "plants": 11,
+   "value_usd": 873976320.0,
+   "eal_usd": 12216031.131298611,
+   "v1_hail_usd": 9705670.482013354,
+   "by_hazard": {
+    "hail": 9696703.244207073,
+    "wind": 2444926.137307219,
+    "tornado": 74401.74978432
+   },
+   "share_of_value": 0.013977531028871138
+  },
+  {
+   "band": "S1",
+   "region": "Rest of Texas",
+   "lon": [
+    -104.0,
+    -99.0
+   ],
+   "lat": [
+    25.8,
+    32.0
+   ],
+   "edges_tag": "[P]",
+   "plants": 20,
+   "value_usd": 4155939480.0,
+   "eal_usd": 133949165.7738108,
+   "v1_hail_usd": 124485424.12766995,
+   "by_hazard": {
+    "hail": 123731372.3511831,
+    "wind": 9868289.049757967,
+    "tornado": 349504.37286973285
+   },
+   "share_of_value": 0.03223077872486507
+  },
+  {
+   "band": "S2",
+   "region": "Rest of Texas",
+   "lon": [
+    -99.0,
+    -97.0
+   ],
+   "lat": [
+    25.8,
+    31.0
+   ],
+   "edges_tag": "[P]",
+   "plants": 46,
+   "value_usd": 3834831216.0,
+   "eal_usd": 116194256.53656135,
+   "v1_hail_usd": 109847015.33152628,
+   "by_hazard": {
+    "hail": 109112206.5718579,
+    "wind": 6427860.387779511,
+    "tornado": 654189.5769239283
+   },
+   "share_of_value": 0.030299705512922204
+  },
+  {
+   "band": "S3",
+   "region": "Rest of Texas",
+   "lon": [
+    -97.0,
+    -93.5
+   ],
+   "lat": [
+    25.8,
+    31.0
+   ],
+   "edges_tag": "[P]",
+   "plants": 27,
+   "value_usd": 6109380600.0,
+   "eal_usd": 110758986.04386544,
+   "v1_hail_usd": 102513141.35911456,
+   "by_hazard": {
+    "hail": 102314858.34782287,
+    "wind": 6686167.524670308,
+    "tornado": 1757960.1713722507
+   },
+   "share_of_value": 0.01812933148147055
+  }
+ ],
+ "where_how": {
+  "label": "How computed",
+  "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#4-composite-stage-ca-statewide"
+ },
+ "regions": {
+  "north": {
+   "label": "North study area",
+   "plants": 146,
+   "value_usd": 30257788512.0,
+   "eal_usd": 1279506417.6929622,
+   "share_of_value": 0.04228684516006581,
+   "v1_hail_usd": 1165240936.637066,
+   "by_hazard": {
+    "hail": 1154585164.6907704,
+    "wind": 108938413.0730798,
+    "tornado": 15982839.929112077
+   }
+  },
+  "rest": {
+   "label": "Rest of Texas",
+   "plants": 104,
+   "value_usd": 14974127616.0,
+   "eal_usd": 373118439.4855362,
+   "share_of_value": 0.02491754104505264,
+   "v1_hail_usd": 346551251.30032414,
+   "by_hazard": {
+    "hail": 344855140.5150709,
+    "wind": 25427243.099515006,
+    "tornado": 2836055.8709502323
+   }
+  }
+ },
+ "hazards": [
+  {
+   "id": "hail",
+   "label": "Hail",
+   "eal_usd": 1499440305.2058415,
+   "share": 0.9073083335838317,
+   "tag": null,
+   "note": "radar event set, damage curve v1"
+  },
+  {
+   "id": "wind",
+   "label": "Thunderstorm wind",
+   "eal_usd": 134365656.1725948,
+   "share": 0.08130439015784575,
+   "tag": "[P]",
+   "note": "thunderstorm gusts only; no hurricane wind"
+  },
+  {
+   "id": "tornado",
+   "label": "Tornado",
+   "eal_usd": 18818895.800062306,
+   "share": 0.011387276258322485,
+   "tag": "[P]",
+   "note": "tracks of the EF era crossing the plant"
+  }
+ ],
+ "lost_revenue": {
+  "eal_usd": 23575144.802832615,
+  "north": {
+   "eal_usd": 18421649.371082105,
+   "low_usd": 9210824.685541052,
+   "high_usd": 27632474.056623157
+  },
+  "days_factors": [
+   0.5,
+   1.5
+  ],
+  "days_tag": "[P]",
+  "price_usd_per_mwh": 23,
+  "price_tag": "[S]",
+  "how": {
+   "label": "How computed",
+   "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/11-components.md"
+  }
+ },
+ "measures": {
+  "rate": "7% (FEMA)",
+  "rate_tag": "[S]",
+  "lives": [
+   15,
+   20,
+   30
+  ],
+  "lives_tag": "[P]",
+  "annuity_factors": {
+   "15": 9.10791400510915,
+   "20": 10.594014245516165,
+   "30": 12.409041183505861
+  },
+  "unit": "US cents per W AC",
+  "rows": [
+   {
+    "id": "M1",
+    "label": "Stow with the wind behind it",
+    "kind": "single",
+    "main": true,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "control rule: the single-axis tracker stows on the east or west face, whichever has the wind behind it (direction 'sheltered_side'); fixed plants unchanged",
+    "tag": "[D] M-a; the direction model [P]",
+    "avoided_eal_usd": 696773794.6062137,
+    "share_of_base": 0.42161643132719484,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 645834489.0127572,
+    "break_even_c_per_w_ac": {
+     "15": 18.672688119292125,
+     "20": 21.71943255358948,
+     "30": 25.44052960415273
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M1 bound",
+    "label": "M1 upper bound: every stow face fully away from the wind",
+    "kind": "bound",
+    "main": false,
+    "applies": "all",
+    "plants_applicable": 250,
+    "what": "report 10's case 'away' (VDE advice): every face, fixed plants included, turned fully away from the wind; not reachable by a single-axis tracker",
+    "tag": "[D] M-a (upper bound)",
+    "avoided_eal_usd": 815044615.6228948,
+    "share_of_base": 0.4931818688812463,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 748869378.9753132,
+    "break_even_c_per_w_ac": {
+     "15": 21.344486495855424,
+     "20": 24.827177098232813,
+     "30": 29.080710667588317
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M2",
+    "label": "Steeper hail stow 60° to 75° (new build)",
+    "kind": "single",
+    "main": true,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "tracker hail-stow tilt 75° instead of 60°; new build only (no retrofit cost found)",
+    "tag": "[D] M-b",
+    "avoided_eal_usd": 348812922.39802754,
+    "share_of_base": 0.21106600259755898,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 320333452.62616104,
+    "break_even_c_per_w_ac": {
+     "15": 9.347761012737621,
+     "20": 10.872996086378418,
+     "30": 12.735819784372401
+    },
+    "costs": [
+     {
+      "low": 2.21,
+      "high": 3.6180000000000003,
+      "tag": "[S]",
+      "source": "FLEX foundation cost by tracker max tilt: 4.8 c/W at 60°, 6.5-7.5 c/W at 75° (preliminary engineering modelling), so +1.7 to +2.7 c/W against 60° (run 4 claims 71-72, §4c)"
+     },
+     {
+      "low": 2.6,
+      "high": 2.68,
+      "tag": "[L]",
+      "source": "FM forum, about $5M at 250 MW for 75-78° tracker capability, about 2 c/W; 'directional rather than market benchmarks' (run 4 claim 69, §4c)"
+     }
+    ],
+    "pays": true
+   },
+   {
+    "id": "M3",
+    "label": "More reliable stow: vendor alert",
+    "kind": "single",
+    "main": true,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "stow trigger: the vendor's hail alert instead of NWS warnings (report 10 case)",
+    "tag": "[S] vendor (Xweather validation, run 3 #92)",
+    "avoided_eal_usd": 249764564.88631064,
+    "share_of_base": 0.15113203931394925,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 233325249.3014224,
+    "break_even_c_per_w_ac": {
+     "15": 6.693385801066962,
+     "20": 7.785517571582434,
+     "30": 9.119376842594368
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M3 p0.95",
+    "label": "More reliable stow: stow chance 0.95",
+    "kind": "variant",
+    "main": false,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "trackers reach stow with probability 0.95 (backup power, alerts, sensors together)",
+    "tag": "[P] plan M",
+    "avoided_eal_usd": 256110315.5984195,
+    "share_of_base": 0.1549718403943607,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 239245728.6666407,
+    "break_even_c_per_w_ac": {
+     "15": 6.863444182778853,
+     "20": 7.9833236682819155,
+     "30": 9.351072207864554
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M4",
+    "label": "Thicker glass at repowering: 3.2/2.0 glass-glass",
+    "kind": "single",
+    "main": true,
+    "applies": "glass_glass_2.0",
+    "plants_applicable": 171,
+    "what": "plants with 2.0/2.0 glass-glass modules get 3.2/2.0 glass-glass (energy x1.7 of 3.2 mm backsheet) at repowering; fixed and trackers",
+    "tag": "[S] preliminary (pv_hail_v1.json); [D] M-b, V-b",
+    "avoided_eal_usd": 1261672925.740446,
+    "share_of_base": 0.7634357672039866,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 1176074704.3512805,
+    "break_even_c_per_w_ac": {
+     "15": 38.433549428970444,
+     "20": 44.70459096647818,
+     "30": 52.36363644022866
+    },
+    "costs": [
+     {
+      "low": 1.3,
+      "high": 2.68,
+      "tag": "[L]",
+      "source": "DuraMAT via PV Tech: +$0.01 to 0.02/W, 1-2% of installed cost, for more hail-resistant modules (run 4 claim 70, §4c)"
+     }
+    ],
+    "pays": true
+   },
+   {
+    "id": "M4 4.0",
+    "label": "Thicker glass at repowering: 4.0 mm (sensitivity)",
+    "kind": "sensitivity",
+    "main": false,
+    "applies": "glass_glass_2.0",
+    "plants_applicable": 171,
+    "what": "as M4 with 4.0 mm glass (energy x3 [P], range 2-5); a sensitivity only (decision V-b)",
+    "tag": "[P]; [D] V-b",
+    "avoided_eal_usd": 1377058220.220306,
+    "share_of_base": 0.833255178414378,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 1272834791.4072702,
+    "break_even_c_per_w_ac": {
+     "15": 41.94845913995233,
+     "20": 48.79301379622348,
+     "30": 57.15251118535819
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M5",
+    "label": "Keep the hail-first rule (against wind first)",
+    "kind": "single",
+    "main": true,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "value of the rule = loss with wind first (the tracker leaves hail stow at a 37.3 mph gust) minus loss with hail first",
+    "tag": "[D] J-c",
+    "avoided_eal_usd": 459834769.79926765,
+    "share_of_base": 0.21767742395017498,
+    "base_eal_usd": 2112459626.977766,
+    "night_mix_usd": 429960680.6189067,
+    "break_even_c_per_w_ac": {
+     "15": 12.323011154173566,
+     "20": 14.333705351383019,
+     "30": 16.789437497012173
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M1+M2",
+    "label": "M1 + M2",
+    "kind": "combination",
+    "main": false,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "computed on the same events, not summed",
+    "tag": "as the parts",
+    "avoided_eal_usd": 860844209.2029958,
+    "share_of_base": 0.5208951114729703,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 787685148.322557,
+    "break_even_c_per_w_ac": {
+     "15": 23.069575179460767,
+     "20": 26.833741288303326,
+     "30": 31.43105087809649
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M1+M3",
+    "label": "M1 + M3 (vendor alert)",
+    "kind": "combination",
+    "main": false,
+    "applies": "trackers",
+    "plants_applicable": 217,
+    "what": "computed on the same events, not summed",
+    "tag": "as the parts",
+    "avoided_eal_usd": 1115160625.3248215,
+    "share_of_base": 0.6747814668773155,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 1034134269.4014974,
+    "break_even_c_per_w_ac": {
+     "15": 29.884945043568194,
+     "20": 34.76114655237514,
+     "30": 40.716624421840145
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M2+M4",
+    "label": "M2 + M4",
+    "kind": "combination",
+    "main": false,
+    "applies": "trackers or glass_glass_2.0",
+    "plants_applicable": 227,
+    "what": "computed on the same events, not summed",
+    "tag": "as the parts",
+    "avoided_eal_usd": 1320938503.7963858,
+    "share_of_base": 0.799297250104058,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 1225966897.531879,
+    "break_even_c_per_w_ac": {
+     "15": 34.75629071137626,
+     "20": 40.42732932162864,
+     "30": 47.35356993724729
+    },
+    "costs": [],
+    "pays": null
+   },
+   {
+    "id": "M1+M2+M3+M4",
+    "label": "M1 + M2 + M3 (vendor alert) + M4",
+    "kind": "combination",
+    "main": true,
+    "applies": "trackers or glass_glass_2.0",
+    "plants_applicable": 227,
+    "what": "computed on the same events, not summed",
+    "tag": "as the parts",
+    "avoided_eal_usd": 1466702509.247107,
+    "share_of_base": 0.8874987586421675,
+    "base_eal_usd": 1652624857.1784987,
+    "night_mix_usd": 1347932947.2341244,
+    "break_even_c_per_w_ac": {
+     "15": 38.59160638590583,
+     "20": 44.88843741610836,
+     "30": 52.57898051208205
+    },
+    "costs": [],
+    "pays": null
+   }
+  ],
+  "not_valued": [
+   {
+    "id": "M6",
+    "label": "Wind dampers",
+    "reason": "decision M-d [D]: no source gives their effect on a fragility, and the wind curves are placeholders [P]"
+   },
+   {
+    "id": "M7",
+    "label": "Spare module stock",
+    "reason": "decision M-e [D]: left out of the first pass; it would shorten days out (CA.3) by a placeholder number of days, and no price was found (run 4 §4c)"
+   }
+  ],
+  "how": {
+   "label": "How computed",
+   "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#5-measures-stage-m-statewide"
+  }
+ },
+ "timeline": [
+  {
+   "stage": "R",
+   "name": "Radar hail",
+   "result": "A radar hail event set of 10,000 simulated years for the 146 plants of the northern study area: $621.9 M a year with hail curve v0, against $68.8 M from storm reports as reported and $271.6 M corrected for reporting bias.",
+   "report": {
+    "title": "Report 8",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/8-radar-hail-north.md"
+   },
+   "built": "2026-12-16T11:19:57+00:00"
+  },
+  {
+   "stage": "W, T",
+   "name": "Thunderstorm wind and tornado",
+   "result": "Gust curves from 113 weather stations (2,711 station-years); a tornado crosses a plant in 5,170 of 1,460,000 simulated plant-years.",
+   "report": {
+    "title": "Report 7w",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/7w-wind-tornado.md"
+   },
+   "built": "2026-12-13T22:14:02+00:00"
+  },
+  {
+   "stage": "J",
+   "name": "Hail and wind together",
+   "result": "In 44.9% of 3,801 radar hail events near a gust station the gust reached 37.3 mph, enough to take a tracker out of hail stow under a wind-first rule; in 2.5% it reached 67 mph.",
+   "report": {
+    "title": "Report 9",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/9-joint-hail-wind.md"
+   },
+   "built": "2026-12-15T22:48:31+00:00"
+  },
+  {
+   "stage": "V",
+   "name": "Hail damage curve v1",
+   "result": "Northern study area: $1,165.2 M a year with v1 against $621.9 M with v0 (1.87×); the v1 cases run from $528.3 M to $1,647.4 M.",
+   "report": {
+    "title": "Report 10",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/10-hail-damage-v1.md"
+   },
+   "built": "2026-12-15T22:51:31+00:00"
+  },
+  {
+   "stage": "CA",
+   "name": "A plant as components",
+   "result": "Northern study area: $1,279.5 M a year, of which hail $1,154.6 M, thunderstorm wind $108.9 M [P], tornado $16.0 M [P]; lost revenue $18.4 M a year on its own line.",
+   "report": {
+    "title": "Report 11",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/11-components.md"
+   },
+   "built": "2026-12-16T12:25:51+00:00"
+  },
+  {
+   "stage": "M",
+   "name": "Measures",
+   "result": "Northern study area: the largest single measure, M4 (thicker glass at repowering: 3.2/2.0 glass-glass), avoids $968.3 M a year; break-even 52.86 c/W AC at 7% over 20 years.",
+   "report": {
+    "title": "Report 12",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/12-measures.md"
+   },
+   "built": "2026-12-16T12:26:43+00:00"
+  },
+  {
+   "stage": "S",
+   "name": "Statewide",
+   "result": "250 plants worth $45.2 B: hail $1,511.8 M a year (rest of Texas $346.6 M); hail, wind and tornado $1,652.6 M.",
+   "report": {
+    "title": "Report 13",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md"
+   },
+   "built": "2026-12-18T12:21:03+00:00"
+  },
+  {
+   "stage": "R13",
+   "name": "Hail at night",
+   "result": "Night share 0.274: hail $1,385.2 M a year as the mix (lower bound $1,049.2 M); the measures keep their order. The main case stays daytime.",
+   "report": {
+    "title": "Report 13 §8",
+    "href": "https://github.com/shlyakh/crc-lab/blob/main/docs/reports/13-statewide.md#8-sensitivity-the-night-conversion-r13-added-after-the-review-of-2026-12-16-reviewed-and-accepted-by-yuri-on-2026-12-18"
+   },
+   "built": "2026-12-17T00:00:06+00:00"
+  }
+ ],
+ "standing": {
+  "solid": [
+   {
+    "what": "Radar hail event set",
+    "value": "10,000 simulated years from 243,178 radar hail swaths",
+    "tag": "[I]",
+    "source": "MRMS, MYRORSS and GridRad-Severe radar; frequency from the MRMS years only (report 8)"
+   },
+   {
+    "what": "Lightning check of radar hail",
+    "value": "two lightning sources agree on 99.96% of 48,085 radar pixels",
+    "tag": "[S]",
+    "source": "NLDN and GOES GLM (report 8 §2b)"
+   },
+   {
+    "what": "Hail test energy of a module",
+    "value": "25 mm ice ball at 23 m/s",
+    "tag": "[S]",
+    "source": "IEC 61215-2 MQT 17: 25 mm ice ball at 23.0 m/s, about 2.0 J (run 5 #48)"
+   },
+   {
+    "what": "Module glass strength",
+    "value": "hail stress tests of current modules",
+    "tag": "[S]",
+    "source": "Kiwa PVEL 2023-2026 Hail Stress Sequence, the v0 table"
+   },
+   {
+    "what": "Angled impacts",
+    "value": "the elastic model underestimates by 69% at 75°",
+    "tag": "[S]",
+    "source": "kWh/GroundWork SRA 2025: the elastic cos^2 model 'underestimates the energy delivered to a sensor ... under angled impacts by up to 69% at 75°' (run 2 #43, run 5 #74); a lab sensor, not a module"
+   },
+   {
+    "what": "Discount rate",
+    "value": "7% (FEMA)",
+    "tag": "[S]",
+    "source": "FEMA's required discount rate since 2025-04-08 (flood lab facts file fema-bca; benefit_cost.py)"
+   },
+   {
+    "what": "Plant output and price",
+    "value": "capacity factor 0.25, $23/MWh",
+    "tag": "[S]",
+    "source": "ERCOT standalone solar value $23/MWh (2025), run 4 claim 40; no hub average until sourced (CA-c [D])"
+   }
+  ],
+  "placeholder": [
+   {
+    "what": "Wind damage curves",
+    "value": "one curve for trackers, one for fixed tilt",
+    "tag": "[P]",
+    "source": "plan CA.2, decision CA-b [D]; curves [P] (requirements-wind-impact-v0.md)"
+   },
+   {
+    "what": "Tornado damage",
+    "value": "one damage ratio per EF class",
+    "tag": "[P]",
+    "source": "plan CA.2; run 5 §4a keeps r(EF) [P]; share 1 of the footprint as crc_lab.wind.indicative"
+   },
+   {
+    "what": "Hazards independent",
+    "value": "hail, wind and tornado drawn independently",
+    "tag": "[P]",
+    "source": "plan CA.2"
+   },
+   {
+    "what": "Band edges",
+    "value": "7 bands of longitude",
+    "tag": "[P]",
+    "source": "edges read off the radar hail profile (report 8 §5, report 13 §1)"
+   },
+   {
+    "what": "Stow tilt",
+    "value": "60°",
+    "tag": "[P]",
+    "source": "as v0; 52° at Fort Bend [S], 50-75° maximum tilt (VDE) [S] run 2 #46"
+   },
+   {
+    "what": "Stow direction",
+    "value": "uniform: the face's direction to the wind unknown",
+    "tag": "[P]",
+    "source": "the face's direction relative to the wind is unknown (Fort Bend stow direction unknown, run 2); VDE asks for 'away from the wind' where possible"
+   },
+   {
+    "what": "Time needed to stow",
+    "value": "10 min (range 5 to 18)",
+    "tag": "[P]",
+    "source": "rotation 2 to 15+ min (VDE, Nextracker ≤2 min) plus about 3 min polling and signalling (one site, Johnson County) [S] run 3 #88, #98, #100; the value inside the range is [P]"
+   },
+   {
+    "what": "Trackers that reach stow",
+    "value": "0.98",
+    "tag": "[P]",
+    "source": "share of modules that reach stow once commanded; evidence: Johnson County 6 of 6 by controller status, Fort Bend 3 plants with one motor fault leaving about 40 modules unstowed [S] run 3 #100-#103; no rate published"
+   },
+   {
+    "what": "Stow alert",
+    "value": "NWS warnings",
+    "tag": "[P]",
+    "source": "VDE tier 1 is NWS watches and warnings (run 3 #91); every plant can have it"
+   },
+   {
+    "what": "Module share of plant value",
+    "value": "0.4",
+    "tag": "[P]",
+    "source": "as v0"
+   },
+   {
+    "what": "Days out after damage",
+    "value": "tiers by damage ratio",
+    "tag": "[P]",
+    "source": "plan CA.3 sensitivity"
+   },
+   {
+    "what": "Lives of the measures",
+    "value": "15 / 20 / 30 years",
+    "tag": "[P]",
+    "source": "plan M: break-even over 15, 20 and 30 years; the main life of 20 years for the headline is a proposal"
+   }
+  ]
+ },
+ "next": [
+  {
+   "what": "Wind and tornado damage curves",
+   "why": "They are placeholders [P] and carry $153.2 M of the $1,652.6 M a year (9.3%). A research run comes first, as it did for hail."
+  },
+  {
+   "what": "Hurricane wind for coastal plants",
+   "why": "The gust curves hold thunderstorm gusts only, so the wind loss of coastal plants leaves out tropical cyclones."
+  },
+  {
+   "what": "A size conversion for the south",
+   "why": "One radar-to-size conversion, fitted in the north, is used statewide. Southern reports run smaller: the median ratio of reported to radar size is 0.888 in the south against 1.028 in the north."
+  },
+  {
+   "what": "Band edges and stow inputs",
+   "why": "Placeholders [P] that move the answer: with every stow face turned away from the wind, the hail loss of the northern study area falls from $1,165.2 M to $528.3 M a year."
+  },
+  {
+   "what": "A page for one plant",
+   "why": "Pick a plant and read its loss by component and hazard, its hail curve and each measure's break-even."
+  },
+  {
+   "what": "Map pages on a phone",
+   "why": "The map and evidence page is built for a desktop screen."
+  }
+ ],
+ "tags": {
+  "[S]": "read at the source (research checks named in 'source')",
+  "[L]": "literature review, not opened",
+  "[I]": "inferred or arithmetic",
+  "[P]": "placeholder or proposal: no source",
+  "[D]": "a decision taken by the study's owner and recorded in the plan"
+ },
+ "links": {
+  "map": "../hail/",
+  "methods": "../hail/#tab=methods",
+  "algorithms": "https://github.com/shlyakh/crc-lab/blob/main/docs/algorithms.md",
+  "plan": "https://github.com/shlyakh/crc-lab/blob/main/docs/implementation-plan-hail-wind-v2.md",
+  "status": "https://github.com/shlyakh/crc-lab/blob/main/docs/briefs/status-2026-12-18.md"
+ }
+}

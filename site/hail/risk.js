@@ -161,7 +161,7 @@ function renderLegend() {
   const range = (i) => (i === 0 ? `< ${fmtBreak(m.breaks[0])}` : i === n ? `≥ ${fmtBreak(m.breaks[n - 1])}` : `${fmtBreak(m.breaks[i - 1])} – ${fmtBreak(m.breaks[i])}`);
   const rows = counts.map((c, i) => `<div class="row"><span class="dot" style="background:var(${classVar(i, n)})"></span><span class="num">${range(i)}</span><span class="n num">${c}</span></div>`).join("");
   const sizes = [50, 200, 600].map((mw) => `<span><i style="width:${2 * radiusPx(mw)}px;height:${2 * radiusPx(mw)}px"></i>${mw}</span>`).join("");
-  const sel = S.selected && S.detail ? `<div class="sep"></div><div class="row"><span class="ring"></span>Report circle of the selected plant</div><div class="row"><span class="dot" style="background:var(--report)"></span>Hail report, sized by hail size</div><div class="row"><span class="dot" style="background:var(--c2);opacity:.5;border-radius:1px"></span>Array outline (USPVDB)</div>` : "";
+  const sel = S.selected && S.detail ? `<div class="sep"></div><div class="row"><span class="ring"></span>Report circle of the selected plant</div><div class="row"><span class="dot" style="background:var(--report)"></span>Hail report, sized by hail size</div>${outlineLegend(S.detail[S.selected])}` : "";
   const v = S.data.v1;
   const period = m.source === "radar_events"
     ? `Radar event set, ${fmtInt(v.synthetic_years)} synthetic years, by band; ${esc(v.label)}. Damage curve v1 (main case) with placeholder inputs; v0 on the same events is the comparison.`
@@ -211,6 +211,19 @@ export async function select(id, { fly = false, duration = 700 } = {}) {
   }
 }
 
+// Array outline: USPVDB, or for plants USPVDB lacks, OpenStreetMap (display only; ODbL needs the attribution where it is shown)
+const OSM_COPYRIGHT = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+function outlineLegend(d) {
+  if (!d?.outline_source) return "";
+  const src = d.outline_source === "OpenStreetMap" ? `OpenStreetMap, ${OSM_COPYRIGHT}` : esc(d.outline_source);
+  return `<div class="row"><span class="dot" style="background:var(--c2);opacity:.5;border-radius:1px"></span><span>Array outline (${src})</span></div>`;
+}
+function osmNote(d) {
+  if (d?.outline_source !== "OpenStreetMap") return "";
+  const o = d.outline_osm, shared = o.shared_with.length ? `; one outline for this plant and ${esc(o.shared_with.join(", "))}` : "";
+  return `<p class="osm-note" title="${esc(o.licence)}">Outline ${OSM_COPYRIGHT} (ODbL), shown only: USPVDB has no polygon, and the area used for the loss is estimated from capacity${shared}.</p>`;
+}
+
 function renderDetail() {
   const p = S.selected ? byId(S.selected) : null;
   $("risk-empty").classList.toggle("hidden", !!p); $("risk-detail").classList.toggle("hidden", !p);
@@ -239,7 +252,7 @@ function renderDetail() {
   $("risk-detail").innerHTML = `
     <div class="d-head"><button class="d-close" title="Clear selection (Esc)" aria-label="Clear selection">×</button>
       <h2>${esc(p.name)}</h2><p>${esc(p.county)} County · ${p.lat.toFixed(3)}° N ${Math.abs(p.lon).toFixed(3)}° W</p>
-      <p>${fmtMW(p.mw)} MW AC · online ${p.year ?? "–"} · ${esc(p.mount)} · ${glass}</p>${p.thin_film ? '<p><span class="pill ph" style="margin-left:0">thin-film modules</span> no breakage table for them; the glass rule above is a stand-in</p>' : ""}</div>
+      <p>${fmtMW(p.mw)} MW AC · online ${p.year ?? "–"} · ${esc(p.mount)} · ${glass}</p>${osmNote(d)}${p.thin_film ? '<p><span class="pill ph" style="margin-left:0">thin-film modules</span> no breakage table for them; the glass rule above is a stand-in</p>' : ""}</div>
     <table class="kv">
       <tr><th>Replacement value</th><td class="big">${fmtUSD(p.value)}</td></tr>
       <tr><th>Expected hail loss ${screening}</th><td class="mute">per year</td></tr>

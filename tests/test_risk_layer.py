@@ -55,7 +55,16 @@ def test_committed_plant_files_agree() -> None:
     for p in plants:
         d = detail[p["id"]]
         assert d["circle"]["reports"] == len(d["reports"]) == p["reports"]
-        assert bool(d["outline"]) == p["polygon"]
+        # the outline on the map: USPVDB where there is a polygon (p["polygon"] still means USPVDB),
+        # else OpenStreetMap (display only, report 15), else none
+        assert bool(d["outline"]) == (d["outline_source"] is not None)
+        assert p["polygon"] == (d["outline_source"] == "USPVDB")
+        if d["outline_source"] == "OpenStreetMap":
+            assert d["more"]["polygon"] == risk_layer.OSM_POLYGON_TEXT
+            assert d["outline_osm"]["licence"].startswith("ODbL 1.0")
+            assert d["outline_osm"]["attribution"] == "© OpenStreetMap contributors"
+        else:
+            assert "outline_osm" not in d
         assert set(d["hail_days"]) == {"reports", "reports_corrected", "mrms", "signatures"}
         assert d["more"]["hail_size_largest_mm"] == max(r[2] for r in d["reports"])
         assert len(d["curve"]["d_mm"]) == len(d["curve"]["damage_ratio"])
@@ -246,3 +255,102 @@ def test_regional_rate_is_reports_over_reporting_weighted_area() -> None:
             detail[p["id"]]["region"]["rate_per_100km2_year"]
         )
     assert all(len(rates) == 1 for rates in by_region.values())  # one rate per region
+
+
+# The commit before the OpenStreetMap outlines (report 15). Their arrival changed no figure: every
+# value of plants.json and every field of plants_detail.json other than the outline, its source
+# and the polygon text are as they were. When the figures change on purpose, move this baseline.
+OSM_BASELINE = "e7b50e3"
+
+
+def _git_json(path: str) -> object:
+    import os
+    import subprocess
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # pre-push hook
+    try:
+        shown = subprocess.run(
+            ["git", "show", f"{OSM_BASELINE}:{path}"],
+            cwd=SITE.parents[2],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip(f"git or commit {OSM_BASELINE} not available (shallow clone?)")
+    return json.loads(shown.stdout)
+
+
+def test_osm_outlines_changed_no_figure() -> None:
+    before = _git_json("site/data/assets/plants.json")
+    after = json.loads((SITE / "plants.json").read_text())
+    assert isinstance(before, dict)
+    for d in (before, after):
+        d.pop("built_at")
+    assert after == before
+    detail_before = _git_json("site/data/assets/plants_detail.json")
+    detail_after = json.loads((SITE / "plants_detail.json").read_text())
+    assert isinstance(detail_before, dict) and set(detail_before) == set(detail_after)
+    display = {"outline", "outline_source", "outline_osm"}
+
+    def strip(d: dict) -> dict:
+        more = {k: v for k, v in d["more"].items() if k != "polygon"}
+        return {k: v for k, v in d.items() if k not in display} | {"more": more}
+
+    for asset_id, now in detail_after.items():
+        was = detail_before[asset_id]
+        assert strip(now) == strip(was), asset_id
+        if now["outline_source"] == "USPVDB":
+            assert now["outline"] == was["outline"] and now["more"] == was["more"]
+
+
+def test_osm_reference_file_and_card_agree() -> None:
+    from crc_lab.assets import osm_outlines
+
+    collection = json.loads(osm_outlines.REFERENCE.read_text())
+    card = json.loads(osm_outlines.CARD.read_text())
+    plants = {p["id"]: p for p in json.loads((SITE / "plants.json").read_text())["plants"]}
+    props = [f["properties"] for f in collection["features"]]
+    assert collection["licence"] == card["licence"] and "ODbL 1.0" in card["licence"]
+    assert card["attribution"] == "© OpenStreetMap contributors" and card["fetched_at"]
+    assert all(not plants[p["asset_id"]]["polygon"] for p in props)  # only where USPVDB has none
+    assert card["coverage"]["plants_with_osm_outline"] == len(props)
+    drawn = [p for p in props if p["drawn"]]
+    assert card["coverage"]["plants_drawn"] == len(drawn)
+    assert all(
+        p["drawn"] == (p["offset_from_eia_point_km"] <= osm_outlines.MAX_OFFSET_KM) for p in props
+    )
+    assert all(p["osm"] and all(e["type"] in ("way", "relation") for e in p["osm"]) for p in props)
+    detail = json.loads((SITE / "plants_detail.json").read_text())
+    assert {k for k, d in detail.items() if d["outline_source"] == "OpenStreetMap"} == {
+        p["asset_id"] for p in drawn
+    }
+
+
+def test_osm_relation_assembles_outer_and_inner_rings() -> None:
+    from crc_lab.assets import osm_outlines
+
+    def way(role: str, coords: list[tuple[float, float]]) -> dict[str, object]:
+        return {"type": "way", "role": role, "geometry": [{"lon": x, "lat": y} for x, y in coords]}
+
+    relation = {
+        "type": "relation",
+        "members": [
+            # an outer ring split over two ways, an inner ring, and a second outer ring
+            way("outer", [(0, 0), (1, 0), (1, 1)]),
+            way("outer", [(1, 1), (0, 1), (0, 0)]),
+            way("inner", [(0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6), (0.4, 0.4)]),
+            way("outer", [(2, 0), (3, 0), (3, 1), (2, 0)]),
+        ],
+    }
+    shape = osm_outlines.polygons_only(osm_outlines.element_geometry(relation))
+    assert shape.geom_type == "MultiPolygon" and shape.is_valid
+    assert shape.area == pytest.approx(1 - 0.04 + 0.5)
+    closed = {
+        "type": "way",
+        "geometry": [{"lon": x, "lat": y} for x, y in [(0, 0), (1, 0), (0, 1), (0, 0)]],
+    }
+    assert osm_outlines.element_geometry(closed).area == pytest.approx(0.5)
+    assert osm_outlines.element_geometry(closed | {"geometry": closed["geometry"][:3]}) is None
+    assert osm_outlines.eia_ids("68592;68593; 68594") == ["68592", "68593", "68594"]

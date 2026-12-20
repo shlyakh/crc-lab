@@ -6,7 +6,15 @@
 // Projects and their pages are listed once, here. Paths are from the site root; links are written relative to the page.
 (() => {
   const PROJECTS = [
-    { id: "hail", name: "Texas hail risk", href: "hail/", pages: [] },
+    {
+      id: "solar", name: "Texas hail and wind risk", href: "solar/",
+      pages: [
+        { name: "Results", href: "solar/" },
+        { name: "Story", href: "solar/story/" },
+        { name: "Map and evidence", href: "hail/" },
+        { name: "Methods", href: "hail/#tab=methods" },
+      ],
+    },
     {
       id: "validation", name: "Source validation", href: "validation/",
       pages: [
@@ -37,7 +45,7 @@
     },
     {
       id: "mozambique", name: "Mozambique river flood", href: "mozambique/",
-      pages: [{ name: "Flood map", href: "mozambique/" }, { name: "Story", href: "mozambique/story/" }],
+      pages: [{ name: "Flood map", href: "mozambique/" }, { name: "Interactive story", href: "mozambique/story/" }, { name: "Illustrated story", href: "mozambique/story/illustrated/" }],
     },
   ];
 
@@ -50,6 +58,8 @@
   const hereSegs = segs(here.slice(root.length));
   const rel = (target) => {
     if (/^https?:/.test(target)) return target;
+    const at = target.search(/[#?]/); // a fragment or query is kept as it is, after the path
+    if (at >= 0) return rel(target.slice(0, at)) + target.slice(at);
     const t = segs(target);
     let i = 0;
     while (i < t.length && i < hereSegs.length && t[i] === hereSegs[i]) i++;

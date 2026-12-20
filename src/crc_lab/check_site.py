@@ -30,7 +30,7 @@ def main(site: Path = Path("site")) -> int:
     video = json.loads((site / "layers.json").read_text()).get("demo", {}).get("video")
     if video and not (site / video).exists():
         missing.append(video)
-    return report("Texas hail risk", site, missing + layers, count)
+    return report("Texas hail and wind risk: map and evidence", site, missing + layers, count)
 
 
 if __name__ == "__main__":

@@ -186,6 +186,7 @@ Rules:
 - 9,600 m³/s is the main spillway's capacity at a reservoir level of about 127 m (AIM, no source named), not the dam's capacity. 22,000 m³/s is DNGRH's estimate of the combined flow below the Elefantes confluence (about 15,000 from Massingir plus the Limpopo's own flow), never a release.
 - Plausibility checks at Chókwè, not boundary conditions: combined flow below 22,000 m³/s (DNGRH via INGD, 15 Jan) and above 11,000 m³/s (TVM, 16 Jan, a lead); peak water level of almost 10 m, and about 8.5 m on 21 Jan (DNGRH, 21 Jan). If GloFAS gives a main-stem flow far below 7,000 to 12,000 m³/s on 15 to 16 Jan, check GloFAS before the release case.
 - Flow is not calibrated on a stage-discharge relation near 10 m: overbank flow and dike breaches make water level a weak guide to flow at that height.
+- Further reported values from the context report (`docs/research/deep-research/mozambique-story-context-2026-12-17.md`), checked at source in `docs/research/mozambique-story-context-checked.md`: the 2000 peak flow at Chókwè is uncertain (9,214 m³/s in Dgedge 2022 is contradicted within the paper; other sources give 12,973 and an estimate of 19,967 m³/s); a 5-year flood at E-35 of 3,639 m³/s; 9.8 m at Chókwè on 23 January 2013; a staff gauge reading only to 10 m at the Macarretane weir; 13 m in Chókwè district in 2000 (a thesis citing WMO 2012); in 2026 the Xai-Xai dike ruptured and breaches were reported in the Chókwè irrigation scheme, none placed in the town's river dike. For the M10 impact check in Chókwè district: 88% flooded (2,258 km²); 170,000 affected (district administrator) against 39,500 (UNICEF); INE projection of 240,560 people for 2024. How each is used is in the plan, M7 step 9, M8 step 7 and M10 step 8.
 - DNGRH alert levels are reference values: Chókwè 5.00 m, Combomune 4.50 m, Xai-Xai 4.30 m ([DNGRH bulletin 56, 2017](https://university.open.ac.uk/technology/mozambique/sites/www.open.ac.uk.technology.mozambique/files/files/BHN_056_25%2001%202017.pdf)).
 - Every extract from a moving source (GloFAS, GRRR) is pinned by version and date.
 
@@ -322,7 +323,8 @@ Rules:
 | Scan-statistics test for a flood-rich period at Chókwè | M10 | 3 | Could |
 | ML transfer: pretrained satellite segmentation on 2026 scenes; thresholding inundation baseline; emulator trained on M8 runs, graph-network first | M12 | 50 to 55 | Later |
 | Multi-site event set by conditional exceedance on reanalysis flow; pooled reforecasts for the tail; AEP and OEP curves; optional Oasis-format export | M13 | 60 to 70 | Later |
-| Climate storylines with stated disagreement between projections | M14 | 15 to 25 | Later |
+| Climate storylines with stated disagreement between projections | M14 | 15 to 25 | Later; steps in the plan, not started |
+| Coastal flooding and its damage at Beira and the Púnguè and Búzi mouths, then Quelimane (research checked 18 Dec 2026: smaller than river floods nationally, the largest flood risk around Beira) | M15 | not sized | Later; steps in the plan, after M10 |
 | Probabilistic dike breach with fragility functions | after M9 | not sized | Later; needs geotechnical data |
 
 ## 14. Evidence used to set these requirements

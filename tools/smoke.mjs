@@ -417,6 +417,11 @@ check("deep link opens the data explorer on the linked source", d.tab === "crc" 
 await open(`${HAIL}#tab=risk&plant=${other.id}&measure=p2in&basis=1`); await sleep(1500); d = await data();
 check("deep link restores plant, measure and basis", d.selected === other.id && d.measure === "p2in" && d.basis === "1", d);
 await shot("n4-deep-link");
+// OpenStreetMap outline (report 15, display only): Hornet Solar has no USPVDB polygon; its outline comes from OSM with the attribution
+await open(`${HAIL}#tab=risk&plant=eia-65463`); await sleep(2500);
+{ const o = JSON.parse(await ev("JSON.stringify((() => { const l = __risk.overlay._props.layers.find((x) => x.id === 'sel-outline'); return { sel: document.body.dataset.selected, rings: l ? l.props.data.length : 0, src: __risk.detail?.['eia-65463']?.outline_source, panel: document.getElementById('risk-detail').innerText, legend: document.getElementById('risk-legend').innerText }; })())"));
+  check("Hornet Solar draws its OpenStreetMap outline with the attribution", o.sel === "eia-65463" && o.rings > 0 && o.src === "OpenStreetMap" && /© OpenStreetMap contributors/.test(o.panel) && /area used for the loss is estimated from capacity/.test(o.panel) && /Array outline \(OpenStreetMap/.test(o.legend), { ...o, panel: o.panel.slice(0, 300) });
+  await shot("r-osm-outline"); }
 
 // ---------- third basis (bias-corrected per region), thin-film flag, EIA wording ----------
 await open(HAIL); await sleep(500);
@@ -437,7 +442,7 @@ await open(HAIL); await sleep(500);
 { const g = JSON.parse(await ev("JSON.stringify((() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const top = r('.top'), nav = r('.tabs'), pane = r('#tab-risk'), tab = r('.tab:not(.hidden)'); return { topB: top.bottom, navT: nav.top, navB: nav.bottom, tabT: tab.top, paneT: pane.top, paneB: pane.bottom, h: innerHeight, inTop: !!document.querySelector('.top .tab') }; })())"));
   check("tabs sit in their own row under the project links, and the pane fills the rest", !g.inTop && Math.abs(g.navT - g.topB) < 1 && g.tabT >= g.topB && Math.abs(g.paneT - g.navB) < 1 && Math.abs(g.paneB - g.h) < 1, g); }
 check("opens on the hail project with its three tabs", (await data()).project === "hail" && (await ev("[...document.querySelectorAll('.tab:not(.hidden)')].map((b) => b.dataset.tab).join()")) === "risk,evidence,methods");
-check("header links lead to the landing page and to the other projects", (await ev("document.querySelector('.top a.home').getAttribute('href')")) === "../" && (await ev("[...document.querySelectorAll('.top a.proj')].map((a) => a.getAttribute('href')).join()")) === "./,../validation/,../flood/,../citywide/,../mozambique/" && (await ev("document.querySelector('.proj[aria-current]').textContent")).includes("Texas hail risk"));
+check("header links lead to the landing page and to the other projects", (await ev("document.querySelector('.top a.home').getAttribute('href')")) === "../" && (await ev("[...document.querySelectorAll('.top a.proj')].map((a) => a.getAttribute('href')).join()")) === "../solar/,../validation/,../flood/,../citywide/,../mozambique/" && (await ev("document.querySelector('.proj[aria-current]').textContent")).includes("Texas hail and wind risk") && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Map and evidence");
 await open(EXPLORE); await srcReady(); d = await data();
 check("the data explorer is its own page with its own tabs", d.project === "crc" && d.tab === "crc" && d.origin === "crc-sdk" && d.ready === "1" && (await ev("[...document.querySelectorAll('button.tab')].map((b) => b.dataset.tab).join()")) === "crc,crc-about" && (await ev("document.querySelector('a.tab').getAttribute('href')")) === "../" && (await ev("document.title")).includes("CRC data") && (await ev("document.querySelector('.proj[aria-current]').textContent")).includes("Source validation"), d);
 await shot("p-explore");
@@ -495,7 +500,7 @@ await ev("document.querySelector('.tab[data-tab=\"crc-about\"]').click()"); awai
 const about = await ev("document.getElementById('tab-crc-about').innerText");
 check("CRC About lists the sources shown and the SDK catalogue", (await data()).crcAbout === "1" && /Tropical cyclone tracks/.test(about) && /Samples/.test(about) && /crc-sdk \d+\.\d+\.\d+/.test(about), about.slice(0, 200));
 await shot("p-crc-about");
-check("About links to the hail project and to the assessments", (await ev("[...document.querySelectorAll('#tab-crc-about a')].map((a) => a.getAttribute('href')).join(' ')")).includes("../../hail/") && (await ev("[...document.querySelectorAll('#tab-crc-about a')].some((a) => a.getAttribute('href') === '../')")) === true);
+check("About links to the hail and wind project and to the assessments", (await ev("[...document.querySelectorAll('#tab-crc-about a')].map((a) => a.getAttribute('href')).join(' ')")).includes("../../solar/") && (await ev("[...document.querySelectorAll('#tab-crc-about a')].some((a) => a.getAttribute('href') === '../')")) === true);
 await open(HAIL); await sleep(500);
 check("the hail page opens on Risk", (await data()).project === "hail" && (await data()).tab === "risk", await data());
 await ev("document.querySelector('.tab[data-tab=\"methods\"]').click()"); await sleep(2000);
@@ -538,7 +543,7 @@ if (!process.argv.includes("--no-demo")) {
 
 // ---------- landing page, and addresses from before the split ----------
 await open(URL); await sleep(300);
-check("landing page lists the projects and does not forward a bare address", (await ev("location.href")).split("#")[0] === URL && (await ev("[...document.querySelectorAll('.card h2 a')].map((a) => a.getAttribute('href')).join()")) === "flood/analyse/,citywide/,hail/,validation/" && (await ev("/draft/i.test(document.getElementById('card-flood').textContent)")) && (await ev("!!document.querySelector('.card a[href=\"validation/explore/\"]')")) === true);
+check("landing page lists the projects and does not forward a bare address", (await ev("location.href")).split("#")[0] === URL && (await ev("[...document.querySelectorAll('.card h2 a')].map((a) => a.getAttribute('href')).join()")) === "flood/analyse/,citywide/,solar/,validation/" && (await ev("/draft/i.test(document.getElementById('card-flood').textContent)")) && (await ev("!!document.querySelector('.card a[href=\"validation/explore/\"]')")) === true);
 check("landing page fits the window width", (await ev("document.documentElement.scrollWidth <= innerWidth")) === true);
 await shot("p-landing");
 await open(`${URL}#tab=risk&plant=${other.id}&measure=p2in&basis=1`); await sleep(1500); d = await data();

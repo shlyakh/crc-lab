@@ -15,6 +15,7 @@ step uv run ruff format --check src tests
 step uv run python -m data_source_check.build
 git checkout -q -- docs/validation/inventory.md site/validation/data/inventory.json
 step uv run python -m crc_lab.check_site
+step uv run python -m crc_lab.page_solar --check
 step uv run python -m crc_data_explorer.check_site
 step uv run python -m data_source_check.check_site
 step uv run python -m flood_lab.check_site
