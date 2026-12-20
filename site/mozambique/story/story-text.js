@@ -17,8 +17,8 @@
   const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
   const P = `<span class="p" title="Placeholder: the generator has not written this number yet">[P]</span>`;
-  // An area said by comparison with a place the reader knows, one for a UK reader and one for a US reader, from the
-  // reference areas of areas.json (each read at its source: docs/research/mozambique-area-comparisons-checked.md).
+  // An area said by comparison with a place the reader knows, one per audience in areas.json (US places only since
+  // 20 Dec 2026, owner), from the reference areas of areas.json (each read at its source: docs/research/mozambique-area-comparisons-checked.md).
   // For each audience: the reference closest in size, a multiple preferred to a fraction and nothing under a fifth.
   // Returns "" when there is no reference to compare with.
   const TIMES = [[1.5, "one and a half times"], [2, "twice"], [2.5, "two and a half times"], [3, "three times"]];
@@ -35,7 +35,7 @@
   function areaPhrase(km2, areas) {
     if (!(km2 > 0) || !areas) return "";
     const ok = areas.filter((x) => x.checked === "S");
-    const both = [sizeOf(km2, ok.filter((x) => x.audience === "UK")), sizeOf(km2, ok.filter((x) => x.audience === "US"))].filter(Boolean);
+    const both = [...new Set(ok.map((x) => x.audience))].map((a) => sizeOf(km2, ok.filter((x) => x.audience === a))).filter(Boolean);
     if (!both.length) return "";
     const say = (x) => `${x.how} the size of ${x.name}`.trim();
     const same = both.length === 2 && both[0].how === both[1].how;

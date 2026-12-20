@@ -178,13 +178,13 @@ check("the last chapter has no way forward", await ev("document.getElementById('
   const ids = JSON.parse(await ev("JSON.stringify([...new Set([...document.querySelectorAll('[data-src]')].flatMap((e) => e.dataset.src.split(/\\s+/)))])"));
   check(`every data-src id on the page (${ids.length}) is checked "S" in sources.json`, ids.length > 0 && ids.every((i) => LEDGER.get(i)?.checked === "S") && (await ev("document.querySelectorAll('.src-unchecked').length")) === 0, ids);
 }
-// areas said by comparison: one UK and one US place from areas.json (each checked "S"), the ratio computed here again
+// areas said by comparison: a US place from areas.json (no UK places: owner, 20 Dec 2026) (each checked "S"), the ratio computed here again
 {
   const AREAS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/areas.json", import.meta.url)));
-  check(`areas.json: ${AREAS.length} reference areas, each with a source, a quote and checked "S", for UK and US readers`, AREAS.length >= 10 && AREAS.every((x) => x.checked === "S" && x.km2 > 0 && /^https:/.test(x.url) && x.quote && x.source && ["UK", "US"].includes(x.audience)));
+  check(`areas.json: ${AREAS.length} reference areas, each with a source, a quote and checked "S", all US places`, AREAS.length >= 8 && AREAS.every((x) => x.checked === "S" && x.km2 > 0 && /^https:/.test(x.url) && x.quote && x.source && x.audience === "US"));
   const got = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-area]')].map((e) => [e.dataset.area, e.textContent]))"));
   const AREA = { land: landOf(DEF), crop: ST.cropland.total_ha / 100, rice: ST.rice_screen.total_ha / 100 };
-  check("every area comparison on the page is filled and names a UK and a US place", got.length >= 5 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.some((x) => x.audience === "UK" && t.includes(x.name)) && AREAS.some((x) => x.audience === "US" && t.includes(x.name))), got);
+  check("every area comparison on the page is filled and names one US place", got.length >= 5 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.filter((x) => t.includes(x.name)).length === 1 && !/Wales|Norfolk|London|Scotland|England|Ireland|Wight/.test(t)), got);
   const bad = [];
   for (const [k, km2] of Object.entries(AREA)) { const t = got.find(([a]) => a.split(":")[0] === k)[1];
     for (const x of AREAS.filter((y) => t.includes(y.name))) { const r = km2 / x.km2; if (r < 0.2 || r > 30) bad.push([k, x.name, r]);

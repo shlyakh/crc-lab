@@ -6,10 +6,10 @@ two can collide.
 
 ## What changed
 
-- **Three pages** (owner, 20 Dec 2026): **Story** (`site/mozambique/story/`), **Illustrated article**
-  (`site/mozambique/story/article/`, an article written elsewhere, shown paragraph by paragraph beside the story's
-  map) and **Explorer** (`site/mozambique/`, the former "Flood map"). The earlier illustrated article of stills is
-  removed, with its capture recipe and `?still=1`.
+- **Two pages** (owner, 20 Dec 2026): **Story** (`site/mozambique/story/`) and **Explorer** (`site/mozambique/`, the
+  former "Flood map"). The earlier illustrated article of stills is removed, with its capture recipe and `?still=1`.
+  (A second kind of illustrated article, an outside text shown paragraph by paragraph beside the map, was built and
+  removed the same day at the owner's word: commits 659675a and its revert.)
 - **Explorer:** a map workbench with its own stylesheet: a toolbar (return period, go to a place, basemap), a
   catalogue of 21 datasets on the left with legends, opacity and sources, the map, and an Analysis panel on the
   right (Summary, Here, Provinces, Places, Check, Tables with CSV, Method). A click on the map reads the depth
@@ -54,5 +54,4 @@ two can collide.
 8. The 2000 and 2013 satellite outlines and their scores (stage M6); the satellite check at more return periods.
 9. Roads and health sites on flooded land ("not computed" in M2).
 10. A data card per layer (resolution, CRS, no-data value) that the page can read.
-11. **Forward projections:** the illustrated article has two cards waiting for them (`a-11`, `a-12` in
-    `story/article/article-text.html`, on "shifting flood probabilities"); today they say the map shows today's odds.
+11. **Forward projections**, as a chapter of the story and a dataset in the Explorer.
