@@ -389,11 +389,17 @@ mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     set -u
     root="{{url}}"; root="${root%/}/"
     fail=0
-    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/index.html site/mozambique/mozambique.js || fail=1
+    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/index.html site/mozambique/mozambique.js tools/mozambique-report.mjs || fail=1
     node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/" || fail=1
     node tools/smoke-mozambique-story.mjs "{{out}}/smoke-story" "${root}mozambique/story/" || fail=1
+    node tools/smoke-mozambique-report.mjs "{{out}}/smoke-report" "${root}" || fail=1
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi
     echo "mozambique-checks: all passed; read the screenshots in {{out}}"
+
+# Mozambique river flood: the report (site/mozambique/report/: index.html, report.css, fig/, the PDF) generated from the
+# story and the data files; url is a served site root (`just serve`)
+mozambique-report url="http://127.0.0.1:8000/":
+    node tools/mozambique-report.mjs --url "{{url}}"
 
 # Copy linter, scroll QA at 1440, 390 and 320 px and both smoke tests; url is a served site root (`just serve`) or the live site.
 # Texas hail and wind risk: checks of the results page and the story; screenshots go to `out`
