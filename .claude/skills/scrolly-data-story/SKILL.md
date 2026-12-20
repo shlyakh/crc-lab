@@ -1,6 +1,6 @@
 ---
 name: scrolly-data-story
-description: Builds a scroll-driven data story (scrollytelling) on any static site from what a project's own pipeline built: its data files, records and reports. No outside research. Use for a data story, interactive article or blog, a scrolling map story, or turning analysis results or a dashboard into a story.
+description: Builds a scroll-driven data story (scrollytelling) on any static site from what a project's own pipeline built (data files, records, reports), plus outside context taken only from a checked research ledger. The skill itself does no research. Use for a data story, interactive article or blog, a scrolling map story, or turning analysis results or a dashboard into a story.
 ---
 
 # Scrolly data story
@@ -11,17 +11,19 @@ no framework and no build step.
 
 It adapts the method of [StanAlt/interactivedatastory](https://github.com/StanAlt/interactivedatastory) (MIT; see
 `LICENSE-interactivedatastory`). That skill researches a topic and builds a React feature for one site. This one
-tells **only what the user's own pipeline built**, and does no fresh research. It ships a framework-free engine in
+takes its **numbers only from the user's own pipeline** and does no research itself. It ships a framework-free engine in
 `assets/scrolly/`.
 
 Two rules run through every phase:
 
 1. **No typed numbers.** Every figure on the page is read from a data file the pipeline writes (JSON). The page
    only formats it. A number that is missing shows `[P]`, never a guess.
-2. **Only what was built.** Every statement comes from the project's own outputs: a data file, a record, a report,
-   or a source those outputs already cite (with the citation). Nothing is researched for the story. A chapter that
-   needs a fact the project has not produced is cut or rewritten, or the fact goes back to the pipeline as a
-   request. It never becomes a stand-in or a guess.
+2. **No research here; context only from a checked ledger.** Every statement comes from the project's own
+   outputs (a data file, a record, a report) or from an entry of the story's context ledger (`sources.json`,
+   format in `references/context-ledger.md`). Ledger entries come from a research report that was run elsewhere,
+   for example by Claude Research, and checked at the source. This skill never searches for them. A sentence that
+   needs a fact with no checked entry is cut or rewritten, or the fact becomes a question for the next research
+   prompt. It never becomes a stand-in or a guess on the public page.
 
 ## Phase 1 · Brief
 
@@ -50,9 +52,10 @@ When the request is vague, propose the brief and ask once before building. A sto
 - **Computed numbers.** Read the data files and note each field, its unit, and what it does and does not count,
   such as a total that includes permanent water. A figure that misleads a general reader, like a total that mixes
   categories, goes back to the pipeline as a request for the right field. The page never does the arithmetic.
-- **Context** comes from the project's own documents (requirements, reports, data cards) and the sources they
-  cite. Quote it with the document it came from. If the story seems to need more, say so to the user and propose a
-  narrower chapter instead.
+- **Context** comes from the project's own documents (requirements, reports, data cards) and from the context
+  ledger. Each sentence names its ledger ids in the markup (`data-src="R2 A1"`), and the page lists the ledger's
+  sources. If the story needs a fact the ledger does not have, write the question down for the user's next
+  research prompt; do not search for it here.
 
 ## Phase 3 · Narrative and copy
 
@@ -109,6 +112,23 @@ mount effect.
 4. If the project has its own smoke tests, add the story's checks there too: every `data-n` filled, steps
    activate in order, the stage matches each step.
 
+## Phase 6b · Illustrated version (optional)
+
+A plain article with the same words, for readers who do not scroll a map (email, print, slow phones, screen readers):
+
+1. Keep the words in one file the page renders at load (for example `story-text.html`: one `.scrolly-step` per step,
+   numbers as `data-n` or named values, context sentences in `data-src` spans) and fill it with one shared script.
+   Both versions render it, so they cannot drift apart.
+2. Give the story a mode that hides the cards, the chip and the controls (for example `?still=1`).
+3. Capture with `node scripts/capture-stills.mjs <config.json>`. Keep the pictures few and calm: at most one per
+   chapter, the one that carries the chapter's point; other steps are text only. Each still shows only the layer its
+   sentence talks about, framed close, with no chip, buttons or zoom controls and a reduced basemap; the config's
+   `stills` list gives each one its options, which a page hook applies (`apply`). A first version with a still per
+   step and three clips read as too many busy maps. A clip (H.264 MP4, no audio, with a poster; played muted, looped
+   and inline, paused under reduced motion, with a Pause button) only where it reads better than a still. Keep the
+   media small (well under 1 MB) and commit it. Look at every still.
+4. Link the two versions to each other.
+
 ## Phase 7 · Ship
 
 Work on a branch. Merge the main branch in, run all checks again, push the branch, open a PR, and **merge only
@@ -130,6 +150,8 @@ could not be (a blocked CDN, a map that did not load in a sandbox), and what is 
 | `assets/scrolly/maplibre-stage.js` | Map stage adapter: bounds or center and zoom, layer visibility, per step |
 | `assets/story-template.html` | Starter page: markup, `data-n` filling, `[P]`, progress bar, a map stage |
 | `references/scrollytelling.md` | Stage forms, layout, phone rules, honesty rules, QA traps |
+| `references/context-ledger.md` | Format of the context ledger (`sources.json`) and the rule for using an entry |
 | `references/copy-rules.md` | Voice, banned words and frames, chapter text structure |
 | `scripts/check-copy.mjs` | Copy linter (from interactivedatastory, plus project word lists) |
 | `scripts/qa-scrolly.mjs` | Scroll QA at three widths over Chrome's DevTools protocol, with the card-fit check |
+| `scripts/capture-stills.mjs` | Stills (one per step) and short MP4 clips of the stage, for an illustrated version; CDP and ffmpeg, config in JSON |

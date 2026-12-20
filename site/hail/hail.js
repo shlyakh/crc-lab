@@ -1,4 +1,4 @@
-// Shell of the Texas hail risk page: Risk, Hail evidence, Methods. No build step.
+// Shell of the map and evidence page of Texas hail and wind risk: Risk, Hail evidence, Methods. No build step.
 // The map viewer (../shared/sources.js) and the data files under ../data/ are shared with the Texas CRC data explorer.
 import { $, esc, readAddress, writeAddress } from "../shared/util.js";
 import { initRisk, riskAddress, select as selectPlant, setBasis, setMeasure } from "./risk.js";

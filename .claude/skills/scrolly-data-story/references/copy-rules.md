@@ -30,7 +30,7 @@ drama, personality or suspense.
 ## Placeholders
 
 - `[P]` for a figure the pipeline has not written yet.
-- No placeholder for outside context: a fact the project has not produced is left out, not stood in for.
+- No placeholder for outside context: a fact with no checked entry in the context ledger (`references/context-ledger.md`) is left out, not stood in for.
 
 ## Final pass
 

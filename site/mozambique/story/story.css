@@ -91,6 +91,7 @@ ul.key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction:
 .sw.faint { opacity: .35; }
 .sw.obs { background: color-mix(in srgb, var(--obs) 27%, transparent); box-shadow: inset 0 0 0 1.5px var(--obs); }
 .sw.edge { background: none; border-top: 2px dashed var(--coverage-edge); height: 0; width: 18px; }
+.sw.ring { background: none; border: 2px solid var(--ink); border-radius: 50%; }
 .sw.circle { border-radius: 50%; box-shadow: 0 0 0 1.2px #fff inset; opacity: .72; }
 .sw.square { box-shadow: 0 0 0 1px #fff inset; opacity: .78; }
 .minikey { display: block; margin-top: 6px; font-size: var(--t-xs); color: var(--mute); }
@@ -154,11 +155,44 @@ details.values th:first-child { text-align: left; }
 
 /* ---------- end ---------- */
 .end { max-width: 900px; padding: var(--s6) 6vw; }
-.end h2 { margin: 0 0 var(--s2); font-size: var(--t-l); }
-.sources { margin: 0 0 var(--s3); padding-left: 18px; font-size: var(--t-s); color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
-.sources .meta { color: var(--mute); font-size: var(--t-xs); }
-.sources .status { font-size: var(--t-xs); font-weight: 600; color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--radius); padding: 0 5px; }
 .end .fine { margin: 4px 0 0; }
+.end .credits { margin: var(--s3) 0 0; font-size: var(--t-xs); line-height: 1.5; color: var(--ink-2); }
+.end .crc-close { margin: var(--s2) 0 0; font-size: var(--t-s); color: var(--ink); }
+
+/* ---------- outside context (story-text.html, data-src): sentences from the checked ledger, sources.json ---------- */
+.hero-context { margin: 0; font-size: var(--t-s); line-height: 1.55; color: var(--hero-ink-2); max-width: 560px; }
+.alt-link { color: var(--hero-ink-2); font-size: var(--t-s); text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 32px; display: inline-flex; align-items: center; }
+.alt-link:hover { color: var(--hero-accent); }
+.hero-text .scroll-cue { margin-top: 4px; }
+details.context { font-size: var(--t-s); color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 6px; }
+details.context summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 32px; display: flex; align-items: center; }
+.ctx { display: flex; flex-direction: column; gap: 6px; }
+.ctx p { font-size: var(--t-s); line-height: 1.5; }
+.src-unchecked { outline: 2px solid var(--warn); }
+
+/* ---------- ?still=1: the map alone, for the illustrated article's stills (capture-stills.mjs): no cards, chip or
+   controls; the basemap credit is written small in the corner instead of the attribution button ---------- */
+body.still .scrolly-steps, body.still .progress, body.still .stage-chip, body.still .maplibregl-ctrl-attrib { opacity: 0; }
+body.still .maplibregl-ctrl-top-right { visibility: hidden; }
+.still-credit { display: none; }
+body.still .still-credit { display: block; position: absolute; right: 6px; bottom: 4px; margin: 0; z-index: 3; font-size: 11px; color: var(--ink-2);
+  background: rgb(255 255 255 / .75); padding: 1px 6px; border-radius: 3px; }
+
+/* ---------- Glass cards (the default; owner's choice, 17 Dec 2026): the cards stay in the left column, at the same
+   size, on a see-through panel so the map shows through; on wide screens the map runs under the left part of the card
+   (story.js, pad). A 35% panel with a 2 px blur, so the map stays recognisable; 45% on phones, where the sheet covers
+   more flood colour, to keep text contrast above 4.5:1. ?cards=solid gives the earlier white cards.
+   The backdrop is lifted a little (brightness, lower contrast) to keep the text readable over dark flood colours. ---------- */
+body.cards-glass { --glass-a: .35; --glass-blur: 2px; --glass-lift: 1.15; }
+@media (max-width: 760px) { body.cards-glass { --glass-a: .45; } }
+/* the greys of the text (--ink-2, --mute) are darkened inside a see-through card: measured over the darkest map behind
+   the phone sheet, they fell to about 3:1 (glass) and 2.3:1 (light); one darker grey keeps every line above 4.5:1 */
+.cards-glass .scrolly-card { --ink-2: #3b3a37; --mute: #3b3a37; text-shadow: 0 0 6px rgb(255 255 255 / .5); background: rgb(252 252 251 / var(--glass-a));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) brightness(var(--glass-lift)) contrast(.85);
+  backdrop-filter: blur(var(--glass-blur)) brightness(var(--glass-lift)) contrast(.85);
+  border: 1px solid rgb(255 255 255 / .55); }
+.cards-glass .tiles li { background: rgb(255 255 255 / .35); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cards-glass .scrolly-card { background: rgb(252 252 251 / .92); } }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; padding: 24px 20px 32px; gap: 8px; }
@@ -180,3 +214,5 @@ details.values th:first-child { text-align: left; }
   .chips { gap: 4px; }
   .chip { padding: 3px 8px; font-size: 11px; }
 }
+/* chapter 1: the three stages; chapter 6 (default): the three places */
+ol.stages, ol.place-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }

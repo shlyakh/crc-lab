@@ -141,6 +141,7 @@ After report 7 (Yuri, 2026-12-13; built in Stage R2, branch `hail/stage-r2`):
 | CA-a..CA-f, M-a..M-f (2026-12-16, Yuri) | Agreed as proposed in `docs/plan-components-measures.md`; CA started the same day |
 | S-a..S-e (2026-12-16, Yuri) | Agreed as proposed in `docs/plan-statewide.md` (statewide v1: northern conversion and bands kept, bands added south of 31 N, tropical cyclones out, no new lightning pull, Risk tab on v0 until report 13); Stage S started |
 | R13-a..R13-c (2026-12-16, Yuri) | Agreed as proposed: v1 run once with the night conversion on every event (lower bound); the realistic case reported as (1 − f) × day + f × night, f the night share of swaths ≥ 19 mm measured in the MRMS years with daytime files (Wendt & Jirak ~40% the comparison); a sensitivity section in report 13 (statewide, north, rest; v1, composite, measures' avoided loss); the main case keeps the daytime conversion (R-e) |
+| R13 (2026-12-18, Yuri) | Report 13 §8 (night conversion sensitivity) reviewed and accepted as it stands; the main case keeps the daytime conversion; plan v2 complete |
 | S (2026-12-16, Yuri) | Report 13 reviewed and accepted as it stands (four southern bands W, S1, S2, S3; no southern conversion case); the Risk tab moves to v1 with v0 as the comparison (S-e, step S.5) |
 | M (2026-12-16, Yuri) | Report 12 reviewed and accepted as it stands; CA and M go to main |
 | CA-g (2026-12-16, Yuri) | After report 11: a year's damage is capped at each component's value (the module cap), Stage R's plant cap stays the check |

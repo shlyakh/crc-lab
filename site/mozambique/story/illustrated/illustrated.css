@@ -1,0 +1,30 @@
+/* Mozambique river flood story, illustrated. Loads after ../story.css, which styles the card parts (keys, chips, tiles,
+   captions); this file lays them out as one column of text with one picture per chapter. */
+.hero { min-height: auto; padding-top: 40px; padding-bottom: 40px; }
+.hero-map { height: auto; }
+.hero-map .clip, .hero-map img { max-width: 100%; max-height: 70svh; }
+.article { max-width: 760px; margin: 0 auto; padding: var(--s6) 20px 0; display: flex; flex-direction: column; gap: var(--s6); }
+.beat { display: flex; flex-direction: column; gap: 12px; }
+.beat + .beat:not(:has(> .kicker)) { margin-top: calc(-1 * var(--s5)); }
+.beat p { margin: 0; color: var(--ink-2); }
+.beat b { color: var(--ink); }
+.beat h2 { margin: 0; font-size: var(--t-xl); line-height: 1.18; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+.beat .btn { margin-top: 4px; }
+figure.still { margin: 4px 0; display: flex; flex-direction: column; gap: 6px; }
+figure.still img, figure.still video { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); background: var(--hover); }
+/* the country maps are portrait: no taller than the screen, centred */
+figure.still img { width: auto; max-width: 100%; max-height: 82svh; align-self: center; }
+.clip { position: relative; }
+.clip video { display: block; width: 100%; height: auto; }
+.clip-toggle { position: absolute; left: 10px; bottom: 10px; background: rgb(11 11 11 / .72); color: #fff; border: 0; border-radius: 999px;
+  padding: 4px 14px; min-height: 32px; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.clip-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hero-map .clip video { border-radius: 8px; }
+.article-after { margin: 0 auto; max-width: 760px; padding: var(--s6) 20px 0; }
+.end { margin: 0 auto; max-width: 760px; padding: var(--s6) 20px; }
+@media (min-width: 1100px) { figure.still { margin-left: -100px; margin-right: -100px; } }
+@media (max-width: 760px) {
+  .hero-map { order: 0; height: auto; }
+  .article { padding-top: var(--s5); gap: var(--s5); }
+  .beat h2 { font-size: var(--t-l); }
+}

@@ -308,7 +308,7 @@ def night_short(n: dict[str, Any] | None) -> list[str]:
 def night_section(n: dict[str, Any] | None) -> list[str]:
     """§8, R13: the night-conversion sensitivity (lower bound and the mix at f)."""
     head = [
-        "## 8. Sensitivity: the night conversion (R13; added after the review of 2026-12-16, not yet reviewed)",
+        "## 8. Sensitivity: the night conversion (R13; added after the review of 2026-12-16, reviewed and accepted by Yuri on 2026-12-18)",
         "",
     ]
     if not n:

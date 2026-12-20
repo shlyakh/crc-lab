@@ -171,6 +171,12 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 6. Tabulate peaks and dates beside reported values for each event; flag disagreements. For 2026, compare the Combomune flow plus each release case with the combined-flow checks of §6 (11,000 to 22,000 m³/s below the confluence on 15 to 16 Jan).
 7. Define the return-period inflow pairs for FR-21: 10, 20, 50 and 100 years from the GloFAS return levels, same return period on both branches, and one independent-peaks case at 100 years. Label the 100-year flow as extrapolated. Before M10, review with the owner whether to also run the GRRR and GEOGLOWS return levels (up to eight more runs).
 8. If the gauge series requested in M0 has arrived, compare it with all three sources.
+9. Reported flows and levels to add to the step 6 table, as leads from the context report (`docs/research/deep-research/mozambique-story-context-2026-12-17.md`). Use each only once `docs/research/mozambique-story-context-checked.md` marks it read at its source:
+   - 2000 peak flow at Chókwè: the sources disagree. Dgedge (2022) gives 9,214 m³/s for Chókwè in one place and for Xai-Xai in another, so it is not used as the Chókwè peak (checked: contradicted). Other values are an estimate of 19,967 m³/s at Chókwè and 12,973 m³/s in the Sinate thesis abstract. Tabulate all three beside the GloFAS 2000 peak as a range, not a target;
+   - a 5-year flood at gauge E-35 (Chókwè) of 3,639 m³/s (a UEM/WaterNet working paper), against the lab's fitted 5-year level;
+   - 2013 level at Chókwè of 9.8 m on 23 January (not stated to be the peak);
+   - 2026 crest at Chókwè reported without a date: record it as undated and do not use it to time the hydrograph;
+   - a staff gauge that reads only to 10 m is at the Macarretane weir, not at E-35. A thesis gives 13 m in Chókwè district in 2000 (cited to WMO 2012).
 
 **Test:** hydrographs are continuous and non-negative; peak dates fall inside the reported flood windows.\
 **Pass:** test passes; envelope table produced.\
@@ -187,7 +193,8 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 4. Run 2013 with defaults; score against each 2013 truth source.
 5. Tune channel depth, floodplain roughness and dike crest offset within logged ranges, at most 12 runs.
 6. If manual tuning does not converge, consider Bayesian calibration on binary flood extents (Balbi and Lallemant 2023) within the same run cap.
-7. Run 2000 once with the tuned set; report level and extent as a check.
+7. Run 2000 once with the tuned set; report level and extent as a check. Compare levels at Chókwè with the reported values in M7 step 9 (the 10 m gauge ceiling, 9.8 m on 23 January 2013).
+   Dikes, from the checked note: the Xai-Xai dike ruptured in 2026. In the Chókwè irrigation scheme breaches were reported (district administrator, INIR, O País), but none is placed in the river dike that protects the town. The breach replay (M9 step 7) uses these reports as leads to locate breaches in the scheme; Xai-Xai is revisited with Q6.
 8. Freeze the parameter set; commit it with its hash.
 
 **Test:** mass balance closes within 1%; no 2026 file is opened; frozen parameters lie inside their ranges.\
@@ -225,7 +232,10 @@ Work in this order; the cut line removes from the end.
 5. People affected by depth band and district for each event. Also tabulate hectares per land-cover class in the Mathe and Persson depth classes (§7), for the comparison in M11.
 6. Crops: rice by depth, duration and growth stage; maize with a duration sensitivity; calendar and prices tagged as placeholder.
 7. Infrastructure: curves from the Nirandjan database; assets with no fitting curve stay as counts.
-8. Impact check: one row per quantity and per source, with definition, ratio and verdict; district figures for Chókwè and Guijá looked up here.
+8. Impact check: one row per quantity and per source, with definition, ratio and verdict; district figures for Chókwè and Guijá looked up here. Values for Chókwè district, read at source (`docs/research/mozambique-story-context-checked.md`):
+   - flooded share of the district 88% and 2,258 km² (the administrator). These two disagree: 2,258 km² is 91.6% of INE's 2,466 km². Compare against the modelled 2026 extent clipped to the district;
+   - people affected 170,000 (district administrator) against 39,500 (UNICEF): keep both rows with their definitions; they differ by a factor of 4;
+   - population denominator: INE projection 240,560 for 2024 (243,544 for 2025), cross-checked with the GHSL population inside the district.
 9. Event-loss table for the three events in the `crc_event_loss` format; loss distribution through `Distribution.empirical` where an annual view is shown.
 
 **Pass:** tests pass; ratio table complete; event-loss totals equal the damage sums.\
@@ -244,6 +254,73 @@ Work in this order; the cut line removes from the end.
 
 **Pass:** site check passes; review notes filed.\
 **Cut:** the animation.
+
+## M14 (later, not started): Climate storylines for Chókwè (15:00 to 25:00)
+
+Added 17 Dec 2026 at the owner's request; not to be worked on until the owner starts it. It runs after M10. It reuses the frozen M8 model and the M10 chain, and changes only the inflows.
+
+**Steps**
+
+1. Research first, through Claude Research under the research rule. Questions:
+   - Which open sources give projected Limpopo and Elefantes flows or change factors for annual maxima: Mathe and Persson 2026 (HYPE driven by regional climate models, RCP 4.5 and 8.5, 2065 to 2099), ISIMIP global hydrology runs, or GloFAS or other climate-driven runs?
+   - Which emissions scenarios, periods and models does each cover, and under which licence?
+   Check the report at its sources before any value sets an input.
+2. Choose two or three storylines, for example a mid-century and a late-century period under a middle and a high scenario. Spell out the disagreement between models rather than averaging it away (Mathe and Persson report 100-year flows from 5,178 to 128,630 m³/s across models).
+3. Change factors: apply each storyline's change in annual-maximum flow to the M7 return-period flows on both branches. Keep the present-day Massingir operating rule, and label it as an assumption.
+4. Rerun the M10 return-period runs per storyline with the frozen M8 parameters. Load the results into CRC as depth-frequency curves next to the present-day ones; every cell must be non-decreasing.
+5. Rerun damage and people affected per storyline. Report each against present day, as a range across models, never as one number.
+6. Page: a short "what changes later this century" chapter, with the disagreement shown and the method stated.
+
+**Test:** the present-day storyline (change factor 1) reproduces the M10 curves exactly; curves are non-decreasing; no change factor comes from an unchecked source.\
+**Pass:** curves and damage for each storyline, with the range across models.\
+**Fallback:** if no open source gives flow changes for the Limpopo, stop and ask; do not derive them from rainfall alone without the owner's decision.\
+**Cut:** the page chapter; then the second scenario.
+
+
+## M15 (later, not started): Coastal flooding and its damage, Beira first (not sized)
+
+Added 18 Dec 2026 at the owner's request ("lets first find out if it is an issue"), and written out the same day once
+the research came back: the owner asked to plan coastal damage work beside the river work. Evidence:
+`docs/research/mozambique-coastal-checked.md` (40 of 50 statements read at source).
+
+**Why.** Nationally coastal flooding is smaller than river flooding: the World Bank profile models about US$70 million
+a year of surge damage to buildings against about US$500 million for river floods (V1, V2; different hazard models,
+so an order of magnitude only). Locally it is not: around Beira and the Púnguè and Búzi estuary mouths the sea is the
+largest flood risk (V11, V12); the five worst of 11,845 synthetic cyclones in Benito et al. 2024 all land near Beira
+(V9); and for schools the sea is the larger driver nationally (43% against 37%, V14). Chókwè needs no coastal input
+(V18, inference); Xai-Xai is at most a boundary sensitivity (V23).
+
+**Scope.** A coastal module for Beira and the Púnguè and Búzi mouths: hazard and damage, with the tools of M7 to M10
+(SFINCS, CRC `Dataset.from_raster`, the same asset tables and damage functions). Quelimane second, without
+validation data. Not in scope: the whole coast, wave run-up, erosion.
+
+**Steps**
+
+1. Tests first: a still-water test where a fixed sea level floods exactly the cells below it; a storm tide series
+   whose peak equals the COAST-RP return level at its point; damage in a hand-computed building at a coastal depth.
+2. Data, each with a data card: COAST-RP v2 storm tide return levels (CC BY 4.0, D1); CoDEC or GTSM tide and
+   non-cyclone surge (CC BY 4.0, D3, D4); DeltaDTM v1.1 terrain below 10 m (CC BY 4.0, D6; not FABDEM); the Idai
+   high-water marks (Nederhoff 2024, E5) and a Sentinel-1 extent for validation. Tide-gauge records only if their
+   terms allow (D8).
+3. Model: a SFINCS domain around Beira, forced at sea by storm-tide hydrographs and upstream by GloFAS flows on the
+   Púnguè and Búzi (as in M7). Compound runs, sea alone and river alone, so the share of each driver is reported.
+4. Check against Idai 2019: the two high-water marks (2.9 m above mean sea level on the open coast, 3.6 m in the
+   estuary) and the satellite extent; Idai came at neap tide (E6), so also a spring-tide variant as a what-if.
+5. Return-period maps (storm tide plus river) loaded into CRC; a running maximum per cell, as in M10.
+6. Damage: buildings, people, cropland and roads with the M10 damage functions; expected annual damage and the Idai
+   event loss; the sea's share and the river's share side by side, and set against the World Bank national figures
+   (V1, V2) as a check of order, not a target.
+7. Sea-level rise as a what-if: the storm-tide maps raised by the CCKP projections (0.24 m by 2050 and 0.75 m by
+   2100 under SSP3-7.0, S2); the location of that projection is not known (S4), so it is labelled national.
+8. Story: a coastal chapter, Beira at Idai, built like the Chókwè chapters; every outside fact through the ledger.
+
+**Pass:** tests pass; Idai marks reproduced within the stated error of the terrain (DeltaDTM MAE 0.43 m) or the miss
+explained; damage table by driver complete.\
+**Fallback:** COAST-RP does not resolve the Pungwe mouth: use the nearest coastal point and say so.\
+**Cut:** Quelimane; then the sea-level what-if; then roads.\
+**Before it starts:** a research prompt for the open questions in the checked note (the Deltares 2017 coastal
+hazard data, the raw Idai marks, tide-gauge terms) and a sizing with the owner. It follows M10, so that the damage
+functions exist.
 
 ---
 

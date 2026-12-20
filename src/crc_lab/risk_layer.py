@@ -11,8 +11,9 @@ writes committed files under ``site/data/assets/``:
   regional screening) is the main measure since S-e, the report-based v0 measures stay as the
   comparison;
 - ``plants_detail.json``: per plant, the report circle, the reports inside it, the array outline
-  and the plant's damage curves as values, v1 main case and v0 (curves are never computed in the
-  browser);
+  (USPVDB; for plants USPVDB lacks, the committed OpenStreetMap outline, display only, with its
+  source in ``outline_source`` and ``outline_osm``) and the plant's damage curves as values, v1
+  main case and v0 (curves are never computed in the browser);
 - ``curves.json``: the curves for the Methods tab as values: the v1 solar curve on a small grid
   of glass class, stow chance and stow direction (pv_hail_v1, the gust given hail of the run), the
   four v0 curves as before, and the statewide facts the tab states (bands, the S-a check) from
@@ -32,7 +33,7 @@ import duckdb
 import numpy as np
 import pyarrow.parquet as pq
 
-from crc_lab.assets import exposure, solar
+from crc_lab.assets import exposure, osm_outlines, solar
 from crc_lab.curves import annual_maxima as am_mod
 from crc_lab.impacts import hail_curves as hc
 from crc_lab.impacts import pv_hail_v1 as v1
@@ -210,6 +211,39 @@ def outline(wkbs: list[bytes]) -> list[list[list[float]]]:
     return rings
 
 
+def osm_reference(path: Path = osm_outlines.REFERENCE) -> dict[str, dict[str, Any]]:
+    """The committed OpenStreetMap outlines that are drawn, by asset id: WKB and provenance.
+
+    Display only: they fill the map for plants USPVDB has no polygon for; the plant's area for the
+    loss stays the estimate from capacity (assets/build.py), and nothing here feeds a figure.
+    """
+    import shapely
+    from shapely.geometry import shape
+
+    collection = json.loads(path.read_text())
+    return {
+        f["properties"]["asset_id"]: {
+            "wkb": shapely.to_wkb(shape(f["geometry"])),
+            "elements": [
+                {k: e[k] for k in ("type", "id", "name", "version", "timestamp")}
+                for e in f["properties"]["osm"]
+            ],
+            "shared_with": f["properties"]["shared_with"],
+            "fetched_at": collection["fetched_at"],
+            "licence": collection["licence"],
+            "attribution": collection["attribution"],
+        }
+        for f in collection["features"]
+        if f["properties"]["drawn"]
+    }
+
+
+OSM_POLYGON_TEXT = (
+    "none in USPVDB; outline shown from OpenStreetMap (ODbL), area for the loss estimated "
+    "from capacity"
+)
+
+
 def build(
     cache: Path, events: Path, assets: Path, site: Path
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -255,6 +289,8 @@ def build(
         .select(["asset_id", "geometry_wkb"])
         .to_pylist()
     }
+    osm = osm_reference()
+    names = {r["asset_id"]: r["name"] for r in rows}
 
     geojson = site / "solar_tx.geojson"
     props = (
@@ -353,6 +389,17 @@ def build(
         )
         inside = exposure.distances_km(r["longitude"], r["latitude"], reports) <= radius
         ids = (r["uspvdb_ids"] or "").split(",")
+        uspvdb = [polygons[i.strip()] for i in ids if i.strip() in polygons]
+        more = {k: props.get(r["asset_id"], {}).get(k) for k in MORE}
+        # the outline on the map: USPVDB first; OpenStreetMap only where USPVDB has none (display)
+        osm_plant = None if uspvdb else osm.get(r["asset_id"])
+        if uspvdb:
+            rings, outline_source = outline(uspvdb), "USPVDB"
+        elif osm_plant:
+            rings, outline_source = outline([osm_plant["wkb"]]), "OpenStreetMap"
+            more["polygon"] = OSM_POLYGON_TEXT
+        else:
+            rings, outline_source = [], None
         detail[r["asset_id"]] = {
             "circle": {
                 "radius_km": round(radius, 2),
@@ -365,7 +412,8 @@ def build(
                     reports.lon[inside], reports.lat[inside], reports.size_mm[inside], strict=True
                 )
             ],
-            "outline": outline([polygons[i.strip()] for i in ids if i.strip() in polygons]),
+            "outline": rings,
+            "outline_source": outline_source if rings else None,
             "curve": {
                 "d_mm": CURVE_GRID_MM,
                 # v0 as in the report-based loss
@@ -382,7 +430,7 @@ def build(
                 ],
             },
             "hail_days": hail_days(r["latitude"], r["longitude"]),
-            "more": {k: props.get(r["asset_id"], {}).get(k) for k in MORE},
+            "more": more,
             "region": {
                 "id": o["region"],
                 "cells": o["region_cells"],
@@ -393,6 +441,10 @@ def build(
             "stow_basis": params["stow_basis"],
             "notes": params["notes"],
         }
+        if osm_plant and rings:
+            detail[r["asset_id"]]["outline_osm"] = {
+                k: osm_plant[k] for k in ("elements", "fetched_at", "licence", "attribution")
+            } | {"shared_with": [names.get(a, a) for a in osm_plant["shared_with"]]}
 
     measures = []
     for m in MEASURES:

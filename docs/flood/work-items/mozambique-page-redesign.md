@@ -278,8 +278,9 @@ Left over:
 
 **Design answers (Claude Design, 16 Dec 2026):** `mozambique-story-maps-design.md`, beside this file, with the
 frames on the design canvas "Mozambique flood story frames", page "v2 · a story told with maps". Build from that
-document; it refines G9 to G15. One owner rule overrides it: the story tells only what the lab built (16 Dec 2026),
-so the outside-context sentences in its beat 6 and the research-ledger entries in its §8 are not built.
+document; it refines G9 to G15. Owner's rule, refined 17 Dec 2026: the story skill does no research itself. Outside context, such as beat 6's
+rice facts, comes from the Claude Research report `docs/research/deep-research/mozambique-story-context-2026-12-17.md`,
+checked at its sources, as entries in `site/mozambique/story/sources.json`.
 
 ### Why
 

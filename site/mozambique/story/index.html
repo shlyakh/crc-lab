@@ -25,7 +25,9 @@
 <!-- Mozambique river flood, story v2, "a story told with maps" (docs/flood/work-items/mozambique-story-maps-design.md).
      Reads the same files as the map page (../data/meta.json and ../data/layers.json, written by
      python -m flood_lab.page_mozambique); no number is typed here: every figure is a <span data-n> or a list filled from
-     meta.json. The story tells only what the lab built: no outside context (owner, 16 Dec 2026).
+     meta.json. The words (headings, paragraphs, captions) are in story-text.html, shared with the illustrated article
+     (illustrated/); story-text.js fills them. Outside context only from sources.json entries checked "S", each sentence
+     in a span with data-src (its ledger ids).
      Each step changes what the map shows; the camera moves only when the place changes (data-place).
      Scroll engine: ../../shared/scrolly/ (framework-free; method after StanAlt/interactivedatastory, MIT). -->
 <header class="top" data-project="mozambique">
@@ -36,16 +38,10 @@
 
 <!-- 0. Title card: the only dark screen. One line and the headline figure. -->
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-text">
-    <p class="eyebrow">A data story · Mozambique river floods</p>
-    <h1 id="hero-title">Where the rivers reach the sea</h1>
-    <p class="hero-lede">Where Mozambique's rivers flood, and who lives and farms on that land.</p>
-    <div class="hero-figure">
-      <span class="big"><span data-n="people:100"></span></span>
-      <span class="what">people live on land that floods once in <span data-n="rp:default"></span> years</span>
-    </div>
-    <p class="hero-note" id="disclaimer"></p>
-    <a class="scroll-cue" href="#beat-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>Scroll to start</a>
+  <div class="hero-text" id="hero-text">
+    <noscript><p>This story needs JavaScript. <a href="illustrated/">Read it as an illustrated article</a>.</p></noscript>
+    <a class="scroll-cue" href="#beat-0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>Scroll to start</a>
+    <a class="alt-link" href="illustrated/">Read as an illustrated article</a>
   </div>
   <!-- The title card cycles through the return periods (one dark-palette image per period, from the generator); it plays
        on its own, stops for good on the first pointer, key, wheel or scroll input, pauses off-screen, and under reduced
@@ -64,188 +60,20 @@
     <p class="stage-msg" id="stage-msg" role="status"></p>
   </div>
 
-  <div class="scrolly-steps">
-    <!-- Each beat: kicker, heading, short text, a figure caption ("About this figure": definitions, period, what it does
-         not show, Source; written by story.js) and a "Try this" line. data-place: country | chokwe | hotspot-<n>;
-         data-layer: what the map shows. -->
-
-    <!-- 1. It happened: the observed floods at Chókwè -->
-    <div class="scrolly-step" id="beat-1" data-place="chokwe" data-layer="observed" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 1 · Observed floods</p>
-        <h2 id="b1-title"></h2>
-        <p id="b1-text"></p>
-        <div class="chips" id="event-chips" role="group" aria-label="Floods at Chókwè"></div>
-        <ul class="key" id="b1-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b1"></div></details>
-        <p class="try"><b>Try this:</b> follow the dashed grey line: water beyond it was not imaged.</p>
-      </div>
-    </div>
-
-    <!-- 2. Where people live -->
-    <div class="scrolly-step" id="beat-2" data-place="country" data-layer="population" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 2 · Who lives where</p>
-        <h2>Many people live along the rivers and the coast</h2>
-        <p><b><span data-n="population"></span></b> people, counted in squares of about 1 km. Darker means more people in the square.</p>
-        <ul class="key" id="b2-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b2"></div></details>
-        <p class="try"><b>Try this:</b> find the rivers by the lines of people that follow them.</p>
-      </div>
-    </div>
-
-    <!-- 3. Where the rivers flood -->
-    <div class="scrolly-step" id="beat-3" data-place="country" data-layer="depth" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 3 · The model</p>
-        <h2>Where the rivers flood, once in <span data-n="rp:default"></span> years</h2>
-        <p>Blue is where the river flood maps put water in a flood that comes once in <span data-n="rp:default"></span> years on average: <b><span data-n="land:default"></span> km²</b> of land. Darker is deeper.</p>
-        <ul class="key" id="b3-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b3"></div></details>
-        <p class="try"><b>Try this:</b> compare the blue lines with the lines of people one step back.</p>
-      </div>
-    </div>
-
-    <!-- 4. Where the two meet: people in flooded land, at three return periods -->
-    <div class="scrolly-step" id="beat-4" data-place="country" data-layer="people" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 4 · Where the two meet</p>
-        <h2><span data-n="people:default"></span> people live on land that floods once in <span data-n="rp:default"></span> years</h2>
-        <p>Each circle adds up the people on flooded land in a square about <span data-n="cellkm"></span> km across. A circle's area grows with the number of people in it.</p>
-        <ul class="key" id="b4-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b4"></div></details>
-        <p class="try"><b>Try this:</b> scroll on to see the same count for a more frequent and a rarer flood.</p>
-      </div>
-    </div>
-    <div class="scrolly-step" data-place="country" data-layer="people" data-rp="min">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 4 · Where the two meet</p>
-        <p>In a flood that comes once in <span data-n="rp:min"></span> years: <b><span data-n="people:min"></span></b> people on flooded land. Compare the circles with the step before.</p>
-      </div>
-    </div>
-    <div class="scrolly-step" id="beat-4-bars" data-place="country" data-layer="people" data-rp="max">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 4 · Where the two meet</p>
-        <p>Once in <span data-n="rp:max"></span> years: <b><span data-n="people:max"></span></b> people.</p>
-        <div class="bars" id="bars" role="group" aria-label="Pick a return period"></div>
-        <p class="fine">People on flooded land, by return period in years. Bars start at zero.</p>
-        <details class="values"><summary>Read the chart values</summary><div id="bars-table"></div></details>
-        <p class="try"><b>Try this:</b> click a bar to change the flood on the map.</p>
-      </div>
-    </div>
-
-    <!-- 4b. The province tally -->
-    <div class="scrolly-step" id="beat-4b" data-place="country" data-layer="provinces" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 4 · By province</p>
-        <h2 id="b4b-title"></h2>
-        <div class="hbars" id="province-bars" role="group" aria-label="People on flooded land by province"></div>
-        <details class="values"><summary>Read the values</summary><div id="province-table"></div></details>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b4b"></div></details>
-        <p class="try"><b>Try this:</b> click a province's bar to outline it on the map.</p>
-      </div>
-    </div>
-
-    <!-- 5. Places: the hot spots the rule picked, then Chókwè -->
-    <div class="scrolly-step hot" id="beat-5" data-place="hotspot-1" data-layer="hotspot" data-hot="1" data-rp="default">
-      <div class="scrolly-card"><p class="kicker">Chapter 5 · Places</p><h2 class="hot-title"></h2><p class="hot-text"></p>
-        <div class="places" role="group" aria-label="Jump to a place"></div>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b5"></div></details>
-        <p class="try"><b>Try this:</b> use the place buttons to jump between the places.</p></div>
-    </div>
-    <div class="scrolly-step hot" data-place="hotspot-2" data-layer="hotspot" data-hot="2" data-rp="default">
-      <div class="scrolly-card"><p class="kicker">Chapter 5 · Places</p><h2 class="hot-title"></h2><p class="hot-text"></p>
-        <div class="places" role="group" aria-label="Jump to a place"></div></div>
-    </div>
-    <div class="scrolly-step hot" data-place="hotspot-3" data-layer="hotspot" data-hot="3" data-rp="default">
-      <div class="scrolly-card"><p class="kicker">Chapter 5 · Places</p><h2 class="hot-title"></h2><p class="hot-text"></p>
-        <div class="places" role="group" aria-label="Jump to a place"></div></div>
-    </div>
-    <div class="scrolly-step hot" id="beat-5-chokwe" data-place="chokwe" data-layer="hotspot" data-hot="chokwe" data-rp="default">
-      <div class="scrolly-card"><p class="kicker">Chapter 5 · Places</p><h2 class="hot-title"></h2><p class="hot-text"></p>
-        <div class="places" role="group" aria-label="Jump to a place"></div></div>
-    </div>
-
-    <!-- 6. The fields -->
-    <div class="scrolly-step" id="beat-6" data-place="country" data-layer="crop" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 6 · The fields</p>
-        <h2>The flooded valleys are also the farmed ones</h2>
-        <p>Each square adds up the cropland on flooded land in a square about <span data-n="cellkm"></span> km across: <b><span data-n="crop"></span> ha</b> in all, once in <span data-n="rp:default"></span> years.</p>
-        <ul class="key" id="b6-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6"></div></details>
-        <p class="try"><b>Try this:</b> compare the squares with the circles of people two chapters back.</p>
-      </div>
-    </div>
-    <div class="scrolly-step" id="beat-6-screen" data-place="country" data-layer="screen" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 6 · The fields</p>
-        <p id="b6b-text"></p>
-        <ul class="key" id="b6b-key"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6b"></div></details>
-      </div>
-    </div>
-    <div class="scrolly-step" id="beat-6-chokwe" data-place="chokwe" data-layer="screen-chokwe" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 6 · The fields</p>
-        <p id="b6c-text"></p>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b6c"></div></details>
-      </div>
-    </div>
-    <div class="scrolly-step" data-place="chokwe" data-layer="screen-observed" data-rp="default">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 6 · The fields</p>
-        <p id="b6d-text"></p>
-        <ul class="key" id="b6d-key"></ul>
-        <p class="try"><b>Try this:</b> look for the green of the screen inside the grey water of 2026.</p>
-      </div>
-    </div>
-
-    <!-- 7. How good is the map? -->
-    <div class="scrolly-step" id="beat-7" data-place="chokwe" data-layer="satellite" data-rp="sat">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 7 · Checking the model</p>
-        <h2>The map caught most of the 2026 flood, and drew more water than there was</h2>
-        <div class="chips tabs" id="event-tabs" role="tablist" aria-label="Flood to compare with"></div>
-        <p id="sat-text"></p>
-        <ul class="key" id="sat-legend"></ul>
-        <p class="try" id="sat-try"></p>
-      </div>
-    </div>
-    <div class="scrolly-step" id="beat-7-scores" data-place="chokwe" data-layer="satellite" data-rp="sat">
-      <div class="scrolly-card">
-        <p class="kicker">Chapter 7 · Checking the model</p>
-        <ul class="tiles" id="sat-tiles"></ul>
-        <details class="caption"><summary>About this figure</summary><div class="cap" id="cap-b7"></div></details>
-        <a class="btn" href="../">Explore the flood map yourself</a>
-      </div>
-    </div>
-  </div>
+  <!-- The steps come from story-text.html (one card per step; data-place, data-layer, data-rp, data-hot set the map). -->
+  <div class="scrolly-steps"></div>
 </section>
 
-<!-- 8. Limits, method and the crc-sdk call: plain text after the stage, compressed -->
-<section class="after" id="beat-8" aria-labelledby="b8-title">
-  <p class="kicker">Chapter 8 · Limits and method</p>
-  <h2 id="b8-title">Read it as a screen, not a forecast</h2>
-  <ul class="limits" id="limits"></ul>
-  <details class="limits-of" id="exposure-limits"><summary>Limits of the counts of people and cropland</summary><ul id="exposure-caveats"></ul></details>
-  <h3>One call to Climate Risk Commons</h3>
-  <p id="crc-text"></p>
-  <ul class="tiles" id="crc-tiles"></ul>
-  <details class="code" id="crc-code"><summary>Show the code</summary><div id="crc-code-body"></div></details>
-  <p class="fine" id="crc-links"></p>
-  <p class="try"><b>Try this:</b> on the <a href="../">flood map</a>, pick a return period and zoom into a valley from this story.</p>
-</section>
+<!-- 8. Limits, method and the crc-sdk call: from story-text.html; the footer ends with the credits and the CRC link -->
+<section class="after" id="beat-8" aria-labelledby="b8-title"></section>
 
-<footer class="end">
-  <h2>Sources</h2>
-  <ul class="sources" id="sources"></ul>
-  <p class="fine" id="foot"></p>
-  <p class="fine">Scroll method after <a href="https://github.com/StanAlt/interactivedatastory" target="_blank" rel="noopener">StanAlt/interactivedatastory ↗</a> (MIT).</p>
+<footer class="end" id="end">
+  <p class="fine"><a href="illustrated/">Read as an illustrated article</a>: the same words, with one map for each chapter.</p>
 </footer>
 
 <script src="../../shared/scrolly/scrolly.js"></script>
 <script src="../../shared/scrolly/maplibre-stage.js"></script>
+<script src="story-text.js"></script>
 <script src="story.js"></script>
 </body>
 </html>

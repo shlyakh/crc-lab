@@ -1,0 +1,271 @@
+<!-- story-text.html: the words of the Texas hail and wind risk story (plan Stage T, docs/plan-solar-page.md). Read and
+     filled by story.js from ../data/story.json (python -m crc_lab.page_solar). No number is typed here. Fill-ins:
+       <span data-n="format:path">   a figure from story.json (format: money, pct, pct0, int, text, x, c, list, mm)
+       <span data-tag="path">        a tag ([S], [P], ...) with its meaning as a title
+       <a data-href="path">          a link from story.json
+     A figure whose block in story.json has no "source" field, or whose value is missing, shows [P].
+     Steps: data-stage (map | chart) and data-view set the stage; chart steps may add data-curve or data-life.
+     Outside context: only in chapter 8 ("Past storms" and "Other asset types"), each sentence in a span whose data-src
+     lists ids of sources.json entries checked "S" (docs/research/solar-story-context-checked.md for past storms,
+     docs/research/tx-reference-assets-checked.md for other assets). Every other sentence is about the project's own
+     data and pages, or explains how to read them. -->
+
+<section data-part="hero">
+  <p class="eyebrow">A data story · <span data-n="text:title"></span></p>
+  <h1 id="hero-title" data-n="text:question"></h1>
+  <p class="hero-lede">This story shows where the answer comes from and how to read it in the three parts of the project: Results, Map and evidence, and Methods.</p>
+  <div class="hero-figure">
+    <span class="big" data-n="money:headline.value"></span>
+    <span class="what">a year: expected loss from hail, wind and tornado to the <span data-n="int:portfolio.plants"></span> plants <span data-tag="headline.tag"></span></span>
+  </div>
+  <p class="hero-note">Draft, not yet reviewed. Regional screening, not site engineering: figures are for a portfolio of plants, and inputs marked [P] are placeholders.</p>
+</section>
+
+<!-- 1. The question and the one-line answer -->
+<div class="scrolly-step" id="ch1" data-stage="map" data-view="value">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 1 · The plants</p>
+    <h2><span data-n="int:portfolio.plants"></span> solar plants worth <span data-n="money:portfolio.value_usd"></span></h2>
+    <p>Each circle is one utility-scale solar plant in Texas, sized by its replacement value. Together they hold <span data-n="int:portfolio.mw"></span> MW.</p>
+    <p>The project asks what hail and wind cost these plants each year, and which measures pay to reduce that cost.</p>
+    <p class="try"><b>Try this:</b> look for the largest circles; they weigh most in every total that follows.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch1b" data-stage="map" data-view="loss">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 1 · The answer in one line</p>
+    <h2>Expected hail loss: <span data-n="money:lead.figures.0.value"></span> a year across the plants</h2>
+    <p>Colour now shows each plant's expected hail loss a year, the average over many simulated years.</p>
+    <p class="answer" data-n="text:answer.text"></p>
+    <ul class="key" id="key-loss"></ul>
+    <details class="caption"><summary>About this figure</summary><div class="cap">
+      <p><b>Expected loss</b> is the average yearly cost of repairing storm damage over many simulated years: most years cost little, a few cost a great deal.</p>
+      <p><b>Map:</b> <span data-n="text:plants.measure"></span>, in US dollars a year, in the classes the Map and evidence page uses. A circle's size is the plant's replacement value.</p>
+      <p><b>Not shown:</b> wind and tornado; they come in chapter 6. Source: <span data-n="text:plants.source"></span>.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> find the darkest circles; they have the largest expected hail loss.</p>
+  </div>
+</div>
+
+<!-- 2. Reading the lead figures and their ranges -->
+<div class="scrolly-step" id="ch2" data-stage="chart" data-view="lead">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 2 · Results: the lead figures</p>
+    <h2>Three figures lead the Results page, each with its range under it</h2>
+    <p>The bar is the figure the study stands by. The marks are the same figure computed another way: with the earlier hail damage curve (v0), or with part of the hail falling at night, the study's night check. A range shows how far the answer moves when one input changes.</p>
+    <details class="values"><summary>Read the chart values</summary><div id="table-lead"></div></details>
+    <p class="try"><b>Try this:</b> on <a data-href="links.results">Results</a>, read the line under each figure before the figure itself.</p>
+  </div>
+</div>
+
+<!-- 3. Finding a plant and reading its panel -->
+<div class="scrolly-step" id="ch3" data-stage="map" data-view="plant">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 3 · Map and evidence: one plant</p>
+    <h2><span data-n="text:pick.name"></span> has the largest expected hail loss: <span data-n="money:pick.v1_usd"></span> a year</h2>
+    <p>A plant of <span data-n="int:pick.mw"></span> MW in <span data-n="text:pick.county"></span> County, valued at <span data-n="money:pick.value_usd"></span>. Its hail loss is <span data-n="pct:pick.v1_ratio"></span> of its value a year; a year's loss that comes once in 100 years is <span data-n="money:pick.v1_100_usd"></span>.</p>
+    <p>The plant's panel on the Risk tab gives these figures, the loss with wind and tornado added (<span data-n="money:pick.comp_usd"></span> a year) and the assumptions behind it, each placeholder marked.</p>
+    <p class="try"><b>Try this:</b> <a data-href="links.plant">open this plant on the Risk tab</a>, then click any other circle to read its panel.</p>
+  </div>
+</div>
+
+<!-- 3b. Two plants up close: the array outline over aerial imagery -->
+<div class="scrolly-step" id="ch3b" data-stage="map" data-view="close-high">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 3 · Map and evidence: up close</p>
+    <h2><span data-n="text:closeups.high.name"></span>: <span data-n="money:closeups.high.v1_usd"></span> a year, the largest hail loss of the outlined plants online by <span data-n="text:closeups.online_by"></span></h2>
+    <p>A plant of <span data-n="int:closeups.high.mw"></span> MW in <span data-n="text:closeups.high.county"></span> County, band <span data-n="text:closeups.high.band"></span>, online in <span data-n="text:closeups.high.year"></span>; <span data-n="text:closeups.high.mount"></span>, <span data-n="text:closeups.high.glass"></span>. Its hail loss is <span data-n="pct:closeups.high.v1_ratio"></span> of its value a year.</p>
+    <p>The yellow line is the plant's array outline: the ground its arrays cover. Under it, the aerial picture of <span data-n="text:closeups.imagery.year"></span> shows the blocks of panel rows.</p>
+    <details class="caption"><summary>About this figure</summary><div class="cap">
+      <p><b>Outline:</b> USPVDB array outline, simplified to about <span data-n="int:closeups.outline_tolerance_m"></span> m, as on the Risk tab. <b>Imagery:</b> <span data-n="text:closeups.imagery.attribution"></span>; the service's catalogue dates the picture here to <span data-n="text:closeups.imagery.year"></span>, and the plant came online in <span data-n="text:closeups.high.year"></span>. Only plants online by <span data-n="text:closeups.online_by"></span> are picked, so the panels are in the picture.</p>
+      <p><span data-n="text:pick.name"></span>, the plant of the step before, has no outline in the database, so it cannot be drawn this way. The loss is regional screening, not a site assessment. Source: <span data-n="text:closeups.source"></span>.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> <a data-href="closeups.high.link">open this plant on the Risk tab</a> and read its panel.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch3c" data-stage="map" data-view="close-south">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 3 · Map and evidence: up close</p>
+    <h2><span data-n="text:closeups.south.name"></span>, in band <span data-n="text:closeups.south.band"></span>: <span data-n="pct:closeups.south.v1_ratio"></span> of its value a year</h2>
+    <p>The largest plant of the southern bands with an outline and online by <span data-n="text:closeups.online_by"></span>: <span data-n="int:closeups.south.mw"></span> MW in <span data-n="text:closeups.south.county"></span> County, online in <span data-n="text:closeups.south.year"></span>; <span data-n="text:closeups.south.mount"></span>, <span data-n="text:closeups.south.glass"></span>. Its expected hail loss is <span data-n="money:closeups.south.v1_usd"></span> a year, against <span data-n="pct:closeups.high.v1_ratio"></span> of value for the plant of the step before.</p>
+    <p>The view shows the largest of its <span data-n="int:closeups.south.rings"></span> outlined parts. The rows show as fine lines on pale ground.</p>
+    <details class="caption"><summary>About this figure</summary><div class="cap">
+      <p><b>Outline:</b> USPVDB array outline, simplified to about <span data-n="int:closeups.outline_tolerance_m"></span> m. <b>Imagery:</b> <span data-n="text:closeups.imagery.attribution"></span>; the catalogue dates the picture here to <span data-n="text:closeups.imagery.year"></span>, and the plant came online in <span data-n="text:closeups.south.year"></span>.</p>
+      <p>The loss is regional screening, not a site assessment. Source: <span data-n="text:closeups.source"></span>.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> <a data-href="closeups.south.link">open this plant on the Risk tab</a> and compare its panel with the one before.</p>
+  </div>
+</div>
+
+<!-- 4. Why radar and not storm reports -->
+<div class="scrolly-step" id="ch4" data-stage="map" data-view="north-reports">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 4 · Hail evidence: storm reports</p>
+    <h2>Storm reports give the <span data-n="int:north.plants"></span> northern plants <span data-n="money:north.reports_eal_usd"></span> a year</h2>
+    <p>Storm reports are hail that someone saw and reported, <span data-n="text:north.report_years"></span>. A place with no report may have had hail that nobody saw. Corrected for that reporting bias, the loss is <span data-n="money:north.reports_corrected_eal_usd"></span> a year.</p>
+    <ul class="key" id="key-north"></ul>
+    <p class="try"><b>Try this:</b> note how light the circles are; the next step uses the same colours.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch4b" data-stage="map" data-view="north-radar">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 4 · Hail evidence: radar</p>
+    <h2>Radar hail gives the same plants <span data-n="money:north.radar_v0_eal_usd"></span> a year, <span data-n="x:north.ratio_radar_to_reports"></span> the storm reports</h2>
+    <p>Radar records hail across the whole area, not only where someone was there to see it. The study builds <span data-n="int:north.synthetic_years"></span> simulated years from radar hail swaths and applies the same damage curve (v0) as the step before, so only the hail changed.</p>
+    <p>That is why the study uses radar. The Hail evidence tab holds both the storm reports and the radar layers.</p>
+    <details class="caption"><summary>About this figure</summary><div class="cap">
+      <p><b>Map:</b> expected hail loss a year of each plant in the <span data-n="text:north.label"></span>, damage curve v0; the same colour classes as chapter 1. Radar loss is <span data-n="x:north.ratio_radar_to_corrected"></span> the corrected reports.</p>
+      <p>Source: <span data-n="text:north.source"></span>.</p>
+    </div></details>
+    <p class="try"><b>Try this:</b> on the <a data-href="links.evidence">Hail evidence tab</a>, switch between the storm report layers and the radar layer.</p>
+  </div>
+</div>
+
+<!-- 5. How a storm becomes a loss -->
+<div class="scrolly-step" id="ch5" data-stage="chart" data-view="curve" data-curve="main">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Methods: the damage curve</p>
+    <h2>A damage curve turns a hail size into a share of the plant's value</h2>
+    <p>The curve reads the size of the largest hailstone at the plant and gives the share of the plant's value lost. It levels off at <span data-n="pct0:curves.module_cost_share.value"></span> <span data-tag="curves.module_cost_share.tag"></span>, the modules' share of the plant's value: the curve counts broken modules only.</p>
+    <label class="slider">Hail size <input type="range" id="size" min="0" step="1"> <output id="size-out"></output></label>
+    <details class="values"><summary>Read the chart values</summary><div id="table-curve"></div></details>
+    <p class="try"><b>Try this:</b> drag the hail size and read the share of value lost.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch5b" data-stage="chart" data-view="curve" data-curve="stow">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Methods: stow</p>
+    <h2>The chance that trackers reach hail stow moves the curve</h2>
+    <p>A tracker in hail stow tilts its modules steeply, so stones strike at an angle. Each line is one chance that the trackers reach stow before the hail; the study's main case is the darker line. The stow tilt, <span data-n="int:curves.stow_tilt_deg.value"></span>° <span data-tag="curves.stow_tilt_deg.tag"></span>, is a placeholder.</p>
+    <div class="choices" id="pick-stow" role="group" aria-label="Chance of reaching stow"></div>
+    <p class="try"><b>Try this:</b> pick a chance of 0 and then 1, and watch the curve move.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch5c" data-stage="chart" data-view="curve" data-curve="glass">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 5 · Methods: glass</p>
+    <h2>The class of module glass moves the curve too</h2>
+    <p>Each line is one class of module glass, at the main chance of stow. Each plant gets one of the first two by the year it came online; the thicker classes are measure M4.</p>
+    <div class="choices" id="pick-glass" role="group" aria-label="Glass class"></div>
+    <p class="try"><b>Try this:</b> on the <a data-href="links.methods">Methods tab</a>, move the sliders of the v0 curve and compare.</p>
+  </div>
+</div>
+
+<!-- 6. Where the loss sits, and which part is a placeholder -->
+<div class="scrolly-step" id="ch6" data-stage="map" data-view="bands">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 6 · Results: where the loss sits</p>
+    <h2><span data-n="pct0:where.top_region_share"></span> of the loss sits in the <span data-n="text:alias.region.label"></span>; band <span data-n="text:where.top_band"></span> carries the most</h2>
+    <p>Each box is one band, labelled with its expected loss a year from hail, wind and tornado; the solid line is the state border. Each plant's radar hail is simulated within its own band. The band edges are placeholders <span data-tag="where.bands.0.edges_tag"></span>.</p>
+    <p class="try"><b>Try this:</b> on <a data-href="links.results_where">Results, Where the loss falls</a>, compare each band's loss with its plants' value.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch6b" data-stage="chart" data-view="hazards">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 6 · Results: the share by hazard</p>
+    <h2>Hail is <span data-n="pct0:where.hail_share"></span> of the loss; the wind and tornado part, <span data-n="pct:where.placeholder_share"></span>, rests on placeholder curves</h2>
+    <p>Wind here is thunderstorm gusts only; hurricane wind is not in it. The wind and tornado damage curves are placeholders [P] until a research run gives them sources.</p>
+    <details class="values"><summary>Read the chart values</summary><div id="table-hazards"></div></details>
+    <p class="try"><b>Try this:</b> hover a [P] tag on Results to read what it means.</p>
+  </div>
+</div>
+
+<!-- 7. Reading a break-even cost -->
+<div class="scrolly-step" id="ch7" data-stage="chart" data-view="measures" data-life="15">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 7 · Results: what pays</p>
+    <h2>A break-even is the most a measure could cost and still pay for itself</h2>
+    <p>It is the loss a measure avoids over its life, at <span data-n="text:measures.rate"></span> <span data-tag="measures.rate_tag"></span>, per watt of the plants it applies to. Where a sourced cost is known (hatched), it is set against the break-even: <span data-n="list:measures.paying"></span> cost less than theirs over the shortest life. <span data-n="text:measures.top_single"></span> has the highest break-even of the single measures.</p>
+    <div class="choices" id="pick-life" role="group" aria-label="Life of the measure"></div>
+    <details class="values"><summary>Read the chart values</summary><div id="table-measures"></div></details>
+    <p class="try"><b>Try this:</b> switch the life between its values, then open <a data-href="links.results_measures">Results, What pays</a>.</p>
+  </div>
+</div>
+
+<!-- 8. Past storms: reported context from the ledger (docs/research/solar-story-context-checked.md), not modelled -->
+<div class="scrolly-step" id="ch8" data-stage="chart" data-view="past">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Past storms <span class="tag ctx-tag" title="Reported context, each fact checked at its source; not modelled by this project">reported, not modelled</span></p>
+    <h2><span data-src="M2 F2">Hail has hit plants in this study</span></h2>
+    <p><span data-src="M1 M2">In May 2019 hail hit Midway Solar, a 182 MW plant near Fort Stockton.</span> <span data-src="M3">Insurance industry reports say more than 400,000 modules were damaged;</span> <span data-src="M4a M4b M4c">reported insured losses range from $70 million to $85 million.</span></p>
+    <p><span data-src="F1 F2">Hail hit Fighting Jays Solar, Fort Bend County, on 15 and 16 March 2024;</span> <span data-src="F4">the owner said it kept running at a reduced capacity.</span></p>
+    <p><span data-src="O1 O3">Three neighbours had their trackers in 52 degree hail stow; Cutlass I and II reported no damage.</span> <span data-src="O2">At Old 300 a tracker motor fault left about 40 modules unstowed, and the plant had minor damage.</span></p>
+    <details class="caption"><summary>Sources</summary><div class="cap">
+      <p>Each fact checked at its source (ledger: <a href="sources.json">sources.json</a>); figures as insurers, brokers, the press and tracker makers report them. None is a result of this study's model.</p>
+      <ul class="ledger-list"></ul>
+    </div></details>
+  </div>
+</div>
+<div class="scrolly-step" id="ch8a" data-stage="chart" data-view="past">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Past storms <span class="tag ctx-tag" title="Reported context, each fact checked at its source; not modelled by this project">reported, not modelled</span></p>
+    <h2><span data-src="O3 N4">Where trackers were stowed, reported damage was small</span></h2>
+    <p><span data-src="N1 N2 N3">On 5 June 2025 the trackers at Texas Solar Nova 1 and 2 (452 MW, Kent County) stowed to 60 degrees before the hail hit.</span> <span data-src="N4">The owner and the tracker maker report fewer than 200 modules damaged and no insurance claims.</span></p>
+    <p><span data-src="K1">In kWh Analytics' database of insured solar losses, hail was 6% of loss incidents but 73% of the money lost.</span></p>
+    <p>These losses are reported by others; they are not part of this study's model results.</p>
+    <details class="caption"><summary>Sources</summary><div class="cap">
+      <p>Each fact checked at its source (ledger: <a href="sources.json">sources.json</a>); figures as insurers, brokers, the press and tracker makers report them. None is a result of this study's model.</p>
+      <ul class="ledger-list"></ul>
+    </div></details>
+  </div>
+</div>
+<div class="scrolly-step" id="ch8b" data-stage="chart" data-view="assets">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Other asset types <span class="p" title="Placeholder: these assets are not modelled yet">[P]</span></p>
+    <h2>Other assets: not modelled yet, but past storms make them candidates</h2>
+    <p>The study models solar plants only. <span data-src="D1 D2 D3 D4a D4b">Car dealerships have the clearest record in North Texas; one case splits cars from the building:</span></p>
+    <ul class="ctx-list">
+      <li><span data-src="D3">Toyota of Plano: 600 vehicles damaged, 23 March 2016.</span></li>
+      <li><span data-src="D2">A McKinney Toyota dealership: about 1,000 cars, spring 2017.</span></li>
+      <li><span data-src="D4a D4b">Asbury Automotive, two Plano stores: an estimate of $15 to 20 million, later $26 million.</span></li>
+      <li><span data-src="D1">Subaru of Plano, 2017: at least $4 million to 311 cars and $500,000 to the building, as Insurance Journal reported it.</span></li>
+    </ul>
+    <details class="caption"><summary>Sources</summary><div class="cap">
+      <p>Each fact checked at its source (ledger: <a href="sources.json">sources.json</a>); figures as the source gives them, not this study's.</p>
+      <ul class="ledger-list"></ul>
+    </div></details>
+  </div>
+</div>
+<div class="scrolly-step" id="ch8c" data-stage="chart" data-view="assets">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 8 · Other asset types <span class="p" title="Placeholder: these assets are not modelled yet">[P]</span></p>
+    <h2>Communities and large plants</h2>
+    <ul class="ctx-list">
+      <li><b>Communities.</b> <span data-src="C1">Wylie, 11 April 2016: hail up to 5.25 inches.</span> <span data-src="C2">About 80% of its homes were damaged;</span> <span data-src="C3">CoreLogic estimated the losses at $246.8 million.</span></li>
+      <li><b>Large plants and distribution centres.</b> <span data-src="P1 P1N">Wind, not hail: thunderstorm wind tore a 45- to 50-foot hole in the roof of a Walmart distribution centre at Sanger in September 2025.</span></li>
+    </ul>
+    <p>Next, as the plan proposes: buildings in one county, then car dealerships, the best-evidenced class, then communities and plants after the NOAA distance check.</p>
+    <details class="caption"><summary>Sources</summary><div class="cap">
+      <p>Each fact checked at its source (ledger: <a href="sources.json">sources.json</a>); figures as the source gives them, not this study's.</p>
+      <ul class="ledger-list"></ul>
+    </div></details>
+  </div>
+</div>
+
+<!-- 9. What the tags mean and what comes next -->
+<div class="scrolly-step" id="ch9" data-stage="chart" data-view="standing">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 9 · Reading the tags</p>
+    <h2>Every input carries a tag that says how far to trust it</h2>
+    <ul class="tags" id="tag-list"></ul>
+    <p class="try"><b>Try this:</b> on <a data-href="links.results_stand">Results, Where we stand</a>, read which inputs are still placeholders.</p>
+  </div>
+</div>
+<div class="scrolly-step" id="ch9b" data-stage="chart" data-view="next">
+  <div class="scrolly-card">
+    <p class="kicker">Chapter 9 · What comes next</p>
+    <h2>What could come next is listed on Results, each step with its reason</h2>
+    <p>The list on the stage is the one on Results. Some steps replace a placeholder [P] with a sourced input; others add what the study leaves out so far.</p>
+    <p class="try"><b>Try this:</b> read <a data-href="links.results_next">What could come next</a> on Results, or the <a data-href="links.status" target="_blank" rel="noopener">status note</a>.</p>
+  </div>
+</div>
+
+<section data-part="after">
+  <h2 id="after-title">Where to go from here</h2>
+  <ul class="parts">
+    <li><a data-href="links.results"><b>Results</b></a>: the answer, where the loss falls, what pays, and where the study stands.</li>
+    <li><a data-href="links.risk"><b>Map and evidence, Risk tab</b></a>: every plant on the map, with its panel.</li>
+    <li><a data-href="links.evidence"><b>Map and evidence, Hail evidence tab</b></a>: storm reports, hail curves and radar.</li>
+    <li><a data-href="links.methods"><b>Methods</b></a>: how a storm becomes a loss, and the limits.</li>
+  </ul>
+</section>

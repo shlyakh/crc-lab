@@ -51,7 +51,7 @@ Every page has the same header. A page writes only this, right after `<body>`:
 <script src="<root>/shared/site-header.js"></script>
 ```
 
-- `data-project` is `hail`, `validation`, `flood` or `citywide`; leave it out on the landing page.
+- `data-project` is `solar`, `hail`, `validation`, `flood`, `citywide` or `mozambique`; leave it out on the landing page.
 - `site-header.js` adds the home link, the project switcher and the project's pages, and marks the current one. It
   computes relative links itself, so the same markup works at any depth and under any site root.
 - Projects and their pages are listed once, in `PROJECTS` at the top of `site-header.js`. A new page is added there,
@@ -85,7 +85,8 @@ The pattern, first built for Brooklyn flood (`site/flood/analyse/`) and the one 
 ## 5. Writing on the page
 
 - Plain words a client knows; say what a control does ("Show buildings", not "Toggle layer").
-- One name per project: "Texas hail risk", "Source validation", "Brooklyn flood", "NYC citywide flood".
+- One name per project: "Texas hail and wind risk" (results, map and evidence, methods), "Source validation", "Brooklyn flood",
+  "NYC citywide flood", "Mozambique river flood".
 - Section headings are real headings, not small uppercase labels. Uppercase labels are for field and column labels.
 - Explain a tag where it appears (a `title` on [P], [I], [S]), not only in a key on another page.
 
@@ -101,7 +102,7 @@ The pattern, first built for Brooklyn flood (`site/flood/analyse/`) and the one 
 
 - `just ci` passes (tests, lint, the four `check_site` modules).
 - The smoke tests pass against `just serve`: `node tools/smoke.mjs <out> <url>`, and `tools/smoke-validation.mjs`,
-  `smoke-flood.mjs`, `smoke-flood2.mjs`, `smoke-analyse.mjs` with the page URL. A smoke check that encodes the old design is changed in the
+  `smoke-flood.mjs`, `smoke-flood2.mjs`, `smoke-analyse.mjs`, `smoke-solar.mjs`, `smoke-solar-story.mjs` with the page URL. A smoke check that encodes the old design is changed in the
   same commit as the design, and the commit message says why.
 - Look at every page you changed at 1440 × 900 and at 390 × 844 (phone). The page body must not scroll sideways at
   390 px; wide tables scroll inside their own container.

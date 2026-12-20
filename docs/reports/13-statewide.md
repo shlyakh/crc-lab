@@ -1,6 +1,6 @@
 # Report 13: statewide hail v1, composite and measures (Stage S)
 
-Branch `hail/next` · **reviewed and accepted by Yuri on 2026-12-16**, built 2026-12-17 · **regional screening**. Every number is read from `docs/reports/13-statewide.data.json`, written by `python -m crc_lab.impacts.report13` from the statewide run's outputs (`CRC_RADAR_AREA=texas`; `docs/reports/8-radar-hail-texas.data.json`, `data/assets/radar_r_texas/v1_loss.json`, `data/assets/composite_texas/summary.json`, `data/assets/measures_texas/summary.json`) and the published data files of reports 10, 11 and 12. Plan: `docs/plan-statewide.md` (decisions S-a to S-e agreed by Yuri on 2026-12-16). Tags: [S] sourced, [L] literature lead, [I] inferred, [P] placeholder or proposal, [D] Yuri's decision. Wind and tornado curves are placeholders [P]. Thunderstorm wind is convective only: tropical cyclones are not in the gust fits (S-c), so coastal plants' wind loss leaves out hurricane winds.
+Branch `hail/next` · **reviewed and accepted by Yuri on 2026-12-16**, built 2026-12-18 · **regional screening**. Every number is read from `docs/reports/13-statewide.data.json`, written by `python -m crc_lab.impacts.report13` from the statewide run's outputs (`CRC_RADAR_AREA=texas`; `docs/reports/8-radar-hail-texas.data.json`, `data/assets/radar_r_texas/v1_loss.json`, `data/assets/composite_texas/summary.json`, `data/assets/measures_texas/summary.json`) and the published data files of reports 10, 11 and 12. Plan: `docs/plan-statewide.md` (decisions S-a to S-e agreed by Yuri on 2026-12-16). Tags: [S] sourced, [L] literature lead, [I] inferred, [P] placeholder or proposal, [D] Yuri's decision. Wind and tornado curves are placeholders [P]. Thunderstorm wind is convective only: tropical cyclones are not in the gust fits (S-c), so coastal plants' wind loss leaves out hurricane winds.
 
 ## In short
 
@@ -157,7 +157,7 @@ The statewide run takes its calibration in the northern Texas study area 31-36.5
 
 North reproduction against `data/assets/radar_r_north` (the study area's own run): 146 plants (reference 146), same bands: True; largest relative difference per plant v0 0, v1 0; 22 cases, largest relative difference of a case total 0; within 1e-9: True. The band event sets depend only on the band's library (swaths centred in the band's domain), the calibration, the band's plants and the seed; the statewide catalogue window holds the same swaths in those domains.
 
-## 8. Sensitivity: the night conversion (R13; added after the review of 2026-12-16, not yet reviewed)
+## 8. Sensitivity: the night conversion (R13; added after the review of 2026-12-16, reviewed and accepted by Yuri on 2026-12-18)
 
 The main case keeps the daytime conversion for every hour (decision R-e), so reports 10-12 and the Risk and Methods tabs do not change. Here the statewide band event sets are run once more with the conversion fitted on the night pairs (report 7 §13.3) applied to every event: the same catalogue, libraries, seed, placements, MESH perturbations and probability levels u, only the conversion swapped (`crc_lab.radar.night`, built 2026-12-17). That is the lower bound "all hail at night" [I]. The realistic case is the mix (1 − f) × day + f × night, exact in expectation since each event would take one conversion or the other; f is the night share of significant swaths [I].
 
