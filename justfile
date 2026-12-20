@@ -453,6 +453,12 @@ flood-m2 *args:
     uv run --extra flood python -m flood_lab.checks.m2_exposure {{args}}
     uv run python -m flood_lab.gallery
 
+# Mozambique M15a: present-day coastal flooding from published maps (Aqueduct whole coast, Deltares at Beira),
+# screening; land, people, buildings, cropland, sea against river, coastal.json. `--fetch` first (about 420 MB)
+flood-m15a *args:
+    uv run --extra flood python -m flood_lab.checks.m15a_coastal {{args}}
+    uv run python -m flood_lab.gallery
+
 # Mozambique M3: the JRC maps scored against the EMSR857 extents at Chókwè (CSI, hit rate, false
 # alarm ratio, bias, FSS; block bootstrap), with a GLO-30 terrain-fill baseline. `--fetch` first
 flood-m3 *args:

@@ -1,0 +1,96 @@
+id = "deltares-global-flood-maps"
+title = "Deltares Global Flood Maps v2021.06, MERIT-DEM, sea level 2018, 100 years (Beira window)"
+publisher = "Deltares, through the Microsoft Planetary Computer"
+checked_on = "2026-12-20"
+stage = "M15a"
+level = "facts"
+second_reader_stage = ""
+used_for = ["M15a"]
+known_biases = "Static flooding of land connected to the coast with the water level attenuated over land (at most 0.5 m per km); no flood protection, no waves, rain or river discharge (STAC description); tide and surge from GTSM forced by ERA5, which likely understates cyclone surges (work item). At Beira the 90 m map gives depths over 5 m on part of the land and up to about 10 m in the box, not plausible for a surge; reported in M15a, not corrected."
+
+[[fact]]
+name = "identifier"
+claimed = "GFM_global_MERITDEM{90m,1km}_2018slr_rp<NNNN>_masked.nc, variable inun (work item)"
+observed = "The 100-year files at 90 m and 1 km were read; variable inun with lat, lon, projection and time."
+outcome = "confirmed"
+source_url = "https://deltaresfloodssa.blob.core.windows.net/floods/v2021.06/global/MERITDEM/90m/GFM_global_MERITDEM90m_2018slr_rp0100_masked.nc"
+passage = "title 'GFM - MERIT DEM 90m - 2018 slr - 0100-year return level'; variables inun, lat, lon, projection, time"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "Azure blob store deltaresfloodssa, container floods, v2021.06/global/MERITDEM/<res>/; each request needs a shared-access token from the Planetary Computer token endpoint (no key). The token is not stored."
+outcome = "confirmed"
+source_url = "https://planetarycomputer.microsoft.com/api/sas/v1/token/deltaresfloodssa/floods"
+passage = "token endpoint answered with a token on 20 Dec 2026; HEAD on the 90 m file: 1,098,960,281 bytes"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = "CDLA-Permissive-1.0 (work item)"
+observed = "CDLA-Permissive-1.0"
+outcome = "confirmed"
+source_url = "https://planetarycomputer.microsoft.com/api/stac/v1/collections/deltares-floods"
+passage = "\"license\": \"CDLA-Permissive-1.0\" (STAC collection deltares-floods, read 20 Dec 2026)"
+note = "Cite Deltares report 11206409-003-ZWS-0003 (2021), linked from the STAC description."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = "3 or 30 arc seconds, EPSG:4326, float32 m, fill -9999 (work item)"
+observed = "inun float32 in m, fill -9999, shape (1, 216000, 432000) at 90 m in chunks of 600 x 600, cell centres on multiples of 1/1200 degree, latitude stored south to north. standard_name water_surface_height_above_reference_datum, long_name Coastal flooding, comment: the reference datum altitude is given in the MERIT terrain file. The 1 km file is on cells of 0.01 degree (read from its coordinates), not 30 arc seconds."
+outcome = "differs"
+source_url = "https://deltaresfloodssa.blob.core.windows.net/floods/v2021.06/global/MERITDEM/1km/GFM_global_MERITDEM1km_2018slr_rp0100_masked.nc"
+passage = "1 km lat centres -20.39541667, -20.38541667, -20.37541667 (step 0.01); 90 m attrs: units m, _FillValue -9999, comment 'water_surface_reference_datum_altitude is given in file /mnt/globalRuns/CopyOfData/MERIT_90m.tif'"
+note = "Differs only for the 1 km grid spacing; the 90 m grid is as claimed."
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "Global (STAC bbox -180, -90, 180, 90); M15a reads only the Beira box 34.3 to 35.3 E, 20.4 to 19.4 S (1 km with a 0.05 degree margin)."
+outcome = "confirmed"
+source_url = "https://planetarycomputer.microsoft.com/api/stac/v1/collections/deltares-floods"
+passage = "\"bbox\": [[-180, 90, 180, -90]]"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = "sea level 2018, tide and surge 1979 to 2018 (work item)"
+observed = "Sea level 2018 (file name 2018slr); STAC temporal intervals 2018 and 2050; the global attribute source is 'Global Tide and Surge Model v3.0 - ERA5'."
+outcome = "confirmed"
+source_url = "https://planetarycomputer.microsoft.com/api/stac/v1/collections/deltares-floods"
+passage = "\"interval\": [[\"2018-01-01T00:00:00Z\", \"2018-12-31T00:00:00Z\"], [\"2050-01-01T00:00:00Z\", ...]]"
+note = "The 1979 to 2018 period of the tide and surge series was not read in M15a."
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "v2021.06; files last modified 19 Jul 2021."
+outcome = "confirmed"
+source_url = "https://deltaresfloodssa.blob.core.windows.net/floods/v2021.06/global/MERITDEM/90m/GFM_global_MERITDEM90m_2018slr_rp0100_masked.nc"
+passage = "Last-Modified: Mon, 19 Jul 2021 15:52:37 GMT; ETag 0x8D94ACD3BAACBF4"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "1 km file: SHA-256 below. 90 m file: not downloaded (1.1 GB); its size, ETag and Last-Modified and the indices of the window read are in the M15a record, and the window is held as an npz with its SHA-256 in the record's inputs."
+outcome = "confirmed"
+source_url = "https://deltaresfloodssa.blob.core.windows.net/floods/v2021.06/global/MERITDEM/1km/GFM_global_MERITDEM1km_2018slr_rp0100_masked.nc"
+passage = "1 km: 14,169,403 bytes, sha256 1b3d27aa503d..."
+note = ""
+verdict_note = ""
+
+[[file]]
+path = "mozambique/coastal/deltares/GFM_global_MERITDEM1km_2018slr_rp0100_masked.nc"
+url = "https://deltaresfloodssa.blob.core.windows.net/floods/v2021.06/global/MERITDEM/1km/GFM_global_MERITDEM1km_2018slr_rp0100_masked.nc"
+bytes = 14169403
+sha256 = "1b3d27aa503d1470298034c436085cc7214b90e6b3cb95969ff36639c6abe298"
+fetched_at = "2026-12-20T17:21:16Z"
