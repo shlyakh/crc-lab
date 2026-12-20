@@ -370,6 +370,10 @@ flood-validate-b4 *args:
 flood-citywide-page *args:
     uv run --extra flood python -m flood_lab.page_citywide {{args}}
 
+# Forward trial: data of the Chókwè forward-scenario page (site/mozambique/forward/) from the trial's cache
+flood-mozambique-forward-page *args:
+    uv run --extra flood python -m flood_lab.mozambique.page_forward {{args}}
+
 # Mozambique river flood: the map page's data (site/mozambique/data/) from the cached JRC tiles and the M1 record
 flood-mozambique-page *args:
     uv run --extra flood python -m flood_lab.page_mozambique {{args}}

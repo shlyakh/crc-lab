@@ -20,6 +20,8 @@ from typing import Any
 
 import pandas as pd
 
+from flood_lab.sources import crc_forward as crc
+
 BOX = (32.6, -24.9, 33.4, -24.3)  # west, south, east, north (the plan's study area)
 TOWN = (33.01, -24.53)  # Chókwè town centre, as the plan gives it
 VARIABLES = ("crc:rflood", "crc:rx1day", "crc:rx5day")
@@ -42,18 +44,12 @@ CHANGE_TOLERANCE = 1e-6
 
 
 def runtime(cache: Path = CACHE) -> Any:
-    """A crc-sdk runtime with a reusable cache; HTTPS verified with certifi (flood_lab/net.py)."""
-    import certifi
-    from crc_sdk import Cache, Runtime
-
-    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-    return Runtime(cache=Cache.reuse(cache / "cache"))
+    """A crc-sdk runtime with a reusable cache; HTTPS verified with certifi."""
+    return crc.runtime(cache)
 
 
 def box() -> Any:
-    from crc_sdk import Bounds
-
-    return Bounds(west=BOX[0], south=BOX[1], east=BOX[2], north=BOX[3])
+    return crc.bounds(BOX)
 
 
 def period_label(start: int, end: int) -> str:
@@ -62,9 +58,7 @@ def period_label(start: int, end: int) -> str:
 
 def inventory(rt: Any) -> pd.DataFrame:
     """Every series CRC Open lists for the box (crc_open_hazards.ipynb, "Discover what ...")."""
-    from crc_sdk import CRCOpen
-
-    series = CRCOpen().select(area=box()).inspect(runtime=rt).series
+    series = crc.crc_open().select(area=box()).inspect(runtime=rt).series
     return pd.DataFrame(
         [
             {
@@ -93,13 +87,7 @@ def inventory(rt: Any) -> pd.DataFrame:
 
 def read_crcopen(variable: str, rt: Any, cache: Path = CACHE) -> Any:
     """One CRC Open variable over the box, every period, as a local dataset."""
-    from crc_sdk import CRCOpen
-
-    cache.mkdir(parents=True, exist_ok=True)
-    target = cache / f"{variable.split(':')[1]}.parquet"
-    return (
-        CRCOpen().select(area=box(), variables=variable).write(target, overwrite=True, runtime=rt)
-    )
+    return crc.read_crcopen(variable, BOX, cache / f"{variable.split(':')[1]}.parquet", rt)
 
 
 def periods_of(dataset: Any) -> dict[str, tuple[int, int]]:
@@ -124,11 +112,7 @@ def levels(dataset: Any, assets: dict[str, list[Any]], rt: Any, variable: str) -
 
     Long format: variable, asset_id, cell, period, start, end, return_period, value, failure.
     """
-    from crc_sdk import Assets
-
-    evaluation = (
-        dataset.evaluate(Assets(assets)).return_periods(list(RETURN_PERIODS)).read(runtime=rt)
-    )
+    evaluation = crc.evaluate(dataset, assets, list(RETURN_PERIODS), rt)
     table = evaluation.table.to_pandas()
     periods = periods_of(dataset)
     out = pd.DataFrame(
@@ -209,14 +193,7 @@ def window_change(
 
 def read_jrc(rt: Any, cache: Path = CACHE) -> Any:
     """The JRC flood depth maps over the box (jrc_global_flood_hazard.ipynb, "Read the ...")."""
-    from crc_sdk import JRC
-
-    cache.mkdir(parents=True, exist_ok=True)
-    return (
-        JRC(product=JRC.Product.GLOFAS)
-        .select(area=box())
-        .write(cache / "jrc_chokwe.parquet", overwrite=True, runtime=rt)
-    )
+    return crc.read_jrc(BOX, cache / "jrc_chokwe.parquet", rt)
 
 
 def jrc_pixels(dataset: Any) -> pd.DataFrame:
