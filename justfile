@@ -378,6 +378,18 @@ flood-mozambique-forward-page *args:
 flood-mozambique-forward-loss *args:
     uv run --extra flood python -m flood_lab.risk.forward_loss {{args}}
 
+# Forward trial, whole country: CRC Open river flood and rain per H3 cell for the Explorer (site/mozambique/forward/data/country.json)
+flood-mozambique-forward-country *args:
+    uv run --extra flood python -m flood_lab.mozambique.forward_country {{args}}
+
+# Forward trial, whole country: the paired loss runs by province (country_loss.json); about 35 minutes
+flood-mozambique-forward-country-loss *args:
+    caffeinate -i uv run --extra flood python -m flood_lab.risk.forward_loss_country {{args}}
+
+# Forward trial B3: the findings note (docs/flood/mozambique_forward_trial_findings.md) from the trial's records
+flood-mozambique-forward-findings *args:
+    uv run --extra flood python -m flood_lab.mozambique.forward_findings {{args}}
+
 # Mozambique river flood: the map page's data (site/mozambique/data/) from the cached JRC tiles and the M1 record
 flood-mozambique-page *args:
     uv run --extra flood python -m flood_lab.page_mozambique {{args}}

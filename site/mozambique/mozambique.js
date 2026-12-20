@@ -73,7 +73,7 @@
 
   // ---------- state ----------
   const DEFAULT_ON = ["depth", "water", "chokwe90", "provlines", "osm-roads", "osm-places", "osm-buildings"];
-  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods" };
+  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods", fy: null, fmode: "level" };
 
   // ---------- extra files: the 20 km grids (people for every period, cropland) and the province outlines ----------
   let GRID = null, PROV = null;
@@ -98,11 +98,129 @@
   const provinceBox = (name) => { const f = PROV && PROV.features.find((x) => x.properties.kind === "outline" && x.properties.name === name); if (!f) return null;
     const pts = polys(f.geometry).flat(2); return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]; };
 
+  // ---------- future climate (forward trial): CRC Open's own H3 cells for the whole country ----------
+  // Loaded when one of these datasets is first switched on: forward/data/country.json (python -m
+  // flood_lab.mozambique.forward_country) and, when it is there, forward/data/country_loss.json (python -m
+  // flood_lab.risk.forward_loss_country). Each hexagon is one cell as CRC Open stores the variable. The page computes only
+  // the difference from the first period, the colour class from the breaks in the file, and which cell holds a point.
+  const FKEYS = { "fc-rflood": "crc:rflood", "fc-rx1day": "crc:rx1day", "fc-rx5day": "crc:rx5day", "fc-loss": "loss" };
+  const F_NAMES = { "fc-rflood": "River flood depth, future climate (H3 cells)", "fc-rx1day": "Wettest day, future climate (H3 cells)",
+    "fc-rx5day": "Wettest 5 days, future climate (H3 cells)", "fc-loss": "Average yearly loss, placeholder book (H3 cells)" };
+  const F_LEVEL = ["--c0", "--c1", "--c2", "--c3", "--c4"], F_UP = ["--c1", "--c3", "--c4"], F_DOWN = ["--people-1", "--people-2", "--people-3"];
+  let FWD = null, FWD_LOADING = null, FWD_ERR = null, BEFORE;
+  const F_SHOWN = {};
+  const fvar = (key) => (FWD ? FWD.vars.get(FKEYS[key]) : null);
+  const fIndex = (v) => v.periods.reduce((best, p, i) => (Math.abs(p.start - state.fy) < Math.abs(v.periods[best].start - state.fy) ? i : best), 0);
+  const fnum = (x, v) => Number(x).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits }) + (v.unit === "%" ? "%" : ` ${v.unit}`);
+  const fdiff = (d, v) => `${d > 0 ? "+" : d < 0 ? "−" : ""}${Number(Math.abs(d)).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits })} ${v.unit === "%" ? "points" : v.unit}`;
+  const fwhat = (v) => (v.id === "loss" ? "of a building's value lost in an average year" : `${v.title.toLowerCase()}, once in ${FWD.C.return_period} years`);
+  const farea = (v) => (v.cell_area_km2 >= 100 ? int(Math.round(v.cell_area_km2)) : String(v.cell_area_km2));
+  function fColour(v, i, k) {
+    const now = v.cells.values[i][k];
+    if (now == null) return css("--nodata");
+    if (state.fmode === "change") {
+      const first = v.cells.values[i][0]; if (first == null) return css("--nodata");
+      const d = now - first, a = Math.abs(d), b = v.change_breaks;
+      return a < b[0] ? css("--rule") : css((d > 0 ? F_UP : F_DOWN)[a >= b[2] ? 2 : a >= b[1] ? 1 : 0]);
+    }
+    if (now <= 0) return ""; // a cell with zero depth is not drawn
+    let c = 0; while (c < v.breaks.length && now >= v.breaks[c]) c++;
+    return css(F_LEVEL[c]);
+  }
+  function fFeatures(v) {
+    const k = fIndex(v), out = [];
+    for (let i = 0; i < v.cells.ids.length; i++) { const colour = fColour(v, i, k); if (colour) out.push({ type: "Feature", properties: { i, colour }, geometry: v.geom[i] }); }
+    return { type: "FeatureCollection", features: out };
+  }
+  const fCellAt = (v, lng, lat) => v.geom.findIndex((g) => inRing(lng, lat, g.coordinates[0]));
+  function loadForward() {
+    if (FWD || FWD_LOADING) return FWD_LOADING;
+    FWD_LOADING = (async () => {
+      try {
+        const C = await fetch("forward/data/country.json").then((r) => { if (!r.ok) throw new Error("forward/data/country.json"); return r.json(); });
+        let LOSS = null;
+        try { LOSS = await fetch("forward/data/country_loss.json").then((r) => (r.ok ? r.json() : null)); } catch (e) { LOSS = null; }
+        const vars = new Map();
+        for (const v of C.variables) {
+          v.geom = v.cells.rings.map((r) => { const ring = []; for (let j = 0; j < r.length; j += 2) ring.push([r[j], r[j + 1]]); ring.push(ring[0]); return { type: "Polygon", coordinates: [ring] }; });
+          vars.set(v.id, v);
+        }
+        if (LOSS) {
+          const river = vars.get(LOSS.variable_id), at = new Map(river.cells.ids.map((id, i) => [id, i])), Y = LOSS.layer;
+          vars.set("loss", { id: "loss", title: Y.title, unit: Y.unit, digits: Y.digits, breaks: Y.breaks, change_breaks: Y.change_breaks, more: "higher", less: "lower", resolution: river.resolution,
+            cell_area_km2: river.cell_area_km2, cell_count: LOSS.book.buildings, periods: LOSS.years.map((y) => ({ label: String(y), start: y, end: y })),
+            cells: { ids: Y.ids, values: Y.values }, geom: Y.ids.map((id) => river.geom[at.get(id)]) });
+        }
+        FWD = { C, LOSS, vars };
+        if (state.fy == null) state.fy = C.variables[0].periods[0].start;
+        addForward();
+      } catch (e) { FWD_ERR = e.message || String(e); }
+      update();
+    })();
+    return FWD_LOADING;
+  }
+  function fKey(key) {
+    const v = fvar(key);
+    if (!v) return [["", FWD_ERR ? `Could not be loaded (${esc(FWD_ERR)}).` : FWD && !v ? "Not in the files." : "Loading…"]];
+    const u = v.unit === "%" ? "%" : ` ${v.unit}`, n = (x) => String(Number(Number(x).toFixed(2)));
+    const rows = [["", `<b>${esc(upper(fwhat(v)))}${state.fmode === "change" ? `: change since ${esc(v.periods[0].label)}` : ""}</b>`]];
+    if (state.fmode === "change") {
+      const b = v.change_breaks, cu = v.unit === "%" ? " points" : u;
+      [2, 1, 0].forEach((k) => rows.push([sw(F_UP[k]), k === 2 ? `${n(b[2])}${cu} or more ${v.more}` : `${n(b[k])} to ${n(b[k + 1])}${cu} ${v.more}`]));
+      rows.push([sw("--rule"), `within ${n(b[0])}${cu}`]);
+      [0, 1, 2].forEach((k) => rows.push([sw(F_DOWN[k]), k === 2 ? `${n(b[2])}${cu} or more ${v.less}` : `${n(b[k])} to ${n(b[k + 1])}${cu} ${v.less}`]));
+    } else {
+      const b = v.breaks;
+      F_LEVEL.forEach((t, k) => rows.push([sw(t), k === 0 ? `under ${n(b[0])}${u}` : k === b.length ? `${n(b[k - 1])}${u} and over` : `${n(b[k - 1])} to ${n(b[k])}${u}`]));
+    }
+    rows.push([sw("--nodata"), v.id === "loss" ? "cell left out of the book" : "no value"]);
+    return rows;
+  }
+  function fAbout(key) {
+    const v = fvar(key); if (!v) return "";
+    const C = FWD.C, Lz = FWD.LOSS, close = `<a href="forward/">The Chókwè close-up, with the loss run explained</a>`;
+    if (v.id === "loss") {
+      const a = Lz.country[0], z = Lz.country[Lz.country.length - 1];
+      return `A placeholder book [P]: one residential building at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}, no deductible; ${int(Lz.book.cells_left_out)} cells are left out. `
+        + `Climate Risk Commons simulates the yearly loss for each climate year with the same random draws, province by province. Across the country the book loses ${a.loss_cost_pct.toFixed(1)}% of its value in an average year in the ${a.year} climate and ${z.loss_cost_pct.toFixed(1)}% in ${z.year}. `
+        + `The change is the result; the level is not a loss estimate: every building gets the one depth of its cell, with no dikes. ${close}.`;
+    }
+    return `Each hexagon is one cell exactly as CRC Open stores this variable: ${int(v.cell_count)} cells whose centre is inside a province. Climate pathway ${esc(C.scenario)} only; periods every ${C.step_years} years of the ${v.periods_in_release} the release holds. `
+      + (v.label ? `CRC Open describes the variable as: “${esc(v.label)}” ` : "") + `Regional screening, not a forecast for a place. ${close}.`;
+  }
+  const fControls = (key) => {
+    const v = fvar(key), k = fIndex(v);
+    return `<label class="ds-op">Period <input type="range" min="0" max="${v.periods.length - 1}" step="1" value="${k}" data-act="fy" data-key="${key}" aria-label="Climate period of ${esc(F_NAMES[key])}"></label>
+      <label class="ds-op">Colour by <select data-act="fmode" aria-label="Colour the cells of ${esc(F_NAMES[key])} by"><option value="level"${state.fmode === "level" ? " selected" : ""}>level</option><option value="change"${state.fmode === "change" ? " selected" : ""}>change since ${esc(v.periods[0].label)}</option></select></label>`;
+  };
+  function fTip(key, i) {
+    const v = fvar(key), k = fIndex(v), now = v.cells.values[i][k], first = v.cells.values[i][0];
+    return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}<br>${esc(v.cells.ids[i])}`;
+  }
+  // the Here tab: the CRC Open cell of each variable that holds the clicked point, with every period
+  function fHere(lng, lat) {
+    if (!FWD) return `<h3>Future climate</h3><p class="muted" data-here="fc-off">Switch on a Future climate dataset in the catalogue to read CRC Open's cells here.</p>`;
+    const parts = []; let pick = null;
+    for (const [key, id] of Object.entries(FKEYS)) {
+      const v = FWD.vars.get(id); if (!v) continue;
+      const i = fCellAt(v, lng, lat); if (i < 0) continue;
+      if (!pick || state.on.has(key)) pick = pick && !state.on.has(key) ? pick : v.geom[i];
+      const vals = v.cells.values[i], k = fIndex(v);
+      parts.push(`<h3>${esc(upper(fwhat(v)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
+        + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : ""]), { mark: (j) => j === k }));
+    }
+    if (map && map.getSource("fc-pick")) map.getSource("fc-pick").setData(pick ? { type: "Feature", properties: {}, geometry: pick } : { type: "FeatureCollection", features: [] });
+    const prov = provinceAt(lng, lat), pl = FWD.LOSS && prov && FWD.LOSS.provinces.find((x) => x.name === prov);
+    if (pl) { const a = pl.years[0], z = pl.years[pl.years.length - 1];
+      parts.push(`<p data-here="fc-prov">In ${esc(prov)}, the placeholder book of ${int(pl.buildings)} buildings loses <b>${a.loss_cost_pct.toFixed(1)}%</b> of its value in an average year in the ${a.year} climate and <b>${z.loss_cost_pct.toFixed(1)}%</b> in ${z.year}${a.return_period_loss_pct ? `; once in 100 years, ${a.return_period_loss_pct["100"].toFixed(1)}% and ${z.return_period_loss_pct["100"].toFixed(1)}%` : ` (run in ${pl.pieces} pieces, so no once-in-100-years figure)`}.</p>`); }
+    return `<h2 class="here-fc">Future climate (CRC Open, ${esc(FWD.C.scenario)}, trial)</h2>` + (parts.length ? parts.join("") : `<p class="muted" data-here="fc-none">No CRC Open cell here.</p>`);
+  }
+
   // ---------- the catalogue ----------
   const gridKey = (breaks, tokens, unit) => tokens.map((t, i) => [sw(t), i === 0 ? `under ${int(breaks[0])} ${unit}` : i === tokens.length - 1 ? `${int(breaks[i - 1])} ${unit} and over` : `${int(breaks[i - 1])} to ${int(breaks[i])} ${unit}`]);
   const classKey = (classes) => classes.map((c) => [sw(c.token), esc(c.label)]);
   const OSM = { short: "OpenStreetMap, via OpenMapTiles and OpenFreeMap", licence: "ODbL (OpenStreetMap contributors); OpenMapTiles", note: "Drawn from the background map's own vector tiles; restyled or hidden by the page." };
-  const GROUPS = [["hazard", "Hazard"], ["exposure", "Exposure"], ["obs", "Observations"], ["ref", "Reference"]];
+  const GROUPS = [["hazard", "Hazard"], ["future", "Future climate (trial)"], ["exposure", "Exposure"], ["obs", "Observations"], ["ref", "Reference"]];
   const DS = [
     { key: "depth", group: "hazard", name: "Flood depth", rp: true, src: "jrc-flood-maps", res: "about 1 km (deepest 90 m pixel in each square); 90 m in the Chókwè box", key_: () => classKey(DEPTH.classes), about: () => esc(DEPTH.source_note || "") },
     { key: "water", group: "hazard", name: "Permanent water", src: "jrc-flood-maps", res: "about 1 km; 90 m in the Chókwè box", key_: () => classKey(WATER.classes), about: () => "The publisher's permanent-water mask. Land figures leave it out." },
@@ -130,9 +248,13 @@
     { key: "osm-roads", group: "ref", name: "Roads and railways", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
     { key: "osm-places", group: "ref", name: "Towns and place names", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
     { key: "osm-buildings", group: "ref", name: "Buildings (close zoom)", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
+    ...Object.keys(FKEYS).map((key) => ({ key, group: "future", fy: true, src: "crc-open", name: F_NAMES[key], need: () => !FWD || fvar(key), key_: () => fKey(key), about: () => fAbout(key),
+      get res() { const v = fvar(key); return v ? `H3 resolution ${v.resolution}, cells of about ${farea(v)} km²` : ""; } })),
   ];
   const DSK = new Map(DS.map((d) => [d.key, d]));
-  const srcOf = (d) => (d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] } : sources.get(d.src));
+  const CRC_OPEN = () => ({ title: FWD ? `CRC Open, release ${FWD.C.crc_open.release}` : "CRC Open (Climate Risk Commons)", provider: "RiskThinking", licence: FWD ? `${FWD.C.crc_open.licence} (non-commercial), attribution ${FWD.C.crc_open.attribution}` : "CC BY-NC 4.0 (non-commercial)",
+    caveats: ["Draft, forward trial: one climate pathway from one source.", "One value per cell: regional screening."] });
+  const srcOf = (d) => (d.src === "crc-open" ? CRC_OPEN() : d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] } : sources.get(d.src));
   const opOf = (k) => (state.op[k] ?? 100) / 100;
   const openAbout = new Set();
   function catalogue() {
@@ -143,10 +265,11 @@
       return `<section class="cat-group"><h3>${title}</h3><ul>${rows.map((d) => {
         const on = state.on.has(d.key), s = srcOf(d), k = d.key_();
         return `<li class="ds${on ? " on" : ""}" data-key="${d.key}">
-          <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}</label>
+          <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}${d.fy && on && fvar(d.key) ? `<span class="ds-rp" data-fy="${d.key}" title="Changes with the climate period">${esc(fvar(d.key).periods[fIndex(fvar(d.key))].label)}</span>` : ""}</label>
           <button type="button" class="ds-info" data-act="about" data-key="${d.key}" aria-expanded="${openAbout.has(d.key)}" aria-label="About ${esc(d.name)}">i</button></div>
           ${on && k.length ? `<ul class="ds-key">${k.map(([s2, label]) => `<li>${s2}<span>${label}</span></li>`).join("")}</ul>` : ""}
           ${on && !d.key.startsWith("osm-") && d.key !== "provnames" ? `<label class="ds-op">Opacity <input type="range" min="0" max="100" step="5" value="${Math.round(opOf(d.key) * 100)}" data-act="opacity" data-key="${d.key}" aria-label="Opacity of ${esc(d.name)}"></label>` : ""}
+          ${on && d.fy && fvar(d.key) ? fControls(d.key) : ""}
           ${openAbout.has(d.key) ? `<div class="ds-about"><p><b>${esc(s.title)}</b>, ${esc(s.provider)}.</p>${d.res ? `<p>Resolution: ${esc(d.res)}.</p>` : ""}
             ${s.added ? `<p>Data added ${esc(day(s.added))}${s.updated && s.updated !== s.added ? `, updated ${esc(day(s.updated))}` : ""}.</p>` : ""}<p>Licence: ${esc(s.licence)}.</p>
             ${d.about() ? `<p>${d.about()}</p>` : ""}${(s.caveats || []).length ? `<ul>${s.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>` : ""}
@@ -157,11 +280,16 @@
   $("cat-filter").addEventListener("input", catalogue);
   $("cat-body").addEventListener("change", (e) => {
     const t = e.target, k = t.dataset.key;
-    if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); update(); }
+    if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); if (t.checked && FKEYS[k]) loadForward(); update(); }
+    if (t.dataset.act === "fy") update();
+    if (t.dataset.act === "fmode") { state.fmode = t.value === "change" ? "change" : "level"; update(); }
   });
   $("cat-body").addEventListener("input", (e) => {
     const t = e.target;
     if (t.dataset.act === "opacity") { state.op[t.dataset.key] = Number(t.value); paint(); saveHash(); }
+    // while the period slider moves, only the map and the labels change; the catalogue is drawn again when it is released
+    if (t.dataset.act === "fy") { const v = fvar(t.dataset.key); state.fy = v.periods[Number(t.value)].start; paint(); status(); saveHash();
+      for (const el of document.querySelectorAll("[data-fy]")) { const w = fvar(el.dataset.fy); if (w) el.textContent = w.periods[fIndex(w)].label; } }
   });
   $("cat-body").addEventListener("click", (e) => {
     const b = e.target.closest("[data-act=about]"); if (!b) return;
@@ -433,7 +561,7 @@
         ${prov ? `<h3>Province: ${esc(prov)}</h3><p><b data-here="prov">${int(pr.people)}</b> people on land that floods once in ${PV.period} years, ${rank} of ${PV.ranked.length} provinces. <button type="button" class="btn-s" data-act="prov" data-name="${esc(prov)}">Outline it</button></p>` : ""}
         ${place ? `<h3>Place ${place.rank} of ${HOT.length}: ${esc(place.name)}</h3><p>In its ${H.parameters.cell_km} km square: ${int(place.people)} people and ${int(place.cropland_ha)} ha of cropland on flooded land (${HP} years).</p>` : ""}
         ${in90 ? `<h3>${esc(H.chokwe.name)}</h3><p>${int(H.chokwe.people)} people and ${int(H.chokwe.cropland_ha)} ha of cropland on flooded land in the box (${HP} years); ${esc(H.chokwe.why)}.</p>` : ""}`;
-      if (state.tab === "here" && $("here-body")) $("here-body").innerHTML = body;
+      if (state.tab === "here" && $("here-body")) $("here-body").innerHTML = body + fHere(lng, lat);
     } catch (err) {
       if ($("here-body")) $("here-body").innerHTML = `<p class="muted">The map images could not be read here (${esc(err.message || err)}).</p>`;
     }
@@ -484,6 +612,7 @@
     const wl = map.getLayer("waterway") ? "waterway" : null;
     if (wl) ORIGINAL_RIVER = { color: map.getPaintProperty(wl, "line-color"), width: map.getPaintProperty(wl, "line-width") };
     const before = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
+    BEFORE = before;
     for (const [id, frame] of [["depth-country"], ["water-country"], ["depth-frame", "depth-country"], ["water-frame", "water-country"], ["depth-chokwe"], ["water-chokwe"]]) {
       const l = layer(frame || id); addImage(id, frame ? frameUrl(frame) : imageUrl(id), l.coordinates, id.startsWith("depth") ? 0.9 : 0.85, before);
     }
@@ -536,19 +665,35 @@
     map.on("click", (e) => inspect(e.lngLat.lng, e.lngLat.lat));
     map.on("mousemove", (e) => {
       $("status-pos") && ($("status-pos").textContent = `${Math.abs(e.lngLat.lat).toFixed(3)}° ${e.lngLat.lat < 0 ? "S" : "N"}, ${e.lngLat.lng.toFixed(3)}° E`);
-      const ids = ["grid-people", "grid-crop", "provinces-fill"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "visible");
+      const ids = [...Object.keys(FKEYS), "grid-people", "grid-crop", "provinces-fill"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "visible");
       const f = ids.length ? map.queryRenderedFeatures(e.point, { layers: ids })[0] : null;
       const tip = $("tip");
       if (!f) { tip.hidden = true; return; }
       const p = f.properties;
-      tip.innerHTML = f.layer.id === "provinces-fill" ? `<b>${esc(p.name)}</b><br>${int((PV.ranked.find((r) => r.name === p.name) || {}).people || 0)} people on flooded land (${PV.period} years)`
+      tip.innerHTML = FKEYS[f.layer.id] ? fTip(f.layer.id, p.i) : f.layer.id === "provinces-fill" ? `<b>${esc(p.name)}</b><br>${int((PV.ranked.find((r) => r.name === p.name) || {}).people || 0)} people on flooded land (${PV.period} years)`
         : f.layer.id === "grid-crop" ? `<b>Square ${esc(p.id)}</b><br>${int(p.ha)} ha of cropland on flooded land (${CROP.period} years)`
         : `<b>Square ${esc(p.id)}</b><br>${p[`p${state.rp}`] != null ? int(p[`p${state.rp}`]) : "–"} people on flooded land (${state.rp} years)`;
       tip.hidden = false; tip.style.left = `${e.point.x + 14}px`; tip.style.top = `${e.point.y + 14}px`;
     });
     map.on("mouseout", () => { $("tip").hidden = true; });
     map.on("moveend", saveHash);
+    addForward();
     return true;
+  }
+  // the future-climate cell layers, added when their file has arrived and the map is ready (whichever comes last)
+  function addForward() {
+    if (!map || !FWD || !map.getSource("depth-country")) return;
+    for (const key of Object.keys(FKEYS)) {
+      if (!fvar(key) || map.getSource(key)) continue;
+      map.addSource(key, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: key, type: "fill", source: key, layout: { visibility: "none" }, paint: { "fill-color": ["get", "colour"], "fill-opacity": 0, "fill-outline-color": "rgba(60,60,60,0.45)" } }, BEFORE);
+      managed(key, "fill", 0.8);
+      map.setPaintProperty(key, "fill-opacity-transition", { duration: reducedMotion.matches ? 0 : FADE_MS, delay: 0 });
+    }
+    if (!map.getSource("fc-pick")) {
+      map.addSource("fc-pick", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "fc-pick", type: "line", source: "fc-pick", paint: { "line-color": css("--ink"), "line-width": 2.5 } });
+    }
   }
 
   // the map layers the reader's choice draws, each with the dataset that owns it (for its opacity)
@@ -568,6 +713,7 @@
     if (on("provfill")) add("provfill", "provinces-fill");
     if (on("grid-people") && GRID) add("grid-people", "grid-people");
     if (on("grid-crop") && GRID) add("grid-crop", "grid-crop");
+    for (const k of Object.keys(FKEYS)) if (on(k) && fvar(k)) add(k, k);
     if (c90) add("chokwe90", "chokwe-box");
     if (on("provlines")) add("provlines", "provinces");
     if (state.province) add("provlines", "province-pick");
@@ -581,6 +727,11 @@
     const vis = visible();
     state.visible = [...vis.keys()];
     if (!map || !map.getSource("depth-country")) return;
+    if (FWD) for (const key of Object.keys(FKEYS)) {
+      const v = fvar(key); if (!v || !vis.has(key) || !map.getSource(key)) continue;
+      const sig = `${fIndex(v)}/${state.fmode}`;
+      if (F_SHOWN[key] !== sig) { map.getSource(key).setData(fFeatures(v)); F_SHOWN[key] = sig; }
+    }
     if (shownRp !== state.rp) {
       for (const id of ["depth-country", "depth-chokwe", "extent"]) map.getSource(id).updateImage({ url: imageUrl(id) });
       map.getSource("depth-frame").updateImage({ url: frameUrl("depth-country") });
@@ -633,7 +784,7 @@
 
   // ---------- the line that says what the map shows ----------
   function status() {
-    const names = DS.filter((d) => state.on.has(d.key) && !d.key.startsWith("osm-") && !["provlines", "provnames", "chokwe90"].includes(d.key)).map((d) => esc(d.name) + (d.rp ? ` (${state.rp} years)` : ""));
+    const names = DS.filter((d) => state.on.has(d.key) && !d.key.startsWith("osm-") && !["provlines", "provnames", "chokwe90"].includes(d.key)).map((d) => esc(d.name) + (d.rp ? ` (${state.rp} years)` : "") + (d.fy && fvar(d.key) ? ` (${esc(fvar(d.key).periods[fIndex(fvar(d.key))].label)})` : ""));
     $("status").innerHTML = `<span class="status-what"><b>On the map:</b> ${names.length ? names.join(" · ") : "background only"}${state.province ? ` · ${esc(state.province)} outlined` : ""} · Basemap: ${esc(BASES.find(([v]) => v === state.base)[1])}</span><span class="status-pos" id="status-pos"></span>`;
   }
 
@@ -649,6 +800,7 @@
       if (state.base !== "streets") p.set("base", state.base);
       if (state.province) p.set("prov", state.province);
       if (state.at) p.set("at", state.at.join(","));
+      if (state.fy != null && [...state.on].some((k) => FKEYS[k])) { p.set("fy", state.fy); if (state.fmode !== "level") p.set("fmode", state.fmode); }
       if (map) { const c = map.getCenter(); p.set("map", `${map.getZoom().toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`); }
       history.replaceState(null, "", `#${p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%2F/g, "/")}`);
     }, 150);
@@ -663,6 +815,8 @@
     if (BASES.some(([v]) => v === p.get("base"))) state.base = p.get("base");
     if (PV.ranked.some((r) => r.name === p.get("prov"))) state.province = p.get("prov");
     if (p.has("at")) { const a = p.get("at").split(",").map(Number); if (a.length === 2 && a.every(Number.isFinite)) state.at = a; }
+    if (p.has("fy") && Number.isFinite(Number(p.get("fy")))) state.fy = Number(p.get("fy"));
+    if (p.get("fmode") === "change") state.fmode = "change";
     if (p.has("map")) { const v = p.get("map").split("/").map(Number); if (v.length === 3 && v.every(Number.isFinite)) return v; }
     return null;
   }
@@ -686,9 +840,10 @@
   const ok = await makeMap(view);
   if (!ok) $("map-msg").textContent = "The map could not be loaded: the map library or the background map did not answer. The catalogue, figures and tables work without it.";
   basemap(); paint();
+  if ([...state.on].some((k) => FKEYS[k])) loadForward();
   if (state.at && map && map.getLayer("grid-pick")) { const c = cellOf(...state.at); map.setFilter("grid-pick", ["==", ["get", "id"], cellId(c.row, c.col)]); }
 
-  window.__mozambique = { state, setRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
+  window.__mozambique = { forward: () => FWD, loadForward, setFy: (y) => { state.fy = y; update(); }, setFmode: (m) => { state.fmode = m; update(); }, state, setRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
     imageUrl: () => (map && map.getSource("depth-country") ? map.getSource("depth-country").url : imageUrl("depth-country")), opacityOf: (id) => (map && map.getLayer(id) ? map.getPaintProperty(id, PROPS[KIND[id]][0]) : null) };
   document.body.dataset.ready = "1";
 })();

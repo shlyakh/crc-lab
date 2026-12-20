@@ -163,6 +163,30 @@ Scale, measured the same day: the whole country's `crc:rflood` (26,219 cells in 
 13 s and evaluates in about 10 s. `LossRun` has a work limit: 2,000 buildings at 20,000 trials ran in about 2 s;
 8,000 buildings were refused ("estimated simulation work 48087945999 exceeds work_limit=10000000000").
 
+## Whole country and findings note, as run (20 Dec 2026)
+
+Asked for by the owner for the same day: the country's map, the country's loss, the findings note (B3); H3 cell data
+goes on the engineering display (the Explorer), not on a page of its own.
+
+- `python -m flood_lab.mozambique.forward_country` (`just flood-mozambique-forward-country`) reads the three
+  variables for the country's bounding box and writes `site/mozambique/forward/data/country.json`: the
+  once-in-100-years level per cell and period, for the cells whose centre is in a province.
+- `python -m flood_lab.risk.forward_loss_country` (`just flood-mozambique-forward-country-loss`, about 35 minutes)
+  runs the B1 loss run province by province on the same placeholder book and writes `country_loss.json`. crc-sdk
+  refuses a run over its work limit or its memory limit ("estimated simulation memory 711110800 bytes exceeds
+  memory_limit=536870912"), so a refused book is split in two by latitude until every piece runs. Average-year
+  losses and their paired change add up over pieces; once-in-N-years losses are given only for a province that ran
+  as one piece, and not for the country.
+- The Explorer shows both files as the dataset group "Future climate (trial)" (river flood, wettest day, wettest
+  5 days, average yearly loss), one hexagon per CRC Open cell, with a period slider and colouring by level or by
+  change; the Here tab names the cell under a point. The files load when a dataset is first switched on.
+  Smoke test `node tools/smoke-mozambique-future.mjs <out> <url>`; tests
+  `tests/flood/test_mozambique_forward_country.py`.
+- B3: `python -m flood_lab.mozambique.forward_findings` (`just flood-mozambique-forward-findings`) writes
+  `docs/flood/mozambique_forward_trial_findings.md` from the trial's records; its figures are screenshots from the
+  two smoke tests, copied to `docs/flood/figures/forward-trial/`. Not done: B2 (CDT Express), and a data card for
+  CRC Open in the flood lab's format.
+
 ## Part B: after the demo (each needs the owner's go)
 
 - **B1 (draft's stage 3), paired loss change with `LossRun`**, only where a variable changes between windows. The test

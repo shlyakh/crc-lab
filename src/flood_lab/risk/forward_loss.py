@@ -77,11 +77,13 @@ def periods_by_year(dataset: Any) -> dict[int, Any]:
     return {p.start: p for p in dataset.metadata.spec.periods}
 
 
-def readable_cells(dataset: Any, rt: Any) -> tuple[dict[str, list[Any]], list[str]]:
+def readable_cells(
+    dataset: Any, rt: Any, cells: dict[str, list[Any]] | None = None
+) -> tuple[dict[str, list[Any]], list[str]]:
     """The cells whose curve gives a depth at every probability in every year, and the others."""
     from crc_sdk import Assets
 
-    cells = ft.cell_centres(dataset)
+    cells = cells or ft.cell_centres(dataset)
     wanted = {periods_by_year(dataset)[y].id for y in YEARS}
     table = (
         dataset.evaluate(Assets(cells))
@@ -97,7 +99,14 @@ def readable_cells(dataset: Any, rt: Any) -> tuple[dict[str, list[Any]], list[st
     return book, sorted(unreadable)
 
 
-def loss_run(dataset: Any, book: dict[str, list[Any]], year: int, seed: int | None, stream: int):
+def loss_run(
+    dataset: Any,
+    book: dict[str, list[Any]],
+    year: int,
+    seed: int | None,
+    stream: int,
+    components: bool = True,
+):
     from crc_framework import AnnualLossSpec, TailCompletion
     from crc_sdk import Assets, LossRun, PolicyColumns
 
@@ -121,8 +130,13 @@ def loss_run(dataset: Any, book: dict[str, list[Any]], year: int, seed: int | No
         spec=spec,
         tail_completion=TailCompletion(lower=0.0, upper=1.0),
         secondary_stream=stream,
-        include_components=True,
+        include_components=components,
     )
+
+
+class WorkLimit(Exception):
+    """crc-sdk refused a loss run because its estimated work or memory is over the simulator's
+    limit ("exceeds work_limit=...", "exceeds memory_limit=...")."""
 
 
 def rejected(report: Any) -> dict[str, str]:
@@ -134,25 +148,45 @@ def rejected(report: Any) -> dict[str, str]:
     }
 
 
-def run_all(dataset: Any, book: dict[str, list[Any]], seed: int | None, years: tuple[int, ...], rt):
+def run_all(
+    dataset: Any,
+    book: dict[str, list[Any]],
+    seed: int | None,
+    years: tuple[int, ...],
+    rt: Any,
+    reduce: Any = None,
+    components: bool = True,
+):
     """One valid result per year on the same book; assets a run refuses leave the book.
 
     Returns the results, the book as run and the refused assets with their reason. The loop
     starts again whenever a year refuses an asset, so every year is run on the final book.
+    ``reduce(year, result, baseline)`` (``baseline`` is None for the first year) replaces each
+    result by what it returns, so that a large book does not keep every year's trials in memory.
     """
     refused: dict[str, str] = {}
     while True:
         results: dict[int, Any] = {}
+        baseline = None
         for k, year in enumerate(years):
-            run = loss_run(dataset, book, year, seed, 0 if k == 0 else 1)
+            run = loss_run(dataset, book, year, seed, 0 if k == 0 else 1, components)
             with run.execute(runtime=rt) as execution:
                 check = execution.validate()
                 if check.valid:
-                    results[year] = execution.read()
+                    result = execution.read()
+                    results[year] = reduce(year, result, baseline) if reduce else result
+                    baseline = baseline or result
                     continue
             new = rejected(check)
             if not new:
-                raise SystemExit(f"forward_loss: the {year} loss run is not valid: {check}")
+                errors = [
+                    f"{d.code}: {d.message}"
+                    for d in check.diagnostics
+                    if d.severity.name == "ERROR"
+                ]
+                if any("work_limit" in e or "memory_limit" in e for e in errors):
+                    raise WorkLimit("; ".join(errors))
+                raise SystemExit(f"forward_loss: the {year} loss run is not valid: {errors}")
             refused |= new
             keep = [i for i, c in enumerate(book["asset_id"]) if c not in new]
             book = {k2: [v[i] for i in keep] for k2, v in book.items()}

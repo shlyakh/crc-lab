@@ -365,8 +365,9 @@ FORWARD_FILES = ("index.html", "forward.js", "forward.css", "data/forward.json",
 
 
 def forward_faults(root: Path = paths.ROOT) -> list[str]:
-    """The Chókwè forward-scenario page (forward trial): its files exist and its two data files
-    agree on the cells. The data needs the trial's cache, so it is checked, not rebuilt."""
+    """The forward trial's files: the Chókwè page's files exist and its two data files agree on
+    the cells, and so do the two whole-country files the Explorer reads. The data needs the
+    trial's cache, so it is checked, not rebuilt."""
     site = root / "site" / "mozambique" / "forward"
     found = [
         f"missing: site/mozambique/forward/{n}" for n in FORWARD_FILES if not (site / n).is_file()
@@ -378,6 +379,19 @@ def forward_faults(root: Path = paths.ROOT) -> list[str]:
     river = {c["id"] for c in forward["variables"][0]["cells"]}
     if {c["id"] for c in loss["variable"]["cells"]} != river:
         found.append("site/mozambique/forward/data/loss.json: cells differ from forward.json")
+    # the whole-country files the Explorer's "Future climate (trial)" datasets read
+    country_file, country_loss_file = (
+        site / "data" / "country.json",
+        site / "data" / "country_loss.json",
+    )
+    if not country_file.is_file():
+        return [*found, "missing: site/mozambique/forward/data/country.json"]
+    if country_loss_file.is_file():
+        cells = json.loads(country_file.read_text())["variables"][0]["cells"]["ids"]
+        if json.loads(country_loss_file.read_text())["layer"]["ids"] != cells:
+            found.append(
+                "site/mozambique/forward/data/country_loss.json: cells differ from country.json"
+            )
     return found
 
 
