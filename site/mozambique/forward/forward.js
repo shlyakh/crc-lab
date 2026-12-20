@@ -23,6 +23,10 @@
     $("lede").textContent = `The page's data did not load (${e.message}). Run python -m flood_lab.mozambique.page_forward.`;
     return;
   }
+  // the paired loss run (optional): its per-cell layer joins the variables, its totals fill the section below the map
+  let LOSS = null;
+  try { LOSS = await fetch("data/loss.json").then((r) => (r.ok ? r.json() : null)); } catch (e) { LOSS = null; }
+  if (LOSS) D.variables.push(LOSS.variable);
   try { parent = await fetch("../data/layers.json").then((r) => (r.ok ? r.json() : null)); } catch (e) { parent = null; }
   const jrcImage = parent && parent.layers.find((l) => l.id === "depth-chokwe" && l.files && l.files[String(D.return_period)]);
 
@@ -38,7 +42,9 @@
   const state = { show: river.id, mode: "level", index: 0, all: false, cell: { [river.id]: D.reference.cell, jrc: D.reference.cell }, outlines: true, image: false, playing: null };
   const cur = () => VARS.get(state.show);
   const isJrc = () => state.show === JRC;
-  const fmt = (v, d, unit) => `${Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d })} ${unit}`;
+  const fmt = (v, d, unit) => `${Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d })}${unit === "%" ? "" : " "}${unit}`.trim();
+  const cu = (v) => v.change_unit || v.unit;
+  const phrase = (v) => v.phrase || `${v.title.toLowerCase()}, once in ${RP} years`;
   const signed = (v, d, unit) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), d, unit)}`;
   const area = (v) => (v.cell_area_km2 >= 100 ? int(Math.round(v.cell_area_km2)) : String(v.cell_area_km2));
   const stopsOf = (v) => (state.all ? v.periods.map((_, i) => i) : v.stops);
@@ -96,7 +102,7 @@
     `<b>JRC global river flood hazard maps</b>, read through crc-sdk. ${esc(D.jrc.attribution)}. <span class="meta">Licence ${esc(D.jrc.licence)}.</span>`,
   ].map((t) => `<li>${t}</li>`).join("");
   $("foot").innerHTML = `Built ${esc(D.built_at.slice(0, 10))} by <code>${esc(D.generator)}</code>. `
-    + `<a href="https://github.com/shlyakh/crc-lab/blob/flood/forward-trial/docs/flood/notebooks/MZ-forward-crcopen-chokwe.ipynb" target="_blank" rel="noopener">How computed: the trial notebook ↗</a> · <a href="../">Mozambique river flood map</a>`;
+    + `<a href="https://github.com/shlyakh/crc-lab/blob/main/docs/flood/notebooks/MZ-forward-crcopen-chokwe.ipynb" target="_blank" rel="noopener">How computed: the trial notebook ↗</a> · <a href="../">Mozambique river flood map</a>`;
 
   // ---------- controls ----------
   function choice(el, items, get, set) {
@@ -105,7 +111,7 @@
     return () => el.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === get())));
   }
   const markShow = choice($("show"), [
-    ...D.variables.map((v) => ({ id: v.id, title: v.title, note: `${area(v)} km² cells` })),
+    ...D.variables.map((v) => ({ id: v.id, title: v.title, note: v.note || `${area(v)} km² cells` })),
     { id: JRC, title: "River flood, present day", note: `JRC ${D.jrc.pixel_m} m map, per cell` },
   ], () => state.show, (id) => {
     const from = isJrc() ? null : cur().periods[state.index];
@@ -166,14 +172,15 @@
     $("period").max = String(s.length - 1); $("period").value = String(s.indexOf(state.index));
     $("period-now").textContent = p.label;
     $("period-label").textContent = p.start === p.end ? "Year" : "10-year period";
+    $("all-periods").closest("label").hidden = v.stops.length === v.periods.length;
     $("all-periods-text").textContent = `Stop at every period CRC Open has (${v.periods.length}), not only every ${D.step_years} years`;
     $("ticks").innerHTML = `<span>${esc(v.periods[s[0]].label)}</span><span>${esc(v.periods[s[s.length - 1]].label)}</span>`;
     const id = state.cell[v.id]; const val = valueOf(id, state.index); const d = changeOf(id, state.index);
     const where = id === D.reference.cell ? `the cell that holds ${D.town.name} town` : "the chosen cell";
     $("figure").innerHTML = (val == null
       ? `<span class="big na">No ${RP}-year value</span><span class="sub">CRC Open's curve for this cell does not reach this return period in ${esc(p.label)}.</span>`
-      : `<span class="big">${fmt(val, v.digits, v.unit)}</span><span class="unit">${esc(v.title.toLowerCase())}, once in ${RP} years, ${esc(p.label)}</span>`
-        + (state.index > 0 && d != null ? `<span class="sub">${signed(d, v.digits, v.unit)} since ${esc(v.periods[0].label)} (${fmt(valueOf(id, 0), v.digits, v.unit)}), in ${where}.</span>` : `<span class="sub">In ${where}.</span>`))
+      : `<span class="big">${fmt(val, v.digits, v.unit)}</span><span class="unit">${esc(phrase(v))}, ${esc(p.label)}</span>`
+        + (state.index > 0 && d != null ? `<span class="sub">${signed(d, v.digits, cu(v))} since ${esc(v.periods[0].label)} (${fmt(valueOf(id, 0), v.digits, v.unit)}), in ${where}.</span>` : `<span class="sub">In ${where}.</span>`))
       + `<span class="id">${esc(id)} · H3 resolution ${v.resolution} · about ${area(v)} km²</span>`;
     chart(v, id);
   }
@@ -184,13 +191,14 @@
     const ref = v.id === river.id ? jrcByCell.get(id) : null;
     if (!pts.length) { $("chart").innerHTML = ""; $("chart-read").textContent = ""; $("chart-table").innerHTML = ""; return; }
     const ys = pts.map((p) => p.y).concat(ref ? [ref.mean_wet] : []);
-    let lo = v.id === river.id ? 0 : Math.min(...ys), hi = Math.max(...ys);
-    const pad = (hi - lo || 1) * 0.08; if (v.id !== river.id) lo -= pad; hi += pad;
+    const fromZero = v.unit !== "mm";
+    let lo = fromZero ? 0 : Math.min(...ys), hi = Math.max(...ys);
+    const pad = (hi - lo || 1) * 0.08; if (!fromZero) lo -= pad; hi += pad;
     const x0 = v.periods[0].start, x1 = v.periods[v.periods.length - 1].start;
     const X = (x) => L + (W - L - R) * (x - x0) / (x1 - x0), Y = (y) => T + (H - T - B) * (1 - (y - lo) / (hi - lo));
     const ticks = [lo, (lo + hi) / 2, hi];
     const stops = new Set(stopsOf(v));
-    const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.title)} once in ${RP} years in the chosen cell, by period">`];
+    const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(phrase(v))} in the chosen cell, by period">`];
     for (const t of ticks) svg.push(`<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 5}" y="${Y(t) + 4}" text-anchor="end">${Number(t).toFixed(v.digits ? 1 : 0)}</text>`);
     svg.push(`<text x="${L}" y="${H - 5}">${x0}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${x1}</text><text x="${(L + W - R) / 2}" y="${H - 5}" text-anchor="middle">${v.periods[0].start === v.periods[0].end ? "year" : "first year of the 10-year period"} · ${esc(v.unit)}</text>`);
     if (ref) svg.push(`<line class="ref" x1="${L}" x2="${W - R}" y1="${Y(ref.mean_wet)}" y2="${Y(ref.mean_wet)}"/><text class="reflab" ${pts[pts.length - 1].y > ref.mean_wet ? `x="${W - R}" y="${Y(ref.mean_wet) + 13}" text-anchor="end"` : `x="${L + 4}" y="${Y(ref.mean_wet) - 5}"`}>JRC present day ${fmt(ref.mean_wet, 2, "m")}</text>`);
@@ -220,12 +228,12 @@
     const n = (x) => String(Number(Number(x).toFixed(2)));
     if (jrc || state.mode === "level") {
       const b = jrc ? D.jrc.breaks : v.breaks;
-      rows.push(`<b>${jrc ? `Mean depth of flooded ${D.jrc.pixel_m} m pixels` : esc(v.title)}, once in ${RP} years (${esc(unit)})</b>`);
+      rows.push(`<b>${jrc ? `Mean depth of flooded ${D.jrc.pixel_m} m pixels, once in ${RP} years (m)` : esc(v.legend || `${v.title}, once in ${RP} years (${unit})`)}</b>`);
       LEVEL.forEach((t, k) => rows.push(`<span class="row"><i style="background:${css(t)}"></i>${k === 0 ? `under ${n(b[0])}` : k === b.length ? `${n(b[k - 1])} or more` : `${n(b[k - 1])} to ${n(b[k])}`}</span>`));
       if (jrc || v.id === river.id) rows.push(`<span class="row"><i class="open"></i>${jrc ? "not drawn: no flooded pixel" : "cell with zero depth"}</span>`);
     } else {
       const b = v.change_breaks;
-      rows.push(`<b>Change since ${esc(v.periods[0].label)} (${esc(unit)})</b>`);
+      rows.push(`<b>Change since ${esc(v.periods[0].label)} (${esc(cu(v))})</b>`);
       [2, 1, 0].forEach((k) => rows.push(`<span class="row"><i style="background:${css(UP[k])}"></i>${k === 2 ? `${n(b[2])} or more ${v.more}` : `${n(b[k])} to ${n(b[k + 1])} ${v.more}`}</span>`));
       rows.push(`<span class="row"><i style="background:${css("--rule")}"></i>within ${n(b[0])}</span>`);
       [0, 1, 2].forEach((k) => rows.push(`<span class="row"><i style="background:${css(DOWN[k])}"></i>${k === 2 ? `${n(b[2])} or more ${v.less}` : `${n(b[k])} to ${n(b[k + 1])} ${v.less}`}</span>`));
@@ -266,7 +274,7 @@
   function tipText(id) {
     if (isJrc()) { const c = jrcByCell.get(id); return `<b>${fmt(c.mean_wet, 2, "m")}</b> mean flooded depth · deepest ${fmt(c.max, 2, "m")}<br>${esc(id)}`; }
     const v = cur(); const val = valueOf(id, state.index); const d = changeOf(id, state.index);
-    return `<b>${val == null ? "no value" : fmt(val, v.digits, v.unit)}</b> in ${esc(v.periods[state.index].label)}${d != null && state.index ? ` · ${signed(d, v.digits, v.unit)} since ${esc(v.periods[0].label)}` : ""}<br>${esc(id)}`;
+    return `<b>${val == null ? "no value" : fmt(val, v.digits, v.unit)}</b> in ${esc(v.periods[state.index].label)}${d != null && state.index ? ` · ${signed(d, v.digits, cu(v))} since ${esc(v.periods[0].label)}` : ""}<br>${esc(id)}`;
   }
   async function makeMap() {
     const link = document.createElement("link"); link.rel = "stylesheet"; link.href = LIB_CSS;
@@ -314,6 +322,71 @@
     render();
   }
 
+  // ---------- the paired loss run, below the map ----------
+  function lossSection() {
+    if (!LOSS) return;
+    const B = LOSS.book, S = LOSS.simulation, Y = LOSS.years, first = Y[0], last = Y[Y.length - 1];
+    const mid = Y.find((y) => y.year === 2050) || Y[Math.floor(Y.length / 2)];
+    const pct = (x, d = 1) => `${Number(x).toFixed(d)}%`;
+    const money = (x) => `${LOSS.book.currency} ${int(Math.round(x))}`;
+    const P = `<span class="p" title="Placeholder: a made-up input, not a measured one">[P]</span>`;
+    $("loss").hidden = false; $("loss-link").hidden = false;
+    $("loss-say").innerHTML = `A placeholder book ${P}: one residential building at the centre of each of ${int(B.buildings)} river flood cells, each insured for ${money(B.value_each)}, with no deductible. `
+      + `Climate Risk Commons simulates ${int(S.trials)} years of flooding for each of ${Y.length} years of climate between ${first.year} and ${last.year}, with the same random draws every time, so the years differ only by the flood depths.`;
+    $("loss-tiles").innerHTML = [first, mid, last].map((y, k) => `<li><span class="n">${pct(y.loss_cost_pct)}</span><span class="k">of the book's value lost in an average year, ${y.year} climate</span>`
+      + `<span class="d">${k ? `${signed(y.change_pct_points, 1, "points")} since ${first.year}` : `${money(y.average_annual_loss)} of ${money(B.total_insured_value)}`} · once in 100 years: ${pct(y.return_period_loss_pct["100"])}</span></li>`).join("");
+
+    // chart: average year (solid) and the year that comes once in 100 (dashed), percent of insured value
+    const W = 720, H = 240, L = 40, R = 150, T = 14, Bm = 26;
+    const hi = Math.ceil(Math.max(...Y.map((y) => y.return_period_loss_pct["100"])) / 10) * 10;
+    const X = (x) => L + (W - L - R) * (x - first.year) / (last.year - first.year), Yy = (v) => T + (H - T - Bm) * (1 - v / hi);
+    const path = (get) => Y.map((y, k) => `${k ? "L" : "M"}${X(y.year).toFixed(1)} ${Yy(get(y)).toFixed(1)}`).join(" ");
+    const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of the book's value lost per year, by year of climate: the average year and the year that comes once in 100">`];
+    for (let t = 0; t <= hi; t += hi / 4) svg.push(`<line class="grid" x1="${L}" x2="${W - R}" y1="${Yy(t)}" y2="${Yy(t)}"/><text x="${L - 6}" y="${Yy(t) + 4}" text-anchor="end">${t}%</text>`);
+    for (const y of Y) svg.push(`<text x="${X(y.year)}" y="${H - 7}" text-anchor="middle">${y.year}</text>`);
+    svg.push(`<path class="line2" d="${path((y) => y.return_period_loss_pct["100"])}"/><path class="line" d="${path((y) => y.loss_cost_pct)}"/>`);
+    for (const y of Y) svg.push(`<circle class="pt2" cx="${X(y.year)}" cy="${Yy(y.return_period_loss_pct["100"])}" r="4"><title>${y.year}: ${pct(y.return_period_loss_pct["100"])} once in 100 years</title></circle>`
+      + `<circle class="pt" cx="${X(y.year)}" cy="${Yy(y.loss_cost_pct)}" r="4"><title>${y.year}: ${pct(y.loss_cost_pct)} in an average year</title></circle>`);
+    svg.push(`<text class="endlab" x="${W - R + 10}" y="${Yy(last.return_period_loss_pct["100"]) + 4}">once in 100 years ${pct(last.return_period_loss_pct["100"])}</text>`
+      + `<text class="endlab" x="${W - R + 10}" y="${Yy(last.loss_cost_pct) + 4}">average year ${pct(last.loss_cost_pct)}</text></svg>`);
+    $("loss-chart").innerHTML = svg.join("");
+    $("loss-read").textContent = `Share of the book's insured value lost in a year, by year of climate. Solid: the average year. Dashed: the year that comes once in 100. Hover a point for its value.`;
+    $("loss-table").innerHTML = `<table><thead><tr><th>Climate of</th><th>Average year</th><th>Change since ${first.year} (points)</th><th>Once in 10 years</th><th>Once in 100 years</th></tr></thead><tbody>`
+      + Y.map((y) => `<tr><th>${y.year}</th><td>${pct(y.loss_cost_pct, 2)}</td><td>${y.change_pct_points == null ? "" : `${signed(y.change_pct_points, 2, "")} ± ${Number(y.change_standard_error_pct_points).toFixed(2)}`}</td>`
+        + `<td>${pct(y.return_period_loss_pct["10"], 2)}</td><td>${pct(y.return_period_loss_pct["100"], 2)}</td></tr>`).join("") + `</tbody></table>`;
+
+    const cv = LOSS.damage.curve;
+    const total = cv.find((c) => c[1] >= 1)[0];
+    const deep = river.cells.filter((c) => c.values[c.values.length - 1] != null && c.values[c.values.length - 1] >= total).length;
+    $("loss-limits").innerHTML = [
+      `The change is the result; the level is not a loss estimate. Every building is given the one depth of its ${river.cell_area_km2} km² cell, with no dikes and no raised floors, which is why ${pct(first.loss_cost_pct)} of the value is lost in an average year even in ${first.year}.`,
+      `The book is made up: equal value in every cell, wherever people live or not. Real exposure would weight the cells very differently.`,
+      river.label ? `The flood depths are CRC Open's river flood under ${LOSS.scenario}, which its publisher describes as “not independently fitted SSP585 projections”. The loss change inherits that question in full.` : null,
+      `Damage comes from the built-in flood damage model of Climate Risk Commons for Africa, residential buildings: ${cv.filter((c) => [1, 2, 4, 6].includes(c[0])).map((c) => `${Math.round(c[1] * 100)}% of value at ${c[0]} m`).join(", ")}. In ${last.year}, ${int(deep)} of the ${int(river.cell_count)} cells have a ${RP}-year depth of ${total} m or more, where the model's damage is already total.`,
+      `${int(B.cells_left_out)} of the ${int(river.cell_count)} cells are left out: ${int(B.cells_unreadable)} whose curve gives no depth at some probability in some year, and ${int(B.cells_refused)} the simulator refused (its reason: “${B.refused_reasons.join("; ")}”).`,
+      `Each run draws a spread around the damage curve (${S.secondary_uncertainty}) and links nearby cells (correlation ${S.peak_correlation} at zero distance, fading over ${S.decay_length_km} km); these are the framework's defaults, not fitted here.`,
+      `The curves give no depth at probability 1, so damage is taken to total loss there. That assumption adds at most ${S.tail_completion_bound_pct} points to an average year.`,
+      `Run again with two other seeds, the average-year figure moves by at most ${LOSS.convergence.largest_spread_pct_points} points.`,
+    ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join("");
+    $("loss-how-body").innerHTML = `<p>Climate Risk Commons (crc-sdk ${esc(LOSS.versions["crc-sdk"])}, crc-framework ${esc(LOSS.versions["crc-framework"])}) does the whole calculation; the insured-loss simulation is new in 1.3.0. For each year of climate:</p>`
+      + `<pre><code>${esc(`damage = Impact.builtin(BuiltinImpact.INUNDATION)
+evaluation = (
+    dataset.evaluate(book)                  # ${LOSS.variable_id} from CRC Open, ${B.buildings} cells
+    .select(periods=[year])
+    .probabilities(${JSON.stringify(S.probability_grid)})
+    .impact("damage_fraction", damage, variable="${LOSS.variable_id}",
+            context=InundationContext(region=FloodRegion.AFRICA, asset_type=AssetType.RESIDENTIAL))
+)
+run = LossRun(evaluation, damage_response="damage_fraction", peril="${LOSS.peril}",
+              policy=PolicyColumns(total_insured_value="insured_value", currency="${B.currency}", ...),
+              spec=AnnualLossSpec(trials=${S.trials}, seed=${S.seed}),
+              tail_completion=TailCompletion(lower=${S.tail_completion.lower}, upper=${S.tail_completion.upper}))
+change = run.read().compare(baseline)       # future minus ${first.year}, trial by trial`)}</code></pre>`
+      + `<p>The built-in damage curve as the model returns it:</p><table><thead><tr><th>Depth (m)</th>${cv.map((c) => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody><tr><th>Share of value</th>${cv.map((c) => `<td>${Math.round(c[1] * 100)}%</td>`).join("")}</tr></tbody></table>`
+      + `<p>Generated by <code>${esc(LOSS.generator)}</code> on ${esc(LOSS.built_at.slice(0, 10))}. The map layer “${esc(LOSS.variable.title)}” shows the same runs cell by cell.</p>`;
+  }
+  lossSection();
+
   function render() { panel(); legend(); chip(); drawMap(); }
   if (narrow()) $("maplegend").open = false;
   render();
@@ -323,7 +396,7 @@
 
   // for the smoke test (tools/smoke-mozambique-forward.mjs)
   window.__forward = {
-    state, data: D, valueOf, changeOf, colourOf, select,
+    state, data: D, loss: LOSS, valueOf, changeOf, colourOf, select,
     setShow: (id) => { $("show").querySelector(`button[data-v="${id}"]`).click(); },
     setMode: (m) => { $("mode").querySelector(`button[data-v="${m}"]`).click(); },
     setIndex: (i) => { state.index = i; if (!stopsOf(cur()).includes(i)) { state.all = true; $("all-periods").checked = true; } render(); },

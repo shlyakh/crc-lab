@@ -137,9 +137,31 @@ projections are stored on.
 - Each hexagon is one CRC Open cell as stored: river flood at H3 resolution 7, rain at resolution 5. A period slider
   stops every 10 years (every period on request); cells are coloured by level or by change since the first period;
   the JRC present-day map can be shown per cell or as its 90 m image underneath; a click gives a cell's series.
-- Draft, on the trial branch only: not in the site header's `PROJECTS`, not in `check_site` or `just regen`, marked
-  `noindex`. Those come if the page is kept. Tests `tests/flood/test_mozambique_page_forward.py`; smoke test
-  `node tools/smoke-mozambique-forward.mjs <out> <url>`.
+- Published as a draft for review at the owner's word (20 Dec 2026): in the site header as "Future climate (trial)",
+  checked by `check_site.forward_faults` (files exist, the two data files agree on the cells), marked `noindex`.
+  Not in `just regen`: both data files need the trial's cache. Tests `tests/flood/test_mozambique_page_forward.py`;
+  smoke test `node tools/smoke-mozambique-forward.mjs <out> <url>`.
+
+## B1 as run (20 Dec 2026)
+
+`python -m flood_lab.risk.forward_loss` (`just flood-mozambique-forward-loss`) writes
+`site/mozambique/forward/data/loss.json`; the page shows it as a section below the map and as a fifth map layer.
+Differences from the B1 text below, and why:
+
+- River flood has single years, not windows: the first year (2025) is the baseline, and each of 2030, 2040 ... 2100
+  is paired with it.
+- The book is one placeholder building [P] per river flood cell (429 of 485 cells), not the eight test points, so
+  the loss can be mapped on the same cells as the hazard. 45 cells are left out because their curve gives no depth
+  at some probability in some year, 11 because `LossRun` refused them ("completion cannot replace an already
+  supplied endpoint").
+- The damage curve is crc-framework's built-in inundation model (Africa, residential). The lab sets no damage number.
+- `AnnualLossSpec` defaults: 20,000 trials, seed 20261027; two more seeds for 2025, 2050 and 2100.
+- The curves give infinity at probability 1 for some cells, so the grid stops at 0.999 with
+  `TailCompletion(lower=0, upper=1)`.
+
+Scale, measured the same day: the whole country's `crc:rflood` (26,219 cells in the bounding box) reads in about
+13 s and evaluates in about 10 s. `LossRun` has a work limit: 2,000 buildings at 20,000 trials ran in about 2 s;
+8,000 buildings were refused ("estimated simulation work 48087945999 exceeds work_limit=10000000000").
 
 ## Part B: after the demo (each needs the owner's go)
 

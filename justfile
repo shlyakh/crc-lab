@@ -374,6 +374,10 @@ flood-citywide-page *args:
 flood-mozambique-forward-page *args:
     uv run --extra flood python -m flood_lab.mozambique.page_forward {{args}}
 
+# Forward trial B1: paired annual loss runs (crc-sdk LossRun) on CRC Open river flood at Chókwè, for the same page
+flood-mozambique-forward-loss *args:
+    uv run --extra flood python -m flood_lab.risk.forward_loss {{args}}
+
 # Mozambique river flood: the map page's data (site/mozambique/data/) from the cached JRC tiles and the M1 record
 flood-mozambique-page *args:
     uv run --extra flood python -m flood_lab.page_mozambique {{args}}

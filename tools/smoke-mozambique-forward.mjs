@@ -73,6 +73,23 @@ await ev("__forward.setShow('crc:rflood'); __forward.setMode('level'); document.
 await shot("6-jrc-image-underneath");
 await ev("document.getElementById('jrc-image').click()");
 
+// the paired loss run: the section, its reference figures and its map layer
+const loss = JSON.parse(await ev("JSON.stringify(__forward.loss ? {ref: __forward.loss.reference, first: __forward.loss.years[0].loss_cost_pct, last: __forward.loss.years.at(-1).loss_cost_pct} : null)"));
+check("loss data loaded", !!loss);
+if (loss) {
+  const tiles = await ev("document.getElementById('loss-tiles').textContent");
+  check("loss tiles show the first and last year's figures", tiles.includes(`${loss.ref.book_first_pct.toFixed(1)}%`) && tiles.includes(`${loss.ref.book_last_pct.toFixed(1)}%`), tiles.slice(0, 80));
+  check("loss chart drawn", (await ev("document.querySelectorAll('#loss-chart circle').length")) >= 6);
+  check("placeholder marked", (await ev("document.querySelectorAll('#loss .p').length")) > 0);
+  await ev("__forward.setShow('loss')"); await sleep(1200);
+  const got = JSON.parse(await ev("JSON.stringify({first: __forward.valueOf(__forward.loss.reference.cell, 0, 'loss'), last: __forward.valueOf(__forward.loss.reference.cell, __forward.loss.years.length - 1, 'loss')})"));
+  check("loss reference reproduced through the page", got.first === loss.ref.first && got.last === loss.ref.last, JSON.stringify(got));
+  await shot("6b-loss-layer");
+  await ev("document.getElementById('loss').scrollIntoView()"); await sleep(600); await shot("6c-loss-section");
+  await ev("window.scrollTo(0, 0); __forward.setShow('crc:rflood')"); await sleep(600);
+}
+check("header lists this page", (await ev("document.querySelector('.pages a[aria-current]')?.textContent || ''")).includes("Future climate"));
+
 await size(390, 844); await send("Page.reload"); ready = false;
 for (let i = 0; i < 100 && !ready; i++) { await sleep(300); ready = (await ev("document.body.dataset.ready")) === "1"; }
 await sleep(2000);

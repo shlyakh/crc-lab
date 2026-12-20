@@ -13,9 +13,10 @@
 </head>
 <body>
 <!-- Every number on this page comes from data/forward.json (python -m flood_lab.mozambique.page_forward, from CRC Open
-     and the JRC flood maps read through crc-sdk); none is typed here. The page computes only: the difference between a
+     and the JRC flood maps read through crc-sdk) or from data/loss.json (python -m flood_lab.risk.forward_loss, crc-sdk's
+     LossRun on a placeholder book); none is typed here. The page computes only: the difference between a
      period and the first period, the colour class of a value from the breaks in the file, and the chart's geometry.
-     Part of the forward trial (docs/flood/mozambique_forward_crcopen_cdt_plan.md); not linked from the site header. -->
+     Part of the forward trial (docs/flood/mozambique_forward_crcopen_cdt_plan.md). -->
 <header class="top" data-project="mozambique">
   <div class="top-right"><span class="draft-badge">Draft</span></div>
 </header>
@@ -68,10 +69,25 @@
       <label class="check"><input type="checkbox" id="outlines" checked> Outline every cell</label>
       <label class="check" id="jrc-image-row"><input type="checkbox" id="jrc-image"> <span id="jrc-image-text">Show the JRC map underneath</span></label>
     </div>
+    <p class="fine" id="loss-link" hidden><a href="#loss">What the change would cost: a paired loss run ↓</a></p>
   </aside>
 </main>
 
 <div class="below">
+  <section class="notes" id="loss" aria-labelledby="loss-title" hidden>
+    <h2 id="loss-title">What the change would cost: a paired loss run</h2>
+    <p class="say" id="loss-say"></p>
+    <ul class="tiles" id="loss-tiles"></ul>
+    <div class="chart wide" id="loss-chart"></div>
+    <p class="fine" id="loss-read"></p>
+    <details class="values"><summary>Read the chart values</summary><div id="loss-table"></div></details>
+    <h3>Read these figures with</h3>
+    <ul class="limits" id="loss-limits"></ul>
+    <details class="card" id="loss-how">
+      <summary>How this was run</summary>
+      <div id="loss-how-body"></div>
+    </details>
+  </section>
   <section class="notes" aria-labelledby="limits-title">
     <h2 id="limits-title">Read this map with</h2>
     <ul class="limits" id="limits"></ul>

@@ -102,6 +102,27 @@ details.values th:first-child { text-align: left; }
 details.values tr.on th, details.values tr.on td { font-weight: 700; color: var(--ink); background: var(--sel); }
 
 .below { max-width: 900px; padding: var(--s5) var(--s4) var(--s6); display: flex; flex-direction: column; gap: var(--s5); }
+.notes h3 { margin: var(--s4) 0 var(--s2); font-size: var(--t-m); font-weight: 700; }
+.say { margin: 0 0 var(--s3); font-size: var(--t-m); color: var(--ink-2); max-width: 70ch; }
+.say .p, .tiles .p { font-size: var(--t-xs); font-weight: 600; color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--radius); padding: 0 5px; }
+ul.tiles { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); max-width: 720px; }
+.tiles li { border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--surface); padding: var(--s3); display: flex; flex-direction: column; gap: 2px; }
+.tiles .n { font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; color: var(--c3); line-height: 1.1; }
+.tiles .k { font-size: var(--t-s); color: var(--ink); font-weight: 600; }
+.tiles .d { font-size: var(--t-xs); color: var(--ink-2); }
+.chart.wide { max-width: 720px; }
+.chart .line2 { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.chart .pt2 { fill: var(--ink-2); stroke: var(--page); stroke-width: 2; }
+.chart .endlab { fill: var(--ink); font-weight: 600; }
+.card { border: 1px solid var(--rule-2); border-radius: var(--radius-l); background: var(--surface); margin-top: var(--s4); }
+.card summary { cursor: pointer; padding: var(--s3) var(--s4); font-weight: 700; font-size: var(--t-m); }
+.card > div { padding: 0 var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s2); font-size: var(--t-s); color: var(--ink-2); }
+.card p { margin: 0; }
+.card pre { margin: 0; padding: var(--s3); background: var(--hover); border-radius: var(--radius); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12px/1.5 var(--font-mono, ui-monospace, Menlo, monospace); color: var(--ink); }
+.card table { border-collapse: collapse; }
+.card th, .card td { text-align: right; padding: 2px 10px 2px 0; font-weight: 400; }
+.card thead th { font-weight: 600; color: var(--ink); }
 .notes h2 { margin: 0 0 var(--s2); font-size: var(--t-l); font-weight: 700; }
 .limits, .sources { margin: 0; padding-left: 18px; font-size: var(--t-s); color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
 .sources .meta { color: var(--mute); font-size: var(--t-xs); }
@@ -113,6 +134,7 @@ details.values tr.on th, details.values tr.on td { font-weight: 700; color: var(
   .pane { position: relative; top: auto; left: auto; width: auto; max-height: none; overflow: visible; order: 2;
     margin-top: -14px; border-radius: 14px 14px 0 0; border-left: 0; border-right: 0; box-shadow: 0 -2px 8px rgb(0 0 0 / .08); padding: var(--s4); }
   .cellcard { position: relative; top: auto; right: auto; width: auto; max-height: none; order: 3; border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; }
+  ul.tiles { grid-template-columns: 1fr; }
   .chip { left: 12px; bottom: auto; top: 12px; transform: none; max-width: calc(100% - 64px); overflow: hidden; text-overflow: ellipsis; }
   .maplegend { width: auto; max-width: 200px; right: 8px; bottom: 30px; }
 }

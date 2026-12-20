@@ -209,6 +209,12 @@ none of them).
 - `site/citywide/` — "NYC citywide flood": the city map (neighbourhood layers, buildings and flood maps at street
   zoom); data from `python -m flood_lab.page_citywide` (`just flood-citywide-page`, needs a built release),
   smoke test `tools/smoke-citywide.mjs`. The my-building page stays at `site/flood/mine/` and belongs to this project
+- `site/mozambique/forward/` — "Future climate (trial)", the forward trial's page for the Chókwè area (draft, 20 Dec
+  2026; plan `docs/flood/mozambique_forward_crcopen_cdt_plan.md`): CRC Open river flood and rain by period on the
+  H3 cells they are stored on, and a paired annual loss run on a placeholder book. Data from
+  `python -m flood_lab.mozambique.page_forward` and `python -m flood_lab.risk.forward_loss` (both need the trial's
+  cache `data/cache/flood/mozambique/forward/`, so neither is in `just regen`); crc-sdk calls in
+  `flood_lab/sources/crc_forward.py`; smoke test `tools/smoke-mozambique-forward.mjs`
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,

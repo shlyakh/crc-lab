@@ -361,6 +361,26 @@ def mozambique_faults(root: Path = paths.ROOT) -> list[str]:
     return page_mozambique.faults(data, root)
 
 
+FORWARD_FILES = ("index.html", "forward.js", "forward.css", "data/forward.json", "data/loss.json")
+
+
+def forward_faults(root: Path = paths.ROOT) -> list[str]:
+    """The Chókwè forward-scenario page (forward trial): its files exist and its two data files
+    agree on the cells. The data needs the trial's cache, so it is checked, not rebuilt."""
+    site = root / "site" / "mozambique" / "forward"
+    found = [
+        f"missing: site/mozambique/forward/{n}" for n in FORWARD_FILES if not (site / n).is_file()
+    ]
+    if found:
+        return found
+    forward = json.loads((site / "data" / "forward.json").read_text())
+    loss = json.loads((site / "data" / "loss.json").read_text())
+    river = {c["id"] for c in forward["variables"][0]["cells"]}
+    if {c["id"] for c in loss["variable"]["cells"]} != river:
+        found.append("site/mozambique/forward/data/loss.json: cells differ from forward.json")
+    return found
+
+
 def main(root: Path = paths.ROOT) -> int:
     found = faults(root)
     found += page_faults(root) if not found else []
@@ -370,6 +390,7 @@ def main(root: Path = paths.ROOT) -> int:
     found += mine_faults(root) if not found else []
     found += citywide_faults(root) if not found else []
     found += mozambique_faults(root) if not found else []
+    found += forward_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
