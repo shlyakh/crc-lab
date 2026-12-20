@@ -6,8 +6,14 @@ two can collide.
 
 ## What changed
 
-- **Two displays** (owner, 20 Dec 2026): **Story** (`site/mozambique/story/`) and **Explorer** (`site/mozambique/`,
-  the former "Flood map"). The illustrated article is removed, with its capture recipe and `?still=1`.
+- **Three pages** (owner, 20 Dec 2026): **Story** (`site/mozambique/story/`), **Illustrated article**
+  (`site/mozambique/story/article/`, an article written elsewhere, shown paragraph by paragraph beside the story's
+  map) and **Explorer** (`site/mozambique/`, the former "Flood map"). The earlier illustrated article of stills is
+  removed, with its capture recipe and `?still=1`.
+- **Explorer:** a map workbench with its own stylesheet: a toolbar (return period, go to a place, basemap), a
+  catalogue of 21 datasets on the left with legends, opacity and sources, the map, and an Analysis panel on the
+  right (Summary, Here, Provinces, Places, Check, Tables with CSV, Method). A click on the map reads the depth
+  class, the 20 km square's people and cropland and the province. The address holds the whole view.
 - **Story:** one screen. Headline cards in a column on the left, the map in the centre and right (the cards do not
   float over the map); the map can be zoomed and dragged in every chapter. A chapter shows a few headline cards; a
   headline sets the map, and "…" opens its text. The chapter on the observed floods at Chókwè is removed (owner: the
@@ -34,3 +40,19 @@ two can collide.
   `docs/flood/mozambique_implementation_plan.md`, `docs/flood/mozambique_requirements.md`. Whoever merges second
   rebases; push often.
 - Checks: `just mozambique-checks` (copy linter and both smoke tests against `just serve`).
+
+## Datasets the Explorer could use next (they need the generator, so they are for the projections side or later)
+
+1. People and cropland per province for every return period (only 100 years exists, so the Provinces tab cannot
+   follow the period).
+2. The 20 km grid in full: squares under 200 people or 40 ha are not in the files; cropland exists for 100 years only.
+3. Buildings on the 20 km grid and per province (national only now).
+4. District boundaries (COD-AB ADM2) with figures per district.
+5. Depth in metres per 1 km cell (a value-encoded image) instead of four colour classes.
+6. People at 90 m for the whole country (now only in the place close-ups).
+7. A river-basin layer.
+8. The 2000 and 2013 satellite outlines and their scores (stage M6); the satellite check at more return periods.
+9. Roads and health sites on flooded land ("not computed" in M2).
+10. A data card per layer (resolution, CRS, no-data value) that the page can read.
+11. **Forward projections:** the illustrated article has two cards waiting for them (`a-11`, `a-12` in
+    `story/article/article-text.html`, on "shifting flood probabilities"); today they say the map shows today's odds.

@@ -1,8 +1,9 @@
-// Headless check of the Mozambique river flood Explorer (site/mozambique/; Chrome DevTools protocol, no npm dependencies).
+// Headless check of the Mozambique river flood Explorer, the map workbench (site/mozambique/; Chrome DevTools protocol,
+// no npm dependencies).
 //   python3 -m http.server 8000 --bind 127.0.0.1 --directory site   (or just serve, in another shell)
 //   node tools/smoke-mozambique.mjs <out dir> [url]          CDP_PORT=<port> to run beside another Chrome
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
-// The map library and the background map come from the network; without them the page must still work.
+// The map library and the background maps come from the network; without them the page must still work.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -19,152 +20,177 @@ ws.onmessage = (ev) => { const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === "Runtime.consoleAPICalled" && !["debug", "warning"].includes(m.params.type)) messages.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300)}`);
   if (m.method === "Runtime.exceptionThrown") messages.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300));
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|eox\.at|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
 await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
 const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); };
-const open = async (url = URL) => { await send("Page.navigate", { url }); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body.dataset.ready || document.body.dataset.error || ''")) break; } await sleep(2500); };
+const open = async (url = URL) => { await send("Page.navigate", { url }); await sleep(300); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body.dataset.ready || document.body.dataset.error || ''")) break; } await sleep(2500); };
 const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` — got ${JSON.stringify(got)}`}`); if (!ok) failures.push(name); };
 
-const META = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/data/meta.json", import.meta.url)));
-const LAYERS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/data/layers.json", import.meta.url)));
+const read = (f) => JSON.parse(readFileSync(new globalThis.URL(`../site/mozambique/data/${f}`, import.meta.url)));
+const META = read("meta.json"), LAYERS = read("layers.json");
 const int = (v) => Number(v).toLocaleString("en-GB");
 const X = "window.__mozambique";
 const fig = (name) => ev(`(document.querySelector('[data-fig="${name}"]') || {}).textContent || ''`);
 const visibleIds = async () => JSON.parse(await ev(`JSON.stringify(${X}.visible())`));
-const mapLayersShown = async () => JSON.parse(await ev(`(() => { const m = ${X}.map(); if (!m || !m.getLayer('depth-country')) return 'null';
-  return JSON.stringify(m.getStyle().layers.filter((l) => l.layout && l.layout.visibility === 'visible' && (l.paint['raster-opacity'] > 0 || l.paint['fill-opacity'] > 0 || l.paint['line-opacity'] > 0 || l.paint['icon-opacity'] > 0 || l.paint['text-opacity'] > 0) && ${X}.visible().includes(l.id)).map((l) => l.id)); })()`));
+const shownOnMap = async (lid) => ev(`(() => { const m = ${X}.map(); if (!m || !m.getLayer('${lid}')) return null; return m.getLayoutProperty('${lid}', 'visibility') === 'visible' && ${X}.opacityOf('${lid}') > 0; })()`);
+const per = (rp) => META.computed.periods[String(rp)];
+const DEF = LAYERS.default_period, LONG = LAYERS.periods.at(-1), SHORT = LAYERS.periods[0];
+const click = (sel) => ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.click(); return true; })()`);
+const toggle = async (key) => { await click(`#cat-body input[data-key="${key}"]`); await sleep(400); };
 
 await size(1440, 900); await open();
 check("page loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
 check("the shared header marks Mozambique river flood and this page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood"
-  && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/')")), await ev("document.querySelector('.pages a[aria-current]')?.outerHTML"));
-check("the page fills one screen: html and body do not scroll", (await ev("document.documentElement.scrollHeight <= innerHeight + 1 && getComputedStyle(document.body).overflow === 'hidden'")));
-check("the disclaimer is printed in the panel", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer);
-check("the title says Explorer", (await ev("document.querySelector('.ex-title').textContent")) === "Explore the flood map" && (await ev("document.getElementById('kicker').textContent")).startsWith("Explorer"));
-check("six sections in the strip, the first open", (await ev("document.querySelectorAll('#strip button').length")) === 6 && (await ev(`${X}.state.section`)) === 0);
-check("no population circles are drawn", !(await ev(`(() => { const m = ${X}.map(); return !!(m && (m.getLayer('people-cells') || m.getSource('people-cells'))); })()`)));
-check("it opens on the whole country at the default period", (await ev(`JSON.stringify([${X}.state.place, ${X}.state.rp])`)) === JSON.stringify(["country", LAYERS.default_period]));
-const ref = await ev(`${X}.countWet('country', ${LAYERS.default_period})`);
-check("the default image has the reference number of wet 1 km cells", ref === META.reference.value, [ref, META.reference.value]);
-const per = (rp) => META.computed.periods[String(rp)];
-check("Flood: the land figure equals meta.json", (await fig("land")) === int(per(LAYERS.default_period).land_km2), await fig("land"));
-check("Flood: the comparison is printed from reference_area", (await fig("compare")).includes(META.reference_area.name) && (await fig("compare")).includes(String(per(LAYERS.default_period).reference_ratio)));
-check("Flood: one bar per return period, the default pressed", (await ev("document.querySelectorAll('.ex-bars button').length")) === LAYERS.periods.length && (await ev("document.querySelector('.ex-bars button[aria-pressed=true]').dataset.rp")) === String(LAYERS.default_period));
-const tbl = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-k=flood-table] tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent, r.className]))"));
-check("Flood: the table has every period from meta.json, the chosen one marked", JSON.stringify(tbl) === JSON.stringify(LAYERS.periods.map((rp) => [String(rp), int(per(rp).land_km2), rp === LAYERS.default_period ? "on" : ""])), tbl);
-check("Flood: the key has the depth classes", (await ev("document.querySelectorAll('.ex-sec .key li').length")) >= 3);
+  && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/')")));
+check("the page does not link the story's stylesheet", !(await ev("[...document.styleSheets].some((s) => (s.href || '').includes('/story/'))")));
+check("one screen: html and body do not scroll", await ev("document.documentElement.scrollHeight <= innerHeight + 1 && getComputedStyle(document.body).overflow === 'hidden'"));
+check("the disclaimer is printed", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer);
+check("toolbar, catalogue, map and inspector are side by side", await ev("(() => { const c = document.getElementById('catalogue').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(), i = document.getElementById('inspector').getBoundingClientRect(); return c.right <= m.left + 1 && m.right <= i.left + 1 && m.width > 500; })()"));
+check("it opens at the default period, on the Summary", (await ev(`${X}.state.rp`)) === DEF && (await ev(`${X}.state.tab`)) === "summary");
+const ref = await ev(`${X}.countWet('country', ${DEF})`);
+check("the default depth image has the reference number of wet 1 km cells", ref === META.reference.value, [ref, META.reference.value]);
+check("Summary: land under water equals meta.json", (await fig("land")) === int(per(DEF).land_km2), await fig("land"));
+check("Summary: people on flooded land equals meta.json", (await fig("people")) === int(META.story.people.by_period[String(DEF)].total), await fig("people"));
+const cropItem = META.exposure.items.find((x) => x.id === "cropland");
+if (cropItem) check("Summary: cropland on flooded land equals meta.json", (await fig("crop")) === int(cropItem.values[String(DEF)]), await fig("crop"));
+check("Summary: the comparison comes from reference_area", (await fig("compare")).includes(META.reference_area.name));
 const mapOk = await ev(`!!${X}.map() && !!${X}.map().getLayer('depth-country')`);
-check("the map drew the country depth layer", mapOk);
-check("Flood: depth and permanent water are shown", JSON.stringify(await visibleIds()) === JSON.stringify(["depth-country", "water-country"]), await visibleIds());
-if (mapOk) check("the map shows exactly those layers", JSON.stringify((await mapLayersShown()).sort()) === JSON.stringify(["depth-country", "water-country"]), await mapLayersShown());
-await shot("explorer-flood-1440");
+check("the map drew its layers", mapOk);
+const v0 = await visibleIds();
+check("default layers: flood depth and permanent water, 90 m in the Chókwè box", ["depth-frame", "depth-chokwe", "water-frame", "water-chokwe", "chokwe-box", "provinces"].every((x) => v0.includes(x)) && !v0.includes("population"), v0);
+if (mapOk) check("... and the map shows them", (await shownOnMap("depth-chokwe")) && (await shownOnMap("depth-frame")) && !(await shownOnMap("population")));
+check("no population circles", !(await ev(`(() => { const m = ${X}.map(); return !!(m && (m.getLayer('people-cells') || m.getSource('people-cells'))); })()`)));
+check("the status line names what is on the map", (await ev("document.getElementById('status').textContent")).includes(`Flood depth (${DEF} years)`));
+await shot("explorer-default-1440");
 
-// the return-period picker: the figure and the depth image change
-const longRp = LAYERS.periods.at(-1);
-await ev(`document.querySelector('.ex-bars button[data-rp="${longRp}"]').click()`); await sleep(800);
-check("picking the longest period changes the figure", (await fig("land")) === int(per(longRp).land_km2), await fig("land"));
-check("... and the depth image", (await ev(`${X}.imageUrl()`)).endsWith(LAYERS.layers.find((l) => l.id === "depth-country").files[String(longRp)]), await ev(`${X}.imageUrl()`));
-check("... and the layer control's period", (await ev("document.querySelector('#rp-seg button[aria-pressed=true]').dataset.rp")) === String(longRp));
-await ev(`document.querySelector('#rp-seg button[data-rp="${LAYERS.default_period}"]').click()`); await sleep(400);
-check("the layer control's period picker sets the period back", (await ev(`${X}.state.rp`)) === LAYERS.default_period && (await fig("land")) === int(per(LAYERS.default_period).land_km2));
+// the period
+await click(`#rp-seg button[data-rp="${LONG}"]`); await sleep(700);
+check("toolbar period: the figure follows", (await fig("land")) === int(per(LONG).land_km2), await fig("land"));
+check("... and the depth image", (await ev(`${X}.imageUrl()`)).endsWith(LAYERS.layers.find((l) => l.id === "depth-country").files[String(LONG)]), await ev(`${X}.imageUrl()`));
+await click("#rp-down"); await sleep(400);
+check("the stepper goes one period shorter", (await ev(`${X}.state.rp`)) === LAYERS.periods.at(-2));
+await click(`.mini-bars button[data-rp="${SHORT}"]`); await sleep(500);
+check("a bar of a Summary chart sets the period", (await ev(`${X}.state.rp`)) === SHORT && (await fig("land")) === int(per(SHORT).land_km2));
+await click(`#rp-seg button[data-rp="${DEF}"]`); await sleep(400);
 
-// Look closer: the 90 m view at Chókwè and back
+// the catalogue
+await toggle("population");
+check("catalogue: switching People per km² on draws it", (await visibleIds()).includes("population") && (!mapOk || (await shownOnMap("population"))));
+check("... and shows its legend and opacity slider", await ev("!!document.querySelector('.ds[data-key=population] .ds-key') && !!document.querySelector('.ds[data-key=population] input[type=range]')"));
+await ev("(() => { const r = document.querySelector('.ds[data-key=population] input[type=range]'); r.value = 40; r.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(500);
+if (mapOk) { const o = await ev(`${X}.opacityOf('population')`); check("the opacity slider sets the layer's opacity", Math.abs(o - 0.85 * 0.4) < 1e-6, o); }
+await toggle("population");
+check("switching it off removes it", !(await visibleIds()).includes("population"));
+await click(".ds[data-key=grid-people] [data-act=about]"); await sleep(200);
+const about = await ev("(document.querySelector('.ds[data-key=grid-people] .ds-about') || {}).textContent || ''");
+check("the about box names the source and the minimum", about.includes(LAYERS.sources.find((s) => s.id === "crc-lab-story").title) && about.includes(int(META.story.people.min_people)), about);
+await ev("(() => { const f = document.getElementById('cat-filter'); f.value = 'rice'; f.dispatchEvent(new Event('input')); })()"); await sleep(200);
+check("the filter keeps only matching datasets", (await ev("[...document.querySelectorAll('.ds')].every((d) => /rice/i.test(d.textContent))")) && (await ev("document.querySelectorAll('.ds').length")) >= 2);
+await ev("(() => { const f = document.getElementById('cat-filter'); f.value = ''; f.dispatchEvent(new Event('input')); })()"); await sleep(200);
+await toggle("grid-people");
+check("the 20 km grid of people on flooded land can be drawn", (await visibleIds()).includes("grid-people") && (!mapOk || (await shownOnMap("grid-people"))));
+
+// click to inspect: the square of the first place, compared with the grid files
+const place = META.story.hotspots.places[0], cellId = `r${place.cell.row}c${place.cell.col}`;
+const want = Object.fromEntries(LAYERS.periods.map((rp) => [rp, (read(META.story.people.by_period[String(rp)].file).features.find((f) => f.properties.id === cellId) || { properties: {} }).properties.people]));
+const wantHa = (read(META.story.cropland.file).features.find((f) => f.properties.id === cellId) || { properties: {} }).properties.ha;
+const [lng, lat] = [(place.cell.bounds[0] + place.cell.bounds[2]) / 2, (place.cell.bounds[1] + place.cell.bounds[3]) / 2];
 if (mapOk) {
-  await ev("document.querySelector('[data-act=closer]').click()"); await sleep(2600);
+  await ev(`${X}.map().jumpTo({ center: [${lng}, ${lat}], zoom: 8 })`); await sleep(1200);
+  const pt = JSON.parse(await ev(`(() => { const p = ${X}.map().project([${lng}, ${lat}]), r = document.getElementById('map').getBoundingClientRect(); return JSON.stringify({ x: p.x + r.left, y: p.y + r.top }); })()`));
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
+} else await ev(`${X}.inspect(${lng}, ${lat})`);
+await sleep(2500);
+check("a click on the map opens Here", (await ev(`${X}.state.tab`)) === "here");
+const got = JSON.parse(await ev(`JSON.stringify(Object.fromEntries([...document.querySelectorAll('[data-here^=p]')].map((e) => [e.dataset.here.slice(1), e.textContent])))`));
+check("Here: people on flooded land in the square for every period equal the grid files", LAYERS.periods.every((rp) => got[rp] === (want[rp] != null ? int(want[rp]) : "–")), [got, want]);
+check("Here: the square's cropland equals the cropland file", (await ev("(document.querySelector('[data-here=ha]') || {}).textContent || ''")).startsWith(wantHa != null ? int(wantHa) : "under"));
+check("Here: the flood depth at the point for every period", (await ev("document.querySelectorAll('#here-body table tbody tr').length")) === LAYERS.periods.length);
+if (mapOk) check("the square is outlined on the map", JSON.stringify(await ev(`JSON.stringify(${X}.map().getFilter('grid-pick'))`)).includes(cellId));
+await shot("explorer-inspect-1440");
+// the province that holds a point, by the same even-odd rule over the outlines file
+const PROVS = read("provinces.geojson").features.filter((f) => f.properties.kind === "outline");
+const inRing = (x, y, r) => { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) k = !k; return k; };
+const provinceAt = (x, y) => (PROVS.find((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat().filter((r) => inRing(x, y, r)).length % 2) || { properties: {} }).properties.name;
+const provText = () => ev("(document.querySelector('[data-here=prov]') || {}).textContent || ''");
+const p0 = provinceAt(lng, lat);
+check("Here: the province, or none where the point is outside every outline", p0 ? (await provText()) === int(META.story.provinces.ranked.find((r) => r.name === p0).people) : (await provText()) === "", [p0, await provText()]);
+for (const pl of META.story.hotspots.places) {
+  const x = (pl.cell.bounds[0] + pl.cell.bounds[2]) / 2, y = (pl.cell.bounds[1] + pl.cell.bounds[3]) / 2, pn = provinceAt(x, y);
+  if (!pn) continue;
+  await ev(`${X}.inspect(${x}, ${y})`); await sleep(1500);
+  check(`Here: ${pn} and its figure at place ${pl.rank}`, (await provText()) === int(META.story.provinces.ranked.find((r) => r.name === pn).people), await provText());
+  break;
+}
+
+// provinces
+await click("#tab-provinces"); await sleep(300);
+const pv0 = META.story.provinces.ranked[0].name;
+await click(`[data-act=prov][data-name="${pv0}"]`); await sleep(1800);
+check("Provinces: a click outlines the province", (await visibleIds()).includes("province-pick") && (await ev(`${X}.state.province`)) === pv0);
+if (mapOk) {
+  const g = read("provinces.geojson").features.find((f) => f.properties.kind === "outline" && f.properties.name === pv0);
+  const pts = (g.geometry.type === "Polygon" ? [g.geometry.coordinates] : g.geometry.coordinates).flat(2);
   const c = JSON.parse(await ev(`JSON.stringify(${X}.map().getCenter())`));
-  const b = LAYERS.views.chokwe.bounds;
-  check("Look closer flies to Chókwè and Guijá", c.lng > b[0] && c.lng < b[2] && c.lat > b[1] && c.lat < b[3], c);
-  check("... and shows the 90 m depth with the country around it", (await visibleIds()).includes("depth-chokwe") && (await visibleIds()).includes("depth-frame") && !(await visibleIds()).includes("depth-country"), await visibleIds());
-  await shot("explorer-flood-chokwe-1440");
-  check("... and the button leads back", (await ev("document.querySelector('[data-act=closer]').textContent")).startsWith("Back"));
-  await ev("document.querySelector('[data-act=closer]').click()"); await sleep(2600);
-  check("Back to the whole country shows the country layers", (await visibleIds()).includes("depth-country"), await visibleIds());
+  check("... and flies there", c.lng > Math.min(...pts.map((p) => p[0])) && c.lng < Math.max(...pts.map((p) => p[0])) && c.lat > Math.min(...pts.map((p) => p[1])) && c.lat < Math.max(...pts.map((p) => p[1])), c);
 }
+check("Provinces: the national figure equals meta.json", (await fig("national")) === int(META.story.provinces.national));
+await click("[data-act=sort][data-key=name]"); await sleep(200);
+check("Provinces: sorting by name", (await ev("[...document.querySelectorAll('.prov tbody [data-act=prov]')].map((b) => b.textContent.trim()).join('|')")) === [...META.story.provinces.ranked.map((r) => r.name)].sort((a, b) => a.localeCompare(b)).join("|"));
+await shot("explorer-provinces-1440");
 
-// every section opens from the strip and sets its layers
-const EXPECT = {
-  people: { on: ["population", "extent"], rp: null, fig: ["people", int(META.story.people.by_period[String(LAYERS.default_period)].total)] },
-  crop: { on: ["extent", "crop-cells"], rp: META.story.cropland.period, fig: ["crop", int(META.story.cropland.total_ha)] },
-  places: { on: ["population", "extent", "ring-place"], rp: META.story.hotspots.parameters.period, fig: ["hot-1", int(META.story.hotspots.places[0].people)] },
-  check: { on: ["satellite", "chokwe-box"], rp: META.satellite.period, fig: ["csi", META.satellite.scores.csi.toFixed(2)] },
-  method: { on: ["depth-country"], rp: null, fig: ["built", null] },
-};
-const names = JSON.parse(await ev(`JSON.stringify(${X}.sections.map((s) => s.id))`));
-for (const [sec, e] of Object.entries(EXPECT)) {
-  await ev(`document.querySelector('#strip button[data-i="${names.indexOf(sec)}"]').click()`); await sleep(1800);
-  check(`${sec}: opens from the strip and sets the address`, (await ev("document.body.dataset.section")) === sec && (await ev("location.hash")) === `#${sec}`);
-  const v = await visibleIds();
-  check(`${sec}: sets its layers`, e.on.every((x) => v.includes(x)), v);
-  if (e.rp != null) check(`${sec}: sets the period`, (await ev(`${X}.state.rp`)) === e.rp, await ev(`${X}.state.rp`));
-  if (e.fig[1] != null) check(`${sec}: the figure equals meta.json`, (await fig(e.fig[0])) === e.fig[1], await fig(e.fig[0]));
-  check(`${sec}: the key is shown`, (await ev("document.querySelectorAll('.ex-sec .key li').length")) >= 1);
-  await shot(`explorer-${sec}-1440`);
-  // the end of the section, every detail open: nothing clipped or overlapping
-  await ev("(() => { for (const d of document.querySelectorAll('.ex-sec details')) d.open = true; document.getElementById('panel').scrollTop = 1e6; })()"); await sleep(300);
-  check(`${sec}: the panel does not scroll sideways`, (await ev("(() => { const p = document.getElementById('panel'); return p.scrollWidth - p.clientWidth; })()")) <= 0);
-  await shot(`explorer-${sec}-end-1440`);
-  await ev("(() => { for (const d of document.querySelectorAll('.ex-sec details')) d.open = false; document.getElementById('panel').scrollTop = 0; })()");
-  if (sec === "people") {
-    await ev(`document.querySelector('[data-act=province][data-name="${META.story.provinces.ranked[0].name}"]').click()`); await sleep(500);
-    check("people: a province bar outlines the province", (await visibleIds()).includes("province-pick") && (await ev("document.querySelector('[data-act=province][aria-pressed=true]').dataset.name")) === META.story.provinces.ranked[0].name);
-    const items = META.exposure.items.filter((x) => x.values);
-    const tilesText = await ev("document.querySelector('.ex-sec .tiles').textContent");
-    check("people: the exposure items for the period are printed", items.every((x) => tilesText.includes(int(x.values[String(LAYERS.default_period)]))), tilesText);
-    check("people: the province table sums to the national figure line", (await ev("document.querySelector('[data-k=people-provinces]').textContent")).includes(int(META.story.provinces.national)));
-  }
-  if (sec === "crop" && META.story.rice_screen.check) check("crop: the FAO rice check is printed", (await fig("fao")) === int(META.story.rice_screen.check.fao_rice_ha), await fig("fao"));
-  if (sec === "crop") {
-    await ev("document.querySelector('[data-act=view][data-view=rice]').click()"); await sleep(500);
-    check("crop: the Rice screen view switches the layers", (await visibleIds()).includes("rice-screen-country") && !(await visibleIds()).includes("crop-cells"), await visibleIds());
-  }
-  if (sec === "places") {
-    await ev("document.querySelector('[data-act=hot][data-hot=\"2\"]').click()"); await sleep(1800);
-    const v2 = await visibleIds();
-    check("places: picking a place shows its 90 m close-up", v2.includes("hotspot-2") && v2.includes("hotspot-2-frame"), v2);
-    if (mapOk) { const c = JSON.parse(await ev(`JSON.stringify(${X}.map().getCenter())`)), w = META.story.hotspots.places[1].window; check("places: the map flies there", c.lng > w[0] && c.lng < w[2] && c.lat > w[1] && c.lat < w[3], c); }
-    await shot("explorer-places-picked-1440");
-  }
-  if (sec === "check") {
-    const t = await ev("document.querySelector('.ex-sec .tiles').textContent");
-    const iv = META.satellite.intervals.csi;
-    check("check: the agreement range is printed", t.includes(`${iv.low.toFixed(2)}–${iv.high.toFixed(2)}`), t);
-  }
-  if (sec === "method") {
-    check("method: the crc-sdk call is printed", (await ev("document.querySelector('pre.code').textContent")) === META.crc.call);
-    check("method: every limitation is printed", (await ev("document.querySelectorAll('[data-fig=limits] li').length")) === META.limitations.length);
-    check("method: every source is listed with its licence", (await ev("document.querySelectorAll('.ex-sources > li').length")) === LAYERS.sources.length && (await ev("document.querySelector('.ex-sources').textContent")).includes(LAYERS.sources[0].licence));
-    check("method: a How computed link leads to the M1 report", await ev(`[...document.querySelectorAll('a')].some((a) => a.href === ${JSON.stringify(META.how_computed)})`));
-  }
-}
+// tables and CSV
+await click("#tab-tables"); await sleep(300);
+const csvOf = (tid) => ev(`decodeURIComponent(document.querySelector('a[data-csv="${tid}"]').href.split(',').slice(1).join(','))`);
+const periodsCsv = (await csvOf("periods")).trim().split("\n");
+check("CSV of the return periods: one row per period, land equals meta.json", periodsCsv.length === LAYERS.periods.length + 1 && periodsCsv[1].split(",")[1] === String(per(SHORT).land_km2), periodsCsv.slice(0, 2));
+check("... and equals the page's own CSV", periodsCsv.join("\n") + "\n" === (await ev(`${X}.csv('periods')`)));
+await ev("(() => { const s = document.querySelector('[data-act=table]'); s.value = 'grid'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); await sleep(400);
+const gridCsv = (await csvOf("grid")).trim().split("\n");
+const row = gridCsv.find((l) => l.startsWith(`${cellId},`))?.split(",");
+check("CSV of the 20 km grid: the square's people for every period equal the files", row && LAYERS.periods.every((rp, i) => row[3 + i] === (want[rp] != null ? String(want[rp]) : "")), row);
+check("the grid table is on the page", (await ev("document.querySelectorAll('table[data-table=grid] tbody tr').length")) === gridCsv.length - 1);
+await shot("explorer-tables-1440");
 
-// layers combine freely from the layer control
-await ev(`document.querySelector('#strip button[data-i="0"]').click()`); await sleep(1200);
-await ev("document.querySelector('#lb-list input[data-key=population]').click()"); await sleep(300);
-check("the layer control adds a layer to the section's", (await visibleIds()).includes("population") && (await visibleIds()).includes("depth-country"), await visibleIds());
-await ev("document.querySelector('#lb-list input[data-key=depth]').click()"); await sleep(300);
-check("... and removes one", !(await visibleIds()).includes("depth-country"), await visibleIds());
-check("the right key goes to the next section", (await ev("(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); return document.body.dataset.section; })()")) === names[1]);
+// check, method
+await click("#tab-check"); await sleep(300);
+check("Check: agreement equals meta.json", (await fig("csi")) === META.satellite.scores.csi.toFixed(2));
+await click("[data-act=show-check]"); await sleep(2000);
+check("Show the check on the map: satellite layer and its period", (await visibleIds()).includes("satellite") && (await ev(`${X}.state.rp`)) === META.satellite.period);
+await ev("(() => { const s = document.getElementById('basemap'); s.value = 'satellite'; s.dispatchEvent(new Event('change')); })()"); await sleep(3500);
+if (mapOk) check("the satellite basemap can be switched on", (await ev(`${X}.map().getLayoutProperty('eox', 'visibility')`)) === "visible");
+await shot("explorer-check-satellite-1440");
+await click("#tab-method"); await sleep(300);
+check("Method: the crc-sdk call", (await ev("document.querySelector('pre.code').textContent")) === META.crc.call);
+check("Method: every limitation", (await ev("document.querySelectorAll('[data-fig=limits] li').length")) === META.limitations.length);
+check("Method: the How computed link", await ev(`[...document.querySelectorAll('a')].some((a) => a.href === ${JSON.stringify(META.how_computed)})`));
+await shot("explorer-method-1440");
 
+// the address keeps the view
+await sleep(500);
+const before = JSON.parse(await ev(`JSON.stringify({ rp: ${X}.state.rp, on: [...${X}.state.on].sort(), tab: ${X}.state.tab, base: ${X}.state.base, prov: ${X}.state.province, at: ${X}.state.at, z: ${X}.map() ? Math.round(${X}.map().getZoom() * 10) : null })`));
+const href = await ev("location.href");
+await open("about:blank"); await open(href);
+const after = JSON.parse(await ev(`JSON.stringify({ rp: ${X}.state.rp, on: [...${X}.state.on].sort(), tab: ${X}.state.tab, base: ${X}.state.base, prov: ${X}.state.province, at: ${X}.state.at, z: ${X}.map() ? Math.round(${X}.map().getZoom() * 10) : null })`));
+check("reloading the address restores period, layers, tab, basemap, province, point and zoom", JSON.stringify(before) === JSON.stringify(after), [before, after]);
 check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.innerText)")));
 
-await size(390, 800); await open();
-const overflow = await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth");
-check("no sideways scroll of the page at 390 px", overflow <= 0, overflow);
-check("at 390 px the headline is on screen", await ev("(() => { const r = document.querySelector('.ex-sec h2').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })()"));
-await shot("explorer-flood-390");
-await ev("document.getElementById('layerbox').open = true"); await sleep(300);
-check("at 390 px the layer control opens inside the screen", await ev("(() => { const r = document.getElementById('layerbox').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"));
-await shot("explorer-layers-390");
-await ev("document.getElementById('layerbox').open = false");
-await open(`${URL}#people`);
-check("at 390 px a section opens from the address", (await ev("document.body.dataset.section")) === "people");
-check("no sideways scroll at 390 px on People", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
-await shot("explorer-people-390");
-await open(`${URL}#method`);
-await shot("explorer-method-390");
+// phone
+await size(390, 800); await open(URL);
+check("no sideways scroll at 390 px", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
+check("at 390 px the map has room", await ev("document.getElementById('map').getBoundingClientRect().height > 400"));
+await shot("explorer-390");
+await click("#toggle-cat"); await sleep(400);
+check("at 390 px Datasets opens as a drawer inside the screen", await ev("(() => { const r = document.getElementById('catalogue').getBoundingClientRect(); return r.width > 300 && r.left >= 0 && r.right <= innerWidth; })()"));
+await shot("explorer-datasets-390");
+await click("#toggle-insp"); await sleep(400);
+check("at 390 px Analysis opens and closes Datasets", await ev("document.body.classList.contains('insp-open') && !document.body.classList.contains('cat-open')"));
+check("no sideways scroll at 390 px with Analysis open", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
+await shot("explorer-analysis-390");
 check("no console messages or script errors", messages.length === 0, messages);
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

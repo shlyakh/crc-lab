@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Explore the flood map: Mozambique river flood (draft)</title>
-<meta name="description" content="Draft. The Explorer of the Mozambique river flood study: river flood depth from the JRC global river flood maps for floods that come once in 10 to 500 years, people and cropland on flooded land, places, the satellite check at Chókwè, and how every figure was made.">
+<title>Explorer: Mozambique river flood (draft)</title>
+<meta name="description" content="Draft. A map workbench for the Mozambique river flood study: river flood depth from the JRC global river flood maps for floods that come once in 10 to 500 years, people and cropland on flooded land on a 20 km grid, provinces, places, the satellite check at Chókwè, every table as CSV, and how every figure was made.">
 <!-- social cards: the image is written by python -m flood_lab.page_mozambique (meta.json "social") -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Explore the flood map: Mozambique river flood (draft)">
-<meta property="og:description" content="Draft. River flood depth across Mozambique from the JRC global river flood maps, people and cropland on flooded land, and the satellite check at Chókwè.">
+<meta property="og:title" content="Explorer: Mozambique river flood (draft)">
+<meta property="og:description" content="Draft. River flood depth across Mozambique from the JRC global river flood maps, people and cropland on flooded land, and the satellite check at Chókwè, with every table to inspect.">
 <meta property="og:url" content="https://shlyakh.github.io/crc-lab/mozambique/">
 <meta property="og:image" content="https://shlyakh.github.io/crc-lab/mozambique/data/social_map.png">
 <meta property="og:image:width" content="1200">
@@ -17,48 +17,60 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../shared/tokens.css">
-<link rel="stylesheet" href="story/story.css">
 <link rel="stylesheet" href="mozambique.css">
 <link rel="stylesheet" href="../shared/site-header.css">
 </head>
-<body class="explorer">
-<!-- Mozambique river flood, the Explorer (design of 20 Dec 2026): the second display of the study, for a reader who wants
-     the detail: a notebook on the map, with the figures behind it. Same shell as the story (story/story.css): one screen,
-     the map fills it, a panel on the left, a strip of sections along the bottom. The strip is a tab bar, not a narrative:
-     each section is one notebook cell (Flood, People, Cropland and rice, Places, Satellite check, Method and data).
-     A layer control on the map (top right) lets the reader combine layers freely; a section sets sensible defaults.
-     Every number and file comes from data/meta.json and data/layers.json (python -m flood_lab.page_mozambique); none is
-     typed here or in mozambique.js. -->
+<body class="wb-page cat-open insp-open">
+<!-- Mozambique river flood, the Explorer (second design of 20 Dec 2026, owner: "significantly different from the Story,
+     more datasets, easier to explore"). A map workbench: a toolbar (period, Go to, basemap, view), a catalogue of
+     datasets on the left, the map in the middle, an inspector with figures, charts and tables on the right. Its state
+     (period, layers, tab, square picked, map view) is kept in the address, so a view can be shared.
+     Every number and file comes from data/meta.json, data/layers.json and the files they name
+     (python -m flood_lab.page_mozambique); none is typed here or in mozambique.js. Self-contained styles: tokens from
+     ../shared/tokens.css and mozambique.css only (not the story's stylesheet). -->
 <header class="top" data-project="mozambique">
   <div class="top-right"><span class="draft-badge">Draft</span></div>
 </header>
 <script src="../shared/site-header.js"></script>
 
-<main class="deck" id="deck">
-  <div id="map" role="region" aria-label="Map of Mozambique; the layers are chosen in the layer control and by the section"></div>
-  <p class="stage-chip" id="stage-chip" aria-live="polite"></p>
-  <p class="stage-msg" id="stage-msg" role="status"></p>
+<div class="tb" id="toolbar" role="toolbar" aria-label="Map tools">
+  <button type="button" class="tb-btn tb-side" id="toggle-cat" aria-controls="catalogue" aria-expanded="true">Datasets</button>
+  <h1 class="tb-title">Explorer</h1>
+  <div class="tb-group tb-period" role="group" aria-labelledby="period-label">
+    <span class="tb-label" id="period-label">Flood once in</span>
+    <button type="button" class="tb-step" id="rp-down" aria-label="Shorter return period">‹</button>
+    <div class="rp-seg" id="rp-seg"></div>
+    <button type="button" class="tb-step" id="rp-up" aria-label="Longer return period">›</button>
+    <span class="tb-label">years</span>
+  </div>
+  <select id="goto" class="tb-select" aria-label="Go to a place"></select>
+  <select id="basemap" class="tb-select" aria-label="Basemap"></select>
+  <button type="button" class="tb-btn" id="reset-view">Reset view</button>
+  <button type="button" class="tb-btn" id="share">Copy link</button>
+  <button type="button" class="tb-btn tb-side" id="toggle-insp" aria-controls="inspector" aria-expanded="true">Analysis</button>
+</div>
 
-  <details class="layerbox" id="layerbox" open>
-    <summary>Layers</summary>
-    <div class="layerbox-body">
-      <p class="lb-label" id="lb-rp-label">Flood that comes once in … years</p>
-      <div class="rp-seg" id="rp-seg" role="group" aria-labelledby="lb-rp-label"></div>
-      <ul class="lb-list" id="lb-list"></ul>
+<main class="wb" id="wb">
+  <aside class="cat" id="catalogue" aria-label="Datasets">
+    <div class="cat-head">
+      <h2>Datasets</h2>
+      <input type="search" id="cat-filter" placeholder="Filter datasets" aria-label="Filter datasets">
     </div>
-  </details>
-  <button type="button" class="reset" id="reset" hidden>Reset the map</button>
-
-  <aside class="panel" id="panel" aria-label="Explorer">
-    <div class="ex-head">
-      <p class="kicker" id="kicker">Explorer</p>
-      <h1 class="ex-title">Explore the flood map</h1>
-    </div>
-    <div id="sections"><p class="lede" id="loading">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>
-    <p class="fine ex-disclaimer" id="disclaimer"></p>
+    <div class="cat-body" id="cat-body"><p class="muted">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>
+    <p class="cat-foot" id="disclaimer"></p>
   </aside>
 
-  <nav class="strip" id="strip" aria-label="Sections"></nav>
+  <section class="mapcol" aria-label="Map">
+    <div id="map" role="region" aria-label="Map of Mozambique with the datasets switched on in the catalogue; click to inspect a place"></div>
+    <div class="tip" id="tip" hidden></div>
+    <p class="map-msg" id="map-msg" role="status"></p>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <aside class="insp" id="inspector" aria-label="Analysis">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Analysis"></nav>
+    <div class="insp-body" id="insp-body"></div>
+  </aside>
 </main>
 
 <script src="mozambique.js"></script>
