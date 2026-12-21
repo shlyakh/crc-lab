@@ -65,6 +65,7 @@ People who work on climate risk and sustainability at the World Bank, the World 
 - Home, the first button of the bar, returns to the cover from any chapter on every screen.
 - Above 1000 px the chapters are tabs, where all ten fit on one line; where they do not, and up to 1000 px, they are a small slideshow: "4 of 10", the name, arrows, and a list of all chapters under the name. Nothing slides sideways.
 - Back and Next move through the steps and never change place; Next on the last step of a chapter opens the next chapter, and the last step of the story offers Start again.
+- Two thin arrows at the sides of the map (owner, 21 Dec 2026) do what Back and Next do. The pager sits under the words, so it moves when a step is longer or shorter; the arrows do not. On a phone they sit just above the tallest the sheet gets.
 - Keys: ← and → (and Page Up, Page Down) move a chapter, ↑ and ↓ a step. A sideways swipe on the panel moves a chapter. Each chapter has an address (`#coast`); no address is the cover.
 
 ## Three screens

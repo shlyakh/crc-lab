@@ -244,3 +244,14 @@ Risk Explorer; all four parts are built on the story's branch.
 
 The lab's own hydraulic model, ISIMIP change factors, coastal modelling at Xai-Xai, Fathom data, real exposure
 layers, the web page. These follow from the B3 verdict.
+
+### Graphs of the return period, and step arrows (21 Dec 2026)
+
+- `country.json` holds `shift_by_period` per variable: for each period, the median and the 5th to 95th percentile over
+  the cells of how often the first period's 100-year level returns (`forward_country.shift_by_period`).
+- The Risk Explorer draws it on the Future tab, one graph per quantity on a log axis, and draws the same graph for the
+  clicked cell on the Here tab.
+- The story has two thin arrows at the sides of the map that do what Back and Next do; the pager under the words moves
+  with the height of a step, the arrows do not.
+- The story's last screen states the crc-sdk version of the M1 record (`site/flood/tests/records/m1.json`, 1.2.0, 15 Dec
+  2026). It changes when M1 is run again on 1.3.0, which needs the JRC cache (`data/cache/flood/mozambique/jrc/`).

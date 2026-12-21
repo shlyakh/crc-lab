@@ -102,6 +102,11 @@ check("Future tab: the median return periods of rain and river flood are those o
 if (fut.loss) check("Future tab: the country's loss, every province, the Chókwè figures and the limits", futText.includes(`${fut.loss[0].toFixed(1)}% → ${fut.loss[1].toFixed(1)}%`) && futText.includes("[P]") && !!(await ev("!!document.querySelector('[data-fig=future-chokwe]')"))
   && (await ev("document.querySelectorAll('[data-fig=future-limits] li').length")) === fut.limits && fut.limits > 0, futText.slice(0, 200));
 await ev("document.querySelector('#insp-body [data-act=fshow][data-mode=shift]').click()"); await sleep(1500);
+{ // the graphs of how often today's level returns: one per quantity, ending on the file's median
+  const g = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-fig=future-shift-charts] .fchart')].map((f) => [f.dataset.chart, f.querySelector('.end').textContent, f.querySelectorAll('.dot').length, !!f.querySelector('.band')]))"));
+  const want = JSON.parse(await ev("JSON.stringify([...__mozambique.forward().vars.values()].filter((v) => v.shift_by_period).map((v) => [v.shift_by_period[v.shift_by_period.length - 1].median, v.shift_low, v.periods.length]))"));
+  check("Future tab: a graph for each quantity, a point for each period, ending on the median of country.json", g.length === want.length && g.length >= 3 && g.every((x, i) => x[1] === `1 in ${want[i][0] <= want[i][1] ? `${want[i][1]} or less` : want[i][0]}` && x[2] === want[i][2] && x[3]), { g, want });
+}
 check("Future tab: Show on the map switches the dataset on, coloured by return period, at the last period", (await ev("__mozambique.state.fmode")) === "shift" && (await ev("__mozambique.visible().some((k) => k.startsWith('fc-'))")));
 await shot("5d-future-tab");
 await ev("__mozambique.setFmode('level')");

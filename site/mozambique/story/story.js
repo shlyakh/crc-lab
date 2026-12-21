@@ -805,6 +805,9 @@
   $("home").onclick = () => go(0);
   $("prev").onclick = () => step(-1);
   $("next").onclick = () => step(1);
+  // the thin arrows at the sides of the map do the same and, unlike the pager under the words, never change place
+  $("turn-prev").onclick = () => step(-1);
+  $("turn-next").onclick = () => step(1);
   addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;

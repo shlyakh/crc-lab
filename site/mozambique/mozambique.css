@@ -179,3 +179,17 @@ pre.code code { font: inherit; color: inherit; }
 /* future climate (forward trial): the period and colour controls of a cell dataset, and its block in the Here tab */
 .ds-op select { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: 1px 4px; }
 .insp-body h2.here-fc { margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: var(--f-l); font-weight: 700; }
+
+/* Future climate: the small graphs of how often today's level returns (log axis; the dashed line is today's return period) */
+.fcharts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s3); margin: var(--s2) 0; }
+.fcharts h4 { margin: 0 0 2px; font-size: var(--f-m); font-weight: 600; }
+.fchart { margin: 0 0 var(--s2); max-width: 380px; }
+.fchart svg { display: block; width: 100%; height: auto; }
+.fchart-cap { margin: 0 0 2px; font-size: var(--f-s); color: var(--mute); }
+.fchart .grid { stroke: var(--rule); stroke-width: 1; }
+.fchart .ref { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 4 3; }
+.fchart .band { fill: var(--accent); opacity: 0.14; }
+.fchart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fchart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.fchart text { font-family: var(--font-ui); font-size: 10px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fchart .end { font-size: 11px; font-weight: 700; fill: var(--ink); }

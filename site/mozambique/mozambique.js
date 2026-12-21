@@ -243,6 +243,28 @@
     const v = fvar(key), k = fIndex(v), now = v.cells.values[i][k], first = v.cells.values[i][0];
     return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}${v.cells.shift && k && v.cells.shift[i][k] ? `<br>the level of ${esc(v.periods[0].label)} returns ${esc(fshiftText(v.cells.shift[i][k], v))}` : ""}<br>${esc(v.cells.ids[i])}`;
   }
+  // a small chart of how often the first period's level returns, by period, on a log axis: pts[j] = { y, lo, hi } or
+  // null; lo and hi draw a band. The first period's return period is the dashed line every series starts from
+  function fShiftChart(v, pts, name) {
+    const W = 340, H = 168, L = 40, R = 62, T = 12, B = 24, lo = v.shift_low, hi = v.shift_high, rp = FWD.C.return_period, n = v.periods.length;
+    const x = (j) => L + ((W - L - R) * j) / (n - 1), y = (t) => T + ((H - T - B) * (Math.log(hi) - Math.log(Math.min(hi, Math.max(lo, t))))) / (Math.log(hi) - Math.log(lo));
+    const has = pts.map((p, j) => (p && p.y ? j : -1)).filter((j) => j >= 0);
+    if (has.length < 2) return "";
+    const f = (z) => z.toFixed(1), end = has[has.length - 1];
+    const runs = []; let run = [];
+    for (let j = 0; j < n; j++) { if (pts[j] && pts[j].y) run.push(j); else if (run.length) { runs.push(run); run = []; } }
+    if (run.length) runs.push(run);
+    const band = has.every((j) => pts[j].lo && pts[j].hi) ? `<polygon class="band" points="${[...has.map((j) => `${f(x(j))},${f(y(pts[j].hi))}`), ...[...has].reverse().map((j) => `${f(x(j))},${f(y(pts[j].lo))}`)].join(" ")}"/>` : "";
+    const ticks = [2, 5, 10, 20, 50, 100, 200, 500].filter((t) => t >= lo && t <= hi);
+    return `<figure class="fchart" data-chart="${esc(name)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(upper(fwhat(v)))}: how often the level that comes once in ${rp} years in ${esc(v.periods[0].label)} returns, by period; ${esc(fshiftText(pts[end].y, v))} in ${esc(v.periods[end].label)}">
+      ${ticks.map((t) => `<line class="${t === rp ? "ref" : "grid"}" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tick" x="${L - 5}" y="${f(y(t) + 3.5)}" text-anchor="end">${t}</text>`).join("")}
+      <text class="tick" x="${W - R + 5}" y="${f(y(rp) - 4)}">as in ${esc(String(v.periods[0].start))}</text>
+      ${band}${runs.map((r) => `<polyline class="line" points="${r.map((j) => `${f(x(j))},${f(y(pts[j].y))}`).join(" ")}"/>`).join("")}
+      ${has.map((j) => `<circle class="dot" cx="${f(x(j))}" cy="${f(y(pts[j].y))}" r="${j === end ? 3.5 : 2.5}"><title>${esc(v.periods[j].label)}: ${esc(fshiftText(pts[j].y, v))}${pts[j].lo ? ` (5th to 95th percentile of the cells: ${pts[j].lo} to ${pts[j].hi})` : ""}</title></circle>`).join("")}
+      <text class="end" x="${f(x(end) + 7)}" y="${f(y(pts[end].y) + 4)}">1 in ${pts[end].y <= lo ? `${lo} or less` : pts[end].y >= hi ? `${hi}+` : pts[end].y}</text>
+      <text class="tick" x="${L}" y="${H - 6}">${esc(v.periods[0].label)}</text><text class="tick" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(v.periods[n - 1].label)}</text>
+    </svg></figure>`;
+  }
   // the Here tab: the CRC Open cell of each variable that holds the clicked point, with every period
   function fHere(lng, lat) {
     if (!FWD) return `<h3>Future climate</h3><p class="muted" data-here="fc-off">Switch on a Future climate dataset in the catalogue to read CRC Open's cells here.</p>`;
@@ -252,7 +274,9 @@
       const i = fCellAt(v, lng, lat); if (i < 0) continue;
       if (!pick || state.on.has(key)) pick = pick && !state.on.has(key) ? pick : v.geom[i];
       const vals = v.cells.values[i], k = fIndex(v);
+      const graph = v.cells.shift ? fShiftChart(v, v.cells.shift[i].map((y) => (y ? { y } : null)), key) : "";
       parts.push(`<h3>${esc(upper(fwhat(v)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
+        + (graph ? `<p class="fchart-cap">Years between returns of the level that comes once in ${FWD.C.return_period} years in ${esc(v.periods[0].label)}, in this cell (log scale; lower is more often).</p>${graph}` : "")
         + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`, ...(v.cells.shift ? [`The level of ${esc(v.periods[0].label)} returns`] : [])], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : "",
           ...(v.cells.shift ? [esc(fshiftText(v.cells.shift[i][j], v))] : [])]), { mark: (j) => j === k }));
     }
@@ -614,6 +638,8 @@
       <h3>How often today's 1 in ${rp} returns</h3>
       <p>“Today” is the first period the source holds (it has no historical baseline). For each cell, the level that comes once in ${rp} years in that period is looked up on the curve of the last period: the return period it has there is the figure. Below ${rp}, the level comes more often.</p>
       ${htable(["Quantity", "Periods", "Cells", "Median, years", "5th to 95th percentile", "Cells more often", "Cells less often", "No flood today", "No value"], vs.map(shiftRow))}
+      <div class="fcharts" data-fig="future-shift-charts">${vs.filter((v) => v.shift_by_period).map((v) => { const g = fShiftChart(v, v.shift_by_period.map((q) => (q.median ? { y: q.median, lo: q.p5, hi: q.p95 } : null)), keyOf(v.id)); return g ? `<div><h4>${esc(v.title)}</h4>${g}</div>` : ""; }).join("")}</div>
+      <p class="muted">The graphs: years between returns of today's 1 in ${rp} level, by period, on a log scale; lower is more often. Line: the median cell; band: the 5th to 95th percentile of the cells; dashed: once in ${rp} years, as today. On the map: switch a Future climate dataset on, choose “how often today's 1 in ${rp} returns” under Colour by and move Period; click a cell and open Here for that cell's graph.</p>
       <p class="muted">Read from each curve at a set of return periods between ${vs[0].shift_low} and ${vs[0].shift_high} years and interpolated; nothing is fitted or extrapolated, so a figure cannot fall below ${vs[0].shift_low} or rise above ${vs[0].shift_high}. A cell with no flood today has no level to follow.</p>
       ${Lz ? `<h3>Loss on a placeholder book</h3>
       <p>One identical residential building [P] at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}; ${int(Lz.book.cells_left_out)} cells could not be run. The level is not a loss estimate; the change between climates is the result. ${show(FWD.vars.get("loss"), "change", "Show the change on the map")}</p>

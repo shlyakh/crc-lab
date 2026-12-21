@@ -99,6 +99,10 @@ def test_committed_cells_are_whole(country: dict) -> None:
             for x in row
         )
         q = v["shift_summary"]
+        by = v["shift_by_period"]
+        assert len(by) == len(v["periods"])
+        assert (by[-1]["median"], by[-1]["p5"], by[-1]["p95"]) == (q["median"], q["p5"], q["p95"])
+        assert by[-1]["cells"] == q["cells_with_a_shift"]
         assert q["cells_with_a_shift"] + q["cells_dry_today"] + q["cells_without_a_value"] == n
     assert [v["id"] for v in country["variables"]] == list(fc.VARIABLES)
     river, rain = country["variables"][0], country["variables"][1]
@@ -122,3 +126,10 @@ def test_committed_loss_adds_up(country: dict, loss: dict) -> None:
     assert loss["layer"]["ids"] == country["variables"][0]["cells"]["ids"]
     valued = sum(1 for row in loss["layer"]["values"] if row[0] is not None)
     assert valued == book["buildings"]
+
+
+def test_shift_by_period_summarises_each_period() -> None:
+    by = fc.shift_by_period([[100, 50, 20], [100, 30, None], [0, 0, 0], [None, None, None]])
+    assert [q["cells"] for q in by] == [2, 2, 1]
+    assert [q["median"] for q in by] == [100, 40, 20]
+    assert fc.shift_by_period([[None]]) == [{"cells": 0, "median": None, "p5": None, "p95": None}]

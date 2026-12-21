@@ -205,6 +205,13 @@ for (let c = 1; c < CH.length; c++) {
     if (it.id === "beat-7" && META.satellite) check("the check states the M3 score from meta.json", (await ev("document.getElementById('sat-text').textContent")).includes(META.satellite.scores.csi.toFixed(2)));
   }
 }
+{ // the thin arrows at the sides of the map: the same steps as Back and Next, and they keep their place
+  const at = () => J("(() => { const r = (i) => { const b = document.getElementById(i).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }; return { id: [...document.querySelectorAll('.steps .is-active')].find((x) => x.offsetParent).id, prev: r('turn-prev'), next: r('turn-next') }; })()");
+  const a = await at(); await ev("void document.getElementById('turn-prev').click()"); await settle();
+  const b = await at(); await ev("void document.getElementById('turn-next').click()"); await settle();
+  const c = await at();
+  check("the arrows at the sides of the map step back and on, and stay where they are", a.id === c.id && b.id !== a.id && String(a.prev) === String(b.prev) && String(a.next) === String(b.next), { a, b, c });
+}
 check("the last step offers to start again", (await ev("document.getElementById('next').textContent")) === "Start again");
 // 4b. the chapter "The coast": every figure equals coastal.json; the images load; the key's colours are the tokens
 {

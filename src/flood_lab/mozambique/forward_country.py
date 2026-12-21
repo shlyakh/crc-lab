@@ -211,6 +211,28 @@ def shift_summary(shift: list[list[float | None]]) -> dict[str, Any]:
     }
 
 
+def shift_by_period(shift: list[list[float | None]]) -> list[dict[str, Any]]:
+    """Per period: median and 5th to 95th percentile of the shift over the cells that have one.
+
+    The first period is the reference, so its figures are the return period itself wherever a
+    cell has a level. A period in which no cell has a shift gets ``None`` figures.
+    """
+    import numpy as np
+
+    out = []
+    for k in range(len(shift[0]) if shift else 0):
+        known = np.array([row[k] for row in shift if row[k]], dtype=float)
+        out.append(
+            {
+                "cells": int(known.size),
+                "median": round(float(np.median(known))) if known.size else None,
+                "p5": round(float(np.percentile(known, 5))) if known.size else None,
+                "p95": round(float(np.percentile(known, 95))) if known.size else None,
+            }
+        )
+    return out
+
+
 def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
     import h3
 
@@ -263,6 +285,7 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
         "shift_low": SHIFT_LOW,
         "shift_high": SHIFT_HIGH,
         "shift_summary": shift_summary(shift),
+        "shift_by_period": shift_by_period(shift),
         "provinces": [
             {
                 "name": names[p],
