@@ -1,15 +1,21 @@
-// Mozambique river flood, the story: cards on the left, one map beside them, chapters stepped through sideways
-// (design of 20 Dec 2026, owner).
+// Mozambique river flood, the story: "a story told with maps". Design: Sandy Tayts (https://sandy.tayts.com,
+// commit 0f653be), brought in on 21 Dec 2026; the design system is design/mozambique-story/, and a change goes there first.
 // Reads ../data/layers.json and ../data/meta.json (written by python -m flood_lab.page_mozambique) and types no number.
-// The words come from story-text.html, filled by story-text.js; this file lays them out as chapters, runs the map and
-// the charts. The page computes only date text and bar lengths.
+// The words come from story-text.html, filled by story-text.js; this file lays them out, then runs the cover, the map,
+// its key and the charts in the panel. The page computes only date text, bar lengths and the order of the cover's maps.
 //
-// A chapter (<section class="chapter">) is one screen. Its items (<article class="item">) are its headlines: the item
-// picked sets the map through data-place (country | chokwe | places | hotspot-<n>), data-layer (what the map shows) and
-// data-rp ("min" | "default" | "max" | "sat"). The camera moves when the chapter or the place changes; within a place,
-// layers crossfade over 400 ms (instant under reduced motion). The reader can zoom and drag the map at any time;
-// "Reset the map" returns to the item's view.
-// Address: #<chapter>, so a chapter can be linked.
+// story-text.html has one <section class="chapter"> per chapter. The first ("start") is the cover: it lies over the map
+// until the reader starts, and the map under it shows the country maps of the story in turn. Each later chapter is a
+// tab, and each of its items (<article class="item">) is one step: one item at a time lies on the map in the panel, with
+// Back, "n of m" and Next under it. An item sets the map through data-place (country | chokwe | places | hotspot-<n> |
+// beira | coast-centre), data-layer (what the map shows) and data-rp ("min" | "default" | "max" | "sat" | "coastcmp").
+// The camera flies when the place changes; layers fade over --fade (instant under reduced motion). The reader can zoom
+// and drag the map at any time; "Reset the map" returns to the step's view.
+// A step's words are open on a wider screen and its <div class="more"> opens with one See more; on a phone a step shows
+// its heading alone, then See more (the words), See even more (the rest), See less.
+// Address: #<chapter>, so a chapter can be linked; no address is the cover. Keys: ← → and Page Up / Page Down move a
+// chapter, ↑ ↓ a step. ?theme=classic | crazy picks the design system (remembered); the map reads its colours once, so
+// the switch in the header loads the page again.
 // The chapter "The coast" also reads ../coastal/coastal.json (stage M15a, through story-text.js): its sea flood images
 // (place "beira" is that file's Beira box). Without the file the chapter is not shown and the rest works as before.
 "use strict";
@@ -17,17 +23,35 @@
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
   const LIB_CSS = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css";
   const STYLE = "https://tiles.openfreemap.org/styles/positron";
-  const DATA = "../data/";
-  const FADE_MS = 400, FLY_MS = 1200;
+  const DATA = "../data/", COASTAL = "../coastal/";
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const int = (v) => Number(v).toLocaleString("en-GB");
-  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // the story's tokens are on body (story.css); the images carry those of tokens.css, on :root
+  const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
+  const rootCss = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // a size or a time of the design system as a number; Chrome may shorten 400ms to .4s
+  const num = (name) => { const v = css(name); return parseFloat(v) * (/\ds$/.test(v) ? 1000 : 1); };
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (iso) => { const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
-  const narrow = () => matchMedia("(max-width: 760px)").matches;
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const NARROW = matchMedia("(max-width: 760px)"), narrow = () => NARROW.matches;
+  const low = () => innerHeight < 500;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- two design systems on one page: ?theme= picks one, the choice is remembered ----------
+  const THEMES = ["classic", "crazy"];
+  const asked = new URLSearchParams(location.search).get("theme");
+  let THEME = THEMES.includes(asked) ? asked : null;
+  try { if (THEME) localStorage.setItem("moz-theme", THEME); else THEME = THEMES.includes(localStorage.getItem("moz-theme")) ? localStorage.getItem("moz-theme") : "classic"; } catch { THEME ||= "classic"; }
+  document.body.classList.toggle("crazy", THEME === "crazy");
+  document.body.dataset.theme = THEME;
+  const themeLinks = () => { for (const a of document.querySelectorAll(".themes .theme")) { a.setAttribute("aria-current", String(a.dataset.theme === THEME)); a.href = `?theme=${a.dataset.theme}${location.hash}`; } };
+  themeLinks();
+  // the words that name a colour of the map (data-colour in story-text.html) are written for the Classic map; the Crazy
+  // map's own words (design-system-crazy/tokens.json, "words")
+  const WORDS = { crazy: { "faint-blue": "faint cyan", depth: "blue to violet", "more-depth": "more violet", more: "brighter", extent: "cyan",
+    people: "orange to pink", sea: "gold", "sea-most": "the brightest gold" } };
 
   let L, M, T;
   try {
@@ -35,13 +59,82 @@
     ({ L, M } = T);
   } catch (e) {
     document.body.dataset.error = "data";
-    $("chapters").innerHTML = `<p class="lede">The story's data did not load (${esc(e.message)}). Run python -m flood_lab.page_mozambique.</p>`;
+    $("hero-text").insertAdjacentHTML("afterbegin", `<p>The story's data did not load (${esc(e.message)}). Run python -m flood_lab.page_mozambique.</p>`);
     return;
   }
-  $("chapters").replaceChildren(...T.chapters());
+  // the words: the first section is the cover, the others the chapters
+  const CHAPTERS = T.chapters();
+  $("hero-text").prepend(CHAPTERS[0]);
+  $("steps").append(...CHAPTERS.slice(1));
   T.fill(document);
-  const S = M.story;
-  const SAT = M.satellite;
+  if (WORDS[THEME]) for (const el of document.querySelectorAll("[data-colour]")) {
+    const w = WORDS[THEME][el.dataset.colour]; if (!w) continue;
+    el.textContent = /^[A-Z]/.test(el.textContent) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  }
+  // permanent water is drawn in the colour of the sea (the files carry it in --mute): its swatches follow
+  for (const e of document.querySelectorAll('.sw[style*="--mute"]')) e.style.setProperty("--sw", "var(--sea)");
+  // Title Case for the title and every heading (AP style: short words stay lower case unless first or last)
+  const SMALL = new Set("a an the and but or nor for so yet as at by in of off on per to up via vs".split(" "));
+  const titleCase = (root) => {
+    const nodes = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode);
+    const words = nodes.flatMap((n) => [...n.textContent.matchAll(/[A-Za-zÀ-ÿ][\wÀ-ÿ'’-]*/g)].map((m) => ({ n, m })));
+    let k = 0;
+    const out = new Map(nodes.map((n) => [n, n.textContent]));
+    const lead = (n, i) => nodes.slice(0, nodes.indexOf(n)).map((x) => x.textContent).join("") + n.textContent.slice(0, i);
+    for (const { n, m } of words) {
+      const word = m[0], first = !lead(n, m.index).trim(), last = k === words.length - 1; k++;
+      const after = n.textContent.slice(0, m.index).trimEnd().endsWith(":");
+      if (/\d/.test(word) || /^(km|ha|m)$/.test(word) || /[A-Z]/.test(word.slice(1))) continue;
+      const lower = SMALL.has(word.toLowerCase()) && !first && !last && !after;
+      const to = lower ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1);
+      if (to !== word) { const s = out.get(n); out.set(n, s.slice(0, m.index) + to + s.slice(m.index + word.length)); }
+    }
+    for (const [n, s] of out) if (n.textContent !== s) n.textContent = s;
+  };
+  for (const h of document.querySelectorAll("#hero-text h1, #steps .item > h2")) titleCase(h);
+
+  // ---------- steps: one item at a time, its words open, the rest under one See more ----------
+  const itemsOf = (ch) => [...ch.querySelectorAll(":scope > .item")];
+  const ITEMS = CHAPTERS.slice(1).flatMap(itemsOf);
+  const LEVELS = new Map();
+  let uid = 0;
+  for (const item of ITEMS) {
+    const h = item.querySelector(":scope > h2");
+    let more = item.querySelector(":scope > .more");
+    // Try this goes to the top of the step; it shows with the part it came from
+    const tip = item.querySelector(".try");
+    const words = [...item.children].filter((el) => el !== h && el !== more && el !== tip && !el.matches("ul.key"));
+    // a step with no words of its own opens its fold at once
+    const parts = { 1: words, 2: more ? [more] : [] };
+    if (!words.length && more) { parts[1] = [more]; parts[2] = []; }
+    const tipLevel = tip ? (parts[2].some((x) => x.contains(tip)) ? 2 : 1) : 0;
+    if (tip) item.prepend(tip);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "see"; btn.id = `see-${++uid}`;
+    item.append(btn);
+    const lv = { item, parts, tip, tipLevel, btn, at: 1 };
+    lv.states = () => [...(narrow() ? [0] : []), ...(narrow() && !parts[1].length ? [] : [1]), ...(parts[2].length ? [2] : [])];
+    lv.show = () => {
+      const st = lv.states();
+      if (!st.includes(lv.at)) lv.at = st[0];
+      for (const el of parts[1]) el.hidden = lv.at < 1;
+      for (const el of parts[2]) el.hidden = lv.at < 2;
+      if (tip) tip.hidden = lv.at < tipLevel;
+      const i = st.indexOf(lv.at);
+      btn.hidden = st.length < 2;
+      btn.textContent = i === st.length - 1 ? "See less" : lv.at === 1 && narrow() ? "See even more" : "See more";
+      btn.setAttribute("aria-expanded", String(i > 0));
+      item.classList.toggle("is-open", i > 0);
+    };
+    btn.onclick = () => { const st = lv.states(), i = st.indexOf(lv.at); lv.at = st[(i + 1) % st.length]; lv.show(); fitSheet(); if (narrow()) moveTo(state.place, true); };
+    LEVELS.set(item, lv);
+  }
+  // open(item, true) opens everything of a step, open(item, false) folds it to its first level
+  function open(item, on) { const lv = LEVELS.get(item); if (!lv) return; const st = lv.states(); lv.at = on ? st[st.length - 1] : st[0]; lv.show(); fitSheet(); }
+  const unfold = () => { for (const lv of LEVELS.values()) { lv.at = lv.states()[0]; lv.show(); } };
+  unfold(); NARROW.addEventListener("change", () => { unfold(); fitSheet(); });
+
+  const S = M.story, SAT = M.satellite;
   const C = T.C, K = T.coast;
   const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: SAT.period, coastcmp: K ? Number(K.sr.rp) : L.default_period };
   const rpOf = (which) => RP[which] ?? Number(which);
@@ -49,110 +142,20 @@
   const layerOf = (group, view) => L.layers.find((l) => l.group === group && (l.view == null || l.view === view));
   const peopleAt = (rp) => S.people.by_period[String(rp)];
   const HOT = S.hotspots.places;
-  const EV = S.events, SHOWN = EV.filter((e) => e.state === "shown");
-  const E26 = SHOWN[SHOWN.length - 1];
+  const SHOWN = S.events.filter((e) => e.state === "shown"), E26 = SHOWN[SHOWN.length - 1];
   const PV = S.provinces, CROP = S.cropland;
   const state = { rp: RP.default, place: "country", layer: null, province: null, chapter: -1, item: null, visible: [] };
-
-  // ---------- chapters and their headlines ----------
-  const CHAPTERS = [...document.querySelectorAll("#chapters > section.chapter")];
-  const itemsOf = (ch) => [...ch.querySelectorAll(":scope > .item")];
-  let uid = 0;
-  for (const ch of CHAPTERS) {
-    ch.hidden = true;
-    for (const item of itemsOf(ch)) {
-      const h = item.querySelector(":scope > h2"), more = item.querySelector(":scope > .more");
-      if (!h) continue; // the cover: no headline to pick, nothing folded
-      const head = document.createElement("button");
-      head.type = "button"; head.className = "head";
-      head.append(...h.childNodes); h.append(head);
-      head.onclick = () => { const was = state.item === item; pick(item); if (more) open(item, was ? !item.classList.contains("is-open") : true); };
-      if (more) {
-        more.id ||= `more-${++uid}`; more.hidden = true;
-        const dots = document.createElement("button");
-        dots.type = "button"; dots.className = "dots"; dots.setAttribute("aria-controls", more.id);
-        dots.onclick = () => { pick(item); open(item, !item.classList.contains("is-open")); };
-        item.insertBefore(dots, more);
-        open(item, false);
-      }
-    }
-  }
-  function open(item, on) {
-    const more = item.querySelector(":scope > .more"), dots = item.querySelector(":scope > .dots");
-    if (!more) return;
-    // one item open at a time, so the panel stays short
-    if (on) for (const other of itemsOf(item.parentElement)) if (other !== item) open(other, false);
-    item.classList.toggle("is-open", on); more.hidden = !on;
-    dots.setAttribute("aria-expanded", String(on));
-    dots.textContent = on ? "Show less" : "…";
-    dots.setAttribute("aria-label", on ? "Show less" : "Show more");
-  }
-  function pick(item, o = {}) {
-    const moved = item.dataset.place !== state.place || o.chapter;
-    for (const other of itemsOf(item.parentElement)) other.classList.toggle("is-active", other === item);
-    state.item = item;
-    state.rp = rpOf(item.dataset.rp || "default");
-    state.layer = item.dataset.layer || null;
-    state.place = item.dataset.place || "country";
-    bars(); paint();
-    if (moved) moveTo(state.place, o.jump);
-    $("reset").hidden = true;
-  }
-  const strip = $("strip");
-  strip.innerHTML = CHAPTERS.map((ch, i) => `<button type="button" data-i="${i}"><span class="num">${i || ""}</span><span class="name">${esc(ch.dataset.title)}</span></button>`).join("");
-  strip.onclick = (e) => { const b = e.target.closest("button"); if (b) go(Number(b.dataset.i)); };
-  function go(i, o = {}) {
-    i = Math.max(0, Math.min(CHAPTERS.length - 1, i));
-    if (i === state.chapter) return;
-    state.chapter = i;
-    CHAPTERS.forEach((ch, k) => { ch.hidden = k !== i; });
-    const ch = CHAPTERS[i];
-    $("kicker").textContent = i ? `Chapter ${i} of ${CHAPTERS.length - 1} · ${ch.dataset.title}` : "";
-    $("kicker").hidden = !i;
-    for (const b of strip.children) { const on = Number(b.dataset.i) === i; b.setAttribute("aria-current", on ? "step" : "false"); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
-    $("prev").disabled = i === 0; $("next").disabled = i === CHAPTERS.length - 1;
-    for (const item of itemsOf(ch)) open(item, false);
-    pick(itemsOf(ch)[0], { chapter: true, jump: o.jump });
-    $("panel").scrollTop = 0;
-    document.body.dataset.chapter = ch.dataset.chapter;
-    if (!o.quiet && location.hash.slice(1) !== ch.dataset.chapter) history.replaceState(null, "", i ? `#${ch.dataset.chapter}` : location.pathname + location.search);
-  }
-  const fromHash = () => Math.max(0, CHAPTERS.findIndex((ch) => ch.dataset.chapter === location.hash.slice(1)));
-  $("prev").onclick = () => go(state.chapter - 1);
-  $("next").onclick = () => go(state.chapter + 1);
-  addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
-  addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;
-    if (e.key === "ArrowRight" || e.key === "PageDown") { go(state.chapter + 1); e.preventDefault(); }
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(state.chapter - 1); e.preventDefault(); }
-    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      // up and down step through the chapter's headlines
-      const items = itemsOf(CHAPTERS[state.chapter]).filter((x) => x.querySelector(".head"));
-      const k = items.indexOf(state.item) + (e.key === "ArrowDown" ? 1 : -1);
-      if (items[k]) { pick(items[k]); items[k].querySelector(".head").focus({ preventScroll: true }); items[k].scrollIntoView({ block: "nearest" }); e.preventDefault(); }
-    }
-  });
-  // a sideways swipe on the panel steps a chapter
-  {
-    let t0 = null;
-    $("panel").addEventListener("touchstart", (e) => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-    $("panel").addEventListener("touchend", (e) => {
-      if (!t0) return;
-      const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y; t0 = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(state.chapter + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-  }
 
   // ---------- people per return period ----------
   function bars() {
     const max = Math.max(...L.periods.map((rp) => peopleAt(rp).total));
     $("bars").innerHTML = L.periods.map((rp) => {
-      const v = peopleAt(rp).total, h = Math.max(2, Math.round((v / max) * 86));
+      const v = peopleAt(rp).total, h = (v / max).toFixed(3);
       return `<button type="button" data-rp="${rp}" aria-pressed="${state.rp === rp}" aria-label="Once in ${rp} years: ${int(v)} people">`
-        + `<span class="v">${int(v)}</span><span class="bar" style="height:${h}px"></span><span class="t">${rp}</span></button>`;
+        + `<span class="v">${int(v)}</span><span class="bar" style="--h:${h}"></span><span class="t">${rp}</span></button>`;
     }).join("");
   }
-  $("bars").onclick = (e) => { const b = e.target.closest("button"); if (b) { state.rp = Number(b.dataset.rp); bars(); paint(); } };
+  $("bars").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; state.rp = Number(b.dataset.rp); bars(); paint(); $("bars").querySelector(`[data-rp="${state.rp}"]`).focus(); };
 
   // ---------- provinces ----------
   function provinceBars() {
@@ -161,36 +164,28 @@
       + `<span class="n">${esc(r.name)}</span><span class="track"><span class="bar" style="width:${Math.max(1, Math.round((100 * r.people) / max))}%;--sw:var(${esc(PV.tokens[r.class])})"></span></span>`
       + `<span class="v">${int(r.people)}</span></button>`).join("");
   }
-  $("province-bars").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; state.province = state.province === b.dataset.name ? null : b.dataset.name; provinceBars(); paint(); };
+  $("province-bars").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const name = b.dataset.name; state.province = state.province === name ? null : name; provinceBars(); paint();
+    [...$("province-bars").children].find((x) => x.dataset.name === name).focus();
+  };
 
-  // ---------- map ----------
-  let map = null;
-  // the map has its own part of the screen, beside the cards; the padding keeps its subject clear of the arrows and the chip
-  const pad = () => (narrow() ? { top: 48, left: 24, right: 24, bottom: 24 } : { top: 64, bottom: 40, left: 88, right: 88 });
+  // ---------- the map's places ----------
+  let map = null, fitZoom = 6, hideTip = () => {}, userMoved = false;
+  function started() { return document.body.classList.contains("started"); }
+  // the map runs under the tabs, the panel and the cover's words; what a step is about keeps clear of them, with air round
+  // it. The key is an overlay at the upper right on every step and screen: it takes no room, and the map never moves for it
+  const pad = () => {
+    const tabs = $("chapters").offsetHeight;
+    if (document.body.classList.contains("capture")) return { top: tabs + 40, bottom: 40, left: 60, right: 60 };
+    if (!started()) return narrow() ? { top: 14, left: 12, right: 12, bottom: $("hero-text").offsetHeight + 14 }
+      : innerHeight > innerWidth ? { top: 18, bottom: $("hero-text").offsetHeight + 100, left: 24, right: 24 } : { top: 18, bottom: 48, left: $("hero-text").offsetWidth + 30, right: 24 };
+    if (narrow()) return { top: tabs + 12, left: 12, right: 12, bottom: $("panel").offsetHeight + 12 };
+    return { top: tabs + (low() ? 12 : 40), bottom: low() ? 12 : 40, left: $("panel").offsetWidth + (low() ? 24 : 50), right: low() ? 24 : 50 };
+  };
   const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
   const PLACES = { country: box(L.views.country.bounds), chokwe: box(L.views.chokwe.bounds) };
   if (C) PLACES.beira = box(C.beira.box);
-  // the coastal images: the whole country at the chapter's period, and the three Beira maps
-  const seaImage = (view, mapId, rp) => C && C.images.find((x) => x.view === view && x.map === mapId && x.return_period === rp);
-  const SEA = C ? { country: seaImage("country", "aqueduct_1km", Number(K.rp)), "beira-aqueduct": seaImage("beira", "aqueduct_1km", C.beira.return_period),
-    "beira-deltares90": seaImage("beira", "deltares_90m", C.beira.return_period) } : {};
-  const SEA_DOTS_UNTIL = 8;
-  // every coloured cell of a coastal image as a point with its class (the palette index: the class whose token colour it is)
-  async function seaDots(img) {
-    const el = new Image(); el.src = `../coastal/${img.file}`; await el.decode();
-    const c = document.createElement("canvas"); c.width = el.width; c.height = el.height;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(el, 0, 0);
-    const px = g.getImageData(0, 0, c.width, c.height).data, G = img.grid, [w, , , n] = img.bounds;
-    const tok = C.legend.classes.map((k) => [k.index, css(k.token).replace("#", "").match(/../g).map((h) => parseInt(h, 16))]);
-    const features = [];
-    let y = 0;
-    for (let r = 0; r < G.rows; y += Number(G.row_repeats[r]), r++) for (let x = 0; x < c.width; x++) {
-      const at = (y * c.width + x) * 4; if (px[at + 3] === 0) continue;
-      const k = tok.reduce((b, t) => { const d = (px[at] - t[1][0]) ** 2 + (px[at + 1] - t[1][1]) ** 2 + (px[at + 2] - t[1][2]) ** 2; return d < b[1] ? [t[0], d] : b; }, [0, Infinity])[0];
-      features.push({ type: "Feature", properties: { k }, geometry: { type: "Point", coordinates: [w + (x + 0.5) * G.col_deg, n - (r + 0.5) * G.row_deg] } });
-    }
-    return { type: "FeatureCollection", features };
-  }
   for (const p of HOT) PLACES[`hotspot-${p.rank}`] = box(p.cell.bounds.map((v, i) => v + [-1, -1, 1, 1][i] * 0.6 * (p.cell.bounds[2] - p.cell.bounds[0])));
   // the three places together: their windows, with three more windows of margin
   {
@@ -210,18 +205,214 @@
     ...ring({ kind: "chokwe", name: "Chókwè" }, L.views.chokwe.bounds),
     ...HOT.flatMap((p) => ring({ kind: "place", name: `${p.rank} · ${p.district}` }, p.window)),
   ] };
+  const point = (x, y, properties) => ({ type: "Feature", properties, geometry: { type: "Point", coordinates: [x, y] } });
+  const lineBox = (b) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } });
   const imageUrl = (view, group) => { const l = layerOf(group, view); return DATA + (l.files ? l.files[String(state.rp)] : l.file); };
   const frameUrl = (group) => { const l = layerOf(group, "country"); return DATA + (l.frame_files ? l.frame_files[String(state.rp)] : l.frame_file); };
-  // target opacity of every map layer, and the paint property that carries it
-  const OPACITY = {};
-  const KIND = {};
+  // the coastal images: the whole country at the chapter's period, and the Beira maps
+  const seaImage = (view, mapId, rp) => C && C.images.find((x) => x.view === view && x.map === mapId && x.return_period === rp);
+  const SEA = C ? { country: seaImage("country", "aqueduct_1km", Number(K.rp)), "beira-aqueduct": seaImage("beira", "aqueduct_1km", C.beira.return_period),
+    "beira-deltares90": seaImage("beira", "deltares_90m", C.beira.return_period) } : {};
+  const SEA_DOTS_UNTIL = 8;
+
+  // ---------- the images, in the story's colours ----------
+  // the images carry the colours of tokens.css (on :root), made for a white page; this page repaints them in its own
+  // (story.css, on body): river depth, people, cropland, the sea's depth, what the satellite saw, and permanent water,
+  // grey in the files, in the colour of the sea
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const PAINTED_TOKENS = [...[0, 1, 2, 3, 4].flatMap((i) => [`--people-${i}`, `--c${i}`]), ...[0, 1, 2, 3].map((i) => `--crop-${i}`), ...[1, 2, 3, 4, 5].map((i) => `--sea-${i}`), "--obs"];
+  const PAINT = new Map([...PAINTED_TOKENS.map((t) => [t, t]), ["--mute", "--sea"]].map(([from, to]) => [rgb(rootCss(from)).join(), rgb(css(to))]));
+  // the coarse cells round a detailed box, in clean pale blues: they recede without turning grey over the land
+  const PALE = new Map([...PAINT, ...[0, 1, 2, 3, 4].map((i) => [rgb(rootCss(`--c${i}`)).join(), rgb(css(`--pale-${i}`))])]);
+  const picture = async (url) => { const img = new Image(); img.src = url; await img.decode(); return img; };
+  const painted = new Map();
+  function repaint(url, colours = PAINT) {
+    const key = `${url}|${colours === PALE}`;
+    if (!painted.has(key)) painted.set(key, paintOver(url, colours));
+    return painted.get(key);
+  }
+  async function paintOver(url, colours) {
+    const img = await picture(url);
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const to = colours.get(`${p[i]},${p[i + 1]},${p[i + 2]}`); if (to) [p[i], p[i + 1], p[i + 2]] = to; }
+    g.putImageData(d, 0, 0);
+    return URL.createObjectURL(await new Promise((res) => c.toBlob(res)));
+  }
+  // The images load in turn, not all at once: the cover's first map before the map shows, then the next map of the cover,
+  // and so on; a step that needs an image not yet there moves it to the front. Until then a layer holds an empty picture.
+  const BLANK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==";
+  const FILES = {}, loaded = new Set(), queue = [], shownFile = {};
+  let loading = false;
+  // the file of a raster layer for the flood shown now: [file, colours]
+  const fileOf = (id) => ({ "depth-country": [imageUrl("country", "depth"), PAINT], "depth-chokwe": [imageUrl("chokwe", "depth"), PAINT], "depth-frame": [frameUrl("depth"), PALE],
+    extent: [DATA + layer("extent").files[String(state.rp)], PAINT] }[id] || FILES[id]);
+  const rastersOf = (ids) => ids.filter((id) => fileOf(id) && !loaded.has(id));
+  const setImage = async (id, file, colours) => { const url = await repaint(file, colours); const src = map.getSource(id); if (src) { src.updateImage({ url }); shownFile[id] = file; } };
+  function want(ids, first = true) {
+    const ids2 = rastersOf(ids).filter((id) => !queue.includes(id) || first);
+    for (const id of ids2) { const at = queue.indexOf(id); if (at >= 0) queue.splice(at, 1); }
+    if (first) queue.unshift(...ids2); else queue.push(...ids2);
+    pump();
+  }
+  async function pump() {
+    if (loading || !map) return;
+    loading = true;
+    while (queue.length) {
+      const id = queue.shift();
+      if (loaded.has(id)) continue;
+      const file = fileOf(id);
+      await setImage(id, ...file).catch(() => {});
+      if (fileOf(id)[0] !== file[0]) { queue.unshift(id); continue; } // the flood changed meanwhile
+      loaded.add(id);
+    }
+    loading = false;
+  }
+  // every coloured cell of a coastal image as a point with its class: the colour in the file is a token of tokens.css
+  async function seaDots(img) {
+    const el = await picture(`${COASTAL}${img.file}`);
+    const c = document.createElement("canvas"); c.width = el.width; c.height = el.height;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(el, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data, G = img.grid, [w, , , n] = img.bounds;
+    const tok = C.legend.classes.map((k) => [k.index, rgb(rootCss(k.token))]);
+    const features = [];
+    let y = 0;
+    for (let r = 0; r < G.rows; y += Number(G.row_repeats[r]), r++) for (let x = 0; x < c.width; x++) {
+      const at = (y * c.width + x) * 4; if (px[at + 3] === 0) continue;
+      const k = tok.reduce((b, t) => { const d = (px[at] - t[1][0]) ** 2 + (px[at + 1] - t[1][1]) ** 2 + (px[at + 2] - t[1][2]) ** 2; return d < b[1] ? [t[0], d] : b; }, [0, Infinity])[0];
+      features.push({ type: "Feature", properties: { k }, geometry: { type: "Point", coordinates: [w + (x + 0.5) * G.col_deg, n - (r + 0.5) * G.row_deg] } });
+    }
+    return { type: "FeatureCollection", features };
+  }
+
+  // ---------- the basemap as an atlas plate ----------
+  // the country in relief, its neighbours without light, a clean sea. Names of the story's own on the country view (towns
+  // set on the land side or in the sea, rivers on their course); the basemap's own towns once the map is close.
+  // Positions of names are cartography, not data.
+  const TOWN_NAMES = [["Maputo", 32.58, -25.97, "left"], ["Inhambane", 35.38, -23.87, "left"], ["Beira", 34.84, -19.84, "left"],
+    ["Quelimane", 36.89, -17.88, "left"], ["Nampula", 39.27, -15.12, "right"], ["Pemba", 40.52, -12.97, "left"],
+    ["Lichinga", 35.24, -13.31, "left"], ["Tete", 33.59, -16.16, "right"]];
+  const WATER_NAMES = [["Zambezi", 34.3, -17.05, 0], ["Limpopo", 31.95, -22.75, 0], ["Save", 33.6, -21.2, 0], ["Rovuma", 38.4, -11.6, 0], ["Indian Ocean", 38.4, -21.6, 2]];
+  const NEIGHBOURS = [["Tanzania", 36.4, -10.4], ["Malawi", 33.75, -13.2], ["Zambia", 30.6, -13.4], ["Zimbabwe", 30.4, -18.9], ["South Africa", 30.2, -24.4], ["Eswatini", 31.5, -26.6], ["Madagascar", 45.6, -19.4]];
+  const SOURCE = "https://fonts.gstatic.com/s/sourcesans3/v20/";
+  const FACES = { "Source Sans 3": `${SOURCE}nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Ky461EN.ttf`, "Source Sans 3 Italic": `${SOURCE}nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqLlO9C4.ttf` };
+  // nothing on the story's map is bold
+  const FONT = { regular: ["Source Sans 3"], italic: ["Source Sans 3 Italic"] };
+  // on phones the coast is at the edge of the screen (and the key in the corner), so two names move to the land side
+  const towns = () => ({ type: "FeatureCollection", features: TOWN_NAMES.map(([name, x, y, s]) => {
+    const side = narrow() && ["Pemba", "Inhambane"].includes(name) ? "right" : s;
+    return point(x, y, { name, side, off: side === "left" ? [0.55, 0] : [-0.55, 0], sea: name !== "Lichinga" && side === "left" ? 1 : 0 }); }) });
+  const OWN_LABELS = ["province-names", "water-names", "town-dots", "town-names"];
+  const BASE_LABELS = ["label_city", "label_city_capital", "label_town", "label_village", "label_other"];
+  // the country's outline from its provinces: the sides two provinces share cancel out, the rest join into rings
+  function countryRings(geo) {
+    const sides = new Map();
+    for (const f of geo.features) {
+      if (f.properties.kind !== "outline") continue;
+      for (const r of (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat()) {
+        for (let i = 1; i < r.length; i++) {
+          const a = r[i - 1], b = r[i], back = `${b}|${a}`;
+          if (sides.has(back)) sides.delete(back); else sides.set(`${a}|${b}`, [a, b]);
+        }
+      }
+    }
+    const from = new Map();
+    for (const [a, b] of sides.values()) from.set(`${a}`, [...(from.get(`${a}`) || []), b]);
+    const rings = [];
+    for (const [start, nexts] of from) {
+      while (nexts.length) {
+        // a point passed twice closes a ring of its own, so no ring touches itself
+        const path = [start];
+        for (let at = start; from.get(at)?.length;) {
+          at = `${from.get(at).pop()}`;
+          const seen = path.indexOf(at);
+          if (seen >= 0) { const r = path.splice(seen + 1); if (r.length > 1) rings.push([at, ...r, at].map((p) => p.split(",").map(Number))); if (!seen) break; } else path.push(at);
+        }
+      }
+    }
+    const area = (r) => r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0);
+    const way = Math.sign(rings.map(area).reduce((m, a) => (Math.abs(a) > Math.abs(m) ? a : m), 0));
+    return rings.filter((r) => Math.sign(area(r)) === way).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)));
+  }
+  function restyleBasemap(geo, before) {
+    const set = (id, p, v) => { if (map.getLayer(id)) map.setPaintProperty(id, p, v); };
+    const lay = (id, p, v) => { if (map.getLayer(id)) map.setLayoutProperty(id, p, v); };
+    const close = fitZoom + 1.6;
+    const SEA_C = css("--sea"), NAME = css("--name"), HALO = css("--halo");
+    set("background", "background-color", css("--land"));
+    set("water", "fill-color", SEA_C);
+    for (const l of map.getStyle().layers) {
+      if (["park", "landuse_residential", "landcover_wood", "landcover_ice_shelf", "landcover_glacier", "building", "aeroway-area"].includes(l.id)) lay(l.id, "visibility", "none");
+      if (l.type === "line" && ["transportation", "aeroway"].includes(l["source-layer"])) lay(l.id, "visibility", "none");
+      if (l.type === "symbol" && !l.id.startsWith("label_")) lay(l.id, "visibility", "none");
+      if (l.type === "symbol") { set(l.id, "text-halo-color", HALO); set(l.id, "text-halo-width", 1.5); set(l.id, "text-halo-blur", 1); set(l.id, "text-color", NAME); lay(l.id, "text-font", FONT.regular); }
+    }
+    // close up, the story names towns only, without the basemap's dots
+    for (const id of ["label_village", "label_other", "label_country_1", "label_country_2", "label_country_3"]) lay(id, "visibility", "none");
+    for (const id of ["label_city", "label_city_capital", "label_town"]) { lay(id, "text-size", num("--map-name")); set(id, "text-halo-width", num("--map-halo-close")); set(id, "text-halo-blur", 0); lay(id, "icon-image", ""); lay(id, "text-field", ["get", "name"]); lay(id, "text-padding", 12); }
+    for (const id of BASE_LABELS) if (map.getLayer(id)) map.setLayerZoomRange(id, close, 24);
+    lay("label_state", "visibility", "none");
+    set("waterway", "line-color", css("--river"));
+    set("waterway", "line-width", ["interpolate", ["linear"], ["zoom"], 5, 0.4, 8, 0.9, 11, 1.8]);
+    for (const id of ["boundary_3", "boundary_disputed"]) lay(id, "visibility", "none");
+    set("boundary_2", "line-color", css("--border"));
+    const holes = countryRings(geo);
+    // close up, the story names the country's own towns only
+    for (const id of ["label_city", "label_city_capital", "label_town"]) if (map.getLayer(id)) map.setFilter(id, ["all", map.getFilter(id) || true, ["within", { type: "MultiPolygon", coordinates: holes.map((r) => [r]) }]]);
+    map.addSource("mask", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon",
+      coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], holes[0]] } } });
+    // one hole, the mainland: many small ones beside it leave slivers. The islands are filled again on top
+    map.addSource("islands", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: holes.slice(1).map((r) => [r]) } } });
+    // under the water, so the sea stays one clean colour
+    const under = map.getLayer("water") ? "water" : before;
+    map.addLayer({ id: "mask", type: "fill", source: "mask", paint: { "fill-color": css("--neighbour"), "fill-antialias": false } }, under);
+    map.addLayer({ id: "islands", type: "fill", source: "islands", paint: { "fill-color": css("--land"), "fill-antialias": false } }, under);
+    // the land's own relief, so the flood plains show as what they are: the low ground. Heights: Mapzen Terrain Tiles
+    // (AWS open data); like the basemap it is a background, no figure is read from it
+    map.addSource("relief", { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 12,
+      bounds: [30, -27, 41.1, -10.3], attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Relief: Mapzen Terrain Tiles</a>' });
+    map.addLayer({ id: "relief-height", type: "color-relief", source: "relief", paint: { "color-relief-color": ["interpolate", ["linear"], ["elevation"],
+      0, css("--relief-0"), 150, css("--relief-1"), 600, css("--relief-2"), 1600, css("--relief-3")] } }, "mask");
+    map.addLayer({ id: "relief-shade", type: "hillshade", source: "relief", paint: { "hillshade-exaggeration": 0.55, "hillshade-illumination-direction": 315,
+      "hillshade-highlight-color": css("--relief-light"), "hillshade-shadow-color": css("--relief-shade"), "hillshade-accent-color": css("--relief-shade") } }, "mask");
+    const halo = { "text-halo-color": HALO, "text-halo-width": num("--map-halo"), "text-halo-blur": 1 };
+    map.addSource("neighbour-names", { type: "geojson", data: { type: "FeatureCollection", features: NEIGHBOURS.filter(([name]) => (narrow() ? ["Tanzania", "Malawi"].includes(name) : !["Eswatini", "Madagascar"].includes(name) || !low())).map(([name, x, y]) => point(x, y, { name })) } });
+    map.addLayer({ id: "neighbour-names", type: "symbol", source: "neighbour-names", maxzoom: close, layout: { "text-field": ["get", "name"], "text-font": FONT.regular, "text-size": num("--map-name"), "text-allow-overlap": true },
+      paint: { "text-color": css("--name-country") } });
+    map.addSource("province-labels", { type: "geojson", data: { type: "FeatureCollection", features: geo.features.filter((f) => f.properties.kind === "label" && f.properties.name !== "Cidade de Maputo") } });
+    map.addLayer({ id: "province-names", type: "symbol", source: "province-labels", maxzoom: close,
+      layout: { "text-field": ["get", "name"], "text-font": FONT.regular, "text-size": 12.5, "text-letter-spacing": 0.04, "text-max-width": 6 },
+      paint: { "text-color": css("--name-province"), ...halo } });
+    map.addSource("water-names", { type: "geojson", data: { type: "FeatureCollection", features: WATER_NAMES.map(([name, x, y, sea]) => point(x, y, { name, sea })) } });
+    map.addLayer({ id: "water-names", type: "symbol", source: "water-names", maxzoom: close,
+      layout: { "text-field": ["get", "name"], "text-font": FONT.italic, "text-size": ["match", ["get", "sea"], 2, num("--map-ocean"), num("--map-name")], "text-allow-overlap": true },
+      paint: { "text-color": ["match", ["get", "sea"], 0, css("--name-river"), css("--name-water")], "text-halo-color": ["match", ["get", "sea"], 0, HALO, SEA_C], "text-halo-width": ["match", ["get", "sea"], 0, num("--map-halo"), 0], "text-halo-blur": 1 } });
+    map.addSource("town-names", { type: "geojson", data: towns() });
+    map.addLayer({ id: "town-dots", type: "circle", source: "town-names", maxzoom: close, paint: { "circle-radius": num("--map-dot"), "circle-color": NAME, "circle-stroke-width": 0 } });
+    map.addLayer({ id: "town-names", type: "symbol", source: "town-names", maxzoom: close,
+      layout: { "text-field": ["get", "name"], "text-font": FONT.regular, "text-size": num("--map-name"), "text-anchor": ["get", "side"], "text-offset": ["get", "off"], "text-allow-overlap": true },
+      paint: { "text-color": ["match", ["get", "sea"], 1, css("--name-sea"), NAME], "text-halo-color": ["match", ["get", "sea"], 1, SEA_C, HALO], "text-halo-width": num("--map-halo"), "text-halo-blur": 1 } });
+  }
+
+  // ---------- the map ----------
+  const OPACITY = {}, KIND = {};
   const addImage = (id, url, coordinates, opacity, before) => {
     map.addSource(id, { type: "image", url, coordinates });
     map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" },
       paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": 0 } }, before);
     OPACITY[id] = opacity; KIND[id] = "raster";
   };
+  // a layer of the story: hidden until a step shows it
+  const add = (def, kind, opacity, under) => {
+    map.addLayer({ ...def, layout: { ...(def.layout || {}), visibility: "none" } }, under);
+    OPACITY[def.id] = opacity; KIND[def.id] = kind;
+  };
   async function makeMap() {
+    // what the first map needs is asked for at once, side by side, not one after the other
+    const geoP = fetch(DATA + layerOf("provinces").file).then((r) => r.json());
+    for (const group of ["depth", "water"]) repaint(imageUrl("country", group));
+    const styleP = fetch(STYLE).then((r) => r.json()).catch(() => null);
     const link = document.createElement("link"); link.rel = "stylesheet"; link.href = LIB_CSS;
     const cssReady = new Promise((res) => { link.onload = res; link.onerror = res; setTimeout(res, 5000); });
     document.head.appendChild(link);
@@ -229,36 +420,48 @@
     try { lib = await import(LIB); } catch (e) { return false; }
     await cssReady;
     const maplibregl = lib.default || lib;
-    map = new maplibregl.Map({ container: "map", style: STYLE, bounds: PLACES[state.place] || PLACES.country, fitBoundsOptions: { padding: pad() },
-      dragRotate: false, pitchWithRotate: false, touchPitch: false, keyboard: false,
+    let style = await styleP;
+    if (!style) return false;
+    style = { ...style, "font-faces": FACES };
+    map = new maplibregl.Map({ container: "map", style, bounds: PLACES.country, fitBoundsOptions: { padding: pad() },
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, keyboard: false, fadeDuration: 300,
       attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)${C ? ` · Sea flood: ${C.sources.filter((x) => x.provider && /aqueduct|deltares/.test(x.id)).map((x) => esc(x.provider)).join(", ")}` : ""}` } });
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     const ok = await new Promise((res) => { map.on("load", () => res(true)); map.on("error", () => {}); setTimeout(() => res(map.loaded()), 15000); });
     if (!ok) return false;
     document.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
-    const fitZoom = map.cameraForBounds(PLACES.country, { padding: pad() }).zoom;
+    document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
+    fitZoom = map.cameraForBounds(PLACES.country, { padding: pad() }).zoom;
     const before = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
+    const geo = await geoP;
+    restyleBasemap(geo, before);
+    // the raster layers and their files; the cover's first map is painted now, the others hold an empty picture until
+    // their turn
+    const URLS = { "water-country": imageUrl("country", "water"), "water-frame": frameUrl("water"), "water-chokwe": imageUrl("chokwe", "water"), population: DATA + layer("population").file,
+      "observed-2026": DATA + layer("observed-2026").file, satellite: DATA + SAT.image.file };
+    for (const id of ["rice-screen-country", "rice-screen-chokwe", "hotspot-chokwe", ...HOT.map((p) => `hotspot-${p.rank}`)]) URLS[id] = DATA + layer(id).file;
+    for (const p of HOT) URLS[`hotspot-${p.rank}-frame`] = DATA + layer(`hotspot-${p.rank}`).frame_file;
+    for (const [k, img] of Object.entries(SEA)) if (img) URLS[`sea-${k}`] = COASTAL + img.file;
+    for (const id of Object.keys(URLS)) FILES[id] = [URLS[id], /^hotspot.*frame$/.test(id) ? PALE : PAINT];
+    const now = SHOW[COVER[0]]();
+    const first = async (id) => { if (!now.includes(id) || !fileOf(id)) return BLANK; const [f, c] = fileOf(id); loaded.add(id); shownFile[id] = f; return repaint(f, c); };
+    const add2 = async (id, coordinates, opacity) => addImage(id, await first(id), coordinates, opacity, before);
     // model depth and permanent water: country, the country less the Chókwè box (frame), Chókwè at 90 m
-    for (const view of ["country", "frame", "chokwe"]) for (const group of ["depth", "water"]) {
-      const l = layerOf(group, view === "frame" ? "country" : view);
-      addImage(`${group}-${view}`, view === "frame" ? frameUrl(group) : imageUrl(view, group), l.coordinates, group === "depth" ? 0.9 : 0.85, before);
+    for (const view of ["country", "frame", "chokwe"]) {
+      await add2(`depth-${view}`, layerOf("depth", view === "frame" ? "country" : view).coordinates, 1);
     }
-    const pop = layer("population");
-    addImage("population", DATA + pop.file, pop.coordinates, 0.9, before);
-    const ext = layer("extent");
-    addImage("extent", DATA + ext.files[String(state.rp)], ext.coordinates, ext.opacity, before);
-    for (const id of ["rice-screen-country", "rice-screen-chokwe", "hotspot-chokwe", "observed-2026"]) {
-      const l = layer(id); addImage(id, DATA + l.file, l.coordinates, id === "observed-2026" ? 1 : 0.95, before);
-    }
+    await add2("population", layer("population").coordinates, 1);
+    await add2("extent", layer("extent").coordinates, 0.75);
+    for (const view of ["country", "frame", "chokwe"]) await add2(`water-${view}`, layerOf("water", view === "frame" ? "country" : view).coordinates, 1);
+    for (const id of ["rice-screen-country", "rice-screen-chokwe", "hotspot-chokwe", "observed-2026"]) await add2(id, layer(id).coordinates, id === "observed-2026" ? 1 : 0.95);
     for (const p of HOT) {
-      const l = layer(`hotspot-${p.rank}`);
-      addImage(`hotspot-${p.rank}-frame`, DATA + l.frame_file, layerOf("depth", "country").coordinates, 0.9, before);
-      addImage(`hotspot-${p.rank}`, DATA + l.file, l.coordinates, 0.95, before);
+      await add2(`hotspot-${p.rank}-frame`, layerOf("depth", "country").coordinates, 1);
+      await add2(`hotspot-${p.rank}`, layer(`hotspot-${p.rank}`).coordinates, 0.95);
     }
-    addImage("satellite", DATA + SAT.image.file, SAT.image.coordinates, 0.95, before);
+    await add2("satellite", SAT.image.coordinates, 0.95);
     // the sea, over the river extent (added after it, so drawn above it)
-    for (const [k, img] of Object.entries(SEA)) if (img) addImage(`sea-${k}`, `../coastal/${img.file}`, img.coordinates, 0.95, before);
+    for (const [k, img] of Object.entries(SEA)) if (img) await add2(`sea-${k}`, img.coordinates, 1);
     if (C && SEA.country) {
       // at about 1 km the sea's squares are thinner than a screen pixel at the whole-country view, and the image drops
       // most of them; below zoom SEA_DOTS_UNTIL each wet square is drawn as a dot instead (its centre and class read from
@@ -266,92 +469,87 @@
       map.setLayerZoomRange("sea-country", SEA_DOTS_UNTIL, 24);
       SEA.dots = await seaDots(SEA.country).catch(() => ({ type: "FeatureCollection", features: [] }));
       map.addSource("sea-country-dots", { type: "geojson", data: SEA.dots });
-      map.addLayer({ id: "sea-country-dots", type: "circle", source: "sea-country-dots", maxzoom: SEA_DOTS_UNTIL, layout: { visibility: "none" },
+      add({ id: "sea-country-dots", type: "circle", source: "sea-country-dots", maxzoom: SEA_DOTS_UNTIL,
         paint: { "circle-color": ["match", ["get", "k"], ...C.legend.classes.flatMap((c) => [c.index, css(c.token)]), css(C.legend.classes[0].token)],
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 1.8, SEA_DOTS_UNTIL, 2.6], "circle-opacity": 0, "circle-stroke-width": 0 } }, before);
-      OPACITY["sea-country-dots"] = 0.95; KIND["sea-country-dots"] = "circle";
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 1.8, SEA_DOTS_UNTIL, 2.6], "circle-opacity": 0, "circle-stroke-width": 0 } }, "circle", 1, before);
+      // the central coast (place "coast-centre"): the sea's wet squares in the two provinces with the most sea-flooded land
+      if (SEA.dots.features.length) {
+        const two = [...C.provinces].sort((a, b) => b.by_period[K.rp].area_km2 - a.by_period[K.rp].area_km2).slice(0, 2).map((p) => p.province);
+        const boxes = geo.features.filter((f) => f.properties.kind === "outline" && two.includes(f.properties.name)).map((f) => {
+          const pts = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2);
+          return [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))]; });
+        const inside = SEA.dots.features.map((f) => f.geometry.coordinates).filter(([x, y]) => boxes.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]));
+        if (inside.length) PLACES["coast-centre"] = box([Math.min(...inside.map((q) => q[0])), Math.min(...inside.map((q) => q[1])), Math.max(...inside.map((q) => q[0])), Math.max(...inside.map((q) => q[1]))]);
+      }
     }
     if (C) {
-      const bb = C.beira.box;
-      map.addSource("beira-box", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString",
-        coordinates: [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]] } } });
-      map.addLayer({ id: "beira-box", type: "line", source: "beira-box", layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
-      OPACITY["beira-box"] = 1; KIND["beira-box"] = "line";
+      map.addSource("beira-box", { type: "geojson", data: lineBox(C.beira.box) });
+      add({ id: "beira-box", type: "line", source: "beira-box", paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } }, "line", 1);
     }
     // provinces: shading, outlines (always), the province picked
-    const geo = await fetch(DATA + layerOf("provinces").file).then((r) => r.json());
-    // the central coast (place "coast-centre"): the sea's wet squares in the two provinces with the most sea-flooded land
-    if (SEA.dots && SEA.dots.features.length) {
-      const two = [...C.provinces].sort((a, b) => b.by_period[K.rp].area_km2 - a.by_period[K.rp].area_km2).slice(0, 2).map((p) => p.province);
-      const boxes = geo.features.filter((f) => f.properties.kind === "outline" && two.includes(f.properties.name)).map((f) => {
-        const pts = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2);
-        return [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))]; });
-      const inside = SEA.dots.features.map((f) => f.geometry.coordinates).filter(([x, y]) => boxes.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]));
-      if (inside.length) PLACES["coast-centre"] = box([Math.min(...inside.map((q) => q[0])), Math.min(...inside.map((q) => q[1])), Math.max(...inside.map((q) => q[0])), Math.max(...inside.map((q) => q[1]))]);
-    }
     map.addSource("provinces", { type: "geojson", data: geo });
     const fill = ["match", ["get", "name"]];
     for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class]));
     fill.push("rgba(0,0,0,0)");
-    map.addLayer({ id: "provinces-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" },
-      paint: { "fill-color": fill, "fill-opacity": 0, "fill-outline-color": css("--surface") } }, before);
-    OPACITY["provinces-fill"] = 0.85; KIND["provinces-fill"] = "fill";
+    add({ id: "provinces-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], paint: { "fill-color": fill, "fill-opacity": 0 } }, "fill", 1, before);
     map.addLayer({ id: "provinces", type: "line", source: "provinces", filter: ["==", ["get", "kind"], "outline"],
-      paint: { "line-color": css("--ink-2"), "line-width": 1, "line-opacity": 0.5 } }, before);
-    map.addLayer({ id: "province-pick", type: "line", source: "provinces", filter: ["==", ["get", "name"], ""], layout: { visibility: "none" },
-      paint: { "line-color": css("--ink"), "line-width": 3, "line-opacity": 0 } });
-    OPACITY["province-pick"] = 1; KIND["province-pick"] = "line";
+      paint: { "line-color": css("--border-province"), "line-width": 0.6, "line-opacity": 0.9 } }, before);
+    add({ id: "province-pick", type: "line", source: "provinces", filter: ["==", ["get", "name"], ""], paint: { "line-color": css("--ink"), "line-width": 3, "line-opacity": 0 } }, "line", 1);
     // cropland in squares of about 20 km: a square's area grows with the value, scaled with zoom
     const scaled = (factor, prop, min) => ["interpolate", ["exponential", 2], ["zoom"],
       fitZoom - 4, ["max", min, ["*", factor / 16, ["sqrt", ["get", prop]]]],
       fitZoom + 8, ["max", min, ["*", factor * 256, ["sqrt", ["get", prop]]]]];
     {
       const n = 64, c = document.createElement("canvas"); c.width = c.height = n;
-      const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, n, n); g.fillStyle = css(CROP.colour); g.fillRect(3, 3, n - 6, n - 6);
+      const g = c.getContext("2d"); g.fillStyle = css("--land"); g.fillRect(0, 0, n, n); g.fillStyle = css(CROP.colour); g.fillRect(3, 3, n - 6, n - 6);
       map.addImage("crop-square", g.getImageData(0, 0, n, n));
       map.addSource("crop-cells", { type: "geojson", data: DATA + CROP.file });
-      map.addLayer({ id: "crop-cells", type: "symbol", source: "crop-cells", layout: { visibility: "none", "icon-image": "crop-square",
+      add({ id: "crop-cells", type: "symbol", source: "crop-cells", layout: { "icon-image": "crop-square",
         "icon-size": scaled(CROP.square_factor / n, "ha", 3 / n), "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["-", ["get", "ha"]] },
-        paint: { "icon-opacity": 0 } });
-      OPACITY["crop-cells"] = layer("crop-cells").opacity; KIND["crop-cells"] = "icon";
+        paint: { "icon-opacity": 0 } }, "icon", 0.92, "town-dots");
     }
     const cov = layer("coverage-2026");
     map.addSource("coverage-2026", { type: "geojson", data: DATA + cov.file });
-    map.addLayer({ id: "coverage-2026", type: "line", source: "coverage-2026", layout: { visibility: "none" },
-      paint: { "line-color": css(cov.colour), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
-    OPACITY["coverage-2026"] = 1; KIND["coverage-2026"] = "line";
-    const b = L.views.chokwe.bounds;
-    map.addSource("chokwe-box", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString",
-      coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } } });
-    map.addLayer({ id: "chokwe-box", type: "line", source: "chokwe-box", layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
-    OPACITY["chokwe-box"] = 1; KIND["chokwe-box"] = "line";
+    add({ id: "coverage-2026", type: "line", source: "coverage-2026", paint: { "line-color": css(cov.colour), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } }, "line", 1);
+    map.addSource("chokwe-box", { type: "geojson", data: lineBox(L.views.chokwe.bounds) });
+    add({ id: "chokwe-box", type: "line", source: "chokwe-box", paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } }, "line", 1);
     // rings and their names, on top of everything
-    const font = (map.getStyle().layers.find((l) => l.layout && l.layout["text-font"]) || { layout: { "text-font": ["Noto Sans Regular"] } }).layout["text-font"];
     map.addSource("rings", { type: "geojson", data: RINGS });
     for (const kind of ["chokwe", "place"]) {
-      map.addLayer({ id: `ring-${kind}`, type: "line", source: "rings", filter: ["all", ["==", ["get", "kind"], kind], ["!", ["has", "label"]]], layout: { visibility: "none" },
-        paint: { "line-color": css("--ink"), "line-width": 2, "line-opacity": 0 } });
-      map.addLayer({ id: `ring-${kind}-label`, type: "symbol", source: "rings", filter: ["all", ["==", ["get", "kind"], kind], ["has", "label"]],
-        layout: { visibility: "none", "text-field": ["get", "name"], "text-font": font, "text-size": 15, "text-anchor": "bottom", "text-offset": [0, -0.3],
+      add({ id: `ring-${kind}`, type: "line", source: "rings", filter: ["all", ["==", ["get", "kind"], kind], ["!", ["has", "label"]]],
+        paint: { "line-color": css("--ink"), "line-width": 2, "line-opacity": 0 } }, "line", 1);
+      add({ id: `ring-${kind}-label`, type: "symbol", source: "rings", filter: ["all", ["==", ["get", "kind"], kind], ["has", "label"]],
+        layout: { "text-field": ["get", "name"], "text-font": FONT.regular, "text-size": num("--map-place"), "text-anchor": "bottom", "text-offset": [0, -0.3],
           "text-allow-overlap": true, "text-ignore-placement": true },
-        paint: { "text-color": css("--ink"), "text-halo-color": "#ffffff", "text-halo-width": 2, "text-opacity": 0 } });
-      OPACITY[`ring-${kind}`] = 1; KIND[`ring-${kind}`] = "line";
-      OPACITY[`ring-${kind}-label`] = 1; KIND[`ring-${kind}-label`] = "text";
+        paint: { "text-color": css("--name"), "text-halo-color": css("--halo"), "text-halo-width": 1.5, "text-halo-blur": 1, "text-opacity": 0 } }, "text", 1);
     }
-    for (const id of Object.keys(OPACITY)) setTransition(id);
-    // the reader moved the map: offer the way back to the item's view
-    const moved = () => { $("reset").hidden = false; };
+    // the value of the square or the province under the pointer (or the finger); the same numbers are in the panel's tables
+    {
+      const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, maxWidth: "240px" });
+      const provincePeople = Object.fromEntries(PV.ranked.map((r) => [r.name, r.people]));
+      const READ = {
+        "crop-cells": (p) => [`${int(p.ha)} ha`, "of cropland on flooded land in this square"],
+        "provinces-fill": (p) => (provincePeople[p.name] == null ? null : [int(provincePeople[p.name]), `people on flooded land in ${p.name}`]),
+      };
+      const read = (e) => {
+        const ids = Object.keys(READ).filter((id) => state.visible.includes(id) && map.getLayer(id));
+        const f = ids.length && map.queryRenderedFeatures(e.point, { layers: ids })[0], t = f && READ[f.layer.id](f.properties);
+        map.getCanvas().style.cursor = t ? "pointer" : "";
+        if (!t) { tip.remove(); return; }
+        const el = document.createElement("div"), b = document.createElement("b"); b.textContent = t[0]; el.append(b, t[1]);
+        tip.setLngLat(e.lngLat).setDOMContent(el).addTo(map);
+      };
+      map.on("mousemove", read); map.on("click", read); map.on("mouseout", () => tip.remove());
+      hideTip = () => tip.remove();
+    }
+    // the reader moved the map: offer the way back to the step's view
+    const moved = () => { if (!started()) return; userMoved = true; $("reset").hidden = false; };
     for (const t of ["dragstart", "wheel", "dblclick", "touchmove"]) map.on(t, moved);
     for (const b of document.querySelectorAll(".maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out")) b.addEventListener("click", moved);
     return true;
   }
-  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"], circle: ["circle-opacity"] };
-  function setTransition(id) {
-    const duration = reducedMotion.matches ? 0 : FADE_MS;
-    for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, `${p}-transition`, { duration, delay: 0 });
-  }
 
-  // what each data-layer shows, and the chip that names it
+  // ---------- what each data-layer shows, and its key ----------
   const hotOf = (k) => HOT.find((p) => String(p.rank) === String(k));
   const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : (hotOf(state.place.split("-")[1]) || {}).name);
   const SHOW = {
@@ -374,73 +572,275 @@
     "sea-beira": () => ["sea-beira-aqueduct", "beira-box"],
     "sea-beira-deltares": () => ["sea-beira-deltares90", "beira-box"],
   };
-  const CHIP = {
-    project: () => `<b>Mozambique</b> · ${esc(L.views.chokwe.title)} circled`,
-    "project-extent": () => `<b>Model flood extent</b> · 1 in ${state.rp} years · ${esc(where())}`,
-    places: () => `<b>People and flooded land</b> · 1 in ${state.rp} years · ${esc(where())}`,
-    observed: () => `<b>Observed water</b> · ${E26 ? esc(day(E26.date)) : "[P]"} · ${esc(where())}`,
-    population: () => `<b>People per km²</b> · ${esc(where())} · about 1 km`,
-    depth: () => `<b>Flood depth</b> · 1 in ${state.rp} years · ${esc(where())}`,
-    people: () => `<b>People and flooded land</b> · 1 in ${state.rp} years · ${esc(where())}`,
-    provinces: () => `<b>People on flooded land by province</b> · 1 in ${PV.period} years`,
-    hotspot: () => `<b>${esc(where())}</b> · people and depth · 90 m inside, about 1 km outside`,
-    crop: () => `<b>Cropland on flooded land</b> · 1 in ${CROP.period} years · ${esc(where())}`,
-    screen: () => `<b>Rice screen</b> · 1 in ${CROP.period} years · ${esc(where())}`,
-    "screen-chokwe": () => `<b>Rice screen</b> · ${esc(where())} · 90 m`,
-    "screen-observed": () => `<b>Rice screen and observed water</b> · ${esc(where())}`,
-    satellite: () => `<b>Model 1 in ${SAT.period} years vs ${esc(day(SAT.acquired))}</b> · ${esc(where())}`,
-    sea: () => `<b>Sea flood depth</b> · screening · 1 in ${K.rp} years · ${esc(where())} · about 1 km`,
-    "sea-river": () => `<b>Sea over river flood extent</b> · screening · 1 in ${K.sr.rp} years · ${esc(where())}`,
-    "sea-beira": () => `<b>Sea flood depth, ${esc(K.beira.a_title)}</b> · screening · 1 in ${K.beira.rp} years · ${esc(where())}`,
-    "sea-beira-deltares": () => `<b>Sea flood depth, ${esc(K.beira.d90_title)}</b> · screening · 1 in ${K.beira.rp} years · ${esc(where())}`,
+  // the key's head: what the map shows (its title) and when and where; it is also the title of the report's figure
+  const once = () => `once in ${state.rp} years`;
+  const HEAD = {
+    project: () => ["Mozambique", `${L.views.chokwe.title} circled`],
+    "project-extent": () => ["Model flood extent", once(), where()],
+    places: () => ["People and flooded land", once(), where()],
+    observed: () => ["Observed water", E26 ? day(E26.date) : "[P]", where()],
+    population: () => ["People per km²", where(), "about 1 km"],
+    depth: () => ["Flood depth", once(), where()],
+    people: () => ["People and flooded land", once(), where()],
+    provinces: () => ["People on flooded land by province", `once in ${PV.period} years`],
+    hotspot: () => [where(), "people and depth", "90 m inside, about 1 km outside"],
+    crop: () => ["Cropland on flooded land", `once in ${CROP.period} years`, where()],
+    screen: () => ["Rice screen", `once in ${CROP.period} years`, where()],
+    "screen-chokwe": () => ["Rice screen", where(), "90 m"],
+    "screen-observed": () => ["Rice screen and observed water", where()],
+    satellite: () => [`Model once in ${SAT.period} years against ${day(SAT.acquired)}`, where()],
+    sea: () => ["Sea flood depth", "screening", `once in ${K.rp} years`, where(), "about 1 km"],
+    "sea-river": () => ["Sea over river flood extent", "screening", `once in ${K.sr.rp} years`, where()],
+    "sea-beira": () => [`Sea flood depth, ${K.beira.a_title}`, "screening", `once in ${K.beira.rp} years`, where()],
+    "sea-beira-deltares": () => [`Sea flood depth, ${K.beira.d90_title}`, "screening", `once in ${K.beira.rp} years`, where()],
   };
-  let shownRp = null;
+  // the key's rows, from the same legends (and the same tokens) the images and layers are drawn in; the data first, as
+  // the cover's key shows only the first row
+  const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
+  const row = (swatch, label) => `<li>${swatch}<span>${label}</span></li>`;
+  const ramp = (tokens, from, to, name = "") => `<li class="ramp">${name ? `<span>${esc(name)}</span>` : ""}<span class="swatches">${tokens.map((t) => sw(t)).join("")}</span><span class="ends"><span>${from}</span><span>${to}</span></span></li>`;
+  const rampOf = (classes, name) => ramp(classes.map((c) => c.token), esc(classes[0].label), esc(classes[classes.length - 1].label), name);
+  const FLOOD = () => row(sw("--c0", "faint"), `Land the flood reaches, ${esc(once())}`);
+  const WATER = () => row(sw("--sea"), "Permanent water");
+  const RING = (label) => row(`<span class="sw ring"></span>`, esc(label));
+  const BOX = (label) => row(`<span class="sw box"></span>`, esc(label));
+  const OBS = () => row(sw("--obs", "obs"), `Water seen by the satellite${E26 ? `, ${esc(day(E26.date))}` : ""}`);
+  const EDGE = () => row(`<span class="sw edge"></span>`, "Edge of the satellite image");
+  const P_SEA = `<span class="p" title="Placeholder: these depth classes are this study's choice, not from a source">[P]</span>`;
+  const seaRamp = (k) => { const cls = C.legend.classes.slice(0, k), n = C.depth_classes.labels.length;
+    return ramp(cls.map((c) => c.token), esc(k === n ? C.depth_classes.labels[0] : cls[0].label), `${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)}${P_SEA}`, "Sea flood depth"); };
+  const ROWS = {
+    project: () => RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
+    "project-extent": () => FLOOD() + RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
+    places: () => rampOf(S.population.legend.classes, "People per km², in squares of about 1 km") + FLOOD() + RING("The three places"),
+    observed: () => OBS() + EDGE(),
+    population: () => rampOf(S.population.legend.classes, S.population.legend.title),
+    depth: () => rampOf(layerOf("depth", "country").legend.classes, "Model flood depth") + WATER(),
+    people: () => rampOf(S.population.legend.classes, "People per km², in squares of about 1 km") + FLOOD(),
+    provinces: () => ramp(PV.tokens, esc(PV.labels[0]), esc(PV.labels[PV.labels.length - 1]), "People on flooded land in each province"),
+    hotspot: () => rampOf(S.hotspots.legend.people, "People per km² on flooded land") + rampOf(S.hotspots.legend.depth, "Flood depth where few people live") + WATER(),
+    crop: () => row(sw(CROP.colour, "square"), "Cropland on flooded land, per square; larger is more") + FLOOD(),
+    screen: () => rampOf(layer("rice-screen-country").legend.classes, layer("rice-screen-country").legend.title) + FLOOD(),
+    "screen-chokwe": () => rampOf(layer("rice-screen-chokwe").legend.classes, "Cropland under deep water (the screen)") + BOX(`The ${L.views.chokwe.title} box`),
+    "screen-observed": () => rampOf(layer("rice-screen-chokwe").legend.classes, "Cropland under deep water (the screen)") + OBS() + EDGE(),
+    satellite: () => SAT.image.legend.map((x) => row(sw(x.token), esc(x.label))).join("") + WATER(),
+    sea: () => seaRamp(C.depth_classes.labels.length),
+    "sea-river": () => seaRamp(C.depth_classes.labels.length) + FLOOD(),
+    "sea-beira": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
+    "sea-beira-deltares": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
+  };
+  // the cover is alive: it shows the country maps of the story in turn, each melting slowly into the next; those of
+  // Chókwè alone wait for their step
+  const COVER = ["depth", "people", "provinces", "crop", "population", "places", "screen", "project-extent", ...(C ? ["sea"] : [])];
+  let coverAt = 0, coverHeld = false, keyShown = "", keyWait = 0;
+  function showKey(html, soft) {
+    if (html === keyShown) return;
+    keyShown = html; clearTimeout(keyWait);
+    const set = () => { $("legend").innerHTML = html; $("legend").classList.remove("out"); };
+    if (!soft) return set();
+    $("legend").classList.add("out"); keyWait = setTimeout(set, num("--cover-fade") / 2);
+  }
   const fading = {};
   function paint() {
-    const kind = state.layer || "depth";
-    $("stage-chip").innerHTML = (CHIP[kind] || CHIP.depth)();
-    state.visible = (SHOW[kind] || SHOW.depth)();
-    if (!map || !map.getSource("depth-country")) return;
-    if (shownRp !== state.rp) {
-      for (const view of ["country", "chokwe"]) map.getSource(`depth-${view}`).updateImage({ url: imageUrl(view, "depth") });
-      map.getSource("depth-frame").updateImage({ url: frameUrl("depth") });
-      map.getSource("extent").updateImage({ url: DATA + layer("extent").files[String(state.rp)] });
-      shownRp = state.rp;
-    }
+    const cover = !started();
+    const kind = cover ? COVER[coverAt] : SHOW[state.layer] ? state.layer : "depth";
+    const [title, ...sub] = HEAD[kind]();
+    showKey(`<div class="key-head" id="stage-chip"><p class="title">${esc(title)}</p>${sub.length ? `<p class="sub"><span class="sep"> · </span>${esc(sub.join(" · "))}</p>` : ""}</div><ul>${ROWS[kind]()}</ul>`, cover && document.body.dataset.map && !reduced.matches);
+    state.visible = SHOW[kind]();
+    if (!map || !map.getSource("rings")) return;
+    if (started()) for (const id of ["depth-country", "depth-chokwe", "depth-frame", "extent"]) if (loaded.has(id) && shownFile[id] !== fileOf(id)[0]) setImage(id, ...fileOf(id));
+    want(state.visible);
     map.setFilter("province-pick", ["==", ["get", "name"], state.province || ""]);
-    const on = new Set(state.visible);
+    // a map that names its own places makes room: the names it repeats step aside
+    const hideNames = { provinces: ["province-names"], people: ["province-names"], crop: ["province-names"], places: ["province-names"], project: ["province-names"], "project-extent": ["province-names"] }[kind] || [];
+    const hideTowns = { people: narrow() ? ["Quelimane", "Tete"] : ["Quelimane"], places: ["Quelimane"] }[kind] || (narrow() && kind.startsWith("project") ? ["Inhambane"] : []);
+    const tiny = innerWidth <= 360 && state.place === "country"; // the smallest phones: three towns, no rivers
+    if (tiny) hideTowns.push("Lichinga", "Pemba", "Tete", "Quelimane", "Inhambane");
+    for (const id of BASE_LABELS) if (map.getLayer(id)) for (const what of ["text", "icon"]) map.setPaintProperty(id, `${what}-opacity`, kind === "places" ? 0 : 1);
+    for (const id of OWN_LABELS) map.setLayoutProperty(id, "visibility", hideNames.includes(id) || id === "province-names" ? "none" : "visible");
+    map.setFilter("water-names", ["!", ["in", ["get", "name"], ["literal", tiny ? WATER_NAMES.map(([name]) => name) : cover && (innerWidth < 1200 || low()) ? ["Indian Ocean"] : []]]]);
+    for (const id of ["town-dots", "town-names"]) map.setFilter(id, ["!", ["in", ["get", "name"], ["literal", hideTowns]]]);
+    const on = new Set(state.visible), quick = reduced.matches || !document.body.dataset.map, ms = started() ? num("--fade") : num("--cover-fade");
     for (const id of Object.keys(OPACITY)) {
       if (!map.getLayer(id)) continue;
-      const visible = map.getLayoutProperty(id, "visibility") === "visible";
+      const visible = map.getLayoutProperty(id, "visibility") === "visible", prop = `${KIND[id]}-opacity`;
+      clearTimeout(fading[id]);
+      map.setPaintProperty(id, `${prop}-transition`, { duration: quick ? 0 : ms, delay: 0 });
       if (on.has(id)) {
-        clearTimeout(fading[id]);
         if (!visible) map.setLayoutProperty(id, "visibility", "visible");
-        for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, p, OPACITY[id]);
+        map.setPaintProperty(id, prop, OPACITY[id]);
       } else if (visible) {
-        for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, p, 0);
-        clearTimeout(fading[id]);
-        fading[id] = setTimeout(() => { if (!new Set(state.visible).has(id)) map.setLayoutProperty(id, "visibility", "none"); }, reducedMotion.matches ? 0 : FADE_MS + 20);
+        map.setPaintProperty(id, prop, 0);
+        if (quick) map.setLayoutProperty(id, "visibility", "none");
+        else fading[id] = setTimeout(() => map.setLayoutProperty(id, "visibility", "none"), ms + 40);
       }
     }
   }
-  function moveTo(place, jump) {
-    if (!map || !PLACES[place]) return;
-    const cam = map.cameraForBounds(PLACES[place], { padding: pad() });
+  // the camera travels to the step's place; with reduced motion, or under the cover, it is simply there
+  function moveTo(place, travel = false) {
+    if (!started()) place = "country";
+    const cam = map && PLACES[place] && map.cameraForBounds(PLACES[place], { padding: pad() });
     if (!cam) return;
-    if (jump || reducedMotion.matches) map.jumpTo(cam);
-    else map.flyTo({ ...cam, duration: FLY_MS, essential: false });
+    if (travel && !reduced.matches) map.flyTo({ ...cam, duration: num("--fly"), essential: false });
+    else map.jumpTo(cam);
+    userMoved = false; $("reset").hidden = true;
   }
-  $("reset").onclick = () => { moveTo(state.place); $("reset").hidden = true; };
+  $("reset").onclick = () => moveTo(state.place, true);
 
-  provinceBars();
+  // ---------- chapters: tabs along the top (a slideshow where they do not fit), steps in the panel ----------
+  const TABS = CHAPTERS.slice(1);
+  const tabName = (ch) => { const s = document.createElement("span"); s.textContent = ch.dataset.title; titleCase(s); return s.textContent; };
+  $("tabs").innerHTML = TABS.map((ch, k) => `<button type="button" data-i="${k + 1}"><span class="name">${esc(tabName(ch))}</span><span class="marks" aria-hidden="true">${"<i></i>".repeat(itemsOf(ch).length)}</span></button>`).join("");
+  $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { openMenu(false); go(Number(b.dataset.i)); } };
+  for (const [id, by] of [["chapter-prev", -1], ["chapter-next", 1]]) $(id).onclick = () => { openMenu(false); go(Math.max(1, state.chapter + by)); };
+  const openMenu = (on) => { $("chapters").classList.toggle("open", on); $("menu").setAttribute("aria-expanded", String(on)); };
+  $("menu").onclick = () => openMenu($("menu").getAttribute("aria-expanded") !== "true");
+  addEventListener("pointerdown", (e) => { if (!e.target.closest?.("#chapters")) openMenu(false); });
+  // tabs where all of them fit on one line, above 1000px; the slideshow otherwise
+  const WIDE = matchMedia("(min-width: 1001px)");
+  function fold() {
+    const nav = $("chapters"); nav.classList.remove("fold");
+    const fits = WIDE.matches && $("tabs").scrollWidth <= $("tabs").clientWidth + 1;
+    nav.classList.toggle("fold", !fits);
+    if (fits) openMenu(false);
+  }
+  // on phones the panel is a sheet as tall as its words, up to half the screen; the key and the map stay above it
+  const fitSheet = () => { for (const [name, id] of [["--sheet", "panel"], ["--cover-strip", "hero-text"]]) document.body.style.setProperty(name, `${narrow() && started() || id === "hero-text" && narrow() ? $(id).offsetHeight : 0}px`); };
+
+  function show(item) {
+    const ch = CHAPTERS[state.chapter], items = itemsOf(ch), k = items.indexOf(item);
+    for (const x of items) { x.hidden = x !== item; x.classList.toggle("is-active", x === item); }
+    $("count").textContent = items.length > 1 ? `${k + 1} of ${items.length}` : "";
+    const g = ITEMS.indexOf(item);
+    for (const [j, m] of [...$("tabs").querySelectorAll("i")].entries()) m.classList.toggle("on", j <= g);
+    $("next").textContent = g === ITEMS.length - 1 ? "Start again" : "Next";
+    $("steps").scrollTop = 0;
+  }
+  // pick(item): the step shown, and the map it sets
+  function pick(item, o = {}) {
+    if (!item) return;
+    const moved = item.dataset.place !== state.place || o.chapter;
+    if (state.chapter >= 1) show(item);
+    state.item = item;
+    state.rp = rpOf(item.dataset.rp || "default");
+    state.layer = item.dataset.layer || null;
+    state.place = item.dataset.place || "country";
+    state.province = null;
+    hideTip(); bars(); provinceBars(); paint(); fitSheet();
+    if (moved || narrow() || o.jump) moveTo(state.place, !o.jump && started());
+  }
+  // go(i): chapter i; 0 is the cover
+  function go(i, o = {}) {
+    i = Math.max(0, Math.min(CHAPTERS.length - 1, i));
+    const was = state.chapter;
+    if (i === was && !o.force) return;
+    state.chapter = i;
+    const on = i > 0;
+    document.body.classList.toggle("started", on);
+    $("viewer").inert = !on;
+    $("legend").setAttribute("aria-live", on ? "polite" : "off");
+    openMenu(false);
+    CHAPTERS.forEach((ch, k) => { ch.hidden = k > 0 && k !== i; });
+    const ch = CHAPTERS[i];
+    for (const item of itemsOf(ch)) open(item, false);
+    for (const b of $("tabs").children) if (Number(b.dataset.i) === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    if (on) {
+      $("menu-name").textContent = tabName(ch); $("menu-count").textContent = `${i} of ${TABS.length}`;
+      $("menu-marks").innerHTML = TABS.map((_, j) => `<i${j < i ? ' class="on"' : ""}></i>`).join("");
+      $("chapter-prev").disabled = i === 1; $("chapter-next").disabled = i === CHAPTERS.length - 1;
+    } else state.rp = RP.default;
+    document.body.dataset.chapter = ch.dataset.chapter;
+    const items = itemsOf(ch);
+    pick(o.last ? items[items.length - 1] : items[0], { chapter: true, jump: o.jump });
+    if (!o.quiet) history.replaceState(null, "", on ? `#${ch.dataset.chapter}` : location.pathname + location.search);
+    themeLinks();
+    if (on) fold(); else $("start").focus({ preventScroll: true });
+  }
+  const step = (by) => {
+    const items = itemsOf(CHAPTERS[state.chapter]), k = items.indexOf(state.item) + by;
+    if (items[k]) return pick(items[k]);
+    if (by > 0) return state.chapter === CHAPTERS.length - 1 ? go(1) : go(state.chapter + 1);
+    return go(state.chapter - 1, { last: state.chapter > 1 });
+  };
+  const fromHash = () => Math.max(0, CHAPTERS.findIndex((ch) => ch.dataset.chapter === location.hash.slice(1)));
+  $("start").onclick = () => { go(1); $("steps").focus({ preventScroll: true }); };
+  $("home").onclick = () => go(0);
+  $("prev").onclick = () => step(-1);
+  $("next").onclick = () => step(1);
+  addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
+  addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;
+    if (e.key === "Escape" && $("menu").getAttribute("aria-expanded") === "true") { openMenu(false); $("menu").focus(); return; }
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(state.chapter + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(state.chapter - 1); }
+    else if (started() && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      // up and down step through the chapter's steps
+      const items = itemsOf(CHAPTERS[state.chapter]), k = items.indexOf(state.item) + (e.key === "ArrowDown" ? 1 : -1);
+      if (items[k]) { e.preventDefault(); pick(items[k]); }
+    }
+  });
+  // a sideways swipe on the panel steps a chapter
+  {
+    let t0 = null;
+    $("panel").addEventListener("touchstart", (e) => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    $("panel").addEventListener("touchend", (e) => {
+      if (!t0) return;
+      const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y; t0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(Math.max(1, state.chapter + (dx < 0 ? 1 : -1)));
+    }, { passive: true });
+  }
+
   go(fromHash(), { quiet: true, jump: true });
   const ok = await makeMap();
   if (!ok) $("stage-msg").textContent = "The map could not be loaded: the map library or the background map did not answer. The story's text and figures work without it.";
-  reducedMotion.addEventListener?.("change", () => { if (map) for (const id of Object.keys(OPACITY)) setTransition(id); });
-  paint();
-  addEventListener("resize", () => { if ($("reset").hidden) moveTo(state.place, true); });
+  paint(); moveTo(state.place);
+  // the cover clears once, over a finished map; then its maps take turns, until the reader starts. When all is drawn, or
+  // after --cover-wait at most while the relief still comes in
+  let revealed = false;
+  if (ok) setTimeout(() => map.fire("idle"), num("--cover-wait"));
+  if (ok) map.on("idle", () => {
+    if (revealed) return;
+    revealed = true;
+    document.body.dataset.map = "1";
+    for (const id of Object.keys(OPACITY)) if (map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "none") map.setPaintProperty(id, `${KIND[id]}-opacity`, 0);
+    // the maps of the cover in their order, then the rest
+    want(COVER.flatMap((k) => SHOW[k]()).concat(Object.keys(OPACITY)), false);
+    // the cover moves on once the next map's pictures are there; with reduced motion it holds its first map
+    setInterval(() => {
+      if (started() || document.hidden || coverHeld || reduced.matches) return;
+      const next = (coverAt + 1) % COVER.length, need = rastersOf(SHOW[COVER[next]]());
+      if (need.length) return want(need);
+      coverAt = next; paint();
+    }, num("--cover-hold"));
+  });
+  reduced.addEventListener?.("change", () => { coverAt = 0; paint(); });
+  addEventListener("resize", () => { fitSheet(); if (started()) fold(); if (!ok) return; map.resize(); map.getSource("town-names")?.setData(towns()); paint(); if (!userMoved) moveTo(state.place); });
+  fitSheet();
 
-  window.__mozambiqueStory = { state, go, pick, open, chapters: CHAPTERS,
-    setRp: (rp) => { state.rp = rp; bars(); paint(); }, meta: M, layers: L, map: () => map, fadeMs: FADE_MS, flyMs: FLY_MS, places: PLACES, managed: () => Object.keys(OPACITY) };
+  // the colours the map draws now: of the raster layers shown (read from their painted images) and of the vector layers;
+  // the smoke test holds the key's swatches against them
+  async function drawnColours() {
+    const out = new Set(), hex = (c) => { const e = document.createElement("i"); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
+    for (const id of state.visible) {
+      if (!map || !map.getLayer(id)) continue;
+      if (KIND[id] === "raster" && fileOf(id)) {
+        const img = await picture(await repaint(...fileOf(id)));
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) out.add(`rgb(${d[i]}, ${d[i + 1]}, ${d[i + 2]})`);
+      } else if (id === "sea-country-dots") { const ks = new Set(SEA.dots.features.map((f) => f.properties.k));
+        for (const c of C.legend.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
+      else if (id === "crop-cells") out.add(hex(css(CROP.colour)));
+      else if (id === "provinces-fill") for (const t of PV.tokens) out.add(hex(css(t)));
+    }
+    return [...out];
+  }
+
+  window.__mozambiqueStory = { state, go, pick, open, step, chapters: CHAPTERS, items: ITEMS,
+    setRp: (rp) => { state.rp = rp; bars(); paint(); }, meta: M, layers: L, map: () => map, places: PLACES, managed: () => Object.keys(OPACITY),
+    fadeMs: num("--fade"), flyMs: num("--fly"), theme: THEME, shownFile: (id) => shownFile[id], drawnColours,
+    cover: (k) => { if (k != null) { coverHeld = true; coverAt = k % COVER.length; paint(); } return COVER.slice(); },
+    // the report's figures: the map alone, framed with even margins
+    capture: (on) => { document.body.classList.toggle("capture", on); if (map) { map.resize(); moveTo(state.place); } } };
   document.body.dataset.ready = "1";
 })();

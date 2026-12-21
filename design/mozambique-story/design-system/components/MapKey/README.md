@@ -1,0 +1,3 @@
+The map says what it shows: a title, the flood it draws and one row per colour on it.
+
+Two forms. In the story: at the upper right, on a plate of `panel` with a thin `line` border (since 20 Dec 2026), always in the same place; an overlay on every step and screen, taking no room, the map never moving for it. On the cover: one quiet line on the sea, the name and the ramp, no card, fading with the map. Label only the two ends of a ramp and list only the layers on the map now; a ramp shows the whole class scheme of its layer, even where a place has no water in a class. Its colours are the tokens the map is drawn in. The head of the key (`#stage-chip`) is also the title of the figure in the generated report.

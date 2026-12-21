@@ -425,7 +425,12 @@ def test_pages_name_their_social_image(page: str, html: str) -> None:
     text = (paths.ROOT / "site" / "mozambique" / html).read_text(encoding="utf-8")
     tag = lambda attr, name: re.search(rf'<meta {attr}="{re.escape(name)}" content="([^"]*)"', text)  # noqa: E731
     image = tag("property", "og:image")
-    assert image and image.group(1).endswith(f"/mozambique/data/{META['social'][page]['file']}")
+    if page == "story":  # since 2026-12-20 the card is the cover as it opens (preview.png)
+        assert image and image.group(1).endswith("/mozambique/story/preview.png")
+        preview = (paths.ROOT / "site" / "mozambique" / "story" / "preview.png").read_bytes()
+        assert pm.png_size(preview) == (1200, 630)
+    else:
+        assert image and image.group(1).endswith(f"/mozambique/data/{META['social'][page]['file']}")
     assert image.group(1).startswith("https://")
     for name in ("og:title", "og:description", "og:url"):
         assert tag("property", name) and tag("property", name).group(1)
@@ -436,7 +441,8 @@ def test_pages_name_their_social_image(page: str, html: str) -> None:
     # the alt text names the periods the generator drew (step 14), not others
     alt = tag("property", "og:image:alt").group(1)
     drawn = [PERIODS[0], 100, PERIODS[-1]] if page == "story" else [100]
-    assert re.findall(r"\b(\d+)(?:,| and| years)", alt) == [str(p) for p in drawn]
+    if page != "story":  # the story's card is a picture of its cover, which names no period
+        assert re.findall(r"\b(\d+)(?:,| and| years)", alt) == [str(p) for p in drawn]
 
 
 # ---------------------------------------------------------------------------- satellite (M3)

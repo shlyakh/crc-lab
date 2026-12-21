@@ -1,49 +1,47 @@
-// Headless check of the Mozambique river flood story (Chrome DevTools protocol, no npm dependencies). The same harness
-// as tools/smoke-mozambique.mjs; for the story as chapters stepped through sideways over one full-screen map (20 Dec 2026).
+// Headless check of the Mozambique river flood story (Chrome DevTools protocol, no npm dependencies; tools/lib-cdp.mjs).
+// For the story in the design brought in on 21 Dec 2026 (design/mozambique-story/): a cover on the living map, chapters as
+// tabs (a slideshow where they do not fit), one step at a time in a panel on the map, the key as an overlay, one See
+// more per step, and two design systems (Classic map, Crazy map).
 //   python3 -m http.server 8000 --bind 127.0.0.1 --directory site   (or just serve, in another shell)
 //   node tools/smoke-mozambique-story.mjs <out dir> [url]
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
 // The map library and the background map come from the network; without them the page must still work.
 // The chapter "The coast" (20 Dec 2026) is checked against site/mozambique/coastal/coastal.json, and the page is opened once
 // more with that file blocked: the chapter must go and the rest must work.
-import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { launch, sleep } from "./lib-cdp.mjs";
 
-const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const [S, URL = "http://127.0.0.1:8000/mozambique/story/"] = process.argv.slice(2);
-const port = Number(process.env.CDP_PORT) || 9348; mkdirSync(S, { recursive: true });
-const chrome = spawn(CHROME, ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox", `--remote-debugging-port=${port}`, `--user-data-dir=${S}/cdp-profile-mozambique-story`, "about:blank"], { stdio: "ignore" });
-process.on("exit", () => chrome.kill());
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let targets; for (let i = 0; i < 50 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); } }
-const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
-let id = 0; const pending = new Map(); const messages = [];
-ws.onmessage = (ev) => { const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
-  if (m.method === "Runtime.consoleAPICalled" && !["debug", "warning"].includes(m.params.type)) messages.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300)}`);
-  if (m.method === "Runtime.exceptionThrown") messages.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300));
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
-const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
-await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
+const [S, URL0 = "http://127.0.0.1:8000/mozambique/story/"] = process.argv.slice(2);
+if (!S) { console.error("usage: node tools/smoke-mozambique-story.mjs <out dir> [url]"); process.exit(2); }
+const URL = URL0.replace(/[?#].*$/, "");
+mkdirSync(S, { recursive: true });
+const B = await launch({ port: Number(process.env.CDP_PORT) || 9348, profile: `${S}/cdp-profile-mozambique-story`,
+  // outside tile hosts (the base map and the relief) may drop a request; the story is checked, not their servers
+  ignore: /favicon|openfreemap|elevation-tiles-prod|404/ });
+const { send, messages } = B;
+const ev = async (e) => { try { return await B.ev(e); } catch (err) { return `ERROR ${err.message}`; } };
 const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); };
-const open = async (url = URL) => { await send("Page.navigate", { url }); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body.dataset.ready || document.body.dataset.error || ''")) break; } await sleep(2500); };
+const open = async (url = `${URL}?theme=classic`) => { await B.open(url, "document.body && (document.body.dataset.ready || document.body.dataset.error) || ''"); await sleep(2500); };
 const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` — got ${JSON.stringify(got)}`}`); if (!ok) failures.push(name); };
+const J = async (e) => JSON.parse(await ev(`JSON.stringify(${e})`));
 
-const META = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/data/meta.json", import.meta.url)));
-const LAYERS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/data/layers.json", import.meta.url)));
+const here = (p) => new globalThis.URL(`../${p}`, import.meta.url);
+const META = JSON.parse(readFileSync(here("site/mozambique/data/meta.json")));
+const LAYERS = JSON.parse(readFileSync(here("site/mozambique/data/layers.json")));
 const per = (rp) => META.computed.periods[String(rp)];
-const LEDGER = new Map(JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/sources.json", import.meta.url))).map((e) => [e.id, e]));
-const TEXT = readFileSync(new globalThis.URL("../site/mozambique/story/story-text.html", import.meta.url), "utf8");
+const LEDGER = new Map(JSON.parse(readFileSync(here("site/mozambique/story/sources.json"))).map((e) => [e.id, e]));
+const TEXT = readFileSync(here("site/mozambique/story/story-text.html"), "utf8");
 const landOf = (rp) => per(rp).land_km2 ?? per(rp).area_km2;
 const CRC = "https://github.com/RiskThinking/crc-sdk";
 const RPS = LAYERS.periods, DEF = LAYERS.default_period, MAX = RPS[RPS.length - 1];
-
 const ST = META.story;
-const geo = (f) => JSON.parse(readFileSync(new globalThis.URL(`../site/mozambique/data/${f}`, import.meta.url)));
+const geo = (f) => JSON.parse(readFileSync(here(`site/mozambique/data/${f}`)));
 const sum = (fc, k) => fc.features.reduce((a, f) => a + f.properties[k], 0);
 const record = (id) => META.exposure.items.find((x) => x.id === id).values;
+// AP Title Case, as the page sets it (short words lower case unless first or last)
+const SMALL = new Set("a an the and but or nor for so yet as at by in of off on per to up via vs".split(" "));
+const title = (s) => s.split(" ").map((w, i, a) => (SMALL.has(w.toLowerCase()) && i && i < a.length - 1 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
 
 // 0. the files against meta.json and the M2 record (no browser needed); each square is rounded to a whole person or
 // hectare, so drawn + left out may differ from the total by half a unit per square
@@ -62,7 +60,6 @@ for (const rp of RPS) {
   check(`${pl.length} hot spots, each equal to its circle in the ${ST.hotspots.parameters.period}-year file`,
     pl.length === ST.hotspots.parameters.count && pl.every((p) => byId.get(`r${p.cell.row}c${p.cell.col}`) === p.people), pl.map((p) => [p.name, p.people, byId.get(`r${p.cell.row}c${p.cell.col}`)]));
   check("the first hot spot is the largest circle", fc.features[0].properties.people === pl[0].people); }
-// the words (story-text.html): every data-src id is an entry checked "S"; no entry used is a lead or contradicted
 {
   const used = [...new Set([...TEXT.matchAll(/data-src="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)))];
   const bad = used.filter((i) => LEDGER.get(i)?.checked !== "S");
@@ -73,11 +70,17 @@ check("the story is the spurious_masked variant, clipped to the country", ST.var
 
 await size(1440, 900); await open();
 const story = (js) => ev(`window.__mozambiqueStory.${js}`);
-const settle = () => sleep(1700);
+const settle = () => sleep(1900);
+const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k }); await sleep(350); };
+const chapter = () => ev("document.body.dataset.chapter");
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique river flood and Story, and offers the Explorer and the Report", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
-  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer", "Report", "Future climate (trial)"]));
+check("the shared header marks Mozambique river flood and Story, offers every project, the Explorer, the Report and the trial",
+  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+  && (await ev("document.querySelectorAll('.site-header .proj').length")) >= 5
+  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Explorer", "Report", "Future climate (trial)"]));
+check("the header is the deep bar of the design, with the map switch in it", (await ev("getComputedStyle(document.querySelector('.site-header')).backgroundColor")) === "rgb(11, 79, 125)"
+  && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);
 // 2. figures and the cover
 const empty = await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length");
@@ -85,161 +88,200 @@ check("every [data-n] and [data-v] figure is filled", empty === 0 && (await ev("
 const heroWant = ST.people.by_period[String(DEF)].total.toLocaleString("en-GB");
 const heroGot = await ev(`document.querySelector('.hero-figure [data-n="people:${DEF}"]').textContent`);
 check("the cover's figure is the people on flooded land at the default period", heroGot === heroWant, [heroGot, heroWant]);
-check("the disclaimer is printed", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer);
-check("the story opens on the cover, with no way back and a way forward", (await ev("document.body.dataset.chapter")) === "start" && (await ev("document.getElementById('prev').disabled")) && !(await ev("document.getElementById('next').disabled")));
+check("the disclaimer is printed, on a thin deep bar at the foot of the screen", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer
+  && (await ev("(() => { const r = document.getElementById('disclaimer').getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 1 && r.height < 48 && r.width === innerWidth; })()")));
+check("the story opens on the cover: the large title in Title Case, the figure, See the maps; the viewer waits under it",
+  (await chapter()) === "start" && (await ev("document.querySelector('#hero-text h1').textContent")) === "Where the Rivers Reach the Sea"
+  && (await ev("parseFloat(getComputedStyle(document.querySelector('#hero-text h1')).fontSize)")) >= 60 && (await ev("document.getElementById('start').textContent")) === "See the maps"
+  && (await ev("!!document.getElementById('start').offsetParent && document.getElementById('viewer').inert && getComputedStyle(document.getElementById('chapters')).visibility === 'hidden'")));
+const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqueStory.map().getLayer('extent')");
+check("the map drew the story layers", mapOk);
+if (mapOk) {
+  check("the cover's key is one quiet line on the map, with no plate", await ev("(() => { const l = document.getElementById('legend'), r = l.getBoundingClientRect(); return r.height < 40 && getComputedStyle(l).backgroundColor === 'rgba(0, 0, 0, 0)'; })()"));
+  const COVER = await story("cover()");
+  check(`the cover shows ${COVER.length} country maps of the story, the coast among them`, COVER.length >= 8 && COVER.includes("sea") && COVER[0] === "depth", COVER);
+  await story("cover(2)"); await sleep(1600);
+  check("the cover moves to its next map and its key follows", (await ev("document.querySelector('#legend .title').textContent")) === "People on flooded land by province" && JSON.stringify(await story("state.visible")) === JSON.stringify(["provinces-fill"]));
+  await story("cover(0)"); await sleep(1600);
+}
 await shot("story-cover-1440");
-// 3. chapters: the strip, the arrows, the keys, the address
-const CH = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, head: !!i.querySelector('.head'), more: !!i.querySelector(':scope > .more') })) })))"));
-check("11 screens: the cover and chapters 1 to 10, with no chapter on the observed floods (the check chapter shows them)", CH.length === 11 && CH[0].id === "start" && !CH.some((c) => c.id === "observed"), CH.map((c) => c.id));
+// 3. starting, the tabs, the keys, the address
+const CH = await J("window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, more: !!i.querySelector(':scope > .more') })) }))");
+check("11 screens: the cover and chapters 1 to 10", CH.length === 11 && CH[0].id === "start", CH.map((c) => c.id));
 const COAST_I = CH.findIndex((c) => c.id === "coast");
 check("the chapter The coast comes after The fields and before The check", COAST_I > 0 && CH[COAST_I - 1].id === "fields" && CH[COAST_I + 1].id === "check" && CH[COAST_I].title === "The coast", CH.map((c) => c.id));
-check("the chapter strip names every chapter", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#strip .name')].map((b) => b.textContent))"))) === JSON.stringify(CH.map((c) => c.title)));
-check("no chapter shows more than five headlines", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
-await ev("document.getElementById('next').click()"); await sleep(300);
-check("the next arrow steps to chapter 1 and writes its address", (await ev("document.body.dataset.chapter")) === CH[1].id && (await ev("location.hash")) === `#${CH[1].id}`);
-const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k }); await sleep(300); };
+await ev("document.getElementById('start').click()"); await settle();
+check("See the maps opens chapter 1 and writes its address", (await chapter()) === CH[1].id && (await ev("location.hash")) === `#${CH[1].id}` && (await ev("document.body.classList.contains('started')")));
+check("at 1440 px the chapters are tabs, each named in Title Case, with one mark per step", !(await ev("document.getElementById('chapters').classList.contains('fold')"))
+  && JSON.stringify(await J("[...document.querySelectorAll('#tabs .name')].map((b) => b.textContent)")) === JSON.stringify(CH.slice(1).map((c) => title(c.title)))
+  && JSON.stringify(await J("[...document.querySelectorAll('#tabs button')].map((b) => b.querySelectorAll('i').length)")) === JSON.stringify(CH.slice(1).map((c) => c.items.length))
+  && (await ev("document.getElementById('tabs').scrollWidth <= document.getElementById('tabs').clientWidth + 1")));
+check("no chapter has more than five steps", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
 await key("ArrowRight");
-check("the right key steps a chapter on", (await ev("document.body.dataset.chapter")) === CH[2].id);
-await key("ArrowLeft"); await key("ArrowLeft");
-check("the left key steps back, to the cover", (await ev("document.body.dataset.chapter")) === "start");
-await ev(`document.querySelector('#strip button[data-i="4"]').click()`); await sleep(300);
-check("the strip jumps to a chapter and marks it", (await ev("document.body.dataset.chapter")) === CH[4].id && (await ev("document.querySelector('#strip [aria-current=step] .name').textContent")) === CH[4].title);
-check("the cards sit beside the map, not over it", await ev("(() => { const p = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(); return p.right <= m.left + 1 && m.width > innerWidth * 0.55; })()"));
-check("only one chapter is shown at a time", (await ev("window.__mozambiqueStory.chapters.filter((c) => !c.hidden).length")) === 1);
-// 4. every headline: only headlines show until one is picked; its layers, place and period; "…" opens its text
+check("the right key steps a chapter on", (await chapter()) === CH[2].id);
+await key("PageDown");
+check("Page Down steps a chapter on", (await chapter()) === CH[3].id);
+await key("PageUp"); await key("ArrowLeft"); await key("ArrowLeft");
+check("the left key steps back, to the cover", (await chapter()) === "start" && (await ev("location.hash")) === "");
+await ev(`document.querySelector('#tabs button[data-i="4"]').click()`); await settle();
+check("a tab opens its chapter and is marked", (await chapter()) === CH[4].id && (await ev("document.querySelector('#tabs [aria-current=step] .name').textContent")) === title(CH[4].title));
+await key("ArrowDown");
+check("the down key steps to the chapter's next step", (await story("state.item.id")) === CH[4].items[1].id);
+await key("ArrowUp");
+check("the up key steps back", (await story("state.item.id")) === CH[4].items[0].id);
+check("the words lie on the map in one panel at the left, the key at the upper right, neither over the other", await ev(`(() => {
+  const r = (id) => document.getElementById(id).getBoundingClientRect(), p = r('panel'), s = r('steps'), m = r('map'), k = r('legend'), bar = r('chapters');
+  return s.left >= m.left && s.right < innerWidth / 2 && s.top >= bar.bottom && k.right <= innerWidth && k.right > innerWidth - 40 && k.top >= bar.bottom && k.top < bar.bottom + 40 && k.left > s.right && m.width === innerWidth; })()`));
+check("Back, the count and Next sit right under the words", await ev("(() => { const s = document.getElementById('steps').getBoundingClientRect(), g = document.querySelector('.pager').getBoundingClientRect(); return Math.abs(g.top - s.bottom) < 1 && document.getElementById('count').textContent === '1 of ' + window.__mozambiqueStory.state.item.parentElement.querySelectorAll(':scope > .item').length; })()"));
+check("one step shows at a time", (await ev("[...document.querySelectorAll('#steps .item')].filter((i) => i.offsetParent).length")) === 1);
+// 4. every step: its layers, place and period; its key; See more; Next walks the story
 check("seven return-period bars of people", (await ev("document.querySelectorAll('#bars button').length")) === RPS.length && RPS.length === 7);
 const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": ["extent", "ring-chokwe", "ring-chokwe-label"],
   places: ["population", "extent", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["population", "extent"],
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
   sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"] };
-const mapOk = await ev("!!window.__mozambiqueStory.map() && !!window.__mozambiqueStory.map().getLayer('extent')");
-check("the map drew the story layers", mapOk);
-if (mapOk) check("the circles of people are gone from the map", !(await ev("!!window.__mozambiqueStory.map().getLayer('people-cells')")) && !(await ev("!!document.querySelector('.sw.circle')")));
-if (mapOk) check("the map can be zoomed with the wheel and dragged, and does not rotate", await ev("(() => { const m = window.__mozambiqueStory.map(); return m.scrollZoom.isEnabled() && m.dragPan.isEnabled() && !m.dragRotate.isEnabled(); })()"));
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
   "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5" };
+// the key's swatches, as colours, against the colours the map draws (its painted images and its vector layers)
+const KEYCOLOURS = `[...document.querySelectorAll('#legend .sw')].filter((e) => !e.matches('.ring, .edge, .box')).map((e) => { const t = (e.getAttribute('style') || '').match(/var\\((--[\\w-]+)\\)/)[1]; const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return [t, c]; })`;
+// A single swatch must be drawn; a ramp shows the whole class scheme, so most of its classes must be drawn (a place may
+// have no water in the deepest class); and every data colour drawn must be in the key.
+const DATA_TOKENS = [...[0, 1, 2, 3, 4].flatMap((i) => [`--c${i}`, `--people-${i}`]), ...[0, 1, 2, 3].map((i) => `--crop-${i}`), ...[1, 2, 3, 4, 5].map((i) => `--sea-${i}`), "--obs", "--crop-mark"];
+const keyMatches = async (label) => {
+  const keyc = await J(KEYCOLOURS.replace("e.matches('.ring, .edge, .box')).map((e) => {", "e.matches('.ring, .edge, .box')).map((e) => { const ramp = e.closest('.swatches') ? e.closest('li') : null;").replace("return [t, c]; })", "return [t, c, ramp ? [...e.closest('ul').children].indexOf(ramp) : -1]; })"));
+  const drawn = new Set(await story("drawnColours()"));
+  const dataDrawn = (await J(`${JSON.stringify(DATA_TOKENS)}.map((t) => { const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; })`)).filter((c) => drawn.has(c));
+  const single = keyc.filter(([, , r]) => r < 0), ramps = Object.values(Object.groupBy(keyc.filter(([, , r]) => r >= 0), ([, , r]) => r));
+  const off = single.filter(([, c]) => !drawn.has(c)), thin = ramps.filter((g) => g.filter(([, c]) => drawn.has(c)).length < Math.ceil(g.length / 2));
+  const missing = dataDrawn.filter((c) => !keyc.some(([, k]) => k === c));
+  check(`${label}: the key's colours are the colours the map draws, and every data colour drawn is in the key`, off.length === 0 && thin.length === 0 && missing.length === 0, { off, thin, missing });
+};
+await story("go(1, { jump: true })"); await settle();
 for (let c = 1; c < CH.length; c++) {
-  await story(`go(${c})`); await sleep(200);
-  const shown = JSON.parse(await ev(`JSON.stringify([...window.__mozambiqueStory.chapters[${c}].querySelectorAll(':scope > .item')].map((i) => [...i.children].filter((x) => x.offsetParent && !x.matches('h2')).length))`));
-  check(`chapter ${c} (${CH[c].title}): the first headline is picked, the others show their headline only, nothing is open`, shown.slice(1).every((n) => n === 0) && (await ev(`window.__mozambiqueStory.chapters[${c}].querySelectorAll('.is-open').length`)) === 0
-    && (await ev(`window.__mozambiqueStory.chapters[${c}].querySelector('.item').classList.contains('is-active')`)), shown);
+  if (c > 1) { await ev("document.getElementById('next').click()"); await settle(); }
+  check(`chapter ${c} (${CH[c].title}): Next arrives on its first step, the tab marked`, (await chapter()) === CH[c].id && (await story("state.item.id")) === CH[c].items[0].id
+    && (await ev("document.querySelector('#tabs [aria-current=step]').dataset.i")) === String(c));
   for (const [k, it] of CH[c].items.entries()) {
-    if (k) { await ev(`document.querySelector('#${it.id} .head').click()`); }
-    await settle();
+    if (k) { await ev("document.getElementById('next').click()"); await settle(); }
     const want = it.layer === "hotspot" ? (it.hot === "chokwe" ? ["depth-frame", "water-frame", "hotspot-chokwe", "chokwe-box"] : [`hotspot-${it.hot}-frame`, `hotspot-${it.hot}`]) : WANT[it.layer];
-    const st = JSON.parse(await ev("JSON.stringify((({ layer, place, rp, visible }) => ({ layer, place, rp, visible }))(window.__mozambiqueStory.state))"));
+    const st = await J("(({ layer, place, rp, visible, item }) => ({ layer, place, rp, visible, item: item.id }))(window.__mozambiqueStory.state)");
     const rp = { min: RPS[0], default: DEF, max: MAX, sat: META.satellite ? META.satellite.period : DEF, coastcmp: 100 }[it.rp] ?? Number(it.rp);
-    check(`${it.id} (${it.layer}, ${it.place}, ${rp} years): the story shows ${want.join(" + ")}`, st.layer === it.layer && st.place === it.place && st.rp === rp && JSON.stringify(st.visible) === JSON.stringify(want), st);
+    check(`${it.id} (${it.layer}, ${it.place}, ${rp} years): the story shows ${want.join(" + ")}`, st.item === it.id && st.layer === it.layer && st.place === it.place && st.rp === rp && JSON.stringify(st.visible) === JSON.stringify(want), st);
     if (mapOk) {
-      const vis = JSON.parse(await ev(`JSON.stringify((() => { const m = window.__mozambiqueStory.map(); return window.__mozambiqueStory.managed().filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') === 'visible'); })())`));
+      const vis = await J("(() => { const m = window.__mozambiqueStory.map(); return window.__mozambiqueStory.managed().filter((id) => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') === 'visible'); })()");
       const extra = vis.filter((v) => !want.includes(v) && v !== "province-pick"), missing = want.filter((w) => !vis.includes(w));
       check(`${it.id}: after the fade the map shows exactly those layers`, extra.length === 0 && missing.length === 0, { extra, missing });
+      await keyMatches(`${it.id}, Classic map`);
     }
-    if (it.more) {
-      // a headline picked by a click opens; the first of a chapter opens with its "…" button
-      if (!k) await ev(`document.querySelector('#${it.id} .dots').click()`);
-      await sleep(150);
-      const fits = JSON.parse(await ev(`JSON.stringify((() => { const i = document.getElementById('${it.id}'), p = document.getElementById('panel').getBoundingClientRect(); return [i.classList.contains('is-open'), !i.querySelector(':scope > .more').hidden, i.querySelector('.dots').getAttribute('aria-expanded'), p.bottom <= innerHeight, p.right <= innerWidth]; })())`));
-      check(`${it.id}: its text opens, inside a panel that stays on the screen`, fits[0] && fits[1] && fits[2] === "true" && fits[3] && fits[4], fits);
+    check(`${it.id}: the key's head names the map`, (await ev("document.querySelector('#stage-chip .title').textContent.length")) > 3);
+    const fold = await J(`(() => { const i = document.getElementById('${it.id}'), b = i.querySelector(':scope > .see'), m = i.querySelector(':scope > .more');
+      return { btn: b.hidden ? null : b.textContent, more: m ? !m.hidden : null, words: [...i.children].filter((x) => x.offsetParent && !x.matches('h2, .see, .try')).length }; })()`);
+    check(`${it.id}: its words are open and one See more is left${fold.btn ? "" : " (nothing folded)"}`, fold.words > 0 && (fold.btn === null || fold.btn === "See more"), fold);
+    if (fold.btn) {
+      await ev(`document.querySelector('#${it.id} > .see').click()`); await sleep(150);
+      const fits = await J(`(() => { const i = document.getElementById('${it.id}'), p = document.getElementById('panel').getBoundingClientRect(), m = i.querySelector(':scope > .more');
+        return [i.querySelector(':scope > .see').textContent, !m || !m.hidden, p.bottom <= innerHeight + 0.5, p.right <= innerWidth]; })()`);
+      check(`${it.id}: See more opens the rest and becomes See less, in a panel that stays on the screen`, fits[0] === "See less" && fits[1] && fits[2] && fits[3], fits);
       if (SHOTS[it.id]) await shot(`story-${SHOTS[it.id]}-1440`);
-    }
+      await ev(`document.querySelector('#${it.id} > .see').click()`); await sleep(100);
+      check(`${it.id}: See less folds it again`, (await ev(`document.querySelector('#${it.id} > .see').textContent`)) === "See more");
+    } else if (SHOTS[it.id]) await shot(`story-${SHOTS[it.id]}-1440`);
     if (it.id === "beat-4b") {
-      const names = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#province-bars button')].map((b) => b.dataset.name))"));
+      const names = await J("[...document.querySelectorAll('#province-bars button')].map((b) => b.dataset.name)");
       check("one bar per province, largest first, as in meta.json", JSON.stringify(names) === JSON.stringify(ST.provinces.ranked.map((r) => r.name)), names);
     }
     if (it.id === "beat-5-short") {
-      const items = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#beat-5-short .place-list li')].map((li) => li.textContent))"));
-      check("places: the list names each place with its people from meta.json", items.length === ST.hotspots.places.length && ST.hotspots.places.every((p, k) => items[k].includes(p.name) && items[k].includes(p.people.toLocaleString("en-GB"))), items);
+      const items = await J("[...document.querySelectorAll('#beat-5-short .place-list li')].map((li) => li.textContent)");
+      check("places: the list names each place with its people from meta.json", items.length === ST.hotspots.places.length && ST.hotspots.places.every((p, j) => items[j].includes(p.name) && items[j].includes(p.people.toLocaleString("en-GB"))), items);
     }
-    if (it.hot && it.hot !== "chokwe") { const p = ST.hotspots.places[Number(it.hot) - 1];
-      check(`place ${it.hot}: the headline names ${p.name} and its people from meta.json`, (await ev(`document.querySelector('#${it.id} .hot-title').textContent`)).includes(p.district) && (await ev(`document.querySelector('#${it.id} .hot-title').textContent`)).includes(p.people.toLocaleString("en-GB"))); }
+    if (it.hot && it.hot !== "chokwe") { const p = ST.hotspots.places[Number(it.hot) - 1], t = await ev(`document.querySelector('#${it.id} .hot-title').textContent`);
+      check(`place ${it.hot}: the heading names ${p.name} and its people from meta.json`, t.includes(p.district) && t.includes(p.people.toLocaleString("en-GB")), t); }
     if (it.id === "beat-7" && META.satellite) check("the check states the M3 score from meta.json", (await ev("document.getElementById('sat-text').textContent")).includes(META.satellite.scores.csi.toFixed(2)));
   }
-  const one = await ev(`window.__mozambiqueStory.chapters[${c}].querySelectorAll('.is-open').length`);
-  check(`chapter ${c}: at most one headline is open at a time`, one <= 1, one);
 }
-// 4b. the chapter "The coast": every figure equals coastal.json; the images load; the legend colours are the tokens
+check("the last step offers to start again", (await ev("document.getElementById('next').textContent")) === "Start again");
+// 4b. the chapter "The coast": every figure equals coastal.json; the images load; the key's colours are the tokens
 {
-  const COASTAL = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url)));
+  const COASTAL = JSON.parse(readFileSync(here("site/mozambique/coastal/coastal.json")));
   const km = (v) => Math.round(v).toLocaleString("en-GB"), n = (v) => Number(v).toLocaleString("en-GB");
-  await story(`go(${COAST_I})`); await sleep(300);
-  for (const id of ["coast-2", "coast-3", "coast-4", "coast-5", "coast-1"]) { await ev(`document.querySelector('#${id} .head') ? document.querySelector('#${id} .head').click() : 0`); }
-  for (const id of ["coast-1", "coast-2", "coast-3", "coast-4", "coast-5"]) await ev(`(() => { const m = document.querySelector('#${id} > .more'); if (m) m.hidden = false; })()`);
+  await story(`go(${COAST_I})`); await settle();
   const text = (id) => ev(`document.getElementById('${id}').textContent.replace(/\\s+/g, ' ')`);
   const RP = COASTAL.return_periods.includes(DEF) ? DEF : COASTAL.beira.return_period, NAT = COASTAL.national.find((r) => r.return_period === RP);
   const t1 = await text("coast-1");
   check(`coast 1: land, people, buildings and cropland once in ${RP} years equal coastal.json`, [km(NAT.area_km2), n(NAT.people), n(NAT.buildings), n(NAT.cropland_ha)].every((v) => t1.includes(v)) && t1.includes(`once in ${RP} years`), t1.slice(0, 400));
-  const rows = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-periods-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent)))"));
+  const rows = await J("[...document.querySelectorAll('#coast-periods-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent))");
   check("coast 1: the table has all nine return periods, equal to coastal.json", JSON.stringify(rows) === JSON.stringify(COASTAL.national.map((r) => [String(r.return_period), km(r.area_km2), n(r.people), n(r.buildings), n(r.cropland_ha)])), rows);
   const lead = [...COASTAL.provinces].sort((a, b) => b.by_period[String(RP)].area_km2 - a.by_period[String(RP)].area_km2).slice(0, 4).map((p) => p.province);
-  const prov = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-prov-table tbody th')].map((c) => c.textContent))"));
+  const prov = await J("[...document.querySelectorAll('#coast-prov-table tbody th')].map((c) => c.textContent)");
   check("coast 1: the four leading provinces by sea-flooded land", JSON.stringify(prov) === JSON.stringify(lead), prov);
   check("coast 1: every how-computed line", (await ev("document.querySelectorAll('#coast-how li').length")) === COASTAL.how_computed.length);
   const SR = COASTAL.sea_vs_river_rp100.national, t2 = await text("coast-2");
   const share = `${Math.round((100 * SR.both.area_km2) / (SR.both.area_km2 + SR.sea_only.area_km2))}%`;
   check(`coast 2: sea only, both and river only at 100 years equal coastal.json, and the share in both (${share}) is computed`, [km(SR.both.area_km2), km(SR.sea_only.area_km2), km(SR.river_only.area_km2), n(SR.both.people), n(SR.sea_only.people), share].every((v) => t2.includes(v)), t2.slice(0, 400));
-  const B = Object.fromEntries(COASTAL.beira.maps.map((m) => [m.id, m])), csi = (a, b) => COASTAL.beira.csi.find((x) => x.pair[0] === a && x.pair[1] === b).csi.toFixed(2);
+  const Bm = Object.fromEntries(COASTAL.beira.maps.map((m) => [m.id, m])), csi = (a, b) => COASTAL.beira.csi.find((x) => x.pair[0] === a && x.pair[1] === b).csi.toFixed(2);
   const t3 = await text("coast-3"), t4 = await text("coast-4");
-  check("coast 3: wet land in the Beira box on Aqueduct's map equals coastal.json", t3.includes(km(B.aqueduct_1km.wet_land_km2)) && t3.includes(B.aqueduct_1km.depth_m.median.toFixed(2)), t3.slice(0, 300));
-  const r = B.deltares_90m.wet_land_km2 / B.aqueduct_1km.wet_land_km2, words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  check("coast 3: wet land in the Beira box on Aqueduct's map equals coastal.json", t3.includes(km(Bm.aqueduct_1km.wet_land_km2)) && t3.includes(Bm.aqueduct_1km.depth_m.median.toFixed(2)), t3.slice(0, 300));
+  const r = Bm.deltares_90m.wet_land_km2 / Bm.aqueduct_1km.wet_land_km2, words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
   check(`coast 4: both areas, the agreement, the share over 5 m and the ratio (${r.toFixed(2)}, said in words) from coastal.json`,
-    [km(B.deltares_90m.wet_land_km2), km(B.aqueduct_1km.wet_land_km2), csi("aqueduct_1km", "deltares_90m"), `${(100 * B.deltares_90m.share_over_5m).toFixed(1)}%`, km(B.deltares_1km.wet_land_km2), csi("aqueduct_1km", "deltares_1km"), csi("deltares_1km", "deltares_90m")].every((v) => t4.includes(v))
-    && (r < 3 || r > 10.5 || t4.includes(`about ${words[Math.round(r)]} times as much`)), t4.slice(0, 500));
+    [km(Bm.deltares_90m.wet_land_km2), km(Bm.aqueduct_1km.wet_land_km2), csi("aqueduct_1km", "deltares_90m"), `${(100 * Bm.deltares_90m.share_over_5m).toFixed(1)}%`, km(Bm.deltares_1km.wet_land_km2), csi("aqueduct_1km", "deltares_1km"), csi("deltares_1km", "deltares_90m")].every((v) => t4.includes(v))
+    && (r < 3 || r > 10.5 || t4.toLowerCase().includes(`about ${words[Math.round(r)]} times as much`)), t4.slice(0, 500));
   const WL = COASTAL.water_level_check;
   check("coast 4: the water-level note, with the two marks stated as levels", t4.includes(WL.note) && t4.includes(`${WL.idai_marks_m_amsl.estuary.toFixed(1)} m`) && t4.includes(`${WL.idai_marks_m_amsl.open_coast.toFixed(1)} m`) && t4.includes("levels"));
-  check("coast 5: every limit from coastal.json", JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast-limits li')].map((l) => l.textContent))"))) === JSON.stringify(COASTAL.limits));
-  check("coast: the depth classes are marked as placeholders", (await ev("document.querySelectorAll('#coast1-key .p, #coast4-key .p').length")) >= 2);
-  const sws = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#coast4-key .sw')].map((e) => getComputedStyle(e).backgroundColor))"));
-  const tokens = JSON.parse(await ev(`JSON.stringify(${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }))`));
-  check("coast: the Beira key's colours are the five --sea tokens, in order", JSON.stringify(sws.slice(0, tokens.length)) === JSON.stringify(tokens), [sws, tokens]);
+  check("coast 5: every limit from coastal.json", JSON.stringify(await J("[...document.querySelectorAll('#coast-limits li')].map((l) => l.textContent)")) === JSON.stringify(COASTAL.limits));
+  check("coast: the depth classes are marked as placeholders, in the words' keys and on the map's key", (await ev("document.querySelectorAll('#coast1-key .p, #coast4-key .p').length")) >= 2 && (await ev("document.querySelectorAll('#legend .p').length")) >= 1);
+  const tokenColours = (theme) => J(`${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })`);
+  const tokens = await tokenColours();
+  const sws = await J("[...document.querySelectorAll('#coast4-key .sw')].map((e) => getComputedStyle(e).backgroundColor)");
+  check("coast: the Beira key's colours are the five --sea tokens of the story, in order", JSON.stringify(sws.slice(0, tokens.length)) === JSON.stringify(tokens), [sws, tokens]);
+  const rootTokens = await J(`${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.documentElement.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })`);
   const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = '../coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
     for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.add('rgb(' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2] + ')'); out.push([f, [...seen]]); } return JSON.stringify(out); })()`));
-  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !tokens.includes(c)));
-  check(`coast: all ${COASTAL.images.length} images load, and every colour in them is a --sea token`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
+  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !rootTokens.includes(c)));
+  check(`coast: all ${COASTAL.images.length} images load, and every colour in them is a --sea token of tokens.css (the page repaints them)`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
   if (mapOk) {
-    await ev("document.querySelector('#coast-1 .head').click()"); await settle();
     check("coast 1: the country sea map is drawn as dots at the whole-country view", (await ev("window.__mozambiqueStory.map().getZoom()")) < 8 && (await ev("window.__mozambiqueStory.map().querySourceFeatures('sea-country-dots').length")) > 0);
+    await story("pick(document.getElementById('coast-3'))"); await settle();
+    const keySea = await J("[...document.querySelectorAll('#legend .swatches .sw')].map((e) => getComputedStyle(e).backgroundColor)");
+    check("coast 3: the map's key shows the five --sea tokens of the story", JSON.stringify(keySea) === JSON.stringify(tokens), [keySea, tokens]);
+    await shot("story-coast-beira-1440");
   }
-  // the arrows reach it: from The fields the next arrow, and back with the left key
-  await story(`go(${COAST_I - 1})`); await sleep(200); await ev("document.getElementById('next').click()"); await sleep(300);
-  check("the next arrow steps from The fields to The coast, and writes #coast", (await ev("document.body.dataset.chapter")) === "coast" && (await ev("location.hash")) === "#coast");
-  await key("ArrowRight"); check("the right key steps from The coast to The check", (await ev("document.body.dataset.chapter")) === "check");
-  await key("ArrowLeft"); check("the left key steps back to The coast", (await ev("document.body.dataset.chapter")) === "coast");
+  await story(`go(${COAST_I - 1})`); await sleep(200); await key("ArrowRight");
+  check("the right key steps from The fields to The coast, and writes #coast", (await chapter()) === "coast" && (await ev("location.hash")) === "#coast");
+  await key("ArrowRight"); check("the right key steps from The coast to The check", (await chapter()) === "check");
+  await key("ArrowLeft"); check("the left key steps back to The coast", (await chapter()) === "coast");
 }
-// 5. the people bars change the flood drawn; the map can be reset after the reader moves it
-await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await ev("document.querySelector('#beat-4 .dots').click()"); await sleep(200);
-await ev(`document.querySelector('#bars button[data-rp="${MAX}"]').click()`); await settle();
-check(`a bar picks its flood: the story is at once in ${MAX} years, and the map draws that extent`, (await story("state.rp")) === MAX && (!mapOk || (await ev("window.__mozambiqueStory.map().getSource('extent').url || window.__mozambiqueStory.map().getStyle().sources.extent.url")).includes(`rp${MAX}`)));
-const table = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#bars-table tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent]))"));
+// 5. the people bars change the flood drawn
+await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await ev("document.querySelector('#beat-4 > .see').click()"); await sleep(200);
+await ev(`document.querySelector('#bars button[data-rp="${MAX}"]').click()`); await sleep(3000);
+check(`a bar picks its flood: the story is at once in ${MAX} years, and the map draws that extent`, (await story("state.rp")) === MAX && (!mapOk || String(await story("shownFile('extent')")).includes(`rp${MAX}`)), await story("shownFile('extent')"));
+const table = await J("[...document.querySelectorAll('#bars-table tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent])");
 check("Read the chart values: people per return period from meta.json", JSON.stringify(table) === JSON.stringify(RPS.map((rp) => [String(rp), ST.people.by_period[String(rp)].total.toLocaleString("en-GB")])), table);
 check("the shown event is one of three, the others named", (await ev("document.querySelectorAll('#event-tabs .chip').length")) === ST.events_summary.count);
-const caps = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.cap')].map((c) => c.textContent))"));
+const caps = await J("[...document.querySelectorAll('.cap')].map((c) => c.textContent)");
 check("the figure notes carry no reference list (no Source: line, no ↗ link)", caps.length >= 8 && caps.every((c) => !c.includes("Source:") && !c.includes("↗")), caps.length);
 // 6. limits, the crc-sdk call, credits
 check("every limitation is printed", (await ev("document.querySelectorAll('#limits li').length")) === META.limitations.length);
 await story(`go(${CH.length - 1})`); await settle();
 if (META.crc) check("the last chapter shows the crc-sdk call from meta.json without opening anything", (await ev("document.querySelector('#crc-code code').textContent")) === META.crc.call && (await ev("!!document.getElementById('crc-code').offsetParent")));
-check("the credits name every data provider, and the story links to Climate Risk Commons", await ev(`(() => { const c = document.getElementById('credits');
-  return !document.querySelector('#sources, #context-sources, #crc-links') && !!document.querySelector('.crc-close a[href="${CRC}"]')
-    && ['JRC', 'Copernicus Emergency Management Service', 'GHSL', 'ESA WorldCover', 'COD-AB', 'OpenStreetMap'].every((w) => c.textContent.includes(w)); })()`));
-check("the last chapter has no way forward", await ev("document.getElementById('next').disabled"));
+check("the credits name every data provider and the story's designer, and the story links to Climate Risk Commons", await ev(`(() => { const c = document.getElementById('credits');
+  return !document.querySelector('#sources, #context-sources, #crc-links') && !!document.querySelector('.crc-close a[href="${CRC}"]') && !!c.querySelector('a[href="https://sandy.tayts.com"]')
+    && ['JRC', 'Copernicus Emergency Management Service', 'GHSL', 'ESA WorldCover', 'COD-AB', 'OpenStreetMap', 'Mapzen', 'Story design: Sandy Tayts'].every((w) => c.textContent.replace(/\\s+/g, ' ').includes(w)); })()`));
 // 7. outside context: only inside <span data-src>, each id a sources.json entry checked "S"
 {
   const outside = await ev(`(() => { const c = document.body.cloneNode(true); for (const e of c.querySelectorAll('[data-src], script')) e.remove(); return c.textContent; })()`);
   check("no stand-in, and outside-context words only inside data-src spans", !outside.includes("[Context") && (await ev("document.querySelectorAll('.standin').length")) === 0 && !/cassava|staple|IRRI|INE\b|UNICEF|Massingir|Macia/.test(outside));
-  const ids = JSON.parse(await ev("JSON.stringify([...new Set([...document.querySelectorAll('[data-src]')].flatMap((e) => e.dataset.src.split(/\\s+/)))])"));
+  const ids = await J("[...new Set([...document.querySelectorAll('[data-src]')].flatMap((e) => e.dataset.src.split(/\\s+/)))]");
   check(`every data-src id on the page (${ids.length}) is checked "S" in sources.json`, ids.length > 0 && ids.every((i) => LEDGER.get(i)?.checked === "S") && (await ev("document.querySelectorAll('.src-unchecked').length")) === 0, ids);
 }
-// areas said by comparison: a US place from areas.json (no UK places: owner, 20 Dec 2026) (each checked "S"), the ratio computed here again
 {
-  const AREAS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/areas.json", import.meta.url)));
+  const AREAS = JSON.parse(readFileSync(here("site/mozambique/story/areas.json")));
   check(`areas.json: ${AREAS.length} reference areas, each with a source, a quote and checked "S", all US places`, AREAS.length >= 8 && AREAS.every((x) => x.checked === "S" && x.km2 > 0 && /^https:/.test(x.url) && x.quote && x.source && x.audience === "US"));
-  const got = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('[data-area]')].map((e) => [e.dataset.area, e.textContent]))"));
+  const got = await J("[...document.querySelectorAll('[data-area]')].map((e) => [e.dataset.area, e.textContent])");
   const AREA = { land: landOf(DEF), crop: ST.cropland.total_ha / 100, rice: ST.rice_screen.total_ha / 100 };
-  check("every area comparison on the page is filled and names one US place", got.length >= 5 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.filter((x) => t.includes(x.name)).length === 1 && !/Wales|Norfolk|London|Scotland|England|Ireland|Wight/.test(t)), got);
+  check("every area comparison on the page is filled and names one US place", got.length >= 5 && got.every(([, t]) => /^ \(about .+\)$/.test(t) && AREAS.filter((x) => t.includes(x.name)).length === 1 && !/Wales|Norfolk|London|Scotland|England|Ireland|Wight|Isle of Man/.test(t)), got);
   const bad = [];
   for (const [k, km2] of Object.entries(AREA)) { const t = got.find(([a]) => a.split(":")[0] === k)[1];
     for (const x of AREAS.filter((y) => t.includes(y.name))) { const r = km2 / x.km2; if (r < 0.2 || r > 30) bad.push([k, x.name, r]);
@@ -247,46 +289,95 @@ check("the last chapter has no way forward", await ev("document.getElementById('
   check("the places named are of a comparable size, by the figures in meta.json and areas.json", bad.length === 0, bad);
 }
 check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.innerText)")));
-// 8. the reader's own view: reset appears after a drag and returns to the item's view
+// 8. the reader's own view: the map zooms and drags; Reset the map returns to the step's view
 if (mapOk) {
+  check("the map can be zoomed with the wheel and dragged, and does not rotate", await ev("(() => { const m = window.__mozambiqueStory.map(); return m.scrollZoom.isEnabled() && m.dragPan.isEnabled() && !m.dragRotate.isEnabled(); })()"));
   await story("go(4)"); await settle();
   const z0 = await ev("window.__mozambiqueStory.map().getZoom()");
   await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 1000, y: 450, deltaX: 0, deltaY: -400 }); await sleep(1500);
   const z1 = await ev("window.__mozambiqueStory.map().getZoom()");
   check("the wheel zooms the map, and Reset the map appears", z1 > z0 + 0.2 && !(await ev("document.getElementById('reset').hidden")), [z0, z1]);
-  check("the wheel does not step chapters", (await ev("document.body.dataset.chapter")) === CH[4].id);
+  check("the wheel does not step chapters", (await chapter()) === CH[4].id);
   await ev("document.getElementById('reset').click()"); await settle();
-  check("Reset the map returns to the chapter's view", Math.abs((await ev("window.__mozambiqueStory.map().getZoom()")) - z0) < 0.05 && (await ev("document.getElementById('reset').hidden")));
+  check("Reset the map returns to the step's view", Math.abs((await ev("window.__mozambiqueStory.map().getZoom()")) - z0) < 0.05 && (await ev("document.getElementById('reset').hidden")));
 }
-// 9. phones: no sideways scroll, the panel in the lower part of the screen and the map above it
-for (const [w, h] of [[390, 844], [320, 780]]) {
+// 9. three screens: tabs above 1000 px, the slideshow below; the sheet on a phone; See more, See even more, See less
+for (const [w, h] of [[820, 1180], [390, 844], [320, 780]]) {
   await size(w, h); await open();
   check(`no sideways scroll of the page at ${w} px`, (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
-  const tall = [];
-  for (let c = 0; c < CH.length; c++) { await story(`go(${c})`); await sleep(120); const r = JSON.parse(await ev("JSON.stringify((() => { const p = document.getElementById('panel').getBoundingClientRect(); return [p.height / innerHeight, p.right <= innerWidth + 0.5, p.left >= 0]; })())")); if (r[0] > 0.6 || !r[1] || !r[2]) tall.push([c, r]); }
-  check(`at ${w} px the cards stay under the map, in no more than about half the screen`, tall.length === 0, tall);
-  if (w === 390) { await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await sleep(2500); await shot("story-ch5-390"); }
+  check(`at ${w} px the map switch is on the screen`, await ev("(() => { const r = document.querySelector('.themes').getBoundingClientRect(); return r.right <= innerWidth && r.width > 0; })()"));
+  if (w === 820 || w === 390) await shot(`story-cover-${w}`);
+  await ev("document.getElementById('start').click()"); await settle();
+  check(`at ${w} px the chapters are a slideshow: "1 of 10", the name, arrows; the list opens from the name`, (await ev("document.getElementById('chapters').classList.contains('fold')"))
+    && (await ev("document.getElementById('menu-count').textContent")) === `1 of ${CH.length - 1}` && (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "hidden"
+    && (await ev("(() => { document.getElementById('menu').click(); return true; })()")) && (await sleep(400), (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "visible"));
+  await ev("document.querySelector('#tabs button[data-i=\"3\"]').click()"); await settle();
+  check(`at ${w} px a chapter of the list opens and the list closes`, (await chapter()) === CH[3].id && (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "hidden");
+  if (w === 820) { await shot("story-flood-820"); await story(`go(${COAST_I})`); await settle(); await shot("story-coast-820"); }
+  if (w <= 390) {
+    const tall = [];
+    for (let c = 1; c < CH.length; c++) { await story(`go(${c})`); await sleep(150); const r = await J("(() => { const p = document.getElementById('panel').getBoundingClientRect(); return [p.height / innerHeight, p.right <= innerWidth + 0.5, p.left >= 0, Math.abs(p.bottom - innerHeight) < 1]; })()"); if (r[0] > 0.6 || !r[1] || !r[2] || !r[3]) tall.push([c, r]); }
+    check(`at ${w} px the words are a sheet at the foot of the screen, under the map, in no more than about half the screen`, tall.length === 0, tall);
+    await story("go(1)"); await settle();
+    const lv = async () => J("(() => { const i = document.getElementById('beat-0'); return [i.querySelector(':scope > .see').textContent, !i.querySelector(':scope > .lede').hidden, !i.querySelector(':scope > .more').hidden]; })()");
+    const s0 = await lv(); await ev("document.querySelector('#beat-0 > .see').click()"); await sleep(200);
+    const s1 = await lv(); await ev("document.querySelector('#beat-0 > .see').click()"); await sleep(200);
+    const s2 = await lv(); await ev("document.querySelector('#beat-0 > .see').click()"); await sleep(200);
+    const s3 = await lv();
+    check(`at ${w} px a step shows its heading alone; See more opens its words, See even more the rest, See less folds it`,
+      JSON.stringify([s0, s1, s2, s3]) === JSON.stringify([["See more", false, false], ["See even more", true, false], ["See less", true, true], ["See more", false, false]]), [s0, s1, s2, s3]);
+    check(`at ${w} px the key lies on the map at its upper right, above the sheet`, await ev("(() => { const k = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('panel').getBoundingClientRect(); return k.right <= innerWidth && k.right > innerWidth - 24 && k.bottom < p.top; })()"));
+    if (w === 390) { await shot("story-project-390"); await story(`go(${CH.findIndex((c) => c.id === "exposed")})`); await sleep(2500); await shot("story-exposed-390"); await ev("document.querySelector('#beat-4 > .see').click()"); await sleep(300); await shot("story-exposed-more-390"); }
+  }
 }
-// 10. reduced motion: the camera jumps and layers switch without a fade
+// 10. the two design systems: Crazy map by its address and remembered; its key's colours are drawn; back to Classic
+await size(1440, 900); await open(`${URL}?theme=crazy`);
+check("?theme=crazy: the Crazy map, marked in the switch", (await ev("document.body.classList.contains('crazy')")) && (await ev("document.querySelector('.themes .theme[aria-current=true]').dataset.theme")) === "crazy"
+  && (await ev("getComputedStyle(document.body).getPropertyValue('--land').trim()")) === "#0b0e14");
+await shot("story-crazy-cover-1440");
+await open(URL);
+check("the choice is remembered: the page opens on the Crazy map without ?theme", await ev("document.body.classList.contains('crazy')"));
+check("the Crazy map names its own colours in the words", (await ev("document.querySelector('#coast-1 [data-colour=sea]')?.textContent || ''")) === "Gold" && (await ev("document.querySelector('#beat-2 [data-colour=more]').textContent")) === "Brighter");
+if (mapOk) {
+  await story("go(1, { jump: true })"); await settle();
+  for (const it of CH.slice(1).flatMap((c) => c.items)) {
+    await story(`go(${CH.findIndex((c) => c.items.some((x) => x.id === it.id))})`); await story(`pick(document.getElementById('${it.id}'))`); await settle();
+    await keyMatches(`${it.id}, Crazy map`);
+    if (["beat-3", "beat-4", "coast-3"].includes(it.id)) await shot(`story-crazy-${SHOTS[it.id]}-1440`);
+  }
+}
+await story("go(2)"); await settle();
+await ev("document.querySelector('.themes .theme[data-theme=classic]').click()"); await sleep(500);
+for (let i = 0; i < 60 && (await ev("document.body.dataset.ready || ''")) !== "1"; i++) await sleep(200);
+await sleep(2000);
+check("the switch goes back to the Classic map, keeps the chapter, and is remembered", !(await ev("document.body.classList.contains('crazy')")) && (await chapter()) === CH[2].id && (await ev("localStorage.getItem('moz-theme')")) === "classic");
+// 11. reduced motion: the camera jumps, layers switch without a fade, the cover holds its first map
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-await size(1440, 900); await open();
-if (mapOk) check("under reduced motion the layers switch without a fade", (await ev("window.__mozambiqueStory.map().getPaintProperty('population', 'raster-opacity-transition').duration")) === 0);
+await open();
+if (mapOk) {
+  await story("go(2)"); await settle();
+  check("under reduced motion the layers switch without a fade", (await ev("window.__mozambiqueStory.map().getPaintProperty('population', 'raster-opacity-transition').duration")) === 0);
+  await story("go(0)"); await sleep(7500);
+  check("under reduced motion the cover holds its first map", (await ev("document.querySelector('#legend .title').textContent")) === "Flood depth");
+}
 await send("Emulation.setEmulatedMedia", { features: [] });
-// 11. a chapter can be opened by its address
+// 12. a chapter can be opened by its address
 await open(`${URL}#places`);
-check("the address #places opens the Places chapter", (await ev("document.body.dataset.chapter")) === "places");
+check("the address #places opens the Places chapter, past the cover", (await chapter()) === "places" && (await ev("document.body.classList.contains('started')")));
 await open(`${URL}#coast`);
-check("the address #coast opens The coast", (await ev("document.body.dataset.chapter")) === "coast");
+check("the address #coast opens The coast", (await chapter()) === "coast");
 check("no console messages or script errors", messages.length === 0, messages);
-// 12. without coastal.json: the chapter goes, the rest works
+// 13. without coastal.json: the chapter goes, the rest works
 await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true }); await send("Network.setBlockedURLs", { urls: ["*coastal.json"] });
 await send("Page.navigate", { url: "about:blank" }); await sleep(500);
 await open(`${URL}#coast`);
-const CH2 = JSON.parse(await ev("JSON.stringify(window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter))"));
-check("coastal.json blocked: the story loads with 10 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 10 && !CH2.includes("coast") && (await ev("document.body.dataset.chapter")) === "start", CH2);
+const CH2 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
+check("coastal.json blocked: the story loads with 10 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 10 && !CH2.includes("coast") && (await chapter()) === "start" && (await ev("document.querySelectorAll('#tabs button').length")) === 9, CH2);
 check("coastal.json blocked: every figure is filled, no placeholder from the sea", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0 && !(await ev("document.body.textContent.includes('Sea flood')")));
+if (mapOk) check("coastal.json blocked: the cover does not show the sea", !(await story("cover()")).includes("sea"));
 const after = messages.filter((m) => !/coastal\.json|ERR_BLOCKED/.test(m));
 check("coastal.json blocked: no console messages or script errors other than the blocked file", after.length === 0, after);
 await send("Network.setBlockedURLs", { urls: [] });
-ws.close(); chrome.kill();
+B.close();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }
+process.exit(0);
