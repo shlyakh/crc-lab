@@ -340,7 +340,7 @@ def citywide_faults(root: Path = paths.ROOT) -> list[str]:
     return found
 
 
-MOZAMBIQUE_FILES = ("index.html", "mozambique.js", "mozambique.css")
+MOZAMBIQUE_FILES = ("index.html", "mozambique.js", "mozambique.css", "design.css", "design.js")
 
 
 def mozambique_faults(root: Path = paths.ROOT) -> list[str]:

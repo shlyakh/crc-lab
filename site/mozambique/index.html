@@ -16,7 +16,9 @@
 <meta property="og:image:alt" content="Two maps of modelled river flood depth in Mozambique for a flood that comes once in 100 years: the whole country and the Chókwè and Guijá area on the Limpopo.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="design.css">
 <link rel="stylesheet" href="mozambique.css">
 <link rel="stylesheet" href="../shared/site-header.css">
 </head>
@@ -26,10 +28,18 @@
      datasets on the left, the map in the middle, an inspector with figures, charts and tables on the right. Its state
      (period, layers, tab, square picked, map view) is kept in the address, so a view can be shared.
      Every number and file comes from data/meta.json, data/layers.json and the files they name
-     (python -m flood_lab.page_mozambique); none is typed here or in mozambique.js. Self-contained styles: tokens from
-     ../shared/tokens.css and mozambique.css only (not the story's stylesheet). -->
+     (python -m flood_lab.page_mozambique); none is typed here or in mozambique.js.
+     Design: Sandy Tayts (https://sandy.tayts.com), the Story's design brought to the workbench on 21 Dec 2026: the tokens
+     of both designs (Classic map, Crazy map) from design.css and the shared parts from design.js, which the Story loads
+     too; the design system is design/mozambique-story/, and a change is made there first. Not the story's stylesheet. -->
 <header class="top" data-project="mozambique">
-  <div class="top-right"><span class="draft-badge">Draft</span></div>
+  <div class="top-right">
+    <div class="themes" role="group" aria-label="Map style">
+      <a class="theme" data-theme="classic" href="?theme=classic">Classic<span class="wide"> map</span></a>
+      <a class="theme" data-theme="crazy" href="?theme=crazy">Crazy<span class="wide"> map</span></a>
+    </div>
+    <span class="draft-badge">Draft</span>
+  </div>
 </header>
 <script src="../shared/site-header.js"></script>
 
@@ -54,6 +64,7 @@
   <aside class="cat" id="catalogue" aria-label="Datasets">
     <div class="cat-head">
       <h2>Datasets</h2>
+      <button type="button" class="drawer-close" data-close="cat" aria-label="Close Datasets">Close</button>
       <input type="search" id="cat-filter" placeholder="Filter datasets" aria-label="Filter datasets">
     </div>
     <div class="cat-body" id="cat-body"><p class="muted">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>
@@ -68,11 +79,14 @@
   </section>
 
   <aside class="insp" id="inspector" aria-label="Analysis">
+    <div class="insp-head"><h2>Analysis</h2><button type="button" class="drawer-close" data-close="insp" aria-label="Close Analysis">Close</button></div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Analysis"></nav>
     <div class="insp-body" id="insp-body"></div>
   </aside>
 </main>
 
+<script src="design.js"></script>
+<script src="story/story-text.js"></script>
 <script src="mozambique.js"></script>
 </body>
 </html>

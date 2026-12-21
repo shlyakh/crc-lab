@@ -47,14 +47,51 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 ## The story and its maps
 
 - `site/mozambique/story/`: the interactive story. `index.html` the page, `story-text.html` the words (filled by
-  `story-text.js` from the data files), `story.js` the cover, the map and the steps, `story.css` the tokens of
-  `design-system/tokens.json` and the layout. `preview.png` is the picture a link to the story shows.
+  `story-text.js` from the data files), `story.js` the cover, the map and the steps, `story.css` the story's own sizes and
+  layout; the tokens of `design-system/tokens.json` it shares with the Explorer are in `site/mozambique/design.css`. `preview.png` is the picture a link to the story shows.
 - `site/mozambique/`: the Explorer, where the reader turns the layers on and off. `site/mozambique/report/`: the report
   generated from the story (`tools/mozambique-report.mjs`), with the Classic map's figures.
 - `site/mozambique/data/` and `site/mozambique/coastal/`: the map images and figures, from
   `python -m flood_lab.page_mozambique` and the coastal stage. The images carry the colours of
   `site/shared/tokens.css`; the story repaints them in its own in the browser.
 - Live: https://shlyakh.github.io/crc-lab/mozambique/story/
+
+## The Explorer (workbench)
+
+The Explorer (`site/mozambique/`) is the other Mozambique page: a workbench where the reader turns datasets on and off,
+reads figures and tables and copies them. Since 21 Dec 2026 it is drawn in this design, with the same tokens, so the two
+pages read as one family; it keeps its own layout and behaviour. A design change is made here first, then in both pages.
+
+- Shared, one copy for both pages: `site/mozambique/design.css` holds the tokens of both designs (colours, faces; the
+  Crazy map's as overrides), the shared header on the `deep` bar and the switch between the two maps, and the compact
+  header (one project up to 1240 px, the pages on a second row up to 1000 px). `site/mozambique/design.js` holds the
+  switch (`?theme=classic|crazy`, remembered in `localStorage` as `moz-theme`, one choice for both pages), the repainting
+  of the map images in the design's colours, Title Case for headings, the country's outline and the relief. The sizes
+  only the story needs (cover, panel, key, names on the map, times) stay in `story.css`.
+- Toolbar: a `deep` bar under the header: Datasets, the page's name, the period picker (PeriodPicker, at the bar's scale:
+  a line of marks filled with `here` up to the period chosen, the chosen one underlined), Go to, the basemap, Reset view,
+  Copy link, Analysis. An open side's button is the one filled button of the bar.
+- Catalogue (left): a `deep` head with its heading and the filter; groups of datasets on `panel`, with Archivo headings
+  in Title Case; a dataset switched on lies on `hover`, with its key (the colours drawn, as MapKey: permanent water in the
+  colour of the `sea`), its opacity and its (i) note.
+- Map: the blue relief of the story is the default basemap (the country in relief from Mapzen Terrain Tiles, its
+  neighbours in `neighbour`, the sea in `sea`, names in `name` on `halo`); Streets, the Sentinel-2 satellite and Plain
+  stay as choices. The data layers are the story's images repainted the same way, so a dataset has the same colours on
+  both pages and the key shows the colours drawn. The 20 km grids, provinces and the sea's dots take the same tokens.
+- Analysis (right): tabs on a `deep` bar (Tabs: the current one marked by a line of `here`, not bold), then the panel:
+  Archivo headings in Title Case, Source Sans 3 for figures, tables and notes, Source Serif 4 only for running prose (the
+  Method tab). Figures are tiles with a thin `line` above; small bar charts start at zero in the river's blue, the chosen
+  period underlined; buttons are outlined (Buttons). Only headings are bold; nothing is in capitals.
+- Up to 900 px the two sides are drawers over the map with a Close of their own (and Escape), and the toolbar is one row
+  that scrolls inside itself with Datasets and Analysis held at its ends; up to 760 px Analysis is a sheet at the foot of
+  the screen with the map in view above it. Every control there is at least 40 px.
+- The Summary says the land under water by comparison with a US place from `site/mozambique/story/areas.json`, by the
+  story's own rule (`sizeOf` in `story-text.js`), with the reference's source linked.
+- The Method tab credits the design: "Design: Sandy Tayts", linked to https://sandy.tayts.com.
+- Not used on the Explorer: the cover, the chapters, the slideshow and See more; the Crazy map's larger headings (the
+  workbench keeps its dense scale).
+- Check: `node tools/smoke-mozambique.mjs <out dir> <url of the Explorer>`, which covers the switch and its memory, the
+  faces, the relief, the key against the colours drawn in both designs, the phone and the tablet.
 
 ## Checks
 

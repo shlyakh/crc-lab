@@ -1,20 +1,18 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Jost:wght@400;500&family=Inter:wght@400&family=Source+Sans+3:ital,wght@0,400;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
 /* Mozambique river flood, the story. Header: ../../shared/site-header.css.
    Design: Sandy Tayts (https://sandy.tayts.com, commit 0f653be), brought in on 21 Dec 2026. Built from the
    story's design system, design/mozambique-story/design-system (Classic map) and design-system-crazy (Crazy map); a
    change goes there first, then here. Every size, gap and colour below is a token:
    - type, spacing and radius from ../../shared/tokens.css: --f-xxl 26, --f-xl 20, reading and controls --f-l 15,
      notes and keys --f-m 13, small print and map names --f-s 12; gaps --s1 4 to --s5 24
-   - the story's own colours, sizes and times in the block below, on body; story.js reads them too and repaints the
-     map images (which carry the colours of tokens.css, on :root) in them
+   - the colours and faces of both designs from ../design.css (shared with the Explorer, on body); the story's own sizes
+     and times in the block below; story.js reads them too and, through ../design.js, repaints the map images (which carry
+     the colours of tokens.css, on :root) in them
    A serif tells, a sans shows the data, and only headings are bold. The map is a physical atlas: a pale country in relief,
    round it the sea and other land, two tones of one clean blue. On the country river water is blue, the sea's flood
    violet, people red, fields green, and more is darker. The key lies on the map on a plate; the words lie on the panel.
    Three layouts: wide (tabs), up to 1000px or where the tabs do not fit (the chapters as a slideshow), up to 760px (the
    panel is a sheet under the map). */
-body { --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-text: "Source Serif 4", Georgia, serif;
-  /* headings have their own face, apart from the words */
-  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+body {
   /* the cover is the one place set large: its title, its figure, the line under the figure; the width of its words */
   --f-cover: clamp(60px, 6.6vw, 112px); --f-cover-figure: clamp(34px, 3.2vw, 52px); --f-cover-lede: clamp(17px, 1.35vw, 20px);
   --lh-cover: 0.98; --cover-w: clamp(460px, 44vw, 780px);
@@ -26,51 +24,16 @@ body { --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-t
   --map-name: 12px; --map-place: 13px; --map-ocean: 14px; --map-halo: 1px; --map-halo-close: 1.5px; --map-dot: 2px;
   /* times: a layer fades, the camera flies, the cover holds a map and melts into the next */
   --fade: 400ms; --fly: 1400ms; --cover-hold: 6000ms; --cover-fade: 2000ms;
-  --cover-wait: 1000ms; /* the longest the cover waits for the basemap's relief before it shows the first map */
-  /* ---- Classic map ---- ground: the country in four steps of relief; other land and the sea; the bars; the panel */
-  --land: #eaf5fb; --relief-0: #e1f0f9; --relief-1: #eaf5fb; --relief-2: #f0f8fc; --relief-3: #f6fbfd; --relief-light: #ffffff; --relief-shade: #8fbcd8;
-  --neighbour: #a9c8e6; --sea: #62b6e7; --deep: #0b4f7d; --panel: #f5fafd; --line: #c9dfec; --shadow: 0 2px 14px rgb(11 79 125 / .28);
-  /* words, on the panel and on the map */
-  --ink: #15303f; --ink-2: #304a59; --mute: #526a77; --accent: #0b639f; --on-accent: #ffffff; --warn-soft: #f7ddd2; --warn-ink: #82110e;
-  --name: #1d4560; --halo: #f3f9fd; --name-sea: #0d3550; --halo-sea: #62b6e7; --name-river: #0b63a0; --name-water: #0d4a72;
-  --name-province: #3c6480; --name-country: #23506f; --border: #ffffff; --border-province: #a9cbe0; --river: #6db3dd; --cell-line: #eaf5fb;
-  --hover: #dceef8; --here: #5ccaff; --tip: #ffffff;
-  /* data on the pale land: more is darker. River water blue (pale round a detailed box), the sea's flood violet, people
-     red, fields green, what a satellite saw magenta */
-  --c0: #459fcf; --c1: #2380bb; --c2: #0b639f; --c3: #084a7e; --c4: #062c55;
-  --pale-0: #c9e6f6; --pale-1: #bbe0f4; --pale-2: #add9f1; --pale-3: #9fd2ef; --pale-4: #91cbec;
-  --sea-1: #cdb6ea; --sea-2: #a783d9; --sea-3: #8257c2; --sea-4: #5d33a0; --sea-5: #3a1470;
-  --people-0: #e8774f; --people-1: #d14f33; --people-2: #b02a1c; --people-3: #82110e; --people-4: #530000;
-  --crop-0: #7aa53c; --crop-1: #588429; --crop-2: #3a651f; --crop-3: #1f4512; --crop-mark: #3a651f;
-  --obs: #a3155f; --coverage-edge: #3b6484;
-  /* words on the deep bars */
-  --on-deep: #ffffff; --on-deep-2: #bcdcf0; --line-deep: #3a7aa8; --hover-deep: #155f92; }
-/* the shared header and the chapters lie on the deep bar: light words */
-body :is(.site-header, .chapters) { --ink: var(--on-deep); --ink-2: var(--on-deep-2); --mute: var(--on-deep-2); --accent: var(--on-deep); --line: var(--line-deep);
+  --cover-wait: 1000ms; /* the longest the cover waits for the basemap's relief before it shows the first map */ }
+/* the chapters lie on the deep bar: light words (the shared header too, in ../design.css) */
+body .chapters { --ink: var(--on-deep); --ink-2: var(--on-deep-2); --mute: var(--on-deep-2); --accent: var(--on-deep); --line: var(--line-deep);
   --page: var(--deep); --rule: var(--line-deep); --rule-2: var(--line-deep); }
 /* Crazy map, the second design system (design/mozambique-story/design-system-crazy): the same page and the same rules,
    other tokens. Black ground, the sea in deep electric blue, data in loud colours that glow on the dark, larger headings.
    On dark ground more is brighter. */
 body.crazy {
-  --land: #0b0e14; --relief-0: #07090d; --relief-1: #0b0e14; --relief-2: #10141c; --relief-3: #161b26; --relief-light: #2c3a57; --relief-shade: #000000;
-  /* the bars are grey-blue and the panel dark navy-grey, so neither merges with the black map */
-  --neighbour: #030406; --sea: #001b4d; --deep: #26324b; --panel: #1a2338; --line: #33405c; --shadow: 0 0 0 1px #33405c, 0 8px 28px rgb(0 0 0 / .5);
-  --ink: #f2f6ff; --ink-2: #c3cfe8; --mute: #8fa0c4; --accent: #2f7bff; --on-accent: #ffffff; --warn-soft: #2a0a1c; --warn-ink: #ff6fae;
-  --name: #e6eeff; --halo: #000000; --name-sea: #7fb2ff; --halo-sea: #001b4d; --name-river: #34d8ff; --name-water: #7fb2ff;
-  --name-province: #9fb3dc; --name-country: #c9d8ff; --border: #2f7bff; --border-province: #1f3768; --river: #1f6fff; --cell-line: #0b0e14;
-  --hover: #0f1a33; --here: #00e5ff; --tip: #0a1226;
-  --c0: #00e5ff; --c1: #00a8ff; --c2: #2f6bff; --c3: #6a3dff; --c4: #c21bff;
-  --pale-0: #0a2a4a; --pale-1: #0c3157; --pale-2: #0e3864; --pale-3: #103f71; --pale-4: #12467e;
-  /* the sea's flood in gold, apart from the cyan-to-violet river water; more is brighter */
-  --sea-1: #a86b00; --sea-2: #d98e00; --sea-3: #ffb000; --sea-4: #ffd24d; --sea-5: #fff0b3;
-  --people-0: #ff8a3d; --people-1: #ff4f6d; --people-2: #ff2fa8; --people-3: #ff1fe0; --people-4: #ffd1ff;
-  --crop-0: #2bff88; --crop-1: #9dff2b; --crop-2: #e9ff1f; --crop-3: #fff9b0; --crop-mark: #2bff88;
-  --obs: #ff2fd0; --coverage-edge: #7fb2ff;
-  --on-deep: #ffffff; --on-deep-2: #b4c2de; --line-deep: #3d4b69; --hover-deep: #313f5d;
   /* reading 15 as in Classic map; larger headings 34; the cover as large as the screen takes */
   --f-xl: 30px; --f-xxl: 36px; --f-head: 34px;
-  /* headings in a quiet geometric sans of the Futura family: Jost (OFL), Futura where it is installed; the words in Inter */
-  --font-head: "Jost", "Futura", "Century Gothic", sans-serif; --font-text: "Inter", "Helvetica Neue", Arial, sans-serif;
   --f-cover: clamp(64px, 7.2vw, 150px); --f-cover-figure: clamp(40px, 4vw, 72px); --f-cover-lede: clamp(19px, 1.6vw, 24px);
   --lh-cover: 0.98; --cover-w: clamp(520px, 62vw, 1100px); --panel-w: 400px; --key-w: 260px;
   --map-name: 14px; --map-place: 15px; --map-ocean: 17px; }
@@ -79,18 +42,7 @@ body.crazy .cover-text h1 { color: var(--ink); }
 body.crazy .hero-figure .big { color: var(--here); }
 body.crazy .start { background: var(--accent); color: var(--on-accent); }
 
-/* ---------- the shared header, on the deep bar; the switch between the two design systems sits in it ---------- */
-body .site-header { background: var(--deep); border-bottom-color: var(--line-deep); }
-body .site-header * { font-weight: 400 !important; }
-body .site-header .home, body .site-header .projects a, body .site-header .pages a { color: var(--on-deep-2); }
-body .site-header .home:hover, body .site-header nav a:hover, body .site-header .projects a[aria-current="page"], body .site-header .pages a[aria-current="page"] { color: var(--on-deep); }
-body .site-header .projects a[aria-current="page"] { border-bottom-color: var(--on-deep); }
-body .site-header .pages { border-left-color: var(--line-deep); }
-body .site-header .draft-badge { background: none; padding: 0; color: var(--on-deep-2); font-size: var(--f-m); letter-spacing: 0; text-transform: none; }
-.themes { display: flex; border: 1px solid var(--line-deep); border-radius: 999px; overflow: hidden; }
-.themes .theme { padding: 4px 12px; color: var(--on-deep-2); text-decoration: none; font-size: var(--f-s); white-space: nowrap; }
-.themes .theme[aria-current="true"] { background: var(--on-deep); color: var(--deep); }
-.themes .theme:focus-visible { outline: 2px solid var(--here); outline-offset: -2px; }
+/* the shared header on the deep bar and the switch between the two designs: ../design.css */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -325,18 +277,7 @@ ul.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template
 body.capture :is(.cover-screen, .panel, .legend, .stage-msg, .reset, .maplibregl-control-container) { display: none !important; }
 body.capture .chapters { visibility: hidden; }
 
-/* where the shared header does not fit on one line (up to 1240px) it shows only the current project, as it does on a
-   phone (the other projects are reached through crc-lab); up to 1000px the project's pages move to a second row */
-@media (max-width: 1240px) and (min-width: 761px) {
-  body .site-header:has(.proj[aria-current]) .projects a:not([aria-current]) { display: none; }
-}
-@media (max-width: 1000px) and (min-width: 761px) {
-  body .site-header { height: auto; min-height: 44px; flex-wrap: wrap; gap: 0 var(--s4); overflow: visible; }
-  body .site-header .home, body .site-header .projects { height: 44px; align-self: auto; }
-  body .site-header .projects { flex: 1 1 0; min-width: 0; }
-  body .site-header .top-right { order: 2; }
-  body .site-header .pages { order: 3; flex: 0 0 calc(100% + 2 * var(--s4)); margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); height: 36px; border-left: 0; border-top: 1px solid var(--line-deep); }
-}
+/* the compact shared header, up to 1240px and up to 1000px: ../design.css */
 /* ---------- up to 1000px: a narrower panel and key, a lower bar; the chapters as a slideshow ---------- */
 @media (max-width: 1000px) {
   body { --panel-w: 300px; --key-w: 200px; --bar: 48px; }
@@ -349,8 +290,6 @@ body.capture .chapters { visibility: hidden; }
 @media (max-width: 760px) {
   body { --key-w: 160px; }
   body.crazy { --key-w: 180px; --panel-w: 100%; --f-head: 26px; }
-  .site-header .draft-badge, .themes .wide { display: none; }
-  .themes .theme { padding: 4px 8px; }
   body.started .site-header { visibility: hidden; } /* not display: none: site-header.js measures its height, also when the phone is turned */
   body.started .viewer { inset: 0; }
   .viewer { grid-template-columns: minmax(0, 1fr); }

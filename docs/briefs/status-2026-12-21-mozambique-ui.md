@@ -51,7 +51,10 @@ Branch `ui/mozambique-explorer-design`: the Explorer in the same design. Scope:
 - A phone pass (390 px and 768 px wide).
 - The Summary tab's area comparison from the US reference areas in `site/mozambique/story/areas.json`, in place of
   the Netherlands from `meta.reference_area`. The generator and `meta.json` are not changed.
-- Tokens shared by the two pages move into one stylesheet that both load.
+- What the two pages share is now in `site/mozambique/design.css` (tokens of both themes, header, theme switch) and
+  `site/mozambique/design.js` (theme choice, recolouring of the data images, the relief base map). `story.css` and
+  `story.js` use them; a new layer's colours go in `design.css`.
+- An Explorer address without `base=` now opens on the relief map.
 
 **It will collide with pull request #23** (`flood/story-future`, the Story chapter "The future", from the
 projections computer): both change `site/mozambique/mozambique.js` and `site/mozambique/story/story.js`, and #23
@@ -135,7 +138,7 @@ for the Elefantes inflow, not on more work.
 ## 6. Files both computers may edit
 
 `site/mozambique/story/story-text.html`, `story-text.js`, `story.js`, `story.css`, `site/mozambique/mozambique.js`,
-`mozambique.css`, `site/shared/site-header.js`, `tools/smoke-mozambique-story.mjs`, `tools/smoke-mozambique.mjs`,
+`mozambique.css`, `site/mozambique/design.css`, `design.js`, `site/shared/site-header.js`, `tools/smoke-mozambique-story.mjs`, `tools/smoke-mozambique.mjs`,
 `site/mozambique/report/` (generated), `docs/flood/mozambique_implementation_plan.md`,
 `docs/flood/mozambique_requirements.md`. Push often; the second to merge rebases.
 

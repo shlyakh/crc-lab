@@ -6,6 +6,11 @@
 // The map library and the background maps come from the network; without them the page must still work.
 // The sea flood datasets and the Coast tab (20 Dec 2026) are checked against site/mozambique/coastal/coastal.json, and the
 // page is opened once more with that file blocked: they must go and the rest must work.
+// The design (21 Dec 2026, Sandy Tayts's design brought from the Story): the Classic / Crazy switch and its memory shared
+// with the Story, the faces, the blue relief basemap as the default, every drawn colour in the key (both designs), the
+// US comparison from story/areas.json by the Story's rule, the credit, and the phone and tablet layouts (drawers, the
+// sheet, tap targets, no sideways scroll). The relief tiles (s3.amazonaws.com/elevation-tiles-prod) are background, as in
+// tools/smoke-mozambique-story.mjs: their load errors are not the page's.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -22,7 +27,7 @@ ws.onmessage = (ev) => { const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === "Runtime.consoleAPICalled" && !["debug", "warning"].includes(m.params.type)) messages.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300)}`);
   if (m.method === "Runtime.exceptionThrown") messages.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300));
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|eox\.at|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|eox\.at|elevation-tiles-prod|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
 await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
@@ -43,6 +48,23 @@ const per = (rp) => META.computed.periods[String(rp)];
 const DEF = LAYERS.default_period, LONG = LAYERS.periods.at(-1), SHORT = LAYERS.periods[0];
 const click = (sel) => ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.click(); return true; })()`);
 const toggle = async (key) => { await click(`#cat-body input[data-key="${key}"]`); await sleep(400); };
+// every colour a dataset's layers draw is in its key: the layers are switched on with their keys, their drawn colours read
+// (the repainted image, or the fill's colours), and the key's swatches compared
+const LEGEND = [["depth", ["depth-frame", "depth-chokwe"]], ["water", ["water-frame", "water-chokwe"]], ["extent", ["extent"]], ["population", ["population"]], ["grid-people", ["grid-people"]],
+  ["grid-crop", ["grid-crop"]], ["rice", ["rice-screen-country"]], ["satellite", ["satellite"]], ["closeups", ["hotspot-1", "hotspot-chokwe"]], ["sea", ["sea-country", "sea-country-dots"]]];
+async function legendCheck(design) {
+  const was = await ev(`JSON.stringify([...${X}.state.on])`);
+  await ev(`(() => { for (const [k] of ${JSON.stringify(LEGEND)}) ${X}.state.on.add(k); ${X}.update(); return 1; })()`); await sleep(1500);
+  const bad = [];
+  for (const [key, ids] of LEGEND) {
+    const keyC = await ev(`${X}.keyColours('${key}')`);
+    for (const id of ids) { const d = await ev(`${X}.drawnColours('${id}')`); if (!Array.isArray(d) || !d.length || !keyC.length || d.some((c) => !keyC.includes(c))) bad.push([key, id, d, keyC]); }
+  }
+  check(`${design}: every colour each dataset draws is in its key (${LEGEND.map(([k]) => k).join(", ")})`, bad.length === 0, bad);
+  await ev(`(() => { ${X}.state.on.clear(); for (const k of ${was}) ${X}.state.on.add(k); ${X}.update(); return 1; })()`); await sleep(600);
+}
+const tapSmall = (sel) => ev(`JSON.stringify([...document.querySelectorAll(${JSON.stringify(sel)})].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 40 || r.width < 40); }).map((e) => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))`).then(JSON.parse);
+const noSideways = () => ev("document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0 && document.body.scrollWidth <= innerWidth");
 
 await size(1440, 900); await open();
 check("page loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
@@ -59,20 +81,42 @@ check("Summary: land under water equals meta.json", (await fig("land")) === int(
 check("Summary: people on flooded land equals meta.json", (await fig("people")) === int(META.story.people.by_period[String(DEF)].total), await fig("people"));
 const cropItem = META.exposure.items.find((x) => x.id === "cropland");
 if (cropItem) check("Summary: cropland on flooded land equals meta.json", (await fig("crop")) === int(cropItem.values[String(DEF)]), await fig("crop"));
-check("Summary: the comparison comes from reference_area", (await fig("compare")).includes(META.reference_area.name));
+// the comparison: a US place from story/areas.json by the Story's own rule (story-text.js, sizeOf, run here on the files)
+{
+  const AREAS = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/story/areas.json", import.meta.url)));
+  const win = {}; new Function("window", readFileSync(new globalThis.URL("../site/mozambique/story/story-text.js", import.meta.url), "utf8"))(win);
+  const refs = AREAS.filter((x) => x.checked === "S" && x.audience === "US"), fit = win.MozStoryText.util.sizeOf(per(DEF).land_km2, refs), ref = refs.find((x) => x.id === fit.id);
+  const said = `The land under water is about ${`${fit.how} the size of ${ref.name}`.trim()} (${ref.source} ↗).`;
+  check("Summary: the land under water said by comparison with a US place, by the Story's rule, with its source", (await fig("compare")) === said
+    && (await ev(`document.querySelector('[data-fig=compare] a').href`)) === ref.url, [await fig("compare"), said]);
+  check("... and no Netherlands anywhere on the page", !(await ev("/Netherlands/.test(document.body.innerText)")));
+}
+// the design: Classic map on a fresh browser, the switch in the header, the faces
+check("the design: Classic map by default, marked in the switch in the header", (await ev("document.body.dataset.theme")) === "classic" && !(await ev("document.body.classList.contains('crazy')"))
+  && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
+const face = (sel) => ev(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).fontFamily`);
+check("faces: Archivo for headings, Source Sans 3 for the interface", /Archivo/.test(await face("#insp-body h2")) && /Archivo/.test(await face(".cat-head h2")) && /Source Sans 3/.test(await face("body")) && /Source Sans 3/.test(await face("#tabs button")),
+  [await face("#insp-body h2"), await face("body")]);
+check("faces: loaded, not only asked for", await ev("(async () => { await document.fonts.ready; return document.fonts.check('600 16px Archivo') && document.fonts.check('16px \"Source Sans 3\"'); })()"));
+check("headings in Title Case", (await ev("document.querySelector('#insp-body h2').textContent")) === `Once in ${DEF} Years`);
+check("the toolbar and the catalogue's head are deep bars", await ev("(() => { const d = getComputedStyle(document.body).getPropertyValue('--deep').trim(), e = document.createElement('i'); e.style.color = d; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return getComputedStyle(document.getElementById('toolbar')).backgroundColor === c && getComputedStyle(document.querySelector('.cat-head')).backgroundColor === c; })()"));
+check("the blue relief is the default basemap", (await ev(`${X}.state.base`)) === "relief" && (await ev("document.getElementById('basemap').value")) === "relief");
 const mapOk = await ev(`!!${X}.map() && !!${X}.map().getLayer('depth-country')`);
 check("the map drew its layers", mapOk);
 const v0 = await visibleIds();
 check("default layers: flood depth and permanent water, 90 m in the Chókwè box", ["depth-frame", "depth-chokwe", "water-frame", "water-chokwe", "chokwe-box", "provinces"].every((x) => v0.includes(x)) && !v0.includes("population"), v0);
 if (mapOk) check("... and the map shows them", (await shownOnMap("depth-chokwe")) && (await shownOnMap("depth-frame")) && !(await shownOnMap("population")));
+if (mapOk) check("... over the blue relief: the relief and the neighbours' veil drawn, the satellite basemap not", (await ev(`['relief-height', 'relief-shade', 'mask'].every((id) => ${X}.map().getLayoutProperty(id, 'visibility') === 'visible') && ${X}.map().getLayoutProperty('eox', 'visibility') === 'none'`)));
 check("no population circles", !(await ev(`(() => { const m = ${X}.map(); return !!(m && (m.getLayer('people-cells') || m.getSource('people-cells'))); })()`)));
 check("the status line names what is on the map", (await ev("document.getElementById('status').textContent")).includes(`Flood depth (${DEF} years)`));
 await shot("explorer-default-1440");
+await legendCheck("Classic map");
 
 // the period
 await click(`#rp-seg button[data-rp="${LONG}"]`); await sleep(700);
 check("toolbar period: the figure follows", (await fig("land")) === int(per(LONG).land_km2), await fig("land"));
-check("... and the depth image", (await ev(`${X}.imageUrl()`)).endsWith(LAYERS.layers.find((l) => l.id === "depth-country").files[String(LONG)]), await ev(`${X}.imageUrl()`));
+// the images are repainted in the design's colours: the file the map shows (depth outside the 90 m box) is the period's
+check("... and the depth image", ((await ev(`${X}.shownFile('depth-frame')`)) || "").endsWith(LAYERS.layers.find((l) => l.id === "depth-country").frame_files[String(LONG)]) && (await ev(`${X}.imageUrl()`)).endsWith(LAYERS.layers.find((l) => l.id === "depth-country").files[String(LONG)]), await ev(`${X}.shownFile('depth-frame')`));
 await click("#rp-down"); await sleep(400);
 check("the stepper goes one period shorter", (await ev(`${X}.state.rp`)) === LAYERS.periods.at(-2));
 await click(`.mini-bars button[data-rp="${SHORT}"]`); await sleep(500);
@@ -171,14 +215,17 @@ await click("#tab-method"); await sleep(300);
 check("Method: the crc-sdk call", (await ev("document.querySelector('pre.code').textContent")) === META.crc.call);
 check("Method: every limitation", (await ev("document.querySelectorAll('[data-fig=limits] li').length")) === META.limitations.length);
 check("Method: the How computed link", await ev(`[...document.querySelectorAll('a')].some((a) => a.href === ${JSON.stringify(META.how_computed)})`));
+check("Method: the design credited to Sandy Tayts, with her link", (await fig("credit")) === "Design: Sandy Tayts." && (await ev("(() => { const a = document.querySelector('[data-fig=credit] a'); return a.href === 'https://sandy.tayts.com/' && a.target === '_blank' && a.rel === 'noopener'; })()")));
+check("Method: its running prose in Source Serif 4", /Source Serif 4/.test(await face("#insp-body[data-tab=method] ul.srcs > li")));
 await shot("explorer-method-1440");
 
 // the sea (screening): catalogue group, period rule, Beira maps, Coast tab, click to inspect, CSV
 {
   const COASTAL = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url)));
   const km = (v) => Math.round(v).toLocaleString("en-GB");
-  const seaUrl = () => ev(`(() => { const m = ${X}.map(); return m && m.getSource('sea-country') ? m.getSource('sea-country').url : ''; })()`);
-  check("catalogue: a group Sea flood (screening) with four datasets", (await ev("[...document.querySelectorAll('.cat-group h3')].some((h) => h.textContent === 'Sea flood (screening)')"))
+  // the file the sea layer shows (the page draws it repainted in the design's colours)
+  const seaUrl = () => ev(`${X}.shownFile('sea-country') || ''`);
+  check("catalogue: a group Sea flood (screening) with four datasets", (await ev("[...document.querySelectorAll('.cat-group h3')].some((h) => h.textContent.toLowerCase() === 'sea flood (screening)')"))
     && (await ev("['sea', 'sea-beira-aq', 'sea-beira-d1', 'sea-beira-d90'].every((k) => !!document.querySelector(`.ds[data-key=${k}]`))")));
   const both = LAYERS.periods.find((t) => COASTAL.return_periods.includes(t)), riverOnly = LAYERS.periods.find((t) => !COASTAL.return_periods.includes(t));
   await click("#reset-view"); await click(`#rp-seg button[data-rp="${both}"]`); await sleep(1500);
@@ -186,7 +233,9 @@ await shot("explorer-method-1440");
   check(`sea follows the toolbar at ${both} years, a period both sets have`, (await visibleIds()).includes("sea-country") && (await visibleIds()).includes("sea-country-dots") && (!mapOk || (await seaUrl()).endsWith(`coastal_country_rp${both}.png`)), [await visibleIds(), await seaUrl()]);
   if (mapOk) check("... and the map shows it (dots at the whole-country view)", (await shownOnMap("sea-country-dots")) && (await ev(`${X}.map().querySourceFeatures('sea-country-dots').length`)) > 0);
   const sws = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.ds[data-key=sea] .ds-key .sw')].map((e) => getComputedStyle(e).backgroundColor))"));
-  const tokens = JSON.parse(await ev(`JSON.stringify(${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }))`));
+  const tokenColours = (at) => ev(`JSON.stringify(${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; ${at}.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }))`).then(JSON.parse);
+  // the key and the map in the design's colours (on body); the files in those of tokens.css (on :root), repainted by the page
+  const tokens = await tokenColours("document.body"), fileTokens = await tokenColours("document.head");
   check("the sea legend's colours are the --sea tokens, with the four placeholder classes", JSON.stringify(sws) === JSON.stringify(tokens.slice(0, COASTAL.depth_classes.labels.length)) && (await ev("document.querySelectorAll('.ds[data-key=sea] .ds-key .p').length")) === COASTAL.depth_classes.labels.length, [sws, tokens]);
   await click(`#rp-seg button[data-rp="${riverOnly}"]`); await sleep(800);
   check(`at ${riverOnly} years (no sea map) the sea row says so and nothing is drawn`, !(await visibleIds()).includes("sea-country") && (await fig("sea-none")).includes(`${riverOnly} years`) && (await ev("document.getElementById('status').textContent")).includes(`no map for ${riverOnly} years`));
@@ -215,8 +264,8 @@ await shot("explorer-method-1440");
   const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = 'coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
     for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.add('rgb(' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2] + ')'); out.push([f, [...seen]]); } return JSON.stringify(out); })()`));
-  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !tokens.includes(c)));
-  check(`all ${COASTAL.images.length} coastal images load, and every colour in them is a --sea token`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
+  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !fileTokens.includes(c)));
+  check(`all ${COASTAL.images.length} coastal images load, and every colour in them is a --sea token of tokens.css`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
   // the Beira maps: Show from the Coast tab switches the dataset on and flies to the box
   await click(`[data-act=show-beira][data-key=sea-beira-d90]`); await sleep(2200);
   check("Coast: Show switches the Deltares 90 m map on, with the Beira box", (await visibleIds()).includes("sea-beira-d90") && (await visibleIds()).includes("beira-box"));
@@ -244,18 +293,63 @@ check("the address carries the sea datasets, the sea's period and the Coast tab"
 check("reloading the address restores period, sea period, layers, tab, basemap, province, point and zoom", JSON.stringify(before) === JSON.stringify(after), [before, after]);
 check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.innerText)")));
 
+// the second design: ?theme=crazy beside the address's view, remembered, shared with the Story
+{
+  const hash = await ev("location.hash");
+  await open(`${URL}?theme=crazy${hash}`);
+  check("?theme=crazy: the Crazy map, marked in the switch, the view of the address kept", (await ev("document.body.classList.contains('crazy') && document.body.dataset.theme === 'crazy'"))
+    && (await ev("document.querySelector('.themes .theme[aria-current=true]').dataset.theme")) === "crazy" && (await ev(`${X}.state.tab`)) === "coast");
+  check("Crazy map: headings in its own face (Jost)", /Jost/.test(await face("#insp-body h2")));
+  await shot("explorer-crazy-1440");
+  await ev(`${X}.setRp(${LONG})`); await sleep(800);
+  check("the page's own address changes keep ?theme=, and the switch points at the view", (await ev("location.search")) === "?theme=crazy" && (await ev("location.hash")).includes(`rp=${LONG}`)
+    && (await ev("new URL(document.querySelector('.themes .theme[data-theme=classic]').href).hash")).includes(`rp=${LONG}`));
+  await legendCheck("Crazy map");
+  await open(URL);
+  check("the choice is remembered: the Explorer opens on the Crazy map without ?theme", await ev("document.body.classList.contains('crazy')"));
+  await open(new globalThis.URL("story/", URL).href);
+  check("... and the Story opens on it too (one choice for both pages)", await ev("document.body.classList.contains('crazy')"));
+  await open(`${URL}${hash}`);
+  await ev("document.querySelector('.themes .theme[data-theme=classic]').click()"); await sleep(300); await open(await ev("location.href"));
+  check("the switch goes back to the Classic map, keeps the view, and is remembered", !(await ev("document.body.classList.contains('crazy')")) && (await ev("localStorage.getItem('moz-theme')")) === "classic" && (await ev(`${X}.state.tab`)) === "coast");
+}
+
 // phone
 await size(390, 800); await open(URL);
 check("no sideways scroll at 390 px", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
 check("at 390 px the map has room", await ev("document.getElementById('map').getBoundingClientRect().height > 400"));
 await shot("explorer-390");
+check("at 390 px the toolbar is one row that scrolls inside itself, with Datasets and Analysis on the screen", await ev("(() => { const t = document.getElementById('toolbar'), a = document.getElementById('toggle-cat').getBoundingClientRect(), b = document.getElementById('toggle-insp').getBoundingClientRect(); return t.scrollWidth > t.clientWidth && getComputedStyle(t).overflowX === 'auto' && a.left >= 0 && b.right <= innerWidth && Math.abs(a.top - b.top) < 2; })()"));
+check("at 390 px the toolbar's controls are at least 40 px", (await tapSmall("#toolbar button, #toolbar select")).length === 0, await tapSmall("#toolbar button, #toolbar select"));
 await click("#toggle-cat"); await sleep(400);
 check("at 390 px Datasets opens as a drawer inside the screen", await ev("(() => { const r = document.getElementById('catalogue').getBoundingClientRect(); return r.width > 300 && r.left >= 0 && r.right <= innerWidth; })()"));
+check("... and leaves a strip of the map to see", await ev("innerWidth - document.getElementById('catalogue').getBoundingClientRect().right >= 40"));
+check("... with rows, (i) buttons and Close at least 40 px", (await tapSmall(".cat .ds-row label, .cat .ds-info, .cat .drawer-close, #cat-filter")).length === 0, await tapSmall(".cat .ds-row label, .cat .ds-info, .cat .drawer-close, #cat-filter"));
+check("... and keys at 12 px or more", await ev("[...document.querySelectorAll('.ds-key')].every((k) => parseFloat(getComputedStyle(k).fontSize) >= 12)"));
 await shot("explorer-datasets-390");
+await click(".cat .drawer-close"); await sleep(300);
+check("Close closes the Datasets drawer", !(await ev("document.body.classList.contains('cat-open')")) && (await ev("document.getElementById('toggle-cat').getAttribute('aria-expanded')")) === "false");
+await click("#toggle-cat"); await sleep(300);
 await click("#toggle-insp"); await sleep(400);
 check("at 390 px Analysis opens and closes Datasets", await ev("document.body.classList.contains('insp-open') && !document.body.classList.contains('cat-open')"));
+check("at 390 px Analysis is a sheet at the foot, the map in view above it", await ev("(() => { const r = document.getElementById('inspector').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(); return r.left === 0 && Math.round(r.right) === innerWidth && Math.round(r.bottom) === innerHeight && r.top - m.top > 150; })()"));
+check("... its tabs and Close at least 40 px", (await tapSmall("#tabs button, .insp .drawer-close")).length === 0, await tapSmall("#tabs button, .insp .drawer-close"));
 check("no sideways scroll at 390 px with Analysis open", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
 await shot("explorer-analysis-390");
+await click("#tab-tables"); await sleep(400);
+check("at 390 px a wide table scrolls inside its own box, not the page", (await ev("(() => { const b = document.querySelector('.tscroll.tall'); return b.scrollWidth > b.clientWidth && b.getBoundingClientRect().right <= innerWidth; })()")) && (await noSideways()));
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await sleep(300);
+check("Escape closes the sheet", !(await ev("document.body.classList.contains('insp-open')")));
+// a tablet, upright
+await size(768, 1024); await open(URL);
+check("at 768 px no sideways scroll, both sides closed, the toolbar in one row", (await noSideways()) && !(await ev("document.body.classList.contains('cat-open') || document.body.classList.contains('insp-open')"))
+  && (await ev("document.getElementById('toolbar').getBoundingClientRect().height < 60")));
+check("at 768 px the toolbar's controls are at least 40 px", (await tapSmall("#toolbar button, #toolbar select")).length === 0, await tapSmall("#toolbar button, #toolbar select"));
+await click("#toggle-insp"); await sleep(400);
+check("at 768 px Analysis is a drawer at the right, the map in view beside it", await ev("(() => { const r = document.getElementById('inspector').getBoundingClientRect(); return Math.round(r.right) === innerWidth && r.left > 200 && r.top > 0; })()") && (await noSideways()));
+await shot("explorer-analysis-768");
+await click(".insp .drawer-close"); await sleep(300);
+check("at 768 px Close closes it", !(await ev("document.body.classList.contains('insp-open')")));
 check("no console messages or script errors", messages.length === 0, messages);
 // without coastal.json: no sea group, no Coast tab; an address that names them still opens
 await size(1440, 900);
