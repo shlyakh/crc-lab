@@ -98,6 +98,33 @@ The pattern, first built for Brooklyn flood (`site/flood/analyse/`) and the one 
 - The map viewer shows them in plain words: "updated 15 Dec" in the source list's grey line, and "Data added
   13 Dec 2026, updated 15 Dec 2026." at the end of the source's blurb (en-GB day, short month, year, UTC).
 
+## 5b. Maps of future projections (owner, 21 Dec 2026)
+
+When a page shows the impact of future projections, it shows it on the map.
+
+- **At country or regional scale: a coloured map.** One continuous shaded surface clipped to the country, as in a
+  published climate map. Not hexagons, squares with gaps or dots, and not a table or bars in place of the map.
+- **Hexagonal (H3) cells are for detail.** They show the values a source is stored on when the reader has zoomed to a
+  place, especially for flood. They are not the country view. A page may change from the surface to the cells as the
+  reader zooms in. Every figure still comes from the cell values; the surface is a drawing of them, and the page says
+  how it was made.
+- **The scale has a stated reference.** A change is drawn on a two-sided ramp centred on the reference (today's value,
+  or the national average), and the reference is marked on the legend. A level is drawn on a one-sided ramp where more
+  is darker.
+- **The period is named on the map** ("2070 to 2099"), with the scenario.
+- **Outlines and few names on top:** province or district outlines over the surface, and a handful of place names.
+- **Exposure at the same extent.** Assets, people or cropland are shown beside the projected hazard as a second map
+  of the same area, or over it, so the reader sees where the two meet.
+- **Each map carries** a title that says the finding, one line with the quantity, unit and period, and its source.
+
+The two pictures the owner gave as the model: a slide of California with the assets on one map and a projected hazard
+for 2070 to 2099 beside it as a smooth yellow to dark red field under county outlines; and a Financial Times map of
+China's average monthly rainfall, a smooth field on a brown to blue ramp centred on the national average, which is
+marked on the legend. The pictures are not in the repository.
+
+Applies to new and updated pages of every project. The forward trial's page and the Explorer's group "Future climate
+(trial)" draw H3 cells for the whole country today; they change at their next update.
+
 ## 6. Checks before a design change is done
 
 - `just ci` passes (tests, lint, the four `check_site` modules).
