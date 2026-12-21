@@ -1,0 +1,89 @@
+id = "glofas-v5-ewds"
+title = "GloFAS v5.0 historical daily river discharge from the CEMS Early Warning Data Store (Combomune, Elefantes below Massingir, Chókwè)"
+publisher = "Copernicus Emergency Management Service, GloFAS (ECMWF and JRC); CEMS Early Warning Data Store (EWDS)"
+checked_on = "2026-12-18"
+stage = "M7"
+level = "facts"
+second_reader_stage = ""
+used_for = ["FR-13", "FR-14", "Q13 (v5.0 beside v4.0, not decided)"]
+known_biases = "A modelled reanalysis (LISFLOOD forced with meteorological reanalysis), not gauged flow. Only October to April of each year is held (the wet season; two seasons per request within the 500-field limit), so May to September show as missing. The lab takes the nearest 0.05° cell whose mean flow over the held days of 2000 is at least 90% of the largest in a 7 x 7 block; the v4.0 Combomune cell is off the main stem on the v5.0 grid. Massingir meets every stated v5.0 reservoir criterion, but no named reservoir list was reachable; the v5.0 reservoir parameters were computed from GloFAS v4.0 reanalysis flows upstream of each reservoir, so v4.0's low bias on the Elefantes may carry into v5.0 at Massingir (docs/research/mozambique-m7-research-checked.md R1-8, R3-14, R3-15). The publisher advises checking the GloFAS known-issues wiki before use; that wiki was not read in M7."
+
+[[fact]]
+name = "identifier"
+claimed = "GloFAS v5.0 reanalysis for 2000, 2013 and January 2026 (FR-13, Q13)"
+observed = "Dataset cems-glofas-historical; system_version version_5_0, hydrological_model lisflood, product_type consolidated, timespan time_mean, variable average_river_discharge_in_the_last_24_hours; the GRIB variable is avg_dis, 'Time-mean discharge from rivers or streams', m**3 s**-1."
+outcome = "confirmed"
+source_url = "https://ewds.climate.copernicus.eu/api/retrieve/v1/processes/cems-glofas-historical"
+passage = "River discharge and related historical data from the Global Flood Awareness System"
+note = "Valid values read from the process description and the constraints file (plain GETs) before any job; every request was costed first."
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "Official cdsapi client (0.7.7) against https://ewds.climate.copernicus.eu/api with a personal key in ~/.cdsapirc; one job per request, sent one at a time, never retried; each job and its timings logged in $FLOOD_CACHE/mozambique/m7/ewds_requests.log."
+outcome = "confirmed"
+source_url = "https://ewds.climate.copernicus.eu/api/catalogue/v1/collections/cems-glofas-historical"
+passage = "Please note that accessing this dataset via CDS for time-critical operation is not advised or supported"
+note = "A free EWDS account set up by the owner; the key is never written to the repository or the log."
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = "GloFAS on EWDS: 'CEMS-FLOODS datasets licence', text shown only after login (M0)"
+observed = "CEMS-FLOODS terms: free access for reproduction, distribution, communication to the public, and adaptation, modification and combination; recipients are told the source with the notice 'Generated using Copernicus Emergency Management Service information [Year]', or 'Contains modified Copernicus Emergency Management Service information [Year]' when adapted; provided 'as is' without warranty; not a flood warning."
+outcome = "confirmed"
+source_url = "https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-catalogue/licences/cems-floods/cems-floods_428a6e1019ec50b3dad9c37a90d630fab139059933a939dd5df620bfcb420cc3.pdf"
+passage = "the user shall provide the following or similar notice: 'Contains modified Copernicus Emergency Management Service information [Year]'"
+note = "CEMS-FLOODS datasets licence (rev. 1), read in full on 18 Dec 2026 (the 3-page PDF linked as 'license' from the collection; also https://cds.climate.copernicus.eu/licences/cems-floods, docs/research/mozambique-m7-research-checked.md R3-9 to R3-11). There is no non-commercial clause. The data 'does not constitute in any way a flood warning' and must not be presented as one. Unmodified data takes 'Generated using Copernicus Emergency Management Service information [Year]'."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = ""
+observed = "GRIB 2, one field per day; time is the start of the 24 hours averaged and valid_time a day later (the lab labels the day by time); a request with area [N, W, S, E] returns the 0.05° cells whose centres lie inside (29 x 26 cells for the M7 box)."
+outcome = "confirmed"
+source_url = "https://ewds.climate.copernicus.eu/api/retrieve/v1/processes/cems-glofas-historical"
+passage = "average_river_discharge_in_the_last_24_hours"
+note = "Read with cfgrib 0.9.15.1 (the radar extra)."
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "Global 0.05° grid; the M7 box -23.3 to -24.75 N, 31.95 to 33.25 E holds the three points and their 7 x 7 search blocks."
+outcome = "confirmed"
+source_url = "https://ewds.climate.copernicus.eu/api/catalogue/v1/collections/cems-glofas-historical"
+passage = "gridded modelled daily hydrological time series forced with meteorological reanalysis data"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = "1979 onwards (collection temporal extent 1979-01-01 to 2026-12-16)"
+observed = "version_5_0 consolidated: 1980-01-01 to 2026-09-30 in the constraints file (read 18 Dec 2026); intermediate 2026-06-01 to 2026-12-15. January 2026 is in the consolidated reanalysis. The lab holds October to April from January 1980 to April 2026."
+outcome = "differs"
+source_url = "https://ewds.climate.copernicus.eu/api/retrieve/v1/processes/cems-glofas-historical/constraints.json"
+passage = "\"system_version\": [\"version_5_0\"], \"timespan\": [\"time_mean\"], \"variable\": [\"average_river_discharge_in_the_last_24_hours\", \"runoff_water_equivalent\"], \"year\": [\"1980\""
+note = "1979 is offered for version_4_0 only."
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "GloFAS v5.0 consolidated as served on 18 Dec 2026; the dataset pages read state no build date."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = "The job ids and checksums in the M7 record and the request log pin what was read."
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "SHA-256 of each GRIB file in its sidecar and in the M7 record inputs."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""

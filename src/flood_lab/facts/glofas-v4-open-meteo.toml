@@ -1,0 +1,89 @@
+id = "glofas-v4-open-meteo"
+title = "GloFAS v4.0 daily river discharge as re-served by the Open-Meteo Flood API (Combomune, Elefantes below Massingir, Chókwè)"
+publisher = "Copernicus Emergency Management Service, GloFAS (ECMWF and JRC); re-served by Open-Meteo"
+checked_on = "2026-12-17"
+stage = "M7"
+level = "facts"
+second_reader_stage = ""
+used_for = ["FR-13 (v4.0 beside v5.0, Q13 open)", "FR-14"]
+known_biases = "A third-party copy: values may differ from the publisher's EWDS files by Open-Meteo's processing, which is not documented in what was read. The API snaps a coordinate to the nearest 0.05° cell, often off the main stem (its documentation says so); the lab takes the nearest cell whose 2000 mean flow is at least 90% of the largest in a 7 x 7 block. consolidated_v4 runs from 1 Jan 1997 to 31 May 2025 only (the page says 1984), so a record of 28 water years; January 2026 exists here only as forecast_v4 (day-one operational forecasts), not as reanalysis; the v4.0 reanalysis for October 2025 to April 2026 is read from EWDS instead when held (glofas-v5-ewds card, same dataset). Whether GloFAS v4.0 models Massingir as a reservoir is not stated in what was read; its 2000 Elefantes peak is a quarter of the 15,800 m³/s measured at the dam. Mean flows at Combomune (152 m³/s) are close to GEOGLOWS (141) but its floods are much larger than GRRR's."
+
+[[fact]]
+name = "identifier"
+claimed = "GloFAS v5.0 reanalysis for 2000 and 2013; v4.0 or v5.0 for January 2026 (FR-13, Q13)"
+observed = "GloFAS v4.0 only, models consolidated_v4 (reanalysis) and forecast_v4; v5.0 is not offered (model list: GloFAS v4 Seamless, Forecast, Consolidated; GloFAS v3 Forecast and Consolidated)."
+outcome = "differs"
+source_url = "https://open-meteo.com/en/docs/flood-api"
+passage = "Per default, GloFAS version 4 with seamless data from 1984 until 7 months of forecast is used."
+note = "v5.0 is read from the Early Warning Data Store since 18 Dec 2026 (card glofas-v5-ewds)."
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "https://flood-api.open-meteo.com/v1/flood?latitude=<lat>&longitude=<lon>&daily=river_discharge&start_date=<d>&end_date=<d>&models=consolidated_v4 (or forecast_v4); no key for non-commercial use."
+outcome = "confirmed"
+source_url = "https://open-meteo.com/en/docs/flood-api"
+passage = "Simulated river discharge at 5 km resolution from 1984 up to 7 months forecast"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = "GloFAS on EWDS: 'CEMS-FLOODS datasets licence', text shown only after login (M0)"
+observed = "Open-Meteo API data under CC BY 4.0, crediting 'Flood forecasts from Global Flood Awareness System GloFAS (Licence)'. The linked CEMS-FLOODS licence PDF returned an XML error page (257 bytes) on 17 Dec 2026; the same licence was read on 18 Dec 2026 from the EWDS collection's link (card glofas-v5-ewds)."
+outcome = "differs"
+source_url = "https://open-meteo.com/en/licence"
+passage = "API data are offered under Attribution 4.0 International (CC BY 4.0)"
+note = "Attribution: 'Weather data by Open-Meteo.com' with GloFAS credited. The publisher's terms (CEMS-FLOODS) allow reproduction, distribution and adaptation with the notice 'Contains modified Copernicus Emergency Management Service information [Year]'."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = ""
+observed = "JSON: latitude and longitude of the cell centre, daily.time (ISO dates), daily.river_discharge (m³/s, null where absent); a list of such objects for several coordinates."
+outcome = "confirmed"
+source_url = "https://flood-api.open-meteo.com/v1/flood?latitude=-23.575&longitude=32.425&daily=river_discharge&start_date=1990-02-01&end_date=1990-02-03"
+passage = "\"daily_units\":{\"time\":\"iso8601\",\"river_discharge\":\"m³/s\"}"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "Global 0.05° grid; the three M7 points each have a main-stem cell within 6 km."
+outcome = "confirmed"
+source_url = "https://open-meteo.com/en/docs/flood-api"
+passage = "Due to the 5 km resolution the closest river might not be selected correctly."
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = "1984 onwards (Open-Meteo page)"
+observed = "consolidated_v4 values from 1997-01-01 to 2025-05-31; null before 1997 (requests for 1984 and 1990 return nulls); forecast_v4 from 2023-06-01."
+outcome = "differs"
+source_url = "https://flood-api.open-meteo.com/v1/flood?latitude=-23.575&longitude=32.425&daily=river_discharge&start_date=1984-01-01&end_date=1984-01-05&models=consolidated_v4"
+passage = "\"river_discharge\":[null,null,null,null,null]"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "GloFAS v4.0 as served on 17 Dec 2026; Open-Meteo states no build or retrieval date of its copy."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = "A moving copy: the checksums in the M7 record pin what was read."
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "SHA-256 of each JSON answer in the M7 record inputs."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = ""
+verdict_note = ""

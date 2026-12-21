@@ -181,7 +181,7 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 **Test:** hydrographs are continuous and non-negative; peak dates fall inside the reported flood windows.\
 **Pass:** test passes; envelope table produced.\
 **Fallback:** GloFAS misses an event peak by more than 5 days or a factor of 2: stop and ask.\
-**Cut:** GEOGLOWS; then GRRR.
+**Cut:** GEOGLOWS; then GRRR. GEOGLOWS was cut from the pass test on 20 Dec 2026 (owner): it runs no reservoirs, and its peaks are still shown beside the others.
 
 ## M8: SFINCS build, timing, tuning on 2013 (14:00)
 

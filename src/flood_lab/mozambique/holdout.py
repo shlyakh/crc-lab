@@ -6,7 +6,8 @@ truth lies under a hold-out root (``holdout_roots``):
 - the EMSR857 cache of stage M3 (``$FLOOD_CACHE/mozambique/ems/``);
 - the M6 cache and site folders named ``holdout_2026`` (GFM, UNOSAT 2026, EMS extents on the
   M6 grid, their FLEXTH depth, outlines and the 2026 acquisition table);
-- files derived from 2026 truth: the M3 and M6 records and reports, the M3 score tables, the
+- the M7 cache and site folders named ``holdout_2026`` (2026 flows and release cases);
+- files derived from 2026 truth: the M3, M6 and M7 records and reports, the M3 score tables, the
   2026 figures of M6 and the page data under ``site/mozambique/``.
 
 Tuning code is any module matching ``TUNING_PATTERNS`` (M8 writes them). Two guards apply to it:
@@ -49,12 +50,15 @@ HOLDOUT_MODULES = (
     "flood_lab.mozambique.truth_2026",
     "flood_lab.checks.m3_chokwe_score",
     "flood_lab.checks.m6_truth_set",
+    "flood_lab.checks.m7_flow_forcing",
+    "flood_lab.mozambique.release_2026",
     "flood_lab.page_mozambique",
 )
 #: the one name tuning code may import from this module
 ALLOWED_FROM_HOLDOUT = ("tuning_guard",)
 _PATH_WORDS = re.compile(
     r"holdout_2026|mozambique/ems\b|chokwe_scores|records/m3\.json|records/m6\.json"
+    r"|records/m7\.json"
 )
 _YEAR = re.compile(r"(?<!\d)2026(?!\d)")
 
@@ -67,16 +71,22 @@ def holdout_roots() -> list[Path]:
     return [
         cache.root() / "mozambique" / "ems",
         cache.root() / "mozambique" / "m6" / HOLDOUT_DIR,
+        cache.root() / "mozambique" / "m7" / HOLDOUT_DIR,
         data / "m6" / HOLDOUT_DIR,
+        data / "m7" / HOLDOUT_DIR,
         data / "chokwe_scores.csv",
         data / "chokwe_scores.json",
         records / "m3.json",
         records / "m6.json",
+        records / "m7.json",
         site / "mozambique",
         site / "flood" / "tests" / "figures" / "m6" / HOLDOUT_DIR,
         paths.DOCS / "figures" / "m6" / HOLDOUT_DIR,
+        site / "flood" / "tests" / "figures" / "m7" / HOLDOUT_DIR,
+        paths.DOCS / "figures" / "m7" / HOLDOUT_DIR,
         paths.DOCS / "reports" / "MZ3-chokwe-score.md",
         paths.DOCS / "reports" / "MZ6-satellite-truth-depth.md",
+        paths.DOCS / "reports" / "MZ7-flow-forcing-envelope.md",
     ]
 
 

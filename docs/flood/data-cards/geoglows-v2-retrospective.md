@@ -7,7 +7,7 @@ Level of check (FS7): **facts checked: 2 confirmed, 4 read with no claim, 2 not 
 | | |
 | --- | --- |
 | Publisher | GEOGLOWS ECMWF Streamflow Service (ECMWF, BYU and partners) |
-| Used for | FR-9 |
+| Used for | FR-9, FR-14 (M7 flow envelope) |
 | Licence | Data under CC BY 4.0; software BSD-3-Clause. (confirmed) |
 | Coverage in space | Global river reaches; the Limpopo main stem and the Elefantes inside the M5 domain. (read, no claim) |
 | Coverage in time | 1 Jan 1940 to 1 Dec 2026 at retrieval. (read, no claim) |
