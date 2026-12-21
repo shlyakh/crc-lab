@@ -190,6 +190,7 @@
   const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
   const PLACES = { country: box(L.views.country.bounds), chokwe: box(L.views.chokwe.bounds) };
   if (T.F) PLACES["future-chokwe"] = box(T.F.chokwe.box);
+  if (T.F && T.F.sea) PLACES["future-beira"] = box(T.F.sea.box);
   if (C) PLACES.beira = box(C.beira.box);
   for (const p of HOT) PLACES[`hotspot-${p.rank}`] = box(p.cell.bounds.map((v, i) => v + [-1, -1, 1, 1][i] * 0.6 * (p.cell.bounds[2] - p.cell.bounds[0])));
   // the three places together: their windows, with three more windows of margin
@@ -448,7 +449,7 @@
     for (const id of ["rice-screen-country", "rice-screen-chokwe", "hotspot-chokwe", ...HOT.map((p) => `hotspot-${p.rank}`)]) URLS[id] = DATA + layer(id).file;
     for (const p of HOT) URLS[`hotspot-${p.rank}-frame`] = DATA + layer(`hotspot-${p.rank}`).frame_file;
     for (const [k, img] of Object.entries(SEA)) if (img) URLS[`sea-${k}`] = COASTAL + img.file;
-    if (F) URLS["future-rain"] = FUTURE + F.rain.image.file;
+    if (F) { URLS["future-rain"] = FUTURE + F.rain.image.file; URLS["future-rain-shift"] = FUTURE + F.rain.shift.image.file; }
     for (const id of Object.keys(URLS)) FILES[id] = [URLS[id], /^hotspot.*frame$/.test(id) ? PALE : PAINT];
     const now = SHOW[COVER[0]]();
     const first = async (id) => { if (!now.includes(id) || !fileOf(id)) return BLANK; const [f, c] = fileOf(id); loaded.add(id); shownFile[id] = f; return repaint(f, c); };
@@ -498,8 +499,14 @@
       // the future: the rain surface; the source's own cells round Chókwè, in the first and in the last year (two layers
       // of one source, so that a step fades into the next); the provinces by the rise of the placeholder loss
       await add2("future-rain", F.rain.image.coordinates, 0.9);
+      await add2("future-rain-shift", F.rain.shift.image.coordinates, 0.9);
+      if (F.sea) {
+        map.addSource("future-sea-cells", { type: "geojson", tolerance: 0, data: F.sea.cells_geojson });
+        add({ id: "future-sea-cells", type: "fill", source: "future-sea-cells", filter: [">", ["get", "k1"], 0],
+          paint: { "fill-color": ["match", ["get", "k1"], ...F.sea.classes.flatMap((c) => [c.index, css(c.token)]), "rgba(0,0,0,0)"], "fill-opacity": 0, "fill-outline-color": css("--border-province") } }, "fill", 0.85, before);
+      }
       map.addSource("future-cells", { type: "geojson", tolerance: 0, data: F.chokwe.cells_geojson });
-      for (const [id, k] of [["future-cells-first", "k0"], ["future-cells-last", "k1"]]) add({ id, type: "fill", source: "future-cells", filter: [">", ["get", k], 0],
+      for (const [id, k] of [["future-cells-last", "k1"]]) add({ id, type: "fill", source: "future-cells", filter: [">", ["get", k], 0],
         paint: { "fill-color": ["match", ["get", k], ...F.chokwe.classes.flatMap((c) => [c.index, css(c.token)]), "rgba(0,0,0,0)"], "fill-opacity": 0, "fill-outline-color": css("--border-province") } }, "fill", 0.85, before);
       const rise = ["match", ["get", "name"], ...F.loss.provinces.flatMap((r) => [r.name, css(F.loss.classes[r.class].token)]), "rgba(0,0,0,0)"];
       add({ id: "future-loss-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], paint: { "fill-color": rise, "fill-opacity": 0 } }, "fill", 1, before);
@@ -567,7 +574,7 @@
 
   // ---------- what each data-layer shows, and its key ----------
   const hotOf = (k) => HOT.find((p) => String(p.rank) === String(k));
-  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : state.place === "future-chokwe" ? `round ${F.chokwe.town.name}` : (hotOf(state.place.split("-")[1]) || {}).name);
+  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : state.place === "future-chokwe" ? `round ${F.chokwe.town.name}` : state.place === "future-beira" ? "round Beira" : (hotOf(state.place.split("-")[1]) || {}).name);
   const SHOW = {
     project: () => ["ring-chokwe", "ring-chokwe-label"],
     "project-extent": () => ["extent", "ring-chokwe", "ring-chokwe-label"],
@@ -588,7 +595,8 @@
     "sea-beira": () => ["sea-beira-aqueduct", "beira-box"],
     "sea-beira-deltares": () => ["sea-beira-deltares90", "beira-box"],
     "future-rain": () => ["future-rain"],
-    "future-flood-first": () => ["future-cells-first"],
+    "future-rain-shift": () => ["future-rain-shift"],
+    "future-sea": () => ["future-sea-cells"],
     "future-flood-last": () => ["future-cells-last"],
     "future-loss": () => ["future-loss-fill"],
   };
@@ -613,8 +621,9 @@
     "sea-river": () => ["Sea over river flood extent", "screening", `once in ${K.sr.rp} years`, where()],
     "sea-beira": () => [`Sea flood depth, ${K.beira.a_title}`, "screening", `once in ${K.beira.rp} years`, where()],
     "sea-beira-deltares": () => [`Sea flood depth, ${K.beira.d90_title}`, "screening", `once in ${K.beira.rp} years`, where()],
+    "future-rain-shift": () => [`How often today's 1 in ${FV.rp} wettest day returns`, `${FV.rain.last}`, FV.scenario],
+    "future-sea": () => ["Coastal flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.sea.last}`, FV.scenario, where()],
     "future-rain": () => ["Change in the wettest day", `once in ${FV.rp} years`, `${FV.rain.last} against ${FV.rain.first}`, FV.scenario],
-    "future-flood-first": () => ["River flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.chokwe.first}`, FV.scenario, where()],
     "future-flood-last": () => ["River flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.chokwe.last}`, FV.scenario, where()],
     "future-loss": () => ["Rise of the average year's loss", "placeholder book", `${FV.loss.y1} against ${FV.loss.y0}`, FV.scenario],
   };
@@ -652,8 +661,9 @@
     "sea-river": () => seaRamp(C.depth_classes.labels.length) + FLOOD(),
     "sea-beira": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
     "sea-beira-deltares": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
+    "future-rain-shift": () => ramp(F.rain.shift.classes.map((c) => c.token), "more often", "as today or rarer", `Years between such days; ${F.rain.shift.reference}`),
+    "future-sea": () => ramp(F.sea.classes.map((c) => c.token), esc(F.sea.classes[0].label), `${esc(F.sea.classes[F.sea.classes.length - 1].label)}${P_SEA}`, `Coastal flood depth in each cell of about ${FV.sea.km2} km²`),
     "future-rain": () => ramp(F.rain.classes.map((c) => c.token), esc(F.rain.classes[0].label), esc(F.rain.classes[F.rain.classes.length - 1].label), `Rain on the wettest day; ${F.rain.reference}`),
-    "future-flood-first": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
     "future-flood-last": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
     "future-loss": () => ramp(F.loss.classes.map((c) => c.token), esc(F.loss.classes[0].label), `${esc(F.loss.classes[F.loss.classes.length - 1].label)}${P_SEA.replace("these depth classes are", "these classes are")}`, "Rise in points of insured value, by province"),
   };
@@ -861,7 +871,8 @@
       else if (id === "crop-cells") out.add(hex(css(CROP.colour)));
       else if (id === "provinces-fill") for (const t of PV.tokens) out.add(hex(css(t)));
       else if (id === "future-loss-fill") for (const r of F.loss.provinces) out.add(hex(css(F.loss.classes[r.class].token)));
-      else if (id.startsWith("future-cells-")) { const k = id.endsWith("first") ? "k0" : "k1", ks = new Set(F.chokwe.cells_geojson.features.map((f) => f.properties[k]));
+      else if (id === "future-sea-cells") { const ks = new Set(F.sea.cells_geojson.features.map((f) => f.properties.k1)); for (const c of F.sea.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
+      else if (id.startsWith("future-cells-")) { const k = "k1", ks = new Set(F.chokwe.cells_geojson.features.map((f) => f.properties[k]));
         for (const c of F.chokwe.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
     }
     return [...out];

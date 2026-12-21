@@ -361,7 +361,7 @@ def mozambique_faults(root: Path = paths.ROOT) -> list[str]:
     return page_mozambique.faults(data, root)
 
 
-FORWARD_FILES = ("index.html", "forward.js", "forward.css", "data/forward.json", "data/loss.json")
+FORWARD_FILES = ("index.html", "data/forward.json", "data/loss.json")
 
 
 def forward_faults(root: Path = paths.ROOT) -> list[str]:

@@ -24,7 +24,7 @@
 
 <section class="chapter" data-chapter="start" data-title="Start">
   <article class="item cover" id="cover" data-place="country" data-layer="depth" data-rp="default">
-    <p class="eyebrow">A data story · Mozambique river floods</p>
+    <p class="eyebrow">A data story · Mozambique floods</p>
     <h1 id="hero-title">Where the rivers reach the sea</h1>
     <p class="lede">Where Mozambique's rivers flood, and who lives and farms on that land.</p>
     <div class="hero-figure">
@@ -346,28 +346,45 @@
       </div>
     </div>
   </article>
-  <article class="item" id="future-2" data-place="future-chokwe" data-layer="future-flood-first" data-rp="default">
-    <h2>At <span data-v="future.chokwe.town"></span>, the same source puts the flood at <span data-v="future.chokwe.d0"></span> m in the climate of <span data-v="future.chokwe.first"></span></h2>
-    <p class="lede">The river flood that comes once in <span data-v="future.rp"></span> years, on the cells the source is stored on: each hexagon is one cell of about <span data-v="future.chokwe.km2"></span> km², with one depth. <b><span data-v="future.chokwe.wet0"></span></b> of the <span data-v="future.chokwe.cells"></span> cells round the town have water.</p>
-    <ul class="key" id="future2-key"></ul>
+  <article class="item" id="future-1b" data-place="country" data-layer="future-rain-shift" data-rp="default">
+    <h2>A day of rain that comes once in <span data-v="future.rp"></span> years today comes once in <span data-v="future.rain.shift"></span> years by <span data-v="future.rain.last"></span></h2>
+    <p class="lede">The same projection, read the other way: how often the rain of today's once-in-<span data-v="future.rp"></span>-years day comes back. At the median cell it is once in <b><span data-v="future.rain.shift"></span> years</b>; in nine cells of ten, between once in <span data-v="future.rain.shift_low"></span> and once in <span data-v="future.rain.shift_high"></span> years.</p>
+    <ul class="key" id="future1b-key"></ul>
     <div class="more">
+      <p>It comes more often in <span data-v="future.rain.shift_more"></span> of the <span data-v="future.rain.cells"></span> cells, and more rarely in <span data-v="future.rain.shift_less"></span>.</p>
       <div class="cap">
-        <p><b>Map:</b> river flood depth once in <span data-v="future.rp"></span> years in the climate of <span data-v="future.chokwe.first"></span>, pathway <span data-v="future.scenario"></span>, from <span data-v="future.source"></span>, on H3 cells of resolution <span data-v="future.chokwe.res"></span>. <span data-colour="more">Darker</span> is deeper. The depth in the heading is that of the cell under the town.</p>
-        <p><b>Not the same map</b> as the 90 m map of the earlier chapters: another model, with one value for a cell of about <span data-v="future.chokwe.km2"></span> km². The two depths are not compared here.</p>
+        <p><b>Map:</b> the return period, in <span data-v="future.rain.last"></span>, of the wettest day that comes once in <span data-v="future.rp"></span> years in <span data-v="future.rain.first"></span>. The scale's reference is <span data-v="future.rain.shift_reference"></span>. A model, not an observation.</p>
+        <p><span data-v="future.rain.shift_how"></span> <span data-v="future.rain.how"></span></p>
       </div>
     </div>
   </article>
   <article class="item" id="future-3" data-place="future-chokwe" data-layer="future-flood-last" data-rp="default">
-    <h2>In the climate of <span data-v="future.chokwe.last"></span>, the same flood is <span data-v="future.chokwe.d1"></span> m deep at <span data-v="future.chokwe.town"></span></h2>
-    <p class="lede"><b><span data-v="future.chokwe.deeper"></span></b> cells are deeper in <span data-v="future.chokwe.last"></span> than in <span data-v="future.chokwe.first"></span>, and <span data-v="future.chokwe.shallower"></span> shallower. Read the direction, not the metres: the publisher does not call these curves projections fitted on their own.</p>
+    <h2>At <span data-v="future.chokwe.town"></span>, the same source has the flood <span data-v="future.chokwe.d0"></span> m deep in the climate of <span data-v="future.chokwe.first"></span> and <span data-v="future.chokwe.d1"></span> m in <span data-v="future.chokwe.last"></span></h2>
+    <p class="lede">The river flood that comes once in <span data-v="future.rp"></span> years, on the cells the source is stored on, in the climate of <span data-v="future.chokwe.last"></span>. <b><span data-v="future.chokwe.deeper"></span></b> of the <span data-v="future.chokwe.cells"></span> cells round the town are deeper than in <span data-v="future.chokwe.first"></span>, and <span data-v="future.chokwe.shallower"></span> shallower. Under the town, the depth that comes once in <span data-v="future.rp"></span> years in <span data-v="future.chokwe.first"></span> comes back once in <span data-v="future.chokwe.shift"></span>. Read the direction, not the metres: the publisher does not call these curves projections fitted on their own.</p>
     <ul class="key" id="future3-key"></ul>
     <div class="more">
+      <p>Nothing here is special to <span data-v="future.chokwe.town"></span>: the source has the same cells for the whole country, <span data-v="future.chokwe.country_cells"></span> of them. The map comes close only because a cell of about <span data-v="future.chokwe.km2"></span> km² is too small to read on the country map.</p>
       <p>The publisher's description of the data: “<span data-v="future.chokwe.label"></span>”</p>
       <div class="cap">
-        <p><b>Map:</b> the same cells and the same classes as the step before, in the climate of <span data-v="future.chokwe.last"></span>.</p>
+        <p><b>Map:</b> river flood depth once in <span data-v="future.rp"></span> years in the climate of <span data-v="future.chokwe.last"></span>, pathway <span data-v="future.scenario"></span>, from <span data-v="future.source"></span>, on H3 cells of resolution <span data-v="future.chokwe.res"></span>: each hexagon is one cell, with one depth. <span data-colour="more">Darker</span> is deeper. The depths in the heading are those of the cell under the town.</p>
+        <p><b>Not the same map</b> as the 90 m map of the earlier chapters: another model, with one value for a cell. The two depths are not compared here.</p>
         <p><b>Not shown:</b> <span data-v="future.chokwe.none"></span> cells with no value in one of the two years.</p>
       </div>
-      <p><a data-href="future.trial">Every period, cell by cell, on the trial's page</a></p>
+      <p><a data-href="future.chokwe_link">Every period, cell by cell, for the whole country, in the Risk Explorer</a></p>
+    </div>
+  </article>
+  <article class="item" id="future-sea" data-if="future.sea" data-place="future-beira" data-layer="future-sea" data-rp="default">
+    <h2>On the coast, the same source has the flood from the sea at <span data-v="future.sea.d0"></span> m in <span data-v="future.sea.first"></span> and <span data-v="future.sea.d1"></span> m in <span data-v="future.sea.last"></span></h2>
+    <p class="lede">The sea flood that comes once in <span data-v="future.rp"></span> years, at the median of the <span data-v="future.sea.both"></span> coastal cells with a value in both years. It is deeper in <span data-v="future.sea.last"></span> in <b><span data-v="future.sea.deeper"></span></b> of them. The map shows the cells round Beira in the climate of <span data-v="future.sea.last"></span>.</p>
+    <ul class="key" id="future-sea-key"></ul>
+    <div class="more">
+      <p>The source has <span data-v="future.sea.cells"></span> coastal cells in Mozambique, most of them in <span data-v="future.sea.lead"></span>; <span data-v="future.sea.none"></span> have no value at some return period or year.</p>
+      <p>The sea's curve is flat: a small rise moves it a long way. In <span data-v="future.sea.shift_at_low"></span> of <span data-v="future.sea.shift_cells"></span> cells, the depth that comes once in <span data-v="future.rp"></span> years in <span data-v="future.sea.first"></span> comes back once in <span data-v="future.sea.shift_low"></span> years or more often in <span data-v="future.sea.last"></span>.</p>
+      <p>The publisher's description of the data: “<span data-v="future.sea.label"></span>”</p>
+      <div class="cap">
+        <p><b>Map:</b> sea flood depth once in <span data-v="future.rp"></span> years in the climate of <span data-v="future.sea.last"></span>, pathway <span data-v="future.scenario"></span>, from <span data-v="future.source"></span>, on H3 cells of about <span data-v="future.sea.km2"></span> km², in the Beira box of the chapter “The coast”.</p>
+        <p><b>Not the same maps</b> as in “The coast”: another source, with one depth for a cell. The two are not compared here.</p>
+      </div>
     </div>
   </article>
   <article class="item" id="future-4" data-place="country" data-layer="future-loss" data-rp="default">
@@ -384,7 +401,7 @@
       </div>
       <h3>What this cannot say yet</h3>
       <ul class="limits" id="future-limits"></ul>
-      <p><a data-href="future.explorer">The cells for the whole country, in the Explorer</a></p>
+      <p><a data-href="future.explorer">The cells for the whole country, in the Risk Explorer</a></p>
     </div>
   </article>
 </section>
@@ -416,7 +433,7 @@
       <ul class="tiles" id="crc-tiles"></ul>
       <p class="fine">The call as it ran, written by the page generator. With crc-sdk <span data-v="crc.sdk"></span> installed, it reads these maps for a box you choose.</p>
       <p class="crc-close">Built on Climate Risk Commons: <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk on GitHub ↗</a></p>
-      <a class="btn" href="../">Open the Explorer</a>
+      <a class="btn" href="../">Open the Risk Explorer</a>
     </div>
   </article>
   <article class="item" id="beat-credits" data-place="country" data-layer="project-extent" data-rp="default">

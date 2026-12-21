@@ -2,7 +2,8 @@
 
     uv run --extra flood python -m flood_lab.mozambique.forward_country
 
-Reads the three CRC Open variables of ``forward_trial.VARIABLES`` over the country's bounding box
+Reads the CRC Open variables of ``VARIABLES`` (river flood, the two rain variables of the trial,
+and coastal flood) over the country's bounding box
 (the ``country`` view of ``site/mozambique/data/layers.json``) through crc-sdk, into the cache
 ``data/cache/flood/mozambique/forward/country/`` (read again only when a file is missing), and
 writes ``site/mozambique/forward/data/country.json``, which the Explorer (``site/mozambique/``)
@@ -18,6 +19,18 @@ province the file gives the number of cells and the mean of the cells' values in
 mean over cells is not an area mean of anything on the ground, because the river flood cells
 exist only where CRC Open has a flood curve.
 
+How often today's level returns (``shift``). For each cell the curve of every period is also
+evaluated at the return periods of ``SHIFT_GRID``. "Today's level" is the cell's value at
+``page_forward.RETURN_PERIOD`` years in the first period of the release (the source has no
+historical baseline). For a later period, the return period at which that period's curve reaches
+today's level is read by linear interpolation of the level against the logarithm of the return
+period (where the curve is flat at that level, the return period of the flat part nearest to
+``page_forward.RETURN_PERIOD``). It is reported as a return period in years, ``SHIFT_LOW`` when
+it is that or less,
+``SHIFT_HIGH`` when today's level is above the period's level at ``SHIFT_HIGH`` years (rarer than
+the grid reaches), ``0`` when today's level is zero (a cell with no flood today has no level to
+follow), and null when a value is missing. Nothing is fitted or extrapolated.
+
 Licence: CRC Open is CC BY-NC 4.0 (attribution RiskThinking); boundaries OCHA COD-AB (CC BY-IGO).
 """
 
@@ -25,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -39,6 +53,22 @@ from flood_lab.sources import crc_forward as crc
 SITE = Path("site/mozambique")
 OUT = SITE / "forward" / "data" / "country.json"
 CACHE = ft.CACHE / "country"
+VARIABLES = (*ft.VARIABLES, "crc:cflood")
+SPECS: dict[str, dict[str, Any]] = {
+    **pf.VARIABLES,
+    "crc:cflood": {
+        "title": "Coastal flood depth",
+        "unit": "m",
+        "digits": 2,
+        "breaks": [0.25, 0.5, 1.0, 2.0],  # this study's choice [P]
+        "change_breaks": [0.1, 0.25, 0.5],
+        "more": "deeper",
+        "less": "shallower",
+    },
+}
+SHIFT_GRID = (2, 3, 5, 7, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500)
+SHIFT_LOW, SHIFT_HIGH = SHIFT_GRID[0], SHIFT_GRID[-1]
+SHIFT_BREAKS = [20, 30, 50, 100]  # classes of the return period today's level comes back at
 RING_DECIMALS = 4  # about 11 m; a resolution 7 cell edge is about 1.4 km
 
 
@@ -98,14 +128,97 @@ def cells_in_country(dataset: Any) -> tuple[dict[str, list[Any]], list[int], int
     return inside, [where[i] for i in keep], len(where) - len(keep)
 
 
+def shift_of(today: float | None, levels: list[float | None]) -> float | None:
+    """The return period at which a period's curve (``levels`` at ``SHIFT_GRID``) reaches today's
+    level; see the module's statement for the special values.
+
+    Where the curve is flat at today's level, the level is reached over a range of return
+    periods; the figure is then the one of that range nearest to ``page_forward.RETURN_PERIOD``,
+    so a curve that has not changed gives that return period and not an end of its flat part."""
+    import numpy as np
+
+    if today is None or any(v is None for v in levels) or not math.isfinite(today):
+        return None
+    if today <= 0:
+        return 0
+    lv = np.asarray(levels, dtype=float)
+    logs = np.log(SHIFT_GRID)
+
+    def between(j: int) -> float:  # lv[j] < today < lv[j + 1]
+        return float(
+            np.exp(logs[j] + (today - lv[j]) / (lv[j + 1] - lv[j]) * (logs[j + 1] - logs[j]))
+        )
+
+    reached = np.nonzero(lv >= today)[0]  # first return period whose level is at least today's
+    if reached.size == 0:
+        return SHIFT_HIGH
+    j = int(reached[0])
+    low = float(SHIFT_LOW) if j == 0 else float(SHIFT_GRID[j]) if lv[j] == today else between(j - 1)
+    within = np.nonzero(lv <= today)[0]  # last return period whose level is at most today's
+    if within.size == 0:
+        return SHIFT_LOW
+    k = int(within[-1])
+    high = (
+        float(SHIFT_HIGH)
+        if k == len(lv) - 1
+        else float(SHIFT_GRID[k])
+        if lv[k] == today
+        else between(k)
+    )
+    years = min(max(float(pf.RETURN_PERIOD), low), max(high, low))
+    if years <= SHIFT_LOW:
+        return SHIFT_LOW
+    if years >= SHIFT_HIGH:
+        return SHIFT_HIGH
+    return round(years, 1) if years < 10 else round(years)
+
+
+def shifts(table: pd.DataFrame, cells: list[str], starts: list[int]) -> list[list[float | None]]:
+    """``shift_of`` for every cell and every period of ``starts`` (the first is today)."""
+    wide = table.pivot_table(
+        index=["asset_id", "start"], columns="return_period", values="value", aggfunc="first"
+    ).reindex(columns=[float(t) for t in SHIFT_GRID])
+    curves = {
+        key: [None if pd.isna(v) else float(v) for v in row]
+        for key, row in zip(wide.index, wide.to_numpy(), strict=True)
+    }
+    at = SHIFT_GRID.index(pf.RETURN_PERIOD)
+    empty: list[float | None] = [None] * len(SHIFT_GRID)
+    out = []
+    for cell in cells:
+        today = curves.get((cell, starts[0]), empty)[at]
+        out.append([shift_of(today, curves.get((cell, s), empty)) for s in starts])
+    return out
+
+
+def shift_summary(shift: list[list[float | None]]) -> dict[str, Any]:
+    """Counts and percentiles of the last period's shift, over the cells that have one."""
+    import numpy as np
+
+    last = [row[-1] for row in shift]
+    known = np.array([v for v in last if v], dtype=float)
+    return {
+        "cells_with_a_shift": int(known.size),
+        "cells_dry_today": sum(1 for v in last if v == 0),
+        "cells_without_a_value": sum(1 for v in last if v is None),
+        "cells_more_often": int((known < pf.RETURN_PERIOD).sum()),
+        "cells_less_often": int((known > pf.RETURN_PERIOD).sum()),
+        "cells_at_the_low_end": int((known <= SHIFT_LOW).sum()),
+        "cells_at_the_high_end": int((known >= SHIFT_HIGH).sum()),
+        "median": round(float(np.median(known))) if known.size else None,
+        "p5": round(float(np.percentile(known, 5))) if known.size else None,
+        "p95": round(float(np.percentile(known, 95))) if known.size else None,
+    }
+
+
 def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
     import h3
 
-    spec = pf.VARIABLES[variable]
+    spec = SPECS[variable]
     names, _ = provinces()
     cells, where, outside = cells_in_country(dataset)
-    table = ft.levels(dataset, cells, rt, variable)
-    table = table[table["return_period"] == pf.RETURN_PERIOD]
+    curves = ft.levels(dataset, cells, rt, variable, SHIFT_GRID)
+    table = curves[curves["return_period"] == pf.RETURN_PERIOD]
     periods = table[["period", "start", "end"]].drop_duplicates().sort_values("start").reset_index()
     kept = pf.stops([int(s) for s in periods["start"]], [int(e) for e in periods["end"]])
     column = {periods["period"][i]: k for k, i in enumerate(kept)}
@@ -114,6 +227,7 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
     for cell, period, value in zip(table["asset_id"], table["period"], table["value"], strict=True):
         if period in column:
             values[row[cell]][column[period]] = pf.number(value, spec["digits"])
+    shift = shifts(curves, cells["asset_id"], [int(periods["start"][i]) for i in kept])
     present = [v for line in values for v in line if v is not None]
     bare = [c.split(":")[-1] for c in cells["asset_id"]]
     areas = [h3.cell_area(c, unit="km^2") for c in bare]
@@ -145,6 +259,10 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
         "periods_in_release": len(periods),
         "breaks": spec["breaks"] or pf.even_breaks(present),
         "change_breaks": spec["change_breaks"],
+        "shift_breaks": SHIFT_BREAKS,
+        "shift_low": SHIFT_LOW,
+        "shift_high": SHIFT_HIGH,
+        "shift_summary": shift_summary(shift),
         "provinces": [
             {
                 "name": names[p],
@@ -158,13 +276,14 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
             "province": where,
             "rings": [flat_ring(c) for c in cells["asset_id"]],
             "values": values,
+            "shift": shift,
         },
     }
 
 
 def build() -> dict[str, Any]:
     rt = crc.runtime(CACHE)
-    datasets = {v: open_or_read(v, rt) for v in ft.VARIABLES}
+    datasets = {v: open_or_read(v, rt) for v in VARIABLES}
     names, _ = provinces()
     return {
         "page": "mozambique-forward-country",

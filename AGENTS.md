@@ -214,7 +214,8 @@ none of them).
   H3 cells they are stored on, and a paired annual loss run on a placeholder book. Data from
   `python -m flood_lab.mozambique.page_forward` and `python -m flood_lab.risk.forward_loss` (both need the trial's
   cache `data/cache/flood/mozambique/forward/`, so neither is in `just regen`); crc-sdk calls in
-  `flood_lab/sources/crc_forward.py`; smoke test `tools/smoke-mozambique-forward.mjs`
+  `flood_lab/sources/crc_forward.py`. Since 21 Dec 2026 the page itself only forwards to the Risk Explorer, which
+  shows the trial (datasets "Future climate (trial)" and the Future tab); the data files stay here
   Whole country (same day, draft): `data/country.json` (`python -m flood_lab.mozambique.forward_country`) and
   `data/country_loss.json` (`python -m flood_lab.risk.forward_loss_country`, province by province because crc-sdk
   limits the work and memory of one loss run) hold the same quantities per H3 cell for the country. They are shown
@@ -226,6 +227,9 @@ none of them).
   `flood_lab.check_site`): a rain surface for the country (design guide 5b), the source's cells round Chókwè, and the
   provinces by the rise of the placeholder loss. After a change to the story, regenerate the report
   (`node tools/mozambique-report.mjs`)
+  The project is "Mozambique Floods" and its map page the "Risk Explorer" since 21 Dec 2026 (owner). `country.json`
+  also holds coastal flood (`crc:cflood`) and, per cell and period, the return period at which the first period's
+  100-year level returns (`shift`; statement in `forward_country`)
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,

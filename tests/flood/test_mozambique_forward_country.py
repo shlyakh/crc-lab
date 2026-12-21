@@ -50,6 +50,24 @@ def test_one_cell_over_the_limit_is_an_error(monkeypatch: pytest.MonkeyPatch) ->
         flc.pieces(None, {"asset_id": ["a"], "latitude": [-12.0]}, None)
 
 
+def test_shift_of_reads_the_return_period_of_todays_level() -> None:
+    grid = [float(t) for t in fc.SHIFT_GRID]
+    at = fc.SHIFT_GRID.index(100)
+    same = [float(k) for k in range(len(grid))]  # a curve that rises by one unit per grid step
+    assert fc.shift_of(same[at], same) == 100
+    assert fc.shift_of(same[at], [v + 2 for v in same]) == fc.SHIFT_GRID[at - 2]  # comes more often
+    assert fc.shift_of(same[at], [v - 20 for v in same]) == fc.SHIFT_HIGH  # rarer than the grid
+    assert fc.shift_of(same[at], [v + 20 for v in same]) == fc.SHIFT_LOW
+    assert fc.shift_of(0.0, same) == 0  # no flood today: nothing to follow
+    assert fc.shift_of(None, same) is None and fc.shift_of(1.0, [None, *same[1:]]) is None
+    # a flat curve at today's level has not changed: the figure stays at 100
+    assert fc.shift_of(3.0, [3.0] * len(grid)) == 100
+    assert fc.shift_of(3.0, [1.0, 2.0, 3.0, 3.0, 3.0, *[4.0] * (len(grid) - 5)]) == fc.SHIFT_GRID[4]
+    # between two grid points the return period is interpolated on its logarithm
+    half = fc.shift_of(10.5, [v for v in same])
+    assert fc.SHIFT_GRID[10] < half < fc.SHIFT_GRID[11]
+
+
 @pytest.fixture(scope="module")
 def country() -> dict:
     return json.loads((ROOT / fc.OUT).read_text())
@@ -71,6 +89,18 @@ def test_committed_cells_are_whole(country: dict) -> None:
         assert all(len(row) == len(v["periods"]) for row in cells["values"])
         assert set(cells["province"]) <= set(range(len(country["province_names"])))
         assert sum(p["cells"] for p in v["provinces"]) == n
+        # how often the first period's level returns: one figure per value, 100 in the first period
+        shift = cells["shift"]
+        assert len(shift) == n and all(len(row) == len(v["periods"]) for row in shift)
+        assert {row[0] for row in shift} <= {None, 0, country["return_period"]}
+        assert all(
+            x is None or x == 0 or v["shift_low"] <= x <= v["shift_high"]
+            for row in shift
+            for x in row
+        )
+        q = v["shift_summary"]
+        assert q["cells_with_a_shift"] + q["cells_dry_today"] + q["cells_without_a_value"] == n
+    assert [v["id"] for v in country["variables"]] == list(fc.VARIABLES)
     river, rain = country["variables"][0], country["variables"][1]
     assert river["resolution"] > rain["resolution"]
 

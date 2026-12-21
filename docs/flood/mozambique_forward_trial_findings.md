@@ -84,6 +84,19 @@ Country, average year by climate: 2025 7.77%, 2030 7.72%, 2040 8.32%, 2050 9.31%
 
 ![The Explorer with CRC Open's river flood cells](figures/forward-trial/explorer-cells.png)
 
+## 5b. How often today's level returns, and coastal flood
+
+For each cell, the level that comes once in 100 years in the source's first period is looked up on the curve of the last period; the return period it has there is the figure (read at a grid of return periods from 2 to 500 years and interpolated, nothing extrapolated). The source has no historical baseline, so its first period stands for today.
+
+| Variable | Periods | Cells with a figure | Median, years | 5th to 95th percentile | More often | Less often | No flood today | No value |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `crc:rflood` | 2025 → 2100 | 15,698 | 15 | 3 to 84 | 15,092 | 599 | 1,637 | 278 |
+| `crc:rx1day` | 2021 to 2030 → 2081 to 2090 | 2,673 | 41 | 22 to 105 | 2,517 | 152 | 0 | 0 |
+| `crc:rx5day` | 2021 to 2030 → 2081 to 2090 | 2,673 | 40 | 23 to 123 | 2,431 | 234 | 0 | 0 |
+| `crc:cflood` | 2025 → 2100 | 899 | 2 | 2 to 24 | 899 | 0 | 0 | 651 |
+
+`crc:cflood` (coastal flood depth) is in the same release: 1,550 cells of H3 resolution 7 have their centre inside a province, and 656 of them have no value at some return period or year. CRC Open describes it as: "Coastal flood depth; depth capped at zero before fitting and on evaluation. Curves connect WRI return-period depths across models, so their quantiles are annual return levels. Scenario-compatible SSP585-labelled curves; not independently fitted SSP585 projections." In 802 of the 899 cells with a figure, today's level returns once in 2 years or more often in 2100: the coastal curves are flat, so a small rise moves them a long way. It is in the Risk Explorer as a dataset and in the story as one step; it has not been compared with the present-day coastal maps of stage M15a, and no loss was run on it.
+
 ## 6. What this means for M14 (the lab's reading, for the owner to decide)
 
 - CRC Open does give a change in river flood at Chókwè, and crc-sdk turns it into a paired loss change in seconds. As a demonstration of the framework it works end to end.
@@ -100,3 +113,5 @@ Country, average year by climate: 2025 7.77%, 2030 7.72%, 2040 8.32%, 2050 9.31%
 6. **Probability 1.** Some river flood curves return infinity at non-exceedance probability 1, so `LossRun` needs a `TailCompletion`; with one, some cells are refused with "completion cannot replace an already supplied endpoint". What is the intended recipe for CRC Open flood curves?
 7. **The limits of a loss run** ("estimated simulation work … exceeds work_limit=10000000000"; "estimated simulation memory … exceeds memory_limit=536870912"). The work depends on how the buildings sit, not only on how many there are. How are they estimated, can they be raised, and what is the intended way to run a country so that once-in-N-years losses are available for all of it?
 8. **`crc:cflood`** is listed for this inland box. What is it here?
+9. **Coastal flood (`crc:cflood`).** The same wording as for river flood ("not independently fitted"). Which sea-level rise and which years are behind the curve of each listed year, and why do so many coastal cells have no value at common return periods?
+10. **Return period of today's level.** We read how often the first period's 100-year level returns in a later period from your curves. Is that a use you would support for `rflood` and `cflood`, given how the curves are made?

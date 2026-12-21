@@ -70,6 +70,27 @@ def test_rain_image_is_in_token_colours_and_cut_to_the_country(data: dict) -> No
     assert 0.2 < (index > 0).mean() < 0.6
 
 
+def test_return_period_and_sea_blocks_repeat_the_country_file(data: dict) -> None:
+    country = json.loads((ROOT / sf.DATA / "country.json").read_text())
+    rain = next(x for x in country["variables"] if x["id"] == sf.RAIN)
+    river = next(x for x in country["variables"] if x["id"] == sf.FLOOD)
+    sea = next(x for x in country["variables"] if x["id"] == sf.SEA)
+    shift = data["rain"]["shift"]
+    assert shift["median"] == rain["shift_summary"]["median"]
+    assert shift["cells_more_often"] == rain["shift_summary"]["cells_more_often"]
+    assert len(shift["classes"]) == len(rain["shift_breaks"]) + 1 == len(sf.SHIFT_TOKENS)
+    assert sum(shift["share_of_land_by_class"]) == pytest.approx(1, abs=1e-3)
+    assert (ROOT / sf.DATA / shift["image"]["file"]).is_file()
+    town = data["chokwe"]["town_cell"]
+    at = river["cells"]["ids"].index(town)
+    assert data["chokwe"]["shift"]["town"] == river["cells"]["shift"][at][-1]
+    assert data["chokwe"]["country_cells"] == river["cell_count"]
+    assert data["sea"]["cells"] == sea["cell_count"]
+    assert data["sea"]["publisher_label"] == sea["label"]
+    assert data["sea"]["classes_are_placeholders"] is True
+    assert 0 < data["sea"]["box_cells"] == len(data["sea"]["cells_geojson"]["features"])
+
+
 def test_chokwe_and_loss_repeat_the_trial_files(data: dict) -> None:
     forward = json.loads((ROOT / sf.DATA / "forward.json").read_text())
     loss = json.loads((ROOT / sf.DATA / "loss.json").read_text())

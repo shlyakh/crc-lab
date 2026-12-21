@@ -132,12 +132,17 @@
     const R = F.rain, K = F.chokwe, Lo = F.loss, p1 = (x) => `${x.toFixed(1)}%`, top = Lo.provinces[0], wet = R.provinces[0];
     return {
       scenario: F.scenario, rp: String(F.return_period), source: F.source.title, provider: F.source.provider, release: F.source.release, licence: F.source.licence,
-      explorer: F.explorer, trial: F.trial_page,
+      explorer: F.explorer, chokwe_link: F.explorer_chokwe,
       rain: { first: R.first, last: R.last, cells: int(R.cells), higher: int(R.cells_higher), lower: int(R.cells_lower), share: pct(R.cells_higher / R.cells),
         change: String(Math.round(R.median_change)), change_pct: p1(R.median_change_pct), rise: String(Math.round(R.largest_rise)), fall: String(Math.round(-R.largest_fall)),
-        res: String(R.resolution), km2: int(Math.round(R.cell_km2)), how: R.how, reference: R.reference, wettest: wet.name, wettest_change: String(Math.round(wet.change)) },
+        res: String(R.resolution), km2: int(Math.round(R.cell_km2)), how: R.how, reference: R.reference, wettest: wet.name, wettest_change: String(Math.round(wet.change)),
+        shift: String(R.shift.median), shift_low: String(R.shift.p5), shift_high: String(R.shift.p95), shift_more: int(R.shift.cells_more_often), shift_less: int(R.shift.cells_less_often), shift_how: R.shift.how, shift_reference: R.shift.reference },
       chokwe: { first: K.first, last: K.last, d0: K.town_depth_first.toFixed(1), d1: K.town_depth_last.toFixed(1), cells: int(K.cells), wet0: int(K.cells_wet_first), wet1: int(K.cells_wet_last),
-        deeper: int(K.cells_deeper), shallower: int(K.cells_shallower), none: int(K.cells_without_a_value), res: String(K.resolution), km2: String(Math.round(K.cell_km2)), label: K.publisher_label, town: K.town.name },
+        deeper: int(K.cells_deeper), shallower: int(K.cells_shallower), none: int(K.cells_without_a_value), res: String(K.resolution), km2: String(Math.round(K.cell_km2)), label: K.publisher_label, town: K.town.name,
+        country_cells: int(K.country_cells), shift: K.shift.town == null ? "" : K.shift.town <= K.shift.low ? `${K.shift.low} years or less` : `${Math.round(K.shift.town)} years`, shift_cells: int(K.shift.cells), shift_more: int(K.shift.cells_more_often) },
+      sea: F.sea ? { first: F.sea.first, last: F.sea.last, d0: F.sea.median_first.toFixed(1), d1: F.sea.median_last.toFixed(1), cells: int(F.sea.cells), both: int(F.sea.cells_with_both_years), none: int(F.sea.cells_without_a_value),
+        deeper: int(F.sea.cells_deeper), shallower: int(F.sea.cells_shallower), km2: String(Math.round(F.sea.cell_km2)), label: F.sea.publisher_label, box_cells: int(F.sea.box_cells), lead: F.sea.provinces.slice(0, 2).map((p) => p.name).join(" and "),
+        shift_low: String(F.sea.shift.low), shift_at_low: int(F.sea.shift.cells_at_the_low_end), shift_cells: int(F.sea.shift.cells) } : null,
       loss: { y0: String(Lo.first_year), y1: String(Lo.last_year), first: p1(Lo.country.first), last: p1(Lo.country.last), change: signed(Lo.country.change), buildings: int(Lo.country.buildings),
         left_out: int(Lo.country.cells_left_out), runs: String(Lo.country.runs), value: `${Lo.currency} ${int(Lo.value_each)}`, damage: Lo.damage, trials: int(Lo.trials), terms: Lo.terms,
         top: top.name, top_first: p1(top.first), top_last: p1(top.last), top_change: signed(top.change),
@@ -315,7 +320,9 @@
     const R = F.rain, K = F.chokwe, Lo = F.loss, sws = (cls) => cls.map((c) => sw(c.token)).join("");
     const depth = [sws(K.classes), `River flood depth: ${esc(K.classes[0].label)} to ${esc(K.classes[K.classes.length - 1].label)}`];
     key("future1-key", [[sws(R.classes), `Change in the wettest day: ${esc(R.classes[0].label)} to ${esc(R.classes[R.classes.length - 1].label)}`]]);
-    key("future2-key", [depth]); key("future3-key", [depth]);
+    key("future3-key", [depth]);
+    key("future1b-key", [[sws(R.shift.classes), `Today's wettest day in ${F.return_period} years comes back: ${esc(R.shift.classes[0].label)} to ${esc(R.shift.classes[R.shift.classes.length - 1].label)}`]]);
+    if (F.sea) key("future-sea-key", [[sws(F.sea.classes), `Coastal flood depth: ${esc(F.sea.classes[0].label)} to ${esc(F.sea.classes[F.sea.classes.length - 1].label)} ${P_}`]]);
     key("future4-key", [[sws(Lo.classes), `Rise of the average year's loss: ${esc(Lo.classes[0].label)} to ${esc(Lo.classes[Lo.classes.length - 1].label)} ${P_}`]]);
     if ($("future-rain-table")) $("future-rain-table").innerHTML = table(["Province", `${esc(R.first)}, mm`, `${esc(R.last)}, mm`, "Change, mm"],
       R.provinces.map((p) => [esc(p.name), p.first.toFixed(0), p.last.toFixed(0), signed(p.change, 0)]));

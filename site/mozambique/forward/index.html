@@ -3,102 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chókwè: the 100-year flood under a warming climate (draft)</title>
-<meta name="description" content="Draft. How the river flood depth and the heaviest rain that come once in 100 years change at Chókwè, Mozambique, from 2025 to 2100 in CRC Open (SSP5-8.5), drawn on the H3 cells the data is stored on.">
+<title>Future climate (trial): now in the Risk Explorer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../shared/tokens.css">
-<link rel="stylesheet" href="forward.css">
-<link rel="stylesheet" href="../../shared/site-header.css">
+<!-- The forward trial's page for the Chókwè area (20 Dec 2026) was folded into the Risk Explorer on 21 Dec 2026
+     (owner). This address forwards there: the Chókwè area, river flood depth in the climate of 2100, the Future tab.
+     The data files of the trial stay in data/ and are read by the Risk Explorer and the story. -->
+<meta http-equiv="refresh" content="0; url=../#rp=100&amp;on=water,provlines,chokwe90,fc-rflood&amp;tab=future&amp;fy=2100&amp;map=8.20/-24.6000/33.0000">
+<script>location.replace("../#rp=100&on=water,provlines,chokwe90,fc-rflood&tab=future&fy=2100&map=8.20/-24.6000/33.0000");</script>
 </head>
 <body>
-<!-- Every number on this page comes from data/forward.json (python -m flood_lab.mozambique.page_forward, from CRC Open
-     and the JRC flood maps read through crc-sdk) or from data/loss.json (python -m flood_lab.risk.forward_loss, crc-sdk's
-     LossRun on a placeholder book); none is typed here. The page computes only: the difference between a
-     period and the first period, the colour class of a value from the breaks in the file, and the chart's geometry.
-     Part of the forward trial (docs/flood/mozambique_forward_crcopen_cdt_plan.md). -->
-<header class="top" data-project="mozambique">
-  <div class="top-right"><span class="draft-badge">Draft</span></div>
-</header>
-<script src="../../shared/site-header.js"></script>
-<p class="draft-note" id="disclaimer">Loading…</p>
-
-<main>
-  <div class="mapwrap">
-    <div id="map" role="region" aria-label="Map of the Chókwè area with one coloured hexagon per data cell for the period chosen in the panel"></div>
-    <p class="chip" id="chip" aria-live="polite"></p>
-    <div class="tip" id="tip" hidden></div>
-    <details class="maplegend" id="maplegend" open>
-      <summary>Legend</summary>
-      <div class="legend" id="legend"></div>
-    </details>
-  </div>
-
-  <aside class="cellcard" aria-label="The chosen cell: its value in this period and over time">
-    <h2 class="lab">The chosen cell</h2>
-    <div class="figure" id="figure"></div>
-    <div class="chart" id="chart"></div>
-    <p class="fine" id="chart-read"></p>
-    <details class="values"><summary>Read the chart values</summary><div id="chart-table"></div></details>
-  </aside>
-
-  <aside class="pane" aria-label="The question, the period and the chosen cell">
-    <h1 id="title">How does the once-in-100-years flood at Chókwè change as the climate warms?</h1>
-    <p class="lede" id="lede">Loading…</p>
-
-    <div class="sec">
-      <h2 class="lab" id="show-label">Show</h2>
-      <div class="choice" id="show" role="radiogroup" aria-labelledby="show-label"></div>
-      <div class="choice two" id="mode" role="radiogroup" aria-label="Colour the cells by"></div>
-    </div>
-
-    <div class="sec" id="period-sec">
-      <h2 class="lab" id="period-label">Period</h2>
-      <div class="period">
-        <button type="button" class="play" id="play" aria-label="Play through the periods">▶</button>
-        <span class="now" id="period-now"></span>
-      </div>
-      <input type="range" id="period" min="0" max="1" step="1" value="0" aria-labelledby="period-label">
-      <div class="ticks" id="ticks" aria-hidden="true"></div>
-      <label class="check"><input type="checkbox" id="all-periods"> <span id="all-periods-text">Stop at every period</span></label>
-    </div>
-
-    <div class="sec">
-      <h2 class="lab">How fine the data is</h2>
-      <p class="place" id="resolution"></p>
-      <label class="check"><input type="checkbox" id="outlines" checked> Outline every cell</label>
-      <label class="check" id="jrc-image-row"><input type="checkbox" id="jrc-image"> <span id="jrc-image-text">Show the JRC map underneath</span></label>
-    </div>
-    <p class="fine"><a href="../#rp=100&amp;on=water,provlines,fc-rflood&amp;fy=2100">The same projections for the whole country, in the Explorer →</a></p>
-    <p class="fine" id="loss-link" hidden><a href="#loss">What the change would cost: a paired loss run ↓</a></p>
-  </aside>
-</main>
-
-<div class="below">
-  <section class="notes" id="loss" aria-labelledby="loss-title" hidden>
-    <h2 id="loss-title">What the change would cost: a paired loss run</h2>
-    <p class="say" id="loss-say"></p>
-    <ul class="tiles" id="loss-tiles"></ul>
-    <div class="chart wide" id="loss-chart"></div>
-    <p class="fine" id="loss-read"></p>
-    <details class="values"><summary>Read the chart values</summary><div id="loss-table"></div></details>
-    <h3>Read these figures with</h3>
-    <ul class="limits" id="loss-limits"></ul>
-    <details class="card" id="loss-how">
-      <summary>How this was run</summary>
-      <div id="loss-how-body"></div>
-    </details>
-  </section>
-  <section class="notes" aria-labelledby="limits-title">
-    <h2 id="limits-title">Read this map with</h2>
-    <ul class="limits" id="limits"></ul>
-  </section>
-  <section class="notes" aria-labelledby="sources-title">
-    <h2 id="sources-title">Sources</h2>
-    <ul class="sources" id="sources"></ul>
-    <p class="foot" id="foot"></p>
-  </section>
-</div>
-<script src="forward.js"></script>
+<p>The future climate trial is now part of the <a href="../#rp=100&amp;on=water,provlines,chokwe90,fc-rflood&amp;tab=future&amp;fy=2100&amp;map=8.20/-24.6000/33.0000">Risk Explorer</a>.</p>
 </body>
 </html>

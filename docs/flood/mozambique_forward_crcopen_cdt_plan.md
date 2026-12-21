@@ -205,6 +205,24 @@ components.
   the Explorer.
 - Without `story_future.json` the story drops the chapter. The report is regenerated from the story.
 
+## Risk Explorer, the return period of today's level, coastal flood (owner, 21 Dec 2026)
+
+Decisions: the project is "Mozambique Floods" and its map page "Risk Explorer"; the trial's own page forwards to the
+Risk Explorer; all four parts are built on the story's branch.
+
+- **Folded in.** `site/mozambique/forward/index.html` only forwards (its page code and smoke test are removed; the
+  data files stay). The Risk Explorer's Analysis panel has a Future tab: the return periods below, the loss on the
+  placeholder book by year and province, the Chókwè figures, the limits.
+- **How often today's 1 in 100 returns.** `forward_country` evaluates every curve at `SHIFT_GRID` and writes, per
+  cell and period, the return period at which the period's curve reaches the first period's 100-year level
+  (`shift`; statement in the module). In the Risk Explorer it is a third "Colour by" choice and a column of the Here
+  tab; in the story it is a step with the rain as a country surface, and a sentence of the Chókwè step.
+- **Coastal flood.** `crc:cflood` is a fourth variable of `forward_country` (classes are this study's choice [P]):
+  a dataset of the Risk Explorer, one step of the story (the cells of the Beira box in the last year), a paragraph
+  and two questions in the findings note. Not done: a comparison with the M15a present-day maps, a loss run on
+  coastal depth, CDT Express.
+- The story's chapter keeps to five steps (the story's rule): the two Chókwè steps became one.
+
 ## Part B: after the demo (each needs the owner's go)
 
 - **B1 (draft's stage 3), paired loss change with `LossRun`**, only where a variable changes between windows. The test

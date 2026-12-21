@@ -107,12 +107,18 @@ def cell_centres(dataset: Any) -> dict[str, list[Any]]:
     }
 
 
-def levels(dataset: Any, assets: dict[str, list[Any]], rt: Any, variable: str) -> pd.DataFrame:
+def levels(
+    dataset: Any,
+    assets: dict[str, list[Any]],
+    rt: Any,
+    variable: str,
+    return_periods: tuple[int, ...] = RETURN_PERIODS,
+) -> pd.DataFrame:
     """Return levels at the assets for every period (crc_open_hazards.ipynb, "Evaluate the curves").
 
     Long format: variable, asset_id, cell, period, start, end, return_period, value, failure.
     """
-    evaluation = crc.evaluate(dataset, assets, list(RETURN_PERIODS), rt)
+    evaluation = crc.evaluate(dataset, assets, list(return_periods), rt)
     table = evaluation.table.to_pandas()
     periods = periods_of(dataset)
     out = pd.DataFrame(
