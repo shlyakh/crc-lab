@@ -140,6 +140,7 @@
   const S = M.story, SAT = M.satellite;
   const C = T.C, K = T.coast;
   const F = T.F, FV = T.future;
+  const D = T.D, DV = T.decades; // the chapter "By decade"
   const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: SAT.period, coastcmp: K ? Number(K.sr.rp) : L.default_period };
   const rpOf = (which) => RP[which] ?? Number(which);
   const layer = (id) => L.layers.find((l) => l.id === id);
@@ -148,7 +149,8 @@
   const HOT = S.hotspots.places;
   const SHOWN = S.events.filter((e) => e.state === "shown"), E26 = SHOWN[SHOWN.length - 1];
   const PV = S.provinces, CROP = S.cropland;
-  const state = { rp: RP.default, place: "country", layer: null, province: null, chapter: -1, item: null, visible: [] };
+  const state = { rp: RP.default, place: "country", layer: null, province: null, chapter: -1, item: null, visible: [],
+    frp: D && FV ? Number(FV.rp) : null, fk: 0 }; // "By decade": the return period and the index of the climate, for its two steps
 
   // ---------- people per return period ----------
   function bars() {
@@ -160,6 +162,70 @@
     }).join("");
   }
   $("bars").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; state.rp = Number(b.dataset.rp); bars(); paint(); $("bars").querySelector(`[data-rp="${state.rp}"]`).focus(); };
+
+  // ---------- the future by decade: one return period and one climate, picked in either step of "By decade" ----------
+  // the cells that join the footprint take a colour by when: two climates to a colour, lighter the earlier
+  const JOIN = MozStoryText.DECADE_JOIN_TOKENS, joinToken = (k) => JOIN[Math.min(JOIN.length - 1, Math.floor((k - 1) / 2))];
+  const decadeRow = () => D.by_return_period.find((r) => r.return_period === state.frp);
+  function decadePick() {
+    const n = D.periods.length - 1;
+    for (const el of document.querySelectorAll("[data-fpick]")) el.innerHTML = `<p class="pick-name" id="${el.dataset.fpick}-rps">A flood that comes once in … years</p>
+      <div class="rps" role="group" aria-labelledby="${el.dataset.fpick}-rps">${D.return_periods.map((rp) => `<button type="button" data-frp="${rp}" aria-pressed="false">${rp}</button>`).join("")}</div>
+      <label class="yr"><span>In the climate of <b data-fy></b></span><input type="range" min="0" max="${n}" step="1" value="0" aria-label="Climate: ${esc(D.periods[0].label)} to ${esc(D.periods[n].label)}, ${D.periods.length} stops"></label>
+      <div class="yr-ends" aria-hidden="true"><span>${esc(D.periods[0].label)}</span><span>${esc(D.periods[n].label)}</span></div>
+      <p class="read" aria-live="polite" data-fread></p>`;
+  }
+  function decadeShow() {
+    if (!D) return;
+    const r = decadeRow(), k = state.fk, p = D.periods, m = D.footprint_m;
+    const read = { depth: `Once in ${r.return_period} years, climate of ${p[k].label}: <b>${int(r.km2_deep[k])} km²</b> of cells at ${m} m or deeper${k ? `; ${int(r.km2_deep[0])} km² in ${esc(p[0].label)}` : ""}.`,
+      joins: `Once in ${r.return_period} years: ${int(r.cells_deep[0])} cells at ${m} m or deeper in ${esc(p[0].label)}. ${k ? `<b>${int(r.joined_by_period[k])}</b> more have joined by ${esc(p[k].label)}.` : "Move the year to see where it spreads."}` };
+    for (const el of document.querySelectorAll("[data-fpick]")) {
+      for (const b of el.querySelectorAll("[data-frp]")) b.setAttribute("aria-pressed", String(Number(b.dataset.frp) === state.frp));
+      const input = el.querySelector("input"); if (Number(input.value) !== k) input.value = String(k);
+      input.setAttribute("aria-valuetext", p[k].label);
+      el.querySelector("[data-fy]").textContent = p[k].label;
+      el.querySelector("[data-fread]").innerHTML = read[el.dataset.fpick] || "";
+    }
+    decadeChart(); decadePaint();
+  }
+  // the chart of "By decade": the area of the cells at the footprint's depth, by climate, a line for each return period;
+  // the chosen one is drawn strong, with its first value as a dashed line across
+  function decadeChart() {
+    const el = $("decades-chart"); if (!el) return;
+    const W = 312, H = 200, Lm = 30, Rm = 34, Tm = 10, Bm = 22, n = D.periods.length, rows = D.by_return_period, sel = decadeRow();
+    const top = Math.ceil(Math.max(...rows.map((r) => Math.max(...r.km2_deep))) / 20000) * 20000;
+    const x = (j) => Lm + ((W - Lm - Rm) * j) / (n - 1), y = (v) => Tm + (H - Tm - Bm) * (1 - v / top), f = (z) => z.toFixed(1);
+    const ticks = []; for (let t = 0; t <= top; t += 20000) ticks.push(t);
+    // the names at the line ends keep clear of each other
+    const ends = rows.map((r) => ({ rp: r.return_period, y: y(r.km2_deep[n - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 10);
+    const line = (r) => `<polyline class="${r === sel ? "on" : ""}" points="${r.km2_deep.map((v, j) => `${f(x(j))},${f(y(v))}`).join(" ")}"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Area of the cells at ${D.footprint_m} m or deeper by climate, for each return period; once in ${sel.return_period} years: ${int(sel.km2_deep[0])} km² in ${esc(D.periods[0].label)}, ${int(sel.km2_deep[n - 1])} km² in ${esc(D.periods[n - 1].label)}">
+      ${ticks.map((t) => `<line class="grid" x1="${Lm}" x2="${W - Rm}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tick" x="${Lm - 5}" y="${f(y(t) + 3.5)}" text-anchor="end">${t / 1000}</text>`).join("")}
+      <line class="at" x1="${f(x(state.fk))}" x2="${f(x(state.fk))}" y1="${Tm}" y2="${H - Bm}"/>
+      ${rows.filter((r) => r !== sel).map(line).join("")}
+      <line class="ref" x1="${Lm}" x2="${W - Rm}" y1="${f(y(sel.km2_deep[0]))}" y2="${f(y(sel.km2_deep[0]))}"/>
+      ${line(sel)}${sel.km2_deep.map((v, j) => `<circle cx="${f(x(j))}" cy="${f(y(v))}" r="${j === state.fk ? 4 : 2.5}"><title>Once in ${sel.return_period} years, ${esc(D.periods[j].label)}: ${int(v)} km²</title></circle>`).join("")}
+      ${ends.map((e) => `<text class="end${e.rp === sel.return_period ? " on" : ""}" x="${W - Rm + 6}" y="${f(e.y + 3.5)}">${e.rp}</text>`).join("")}
+      <text class="tick" x="${Lm}" y="${H - 6}">${esc(D.periods[0].label)}</text><text class="tick" x="${W - Rm}" y="${H - 6}" text-anchor="end">${esc(D.periods[n - 1].label)}</text>
+    </svg>`;
+  }
+  // the two layers of "By decade" read one character of each cell's text: its depth class for the return period and the
+  // climate, and how it stands to the footprint for the return period (forward_country.decades)
+  let decadeReady = Promise.resolve();
+  function decadePaint() {
+    if (!map || !map.getLayer("decade-depth")) return;
+    const m = D.periods.length, r = D.return_periods.indexOf(state.frp), i = r * m + state.fk, none = "rgba(0,0,0,0)";
+    map.setPaintProperty("decade-depth", "fill-color", ["match", ["slice", ["get", "c"], i, i + 1], ...F.chokwe.classes.flatMap((c) => [String(c.index), css(c.token)]), none]);
+    const joins = []; for (let k = 1; k < m; k++) joins.push(String(k), k <= state.fk ? css(joinToken(k)) : none);
+    map.setPaintProperty("decade-joins", "fill-color", ["match", ["slice", ["get", "j"], r, r + 1], ["a", "x"], css("--c1"), ...joins, none]);
+  }
+  if (D) {
+    decadePick();
+    $("steps").addEventListener("click", (e) => { const b = e.target.closest("[data-frp]"); if (!b) return; state.frp = Number(b.dataset.frp); decadeShow(); paint(); });
+    $("steps").addEventListener("input", (e) => { if (!e.target.closest("[data-fpick]")) return; state.fk = Number(e.target.value); decadeShow(); paint(); });
+  }
 
   // ---------- provinces ----------
   function provinceBars() {
@@ -510,6 +576,14 @@
         paint: { "fill-color": ["match", ["get", k], ...F.chokwe.classes.flatMap((c) => [c.index, css(c.token)]), "rgba(0,0,0,0)"], "fill-opacity": 0, "fill-outline-color": css("--border-province") } }, "fill", 0.85, before);
       const rise = ["match", ["get", "name"], ...F.loss.provinces.flatMap((r) => [r.name, css(F.loss.classes[r.class].token)]), "rgba(0,0,0,0)"];
       add({ id: "future-loss-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], paint: { "fill-color": rise, "fill-opacity": 0 } }, "fill", 1, before);
+      // "By decade": every cell of the source, loaded while the reader is in the earlier chapters; the story does not wait for it
+      if (D) decadeReady = fetch(FUTURE + "decades_cells.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("decades_cells.json")))).then((Z) => {
+        const features = Z.ids.map((id, i) => { const r = Z.rings[i], ring = []; for (let j = 0; j < r.length; j += 2) ring.push([r[j], r[j + 1]]); ring.push(ring[0]);
+          return { type: "Feature", properties: { c: Z.classes[i], j: Z.joins[i] }, geometry: { type: "Polygon", coordinates: [ring] } }; });
+        map.addSource("decade-cells", { type: "geojson", tolerance: 0, data: { type: "FeatureCollection", features } });
+        for (const id of ["decade-depth", "decade-joins"]) add({ id, type: "fill", source: "decade-cells", paint: { "fill-color": "rgba(0,0,0,0)", "fill-opacity": 0 } }, "fill", 0.92, before);
+        decadePaint(); paint();
+      }).catch(() => { $("stage-msg").textContent = "The cells of this chapter did not load."; });
     }
     const fill = ["match", ["get", "name"]];
     for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class]));
@@ -599,6 +673,8 @@
     "future-sea": () => ["future-sea-cells"],
     "future-flood-last": () => ["future-cells-last"],
     "future-loss": () => ["future-loss-fill"],
+    "decade-depth": () => ["decade-depth"],
+    "decade-joins": () => ["decade-joins"],
   };
   // the key's head: what the map shows (its title) and when and where; it is also the title of the report's figure
   const once = () => `once in ${state.rp} years`;
@@ -626,6 +702,8 @@
     "future-rain": () => ["Change in the wettest day", `once in ${FV.rp} years`, `${FV.rain.last} against ${FV.rain.first}`, FV.scenario],
     "future-flood-last": () => ["River flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.chokwe.last}`, FV.scenario, where()],
     "future-loss": () => ["Rise of the average year's loss", "placeholder book", `${FV.loss.y1} against ${FV.loss.y0}`, FV.scenario],
+    "decade-depth": () => ["River flood depth, future climate", `once in ${state.frp} years`, `climate of ${D.periods[state.fk].label}`, FV.scenario],
+    "decade-joins": () => [`Where ${D.footprint_m} m of water spreads`, `once in ${state.frp} years`, state.fk ? `${D.periods[0].label} to ${D.periods[state.fk].label}` : `climate of ${D.periods[0].label}`, FV.scenario],
   };
   // the key's rows, from the same legends (and the same tokens) the images and layers are drawn in; the data first, as
   // the cover's key shows only the first row
@@ -665,6 +743,8 @@
     "future-sea": () => ramp(F.sea.classes.map((c) => c.token), esc(F.sea.classes[0].label), `${esc(F.sea.classes[F.sea.classes.length - 1].label)}${P_SEA}`, `Coastal flood depth in each cell of about ${FV.sea.km2} km²`),
     "future-rain": () => ramp(F.rain.classes.map((c) => c.token), esc(F.rain.classes[0].label), esc(F.rain.classes[F.rain.classes.length - 1].label), `Rain on the wettest day; ${F.rain.reference}`),
     "future-flood-last": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
+    "decade-depth": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
+    "decade-joins": () => row(sw("--c1"), `${D.footprint_m} m or deeper in ${esc(D.periods[0].label)}`) + ramp(JOIN, `by ${esc(D.periods[Math.min(2, D.periods.length - 1)].label)}`, `by ${esc(D.periods[D.periods.length - 1].label)}`, `Reaches ${D.footprint_m} m later`),
     "future-loss": () => ramp(F.loss.classes.map((c) => c.token), esc(F.loss.classes[0].label), `${esc(F.loss.classes[F.loss.classes.length - 1].label)}${P_SEA.replace("these depth classes are", "these classes are")}`, "Rise in points of insured value, by province"),
   };
   // the cover is alive: it shows the country maps of the story in turn, each melting slowly into the next; those of
@@ -764,6 +844,7 @@
     state.layer = item.dataset.layer || null;
     state.place = item.dataset.place || "country";
     state.province = null;
+    if (D && item.dataset.decade) { state.fk = item.dataset.decade === "last" ? D.periods.length - 1 : 0; decadeShow(); }
     hideTip(); bars(); provinceBars(); paint(); fitSheet();
     if (moved || narrow() || o.jump) moveTo(state.place, !o.jump && started());
   }
@@ -875,6 +956,8 @@
       else if (id === "provinces-fill") for (const t of PV.tokens) out.add(hex(css(t)));
       else if (id === "future-loss-fill") for (const r of F.loss.provinces) out.add(hex(css(F.loss.classes[r.class].token)));
       else if (id === "future-sea-cells") { const ks = new Set(F.sea.cells_geojson.features.map((f) => f.properties.k1)); for (const c of F.sea.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
+      else if (id === "decade-depth") for (const c of F.chokwe.classes) out.add(hex(css(c.token)));
+      else if (id === "decade-joins") { out.add(hex(css("--c1"))); for (let k = 1; k <= state.fk; k++) out.add(hex(css(joinToken(k)))); }
       else if (id.startsWith("future-cells-")) { const k = "k1", ks = new Set(F.chokwe.cells_geojson.features.map((f) => f.properties[k]));
         for (const c of F.chokwe.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
     }
@@ -884,6 +967,7 @@
   window.__mozambiqueStory = { state, go, pick, open, step, chapters: CHAPTERS, items: ITEMS,
     setRp: (rp) => { state.rp = rp; bars(); paint(); }, meta: M, layers: L, map: () => map, places: PLACES, managed: () => Object.keys(OPACITY),
     fadeMs: num("--fade"), flyMs: num("--fly"), theme: THEME, shownFile: (id) => shownFile[id], drawnColours,
+    decades: D ? { ready: () => decadeReady, set: (rp, k) => { state.frp = rp; state.fk = k; decadeShow(); paint(); } } : null,
     cover: (k) => { if (k != null) { coverHeld = true; coverAt = k % COVER.length; paint(); } return COVER.slice(); },
     // the report's figures: the map alone, framed with even margins
     capture: (on) => { document.body.classList.toggle("capture", on); if (map) { map.resize(); moveTo(state.place); } } };

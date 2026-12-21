@@ -33,7 +33,7 @@
   <p class="about">A draft screening study. This report is generated from the story and the data files: its words and figures are the story's, and its annex is read from the data files built on 20 Dec 2026.</p>
   <p class="disclaimer">Independent screening study using public data. Not an official flood hazard map and not endorsed by any Mozambican authority.</p>
 </section>
-<nav class="toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#ch-project">Chapter 1 · The project</a></li><li><a href="#ch-people">Chapter 2 · Who lives where</a></li><li><a href="#ch-flood">Chapter 3 · Where rivers flood</a></li><li><a href="#ch-exposed">Chapter 4 · People at risk</a></li><li><a href="#ch-places">Chapter 5 · Places</a></li><li><a href="#ch-fields">Chapter 6 · The fields</a></li><li><a href="#ch-coast">Chapter 7 · The coast</a></li><li><a href="#ch-check">Chapter 8 · The check</a></li><li><a href="#ch-future">Chapter 9 · The future</a></li><li><a href="#ch-limits">Chapter 10 · Limits</a></li><li><a href="#ch-built">Chapter 11 · Built with CRC</a></li><li><a href="#annex">Analysis annex</a></li></ol></nav>
+<nav class="toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#ch-project">Chapter 1 · The project</a></li><li><a href="#ch-people">Chapter 2 · Who lives where</a></li><li><a href="#ch-flood">Chapter 3 · Where rivers flood</a></li><li><a href="#ch-exposed">Chapter 4 · People at risk</a></li><li><a href="#ch-places">Chapter 5 · Places</a></li><li><a href="#ch-fields">Chapter 6 · The fields</a></li><li><a href="#ch-coast">Chapter 7 · The coast</a></li><li><a href="#ch-check">Chapter 8 · The check</a></li><li><a href="#ch-future">Chapter 9 · The future</a></li><li><a href="#ch-decades">Chapter 10 · By decade</a></li><li><a href="#ch-limits">Chapter 11 · Limits</a></li><li><a href="#ch-built">Chapter 12 · Built with CRC</a></li><li><a href="#annex">Analysis annex</a></li></ol></nav>
 <section class="chapter" id="ch-project" data-chapter="project">
 <h2><span class="num">Chapter 1</span> The project</h2>
 <article class="item" id="beat-0" data-place="country" data-layer="project" data-rp="default">
@@ -465,8 +465,47 @@
     </div>
   </article>
 </section>
+<section class="chapter" id="ch-decades" data-chapter="decades">
+<h2><span class="num">Chapter 10</span> By decade</h2>
+<article class="item" id="decades-1" data-if="decades" data-place="country" data-layer="decade-depth" data-rp="default" data-decade="first">
+    <h3>Land Under <span data-v="decades.m">1</span> m of Water or More Once in <span data-v="decades.rp">100</span> Years: <span data-v="decades.km0">32,269</span> km² in the Climate of <span data-v="decades.first">2025</span>, <span data-v="decades.km1">50,586</span> km² In <span data-v="decades.last">2100</span></h3>
+    <p class="lede">The same projection, every ten years. Pick how rare a flood and move the year: the map shows that flood in that climate, on the source's own cells.</p><figure class="map " id="fig-26">
+  <img src="fig/fig-26-decades-1.jpg" width="2160" height="1194" alt="Map: River flood depth, future climate · once in 100 years · climate of 2025 · SSP5-8.5">
+  <figcaption><p class="ftitle"><b>Figure 26.</b> River flood depth, future climate · once in 100 years · climate of 2025 · SSP5-8.5</p><ul class="key" id="decades1-key"><li><span class="sw " style="--sw: var(--c0); background: rgb(69, 159, 207); opacity: 1;"></span><span class="sw " style="--sw: var(--c1); background: rgb(35, 128, 187); opacity: 1;"></span><span class="sw " style="--sw: var(--c2); background: rgb(11, 99, 159); opacity: 1;"></span><span class="sw " style="--sw: var(--c3); background: rgb(8, 74, 126); opacity: 1;"></span><span class="sw " style="--sw: var(--c4); background: rgb(6, 44, 85); opacity: 1;"></span><span>River flood depth: under 1 m to 6 m and over</span></li></ul><div class="cap">
+        <p><b>Map:</b> river flood depth for the chosen return period and climate, pathway <span data-v="future.scenario">SSP5-8.5</span>, from <span data-v="future.source">CRC Open</span> (<span data-v="future.provider">RiskThinking</span>), on H3 cells of about <span data-v="future.chokwe.km2">6</span> km²: one depth for a cell. <span data-colour="more">Darker</span> is deeper. Zoom in to see the cells. A model, not an observation.</p>
+        <p><b>Not the same map</b> as the 90 m map of the earlier chapters: another model. Read the direction, not the metres: the publisher does not call these curves projections fitted on their own.</p>
+      </div><p class="credit">Relief: Mapzen Terrain Tiles | OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Flood depth: JRC / Copernicus EMS global river flood maps 2.1.2 · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union) · Sea flood: World Resources Institute, Deltares (Microsoft Planetary Computer)</p></figcaption>
+</figure>
+    
+    
+    <div class="more">
+      <p>The edge of the water hardly moves: at this cell size, almost every cell that is wet in <span data-v="decades.last">2100</span> is wet in <span data-v="decades.first">2025</span>. What changes is the depth inside it. So the area here is the area of the cells at <span data-v="decades.m">1</span> m or deeper, <span data-v="decades.growth">57%</span> more in <span data-v="decades.last">2100</span> than in <span data-v="decades.first">2025</span>.</p>
+      
+    </div>
+  </article>
+<article class="item" id="decades-2" data-if="decades" data-place="country" data-layer="decade-joins" data-rp="default" data-decade="last">
+    <h3 data-if="decades.same">By <span data-v="decades.last">2100</span>, the Flood That Comes Once in <span data-v="decades.same">20</span> Years Covers as Much Deep Water as Today's Once In <span data-v="decades.rp">100</span></h3>
+    
+    <p class="lede">It does not spread evenly. <span data-colour="extent">Blue</span> is the land at <span data-v="decades.m">1</span> m or deeper in the climate of <span data-v="decades.first">2025</span>; <span data-colour="people">orange</span> joins it later, darker the later. <b><span data-v="decades.joined">3,393</span></b> cells join by <span data-v="decades.last">2100</span> and <span data-v="decades.left">67</span> leave.</p><figure class="map " id="fig-27">
+  <img src="fig/fig-27-decades-2.jpg" width="2160" height="1194" alt="Map: Where 1 m of water spreads · once in 100 years · 2025 to 2100 · SSP5-8.5">
+  <figcaption><p class="ftitle"><b>Figure 27.</b> Where 1 m of water spreads · once in 100 years · 2025 to 2100 · SSP5-8.5</p><ul class="key" id="decades2-key"><li><span class="sw " style="--sw: var(--c1); background: rgb(35, 128, 187); opacity: 1;"></span><span>1 m or deeper in 2025</span></li><li><span class="sw " style="--sw: var(--people-0); background: rgb(232, 119, 79); opacity: 1;"></span><span class="sw " style="--sw: var(--people-1); background: rgb(209, 79, 51); opacity: 1;"></span><span class="sw " style="--sw: var(--people-2); background: rgb(176, 42, 28); opacity: 1;"></span><span class="sw " style="--sw: var(--people-3); background: rgb(130, 17, 14); opacity: 1;"></span><span>Joins later: by 2040 to by 2100</span></li></ul><div class="cap">
+        <p><b>Map:</b> the cells at <span data-v="decades.m">1</span> m or deeper for the chosen return period. A cell joins in the first climate in which it reaches <span data-v="decades.m">1</span> m, having been below it in <span data-v="decades.first">2025</span>; of the <span data-v="decades.joined">3,393</span> that join once in <span data-v="decades.rp">100</span> years, <span data-v="decades.back">268</span> are below it again in <span data-v="decades.last">2100</span>. From <span data-v="future.source">CRC Open</span>, pathway <span data-v="future.scenario">SSP5-8.5</span>. A model, not an observation.</p>
+        <p><b>The depth of <span data-v="decades.m">1</span> m</b> is this study's choice <span class="p" title="Placeholder: this depth is this study's choice, not from a source">[P]</span>: the first class break of the depth map. An outline of 6 km² cells, not the 90 m flood edge of the earlier chapters.</p>
+      </div><p class="credit">Relief: Mapzen Terrain Tiles | OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Flood depth: JRC / Copernicus EMS global river flood maps 2.1.2 · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union) · Sea flood: World Resources Institute, Deltares (Microsoft Planetary Computer)</p></figcaption>
+</figure>
+    
+    
+    <div class="more">
+      
+      
+      <div class="values"><div id="decades-table"><table><thead><tr><th scope="col">Climate of</th><th scope="col">10</th><th scope="col">20</th><th scope="col">50</th><th scope="col">75</th><th scope="col">100</th><th scope="col">200</th><th scope="col">500</th></tr></thead><tbody><tr><th scope="row">2025</th><td>13,212</td><td>19,957</td><td>27,857</td><td>30,464</td><td>32,269</td><td>36,382</td><td>41,353</td></tr><tr><th scope="row">2030</th><td>12,874</td><td>19,451</td><td>26,497</td><td>30,114</td><td>31,784</td><td>35,982</td><td>40,917</td></tr><tr><th scope="row">2040</th><td>13,710</td><td>20,584</td><td>28,176</td><td>31,171</td><td>33,429</td><td>37,562</td><td>42,447</td></tr><tr><th scope="row">2050</th><td>16,542</td><td>22,952</td><td>31,902</td><td>34,635</td><td>36,713</td><td>40,781</td><td>45,809</td></tr><tr><th scope="row">2060</th><td>18,301</td><td>25,145</td><td>33,906</td><td>36,971</td><td>38,821</td><td>42,887</td><td>48,012</td></tr><tr><th scope="row">2070</th><td>20,216</td><td>27,358</td><td>35,673</td><td>38,562</td><td>40,742</td><td>44,723</td><td>50,710</td></tr><tr><th scope="row">2080</th><td>22,424</td><td>29,872</td><td>37,662</td><td>41,201</td><td>43,211</td><td>47,996</td><td>54,274</td></tr><tr><th scope="row">2090</th><td>24,643</td><td>31,984</td><td>40,682</td><td>43,647</td><td>45,882</td><td>51,105</td><td>56,504</td></tr><tr><th scope="row">2100</th><td>28,944</td><td>36,146</td><td>45,063</td><td>48,549</td><td>50,586</td><td>55,302</td><td>61,087</td></tr></tbody></table><p class="fine">km² of cells at 1 m or deeper; columns are return periods in years.</p></div></div>
+      
+      <p><a data-href="future.explorer" href="../#rp=100&amp;on=water,provlines,fc-rflood&amp;fy=2100">The cells for the whole country, in the Risk Explorer</a></p>
+    </div>
+  </article>
+</section>
 <section class="chapter" id="ch-limits" data-chapter="limits">
-<h2><span class="num">Chapter 10</span> Limits</h2>
+<h2><span class="num">Chapter 11</span> Limits</h2>
 <article class="item" id="beat-8" data-place="country" data-layer="depth" data-rp="default">
     <h3 id="b8-title">Read It as a Screen, Not a Forecast</h3><p class="figref">Map: as <a href="#fig-4">Figure 4</a>.</p>
     <p class="lede">Screening only: a person on flooded land is not a person harmed.</p>
@@ -481,7 +520,7 @@
   </article>
 </section>
 <section class="chapter" id="ch-built" data-chapter="built">
-<h2><span class="num">Chapter 11</span> Built with CRC</h2>
+<h2><span class="num">Chapter 12</span> Built with CRC</h2>
 <article class="item" id="beat-9" data-place="country" data-layer="project-extent" data-rp="default">
     <h3>Built With One Call to Climate Risk Commons</h3><p class="figref">Map: as <a href="#fig-2">Figure 2</a>.</p>
     <p class="lede" id="crc-text">Every flood depth in this story comes from the <span data-v="jrc.short">JRC flood maps</span> (<span data-v="jrc.provider">European Commission Joint Research Centre, Copernicus Emergency Management Service (GloFAS)</span>). Climate Risk Commons reads them with the single call below.</p>

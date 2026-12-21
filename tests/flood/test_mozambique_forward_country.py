@@ -133,3 +133,25 @@ def test_shift_by_period_summarises_each_period() -> None:
     assert [q["cells"] for q in by] == [2, 2, 1]
     assert [q["median"] for q in by] == [100, 40, 20]
     assert fc.shift_by_period([[None]]) == [{"cells": 0, "median": None, "p5": None, "p95": None}]
+
+
+def test_decade_class_and_join_code() -> None:
+    breaks = [1.0, 2.0, 4.0, 6.0]
+    assert [fc.decade_class(v, breaks) for v in (None, 0.0, 0.4, 1.0, 3.9, 6.0)] == list("-01235")
+    assert fc.join_code([True, False, True]) == "a"
+    assert fc.join_code([True, True, False]) == "x"
+    assert fc.join_code([False, False, True]) == "2"
+    assert fc.join_code([False, True, False]) == "1"
+    assert fc.join_code([False, False, False]) == "0"
+    assert fc.join_code([None, True, True]) == "-"
+
+
+def test_committed_decades_agree_with_their_cells() -> None:
+    assert fc.decades_faults() == []
+    summary = json.loads((fc.OUT.parent / "decades.json").read_text())
+    for row in summary["by_return_period"]:
+        assert row["joined_by_period"][-1] == row["joined"]
+        assert (
+            row["same_size_in_the_last"] is None
+            or row["same_size_in_the_last"] <= row["return_period"]
+        )

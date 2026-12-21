@@ -396,6 +396,10 @@ def forward_faults(root: Path = paths.ROOT) -> list[str]:
         from flood_lab.mozambique import story_future
 
         found += story_future.faults(root)
+        # the story's chapter "By decade": its summary agrees with its cells
+        from flood_lab.mozambique import forward_country
+
+        found += forward_country.decades_faults(site / "data")
     return found
 
 

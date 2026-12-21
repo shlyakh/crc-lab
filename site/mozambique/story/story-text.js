@@ -150,6 +150,15 @@
       credits: `rain and river flood by period, ${esc(F.source.title)} release ${esc(F.source.release)}, ${esc(F.source.provider)} (${esc(F.source.licence)}, non-commercial);`,
     };
   }
+  // the chapter "By decade" (../forward/data/decades.json, written by flood_lab.mozambique.forward_country): the heading's
+  // figures are those of the forward trial's return period; the page only rounds the growth to a whole per cent
+  function decadesValues(D, F) {
+    const r = D.by_return_period.find((x) => x.return_period === F.return_period); if (!r) return null;
+    const n = D.periods.length - 1, a = r.km2_deep[0], z = r.km2_deep[n];
+    return { rp: String(r.return_period), m: String(D.footprint_m), first: D.periods[0].label, last: D.periods[n].label, km0: int(a), km1: int(z), growth: pct((z - a) / a),
+      joined: int(r.joined), left: int(r.left_by_last), back: int(r.joined_and_outside_in_the_last), cells0: int(r.cells_deep[0]),
+      same: r.same_size_in_the_last != null && r.same_size_in_the_last < r.return_period ? String(r.same_size_in_the_last) : "" };
+  }
   const at = (V, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), V);
   const present = (v) => v != null && v !== "" && v !== false;
 
@@ -157,10 +166,11 @@
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
     const textUrl = new URL("story-text.html", story);
-    const [L, M, ledger, html, areas, C, F] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
+    const [L, M, ledger, html, areas, C, F, D0] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
       get(new URL("areas.json", story)).catch(() => null), // without the reference areas the story only loses its comparisons
       get(new URL("../coastal/coastal.json", story)).catch(() => null), // without the coastal screening the story loses its chapter "The coast"
-      get(new URL("../forward/data/story_future.json", story)).catch(() => null)]); // without the forward trial's file, its chapter "The future"
+      get(new URL("../forward/data/story_future.json", story)).catch(() => null), // without the forward trial's file, its chapter "The future"
+      get(new URL("../forward/data/decades.json", story)).catch(() => null)]); // and without this one, its chapter "By decade"
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
     if (!C) for (const s of doc.querySelectorAll('section.chapter[data-chapter="coast"]')) s.remove();
     if (!F) for (const s of doc.querySelectorAll('section.chapter[data-chapter="future"]')) s.remove();
@@ -169,14 +179,17 @@
     const V = values(M, L);
     V.coast = C ? coastValues(C, L, M) : null;
     V.future = F ? futureValues(F) : null;
+    V.decades = F && D0 ? decadesValues(D0, F) : null;
+    const D = V.decades ? D0 : null;
+    if (!D) for (const s of doc.querySelectorAll('section.chapter[data-chapter="decades"]')) s.remove();
     return {
-      L, M, V, C, F, ledger, areas, data: data.href, util, coast: V.coast, future: V.future,
+      L, M, V, C, F, D, ledger, areas, data: data.href, util, coast: V.coast, future: V.future, decades: V.decades,
       chapters: () => [...doc.querySelectorAll("section.chapter")].map((s) => document.importNode(s, true)),
-      fill: (root) => fill(root, { L, M, V, C, F, ledger, areas }),
+      fill: (root) => fill(root, { L, M, V, C, F, D, ledger, areas }),
     };
   }
 
-  function fill(root, { L, M, V, C, F, ledger, areas }) {
+  function fill(root, { L, M, V, C, F, D, ledger, areas }) {
     const S = M.story, $ = (id) => root.querySelector(`#${id}`);
     const per = (rp) => M.computed.periods[String(rp)];
     const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: M.satellite.period };
@@ -266,6 +279,7 @@
     if ($("crc-tiles")) $("crc-tiles").innerHTML = tiles([["1", "call to crc-sdk"], [M.versions["crc-sdk (M1)"], "crc-sdk version"], [int(M.crc.matched_pixels), "pixels matched"], [day(M.crc.checked_on), "checked on"]]);
     if (C) fillCoast(root, C, V.coast, { key, ramp });
     if (F) fillFuture(root, F, { key });
+    if (F && D) fillDecades(root, F, D, { key });
     // outside context: each sentence names its ledger entries in data-src (kept in the markup, not shown); a sentence
     // whose entry is missing or not checked "S" is marked, and the smoke test fails on it
     const byId = new Map(ledger.map((e) => [e.id, e]));
@@ -332,5 +346,15 @@
     if ($("future-limits")) $("future-limits").innerHTML = F.limits.map((l) => `<li>${esc(l)}</li>`).join("");
   }
 
-  global.MozStoryText = { load, values, fill, util };
+  // the chapter "By decade": the two keys and the table behind its chart, from decades.json
+  const DECADE_JOIN_TOKENS = ["--people-0", "--people-1", "--people-2", "--people-3"];
+  function fillDecades(root, F, D, { key }) {
+    const $ = (id) => root.querySelector(`#${id}`), K = F.chokwe.classes, n = D.periods.length - 1;
+    key("decades1-key", [[K.map((c) => sw(c.token)).join(""), `River flood depth: ${esc(K[0].label)} to ${esc(K[K.length - 1].label)}`]]);
+    key("decades2-key", [[sw("--c1"), `${D.footprint_m} m or deeper in ${esc(D.periods[0].label)}`], [DECADE_JOIN_TOKENS.map((t) => sw(t)).join(""), `Joins later: by ${esc(D.periods[Math.min(2, n)].label)} to by ${esc(D.periods[n].label)}`]]);
+    if ($("decades-table")) $("decades-table").innerHTML = `<table><thead><tr><th scope="col">Climate of</th>${D.return_periods.map((rp) => `<th scope="col">${rp}</th>`).join("")}</tr></thead><tbody>`
+      + D.periods.map((p, k) => `<tr><th scope="row">${esc(p.label)}</th>${D.by_return_period.map((r) => `<td>${int(r.km2_deep[k])}</td>`).join("")}</tr>`).join("") + `</tbody></table><p class="fine">km² of cells at ${D.footprint_m} m or deeper; columns are return periods in years.</p>`;
+  }
+
+  global.MozStoryText = { load, values, fill, util, DECADE_JOIN_TOKENS };
 })(window);

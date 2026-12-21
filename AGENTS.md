@@ -230,6 +230,9 @@ none of them).
   The project is "Mozambique Floods" and its map page the "Risk Explorer" since 21 Dec 2026 (owner). `country.json`
   also holds coastal flood (`crc:cflood`) and, per cell and period, the return period at which the first period's
   100-year level returns (`shift`; statement in `forward_country`)
+  The story's chapter "By decade" (21 Dec 2026) reads `data/decades.json` and, once the map is made,
+  `data/decades_cells.json` (both from `forward_country`, which needs the cache): river flood depth class per cell for
+  seven return periods and nine climates, and where the cells at 1 m or deeper [P] spread
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,
