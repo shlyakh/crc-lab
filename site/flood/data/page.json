@@ -1917,6 +1917,13 @@
     "verdict": "pass"
    },
    {
+    "checks": 9,
+    "id": "m15a",
+    "stage": "M15a",
+    "title": "Mozambique: present-day coastal flooding from published maps (screening)",
+    "verdict": "not judged"
+   },
+   {
     "checks": 22,
     "id": "v-plausibility",
     "stage": "B2a",
@@ -2023,6 +2030,19 @@
     "second_reader": null,
     "stage": "M6",
     "title": "Copernicus EMS Global Flood Monitoring (GFM), ensemble flood extent and exclusion mask, Sentinel-1 passes of 14, 16 and 17 January 2026"
+   },
+   {
+    "facts": {
+     "confirmed": 7,
+     "differs": 1,
+     "not applicable": 0,
+     "not checked": 0
+    },
+    "id": "deltares-global-flood-maps",
+    "level": "facts checked",
+    "second_reader": null,
+    "stage": "M15a",
+    "title": "Deltares Global Flood Maps v2021.06, MERIT-DEM, sea level 2018, 100 years (Beira window)"
    },
    {
     "facts": {
@@ -2800,6 +2820,19 @@
     "second_reader": null,
     "stage": "F1",
     "title": "Aerial imagery of the F1 area: USGS NAIP (TNM image services) and NYS orthoimagery"
+   },
+   {
+    "facts": {
+     "confirmed": 6,
+     "differs": 0,
+     "not applicable": 0,
+     "not checked": 2
+    },
+    "id": "wri-aqueduct-floods-coastal",
+    "level": "facts checked",
+    "second_reader": null,
+    "stage": "M15a",
+    "title": "WRI Aqueduct Floods hazard maps, coastal, historical baseline without subsidence (global GeoTIFFs)"
    }
   ],
   "stage_cards": [

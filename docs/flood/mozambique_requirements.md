@@ -326,6 +326,14 @@ Rules:
 | Coastal flooding and its damage at Beira and the Púnguè and Búzi mouths, then Quelimane (research checked 18 Dec 2026: smaller than river floods nationally, the largest flood risk around Beira) | M15 | not sized | Later; steps in the plan, after M10 |
 | Probabilistic dike breach with fragility functions | after M9 | not sized | Later; needs geotechnical data |
 
+Coastal screening (M15a, 20 Dec 2026): present-day coastal flooding from published maps only, the coastal
+counterpart of FR-2 to FR-5. Main map WRI Aqueduct Floods (coastal, historical, no subsidence) for the whole coast,
+Deltares Global Flood Maps as a second opinion at Beira; land inside COD-AB ADM0 without JRC permanent water; people,
+buildings and cropland counted as in FR-5; the sea map compared with the JRC river map at 100 years and never added to
+it into one probability; sea depth classes of 0.5, 1 and 2 m are placeholders; each map has a data card; results are
+labelled screening. It does not replace M15 (the Beira model with damage), which keeps its row in section 13. Spec
+`docs/flood/work-items/mozambique-coastal-screening.md`, report `docs/flood/reports/MZ15a-coastal-screening.md`.
+
 ## 14. Evidence used to set these requirements
 
 | Event | Evidence |

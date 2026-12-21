@@ -30,6 +30,9 @@
   --crop-0: #e2ebc6; --crop-1: #b9ce83; --crop-2: #83a34a; --crop-3: #4b6b21;
   --crop-mark: #4a6b21;
   --coverage-edge: #9a988f;
+  /* flooding by the sea (Mozambique coastal stage M15a, flood_lab.checks.m15a_coastal): a violet ramp, five ordinal
+     depth classes, kept apart from the river blue (--c*), the people orange and the cropland green */
+  --sea-1: #e4d7f1; --sea-2: #c0a1e0; --sea-3: #9468c6; --sea-4: #693ba3; --sea-5: #3e1a6b;
   --report: #eb6834; --nodata: #c3c2b7;
 
   /* type */

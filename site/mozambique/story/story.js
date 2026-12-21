@@ -10,6 +10,8 @@
 // layers crossfade over 400 ms (instant under reduced motion). The reader can zoom and drag the map at any time;
 // "Reset the map" returns to the item's view.
 // Address: #<chapter>, so a chapter can be linked.
+// The chapter "The coast" also reads ../coastal/coastal.json (stage M15a, through story-text.js): its sea flood images
+// (place "beira" is that file's Beira box). Without the file the chapter is not shown and the rest works as before.
 "use strict";
 (async () => {
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
@@ -40,7 +42,8 @@
   T.fill(document);
   const S = M.story;
   const SAT = M.satellite;
-  const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: SAT.period };
+  const C = T.C, K = T.coast;
+  const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: SAT.period, coastcmp: K ? Number(K.sr.rp) : L.default_period };
   const rpOf = (which) => RP[which] ?? Number(which);
   const layer = (id) => L.layers.find((l) => l.id === id);
   const layerOf = (group, view) => L.layers.find((l) => l.group === group && (l.view == null || l.view === view));
@@ -166,6 +169,28 @@
   const pad = () => (narrow() ? { top: 48, left: 24, right: 24, bottom: 24 } : { top: 64, bottom: 40, left: 88, right: 88 });
   const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
   const PLACES = { country: box(L.views.country.bounds), chokwe: box(L.views.chokwe.bounds) };
+  if (C) PLACES.beira = box(C.beira.box);
+  // the coastal images: the whole country at the chapter's period, and the three Beira maps
+  const seaImage = (view, mapId, rp) => C && C.images.find((x) => x.view === view && x.map === mapId && x.return_period === rp);
+  const SEA = C ? { country: seaImage("country", "aqueduct_1km", Number(K.rp)), "beira-aqueduct": seaImage("beira", "aqueduct_1km", C.beira.return_period),
+    "beira-deltares90": seaImage("beira", "deltares_90m", C.beira.return_period) } : {};
+  const SEA_DOTS_UNTIL = 8;
+  // every coloured cell of a coastal image as a point with its class (the palette index: the class whose token colour it is)
+  async function seaDots(img) {
+    const el = new Image(); el.src = `../coastal/${img.file}`; await el.decode();
+    const c = document.createElement("canvas"); c.width = el.width; c.height = el.height;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(el, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data, G = img.grid, [w, , , n] = img.bounds;
+    const tok = C.legend.classes.map((k) => [k.index, css(k.token).replace("#", "").match(/../g).map((h) => parseInt(h, 16))]);
+    const features = [];
+    let y = 0;
+    for (let r = 0; r < G.rows; y += Number(G.row_repeats[r]), r++) for (let x = 0; x < c.width; x++) {
+      const at = (y * c.width + x) * 4; if (px[at + 3] === 0) continue;
+      const k = tok.reduce((b, t) => { const d = (px[at] - t[1][0]) ** 2 + (px[at + 1] - t[1][1]) ** 2 + (px[at + 2] - t[1][2]) ** 2; return d < b[1] ? [t[0], d] : b; }, [0, Infinity])[0];
+      features.push({ type: "Feature", properties: { k }, geometry: { type: "Point", coordinates: [w + (x + 0.5) * G.col_deg, n - (r + 0.5) * G.row_deg] } });
+    }
+    return { type: "FeatureCollection", features };
+  }
   for (const p of HOT) PLACES[`hotspot-${p.rank}`] = box(p.cell.bounds.map((v, i) => v + [-1, -1, 1, 1][i] * 0.6 * (p.cell.bounds[2] - p.cell.bounds[0])));
   // the three places together: their windows, with three more windows of margin
   {
@@ -206,7 +231,7 @@
     const maplibregl = lib.default || lib;
     map = new maplibregl.Map({ container: "map", style: STYLE, bounds: PLACES[state.place] || PLACES.country, fitBoundsOptions: { padding: pad() },
       dragRotate: false, pitchWithRotate: false, touchPitch: false, keyboard: false,
-      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)` } });
+      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)${C ? ` · Sea flood: ${C.sources.filter((x) => x.provider && /aqueduct|deltares/.test(x.id)).map((x) => esc(x.provider)).join(", ")}` : ""}` } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const ok = await new Promise((res) => { map.on("load", () => res(true)); map.on("error", () => {}); setTimeout(() => res(map.loaded()), 15000); });
@@ -232,8 +257,38 @@
       addImage(`hotspot-${p.rank}`, DATA + l.file, l.coordinates, 0.95, before);
     }
     addImage("satellite", DATA + SAT.image.file, SAT.image.coordinates, 0.95, before);
+    // the sea, over the river extent (added after it, so drawn above it)
+    for (const [k, img] of Object.entries(SEA)) if (img) addImage(`sea-${k}`, `../coastal/${img.file}`, img.coordinates, 0.95, before);
+    if (C && SEA.country) {
+      // at about 1 km the sea's squares are thinner than a screen pixel at the whole-country view, and the image drops
+      // most of them; below zoom SEA_DOTS_UNTIL each wet square is drawn as a dot instead (its centre and class read from
+      // the same image), above it the image itself
+      map.setLayerZoomRange("sea-country", SEA_DOTS_UNTIL, 24);
+      SEA.dots = await seaDots(SEA.country).catch(() => ({ type: "FeatureCollection", features: [] }));
+      map.addSource("sea-country-dots", { type: "geojson", data: SEA.dots });
+      map.addLayer({ id: "sea-country-dots", type: "circle", source: "sea-country-dots", maxzoom: SEA_DOTS_UNTIL, layout: { visibility: "none" },
+        paint: { "circle-color": ["match", ["get", "k"], ...C.legend.classes.flatMap((c) => [c.index, css(c.token)]), css(C.legend.classes[0].token)],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 1.8, SEA_DOTS_UNTIL, 2.6], "circle-opacity": 0, "circle-stroke-width": 0 } }, before);
+      OPACITY["sea-country-dots"] = 0.95; KIND["sea-country-dots"] = "circle";
+    }
+    if (C) {
+      const bb = C.beira.box;
+      map.addSource("beira-box", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString",
+        coordinates: [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]] } } });
+      map.addLayer({ id: "beira-box", type: "line", source: "beira-box", layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
+      OPACITY["beira-box"] = 1; KIND["beira-box"] = "line";
+    }
     // provinces: shading, outlines (always), the province picked
     const geo = await fetch(DATA + layerOf("provinces").file).then((r) => r.json());
+    // the central coast (place "coast-centre"): the sea's wet squares in the two provinces with the most sea-flooded land
+    if (SEA.dots && SEA.dots.features.length) {
+      const two = [...C.provinces].sort((a, b) => b.by_period[K.rp].area_km2 - a.by_period[K.rp].area_km2).slice(0, 2).map((p) => p.province);
+      const boxes = geo.features.filter((f) => f.properties.kind === "outline" && two.includes(f.properties.name)).map((f) => {
+        const pts = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2);
+        return [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))]; });
+      const inside = SEA.dots.features.map((f) => f.geometry.coordinates).filter(([x, y]) => boxes.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]));
+      if (inside.length) PLACES["coast-centre"] = box([Math.min(...inside.map((q) => q[0])), Math.min(...inside.map((q) => q[1])), Math.max(...inside.map((q) => q[0])), Math.max(...inside.map((q) => q[1]))]);
+    }
     map.addSource("provinces", { type: "geojson", data: geo });
     const fill = ["match", ["get", "name"]];
     for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class]));
@@ -290,7 +345,7 @@
     for (const b of document.querySelectorAll(".maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out")) b.addEventListener("click", moved);
     return true;
   }
-  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"] };
+  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"], circle: ["circle-opacity"] };
   function setTransition(id) {
     const duration = reducedMotion.matches ? 0 : FADE_MS;
     for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, `${p}-transition`, { duration, delay: 0 });
@@ -298,7 +353,7 @@
 
   // what each data-layer shows, and the chip that names it
   const hotOf = (k) => HOT.find((p) => String(p.rank) === String(k));
-  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : (hotOf(state.place.split("-")[1]) || {}).name);
+  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : (hotOf(state.place.split("-")[1]) || {}).name);
   const SHOW = {
     project: () => ["ring-chokwe", "ring-chokwe-label"],
     "project-extent": () => ["extent", "ring-chokwe", "ring-chokwe-label"],
@@ -314,6 +369,10 @@
     "screen-chokwe": () => ["rice-screen-chokwe", "chokwe-box"],
     "screen-observed": () => ["rice-screen-chokwe", "observed-2026", "coverage-2026"],
     satellite: () => ["satellite", "water-chokwe", "chokwe-box"],
+    sea: () => ["sea-country", "sea-country-dots"],
+    "sea-river": () => ["extent", "sea-country", "sea-country-dots"],
+    "sea-beira": () => ["sea-beira-aqueduct", "beira-box"],
+    "sea-beira-deltares": () => ["sea-beira-deltares90", "beira-box"],
   };
   const CHIP = {
     project: () => `<b>Mozambique</b> · ${esc(L.views.chokwe.title)} circled`,
@@ -330,6 +389,10 @@
     "screen-chokwe": () => `<b>Rice screen</b> · ${esc(where())} · 90 m`,
     "screen-observed": () => `<b>Rice screen and observed water</b> · ${esc(where())}`,
     satellite: () => `<b>Model 1 in ${SAT.period} years vs ${esc(day(SAT.acquired))}</b> · ${esc(where())}`,
+    sea: () => `<b>Sea flood depth</b> · screening · 1 in ${K.rp} years · ${esc(where())} · about 1 km`,
+    "sea-river": () => `<b>Sea over river flood extent</b> · screening · 1 in ${K.sr.rp} years · ${esc(where())}`,
+    "sea-beira": () => `<b>Sea flood depth, ${esc(K.beira.a_title)}</b> · screening · 1 in ${K.beira.rp} years · ${esc(where())}`,
+    "sea-beira-deltares": () => `<b>Sea flood depth, ${esc(K.beira.d90_title)}</b> · screening · 1 in ${K.beira.rp} years · ${esc(where())}`,
   };
   let shownRp = null;
   const fading = {};

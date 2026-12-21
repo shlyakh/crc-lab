@@ -55,3 +55,22 @@ two can collide.
 9. Roads and health sites on flooded land ("not computed" in M2).
 10. A data card per layer (resolution, CRS, no-data value) that the page can read.
 11. **Forward projections**, as a chapter of the story and a dataset in the Explorer.
+
+## Later on 20 Dec: coastal screening and a generated report (two open pull requests)
+
+- **Split of the coastal work.** Present-day coastal flooding is done on this computer from published maps (stage
+  M15a, branch `flood/coastal-screening`). Forward projections of the sea follow on the other computer with CRC Open.
+  The detailed Beira model (M15) is unchanged and still waits for M7 to M10 and the research brief
+  `docs/research/mozambique-coastal2-research-prompts.md` (branch `docs/mozambique-coastal2-research`).
+- **M15a.** `just flood-m15a`; code `src/flood_lab/mozambique/coastal.py` and `coastal_sources.py`, record
+  `site/flood/tests/records/m15a.json`, report `docs/flood/reports/MZ15a-coastal-screening.md`. Page data is in
+  `site/mozambique/coastal/`, a folder of its own, because `page_mozambique` removes every file in
+  `site/mozambique/data/` that it did not write. The Story has a chapter "The coast" and the Explorer a group
+  "Sea flood (screening)" and a tab "Coast"; both pages work without `coastal.json`.
+- **Open points of M15a.** Land in the river map's permanent water is not counted (the report gives the areas); the
+  two published maps disagree widely at Beira; no water level could be derived, so the Idai high-water marks are
+  quoted and not compared.
+- **Report.** Branch `ui/mozambique-report`: `just mozambique-report` writes `site/mozambique/report/` (HTML and PDF)
+  from the story and the data files. It was generated before the coast chapter; run it again after both merge.
+- **Header checks.** Each branch's story smoke test expects its own list of header pages. Whichever merges second
+  needs the list in `tools/smoke-mozambique-story.mjs` (and the report's test) brought up to date.

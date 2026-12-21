@@ -1,0 +1,152 @@
+id = "wri-aqueduct-floods-coastal"
+title = "WRI Aqueduct Floods hazard maps, coastal, historical baseline without subsidence (global GeoTIFFs)"
+publisher = "World Resources Institute (Aqueduct Floods)"
+checked_on = "2026-12-20"
+stage = "M15a"
+level = "facts"
+second_reader_stage = ""
+used_for = ["M15a"]
+known_biases = "Static (bathtub-type) flooding of land connected to the sea with the water level lowered over land; no flood defences, waves, rain or river flow; tide and surge from a 1979 to 2014 reanalysis (GTSR), which is known to understate tropical-cyclone surges; MERIT terrain at about 90 m aggregated to 30 arc seconds. Sea and rivers are separate maps. Not for detailed inundation mapping. In Mozambique a large part of its wet cells falls on JRC permanent water (estuaries, lagoons), which M15a leaves out."
+
+[[fact]]
+name = "identifier"
+claimed = "Aqueduct Floods coastal maps, historical baseline (work item M15a, Data table)"
+observed = "Files inuncoast_historical_nosub_hist_rp<NNNN>_0.tif for return periods 2, 5, 10, 25, 50, 100, 250, 500 and 1000 years, all nine downloaded."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "HTTP 200, Last-Modified Fri, 27 Mar 2026 18:36:30 GMT (download of 20 Dec 2026)"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "address"
+claimed = ""
+observed = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp<NNNN>_0.tif, plain HTTPS, no key."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "rp0100: 46,382,660 bytes, the size the server stated"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "licence"
+claimed = "CC BY (docs/research/mozambique-coastal-checked.md D5 [S]; version not stated)"
+observed = "Not read again in M15a; the checked note's reading stands. Cite Ward et al. 2020, Aqueduct Floods Methodology, WRI."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = "D5: WRI Data Explorer CKAN, 'Aqueduct Floods Hazard Maps', licence 'cc-by', version not stated."
+verdict_note = ""
+
+[[fact]]
+name = "fields"
+claimed = "30 arc seconds, EPSG:4326, float32 depth in m, nodata -9999 (work item)"
+observed = "One band float32, nodata -9999, 43200 x 21600 cells of 1/120 degree from (-180, 90), WGS 84, LZW, one row per strip, predictor 1; values are depth in metres, 0 where dry; the only metadata tag is AREA_OR_POINT=Area."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "rasterio: dtype float32, nodata -9999.0, width 43200, height 21600, transform (0.008333, 0, -180, 0, -0.008333, 90), compress lzw, blockysize 1"
+note = "Read a second time by the lab's own LZW reader (coastal_sources.LzwStrips): the Mozambique window equal cell by cell in all nine files."
+verdict_note = ""
+
+[[fact]]
+name = "coverage_space"
+claimed = ""
+observed = "Global; M15a reads the window over COD-AB ADM0 (1969 x 1275 cells)."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "BoundingBox(left=-180.0, bottom=-90.0, right=180.0, top=90.0)"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "coverage_time"
+claimed = "historical baseline: tide and surge 1979 to 2014 (GTSR) on MERIT terrain (work item)"
+observed = "The file name says historical, no subsidence; the period is not in the file."
+outcome = "not checked"
+source_url = ""
+passage = ""
+note = "The 1979 to 2014 period is from the work item's reading of the methodology, not re-read in M15a."
+verdict_note = ""
+
+[[fact]]
+name = "release"
+claimed = ""
+observed = "Folder AqueductFloods20 (Aqueduct Floods 2.0); files last modified 27 Mar 2026 on the server."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "Last-Modified: Fri, 27 Mar 2026 18:36:30 GMT"
+note = ""
+verdict_note = ""
+
+[[fact]]
+name = "checksum"
+claimed = ""
+observed = "SHA-256 and size of each file as downloaded are listed below and in the M15a record's inputs."
+outcome = "confirmed"
+source_url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+passage = "rp0100 sha256 03886accac54... (sidecar of 20 Dec 2026)"
+note = ""
+verdict_note = ""
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0002_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0002_0.tif"
+bytes = 44993408
+sha256 = "faa8e22dd5edbd3ab6a4a2ab835d94a721d8bbe0807900054abd3b6d89baa315"
+fetched_at = "2026-12-20T17:19:02Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0005_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0005_0.tif"
+bytes = 45421224
+sha256 = "afa0ae1b473c8f15074aeccfa48d3146cad24bd43426b9da863e69b373c93669"
+fetched_at = "2026-12-20T17:19:04Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0010_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0010_0.tif"
+bytes = 45656366
+sha256 = "8a2b8fa442cd154e38d8fab54a5b3fb31cf3692a710739d4814c552b95626843"
+fetched_at = "2026-12-20T17:19:06Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0025_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0025_0.tif"
+bytes = 45960134
+sha256 = "38813189b5a01af9b8a20d520b1673e90711d866e934982f858381da81184caa"
+fetched_at = "2026-12-20T17:19:07Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0050_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0050_0.tif"
+bytes = 46175010
+sha256 = "80af82ac7d65fff552be9e7ddec3f8e6e3006d959ae94dbcb438b4d33c80ae16"
+fetched_at = "2026-12-20T17:19:09Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0100_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0100_0.tif"
+bytes = 46382660
+sha256 = "03886accac54b4a6f7ebaff05e657aea115f05714d2376029edc3629ac871cb1"
+fetched_at = "2026-12-20T17:19:11Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0250_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0250_0.tif"
+bytes = 46665764
+sha256 = "a431a823907988bd582cef920474e51dcb83eb623bfe2b817c77ad0a25f3d10e"
+fetched_at = "2026-12-20T17:19:20Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp0500_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp0500_0.tif"
+bytes = 46853998
+sha256 = "617b73804d5893bb2ae7ee54e3d12b6b6dde6d90957c6a466b5fb765c32649ef"
+fetched_at = "2026-12-20T17:19:22Z"
+
+[[file]]
+path = "mozambique/coastal/aqueduct/inuncoast_historical_nosub_hist_rp1000_0.tif"
+url = "https://aqueduct.wridata.org/AqueductFloods20/inuncoast_historical_nosub_hist_rp1000_0.tif"
+bytes = 47039240
+sha256 = "5ab4fc508dd6e7b8bb8f3e7e60a777f21709b525598b6acf027153e8517c4669"
+fetched_at = "2026-12-20T17:19:24Z"

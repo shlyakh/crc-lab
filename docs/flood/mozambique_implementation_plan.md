@@ -277,6 +277,19 @@ Added 17 Dec 2026 at the owner's request; not to be worked on until the owner st
 **Cut:** the page chapter; then the second scenario.
 
 
+## M15a (built 20 Dec 2026, screening): Coastal flooding today, from published maps
+
+A screening stage beside M15, not part of it; M15 below stays as written. It reads two published coastal maps instead
+of building a model: WRI Aqueduct Floods (coastal, historical baseline, no subsidence, about 1 km, nine return periods)
+for the whole coast, and Deltares Global Flood Maps (MERIT-DEM, sea level 2018, 1 km and 90 m) as a second opinion at
+Beira. It counts land, people, buildings and cropland on the sea-flooded land with M2's grid and rules, compares the
+sea map with the JRC river map at 100 years (compared, not added), measures how far the two maps agree at Beira
+(critical success index), and states that neither file gives a water level to set against the Idai marks (E5). Spec:
+`docs/flood/work-items/mozambique-coastal-screening.md`; code `flood_lab.mozambique.coastal`, `coastal_sources` and
+`flood_lab.checks.m15a_coastal` (`just flood-m15a`); record `m15a.json`; report
+`docs/flood/reports/MZ15a-coastal-screening.md`; page data `site/mozambique/coastal/coastal.json`. Its sea depth classes
+(0.5, 1, 2 m) are placeholders. Forward projections of the same maps follow on the other computer with CRC Open.
+
 ## M15 (later, not started): Coastal flooding and its damage, Beira first (not sized)
 
 Added 18 Dec 2026 at the owner's request ("lets first find out if it is an issue"), and written out the same day once

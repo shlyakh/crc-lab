@@ -9,6 +9,13 @@
 // point (point in polygon); the depth, people and check class under a clicked point (the colour of the published image
 // at that pixel, matched to the legend); file sizes summed; CSV text. countWet is the smoke test's count.
 //
+// Sea flood (screening), stage M15a: also reads coastal/coastal.json (flood_lab.checks.m15a_coastal) and its images; without
+// that file the page works as before, with no sea group and no Coast tab. The sea maps have their own return periods
+// (coastal.json return_periods); the sea dataset follows the toolbar's period when the sea has a map for it, or a period
+// picked in its own row; when it follows the toolbar and the sea has no map for that period, it says so and draws
+// nothing (no nearest period is substituted). The sea and river maps are compared, never added. Computed here from
+// coastal.json: areas rounded to whole km², shares, the class under a clicked point (as for the river maps), CSV text.
+//
 // Basemaps: OpenFreeMap Positron (OpenStreetMap via OpenMapTiles) and EOX Sentinel-2 cloudless 2016 (CC BY 4.0, checked
 // 20 Dec 2026: tiles answer 200 with CORS). The population circles (people-cells) are not drawn (owner).
 "use strict";
@@ -48,6 +55,10 @@
     return;
   }
 
+  // the coastal screening (stage M15a); the page works without it
+  const C = await fetch("coastal/coastal.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const COAST = "coastal/";
+
   // ---------- the data, by name ----------
   const S = M.story, SAT = M.satellite, PV = S.provinces, CROP = S.cropland, R = S.rice_screen, RC = R.check, H = S.hotspots;
   const HOT = H.places, HP = H.parameters.period, CHOKWE = L.views.chokwe.title, PERIODS = L.periods;
@@ -73,7 +84,22 @@
 
   // ---------- state ----------
   const DEFAULT_ON = ["depth", "water", "chokwe90", "provlines", "osm-roads", "osm-places", "osm-buildings"];
-  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods" };
+  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods", seaRp: null };
+
+  // ---------- the sea (coastal.json) ----------
+  const SEA_RPS = C ? C.return_periods : [];
+  // the sea map's period: the one picked in its row, or the toolbar's when the sea has a map for it, else none
+  const seaRp = () => (state.seaRp != null ? state.seaRp : SEA_RPS.includes(state.rp) ? state.rp : null);
+  const seaImg = (view, mapId, rp) => C && C.images.find((x) => x.view === view && x.map === mapId && x.return_period === rp);
+  const seaRow = (rp) => C.national.find((r) => r.return_period === rp);
+  const BEIRA = C ? Object.fromEntries(C.beira.maps.map((m) => [m.id, m])) : {};
+  const BEIRA_DS = [["sea-beira-aq", "aqueduct_1km"], ["sea-beira-d1", "deltares_1km"], ["sea-beira-d90", "deltares_90m"]];
+  const mapTitle = (id) => (BEIRA[id] ? BEIRA[id].title.replace(/^[A-Z]\.\s*/, "") : id);
+  const csrc = (id) => (C && C.sources.find((x) => x.id === id)) || {};
+  const km = (v) => int(Math.round(v));
+  const pct1 = (x) => `${(100 * x).toFixed(1)}%`;
+  const P = `<span class="p" title="Placeholder: these depth classes are this study's choice, not from a source">[P]</span>`;
+  const repoBase = M.how_computed.split("/blob/main/")[0] + "/blob/main/";
 
   // ---------- extra files: the 20 km grids (people for every period, cropland) and the province outlines ----------
   let GRID = null, PROV = null;
@@ -102,7 +128,10 @@
   const gridKey = (breaks, tokens, unit) => tokens.map((t, i) => [sw(t), i === 0 ? `under ${int(breaks[0])} ${unit}` : i === tokens.length - 1 ? `${int(breaks[i - 1])} ${unit} and over` : `${int(breaks[i - 1])} to ${int(breaks[i])} ${unit}`]);
   const classKey = (classes) => classes.map((c) => [sw(c.token), esc(c.label)]);
   const OSM = { short: "OpenStreetMap, via OpenMapTiles and OpenFreeMap", licence: "ODbL (OpenStreetMap contributors); OpenMapTiles", note: "Drawn from the background map's own vector tiles; restyled or hidden by the page." };
-  const GROUPS = [["hazard", "Hazard"], ["exposure", "Exposure"], ["obs", "Observations"], ["ref", "Reference"]];
+  const GROUPS = [["hazard", "Hazard"], ["sea", "Sea flood (screening)"], ["exposure", "Exposure"], ["obs", "Observations"], ["ref", "Reference"]];
+  // the sea's legend: the country map has the four placeholder classes, the Beira maps add a fifth (over 5 m)
+  const seaKey = (all) => (all ? C.legend.classes : C.legend.classes.slice(0, C.depth_classes.labels.length)).map((c, i) => [sw(c.token), `${esc(all ? c.label : C.depth_classes.labels[i])} ${P}`]);
+  const seaAbout = (id, extra) => { const s2 = csrc(id); return `${extra}${s2.cite ? ` Cite: ${esc(s2.cite)}.` : ""}${s2.url ? ` ${ext(s2.url, "Publisher's files")}` : ""} ${esc(C.depth_classes.note)}`; };
   const DS = [
     { key: "depth", group: "hazard", name: "Flood depth", rp: true, src: "jrc-flood-maps", res: "about 1 km (deepest 90 m pixel in each square); 90 m in the Chókwè box", key_: () => classKey(DEPTH.classes), about: () => esc(DEPTH.source_note || "") },
     { key: "water", group: "hazard", name: "Permanent water", src: "jrc-flood-maps", res: "about 1 km; 90 m in the Chókwè box", key_: () => classKey(WATER.classes), about: () => "The publisher's permanent-water mask. Land figures leave it out." },
@@ -130,9 +159,28 @@
     { key: "osm-roads", group: "ref", name: "Roads and railways", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
     { key: "osm-places", group: "ref", name: "Towns and place names", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
     { key: "osm-buildings", group: "ref", name: "Buildings (close zoom)", src: "osm", res: "vector tiles", key_: () => [], about: () => OSM.note },
+    ...(C ? [
+      { key: "sea", group: "sea", name: "Sea flood depth, whole coast", sea: true, src: "wri-aqueduct-floods-coastal", res: "about 1 km (30 arc seconds); drawn as dots below zoom 8, where the squares are thinner than a screen pixel",
+        key_: () => seaKey(false), about: () => seaAbout("wri-aqueduct-floods-coastal", `${esc(C.disclaimer)} `) },
+      ...BEIRA_DS.map(([key, id]) => ({ key, group: "sea", name: `Sea flood depth at Beira, ${mapTitle(id)} (${C.beira.return_period} years)`, beira: true,
+        src: id.startsWith("aqueduct") ? "wri-aqueduct-floods-coastal" : "deltares-global-flood-maps", res: `${mapTitle(id).split(", ").slice(1).join(", ")}, inside the Beira box only`,
+        key_: () => [...seaKey(true), [`<span class="sw edge ink"></span>`, "Edge of the Beira box"]],
+        about: () => seaAbout(id.startsWith("aqueduct") ? "wri-aqueduct-floods-coastal" : "deltares-global-flood-maps", `${km(BEIRA[id].wet_land_km2)} km² of wet land in the box; ${pct1(BEIRA[id].share_over_5m)} of it deeper than 5 m, a depth not plausible for a storm surge. `) })),
+    ] : []),
   ];
   const DSK = new Map(DS.map((d) => [d.key, d]));
-  const srcOf = (d) => (d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] } : sources.get(d.src));
+  const srcOf = (d) => (d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] }
+    : d.group === "sea" ? { ...csrc(d.src), caveats: C.limits } : sources.get(d.src));
+  // the extra lines of a sea row: its period (own list) or why nothing is drawn; a Beira row's "Zoom to Beira"
+  const seaRowExtra = (d) => {
+    if (d.sea) {
+      const r = seaRp();
+      return `<label class="ds-op">Sea map once in <select data-act="sea-rp" aria-label="Return period of the sea map">
+          <option value=""${state.seaRp == null ? " selected" : ""}>${esc(`as the toolbar (${state.rp})`)}</option>${SEA_RPS.map((t) => `<option value="${t}"${state.seaRp === t ? " selected" : ""}>${t}</option>`).join("")}</select> years</label>
+        ${r == null ? `<p class="ds-none" data-fig="sea-none">No sea map for once in ${state.rp} years, so nothing is drawn. The sea maps are for ${esc(list(SEA_RPS.map(String)))} years: pick one above.</p>` : ""}`;
+    }
+    return d.beira ? `<p class="ds-op"><button type="button" class="btn-s" data-act="zoom-beira">Zoom to Beira</button></p>` : "";
+  };
   const opOf = (k) => (state.op[k] ?? 100) / 100;
   const openAbout = new Set();
   function catalogue() {
@@ -143,8 +191,9 @@
       return `<section class="cat-group"><h3>${title}</h3><ul>${rows.map((d) => {
         const on = state.on.has(d.key), s = srcOf(d), k = d.key_();
         return `<li class="ds${on ? " on" : ""}" data-key="${d.key}">
-          <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}</label>
+          <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}${d.sea ? `<span class="ds-rp sea" title="The sea map's return period">${seaRp() == null ? "none" : `${seaRp()}y`}</span>` : ""}</label>
           <button type="button" class="ds-info" data-act="about" data-key="${d.key}" aria-expanded="${openAbout.has(d.key)}" aria-label="About ${esc(d.name)}">i</button></div>
+          ${on && d.group === "sea" ? seaRowExtra(d) : ""}
           ${on && k.length ? `<ul class="ds-key">${k.map(([s2, label]) => `<li>${s2}<span>${label}</span></li>`).join("")}</ul>` : ""}
           ${on && !d.key.startsWith("osm-") && d.key !== "provnames" ? `<label class="ds-op">Opacity <input type="range" min="0" max="100" step="5" value="${Math.round(opOf(d.key) * 100)}" data-act="opacity" data-key="${d.key}" aria-label="Opacity of ${esc(d.name)}"></label>` : ""}
           ${openAbout.has(d.key) ? `<div class="ds-about"><p><b>${esc(s.title)}</b>, ${esc(s.provider)}.</p>${d.res ? `<p>Resolution: ${esc(d.res)}.</p>` : ""}
@@ -158,12 +207,14 @@
   $("cat-body").addEventListener("change", (e) => {
     const t = e.target, k = t.dataset.key;
     if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); update(); }
+    if (t.dataset.act === "sea-rp") { state.seaRp = t.value === "" ? null : Number(t.value); update(); }
   });
   $("cat-body").addEventListener("input", (e) => {
     const t = e.target;
     if (t.dataset.act === "opacity") { state.op[t.dataset.key] = Number(t.value); paint(); saveHash(); }
   });
   $("cat-body").addEventListener("click", (e) => {
+    if (e.target.closest("[data-act=zoom-beira]")) { flyBox(C.beira.box); return; }
     const b = e.target.closest("[data-act=about]"); if (!b) return;
     const k = b.dataset.key; if (openAbout.has(k)) openAbout.delete(k); else openAbout.add(k);
     catalogue(); $("cat-body").querySelector(`[data-act=about][data-key="${k}"]`)?.focus();
@@ -179,10 +230,10 @@
   const step = (d) => setRp(PERIODS[Math.max(0, Math.min(PERIODS.length - 1, PERIODS.indexOf(state.rp) + d))]);
   $("rp-down").onclick = () => step(-1); $("rp-up").onclick = () => step(1);
   function setRp(rp) { if (!PERIODS.includes(rp)) return; state.rp = rp; update(); }
-  $("goto").innerHTML = `<option value="">Go to a place…</option><optgroup label="Views"><option value="view:country">${esc(L.views.country.title)}</option><option value="view:chokwe">${esc(CHOKWE)} (90 m)</option></optgroup>`
+  $("goto").innerHTML = `<option value="">Go to a place…</option><optgroup label="Views"><option value="view:country">${esc(L.views.country.title)}</option><option value="view:chokwe">${esc(CHOKWE)} (90 m)</option>${C ? `<option value="view:beira">Beira (sea flood)</option>` : ""}</optgroup>`
     + `<optgroup label="Places">${HOT.map((p) => `<option value="hot:${p.rank}">${p.rank} · ${esc(p.name)}</option>`).join("")}</optgroup>`
     + `<optgroup label="Provinces">${[...M.provinces.names].sort((a, b) => a.localeCompare(b)).map((n) => `<option value="prov:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;
-  $("goto").onchange = (e) => { const [kind, v] = e.target.value.split(/:(.*)/); e.target.value = ""; if (kind === "view") flyBox(L.views[v].bounds); else if (kind === "hot") pickPlace(v); else if (kind === "prov") pickProvince(v, true); };
+  $("goto").onchange = (e) => { const [kind, v] = e.target.value.split(/:(.*)/); e.target.value = ""; if (kind === "view") flyBox(v === "beira" ? C.beira.box : L.views[v].bounds); else if (kind === "hot") pickPlace(v); else if (kind === "prov") pickProvince(v, true); };
   const BASES = [["streets", "Streets"], ["satellite", "Sentinel-2 satellite, 2016"], ["plain", "Plain"]];
   const baseLabel = (t) => `Basemap: ${t}`;
   $("basemap").innerHTML = BASES.map(([v, t]) => `<option value="${v}">${esc(baseLabel(t))}</option>`).join("");
@@ -195,7 +246,7 @@
   $("toggle-insp").onclick = () => side("insp", !document.body.classList.contains("insp-open"));
 
   // ---------- the inspector ----------
-  const TABS = [["summary", "Summary"], ["here", "Here"], ["provinces", "Provinces"], ["places", "Places"], ["check", "Check"], ["tables", "Tables"], ["method", "Method"]];
+  const TABS = [["summary", "Summary"], ["here", "Here"], ["provinces", "Provinces"], ["places", "Places"], ["check", "Check"], ...(C ? [["coast", "Coast"]] : []), ["tables", "Tables"], ["method", "Method"]];
   $("tabs").innerHTML = TABS.map(([id, t]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-selected="false">${t}</button>`).join("");
   $("tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); };
   $("tabs").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = TABS.findIndex(([id]) => id === state.tab); setTab(TABS[(i + d + TABS.length) % TABS.length][0]); $(`tab-${state.tab}`).focus(); };
@@ -236,6 +287,19 @@
       rows: EV.map((e) => [`${e.month} ${e.year}`, e.note || e.state, e.date || "", e.observed_km2 ?? "", e.share_of_box ?? "", e.source || ""]) });
     if (RC) T.push({ id: "rice", title: `Rice screen checked against FAO's rice map at ${CHOKWE}`, head: ["Figure", "Value"],
       rows: Object.entries(RC).filter(([, v]) => typeof v === "number").map(([k, v]) => [words(k), v]), note: RC.how });
+    if (C) {
+      const SR = C.sea_vs_river_rp100, CAT = ["sea_only", "both", "river_only"], cols = ["area_km2", "people", "buildings", "cropland_ha"];
+      T.push({ id: "coast-periods", title: "Sea flood (screening): land, people, buildings and cropland by return period", head: ["Once in … years", "Land, km²", "People", "Buildings", "Cropland, ha"],
+        rows: C.national.map((r) => [r.return_period, ...cols.map((k) => r[k])]), note: C.disclaimer });
+      T.push({ id: "coast-provinces", title: "Sea flood (screening): provinces by return period", head: ["Province", "Once in … years", "Land, km²", "People", "Buildings", "Cropland, ha"],
+        rows: C.provinces.flatMap((p) => SEA_RPS.map((t) => [p.province, t, ...cols.map((k) => p.by_period[String(t)][k])])) });
+      T.push({ id: "coast-sea-river", title: "Sea against river, once in 100 years: land, people, buildings and cropland by what floods them", head: ["Where", "Flooded by", "Land, km²", "People", "Buildings", "Cropland, ha"],
+        rows: [...CAT.map((c) => ["Mozambique", SR.categories[c], ...cols.map((k) => SR.national[c][k])]), ...SR.provinces.flatMap((p) => CAT.map((c) => [p.province, SR.categories[c], ...cols.map((k) => p[c][k])]))], note: SR.how });
+      T.push({ id: "coast-beira", title: `Beira: three sea flood maps, once in ${C.beira.return_period} years`, head: ["Map", "Wet land, km²", "Share over 5 m", "Median depth, m", "90th percentile, m", "99th percentile, m", "Deepest, m", ...C.legend.classes.map((c) => `${c.label}, km²`)],
+        rows: C.beira.maps.map((m) => [mapTitle(m.id), m.wet_land_km2, m.share_over_5m, m.depth_m.median, m.depth_m.p90, m.depth_m.p99, m.depth_m.max, ...C.legend.classes.map((c) => m.km2_by_class[c.label])]), note: C.beira.how });
+      T.push({ id: "coast-csi", title: "Beira: agreement of the sea maps, pair by pair (critical success index)", head: ["First map", "Second map", "Agreement (CSI)", "Both, km²", "First only, km²", "Second only, km²"],
+        rows: C.beira.csi.map((x) => [mapTitle(x.pair[0]), mapTitle(x.pair[1]), x.csi, x.both_km2, x.first_only_km2, x.second_only_km2]) });
+    }
     T.push({ id: "versions", title: "Versions", head: ["What", "Version"], rows: Object.entries(M.versions) });
     T.push({ id: "parameters", title: "Parameters of the generator", head: ["Parameter", "Value"], rows: Object.entries(M.parameters).map(([k, v]) => [k, Array.isArray(v) ? v.join(" ") : v]) });
     T.push({ id: "how", title: "How each figure was computed", head: ["Figure", "How"], rows: Object.entries(M.computed.how) });
@@ -310,6 +374,43 @@
           <p class="muted">Against the ${esc(RC.against)}, inside ${esc(RC.scheme)} (${int(RC.scheme_km2)} km²). ${esc(upper(RC.how))}. ${ext(RC.source_url, "FAO's map")}</p>
           <p class="muted"><span class="p" title="Placeholder: not a sourced value">[P]</span> The ${esc(R.depth_m)} m depth of the screen is a ${esc(R.depth_status)}.</p>` : ""}`;
     },
+    coast() {
+      const r = seaRp(), SR = C.sea_vs_river_rp100, CAT = ["sea_only", "both", "river_only"];
+      const rowTable = (head, rows, o) => htable(head, rows, o);
+      const provRows = r == null ? [] : [...C.provinces].filter((p) => p.by_period[String(r)].area_km2 > 0).sort((a, b) => b.by_period[String(r)].area_km2 - a.by_period[String(r)].area_km2);
+      const A = BEIRA.aqueduct_1km, D90 = BEIRA.deltares_90m, pair = (a, b) => C.beira.csi.find((x) => x.pair[0] === a && x.pair[1] === b);
+      const share = SR.national.both.area_km2 / (SR.national.both.area_km2 + SR.national.sea_only.area_km2);
+      return `<h2>Sea flood (screening)</h2><p class="muted">${esc(C.disclaimer)} The sea's depth classes are placeholders ${P}.</p>
+        <h3>By return period</h3>
+        <p class="muted">Land the sea floods in Mozambique, and the people, buildings and cropland on it. Click a period to draw its sea map.</p>
+        ${rowTable(["Once in … years", "Land, km²", "People", "Buildings", "Cropland, ha"], C.national.map((x) => [`<button type="button" class="linkish" data-act="sea-rp" data-rp="${x.return_period}" aria-pressed="${r === x.return_period}">${x.return_period}</button>`,
+          `<span data-fig="coast-land-${x.return_period}">${km(x.area_km2)}</span>`, int(x.people), int(x.buildings), int(x.cropland_ha)]), { mark: (i) => C.national[i].return_period === r })}
+        <p>${csvLink("coast-periods")}</p>
+        <h3>Provinces${r == null ? "" : `, once in ${r} years`}</h3>
+        ${r == null ? `<p class="muted" data-fig="coast-prov-none">No sea map for once in ${state.rp} years. The sea maps are for ${esc(list(SEA_RPS.map(String)))} years: pick one above or in the dataset's row.</p>`
+          : `${rowTable(["Province", "Land, km²", "People", "Buildings", "Cropland, ha"], provRows.map((p) => { const v = p.by_period[String(r)]; return [esc(p.province), `<span data-fig="coast-prov-${esc(p.province)}">${km(v.area_km2)}</span>`, int(v.people), int(v.buildings), int(v.cropland_ha)]; }))}
+          <p class="muted">Provinces with no sea-flooded land are left out of this list; the CSV has every province and period.</p>`}
+        <p>${csvLink("coast-provinces")}</p>
+        <h3>Sea against river, once in 100 years</h3>
+        <p><b data-fig="coast-both-share">${pct(share)}</b> of the land the sea floods is also flooded by the rivers.</p>
+        ${rowTable(["Flooded by", "Land, km²", "People", "Buildings", "Cropland, ha"], CAT.map((c) => [esc(upper(SR.categories[c])), `<span data-fig="coast-sr-${c}">${km(SR.national[c].area_km2)}</span>`, int(SR.national[c].people), int(SR.national[c].buildings), int(SR.national[c].cropland_ha)]))}
+        <p class="muted">${esc(SR.how)}</p>
+        <p>${csvLink("coast-sea-river")}</p>
+        <h3>Beira: three published maps, once in ${C.beira.return_period} years</h3>
+        <p>${esc(mapTitle(D90.id))} floods <b data-fig="coast-beira-d90">${km(D90.wet_land_km2)} km²</b> of land in the Beira box, against <b data-fig="coast-beira-aq">${km(A.wet_land_km2)} km²</b> on ${esc(mapTitle(A.id))}: <b data-fig="coast-beira-ratio">${(D90.wet_land_km2 / A.wet_land_km2).toFixed(1)}</b> times as much. Their agreement is <b data-fig="coast-csi">${pair(A.id, D90.id).csi.toFixed(2)}</b>, where 1 is perfect.</p>
+        <p class="muted">Agreement (critical success index) is the land flooded on both maps as a share of the land flooded on either.</p>
+        ${rowTable(["Map", "Wet land, km²", "Over 5 m", "Median, m", "99th pct, m", "Deepest, m", ""], C.beira.maps.map((m) => [esc(mapTitle(m.id)), km(m.wet_land_km2), pct1(m.share_over_5m), m.depth_m.median.toFixed(2), m.depth_m.p99.toFixed(2), m.depth_m.max.toFixed(2),
+          `<button type="button" class="btn-s" data-act="show-beira" data-key="${BEIRA_DS.find(([, id]) => id === m.id)[0]}">Show</button>`]))}
+        ${rowTable(["Pair", "Agreement", "Both, km²", "First only", "Second only"], C.beira.csi.map((x) => [`${esc(mapTitle(x.pair[0]))} / ${esc(mapTitle(x.pair[1]))}`, x.csi.toFixed(2), km(x.both_km2), km(x.first_only_km2), km(x.second_only_km2)]))}
+        <p class="muted">${esc(C.beira.how)} ${esc(C.legend.note.split(". ").slice(1).join(". "))}</p>
+        <p>${csvLink("coast-beira")} ${csvLink("coast-csi")}</p>
+        <details class="more"><summary>Depth is not water level</summary><p>${esc(C.water_level_check.note)} ${esc(C.water_level_check.why)}</p>
+          <p>Observed high-water marks near Beira after Idai: ${C.water_level_check.idai_marks_m_amsl.estuary.toFixed(1)} m in the estuary and ${C.water_level_check.idai_marks_m_amsl.open_coast.toFixed(1)} m on the open coast, above mean sea level (${esc(C.water_level_check.idai_marks_m_amsl.source.split(/,\s*via\s/)[0])}). Levels, not depths: not compared.</p></details>
+        <h3>How it was computed</h3><ul class="bul">${C.how_computed.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <h3>Limits</h3><ul class="bul" data-fig="coast-limits">${C.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <h3>Sources</h3><ul class="srcs">${C.sources.filter((x) => x.provider).map((x) => `<li><b>${esc(x.title)}</b>, ${esc(x.provider)}. Licence: ${esc(x.licence)}. ${esc(upper(x.use))}.${x.url ? ` ${ext(x.url, "Files")}` : ""}</li>`).join("")}</ul>
+        <p class="muted">${ext(repoBase + C.report, `Report ${esc(C.stage)}`)} · ${ext(recordUrl(C.record), "record")}</p>`;
+    },
     tables() {
       const t = TABLES.find((x) => x.id === state.table) || TABLES[0];
       return `<h2>Tables</h2><label class="field">Table <select data-act="table" aria-label="Table">${TABLES.map((x) => `<option value="${x.id}"${x.id === t.id ? " selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
@@ -362,6 +463,8 @@
       state.on = new Set([...[...state.on].filter((k) => DSK.get(k).group === "ref"), "water", "chokwe90", "satellite", "coverage"]);
       setRp(SAT.period); flyBox(L.views.chokwe.bounds);
     }
+    else if (a === "sea-rp") { state.seaRp = Number(b.dataset.rp); state.on.add("sea"); update(); }
+    else if (a === "show-beira") { state.on.add(b.dataset.key); update(); flyBox(C.beira.box); }
     else if (a === "copy") { try { await navigator.clipboard.writeText(csv(b.dataset.csv)); b.textContent = "Copied"; } catch { b.textContent = "Copy failed: use Download"; } setTimeout(() => (b.textContent = "Copy CSV"), 2000); }
   });
   $("insp-body").addEventListener("change", (e) => { if (e.target.dataset.act === "table") { state.table = e.target.value; inspector(); saveHash(); } });
@@ -381,9 +484,9 @@
   const canvases = new Map(), prefixes = new Map();
   const loadCanvas = (url) => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
     const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0); res({ ctx, w: img.width, h: img.height }); }; img.onerror = rej; img.src = url; });
-  async function pixel(l, file, lng, lat) {
+  async function pixel(l, file, lng, lat, dir = DATA) {
     const [w, s, e, n] = l.bounds; if (lng < w || lng > e || lat < s || lat > n) return null;
-    if (!canvases.has(file)) canvases.set(file, loadCanvas(DATA + file));
+    if (!canvases.has(file)) canvases.set(file, loadCanvas(dir + file));
     const { ctx, w: W } = await canvases.get(file);
     if (!prefixes.has(l.id)) { const p = [0]; for (const r of l.grid.row_repeats) p.push(p.at(-1) + Number(r)); prefixes.set(l.id, p); }
     const g = l.grid, row = Math.min(g.rows - 1, Math.floor((n - lat) / g.row_deg)), x = Math.min(W - 1, Math.floor(((lng - w) / (e - w)) * W));
@@ -415,6 +518,10 @@
         const x = Math.min(img.w - 1, Math.floor(((lng - satL.bounds[0]) / (satL.bounds[2] - satL.bounds[0])) * img.w)), y = Math.min(img.h - 1, Math.floor(((satL.bounds[3] - lat) / (satL.bounds[3] - satL.bounds[1])) * img.h));
         return img.ctx.getImageData(x, y, 1, 1).data; })() : null;
       const sat = classOf(satPx, SAT.image.legend);
+      // the sea: the class of the country map at the sea's period, and of the three Beira maps inside their box
+      const seaAt = async (img) => { if (!img) return null; const l = { id: img.file, bounds: img.bounds, grid: img.grid }; const px = await pixel(l, img.file, lng, lat, COAST); return px ? classOf(px, C.legend.classes) : undefined; };
+      const sr = C ? seaRp() : null;
+      const seaHere = C ? { country: sr == null ? null : await seaAt(seaImg("country", "aqueduct_1km", sr)), beira: inBox(C.beira.box) ? await Promise.all(C.beira.maps.map(async (m) => [m.id, await seaAt(seaImg("beira", m.id, C.beira.return_period))])) : null } : null;
       const prov = provinceAt(lng, lat), pr = prov && PV.ranked.find((r) => r.name === prov), rank = pr ? PV.ranked.indexOf(pr) + 1 : null;
       const place = HOT.find((p) => inBox(p.window));
       const max = cell ? Math.max(...PERIODS.map((rp) => cell[`p${rp}`] || 0)) : 0;
@@ -430,6 +537,9 @@
           <p class="muted">People on flooded land in the square, by return period in years. – : under ${int(S.people.min_people)}, not in the file.</p>
           <p>Cropland on flooded land (${CROP.period} years): <b data-here="ha">${cell.ha != null ? `${int(cell.ha)} ha` : `under ${int(CROP.min_ha)} ha (not in the file)`}</b></p>`
           : `<p class="muted" data-here="none">No figures for this square: under ${int(S.people.min_people)} people and ${int(CROP.min_ha)} ha of cropland on flooded land, or outside the country.</p>`}`}
+        ${seaHere ? `<h3>Sea flood (screening)</h3>
+          <p data-here="sea">${sr == null ? `No sea map for once in ${state.rp} years.` : `Sea map once in ${sr} years: <b>${seaHere.country ? `${esc(C.depth_classes.labels[seaHere.country.index - 1] || seaHere.country.label)} ${P}` : seaHere.country === null ? "dry" : "outside the map"}</b> (each square about 1 km).`}</p>
+          ${seaHere.beira ? `<ul class="bul">${seaHere.beira.map(([id, k]) => `<li>${esc(mapTitle(id))}, ${C.beira.return_period} years: <b>${k ? `${esc(k.label)} ${P}` : "dry"}</b></li>`).join("")}</ul>` : ""}` : ""}
         ${prov ? `<h3>Province: ${esc(prov)}</h3><p><b data-here="prov">${int(pr.people)}</b> people on land that floods once in ${PV.period} years, ${rank} of ${PV.ranked.length} provinces. <button type="button" class="btn-s" data-act="prov" data-name="${esc(prov)}">Outline it</button></p>` : ""}
         ${place ? `<h3>Place ${place.rank} of ${HOT.length}: ${esc(place.name)}</h3><p>In its ${H.parameters.cell_km} km square: ${int(place.people)} people and ${int(place.cropland_ha)} ha of cropland on flooded land (${HP} years).</p>` : ""}
         ${in90 ? `<h3>${esc(H.chokwe.name)}</h3><p>${int(H.chokwe.people)} people and ${int(H.chokwe.cropland_ha)} ha of cropland on flooded land in the box (${HP} years); ${esc(H.chokwe.why)}.</p>` : ""}`;
@@ -452,7 +562,31 @@
   const imageUrl = (id) => { const l = layer(id); return DATA + (l.files ? l.files[String(state.rp)] : l.file); };
   const frameUrl = (id) => { const l = layer(id); return DATA + (l.frame_files ? l.frame_files[String(state.rp)] : l.frame_file); };
   const OPACITY = {}, KIND = {};
-  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"] };
+  const PROPS = { raster: ["raster-opacity"], fill: ["fill-opacity"], line: ["line-opacity"], icon: ["icon-opacity"], text: ["text-opacity"], circle: ["circle-opacity"] };
+  // the sea's country map as dots below this zoom: at about 1 km its squares are thinner than a screen pixel at the
+  // whole-country view and the image drops most of them; each wet square's centre and class are read from the same image
+  const SEA_DOTS_UNTIL = 8;
+  async function seaDots(img) {
+    const { ctx, w: W, h: Hh } = await loadCanvas(COAST + img.file);
+    const px = ctx.getImageData(0, 0, W, Hh).data, G = img.grid, [w, , , n] = img.bounds, features = [];
+    for (let r = 0, y = 0; r < G.rows; y += Number(G.row_repeats[r]), r++) for (let x = 0; x < W; x++) {
+      const at = (y * W + x) * 4; if (px[at + 3] === 0) continue;
+      const k = classOf(px.subarray(at, at + 4), C.legend.classes);
+      features.push({ type: "Feature", properties: { k: k ? k.index : 0 }, geometry: { type: "Point", coordinates: [w + (x + 0.5) * G.col_deg, n - (r + 0.5) * G.row_deg] } });
+    }
+    return { type: "FeatureCollection", features };
+  }
+  const seaDotsCache = new Map();
+  let seaShown = null;
+  async function showSea(rp) {
+    if (!map || !map.getSource("sea-country") || rp == null || seaShown === rp) return;
+    seaShown = rp;
+    const img = seaImg("country", "aqueduct_1km", rp);
+    map.getSource("sea-country").updateImage({ url: COAST + img.file });
+    if (!seaDotsCache.has(rp)) seaDotsCache.set(rp, seaDots(img).catch(() => ({ type: "FeatureCollection", features: [] })));
+    const fc = await seaDotsCache.get(rp);
+    if (seaShown === rp) map.getSource("sea-country-dots").setData(fc);
+  }
   const addImage = (id, url, coordinates, opacity, before) => {
     map.addSource(id, { type: "image", url, coordinates });
     map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": 0 } }, before);
@@ -470,7 +604,7 @@
     const maplibregl = lib.default || lib;
     const opts = view ? { center: [view[2], view[1]], zoom: view[0] } : { bounds: box(L.views.country.bounds), fitBoundsOptions: { padding: pad() } };
     map = new maplibregl.Map({ container: "map", style: STYLE, ...opts, dragRotate: false, pitchWithRotate: false, touchPitch: false,
-      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)` } });
+      attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)${C ? ` · Sea flood: ${C.sources.filter((x) => x.provider && /aqueduct|deltares/.test(x.id)).map((x) => esc(x.provider)).join(", ")}` : ""}` } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
@@ -493,6 +627,22 @@
     for (const p of HOT) addImage(`hotspot-${p.rank}`, imageUrl(`hotspot-${p.rank}`), layer(`hotspot-${p.rank}`).coordinates, 0.95, before);
     addImage("hotspot-chokwe", imageUrl("hotspot-chokwe"), layer("hotspot-chokwe").coordinates, 0.95, before);
     addImage("satellite", DATA + SAT.image.file, SAT.image.coordinates, 0.95, before);
+    // the sea (coastal.json): the country map (image from zoom SEA_DOTS_UNTIL, dots below it) and the three Beira maps
+    if (C) {
+      const first = seaImg("country", "aqueduct_1km", seaRp() ?? C.beira.return_period);
+      addImage("sea-country", COAST + first.file, first.coordinates, 0.95, before);
+      map.setLayerZoomRange("sea-country", SEA_DOTS_UNTIL, 24);
+      map.addSource("sea-country-dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "sea-country-dots", type: "circle", source: "sea-country-dots", maxzoom: SEA_DOTS_UNTIL, layout: { visibility: "none" },
+        paint: { "circle-color": ["match", ["get", "k"], ...C.legend.classes.flatMap((c) => [c.index, css(c.token)]), css(C.legend.classes[0].token)],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 1.8, SEA_DOTS_UNTIL, 2.6], "circle-opacity": 0 } }, before);
+      managed("sea-country-dots", "circle", 0.95);
+      for (const [key, id] of BEIRA_DS) { const img = seaImg("beira", id, C.beira.return_period); addImage(key, COAST + img.file, img.coordinates, 0.95, before); }
+      const bb = C.beira.box;
+      map.addSource("beira-box", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]] } } });
+      map.addLayer({ id: "beira-box", type: "line", source: "beira-box", layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 1.5, "line-dasharray": [3, 2], "line-opacity": 0 } });
+      managed("beira-box", "line", 1);
+    }
     // provinces
     if (PROV) {
       map.addSource("provinces", { type: "geojson", data: PROV });
@@ -573,6 +723,11 @@
     if (state.province) add("provlines", "province-pick");
     if (on("provnames")) add("provnames", "province-names");
     if (on("rings")) add("rings", "rings", "rings-label");
+    if (C) {
+      if (on("sea") && seaRp() != null) add("sea", "sea-country", "sea-country-dots");
+      for (const [key] of BEIRA_DS) if (on(key)) add(key, key);
+      if (BEIRA_DS.some(([key]) => on(key))) add(BEIRA_DS.find(([key]) => on(key))[0], "beira-box");
+    }
     return out;
   }
   let shownRp = null;
@@ -591,6 +746,7 @@
       }
       shownRp = state.rp;
     }
+    if (C) showSea(seaRp());
     if (map.getLayer("province-pick")) map.setFilter("province-pick", ["==", ["get", "name"], state.province || ""]);
     for (const id of Object.keys(OPACITY)) {
       if (!map.getLayer(id)) continue;
@@ -633,7 +789,8 @@
 
   // ---------- the line that says what the map shows ----------
   function status() {
-    const names = DS.filter((d) => state.on.has(d.key) && !d.key.startsWith("osm-") && !["provlines", "provnames", "chokwe90"].includes(d.key)).map((d) => esc(d.name) + (d.rp ? ` (${state.rp} years)` : ""));
+    const names = DS.filter((d) => state.on.has(d.key) && !d.key.startsWith("osm-") && !["provlines", "provnames", "chokwe90"].includes(d.key))
+      .map((d) => esc(d.name) + (d.rp ? ` (${state.rp} years)` : d.sea ? (seaRp() == null ? ` (no map for ${state.rp} years)` : ` (${seaRp()} years)`) : ""));
     $("status").innerHTML = `<span class="status-what"><b>On the map:</b> ${names.length ? names.join(" · ") : "background only"}${state.province ? ` · ${esc(state.province)} outlined` : ""} · Basemap: ${esc(BASES.find(([v]) => v === state.base)[1])}</span><span class="status-pos" id="status-pos"></span>`;
   }
 
@@ -646,6 +803,7 @@
       p.set("rp", state.rp); p.set("on", [...state.on].join(","));
       const ops = Object.entries(state.op).filter(([k, v]) => v !== 100 && state.on.has(k)); if (ops.length) p.set("op", ops.map(([k, v]) => `${k}:${v}`).join(","));
       p.set("tab", state.tab); if (state.tab === "tables") p.set("table", state.table);
+      if (state.seaRp != null) p.set("sea", state.seaRp);
       if (state.base !== "streets") p.set("base", state.base);
       if (state.province) p.set("prov", state.province);
       if (state.at) p.set("at", state.at.join(","));
@@ -659,6 +817,7 @@
     if (p.has("on")) state.on = new Set(p.get("on").split(",").filter((k) => DSK.has(k)));
     if (p.has("op")) for (const x of p.get("op").split(",")) { const [k, v] = x.split(":"); if (DSK.has(k) && !Number.isNaN(Number(v))) state.op[k] = Math.max(0, Math.min(100, Number(v))); }
     if (TABS.some(([id]) => id === p.get("tab"))) state.tab = p.get("tab");
+    if (p.has("sea") && SEA_RPS.includes(Number(p.get("sea")))) state.seaRp = Number(p.get("sea"));
     if (TABLES.some((t) => t.id === p.get("table"))) state.table = p.get("table");
     if (BASES.some(([v]) => v === p.get("base"))) state.base = p.get("base");
     if (PV.ranked.some((r) => r.name === p.get("prov"))) state.province = p.get("prov");
@@ -667,7 +826,7 @@
     return null;
   }
 
-  function update() { toolbar(); catalogue(); status(); paint(); if (["summary", "here", "provinces"].includes(state.tab)) inspector(); saveHash(); }
+  function update() { toolbar(); catalogue(); status(); paint(); if (["summary", "here", "provinces", "coast"].includes(state.tab)) inspector(); saveHash(); }
 
   // ---------- the smoke test's count: coloured cells of one image, one output row per grid row ----------
   async function countWet(view = "country", rp = L.default_period) {
@@ -688,7 +847,7 @@
   basemap(); paint();
   if (state.at && map && map.getLayer("grid-pick")) { const c = cellOf(...state.at); map.setFilter("grid-pick", ["==", ["get", "id"], cellId(c.row, c.col)]); }
 
-  window.__mozambique = { state, setRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
+  window.__mozambique = { state, setRp, coast: C, seaRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
     imageUrl: () => (map && map.getSource("depth-country") ? map.getSource("depth-country").url : imageUrl("depth-country")), opacityOf: (id) => (map && map.getLayer(id) ? map.getPaintProperty(id, PROPS[KIND[id]][0]) : null) };
   document.body.dataset.ready = "1";
 })();

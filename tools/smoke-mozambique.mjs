@@ -4,6 +4,8 @@
 //   node tools/smoke-mozambique.mjs <out dir> [url]          CDP_PORT=<port> to run beside another Chrome
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
 // The map library and the background maps come from the network; without them the page must still work.
+// The sea flood datasets and the Coast tab (20 Dec 2026) are checked against site/mozambique/coastal/coastal.json, and the
+// page is opened once more with that file blocked: they must go and the rest must work.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -29,6 +31,7 @@ const shot = async (name) => { const s = await send("Page.captureScreenshot", { 
 const open = async (url = URL) => { await send("Page.navigate", { url }); await sleep(300); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body.dataset.ready || document.body.dataset.error || ''")) break; } await sleep(2500); };
 const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` — got ${JSON.stringify(got)}`}`); if (!ok) failures.push(name); };
 
+const COAST_LAST = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url))).return_periods.at(-1);
 const read = (f) => JSON.parse(readFileSync(new globalThis.URL(`../site/mozambique/data/${f}`, import.meta.url)));
 const META = read("meta.json"), LAYERS = read("layers.json");
 const int = (v) => Number(v).toLocaleString("en-GB");
@@ -170,13 +173,75 @@ check("Method: every limitation", (await ev("document.querySelectorAll('[data-fi
 check("Method: the How computed link", await ev(`[...document.querySelectorAll('a')].some((a) => a.href === ${JSON.stringify(META.how_computed)})`));
 await shot("explorer-method-1440");
 
+// the sea (screening): catalogue group, period rule, Beira maps, Coast tab, click to inspect, CSV
+{
+  const COASTAL = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url)));
+  const km = (v) => Math.round(v).toLocaleString("en-GB");
+  const seaUrl = () => ev(`(() => { const m = ${X}.map(); return m && m.getSource('sea-country') ? m.getSource('sea-country').url : ''; })()`);
+  check("catalogue: a group Sea flood (screening) with four datasets", (await ev("[...document.querySelectorAll('.cat-group h3')].some((h) => h.textContent === 'Sea flood (screening)')"))
+    && (await ev("['sea', 'sea-beira-aq', 'sea-beira-d1', 'sea-beira-d90'].every((k) => !!document.querySelector(`.ds[data-key=${k}]`))")));
+  const both = LAYERS.periods.find((t) => COASTAL.return_periods.includes(t)), riverOnly = LAYERS.periods.find((t) => !COASTAL.return_periods.includes(t));
+  await click("#reset-view"); await click(`#rp-seg button[data-rp="${both}"]`); await sleep(1500);
+  await toggle("sea"); await sleep(1500);
+  check(`sea follows the toolbar at ${both} years, a period both sets have`, (await visibleIds()).includes("sea-country") && (await visibleIds()).includes("sea-country-dots") && (!mapOk || (await seaUrl()).endsWith(`coastal_country_rp${both}.png`)), [await visibleIds(), await seaUrl()]);
+  if (mapOk) check("... and the map shows it (dots at the whole-country view)", (await shownOnMap("sea-country-dots")) && (await ev(`${X}.map().querySourceFeatures('sea-country-dots').length`)) > 0);
+  const sws = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.ds[data-key=sea] .ds-key .sw')].map((e) => getComputedStyle(e).backgroundColor))"));
+  const tokens = JSON.parse(await ev(`JSON.stringify(${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }))`));
+  check("the sea legend's colours are the --sea tokens, with the four placeholder classes", JSON.stringify(sws) === JSON.stringify(tokens.slice(0, COASTAL.depth_classes.labels.length)) && (await ev("document.querySelectorAll('.ds[data-key=sea] .ds-key .p').length")) === COASTAL.depth_classes.labels.length, [sws, tokens]);
+  await click(`#rp-seg button[data-rp="${riverOnly}"]`); await sleep(800);
+  check(`at ${riverOnly} years (no sea map) the sea row says so and nothing is drawn`, !(await visibleIds()).includes("sea-country") && (await fig("sea-none")).includes(`${riverOnly} years`) && (await ev("document.getElementById('status').textContent")).includes(`no map for ${riverOnly} years`));
+  if (mapOk) check("... and the map shows no sea", !(await shownOnMap("sea-country-dots")) && !(await shownOnMap("sea-country")));
+  const last = COASTAL.return_periods.at(-1);
+  await ev(`(() => { const s = document.querySelector('[data-act=sea-rp]'); s.value = '${last}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(1200);
+  check(`the sea's own period list: ${last} years drawn while the toolbar stays at ${riverOnly}`, (await visibleIds()).includes("sea-country") && (await ev(`${X}.state.rp`)) === riverOnly && (!mapOk || (await seaUrl()).endsWith(`coastal_country_rp${last}.png`)));
+  // the Coast tab
+  await click("#tab-coast"); await sleep(400);
+  const land = JSON.parse(await ev(`JSON.stringify(${JSON.stringify(COASTAL.return_periods)}.map((t) => (document.querySelector('[data-fig="coast-land-' + t + '"]') || {}).textContent))`));
+  check("Coast: land by return period equals coastal.json", JSON.stringify(land) === JSON.stringify(COASTAL.national.map((r) => km(r.area_km2))), land);
+  const lead = [...COASTAL.provinces].sort((a, b) => b.by_period[String(last)].area_km2 - a.by_period[String(last)].area_km2)[0];
+  check(`Coast: provinces at the sea's period (${last} years), ${lead.province} first`, (await fig(`coast-prov-${lead.province}`)) === km(lead.by_period[String(last)].area_km2) && (await ev("document.querySelector('[data-fig^=coast-prov-]').dataset.fig")) === `coast-prov-${lead.province}`);
+  const SR = COASTAL.sea_vs_river_rp100.national;
+  check("Coast: sea against river at 100 years equals coastal.json, and the share in both is computed",
+    (await fig("coast-sr-sea_only")) === km(SR.sea_only.area_km2) && (await fig("coast-sr-both")) === km(SR.both.area_km2) && (await fig("coast-sr-river_only")) === km(SR.river_only.area_km2)
+    && (await fig("coast-both-share")) === `${Math.round((100 * SR.both.area_km2) / (SR.both.area_km2 + SR.sea_only.area_km2))}%`);
+  const B = Object.fromEntries(COASTAL.beira.maps.map((m) => [m.id, m])), csi = COASTAL.beira.csi.find((x) => x.pair[0] === "aqueduct_1km" && x.pair[1] === "deltares_90m").csi;
+  check("Coast: the Beira comparison (both areas, their ratio, the agreement) from coastal.json", (await fig("coast-beira-d90")) === `${km(B.deltares_90m.wet_land_km2)} km²` && (await fig("coast-beira-aq")) === `${km(B.aqueduct_1km.wet_land_km2)} km²`
+    && (await fig("coast-beira-ratio")) === (B.deltares_90m.wet_land_km2 / B.aqueduct_1km.wet_land_km2).toFixed(1) && (await fig("coast-csi")) === csi.toFixed(2));
+  check("Coast: every limit from coastal.json", (await ev("document.querySelectorAll('[data-fig=coast-limits] li').length")) === COASTAL.limits.length);
+  const cp = (await ev(`${X}.csv('coast-periods')`)).trim().split("\n");
+  check("Coast: the CSV of return periods has the nine periods from coastal.json", cp.length === COASTAL.return_periods.length + 1 && cp[1].split(",")[1] === String(COASTAL.national[0].area_km2), cp.slice(0, 2));
+  check("Coast: CSV links for every coast table", (await ev("['coast-periods', 'coast-provinces', 'coast-sea-river', 'coast-beira', 'coast-csi'].every((t) => !!document.querySelector(`a[data-csv=\"${t}\"]`))")));
+  // the images load, and their colours are the tokens
+  const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = 'coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.add('rgb(' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2] + ')'); out.push([f, [...seen]]); } return JSON.stringify(out); })()`));
+  const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !tokens.includes(c)));
+  check(`all ${COASTAL.images.length} coastal images load, and every colour in them is a --sea token`, imgs.length === COASTAL.images.length && bad.length === 0, bad);
+  // the Beira maps: Show from the Coast tab switches the dataset on and flies to the box
+  await click(`[data-act=show-beira][data-key=sea-beira-d90]`); await sleep(2200);
+  check("Coast: Show switches the Deltares 90 m map on, with the Beira box", (await visibleIds()).includes("sea-beira-d90") && (await visibleIds()).includes("beira-box"));
+  if (mapOk) { const c = JSON.parse(await ev(`JSON.stringify(${X}.map().getCenter())`)), bb = COASTAL.beira.box;
+    check("... and flies to Beira", c.lng > bb[0] && c.lng < bb[2] && c.lat > bb[1] && c.lat < bb[3], c); }
+  await shot("explorer-coast-beira-1440");
+  // click to inspect: a wet cell of the Deltares 90 m map, found in its own image
+  const wet = JSON.parse(await ev(`(async () => { const img = ${X}.coast.images.find((i) => i.map === 'deltares_90m'); const im = new Image(); im.src = 'coastal/' + img.file; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+    let y = 0; for (let r = 0; r < img.grid.rows; y += Number(img.grid.row_repeats[r]), r++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] && r > 600)
+      return JSON.stringify([img.bounds[0] + (x + 0.5) * img.grid.col_deg, img.bounds[3] - (r + 0.5) * img.grid.row_deg]); return 'null'; })()`));
+  await ev(`${X}.inspect(${wet[0]}, ${wet[1]})`); await sleep(2500);
+  const here = await ev("(document.getElementById('here-body') || {}).textContent || ''");
+  check("Here: the sea's class at the clicked point, and each Beira map's, with the Deltares 90 m map wet there", (await ev("!!document.querySelector('[data-here=sea]')")) && /Deltares, 90 m, 100 years: (under|0\.5|1 to|2 to|over)/.test(here), here.slice(0, 600));
+  await click("#tab-coast"); await sleep(300);
+}
 // the address keeps the view
 await sleep(500);
-const before = JSON.parse(await ev(`JSON.stringify({ rp: ${X}.state.rp, on: [...${X}.state.on].sort(), tab: ${X}.state.tab, base: ${X}.state.base, prov: ${X}.state.province, at: ${X}.state.at, z: ${X}.map() ? Math.round(${X}.map().getZoom() * 10) : null })`));
+const STATE = `JSON.stringify({ rp: ${X}.state.rp, sea: ${X}.state.seaRp, on: [...${X}.state.on].sort(), tab: ${X}.state.tab, base: ${X}.state.base, prov: ${X}.state.province, at: ${X}.state.at, z: ${X}.map() ? Math.round(${X}.map().getZoom() * 10) : null })`;
+const before = JSON.parse(await ev(STATE));
 const href = await ev("location.href");
 await open("about:blank"); await open(href);
-const after = JSON.parse(await ev(`JSON.stringify({ rp: ${X}.state.rp, on: [...${X}.state.on].sort(), tab: ${X}.state.tab, base: ${X}.state.base, prov: ${X}.state.province, at: ${X}.state.at, z: ${X}.map() ? Math.round(${X}.map().getZoom() * 10) : null })`));
-check("reloading the address restores period, layers, tab, basemap, province, point and zoom", JSON.stringify(before) === JSON.stringify(after), [before, after]);
+const after = JSON.parse(await ev(STATE));
+check("the address carries the sea datasets, the sea's period and the Coast tab", before.on.includes("sea") && before.on.includes("sea-beira-d90") && before.sea === COAST_LAST && before.tab === "coast", before);
+check("reloading the address restores period, sea period, layers, tab, basemap, province, point and zoom", JSON.stringify(before) === JSON.stringify(after), [before, after]);
 check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.innerText)")));
 
 // phone
@@ -192,5 +257,17 @@ check("at 390 px Analysis opens and closes Datasets", await ev("document.body.cl
 check("no sideways scroll at 390 px with Analysis open", (await ev("document.documentElement.scrollWidth - document.documentElement.clientWidth")) <= 0);
 await shot("explorer-analysis-390");
 check("no console messages or script errors", messages.length === 0, messages);
+// without coastal.json: no sea group, no Coast tab; an address that names them still opens
+await size(1440, 900);
+await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true }); await send("Network.setBlockedURLs", { urls: ["*coastal.json"] });
+await send("Page.navigate", { url: "about:blank" }); await sleep(500);
+const n0 = messages.length;
+await open(`${URL}#rp=${DEF}&on=depth,sea,sea-beira-d90&tab=coast&sea=${COAST_LAST}`);
+check("coastal.json blocked: the page loads with no sea group and no Coast tab, on the Summary", (await ev("document.body.dataset.ready")) === "1" && !(await ev("!!document.getElementById('tab-coast')"))
+  && !(await ev("document.getElementById('cat-body').textContent.includes('Sea flood')")) && (await ev(`${X}.state.tab`)) === "summary" && !(await ev(`${X}.state.on.has('sea')`)));
+check("coastal.json blocked: flood depth still drawn and the Summary filled", (await visibleIds()).length > 0 && (await fig("land")) === int(per(DEF).land_km2));
+const after2 = messages.slice(n0).filter((m) => !/coastal\.json|ERR_BLOCKED/.test(m));
+check("coastal.json blocked: no console messages or script errors other than the blocked file", after2.length === 0, after2);
+await send("Network.setBlockedURLs", { urls: [] });
 ws.close(); chrome.kill();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

@@ -67,7 +67,7 @@
   <article class="item" id="beat-0c" data-place="country" data-layer="project-extent" data-rp="default">
     <h2>The sea floods the coast too</h2>
     <div class="more">
-      <p><span data-src="G1 G2">Cyclones drive the sea inland in storm surges. Across the country, the World Bank's models put the damage they do to buildings at about US$70 million a year, against about US$500 million for river floods.</span> <span data-src="G3">Around Beira, though, the sea is the largest flood risk.</span> The study's methods work for both: river floods come first, and a coastal stage, from the sea's reach to the damage, is planned after them.</p>
+      <p><span data-src="G1 G2">Cyclones drive the sea inland in storm surges. Across the country, the World Bank's models put the damage they do to buildings at about US$70 million a year, against about US$500 million for river floods.</span> <span data-src="G3">Around Beira, though, the sea is the largest flood risk.</span> The study's methods work for both: river floods come first. A first look at the sea's reach, from published maps, is in the chapter "The coast"; a detailed coastal stage, from the sea's reach to the damage, is planned after the river stages.</p>
     </div>
   </article>
 </section>
@@ -239,6 +239,75 @@
   </article>
 </section>
 
+<!-- 7b. The coast: the present-day coastal screening, stage M15a. Every figure from ../coastal/coastal.json
+     (data-v="coast.*", filled by story-text.js); the chapter is removed when that file does not load. No outside
+     context: the words use only what the file states (its limits, sources, method and water-level note). -->
+<section class="chapter" data-chapter="coast" data-title="The coast">
+  <article class="item" id="coast-1" data-place="country" data-layer="sea" data-rp="default">
+    <h2>The sea floods <span data-v="coast.land"></span> km² of land once in <span data-v="coast.rp"></span> years</h2>
+    <p class="lede">Violet is the land a published global map puts under the sea in a flood that comes once in <span data-v="coast.rp"></span> years: <b><span data-v="coast.land"></span> km²</b><span data-area="sea:km2"></span>. <b><span data-v="coast.people"></span></b> people live on it, with <span data-v="coast.buildings"></span> buildings and <span data-v="coast.crop"></span> ha of cropland. A screening, from maps of about 1 km.</p>
+    <ul class="key" id="coast1-key"></ul>
+    <div class="more">
+      <p>Once in <span data-v="coast.rp_min"></span> years the sea reaches <span data-v="coast.land_min"></span> km²; once in <span data-v="coast.rp_max"></span> years, <span data-v="coast.land_max"></span> km².</p>
+      <details class="values"><summary>Land, people, buildings and cropland by return period</summary><div id="coast-periods-table"></div></details>
+      <p><span data-v="coast.lead"></span> hold <span data-v="coast.lead_share"></span> of the sea-flooded land once in <span data-v="coast.rp"></span> years.</p>
+      <details class="values"><summary>The four provinces with the most sea-flooded land</summary><div id="coast-prov-table"></div></details>
+      <div class="cap">
+        <p><b>Map:</b> sea flood depth from the <span data-v="coast.aq.title"></span> (<span data-v="coast.aq.provider"></span>), in squares of about 1 km. Darker is deeper. At the whole-country view each square is drawn as a dot larger than the square, so that the coast can be seen; zoom in to see the squares. A model, not an observation. <span data-v="coast.classes_note"></span></p>
+        <p><b>Not counted:</b> land the river maps call permanent water, and anything outside Mozambique's outline.</p>
+      </div>
+      <details class="values"><summary>How it was computed</summary><ul class="limits" id="coast-how"></ul></details>
+      <p class="fine" data-v="coast.disclaimer"></p>
+    </div>
+  </article>
+  <article class="item" id="coast-2" data-place="coast-centre" data-layer="sea-river" data-rp="coastcmp">
+    <h2><span data-v="coast.sr.both_share"></span> of that land also floods from the rivers</h2>
+    <p class="lede">Once in <span data-v="coast.sr.rp"></span> years in each map: <b><span data-v="coast.sr.both_land"></span> km²</b> are flooded in both, <b><span data-v="coast.sr.sea_land"></span> km²</b> by the sea only and <span data-v="coast.sr.river_land"></span> km² by the rivers only.</p>
+    <ul class="key" id="coast2-key"></ul>
+    <div class="more">
+      <p><span data-v="coast.sr.both_people"></span> people live on the land flooded in both maps, and <span data-v="coast.sr.sea_people"></span> on the land the sea floods alone.</p>
+      <details class="values"><summary>Land and people by what floods them</summary><div id="coast-sr-table"></div></details>
+      <div class="cap">
+        <p><b>Map:</b> the river flood extent in faint blue and the sea's in violet over it, both once in <span data-v="coast.sr.rp"></span> years, on the central coast: the two provinces with the most land flooded by the sea, <span data-v="coast.lead2"></span>.</p>
+        <p><span data-v="coast.sr.how"></span></p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="coast-3" data-place="beira" data-layer="sea-beira" data-rp="default">
+    <h2>Around Beira, the same map floods <span data-v="coast.beira.a_land"></span> km² of land</h2>
+    <p class="lede">In the box around Beira, the same map (<span data-v="coast.beira.a_short"></span>'s) puts <b><span data-v="coast.beira.a_land"></span> km²</b> of land under water once in <span data-v="coast.beira.rp"></span> years. Half of that land has less than <span data-v="coast.beira.a_median"></span> m of water; the deepest square has <span data-v="coast.beira.a_max"></span> m.</p>
+    <ul class="key" id="coast3-key"></ul>
+    <div class="more">
+      <div class="cap">
+        <p><b>Map:</b> sea flood depth in squares of about 1 km, inside the box only. A model, not an observation.</p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="coast-4" data-place="beira" data-layer="sea-beira-deltares" data-rp="default">
+    <h2>A second published map floods <span data-v="coast.beira.times"></span> land</h2>
+    <p class="lede"><span data-v="coast.beira.d_short"></span>'s map, at 90 m, puts <b><span data-v="coast.beira.d90_land"></span> km²</b> of land in the box under water once in <span data-v="coast.beira.rp"></span> years, against <span data-v="coast.beira.a_land"></span> km² on <span data-v="coast.beira.a_short"></span>'s. Agreement is <b><span data-v="coast.beira.csi_a_d90"></span></b> on a scale where 1 is perfect.</p>
+    <ul class="key" id="coast4-key"></ul>
+    <div class="more">
+      <p>Agreement (critical success index) is the land flooded on both maps, <span data-v="coast.beira.both_a_d90"></span> km², as a share of the land flooded on either. <span data-v="coast.beira.over5_d90"></span> of the second map's wet land is deeper than 5 m, the darkest violet: depths the study marks as not plausible for a storm surge.</p>
+      <p>The same publisher's 1 km map floods <span data-v="coast.beira.d1_land"></span> km² in the box (<span data-v="coast.beira.over5_d1"></span> deeper than 5 m). Its agreement is <span data-v="coast.beira.csi_a_d1"></span> with <span data-v="coast.beira.a_short"></span>'s and <span data-v="coast.beira.csi_d1_d90"></span> with its own 90 m map.</p>
+      <details class="values"><summary>Depths on the three maps in the box</summary><div id="coast-depths-table"></div></details>
+      <h3>Depth is not water level</h3>
+      <p><span data-v="coast.wl.note"></span> The high-water marks observed near Beira after Idai were <span data-v="coast.wl.estuary"></span> m in the estuary and <span data-v="coast.wl.open_coast"></span> m on the open coast, above mean sea level (<span data-v="coast.wl.cite"></span>). They are levels, so they are not compared with these depths: neither map gives a water level.</p>
+      <div class="cap">
+        <p><b>Map:</b> sea flood depth from the <span data-v="coast.dl.title"></span> (<span data-v="coast.dl.provider"></span>), every 90 m cell in the box. <span data-v="coast.beira.how"></span></p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="coast-5" data-place="country" data-layer="sea" data-rp="default">
+    <h2>Read it as a first look</h2>
+    <p class="lede">A screening of the coast from published global maps, not a flood map of Beira or of any other town.</p>
+    <div class="more">
+      <ul class="limits" id="coast-limits"></ul>
+      <p>A detailed model of Beira and projections of a future climate are later stages of the study.</p>
+    </div>
+  </article>
+</section>
+
 <!-- 8. How good is the map? -->
 <section class="chapter" data-chapter="check" data-title="The check">
   <article class="item" id="beat-7" data-place="chokwe" data-layer="satellite" data-rp="sat">
@@ -295,6 +364,7 @@
         population, GHSL, European Commission Joint Research Centre (CC BY 4.0);
         cropland, ESA WorldCover 2021 (© ESA WorldCover project, CC BY 4.0);
         rice check, FAO WaPOR;
+        <span data-if="coast" data-h="coast.credits"></span>
         province outlines, OCHA COD-AB (CC BY-IGO).
         Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap.</p>
     </div>
