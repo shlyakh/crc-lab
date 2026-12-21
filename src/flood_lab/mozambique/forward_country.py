@@ -233,6 +233,190 @@ def shift_by_period(shift: list[list[float | None]]) -> list[dict[str, Any]]:
     return out
 
 
+#: the story's chapter "By decade": the return periods its picker offers (those of the JRC maps,
+#: all of them on SHIFT_GRID) and the depth whose footprint it follows (a display choice [P])
+DECADE_RPS = (10, 20, 50, 75, 100, 200, 500)
+FOOTPRINT_M = 1.0
+DECADES_VARIABLE = "crc:rflood"
+
+
+def decade_class(value: float | None, breaks: list[float]) -> str:
+    """One character for a depth: ``-`` no value, ``0`` dry, ``1``... the class by ``breaks``."""
+    if value is None or pd.isna(value):
+        return "-"
+    if value <= 0:
+        return "0"
+    return str(1 + sum(1 for b in breaks if value >= b))
+
+
+def join_code(deep: list[bool | None]) -> str:
+    """How a cell's depth stands to the footprint over the periods, as one character.
+
+    ``deep[k]`` says whether the cell is at ``FOOTPRINT_M`` or deeper in period ``k`` (None: no
+    value). ``a``: in the footprint in the first period and in the last; ``x``: in it in the first
+    and not in the last; ``1``...: outside it in the first, the index of the first period in which
+    it is inside; ``0``: never inside; ``-``: no value in the first period.
+    """
+    if deep[0] is None:
+        return "-"
+    if deep[0]:
+        return "a" if deep[-1] else "x"
+    for k, inside in enumerate(deep):
+        if inside:
+            return str(k)
+    return "0"
+
+
+def decades(
+    curves: pd.DataFrame,
+    cells: dict[str, list[Any]],
+    periods: list[dict[str, Any]],
+    breaks: list[float],
+    areas: list[float],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The summary and the per-cell file of the story's chapter "By decade".
+
+    Statement. For each cell, return period of ``DECADE_RPS`` and period: the depth read from the
+    source's curve, classed by ``breaks``. The footprint of a return period and period is the
+    cells at ``FOOTPRINT_M`` or deeper; its area is the sum of their H3 areas. A cell joins the
+    footprint in the first period in which it is inside, having been outside in the first period.
+    ``same_size`` is, for the last period, the shortest return period of ``DECADE_RPS`` whose
+    footprint is at least as large as that of each return period in the first period. Nothing is
+    interpolated between cells or periods. Cells never wet at any of these are left out of the
+    per-cell file.
+    """
+    starts = [p["start"] for p in periods]
+    column = {s: k for k, s in enumerate(starts)}
+    row = {c: i for i, c in enumerate(cells["asset_id"])}
+    n, m = len(row), len(starts)
+    depth: dict[int, list[list[float | None]]] = {
+        rp: [[None] * m for _ in range(n)] for rp in DECADE_RPS
+    }
+    wanted = curves[curves["return_period"].isin(DECADE_RPS) & curves["start"].isin(starts)]
+    for cell, start, rp, value in zip(
+        wanted["asset_id"], wanted["start"], wanted["return_period"], wanted["value"], strict=True
+    ):
+        depth[int(rp)][row[cell]][column[int(start)]] = None if pd.isna(value) else float(value)
+    classes = ["" for _ in range(n)]
+    joins = ["" for _ in range(n)]
+    summary = []
+    for rp in DECADE_RPS:
+        wet = [0] * m
+        deep_cells = [0] * m
+        deep_km2 = [0.0] * m
+        joined = [0] * m
+        counts = {"in_first_and_last": 0, "left_by_last": 0, "never": 0, "no_value": 0}
+        back_out = 0
+        for i in range(n):
+            line = depth[rp][i]
+            classes[i] += "".join(decade_class(v, breaks) for v in line)
+            deep = [None if v is None else v >= FOOTPRINT_M for v in line]
+            code = join_code(deep)
+            joins[i] += code
+            for k, v in enumerate(line):
+                if v is not None and v > 0:
+                    wet[k] += 1
+                if deep[k]:
+                    deep_cells[k] += 1
+                    deep_km2[k] += areas[i]
+            if code == "a":
+                counts["in_first_and_last"] += 1
+            elif code == "x":
+                counts["left_by_last"] += 1
+            elif code == "0":
+                counts["never"] += 1
+            elif code == "-":
+                counts["no_value"] += 1
+            else:
+                joined[int(code)] += 1
+                if not deep[-1]:
+                    back_out += 1
+        summary.append(
+            {
+                "return_period": rp,
+                "cells_wet": wet,
+                "cells_deep": deep_cells,
+                "km2_deep": [round(a) for a in deep_km2],
+                "joined_in_period": joined,
+                "joined_by_period": [sum(joined[: k + 1]) for k in range(m)],
+                "joined": sum(joined),
+                "joined_and_outside_in_the_last": back_out,
+                **counts,
+            }
+        )
+    first_km2 = {r["return_period"]: r["km2_deep"][0] for r in summary}
+    for r in summary:
+        reached = [
+            q["return_period"]
+            for q in summary
+            if q["km2_deep"][-1] >= first_km2[r["return_period"]]
+        ]
+        r["same_size_in_the_last"] = min(reached) if reached else None
+    keep = [i for i in range(n) if any(ch in "12345" for ch in classes[i])]
+    head = {
+        "variable": DECADES_VARIABLE,
+        "return_periods": list(DECADE_RPS),
+        "periods": periods,
+        "footprint_m": FOOTPRINT_M,
+        "breaks": breaks,
+        "cells": len(keep),
+        "cells_in_the_source": n,
+    }
+    return (
+        {**head, "by_return_period": summary},
+        {
+            **head,
+            "ids": [cells["asset_id"][i] for i in keep],
+            "rings": [flat_ring(cells["asset_id"][i]) for i in keep],
+            "classes": [classes[i] for i in keep],
+            "joins": [joins[i] for i in keep],
+        },
+    )
+
+
+def decades_faults(folder: Path = OUT.parent) -> list[str]:
+    """The two files of the chapter "By decade" agree: the summary counts the cells' classes."""
+    summary_file, cells_file = folder / "decades.json", folder / "decades_cells.json"
+    if not summary_file.is_file() and not cells_file.is_file():
+        return []
+    if not (summary_file.is_file() and cells_file.is_file()):
+        return ["site/mozambique/forward/data: decades.json and decades_cells.json go together"]
+    summary, cells = json.loads(summary_file.read_text()), json.loads(cells_file.read_text())
+    found = []
+    m = len(summary["periods"])
+    rps = summary["return_periods"]
+    if any(summary[k] != cells[k] for k in ("return_periods", "periods", "footprint_m", "breaks")):
+        found.append(
+            "decades_cells.json: return periods, periods or classes differ from decades.json"
+        )
+    if not (
+        len(cells["ids"]) == len(cells["rings"]) == len(cells["classes"]) == len(cells["joins"])
+    ):
+        return [*found, "decades_cells.json: ids, rings, classes and joins differ in length"]
+    if any(len(c) != m * len(rps) for c in cells["classes"]) or any(
+        len(j) != len(rps) for j in cells["joins"]
+    ):
+        return [*found, "decades_cells.json: a cell's classes or joins have the wrong length"]
+    deep_from = str(1 + sum(1 for b in summary["breaks"] if summary["footprint_m"] >= b))
+    for r, row in enumerate(summary["by_return_period"]):
+        name = f"decades.json, once in {row['return_period']} years"
+        deep = [
+            sum(1 for c in cells["classes"] if "-" != c[r * m + k] >= deep_from) for k in range(m)
+        ]
+        if deep != row["cells_deep"]:
+            found.append(f"{name}: cells_deep differs from the cells' classes")
+        codes = [j[r] for j in cells["joins"]]
+        joined = [sum(1 for c in codes if c == str(k)) for k in range(m)]
+        joined[0] = 0
+        if joined != row["joined_in_period"] or sum(joined) != row["joined"]:
+            found.append(f"{name}: joined_in_period differs from the cells' joins")
+        if codes.count("a") != row["in_first_and_last"] or codes.count("x") != row["left_by_last"]:
+            found.append(f"{name}: the first period's footprint differs from the cells' joins")
+        if row["in_first_and_last"] + row["left_by_last"] != row["cells_deep"][0]:
+            found.append(f"{name}: the first period's footprint does not add up")
+    return found
+
+
 def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
     import h3
 
@@ -257,7 +441,21 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
     frame["province"] = where
     means = frame.groupby("province").mean()
     counts = frame.groupby("province").size()
+    kept_periods = [
+        {
+            "label": periods["period"][i].replace("-", " to "),
+            "start": int(periods["start"][i]),
+            "end": int(periods["end"][i]),
+        }
+        for i in kept
+    ]
+    extra = (
+        {"_decades": decades(curves, cells, kept_periods, spec["breaks"], areas)}
+        if variable == DECADES_VARIABLE
+        else {}
+    )
     return {
+        **extra,
         "id": variable,
         "title": spec["title"],
         "unit": spec["unit"],
@@ -270,14 +468,7 @@ def variable_block(variable: str, dataset: Any, rt: Any) -> dict[str, Any]:
         "cell_count": len(bare),
         "cells_outside_the_provinces": outside,
         "cells_without_value": sum(1 for line in values if any(v is None for v in line)),
-        "periods": [
-            {
-                "label": periods["period"][i].replace("-", " to "),
-                "start": int(periods["start"][i]),
-                "end": int(periods["end"][i]),
-            }
-            for i in kept
-        ],
+        "periods": kept_periods,
         "periods_in_release": len(periods),
         "breaks": spec["breaks"] or pf.even_breaks(present),
         "change_breaks": spec["change_breaks"],
@@ -338,6 +529,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
     data = build()
+    stamp = {k: data[k] for k in ("built_at", "generator", "versions", "scenario", "crc_open")}
+    for block in data["variables"]:
+        both = block.pop("_decades", None)
+        if both:
+            for name, part in zip(("decades.json", "decades_cells.json"), both, strict=True):
+                write_compact(
+                    args.out.with_name(name), {"page": "mozambique-decades", **stamp, **part}
+                )
     write_compact(args.out, data)
     print(
         f"forward_country: {args.out} ({args.out.stat().st_size / 1e6:.1f} MB): "

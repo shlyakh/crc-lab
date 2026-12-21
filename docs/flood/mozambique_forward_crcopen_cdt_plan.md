@@ -255,3 +255,16 @@ layers, the web page. These follow from the B3 verdict.
   with the height of a step, the arrows do not.
 - The story's last screen states the crc-sdk version of the M1 record (`site/flood/tests/records/m1.json`, 1.2.0, 15 Dec
   2026). It changes when M1 is run again on 1.3.0, which needs the JRC cache (`data/cache/flood/mozambique/jrc/`).
+
+### The story's chapter "By decade" (21 Dec 2026)
+
+- `forward_country` also writes `decades.json` (summary) and `decades_cells.json` (every river flood cell: its depth
+  class for each of the seven return periods of the JRC maps and each of the nine climates, and how it stands to the
+  footprint). The footprint is the cells at 1 m or deeper, a display choice [P]: at this cell size the wet edge hardly
+  moves, the depth inside it does. `decades_faults` (in `flood_lab.check_site`) checks the two files against each other.
+- The chapter has two steps that share a picker (return period, climate): the depth map, and the map of where the
+  footprint spreads, with the cells that reach 1 m coloured by when. A chart under See more gives the footprint's area
+  by climate for each return period. The cells are loaded apart from the story's start.
+- Not done: the same for coastal flood; a depth other than 1 m on the page; the picker in the Risk Explorer (it has the
+  period slider and the 100-year level only).
+

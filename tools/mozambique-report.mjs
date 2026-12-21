@@ -59,6 +59,8 @@ const mapOk = await B.ev("(async () => { for (let i = 0; i < 100; i++) { const m
 if (!mapOk) fail(`the story's map did not load (the map library or the background map did not answer: ${await B.ev("document.getElementById('stage-msg').textContent")}); the figures would be blank`);
 // the map alone, framed with even margins (the story's capture mode hides the cover, the panel, the key and the controls)
 await B.ev("window.__mozambiqueStory.capture(true)");
+// the cells of the chapter "By decade" are loaded apart from the story's start: its figures wait for them
+await B.ev("window.__mozambiqueStory.decades ? window.__mozambiqueStory.decades.ready().then(() => true) : true");
 await B.ev(`(() => { const s = document.createElement('style'); s.textContent = '.stage .reset, .legend, .stage-msg, .maplibregl-control-container { display: none !important; }'; document.head.append(s); })()`);
 // the swatches of the keys carry the story's own colours (story.css, on body), which the report's stylesheets do not
 // have: they are written into each swatch, so a key in the report shows the colours its figure is drawn in
@@ -123,7 +125,7 @@ const CH = await B.ev(`(() => {
     const c = ch.cloneNode(true);
     c.removeAttribute('hidden');
     for (const e of c.querySelectorAll('[hidden]')) e.removeAttribute('hidden');
-    for (const e of c.querySelectorAll('.see, .try, .bars, .hbars, #event-tabs, .chips, .btn, script')) e.remove();
+    for (const e of c.querySelectorAll('.see, .try, .bars, .hbars, .fpick, .dchart, .dchart-note, #event-tabs, .chips, .btn, script')) e.remove();
     for (const e of c.querySelectorAll('button.head')) unwrap(e);
     for (const d of c.querySelectorAll('details')) { d.querySelector(':scope > summary')?.remove(); const div = document.createElement('div'); div.className = 'values'; div.append(...d.childNodes); d.replaceWith(div); }
     for (const e of c.querySelectorAll('button')) unwrap(e);

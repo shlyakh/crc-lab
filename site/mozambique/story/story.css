@@ -214,6 +214,29 @@ ol.stages, ol.place-list, ul.limits { margin: 0; padding-left: var(--s4); displa
 ul.limits { font-size: var(--f-m); }
 .cap { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
 .cap p { font-size: var(--f-m); line-height: var(--lh-note); }
+/* "By decade": the picker of a return period and a climate, and the chart of the footprint's area */
+.fpick { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fpick .pick-name, .fpick .yr span { margin: 0; font-size: var(--f-m); color: var(--ink-2); }
+.fpick .rps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--mute); border-radius: var(--radius); overflow: hidden; }
+.fpick .rps button { all: unset; box-sizing: border-box; min-height: 36px; text-align: center; font-size: var(--f-m); font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; border-left: 1px solid var(--line); }
+.fpick .rps button:first-child { border-left: 0; }
+.fpick .rps button:hover { background: var(--hover); }
+.fpick .rps button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.fpick .rps button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.fpick .yr { display: flex; flex-direction: column; gap: var(--s1); }
+.fpick .yr b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.fpick .yr input { width: 100%; margin: 0; min-height: 28px; accent-color: var(--accent); }
+.fpick .yr-ends { display: flex; justify-content: space-between; margin-top: calc(-1 * var(--s2)); font-size: var(--f-s); color: var(--mute); font-variant-numeric: tabular-nums; }
+.fpick .read { margin: 0; font-size: var(--f-m); line-height: var(--lh-note); color: var(--ink); min-height: calc(3 * var(--lh-note) * 1em); }
+.dchart svg { display: block; width: 100%; height: auto; }
+.dchart .grid { stroke: var(--line); stroke-width: 1; }
+.dchart .at { stroke: var(--line); stroke-width: 6; }
+.dchart .ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+.dchart polyline { fill: none; stroke: var(--mute); stroke-width: 1; opacity: 0.55; stroke-linejoin: round; }
+.dchart polyline.on { stroke: var(--accent); stroke-width: 2.5; opacity: 1; }
+.dchart circle { fill: var(--accent); stroke: var(--panel); stroke-width: 1.5; }
+.dchart text { font-family: inherit; font-size: 10px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dchart .end.on { font-weight: 700; fill: var(--ink); font-size: 11px; }
 /* See more: the one control of a step for what is folded. It says what it will do: See more, See even more (on a phone),
    See less. No plus or minus, and the folds have no headers of their own */
 .item > .see { display: flex; align-items: center; align-self: flex-start; min-height: var(--tap); padding: 0; border: 0; background: none;

@@ -406,6 +406,42 @@
   </article>
 </section>
 
+<!-- The future, decade by decade: the same source's river flood for any return period and period, and where the
+     footprint of deep water spreads. Its figures are from ../forward/data/decades.json; the cells are loaded when the
+     map is made. The picker (return period, period) is drawn by story.js into .fpick and is shared by the two steps -->
+<section class="chapter" data-chapter="decades" data-title="By decade">
+  <article class="item" id="decades-1" data-if="decades" data-place="country" data-layer="decade-depth" data-rp="default" data-decade="first">
+    <h2>Land under <span data-v="decades.m"></span> m of water or more once in <span data-v="decades.rp"></span> years: <span data-v="decades.km0"></span> km² in the climate of <span data-v="decades.first"></span>, <span data-v="decades.km1"></span> km² in <span data-v="decades.last"></span></h2>
+    <p class="lede">The same projection, every ten years. Pick how rare a flood and move the year: the map shows that flood in that climate, on the source's own cells.</p>
+    <div class="fpick" data-fpick="depth"></div>
+    <ul class="key" id="decades1-key"></ul>
+    <div class="more">
+      <p>The edge of the water hardly moves: at this cell size, almost every cell that is wet in <span data-v="decades.last"></span> is wet in <span data-v="decades.first"></span>. What changes is the depth inside it. So the area here is the area of the cells at <span data-v="decades.m"></span> m or deeper, <span data-v="decades.growth"></span> more in <span data-v="decades.last"></span> than in <span data-v="decades.first"></span>.</p>
+      <div class="cap">
+        <p><b>Map:</b> river flood depth for the chosen return period and climate, pathway <span data-v="future.scenario"></span>, from <span data-v="future.source"></span> (<span data-v="future.provider"></span>), on H3 cells of about <span data-v="future.chokwe.km2"></span> km²: one depth for a cell. <span data-colour="more">Darker</span> is deeper. Zoom in to see the cells. A model, not an observation.</p>
+        <p><b>Not the same map</b> as the 90 m map of the earlier chapters: another model. Read the direction, not the metres: the publisher does not call these curves projections fitted on their own.</p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="decades-2" data-if="decades" data-place="country" data-layer="decade-joins" data-rp="default" data-decade="last">
+    <h2 data-if="decades.same">By <span data-v="decades.last"></span>, the flood that comes once in <span data-v="decades.same"></span> years covers as much deep water as today's once in <span data-v="decades.rp"></span></h2>
+    <h2 data-if-not="decades.same">Where the deep water of the flood that comes once in <span data-v="decades.rp"></span> years spreads by <span data-v="decades.last"></span></h2>
+    <p class="lede">It does not spread evenly. <span data-colour="extent">Blue</span> is the land at <span data-v="decades.m"></span> m or deeper in the climate of <span data-v="decades.first"></span>; <span data-colour="people">orange</span> joins it later, darker the later. <b><span data-v="decades.joined"></span></b> cells join by <span data-v="decades.last"></span> and <span data-v="decades.left"></span> leave.</p>
+    <div class="fpick" data-fpick="joins"></div>
+    <ul class="key" id="decades2-key"></ul>
+    <div class="more">
+      <div class="dchart" id="decades-chart"></div>
+      <p class="fine dchart-note">Area of the cells at <span data-v="decades.m"></span> m or deeper, in thousands of km², by climate; one line for each return period in years. The axis starts at zero. The dashed line is the chosen return period in <span data-v="decades.first"></span>: where a line of a shorter return period crosses it, that more frequent flood has grown as large.</p>
+      <details class="values"><summary>Read the chart values</summary><div id="decades-table"></div></details>
+      <div class="cap">
+        <p><b>Map:</b> the cells at <span data-v="decades.m"></span> m or deeper for the chosen return period. A cell joins in the first climate in which it reaches <span data-v="decades.m"></span> m, having been below it in <span data-v="decades.first"></span>; of the <span data-v="decades.joined"></span> that join once in <span data-v="decades.rp"></span> years, <span data-v="decades.back"></span> are below it again in <span data-v="decades.last"></span>. From <span data-v="future.source"></span>, pathway <span data-v="future.scenario"></span>. A model, not an observation.</p>
+        <p><b>The depth of <span data-v="decades.m"></span> m</b> is this study's choice <span class="p" title="Placeholder: this depth is this study's choice, not from a source">[P]</span>: the first class break of the depth map. An outline of 6 km² cells, not the 90 m flood edge of the earlier chapters.</p>
+      </div>
+      <p><a data-href="future.explorer">The cells for the whole country, in the Risk Explorer</a></p>
+    </div>
+  </article>
+</section>
+
 <!-- 9. Limits -->
 <section class="chapter" data-chapter="limits" data-title="Limits">
   <article class="item" id="beat-8" data-place="country" data-layer="depth" data-rp="default">

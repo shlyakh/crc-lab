@@ -107,9 +107,9 @@ if (mapOk) {
 await shot("story-cover-1440");
 // 3. starting, the tabs, the keys, the address
 const CH = await J("window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, more: !!i.querySelector(':scope > .more') })) }))");
-check("12 screens: the cover and chapters 1 to 11", CH.length === 12 && CH[0].id === "start", CH.map((c) => c.id));
+check("13 screens: the cover and chapters 1 to 12", CH.length === 13 && CH[0].id === "start", CH.map((c) => c.id));
 const FUTURE_I = CH.findIndex((c) => c.id === "future");
-check("the chapter The future comes after The check and before Limits", FUTURE_I > 0 && CH[FUTURE_I - 1].id === "check" && CH[FUTURE_I + 1].id === "limits" && CH[FUTURE_I].title === "The future", CH.map((c) => c.id));
+check("the chapters The future and By decade come after The check and before Limits", FUTURE_I > 0 && CH[FUTURE_I - 1].id === "check" && CH[FUTURE_I + 1].id === "decades" && CH[FUTURE_I + 2].id === "limits" && CH[FUTURE_I].title === "The future" && CH[FUTURE_I + 1].title === "By decade", CH.map((c) => c.id));
 const COAST_I = CH.findIndex((c) => c.id === "coast");
 check("the chapter The coast comes after The fields and before The check", COAST_I > 0 && CH[COAST_I - 1].id === "fields" && CH[COAST_I + 1].id === "check" && CH[COAST_I].title === "The coast", CH.map((c) => c.id));
 await ev("document.getElementById('start').click()"); await settle();
@@ -143,7 +143,8 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
   sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
-  "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea-cells"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"] };
+  "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea-cells"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"],
+  "decade-depth": ["decade-depth"], "decade-joins": ["decade-joins"] };
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
   "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5",
@@ -163,6 +164,7 @@ const keyMatches = async (label) => {
   check(`${label}: the key's colours are the colours the map draws, and every data colour drawn is in the key`, off.length === 0 && thin.length === 0 && missing.length === 0, { off, thin, missing });
 };
 await story("go(1, { jump: true })"); await settle();
+await ev("__mozambiqueStory.decades ? __mozambiqueStory.decades.ready().then(() => 1) : 1"); // the cells of "By decade" load apart
 for (let c = 1; c < CH.length; c++) {
   if (c > 1) { await ev("document.getElementById('next').click()"); await settle(); }
   check(`chapter ${c} (${CH[c].title}): Next arrives on its first step, the tab marked`, (await chapter()) === CH[c].id && (await story("state.item.id")) === CH[c].items[0].id
@@ -383,7 +385,7 @@ await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisa
 await send("Page.navigate", { url: "about:blank" }); await sleep(500);
 await open(`${URL}#coast`);
 const CH2 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
-check("coastal.json blocked: the story loads with 11 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 11 && !CH2.includes("coast") && (await chapter()) === "start" && (await ev("document.querySelectorAll('#tabs button').length")) === 10, CH2);
+check("coastal.json blocked: the story loads with 12 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 12 && !CH2.includes("coast") && (await chapter()) === "start" && (await ev("document.querySelectorAll('#tabs button').length")) === 11, CH2);
 check("coastal.json blocked: every figure is filled, no placeholder from the sea", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0 && !(await ev("document.body.textContent.includes('Sea flood')")));
 if (mapOk) check("coastal.json blocked: the cover does not show the sea", !(await story("cover()")).includes("sea"));
 const after = messages.filter((m) => !/coastal\.json|ERR_BLOCKED/.test(m));
@@ -413,11 +415,41 @@ await open(`${URL}#future`);
   check("future 1: the rain image loads at the size its grid states", im[0] === R.image.grid.cols && im[1] === [...R.image.grid.row_repeats].reduce((a, b) => a + Number(b), 0), im);
   check("the credits name CRC Open and its licence", (await text("credits")).includes(FUT.source.release) && (await text("credits")).includes(FUT.source.licence));
 }
+{ // the chapter "By decade": the picker, the two maps and the chart follow decades.json
+  const D = JSON.parse(readFileSync(here("site/mozambique/forward/data/decades.json"))), n = D.periods.length - 1, int = (v) => Number(v).toLocaleString("en-GB");
+  const row = (rp) => D.by_return_period.find((r) => r.return_period === rp), r100 = row(100), r20 = row(20);
+  await ev("void (location.hash = '#decades')"); await settle();
+  await ev("__mozambiqueStory.decades.ready().then(() => 1)"); await settle();
+  const text = (id) => ev(`document.getElementById('${id}').textContent`);
+  const st = () => J("({ rp: __mozambiqueStory.state.frp, k: __mozambiqueStory.state.fk, vis: __mozambiqueStory.state.visible, title: document.querySelector('#legend .sub').textContent })");
+  const h1 = await text("decades-1");
+  check("By decade: the first step opens on the first climate, with the areas of decades.json in its heading", (await chapter()) === "decades" && h1.includes(int(r100.km2_deep[0])) && h1.includes(int(r100.km2_deep[n])) && (await st()).k === 0 && (await st()).rp === 100, h1.slice(0, 160));
+  check("By decade: the map draws the source's cells, coloured by depth class", String((await st()).vis) === "decade-depth" && (await ev("__mozambiqueStory.map().queryRenderedFeatures({ layers: ['decade-depth'] }).length")) > 1000);
+  await ev("void document.querySelector('#decades-1 [data-frp=\"20\"]').click()"); await sleep(400);
+  await ev("(() => { const i = document.querySelector('#decades-1 .fpick input'); i.value = '3'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()"); await sleep(600);
+  const s2 = await st(), read = await ev("document.querySelector('#decades-1 [data-fread]').textContent");
+  check("By decade: a return period and a climate picked in the step set the map, its key and the figure read out", s2.rp === 20 && s2.k === 3 && s2.title.includes("once in 20 years") && s2.title.includes(D.periods[3].label) && read.includes(int(r20.km2_deep[3])) && read.includes(int(r20.km2_deep[0])), { s2, read });
+  await ev("void document.getElementById('turn-next').click()"); await settle();
+  const s3 = await st(), read3 = await ev("document.querySelector('#decades-2 [data-fread]').textContent");
+  check("By decade: the second step keeps the return period, opens on the last climate and counts the cells that joined", s3.rp === 20 && s3.k === n && String(s3.vis) === "decade-joins" && read3.includes(int(r20.joined_by_period[n])) && read3.includes(int(r20.cells_deep[0])), { s3, read3 });
+  check("By decade: its heading names the return period that is as large in the last climate", r100.same_size_in_the_last == null || (await text("decades-2")).includes(`once in ${r100.same_size_in_the_last} years`.replace("once", "Once")) || (await ev("document.querySelector('#decades-2 h2').textContent.toLowerCase()")).includes(`once in ${r100.same_size_in_the_last} years`));
+  await ev("void __mozambiqueStory.open(__mozambiqueStory.state.item, true)"); await sleep(500);
+  const chart = await J("(() => { const c = document.getElementById('decades-chart'); return { lines: c.querySelectorAll('polyline').length, on: c.querySelectorAll('polyline.on').length, dots: c.querySelectorAll('circle').length, end: c.querySelector('.end.on').textContent, rows: document.querySelectorAll('#decades-table tbody tr').length }; })()");
+  check("By decade: the chart has a line for each return period, the chosen one strong, and a table of its values", chart.lines === D.return_periods.length && chart.on === 1 && chart.dots === D.periods.length && chart.end === "20" && chart.rows === D.periods.length, chart);
+  await shot("story-decades-joins-1440");
+}
+await send("Network.setBlockedURLs", { urls: ["*decades.json"] });
+await send("Page.navigate", { url: "about:blank" }); await sleep(500);
+await open(`${URL}#decades`);
+{
+  const CH4 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
+  check("decades.json blocked: the story loads with The future and without By decade", (await ev("document.body.dataset.ready")) === "1" && CH4.length === 12 && CH4.includes("future") && !CH4.includes("decades") && (await chapter()) === "start", CH4);
+}
 await send("Network.setBlockedURLs", { urls: ["*story_future.json"] });
 await send("Page.navigate", { url: "about:blank" }); await sleep(500);
 await open(`${URL}#future`);
 const CH3 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
-check("story_future.json blocked: the story loads with no chapter The future; #future opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH3.length === 11 && !CH3.includes("future") && (await chapter()) === "start", CH3);
+check("story_future.json blocked: the story loads with no chapter The future; #future opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH3.length === 11 && !CH3.includes("future") && !CH3.includes("decades") && (await chapter()) === "start", CH3);
 check("story_future.json blocked: every figure is filled", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
 await send("Network.setBlockedURLs", { urls: [] });
 B.close();
