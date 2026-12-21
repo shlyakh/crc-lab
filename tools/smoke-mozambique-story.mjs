@@ -107,7 +107,9 @@ if (mapOk) {
 await shot("story-cover-1440");
 // 3. starting, the tabs, the keys, the address
 const CH = await J("window.__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, items: [...c.querySelectorAll(':scope > .item')].map((i) => ({ id: i.id, ...i.dataset, more: !!i.querySelector(':scope > .more') })) }))");
-check("11 screens: the cover and chapters 1 to 10", CH.length === 11 && CH[0].id === "start", CH.map((c) => c.id));
+check("12 screens: the cover and chapters 1 to 11", CH.length === 12 && CH[0].id === "start", CH.map((c) => c.id));
+const FUTURE_I = CH.findIndex((c) => c.id === "future");
+check("the chapter The future comes after The check and before Limits", FUTURE_I > 0 && CH[FUTURE_I - 1].id === "check" && CH[FUTURE_I + 1].id === "limits" && CH[FUTURE_I].title === "The future", CH.map((c) => c.id));
 const COAST_I = CH.findIndex((c) => c.id === "coast");
 check("the chapter The coast comes after The fields and before The check", COAST_I > 0 && CH[COAST_I - 1].id === "fields" && CH[COAST_I + 1].id === "check" && CH[COAST_I].title === "The coast", CH.map((c) => c.id));
 await ev("document.getElementById('start').click()"); await settle();
@@ -140,10 +142,12 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
   places: ["population", "extent", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["population", "extent"],
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
-  sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"] };
+  sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
+  "future-rain": ["future-rain"], "future-flood-first": ["future-cells-first"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"] };
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
-  "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5" };
+  "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5",
+  "future-1": "future-1", "future-2": "future-2", "future-3": "future-3", "future-4": "future-4" };
 // the key's swatches, as colours, against the colours the map draws (its painted images and its vector layers)
 const KEYCOLOURS = `[...document.querySelectorAll('#legend .sw')].filter((e) => !e.matches('.ring, .edge, .box')).map((e) => { const t = (e.getAttribute('style') || '').match(/var\\((--[\\w-]+)\\)/)[1]; const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return [t, c]; })`;
 // A single swatch must be drawn; a ramp shows the whole class scheme, so most of its classes must be drawn (a place may
@@ -372,11 +376,39 @@ await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisa
 await send("Page.navigate", { url: "about:blank" }); await sleep(500);
 await open(`${URL}#coast`);
 const CH2 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
-check("coastal.json blocked: the story loads with 10 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 10 && !CH2.includes("coast") && (await chapter()) === "start" && (await ev("document.querySelectorAll('#tabs button').length")) === 9, CH2);
+check("coastal.json blocked: the story loads with 11 screens and no chapter The coast; #coast opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH2.length === 11 && !CH2.includes("coast") && (await chapter()) === "start" && (await ev("document.querySelectorAll('#tabs button').length")) === 10, CH2);
 check("coastal.json blocked: every figure is filled, no placeholder from the sea", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0 && !(await ev("document.body.textContent.includes('Sea flood')")));
 if (mapOk) check("coastal.json blocked: the cover does not show the sea", !(await story("cover()")).includes("sea"));
 const after = messages.filter((m) => !/coastal\.json|ERR_BLOCKED/.test(m));
 check("coastal.json blocked: no console messages or script errors other than the blocked file", after.length === 0, after);
+// 14. the chapter "The future": every figure equals story_future.json; without the file the chapter goes
+await send("Network.setBlockedURLs", { urls: [] });
+await send("Page.navigate", { url: "about:blank" }); await sleep(500);
+await open(`${URL}#future`);
+{
+  const FUT = JSON.parse(readFileSync(here("site/mozambique/forward/data/story_future.json")));
+  const text = (id) => ev(`document.getElementById('${id}').textContent`);
+  check("the address #future opens The future", (await chapter()) === "future");
+  const R = FUT.rain, K = FUT.chokwe, Lo = FUT.loss, p1 = (x) => `${x.toFixed(1)}%`;
+  const t1 = await text("future-1");
+  check("future 1: the median change, the periods and the pathway equal story_future.json", t1.includes(`${Math.round(R.median_change)} mm`) && t1.includes(p1(R.median_change_pct)) && t1.includes(R.first) && t1.includes(R.last) && t1.includes(FUT.scenario) && t1.includes(R.how), t1.slice(0, 300));
+  const rows = await J("[...document.querySelectorAll('#future-rain-table tbody tr')].map((r) => r.cells[0].textContent)");
+  check("future 1: one row per province, largest rise first", JSON.stringify(rows) === JSON.stringify(R.provinces.map((p) => p.name)), rows);
+  const t2 = await text("future-2"), t3 = await text("future-3");
+  check("future 2 and 3: the town cell's depth in the first and the last year, and the cells deeper", t2.includes(`${K.town_depth_first.toFixed(1)} m`) && t2.includes(K.first) && t3.includes(`${K.town_depth_last.toFixed(1)} m`) && t3.includes(K.last) && t3.includes(String(K.cells_deeper)) && t3.includes(K.publisher_label), [t2.slice(0, 200), t3.slice(0, 200)]);
+  const t4 = await text("future-4");
+  check("future 4: the country's and Chókwè's loss, the leading province, and the word placeholder", t4.includes(p1(Lo.country.first)) && t4.includes(p1(Lo.country.last)) && t4.includes(p1(Lo.chokwe.first)) && t4.includes(p1(Lo.chokwe.last)) && t4.includes(Lo.provinces[0].name) && /placeholder/i.test(t4), t4.slice(0, 300));
+  check("future 4: every limit from story_future.json", JSON.stringify(await J("[...document.querySelectorAll('#future-limits li')].map((l) => l.textContent)")) === JSON.stringify(FUT.limits));
+  const im = JSON.parse(await ev(`(async () => { const i = new Image(); i.src = "../forward/data/${R.image.file}"; await i.decode(); return JSON.stringify([i.naturalWidth, i.naturalHeight]); })()`));
+  check("future 1: the rain image loads at the size its grid states", im[0] === R.image.grid.cols && im[1] === [...R.image.grid.row_repeats].reduce((a, b) => a + Number(b), 0), im);
+  check("the credits name CRC Open and its licence", (await text("credits")).includes(FUT.source.release) && (await text("credits")).includes(FUT.source.licence));
+}
+await send("Network.setBlockedURLs", { urls: ["*story_future.json"] });
+await send("Page.navigate", { url: "about:blank" }); await sleep(500);
+await open(`${URL}#future`);
+const CH3 = await J("window.__mozambiqueStory.chapters.map((c) => c.dataset.chapter)");
+check("story_future.json blocked: the story loads with no chapter The future; #future opens the cover", (await ev("document.body.dataset.ready")) === "1" && CH3.length === 11 && !CH3.includes("future") && (await chapter()) === "start", CH3);
+check("story_future.json blocked: every figure is filled", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
 await send("Network.setBlockedURLs", { urls: [] });
 B.close();
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

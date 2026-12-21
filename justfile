@@ -34,6 +34,7 @@ regen:
     uv run --extra flood python -m flood_lab.page_about
     uv run --extra flood python -m flood_lab.page_analyse
     uv run --extra flood python -m flood_lab.page_mozambique
+    uv run --extra flood python -m flood_lab.mozambique.story_future
     uv run python -m crc_lab.page_solar
     uv run python -m data_source_check.build
     uv run python -m data_source_check.validation_tier --report-only
@@ -385,6 +386,10 @@ flood-mozambique-forward-country *args:
 # Forward trial, whole country: the paired loss runs by province (country_loss.json); about 35 minutes
 flood-mozambique-forward-country-loss *args:
     caffeinate -i uv run --extra flood python -m flood_lab.risk.forward_loss_country {{args}}
+
+# The story's chapter "The future": its data file and rain map, from the forward trial's committed files (--check compares)
+flood-mozambique-story-future *args:
+    uv run --extra flood python -m flood_lab.mozambique.story_future {{args}}
 
 # Forward trial B3: the findings note (docs/flood/mozambique_forward_trial_findings.md) from the trial's records
 flood-mozambique-forward-findings *args:

@@ -392,6 +392,10 @@ def forward_faults(root: Path = paths.ROOT) -> list[str]:
             found.append(
                 "site/mozambique/forward/data/country_loss.json: cells differ from country.json"
             )
+        # the story's chapter "The future" is drawn from these files: its data file is current
+        from flood_lab.mozambique import story_future
+
+        found += story_future.faults(root)
     return found
 
 

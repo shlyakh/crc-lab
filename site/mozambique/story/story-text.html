@@ -306,7 +306,7 @@
     <p class="lede">A screening of the coast from published global maps, not a flood map of Beira or of any other town.</p>
     <div class="more">
       <ul class="limits" id="coast-limits"></ul>
-      <p>A detailed model of Beira and projections of a future climate are later stages of the study.</p>
+      <p>A detailed model of Beira and the sea in a future climate are later stages of the study.</p>
     </div>
   </article>
 </section>
@@ -325,6 +325,66 @@
         <p><b>Not shown:</b> water that had drained before the image was taken.</p>
       </div>
       <p class="try" id="sat-try"><b>Try this:</b> follow the river and compare where the map missed water <span data-h="sat.sw_miss"></span> with where it drew water the satellite saw dry <span data-h="sat.sw_false_alarm"></span>.</p>
+    </div>
+  </article>
+</section>
+
+<!-- 8b. A future climate: the forward trial (../forward/data/story_future.json, python -m flood_lab.mozambique.story_future).
+     Without that file the chapter is not shown. The country map is one surface (design guide 5b); the cells the source
+     is stored on are shown where the map is close, at Chókwè. -->
+<section class="chapter" data-chapter="future" data-title="The future">
+  <article class="item" id="future-1" data-place="country" data-layer="future-rain" data-rp="default">
+    <h2>In a hotter climate, the heaviest day of rain gets heavier over <span data-v="future.rain.share"></span> of the country</h2>
+    <p class="lede">One projection, for one pathway of emissions (<span data-v="future.scenario"></span>): the wettest day that comes once in <span data-v="future.rp"></span> years brings <b><span data-v="future.rain.change"></span> mm</b> more rain in <span data-v="future.rain.last"></span> than in <span data-v="future.rain.first"></span>, at the median (<span data-v="future.rain.change_pct"></span>).</p>
+    <ul class="key" id="future1-key"></ul>
+    <div class="more">
+      <p>The rise is largest in <span data-v="future.rain.wettest"></span>, <span data-v="future.rain.wettest_change"></span> mm on average. The day gets lighter in <span data-v="future.rain.lower"></span> of the source's <span data-v="future.rain.cells"></span> cells.</p>
+      <details class="values"><summary>The wettest day by province</summary><div id="future-rain-table"></div></details>
+      <div class="cap">
+        <p><b>Map:</b> change in the wettest day of the year that comes once in <span data-v="future.rp"></span> years, <span data-v="future.rain.last"></span> against <span data-v="future.rain.first"></span>, from <span data-v="future.source"></span> (<span data-v="future.provider"></span>). The scale is two-sided about <span data-v="future.rain.reference"></span>. A model, not an observation.</p>
+        <p><span data-v="future.rain.how"></span></p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="future-2" data-place="future-chokwe" data-layer="future-flood-first" data-rp="default">
+    <h2>At <span data-v="future.chokwe.town"></span>, the same source puts the flood at <span data-v="future.chokwe.d0"></span> m in the climate of <span data-v="future.chokwe.first"></span></h2>
+    <p class="lede">The river flood that comes once in <span data-v="future.rp"></span> years, on the cells the source is stored on: each hexagon is one cell of about <span data-v="future.chokwe.km2"></span> km², with one depth. <b><span data-v="future.chokwe.wet0"></span></b> of the <span data-v="future.chokwe.cells"></span> cells round the town have water.</p>
+    <ul class="key" id="future2-key"></ul>
+    <div class="more">
+      <div class="cap">
+        <p><b>Map:</b> river flood depth once in <span data-v="future.rp"></span> years in the climate of <span data-v="future.chokwe.first"></span>, pathway <span data-v="future.scenario"></span>, from <span data-v="future.source"></span>, on H3 cells of resolution <span data-v="future.chokwe.res"></span>. <span data-colour="more">Darker</span> is deeper. The depth in the heading is that of the cell under the town.</p>
+        <p><b>Not the same map</b> as the 90 m map of the earlier chapters: another model, with one value for a cell of about <span data-v="future.chokwe.km2"></span> km². The two depths are not compared here.</p>
+      </div>
+    </div>
+  </article>
+  <article class="item" id="future-3" data-place="future-chokwe" data-layer="future-flood-last" data-rp="default">
+    <h2>In the climate of <span data-v="future.chokwe.last"></span>, the same flood is <span data-v="future.chokwe.d1"></span> m deep at <span data-v="future.chokwe.town"></span></h2>
+    <p class="lede"><b><span data-v="future.chokwe.deeper"></span></b> cells are deeper in <span data-v="future.chokwe.last"></span> than in <span data-v="future.chokwe.first"></span>, and <span data-v="future.chokwe.shallower"></span> shallower. Read the direction, not the metres: the publisher does not call these curves projections fitted on their own.</p>
+    <ul class="key" id="future3-key"></ul>
+    <div class="more">
+      <p>The publisher's description of the data: “<span data-v="future.chokwe.label"></span>”</p>
+      <div class="cap">
+        <p><b>Map:</b> the same cells and the same classes as the step before, in the climate of <span data-v="future.chokwe.last"></span>.</p>
+        <p><b>Not shown:</b> <span data-v="future.chokwe.none"></span> cells with no value in one of the two years.</p>
+      </div>
+      <p><a data-href="future.trial">Every period, cell by cell, on the trial's page</a></p>
+    </div>
+  </article>
+  <article class="item" id="future-4" data-place="country" data-layer="future-loss" data-rp="default">
+    <h2>The same house in every cell loses <span data-v="future.loss.first"></span> of its value in an average year in the climate of <span data-v="future.loss.y0"></span>, and <span data-v="future.loss.last"></span> in <span data-v="future.loss.y1"></span></h2>
+    <p class="lede">A placeholder book, not a count of real buildings: one identical house in each of <span data-v="future.loss.buildings"></span> river flood cells. The level is not a loss estimate; the change is the result. It is largest in <b><span data-v="future.loss.top"></span></b>, from <span data-v="future.loss.top_first"></span> to <span data-v="future.loss.top_last"></span>.</p>
+    <ul class="key" id="future4-key"></ul>
+    <div class="more">
+      <details class="values"><summary>Average year's loss by province</summary><div id="future-loss-table"></div></details>
+      <details class="values"><summary>The country, every ten years</summary><div id="future-loss-years"></div></details>
+      <p>Round <span data-v="future.chokwe.town"></span>, the <span data-v="future.loss.ck_buildings"></span> houses lose <span data-v="future.loss.ck_first"></span> of their value in an average year in <span data-v="future.loss.y0"></span> and <span data-v="future.loss.ck_last"></span> in <span data-v="future.loss.y1"></span>; in the year that comes once in <span data-v="future.rp"></span> years, <span data-v="future.loss.ck_rp_first"></span> and <span data-v="future.loss.ck_rp_last"></span>.</p>
+      <div class="cap">
+        <p><b>Map:</b> by how many points of insured value the average year's loss rises in each province between the climates of <span data-v="future.loss.y0"></span> and <span data-v="future.loss.y1"></span>. <span data-colour="more">Darker</span> is a larger rise.</p>
+        <p><b>How:</b> each house is insured for <span data-v="future.loss.value"></span> (<span data-v="future.loss.terms"></span>); damage by <span data-v="future.loss.damage"></span>; <span data-v="future.loss.trials"></span> simulated years for each climate, the same draws in both, in <span data-v="future.loss.runs"></span> runs that are added up. <span data-v="future.loss.left_out"></span> cells could not be run and are left out.</p>
+      </div>
+      <h3>What this cannot say yet</h3>
+      <ul class="limits" id="future-limits"></ul>
+      <p><a data-href="future.explorer">The cells for the whole country, in the Explorer</a></p>
     </div>
   </article>
 </section>
@@ -368,6 +428,7 @@
         cropland, ESA WorldCover 2021 (© ESA WorldCover project, CC BY 4.0);
         rice check, FAO WaPOR;
         <span data-if="coast" data-h="coast.credits"></span>
+        <span data-if="future" data-h="future.credits"></span>
         province outlines, OCHA COD-AB (CC BY-IGO).
         Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap; relief, Mapzen Terrain Tiles.
         Story design: <a href="https://sandy.tayts.com" target="_blank" rel="noopener">Sandy Tayts</a>.</p>

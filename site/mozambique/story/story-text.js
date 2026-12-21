@@ -124,6 +124,27 @@
       credits: `sea flood depth, ${esc(AQ.title)}, ${esc(AQ.provider)} (${esc(AQ.licence)}), and ${esc(DL.title)}, ${esc(DL.provider)} (${esc(DL.licence)});`,
     };
   }
+  // the forward trial, chapter "The future" (../forward/data/story_future.json, written by flood_lab.mozambique.story_future):
+  // every figure from that file. The page only rounds: percentages and metres to one decimal, millimetres to whole numbers,
+  // and the share of cells with more rain to a whole per cent.
+  const signed = (x, d = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}`;
+  function futureValues(F) {
+    const R = F.rain, K = F.chokwe, Lo = F.loss, p1 = (x) => `${x.toFixed(1)}%`, top = Lo.provinces[0], wet = R.provinces[0];
+    return {
+      scenario: F.scenario, rp: String(F.return_period), source: F.source.title, provider: F.source.provider, release: F.source.release, licence: F.source.licence,
+      explorer: F.explorer, trial: F.trial_page,
+      rain: { first: R.first, last: R.last, cells: int(R.cells), higher: int(R.cells_higher), lower: int(R.cells_lower), share: pct(R.cells_higher / R.cells),
+        change: String(Math.round(R.median_change)), change_pct: p1(R.median_change_pct), rise: String(Math.round(R.largest_rise)), fall: String(Math.round(-R.largest_fall)),
+        res: String(R.resolution), km2: int(Math.round(R.cell_km2)), how: R.how, reference: R.reference, wettest: wet.name, wettest_change: String(Math.round(wet.change)) },
+      chokwe: { first: K.first, last: K.last, d0: K.town_depth_first.toFixed(1), d1: K.town_depth_last.toFixed(1), cells: int(K.cells), wet0: int(K.cells_wet_first), wet1: int(K.cells_wet_last),
+        deeper: int(K.cells_deeper), shallower: int(K.cells_shallower), none: int(K.cells_without_a_value), res: String(K.resolution), km2: String(Math.round(K.cell_km2)), label: K.publisher_label, town: K.town.name },
+      loss: { y0: String(Lo.first_year), y1: String(Lo.last_year), first: p1(Lo.country.first), last: p1(Lo.country.last), change: signed(Lo.country.change), buildings: int(Lo.country.buildings),
+        left_out: int(Lo.country.cells_left_out), runs: String(Lo.country.runs), value: `${Lo.currency} ${int(Lo.value_each)}`, damage: Lo.damage, trials: int(Lo.trials), terms: Lo.terms,
+        top: top.name, top_first: p1(top.first), top_last: p1(top.last), top_change: signed(top.change),
+        ck_buildings: int(Lo.chokwe.buildings), ck_first: p1(Lo.chokwe.first), ck_last: p1(Lo.chokwe.last), ck_rp_first: p1(Lo.chokwe.rp100_first), ck_rp_last: p1(Lo.chokwe.rp100_last) },
+      credits: `rain and river flood by period, ${esc(F.source.title)} release ${esc(F.source.release)}, ${esc(F.source.provider)} (${esc(F.source.licence)}, non-commercial);`,
+    };
+  }
   const at = (V, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), V);
   const present = (v) => v != null && v !== "" && v !== false;
 
@@ -131,23 +152,26 @@
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
     const textUrl = new URL("story-text.html", story);
-    const [L, M, ledger, html, areas, C] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
+    const [L, M, ledger, html, areas, C, F] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
       get(new URL("areas.json", story)).catch(() => null), // without the reference areas the story only loses its comparisons
-      get(new URL("../coastal/coastal.json", story)).catch(() => null)]); // without the coastal screening the story loses its chapter "The coast"
+      get(new URL("../coastal/coastal.json", story)).catch(() => null), // without the coastal screening the story loses its chapter "The coast"
+      get(new URL("../forward/data/story_future.json", story)).catch(() => null)]); // without the forward trial's file, its chapter "The future"
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
     if (!C) for (const s of doc.querySelectorAll('section.chapter[data-chapter="coast"]')) s.remove();
+    if (!F) for (const s of doc.querySelectorAll('section.chapter[data-chapter="future"]')) s.remove();
     // links in the words are written relative to the story folder; make them work from any page
     for (const a of doc.querySelectorAll("a[href]")) { const h = a.getAttribute("href"); if (!/^(https?:|#|mailto:)/.test(h)) a.setAttribute("href", new URL(h, textUrl).href); }
     const V = values(M, L);
     V.coast = C ? coastValues(C, L, M) : null;
+    V.future = F ? futureValues(F) : null;
     return {
-      L, M, V, C, ledger, areas, data: data.href, util, coast: V.coast,
+      L, M, V, C, F, ledger, areas, data: data.href, util, coast: V.coast, future: V.future,
       chapters: () => [...doc.querySelectorAll("section.chapter")].map((s) => document.importNode(s, true)),
-      fill: (root) => fill(root, { L, M, V, C, ledger, areas }),
+      fill: (root) => fill(root, { L, M, V, C, F, ledger, areas }),
     };
   }
 
-  function fill(root, { L, M, V, C, ledger, areas }) {
+  function fill(root, { L, M, V, C, F, ledger, areas }) {
     const S = M.story, $ = (id) => root.querySelector(`#${id}`);
     const per = (rp) => M.computed.periods[String(rp)];
     const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: M.satellite.period };
@@ -236,6 +260,7 @@
     if ($("exposure-caveats")) $("exposure-caveats").insertAdjacentHTML("afterbegin", (M.exposure.caveats || []).map((l) => `<li>${esc(l)}</li>`).join(""));
     if ($("crc-tiles")) $("crc-tiles").innerHTML = tiles([["1", "call to crc-sdk"], [M.versions["crc-sdk (M1)"], "crc-sdk version"], [int(M.crc.matched_pixels), "pixels matched"], [day(M.crc.checked_on), "checked on"]]);
     if (C) fillCoast(root, C, V.coast, { key, ramp });
+    if (F) fillFuture(root, F, { key });
     // outside context: each sentence names its ledger entries in data-src (kept in the markup, not shown); a sentence
     // whose entry is missing or not checked "S" is marked, and the smoke test fails on it
     const byId = new Map(ledger.map((e) => [e.id, e]));
@@ -280,6 +305,24 @@
     const lis = (id, xs) => { if ($(id)) $(id).innerHTML = xs.map((x) => `<li>${esc(x)}</li>`).join(""); };
     lis("coast-how", C.how_computed);
     lis("coast-limits", C.limits);
+  }
+
+  // the chapter "The future": keys, tables and limits from story_future.json
+  function fillFuture(root, F, { key }) {
+    const $ = (id) => root.querySelector(`#${id}`);
+    const P_ = `<span class="p" title="Placeholder: these classes are this study's choice, not from a source">[P]</span>`;
+    const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const R = F.rain, K = F.chokwe, Lo = F.loss, sws = (cls) => cls.map((c) => sw(c.token)).join("");
+    const depth = [sws(K.classes), `River flood depth: ${esc(K.classes[0].label)} to ${esc(K.classes[K.classes.length - 1].label)}`];
+    key("future1-key", [[sws(R.classes), `Change in the wettest day: ${esc(R.classes[0].label)} to ${esc(R.classes[R.classes.length - 1].label)}`]]);
+    key("future2-key", [depth]); key("future3-key", [depth]);
+    key("future4-key", [[sws(Lo.classes), `Rise of the average year's loss: ${esc(Lo.classes[0].label)} to ${esc(Lo.classes[Lo.classes.length - 1].label)} ${P_}`]]);
+    if ($("future-rain-table")) $("future-rain-table").innerHTML = table(["Province", `${esc(R.first)}, mm`, `${esc(R.last)}, mm`, "Change, mm"],
+      R.provinces.map((p) => [esc(p.name), p.first.toFixed(0), p.last.toFixed(0), signed(p.change, 0)]));
+    if ($("future-loss-table")) $("future-loss-table").innerHTML = table(["Province", "Buildings", `${Lo.first_year}`, `${Lo.last_year}`, "Change, points"],
+      Lo.provinces.map((p) => [esc(p.name), int(p.buildings), `${p.first.toFixed(1)}%`, `${p.last.toFixed(1)}%`, signed(p.change)]));
+    if ($("future-loss-years")) $("future-loss-years").innerHTML = table(["Climate of", "Average year's loss, share of value"], Lo.country.by_year.map((r) => [String(r.year), `${r.loss_cost_pct.toFixed(1)}%`]));
+    if ($("future-limits")) $("future-limits").innerHTML = F.limits.map((l) => `<li>${esc(l)}</li>`).join("");
   }
 
   global.MozStoryText = { load, values, fill, util };
