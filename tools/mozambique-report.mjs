@@ -269,7 +269,11 @@ ${annex}
 
 // ---------- checks on the words, then write ----------
 const text = html.replace(/<[^>]+>/g, " ");
-if (/\[P\]/.test(text) || /class="p"/.test(html)) fail("a [P] placeholder is left in the report's text");
+// A [P] the story shows on purpose (a class or value that is this study's choice) stays; one that stands for a
+// number the generator has not written stops the run.
+const chosen = /<span class="p" title="Placeholder: [^"]*this study's choice[^"]*">\[P\]<\/span>/g;
+// (The data files' own sentences may also say "[P]" in plain words; only the story's marker spans are tested.)
+if (/class="p"/.test(html.replace(chosen, ""))) fail("a [P] placeholder for a missing number is left in the report's text");
 const emptySpan = html.match(/<span data-[nv]="[^"]*"[^>]*>\s*<\/span>|<code data-v="[^"]*"[^>]*>\s*<\/code>/);
 if (emptySpan) fail(`an empty figure span is left in the report: ${emptySpan[0]}`);
 if (storyMessages.length) fail(`the story wrote console messages or script errors: ${storyMessages.join(" | ")}`);

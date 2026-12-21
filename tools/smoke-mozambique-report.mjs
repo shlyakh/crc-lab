@@ -58,7 +58,7 @@ check("the province table equals meta.json", JSON.stringify(prov) === JSON.strin
 check("the crc-sdk call is printed as in meta.json", (await B.ev("[...document.querySelectorAll('pre.code code')].map((c) => c.textContent)")).every((t) => t === META.crc.call));
 check("every limitation is printed in the annex", (await B.ev("document.querySelectorAll('#annex ul.limits li').length")) >= META.limitations.length);
 const body = await B.ev("document.body.innerText");
-check("no [P] placeholder and no empty figure span", !body.includes("[P]") && (await B.ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
+check("no [P] placeholder for a missing number and no empty figure span", (await B.ev("[...document.querySelectorAll('span.p')].filter((e) => !/this study's choice/.test(e.title)).length")) === 0 && (await B.ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
 check("the title page says draft, generated from the story and the data files, with the build date, and the disclaimer", /draft screening study/i.test(body) && /generated from the story and the data files/.test(body)
   && body.includes(new Date(META.built_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep")) && body.includes(META.disclaimer));
 check("no interactive parts left (buttons, Try this)", (await B.ev("document.querySelectorAll('main button, main .try, main .dots').length")) === 0);

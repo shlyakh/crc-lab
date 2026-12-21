@@ -96,6 +96,8 @@ tr { break-inside: avoid; }
   .title-page h1 { font-size: 32px; }
   .toc ol { columns: 1; }
   ul.tiles { grid-template-columns: minmax(0, 1fr); }
+  /* the story's own tables (not the annex's, which have a scrolling wrapper) scroll inside themselves */
+  .report table:not([data-table]) { display: block; max-width: 100%; overflow-x: auto; }
 }
 
 /* print: A4, a running head and page numbers, a page per chapter */
