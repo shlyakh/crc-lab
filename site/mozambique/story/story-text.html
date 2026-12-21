@@ -14,7 +14,10 @@
      (docs/research/mozambique-story-context-checked.md). The smoke test checks every id.
      Chapters: one <section class="chapter"> per screen (data-chapter is its address, data-title its name in the
      chapter strip). Each <article class="item"> is one headline of the chapter: data-place, data-layer and data-rp
-     set the map when it is picked. What sits in <div class="more"> shows only when the reader opens the item ("…").
+     set the map when it is shown. Each item is one step of the story, shown alone in the panel over the map; what sits
+     in <div class="more"> opens with the step's See more (story.js; design/mozambique-story/).
+     data-colour="<key>": a word that names a colour of the map. It is written for the Classic map; the Crazy map puts
+     its own word in (story.js, from design/mozambique-story/design-system-crazy/tokens.json "words").
      No reference lists on the page (owner, 17 Dec 2026): the ledger stays in sources.json and in the data-src
      attributes; the page ends with one credits line (the attribution the data licences require) and a link to
      Climate Risk Commons. -->
@@ -29,7 +32,7 @@
       <span class="what">people live on land that floods once in <span data-n="rp:default"></span> years</span>
     </div>
     <ul class="key" id="cover-key"></ul>
-    <p class="try"><b>How to read it:</b> move between chapters with the arrows or the ← → keys. Pick a headline to change the map, and open it with … to read more. The map can be zoomed and dragged in every chapter.</p>
+    <p class="try"><b>How to read it:</b> move between chapters with the tabs or the ← → keys, and through a chapter with Next and Back or the ↑ ↓ keys. See more opens the rest of a step. The map can be zoomed and dragged in every chapter.</p>
     <p class="fine" id="disclaimer"></p>
   </article>
 </section>
@@ -50,7 +53,7 @@
   </article>
   <article class="item" id="beat-0b" data-place="country" data-layer="project-extent" data-rp="default">
     <h2>The hazard is river floods</h2>
-    <p class="lede">Faint blue is the land the published global maps say a river flood reaches once in <span data-n="rp:default"></span> years: what we know before a detailed model.</p>
+    <p class="lede"><span data-colour="faint-blue">Faint blue</span> is the land the published global maps say a river flood reaches once in <span data-n="rp:default"></span> years: what we know before a detailed model.</p>
     <ul class="key" id="b0b-key"></ul>
     <div class="more">
       <h3>The floods of 2000, 2013 and 2026</h3>
@@ -61,7 +64,7 @@
         <p><b>Map:</b> the JRC global river flood map for a flood that comes once in <span data-n="rp:default"></span> years, drawn faintly, at about 1 km; the chapter "Where rivers flood" shows the same map by depth. The circle marks <span data-v="chokwe.name"></span>, the area of the detailed model. A model, not an observation.</p>
         <p><b>Not shown:</b> floods from the sea.</p>
       </div>
-      <p class="try"><b>Try this:</b> follow the faint blue down the rivers to the coast.</p>
+      <p class="try"><b>Try this:</b> follow the <span data-colour="faint-blue">faint blue</span> down the rivers to the coast.</p>
     </div>
   </article>
   <article class="item" id="beat-0c" data-place="country" data-layer="project-extent" data-rp="default">
@@ -76,7 +79,7 @@
 <section class="chapter" data-chapter="people" data-title="Who lives where">
   <article class="item" id="beat-2" data-place="country" data-layer="population" data-rp="default">
     <h2>Many people live along the rivers and the coast</h2>
-    <p class="lede"><b><span data-n="population"></span></b> people, counted in squares of about 1 km. Darker means more people in the square.</p>
+    <p class="lede"><b><span data-n="population"></span></b> people, counted in squares of about 1 km. <span data-colour="more">Darker</span> means more people in the square.</p>
     <ul class="key" id="b2-key"></ul>
     <div class="more">
       <div class="cap" id="cap-b2">
@@ -91,11 +94,11 @@
 <section class="chapter" data-chapter="flood" data-title="Where rivers flood">
   <article class="item" id="beat-3" data-place="country" data-layer="depth" data-rp="default">
     <h2>Where the rivers flood, once in <span data-n="rp:default"></span> years</h2>
-    <p class="lede">Blue is where the river flood maps put water in a flood that comes once in <span data-n="rp:default"></span> years on average: <b><span data-n="land:default"></span> km²</b><span data-area="land:km2"></span> of land. Darker is deeper.</p>
+    <p class="lede"><span data-colour="depth">Blue</span> is where the river flood maps put water in a flood that comes once in <span data-n="rp:default"></span> years on average: <b><span data-n="land:default"></span> km²</b><span data-area="land:km2"></span> of land. <span data-colour="more-depth">Darker</span> is deeper.</p>
     <ul class="key" id="b3-key"></ul>
     <div class="more">
       <div class="cap" id="cap-b3">
-        <p><b>Map:</b> modelled river flood depth in the publisher's <span data-v="depth.classes"></span> classes, and permanent water in grey. Each square is about 1 km and shows the deepest water in it. A model, not an observation.</p>
+        <p><b>Map:</b> modelled river flood depth in the publisher's <span data-v="depth.classes"></span> classes, and permanent water in the colour of the sea. Each square is about 1 km and shows the deepest water in it. A model, not an observation.</p>
         <p>A flood that comes once in <span data-n="rp:default"></span> years on average has a 1 in <span data-n="rp:default"></span> chance of being reached or exceeded in any year.</p>
         <p><b>Not shown:</b> <span data-v="jrc.caveat0"></span> <span data-v="jrc.caveat1"></span></p>
       </div>
@@ -108,7 +111,7 @@
 <section class="chapter" data-chapter="exposed" data-title="People at risk">
   <article class="item" id="beat-4" data-place="country" data-layer="people" data-rp="default">
     <h2><span data-n="people:default"></span> people live on land that floods once in <span data-n="rp:default"></span> years</h2>
-    <p class="lede">Blue is the land the flood map covers; orange is where people live. Where the two meet, people live on flooded land.</p>
+    <p class="lede"><span data-colour="extent">Blue</span> is the land the flood map covers; <span data-colour="people">red</span> is where people live. Where the two meet, people live on flooded land.</p>
     <ul class="key" id="b4-key"></ul>
     <div class="more">
       <p>In a flood that comes once in <span data-n="rp:min"></span> years: <b><span data-n="people:min"></span></b> people on flooded land. Once in <span data-n="rp:max"></span> years: <b><span data-n="people:max"></span></b>.</p>
@@ -245,7 +248,7 @@
 <section class="chapter" data-chapter="coast" data-title="The coast">
   <article class="item" id="coast-1" data-place="country" data-layer="sea" data-rp="default">
     <h2>The sea floods <span data-v="coast.land"></span> km² of land once in <span data-v="coast.rp"></span> years</h2>
-    <p class="lede">Violet is the land a published global map puts under the sea in a flood that comes once in <span data-v="coast.rp"></span> years: <b><span data-v="coast.land"></span> km²</b><span data-area="sea:km2"></span>. <b><span data-v="coast.people"></span></b> people live on it, with <span data-v="coast.buildings"></span> buildings and <span data-v="coast.crop"></span> ha of cropland. A screening, from maps of about 1 km.</p>
+    <p class="lede"><span data-colour="sea">Violet</span> is the land a published global map puts under the sea in a flood that comes once in <span data-v="coast.rp"></span> years: <b><span data-v="coast.land"></span> km²</b><span data-area="sea:km2"></span>. <b><span data-v="coast.people"></span></b> people live on it, with <span data-v="coast.buildings"></span> buildings and <span data-v="coast.crop"></span> ha of cropland. A screening, from maps of about 1 km.</p>
     <ul class="key" id="coast1-key"></ul>
     <div class="more">
       <p>Once in <span data-v="coast.rp_min"></span> years the sea reaches <span data-v="coast.land_min"></span> km²; once in <span data-v="coast.rp_max"></span> years, <span data-v="coast.land_max"></span> km².</p>
@@ -253,7 +256,7 @@
       <p><span data-v="coast.lead"></span> hold <span data-v="coast.lead_share"></span> of the sea-flooded land once in <span data-v="coast.rp"></span> years.</p>
       <details class="values"><summary>The four provinces with the most sea-flooded land</summary><div id="coast-prov-table"></div></details>
       <div class="cap">
-        <p><b>Map:</b> sea flood depth from the <span data-v="coast.aq.title"></span> (<span data-v="coast.aq.provider"></span>), in squares of about 1 km. Darker is deeper. At the whole-country view each square is drawn as a dot larger than the square, so that the coast can be seen; zoom in to see the squares. A model, not an observation. <span data-v="coast.classes_note"></span></p>
+        <p><b>Map:</b> sea flood depth from the <span data-v="coast.aq.title"></span> (<span data-v="coast.aq.provider"></span>), in squares of about 1 km. <span data-colour="more">Darker</span> is deeper. At the whole-country view each square is drawn as a dot larger than the square, so that the coast can be seen; zoom in to see the squares. A model, not an observation. <span data-v="coast.classes_note"></span></p>
         <p><b>Not counted:</b> land the river maps call permanent water, and anything outside Mozambique's outline.</p>
       </div>
       <details class="values"><summary>How it was computed</summary><ul class="limits" id="coast-how"></ul></details>
@@ -268,7 +271,7 @@
       <p><span data-v="coast.sr.both_people"></span> people live on the land flooded in both maps, and <span data-v="coast.sr.sea_people"></span> on the land the sea floods alone.</p>
       <details class="values"><summary>Land and people by what floods them</summary><div id="coast-sr-table"></div></details>
       <div class="cap">
-        <p><b>Map:</b> the river flood extent in faint blue and the sea's in violet over it, both once in <span data-v="coast.sr.rp"></span> years, on the central coast: the two provinces with the most land flooded by the sea, <span data-v="coast.lead2"></span>.</p>
+        <p><b>Map:</b> the river flood extent in <span data-colour="faint-blue">faint blue</span> and the sea's in <span data-colour="sea">violet</span> over it, both once in <span data-v="coast.sr.rp"></span> years, on the central coast: the two provinces with the most land flooded by the sea, <span data-v="coast.lead2"></span>.</p>
         <p><span data-v="coast.sr.how"></span></p>
       </div>
     </div>
@@ -288,7 +291,7 @@
     <p class="lede"><span data-v="coast.beira.d_short"></span>'s map, at 90 m, puts <b><span data-v="coast.beira.d90_land"></span> km²</b> of land in the box under water once in <span data-v="coast.beira.rp"></span> years, against <span data-v="coast.beira.a_land"></span> km² on <span data-v="coast.beira.a_short"></span>'s. Agreement is <b><span data-v="coast.beira.csi_a_d90"></span></b> on a scale where 1 is perfect.</p>
     <ul class="key" id="coast4-key"></ul>
     <div class="more">
-      <p>Agreement (critical success index) is the land flooded on both maps, <span data-v="coast.beira.both_a_d90"></span> km², as a share of the land flooded on either. <span data-v="coast.beira.over5_d90"></span> of the second map's wet land is deeper than 5 m, the darkest violet: depths the study marks as not plausible for a storm surge.</p>
+      <p>Agreement (critical success index) is the land flooded on both maps, <span data-v="coast.beira.both_a_d90"></span> km², as a share of the land flooded on either. <span data-v="coast.beira.over5_d90"></span> of the second map's wet land is deeper than 5 m, <span data-colour="sea-most">the darkest violet</span>: depths the study marks as not plausible for a storm surge.</p>
       <p>The same publisher's 1 km map floods <span data-v="coast.beira.d1_land"></span> km² in the box (<span data-v="coast.beira.over5_d1"></span> deeper than 5 m). Its agreement is <span data-v="coast.beira.csi_a_d1"></span> with <span data-v="coast.beira.a_short"></span>'s and <span data-v="coast.beira.csi_d1_d90"></span> with its own 90 m map.</p>
       <details class="values"><summary>Depths on the three maps in the box</summary><div id="coast-depths-table"></div></details>
       <h3>Depth is not water level</h3>
@@ -366,7 +369,8 @@
         rice check, FAO WaPOR;
         <span data-if="coast" data-h="coast.credits"></span>
         province outlines, OCHA COD-AB (CC BY-IGO).
-        Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap.</p>
+        Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap; relief, Mapzen Terrain Tiles.
+        Story design: <a href="https://sandy.tayts.com" target="_blank" rel="noopener">Sandy Tayts</a>.</p>
     </div>
   </article>
 </section>

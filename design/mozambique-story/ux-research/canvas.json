@@ -1,0 +1,105 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-20T19:07:21Z"
+ },
+ "title": "Canvas: Mozambique flood story",
+ "launch": {
+  "view": "canvas"
+ },
+ "attachments": {},
+ "pages": [
+  {
+   "id": "presentation",
+   "name": "Presentation"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "Brief",
+   "page": "presentation"
+  },
+  "Outcomes.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "Outcomes: what this use case achieves",
+   "page": "presentation"
+  },
+  "Profile-1.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 1920,
+   "h": 1080,
+   "title": "Profile 1: sustainability, World Bank",
+   "page": "presentation"
+  },
+  "Profile-2.dc.html": {
+   "x": 2000,
+   "y": 1200,
+   "w": 1920,
+   "h": 1080,
+   "title": "Profile 2: sustainability, WEF",
+   "page": "presentation"
+  },
+  "Profile-3.dc.html": {
+   "x": 4000,
+   "y": 1200,
+   "w": 1920,
+   "h": 1080,
+   "title": "Profile 3: district planners",
+   "page": "presentation"
+  },
+  "Journey-1.dc.html": {
+   "x": 0,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "Journey: World Bank",
+   "page": "presentation"
+  },
+  "Journey-2.dc.html": {
+   "x": 2000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "Journey: WEF",
+   "page": "presentation"
+  },
+  "Journey-3.dc.html": {
+   "x": 4000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "Journey: district planners",
+   "page": "presentation"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Outcomes.dc.html",
+  "Profile-1.dc.html",
+  "Profile-2.dc.html",
+  "Profile-3.dc.html",
+  "Journey-1.dc.html",
+  "Journey-2.dc.html",
+  "Journey-3.dc.html"
+ ],
+ "notes": {
+  "t-process": {
+   "x": 0,
+   "y": -280,
+   "text": "Mozambique flood story",
+   "kind": "title1",
+   "maxW": 5920,
+   "page": "presentation"
+  }
+ },
+ "designSystems": []
+}

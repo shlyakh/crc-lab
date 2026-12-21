@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journey: Sustainability, World Bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;600;700;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}a{color:inherit}a:hover{color:inherit}
+:root{--bg:#ffffff;--on:#1f2d38;--ink:#1f2d38;--soft:#4a5963;--card:#ffffff;--line:#d3dee4;--lw:2px;--r:18px;--shadow:0 4px 14px rgba(31,45,56,.08);--people:#e6f3f5;--system:#f1f5f7;--lane:0;--c1:#2a6f9e;--c2:#b9523d;--c3:#2c7a68;--to:#1c78bd;--from:#d9432b;--grid:none;--plate:none;--font:"Figtree",sans-serif}
+/* Brief, profiles, journeys, blueprints and links. Every colour comes from looks.mjs. Nothing under 28 px. */
+.dg-board{background:var(--grid),var(--bg)!important;color:var(--on);font-family:var(--font)}
+.title{font-size:56px;line-height:64px;white-space:nowrap}
+.title b,.step,.lab,.who,.tag,.stat b,.pick b{font-weight:700}
+.cap{font-size:28px;line-height:34px}
+.step{font-size:44px;line-height:50px}
+.lab{font-size:38px;line-height:44px}
+.who{font-size:44px;line-height:56px;text-align:center}
+.lane{box-sizing:border-box;border:var(--lane);border-radius:var(--r)}
+.face{box-sizing:border-box;background:var(--plate);border-radius:calc(var(--r)*2)}
+.lane.people{background:var(--people)}.lane.system{background:var(--system)}
+.card,.pick{box-sizing:border-box;background:var(--card);color:var(--ink);border:var(--lw) solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);font-size:42px;line-height:48px;font-weight:600}
+.card span,.solid span,.stat span{text-wrap:balance}.card img{flex:none}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;text-align:center}
+.row{display:flex;align-items:center;gap:14px;padding:0 12px;font-size:36px;line-height:40px}
+.small{font-size:32px;line-height:36px;gap:10px;padding:0 10px}
+.tight{font-size:36px;line-height:40px;gap:8px;padding:8px}.six{font-size:33px;line-height:37px}
+.lead{display:flex;align-items:center;gap:28px;padding:0 28px;font-size:44px;line-height:52px}
+.lead em{display:block;font:500 36px/46px var(--font)}
+.fun{display:flex;align-items:center;gap:20px;padding:0 20px;font-size:40px;line-height:46px}
+.four{font-size:34px;line-height:39px;gap:14px;padding:0 10px 0 16px}
+.n{display:inline-block;width:52px;height:52px;margin-right:14px;border-radius:50%;background:var(--c1);color:#fff;font:700 34px/52px var(--font);text-align:center}
+.four .n{width:44px;height:44px;margin-right:10px;font-size:28px;line-height:44px}
+.like{display:flex;flex-direction:column;overflow:hidden;text-align:center;font-size:38px;line-height:44px}
+.sw{display:flex;height:150px;flex:none}.sw i{flex:1}
+.like span{flex:1;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.stat{display:flex;flex-direction:column}
+.stat b{font-size:128px;line-height:124px}.stat span{font-size:42px;line-height:50px;font-weight:500}
+.solid,.tag{box-sizing:border-box;border-radius:var(--r);color:#fff;display:flex;justify-content:center}
+.solid{flex-direction:column;gap:14px;padding:20px 32px;font-size:46px;line-height:54px;font-weight:600}
+.solid em{font:500 38px/44px var(--font)}
+.tag{align-items:center;text-align:center;font-size:42px;line-height:48px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.pick b{font-size:58px;line-height:60px}.pick span{font-size:34px;line-height:38px;font-weight:500}
+.pick.best{background:var(--c3);color:#fff}
+/* Blueprints: no bold type */
+.bp *{font-weight:400!important}
+.bp .step{font-size:40px}.bp .lab{font-size:36px}
+.bp .row{font-size:38px;line-height:42px}.bp .small{font-size:31px;line-height:34px;gap:12px}
+.bp .sm6{font-size:29px;line-height:32px;gap:8px;padding:0 6px 0 10px}
+.zone{font-size:28px;line-height:32px}
+.off{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:20px;border:2px dashed var(--on);border-radius:var(--r);font-size:36px;line-height:42px}
+.key{font-size:32px;line-height:38px;white-space:nowrap}
+.loop{position:absolute;transform:translateX(-50%);background:var(--bg);padding:0 14px;z-index:2}
+/* Links: brand book, design system, prototype */
+.link{display:flex;align-items:center;gap:32px;padding:28px 32px;text-decoration:none;color:var(--ink)!important}
+.link img{width:300px;height:300px;object-fit:contain;border-radius:calc(var(--r)*1.5)}
+.link>span{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.link b{font-size:50px;line-height:56px;font-weight:600}.link i{font:400 32px/40px var(--font)}
+.link u{padding:14px 34px;border-radius:14px;background:var(--c1);color:#fff;font-size:34px;line-height:40px;text-decoration:none}
+.link small{font:400 28px/34px var(--font);overflow-wrap:anywhere}
+.shot{box-sizing:border-box;display:block;border:2px solid var(--line);border-radius:14px;object-fit:cover}
+.link .shot{width:1216px;height:684px}
+</style>
+</helmet>
+<div class="dg-board" style="position:relative;width:1920px;height:1080px;overflow:hidden">
+<div class="title" style="position:absolute;left:48px;top:34px;width:1824px;"><b>Journey</b> · Sustainability, World Bank</div><div class="cap" style="position:absolute;left:48px;top:1034px;width:1824px;">The story as the client brief asks for it. Looking ahead is planned, not built. The feelings are assumptions until real people try it.</div><div class="step" style="position:absolute;left:248.0px;top:118px;width:385px;">1 · Open the link</div><div class="step" style="position:absolute;left:658.5px;top:118px;width:385px;">2 · See the risk</div><div class="step" style="position:absolute;left:1069.0px;top:118px;width:385px;">3 · Look ahead</div><div class="step" style="position:absolute;left:1479.5px;top:118px;width:385px;">4 · Reuse it</div><div class="tag" style="position:absolute;left:48px;top:184px;width:176px;height:262px;background:var(--c1);font-size:36px;line-height:42px">With the<br>story</div><div class="card col tight" style="position:absolute;left:248.0px;top:184px;width:385px;height:262px;"><img src="pics/map.webp" alt="" style="width:104px;height:104px"><span>The map of Mozambique fills the screen</span></div><div class="card col tight" style="position:absolute;left:658.5px;top:184px;width:385px;height:262px;"><img src="pics/people.webp" alt="" style="width:104px;height:104px"><span>1.5 million people on land flooded once in 100 years</span></div><div class="card col tight" style="position:absolute;left:1069.0px;top:184px;width:385px;height:262px;"><img src="pics/future.webp" alt="" style="width:104px;height:104px"><span>Sees once in 100 years become once in 30</span></div><div class="card col tight" style="position:absolute;left:1479.5px;top:184px;width:385px;height:262px;"><img src="pics/code.webp" alt="" style="width:104px;height:104px"><span>Opens the code: one call to Climate Risk Commons</span></div><div class="tag" style="position:absolute;left:48px;top:748px;width:176px;height:262px;background:var(--c2)">Today</div><div class="card col tight" style="position:absolute;left:248.0px;top:748px;width:385px;height:262px;"><img src="pics/report.webp" alt="" style="width:104px;height:104px"><span>Gets a report or a set of notebooks</span></div><div class="card col tight" style="position:absolute;left:658.5px;top:748px;width:385px;height:262px;"><img src="pics/question.webp" alt="" style="width:104px;height:104px"><span>Reads numbers with no map</span></div><div class="card col tight" style="position:absolute;left:1069.0px;top:748px;width:385px;height:262px;"><img src="pics/headsup.webp" alt="" style="width:104px;height:104px"><span>Finds today’s risk only</span></div><div class="card col tight" style="position:absolute;left:1479.5px;top:748px;width:385px;height:262px;"><img src="pics/worried.webp" alt="" style="width:104px;height:104px"><span>Asks a data team to rebuild it</span></div><div class="lane system" style="position:absolute;left:48px;top:478px;width:1824px;height:238px;"></div><div class="lab" style="position:absolute;left:70px;top:498px;width:220px;">Feels good</div><div class="lab" style="position:absolute;left:70px;top:650px;width:220px;">Feels bad</div><svg viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none" aria-hidden="true"><path d="M440 597L851 621L1261 637L1672 644" style="stroke:var(--from)" stroke-width="8" fill="none" stroke-linejoin="round"></path><circle cx="440" cy="597" r="18" style="fill:var(--from);stroke:var(--system)" stroke-width="6"></circle><circle cx="851" cy="621" r="18" style="fill:var(--from);stroke:var(--system)" stroke-width="6"></circle><circle cx="1261" cy="637" r="18" style="fill:var(--from);stroke:var(--system)" stroke-width="6"></circle><circle cx="1672" cy="644" r="18" style="fill:var(--from);stroke:var(--system)" stroke-width="6"></circle><path d="M440 565L851 542L1261 534L1672 526" style="stroke:var(--to)" stroke-width="8" fill="none" stroke-linejoin="round"></path><circle cx="440" cy="565" r="18" style="fill:var(--to);stroke:var(--system)" stroke-width="6"></circle><circle cx="851" cy="542" r="18" style="fill:var(--to);stroke:var(--system)" stroke-width="6"></circle><circle cx="1261" cy="534" r="18" style="fill:var(--to);stroke:var(--system)" stroke-width="6"></circle><circle cx="1672" cy="526" r="18" style="fill:var(--to);stroke:var(--system)" stroke-width="6"></circle></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

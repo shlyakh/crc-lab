@@ -1,0 +1,148 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-20T19:29:06Z"
+ },
+ "title": "Mozambique flood story design system",
+ "namespace": "FloodStory",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Screens"
+ ],
+ "assetGroups": {
+  "Screens": {
+   "name": "Screens",
+   "tile": "l",
+   "order": [
+    "cover.webp",
+    "cover-people.webp",
+    "growing-flood.webp",
+    "people-at-risk.webp",
+    "bars.webp",
+    "provinces.webp",
+    "places.webp",
+    "chokwe.webp",
+    "fields.webp",
+    "tablet-cover.webp",
+    "tablet-people.webp",
+    "phone-cover.webp",
+    "phone-people.webp",
+    "phone-growing-flood.webp",
+    "phone-chapters.webp",
+    "phone-chapters-open.webp"
+   ],
+   "files": {
+    "cover.webp": {
+     "name": "cover.webp",
+     "blob": "88265c5c4612ed6dac7fef74d1be3dd2",
+     "size": 223870,
+     "type": "image/webp"
+    },
+    "cover-people.webp": {
+     "name": "cover-people.webp",
+     "blob": "8d63a14a98033f2300182ec30a80542d",
+     "size": 210346,
+     "type": "image/webp"
+    },
+    "growing-flood.webp": {
+     "name": "growing-flood.webp",
+     "blob": "d75c6bf61540272ade88fee0188b62af",
+     "size": 361216,
+     "type": "image/webp"
+    },
+    "people-at-risk.webp": {
+     "name": "people-at-risk.webp",
+     "blob": "d43676f44570126b82a45270eac5342f",
+     "size": 233640,
+     "type": "image/webp"
+    },
+    "bars.webp": {
+     "name": "bars.webp",
+     "blob": "133a1d78728579560cd96cac6acd2609",
+     "size": 226764,
+     "type": "image/webp"
+    },
+    "provinces.webp": {
+     "name": "provinces.webp",
+     "blob": "5c9d37794e81807448f71b4a7a3dd07b",
+     "size": 156230,
+     "type": "image/webp"
+    },
+    "places.webp": {
+     "name": "places.webp",
+     "blob": "d01e2b4b78aa83ff0b58852a92e50523",
+     "size": 371578,
+     "type": "image/webp"
+    },
+    "chokwe.webp": {
+     "name": "chokwe.webp",
+     "blob": "87c02d7a36241cb65ff5b5b47c156879",
+     "size": 410108,
+     "type": "image/webp"
+    },
+    "fields.webp": {
+     "name": "fields.webp",
+     "blob": "244745a6443a3cff0bf4ac9a6294f95e",
+     "size": 214478,
+     "type": "image/webp"
+    },
+    "tablet-cover.webp": {
+     "name": "tablet-cover.webp",
+     "blob": "8f8c485d2ca7c18ae1957f726d9d36b0",
+     "size": 198766,
+     "type": "image/webp"
+    },
+    "tablet-people.webp": {
+     "name": "tablet-people.webp",
+     "blob": "38a944dab5f3234d158a42e3913f88d6",
+     "size": 196666,
+     "type": "image/webp"
+    },
+    "phone-cover.webp": {
+     "name": "phone-cover.webp",
+     "blob": "0e8f89cab62a59d644581baa1877ba56",
+     "size": 122602,
+     "type": "image/webp"
+    },
+    "phone-people.webp": {
+     "name": "phone-people.webp",
+     "blob": "bbfd7f54c64601afe813fdff14d67970",
+     "size": 74202,
+     "type": "image/webp"
+    },
+    "phone-growing-flood.webp": {
+     "name": "phone-growing-flood.webp",
+     "blob": "5f5382a7b30e0e105639a46a136203dc",
+     "size": 123666,
+     "type": "image/webp"
+    },
+    "phone-chapters.webp": {
+     "name": "phone-chapters.webp",
+     "blob": "94c97c16bbcf56106db2e05da84c6092",
+     "size": 142090,
+     "type": "image/webp"
+    },
+    "phone-chapters-open.webp": {
+     "name": "phone-chapters-open.webp",
+     "blob": "48d868eddf51aa6a54837a45c6567dd9",
+     "size": 115064,
+     "type": "image/webp"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Sandy",
+  "at": "2026-12-20T22:10:00Z",
+  "via": "Claude Code",
+  "note": "Version 4: a cover set large on the map with no card (cover type styles, cover-w); on a phone a step shows its heading alone, its words under See more; link preview"
+ }
+}

@@ -3,9 +3,9 @@
 //   python3 -m http.server 8000 --bind 127.0.0.1 --directory site   (or just serve, in another shell)
 //   node tools/mozambique-report.mjs [--url http://127.0.0.1:8000/] [--out site/mozambique/report]
 // Opens the story (site/mozambique/story/) in headless Chrome over the DevTools protocol (no npm dependencies), steps
-// through every chapter and headline, and for each map view captures the map alone (the .stage element; arrows, the
-// reset button, the zoom buttons, the chip and the attribution hidden; the chip becomes the figure's title and the
-// attribution its credit line). The words are the story's own DOM after the story has filled it, everything opened;
+// through every chapter and headline, and for each map view captures the map alone (the .stage element; the
+// reset button, the zoom buttons, the key and the attribution hidden, through the story's capture mode; the key's head
+// becomes the figure's title and the attribution its credit line). The words are the story's own DOM after the story has filled it, everything opened;
 // interactive parts are dropped or replaced by their static table. An analysis annex is built here from
 // site/mozambique/data/meta.json and layers.json (the Explorer's table definitions, re-derived). No number is typed:
 // every figure comes from the story's filled DOM or the data files. Writes <out>/index.html, report.css, fig/*.jpg and
@@ -45,17 +45,24 @@ const ext = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
 
 // ---------- the browser: the story, chapter by chapter ----------
 const profile = mkdtempSync(path.join(tmpdir(), "moz-report-cdp-"));
-const B = await launch({ port: PORT, profile }).catch((e) => die(e.message));
+// the relief tiles (Mapzen terrain on S3) are an outside host like the base map: a dropped request leaves a tile of
+// relief out, not a figure wrong
+const B = await launch({ port: PORT, profile, ignore: /favicon|openfreemap|elevation-tiles-prod|404/ }).catch((e) => die(e.message));
 const fail = (msg) => { B.close(); die(msg); };
 await B.send("Emulation.setDeviceMetricsOverride", { width: VIEW.width, height: VIEW.height, deviceScaleFactor: VIEW.scale, mobile: false });
 // reduced motion: the story jumps the camera and switches layers without a fade, so each capture is of a settled map
 await B.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-const STORY = `${ROOT}mozambique/story/`;
+const STORY = `${ROOT}mozambique/story/?theme=classic`; // the figures are of the Classic map
 const ready = await B.open(STORY, "document.body.dataset.ready || document.body.dataset.error || ''").catch((e) => fail(`the story did not load: ${e.message}; is the site served at ${ROOT}?`));
 if (ready !== "1") fail(`the story did not load at ${STORY} (${ready ? `data-error=${ready}` : "timed out"}); is the site served there?`);
 const mapOk = await B.ev("(async () => { for (let i = 0; i < 100; i++) { const m = window.__mozambiqueStory.map(); if (m && m.getLayer('extent') && m.loaded()) return true; await new Promise((r) => setTimeout(r, 200)); } return false; })()");
 if (!mapOk) fail(`the story's map did not load (the map library or the background map did not answer: ${await B.ev("document.getElementById('stage-msg').textContent")}); the figures would be blank`);
-await B.ev(`(() => { const s = document.createElement('style'); s.textContent = '.stage .step, .stage .reset, .stage-chip, .stage-msg, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { display: none !important; }'; document.head.append(s); })()`);
+// the map alone, framed with even margins (the story's capture mode hides the cover, the panel, the key and the controls)
+await B.ev("window.__mozambiqueStory.capture(true)");
+await B.ev(`(() => { const s = document.createElement('style'); s.textContent = '.stage .reset, .legend, .stage-msg, .maplibregl-control-container { display: none !important; }'; document.head.append(s); })()`);
+// the swatches of the keys carry the story's own colours (story.css, on body), which the report's stylesheets do not
+// have: they are written into each swatch, so a key in the report shows the colours its figure is drawn in
+await B.ev(`(() => { for (const e of document.querySelectorAll('#hero-text .sw, #steps .sw')) { const c = getComputedStyle(e); e.style.background = c.backgroundColor; if (c.boxShadow !== 'none') e.style.boxShadow = c.boxShadow; e.style.opacity = c.opacity; } return true; })()`);
 await B.ev("document.fonts.ready.then(() => true)");
 
 // waits until the map has drawn everything it was asked for: idle (no movement, every tile and image loaded)
@@ -116,7 +123,7 @@ const CH = await B.ev(`(() => {
     const c = ch.cloneNode(true);
     c.removeAttribute('hidden');
     for (const e of c.querySelectorAll('[hidden]')) e.removeAttribute('hidden');
-    for (const e of c.querySelectorAll('.dots, .try, .bars, .hbars, #event-tabs, .chips, .btn, script')) e.remove();
+    for (const e of c.querySelectorAll('.see, .try, .bars, .hbars, #event-tabs, .chips, .btn, script')) e.remove();
     for (const e of c.querySelectorAll('button.head')) unwrap(e);
     for (const d of c.querySelectorAll('details')) { d.querySelector(':scope > summary')?.remove(); const div = document.createElement('div'); div.className = 'values'; div.append(...d.childNodes); d.replaceWith(div); }
     for (const e of c.querySelectorAll('button')) unwrap(e);
