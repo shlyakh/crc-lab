@@ -37,9 +37,9 @@ check("the report loaded", rReady === "1");
 await B.ev("(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => null))); return true; })()");
 await sleep(300);
 await shot("report-top-1440");
-check("the shared header marks Mozambique river flood and Report", (await B.ev("document.querySelector('.proj[aria-current]')?.textContent")) === "Mozambique river flood"
+check("the shared header marks Mozambique Floods and Report", (await B.ev("document.querySelector('.proj[aria-current]')?.textContent")) === "Mozambique Floods"
   && (await B.ev("document.querySelector('.pages a[aria-current]')?.textContent")) === "Report"
-  && JSON.stringify(await B.ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Explorer", "Report", "Future climate (trial)"]));
+  && JSON.stringify(await B.ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
 const GOT = await B.ev("[...document.querySelectorAll('section.chapter')].map((s) => ({ id: s.dataset.chapter, title: s.querySelector('h2').textContent, heads: [...s.querySelectorAll(':scope > .item > h3')].map((h) => h.textContent) }))");
 check(`one section per story chapter (${LIVE.length}), in the story's order`, LIVE.length > 0 && JSON.stringify(GOT.map((g) => g.id)) === JSON.stringify(LIVE.map((c) => c.id)), GOT.map((g) => g.id));
 for (const c of LIVE) {

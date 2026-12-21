@@ -153,10 +153,14 @@
   // flood_lab.mozambique.forward_country) and, when it is there, forward/data/country_loss.json (python -m
   // flood_lab.risk.forward_loss_country). Each hexagon is one cell as CRC Open stores the variable. The page computes only
   // the difference from the first period, the colour class from the breaks in the file, and which cell holds a point.
-  const FKEYS = { "fc-rflood": "crc:rflood", "fc-rx1day": "crc:rx1day", "fc-rx5day": "crc:rx5day", "fc-loss": "loss" };
+  const FKEYS = { "fc-rflood": "crc:rflood", "fc-rx1day": "crc:rx1day", "fc-rx5day": "crc:rx5day", "fc-cflood": "crc:cflood", "fc-loss": "loss" };
   const F_NAMES = { "fc-rflood": "River flood depth, future climate (H3 cells)", "fc-rx1day": "Wettest day, future climate (H3 cells)",
-    "fc-rx5day": "Wettest 5 days, future climate (H3 cells)", "fc-loss": "Average yearly loss, placeholder book (H3 cells)" };
+    "fc-rx5day": "Wettest 5 days, future climate (H3 cells)", "fc-cflood": "Coastal flood depth, future climate (H3 cells)", "fc-loss": "Average yearly loss, placeholder book (H3 cells)" };
   const F_LEVEL = ["--c0", "--c1", "--c2", "--c3", "--c4"], F_UP = ["--c1", "--c3", "--c4"], F_DOWN = ["--people-1", "--people-2", "--people-3"];
+  // how often today's level returns: more often is warmer and darker; "as today or rarer" is the pale blue
+  const F_SHIFT = ["--people-3", "--people-2", "--people-1", "--people-0", "--c0"];
+  const fmodeOf = (v) => (state.fmode === "shift" && !v.cells.shift ? "level" : state.fmode);
+  const fshiftText = (s, v) => (s == null ? "no value" : s === 0 ? "no flood today" : s <= v.shift_low ? `once in ${v.shift_low} years or more often` : s >= v.shift_high ? `once in ${v.shift_high} years or more rarely` : `once in ${s} years`);
   let FWD = null, FWD_LOADING = null, FWD_ERR = null, BEFORE;
   const F_SHOWN = {};
   const fvar = (key) => (FWD ? FWD.vars.get(FKEYS[key]) : null);
@@ -168,7 +172,14 @@
   function fColour(v, i, k) {
     const now = v.cells.values[i][k];
     if (now == null) return css("--nodata");
-    if (state.fmode === "change") {
+    if (fmodeOf(v) === "shift") {
+      const sft = v.cells.shift[i][k];
+      if (sft == null) return css("--nodata");
+      if (sft === 0) return ""; // no flood today: nothing to follow
+      let c = 0; while (c < v.shift_breaks.length && sft >= v.shift_breaks[c]) c++;
+      return css(F_SHIFT[c]);
+    }
+    if (fmodeOf(v) === "change") {
       const first = v.cells.values[i][0]; if (first == null) return css("--nodata");
       const d = now - first, a = Math.abs(d), b = v.change_breaks;
       return a < b[0] ? css("--rule") : css((d > 0 ? F_UP : F_DOWN)[a >= b[2] ? 2 : a >= b[1] ? 1 : 0]);
@@ -201,7 +212,9 @@
             cell_area_km2: river.cell_area_km2, cell_count: LOSS.book.buildings, periods: LOSS.years.map((y) => ({ label: String(y), start: y, end: y })),
             cells: { ids: Y.ids, values: Y.values }, geom: Y.ids.map((id) => river.geom[at.get(id)]) });
         }
-        FWD = { C, LOSS, vars };
+        const opt = (f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        const [CHOKWE, STORY] = await Promise.all([opt("forward/data/loss.json"), opt("forward/data/story_future.json")]);
+        FWD = { C, LOSS, vars, CHOKWE, STORY };
         if (state.fy == null) state.fy = C.variables[0].periods[0].start;
         addForward();
       } catch (e) { FWD_ERR = e.message || String(e); }
@@ -213,8 +226,15 @@
     const v = fvar(key);
     if (!v) return [["", FWD_ERR ? `Could not be loaded (${esc(FWD_ERR)}).` : FWD && !v ? "Not in the files." : "Loading…"]];
     const u = v.unit === "%" ? "%" : ` ${v.unit}`, n = (x) => String(Number(Number(x).toFixed(2)));
-    const rows = [["", `<b>${esc(upper(fwhat(v)))}${state.fmode === "change" ? `: change since ${esc(v.periods[0].label)}` : ""}</b>`]];
-    if (state.fmode === "change") {
+    const mode = fmodeOf(v);
+    const rows = [["", `<b>${esc(upper(fwhat(v)))}${mode === "change" ? `: change since ${esc(v.periods[0].label)}` : mode === "shift" ? `: how often the level of ${esc(v.periods[0].label)} returns` : ""}</b>`]];
+    if (mode === "shift") {
+      const b = v.shift_breaks;
+      F_SHIFT.forEach((t, k) => rows.push([sw(t), k === 0 ? `more often than once in ${b[0]} years` : k === b.length ? `once in ${b[k - 1]} years (as in ${esc(v.periods[0].label)}) or more rarely` : `once in ${b[k - 1]} to ${b[k]} years`]));
+      rows.push([sw("--nodata"), "no value"]);
+      return rows;
+    }
+    if (mode === "change") {
       const b = v.change_breaks, cu = v.unit === "%" ? " points" : u;
       [2, 1, 0].forEach((k) => rows.push([sw(F_UP[k]), k === 2 ? `${n(b[2])}${cu} or more ${v.more}` : `${n(b[k])} to ${n(b[k + 1])}${cu} ${v.more}`]));
       rows.push([sw("--rule"), `within ${n(b[0])}${cu}`]);
@@ -228,7 +248,7 @@
   }
   function fAbout(key) {
     const v = fvar(key); if (!v) return "";
-    const C = FWD.C, Lz = FWD.LOSS, close = `<a href="forward/">The Chókwè close-up, with the loss run explained</a>`;
+    const C = FWD.C, Lz = FWD.LOSS, close = `<button type="button" class="linkish" data-act="ftab">The Future tab has the figures and the limits</button>`;
     if (v.id === "loss") {
       const a = Lz.country[0], z = Lz.country[Lz.country.length - 1];
       return `A placeholder book [P]: one residential building at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}, no deductible; ${int(Lz.book.cells_left_out)} cells are left out. `
@@ -241,11 +261,11 @@
   const fControls = (key) => {
     const v = fvar(key), k = fIndex(v);
     return `<label class="ds-op">Period <input type="range" min="0" max="${v.periods.length - 1}" step="1" value="${k}" data-act="fy" data-key="${key}" aria-label="Climate period of ${esc(F_NAMES[key])}"></label>
-      <label class="ds-op">Colour by <select data-act="fmode" aria-label="Colour the cells of ${esc(F_NAMES[key])} by"><option value="level"${state.fmode === "level" ? " selected" : ""}>level</option><option value="change"${state.fmode === "change" ? " selected" : ""}>change since ${esc(v.periods[0].label)}</option></select></label>`;
+      <label class="ds-op">Colour by <select data-act="fmode" aria-label="Colour the cells of ${esc(F_NAMES[key])} by"><option value="level"${state.fmode === "level" ? " selected" : ""}>level</option><option value="change"${state.fmode === "change" ? " selected" : ""}>change since ${esc(v.periods[0].label)}</option>${v.cells.shift ? `<option value="shift"${state.fmode === "shift" ? " selected" : ""}>how often today's 1 in ${FWD.C.return_period} returns</option>` : ""}</select></label>`;
   };
   function fTip(key, i) {
     const v = fvar(key), k = fIndex(v), now = v.cells.values[i][k], first = v.cells.values[i][0];
-    return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}<br>${esc(v.cells.ids[i])}`;
+    return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}${v.cells.shift && k && v.cells.shift[i][k] ? `<br>the level of ${esc(v.periods[0].label)} returns ${esc(fshiftText(v.cells.shift[i][k], v))}` : ""}<br>${esc(v.cells.ids[i])}`;
   }
   // the Here tab: the CRC Open cell of each variable that holds the clicked point, with every period
   function fHere(lng, lat) {
@@ -257,7 +277,8 @@
       if (!pick || state.on.has(key)) pick = pick && !state.on.has(key) ? pick : v.geom[i];
       const vals = v.cells.values[i], k = fIndex(v);
       parts.push(`<h3>${esc(upper(fwhat(v)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
-        + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : ""]), { mark: (j) => j === k }));
+        + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`, ...(v.cells.shift ? [`The level of ${esc(v.periods[0].label)} returns`] : [])], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : "",
+          ...(v.cells.shift ? [esc(fshiftText(v.cells.shift[i][j], v))] : [])]), { mark: (j) => j === k }));
     }
     if (map && map.getSource("fc-pick")) map.getSource("fc-pick").setData(pick ? { type: "Feature", properties: {}, geometry: pick } : { type: "FeatureCollection", features: [] });
     const prov = provinceAt(lng, lat), pl = FWD.LOSS && prov && FWD.LOSS.provinces.find((x) => x.name === prov);
@@ -354,12 +375,13 @@
     }).join("") || `<p class="muted">No dataset matches.</p>`;
   }
   $("cat-filter").addEventListener("input", catalogue);
+  $("cat-body").addEventListener("click", (e) => { if (e.target.closest('[data-act="ftab"]')) setTab("future"); });
   $("cat-body").addEventListener("change", (e) => {
     const t = e.target, k = t.dataset.key;
     if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); if (t.checked && FKEYS[k]) loadForward(); update(); }
     if (t.dataset.act === "sea-rp") { state.seaRp = t.value === "" ? null : Number(t.value); update(); }
     if (t.dataset.act === "fy") update();
-    if (t.dataset.act === "fmode") { state.fmode = t.value === "change" ? "change" : "level"; update(); }
+    if (t.dataset.act === "fmode") { state.fmode = ["change", "shift"].includes(t.value) ? t.value : "level"; update(); }
   });
   $("cat-body").addEventListener("input", (e) => {
     const t = e.target;
@@ -404,7 +426,7 @@
   $("toggle-insp").onclick = () => side("insp", !document.body.classList.contains("insp-open"));
 
   // ---------- the inspector ----------
-  const TABS = [["summary", "Summary"], ["here", "Here"], ["provinces", "Provinces"], ["places", "Places"], ["check", "Check"], ...(C ? [["coast", "Coast"]] : []), ["tables", "Tables"], ["method", "Method"]];
+  const TABS = [["summary", "Summary"], ["here", "Here"], ["provinces", "Provinces"], ["places", "Places"], ["check", "Check"], ...(C ? [["coast", "Coast"]] : []), ["future", "Future"], ["tables", "Tables"], ["method", "Method"]];
   $("tabs").innerHTML = TABS.map(([id, t]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-selected="false">${t}</button>`).join("");
   $("tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); };
   $("tabs").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = TABS.findIndex(([id]) => id === state.tab); setTab(TABS[(i + d + TABS.length) % TABS.length][0]); $(`tab-${state.tab}`).focus(); };
@@ -605,6 +627,37 @@
         <p class="credit" data-fig="credit">Design: <a href="https://sandy.tayts.com" target="_blank" rel="noopener">Sandy Tayts</a>.</p>`;
     },
   };
+  // the Future tab: the forward trial's figures for the country (its files load when the tab or a dataset is first opened)
+  SEC.future = () => {
+    if (!FWD) { loadForward(); return `<h2>Future climate (trial)</h2><p class="muted" data-fig="future-wait">${FWD_ERR ? `Could not be loaded (${esc(FWD_ERR)}).` : "Loading CRC Open's cells…"}</p>`; }
+    const Cf = FWD.C, Lz = FWD.LOSS, CK = FWD.CHOKWE, rp = Cf.return_period, p1 = (x) => `${x.toFixed(1)}%`;
+    const keyOf = (id) => Object.keys(FKEYS).find((k) => FKEYS[k] === id);
+    const vs = [...FWD.vars.values()].filter((v) => v.shift_summary), rain = FWD.vars.get("crc:rx1day"), river = FWD.vars.get("crc:rflood");
+    const last = (v) => v.periods[v.periods.length - 1].label;
+    const show = (v, mode, text) => `<button type="button" class="linkish" data-act="fshow" data-key="${keyOf(v.id)}" data-mode="${mode}">${esc(text)}</button>`;
+    const shiftRow = (v) => { const q = v.shift_summary; return [`${esc(v.title)}<br>${show(v, "shift", "Show on the map")}`, `${esc(v.periods[0].label)} → ${esc(last(v))}`, int(q.cells_with_a_shift),
+      q.median == null ? "–" : `<b>${q.median <= v.shift_low ? `${v.shift_low} or less` : q.median}</b>`, q.p5 == null ? "–" : `${q.p5 <= v.shift_low ? `${v.shift_low} or less` : q.p5} to ${q.p95}`, int(q.cells_more_often), int(q.cells_less_often), int(q.cells_dry_today), int(q.cells_without_a_value)]; };
+    const a = Lz && Lz.country[0], z = Lz && Lz.country[Lz.country.length - 1];
+    return `<h2>Future climate (trial)</h2>
+      <p class="muted">One source, one pathway: CRC Open release <code>${esc(Cf.crc_open.release)}</code> (${esc(Cf.crc_open.attribution)}, ${esc(Cf.crc_open.licence)}, non-commercial), ${esc(Cf.scenario)}, read through crc-sdk ${esc(Cf.versions["crc-sdk"])}. Draft. Each figure is for the source's own cells; the datasets are under “Future climate (trial)” in the catalogue.</p>
+      ${tiles([...(rain ? [[`1 in ${rain.shift_summary.median}`, `years: how often today's 1 in ${rp} wettest day returns in ${esc(last(rain))} (median cell)`, ` data-fig="future-rain-shift"`]] : []),
+        ...(river ? [[`1 in ${river.shift_summary.median}`, `years: the same for river flood depth in ${esc(last(river))} (median of the cells with a flood today)`, ` data-fig="future-river-shift"`]] : []),
+        ...(Lz ? [[`${p1(a.loss_cost_pct)} → ${p1(z.loss_cost_pct)}`, `of value lost in an average year, placeholder book, ${a.year} → ${z.year}`, ` data-fig="future-loss"`]] : [])])}
+      <h3>How often today's 1 in ${rp} returns</h3>
+      <p>“Today” is the first period the source holds (it has no historical baseline). For each cell, the level that comes once in ${rp} years in that period is looked up on the curve of the last period: the return period it has there is the figure. Below ${rp}, the level comes more often.</p>
+      ${htable(["Quantity", "Periods", "Cells", "Median, years", "5th to 95th percentile", "Cells more often", "Cells less often", "No flood today", "No value"], vs.map(shiftRow))}
+      <p class="muted">Read from each curve at a set of return periods between ${vs[0].shift_low} and ${vs[0].shift_high} years and interpolated; nothing is fitted or extrapolated, so a figure cannot fall below ${vs[0].shift_low} or rise above ${vs[0].shift_high}. A cell with no flood today has no level to follow.</p>
+      ${Lz ? `<h3>Loss on a placeholder book</h3>
+      <p>One identical residential building [P] at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}; ${int(Lz.book.cells_left_out)} cells could not be run. The level is not a loss estimate; the change between climates is the result. ${show(FWD.vars.get("loss"), "change", "Show the change on the map")}</p>
+      ${htable(["Climate of", "Average year, share of value", `Since ${a.year}, points`], Lz.country.map((r, i) => [String(r.year), p1(r.loss_cost_pct), i ? fdiff(r.change_pct_points, { digits: 1, unit: "%" }).replace(" points", "") : ""]))}
+      ${htable(["Province", "Buildings", String(a.year), String(z.year), "Change, points", `Once in ${rp} years, ${a.year} → ${z.year}`], [...Lz.provinces].sort((x, y) => y.years[y.years.length - 1].change_pct_points - x.years[x.years.length - 1].change_pct_points).map((p) => { const f = p.years[0], l = p.years[p.years.length - 1];
+        return [esc(p.name), int(p.buildings), p1(f.loss_cost_pct), p1(l.loss_cost_pct), fdiff(l.change_pct_points, { digits: 1, unit: "%" }).replace(" points", ""), f.return_period_loss_pct ? `${p1(f.return_period_loss_pct[String(rp)])} → ${p1(l.return_period_loss_pct[String(rp)])}` : `run in ${p.pieces} pieces`]; }))}
+      ${CK ? `<p data-fig="future-chokwe">Round Chókwè (${int(CK.book.buildings)} buildings, run as one book): ${p1(CK.years[0].loss_cost_pct)} of value in an average year in ${CK.years[0].year} and ${p1(CK.years[CK.years.length - 1].loss_cost_pct)} in ${CK.years[CK.years.length - 1].year}; once in ${rp} years, ${p1(CK.years[0].return_period_loss_pct[String(rp)])} and ${p1(CK.years[CK.years.length - 1].return_period_loss_pct[String(rp)])}.
+        Damage: ${esc(CK.damage.model)} (${esc(CK.damage.region)}, ${esc(CK.damage.asset_type)}); ${int(CK.simulation.trials)} simulated years for each climate, the same draws in each.</p>` : ""}
+      <p class="muted">${esc(upper(Lz.run_by))}: ${Lz.pieces} runs. An average year's loss adds up over runs; a loss that comes once in ${rp} years does not, so it is given only where a province ran as one book.</p>` : ""}
+      ${FWD.STORY ? `<h3>Limits</h3><ul class="bul" data-fig="future-limits">${FWD.STORY.limits.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+      <p><a href="story/#future">The chapter “The future” in the story</a></p>`;
+  };
   function inspector() {
     for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
     $("insp-body").innerHTML = SEC[state.tab]();
@@ -620,6 +673,7 @@
     else if (a === "prov") pickProvince(b.dataset.name, true);
     else if (a === "sort") { const k = b.dataset.key; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : k === "name" ? 1 : -1 }; inspector(); }
     else if (a === "place") pickPlace(b.dataset.k);
+    else if (a === "fshow") { const v = fvar(b.dataset.key); state.on.add(b.dataset.key); state.fmode = b.dataset.mode; if (v) state.fy = v.periods[v.periods.length - 1].start; update(); }
     else if (a === "show-check") {
       // the check alone, over the background and the reference layers: everything that would cover it is switched off
       state.on = new Set([...[...state.on].filter((k) => DSK.get(k).group === "ref"), "water", "chokwe90", "satellite", "coverage"]);
@@ -1053,12 +1107,12 @@
     if (PV.ranked.some((r) => r.name === p.get("prov"))) state.province = p.get("prov");
     if (p.has("at")) { const a = p.get("at").split(",").map(Number); if (a.length === 2 && a.every(Number.isFinite)) state.at = a; }
     if (p.has("fy") && Number.isFinite(Number(p.get("fy")))) state.fy = Number(p.get("fy"));
-    if (p.get("fmode") === "change") state.fmode = "change";
+    if (["change", "shift"].includes(p.get("fmode"))) state.fmode = p.get("fmode");
     if (p.has("map")) { const v = p.get("map").split("/").map(Number); if (v.length === 3 && v.every(Number.isFinite)) return v; }
     return null;
   }
 
-  function update() { toolbar(); catalogue(); status(); paint(); if (["summary", "here", "provinces", "coast"].includes(state.tab)) inspector(); saveHash(); }
+  function update() { toolbar(); catalogue(); status(); paint(); if (["summary", "here", "provinces", "coast", "future"].includes(state.tab)) inspector(); saveHash(); }
 
   // ---------- the smoke test's count: coloured cells of one image, one output row per grid row ----------
   async function countWet(view = "country", rp = L.default_period) {

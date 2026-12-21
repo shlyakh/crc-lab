@@ -339,6 +339,65 @@ def build() -> str:
         add(f"![The Explorer with CRC Open's river flood cells]({FIGURES}/explorer-cells.png)")
         add("")
 
+    if country and all("shift_summary" in v for v in country["variables"]):
+        add("## 5b. How often today's level returns, and coastal flood")
+        add("")
+        add(
+            f"For each cell, the level that comes once in {country['return_period']} years in the "
+            "source's first period is looked up on the curve of the last period; the return period "
+            "it has there is the figure (read at a grid of return periods from "
+            f"{country['variables'][0]['shift_low']} to {country['variables'][0]['shift_high']} "
+            "years and interpolated, nothing extrapolated). The source has no historical baseline, "
+            "so its first period stands for today."
+        )
+        add("")
+        add(
+            table(
+                [
+                    "Variable",
+                    "Periods",
+                    "Cells with a figure",
+                    "Median, years",
+                    "5th to 95th percentile",
+                    "More often",
+                    "Less often",
+                    "No flood today",
+                    "No value",
+                ],
+                [
+                    [
+                        f"`{v['id']}`",
+                        f"{v['periods'][0]['label']} → {v['periods'][-1]['label']}",
+                        f"{v['shift_summary']['cells_with_a_shift']:,}",
+                        v["shift_summary"]["median"],
+                        f"{v['shift_summary']['p5']} to {v['shift_summary']['p95']}",
+                        f"{v['shift_summary']['cells_more_often']:,}",
+                        f"{v['shift_summary']['cells_less_often']:,}",
+                        f"{v['shift_summary']['cells_dry_today']:,}",
+                        f"{v['shift_summary']['cells_without_a_value']:,}",
+                    ]
+                    for v in country["variables"]
+                ],
+            )
+        )
+        add("")
+        sea = next((v for v in country["variables"] if v["id"] == "crc:cflood"), None)
+        if sea:
+            q = sea["shift_summary"]
+            add(
+                f"`crc:cflood` (coastal flood depth) is in the same release: {sea['cell_count']:,} "
+                f"cells of H3 resolution {sea['resolution']} have their centre inside a province, "
+                f"and {sea['cells_without_value']:,} of them have no value at some return period "
+                f'or year. CRC Open describes it as: "{sea["label"]}" In '
+                f"{q['cells_at_the_low_end']:,} of the {q['cells_with_a_shift']:,} cells with a "
+                f"figure, today's level returns once in {sea['shift_low']} years or more often in "
+                f"{sea['periods'][-1]['label']}: the coastal curves are flat, so a small rise "
+                "moves them a long way. It is in the Risk Explorer as a dataset and in the story "
+                "as one step; it has not been compared with the present-day coastal maps of stage "
+                "M15a, and no loss was run on it."
+            )
+            add("")
+
     add("## 6. What this means for M14 (the lab's reading, for the owner to decide)")
     add("")
     add(
@@ -381,6 +440,13 @@ def build() -> str:
         "many there are. How are they estimated, can they be raised, and what is the intended "
         "way to run a country so that once-in-N-years losses are available for all of it?",
         "**`crc:cflood`** is listed for this inland box. What is it here?",
+        '**Coastal flood (`crc:cflood`).** The same wording as for river flood ("not '
+        'independently fitted"). Which sea-level rise and which years are behind the curve of '
+        "each listed year, and why do so many coastal cells have no value at common return "
+        "periods?",
+        "**Return period of today's level.** We read how often the first period's 100-year level "
+        "returns in a later period from your curves. Is that a use you would support for "
+        "`rflood` and `cflood`, given how the curves are made?",
     ]
     for k, q in enumerate(questions, start=1):
         add(f"{k}. {q}")

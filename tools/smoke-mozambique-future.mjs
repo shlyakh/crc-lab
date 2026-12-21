@@ -37,7 +37,9 @@ await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, dev
 await send("Page.navigate", { url });
 check("page ready", await ready());
 await sleep(2500);
-check("four future-climate datasets in the catalogue", (await ev("document.querySelectorAll('.ds[data-key^=fc-]').length")) === 4);
+check("five future-climate datasets in the catalogue, coastal flood among them", (await ev("document.querySelectorAll('.ds[data-key^=fc-]').length")) === 5 && (await ev("!!document.querySelector('.ds[data-key=fc-cflood]')")));
+check("the header names the project Mozambique Floods and the page Risk Explorer, with no separate trial page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods"
+  && (await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
 check("nothing loaded before a dataset is switched on", (await ev("__mozambique.forward()")) == null);
 
 await toggle("fc-rflood");
@@ -62,6 +64,15 @@ await shot("2b-river-last-year-gaza");
 await ev("__mozambique.setFmode('change')"); await sleep(1200);
 check("colour by change: the legend says so", /change since/.test(await ev("document.querySelector('.ds[data-key=fc-rflood] .ds-key').textContent")));
 await shot("3-river-change");
+// how often today's 1 in 100 returns: the third colouring, on the last period
+await ev("__mozambique.setFmode('shift')"); await sleep(1200);
+const shiftKey = await ev("document.querySelector('.ds[data-key=fc-rflood] .ds-key').textContent");
+check("colour by return period: the legend names the first period's level and the classes", /how often the level of 2025 returns/.test(shiftKey) && /more often than once in 20 years/.test(shiftKey) && /or more rarely/.test(shiftKey), shiftKey.slice(0, 160));
+const shiftCols = JSON.parse(await colours("fc-rflood"));
+check("colour by return period: the cells take more than one class", Object.keys(shiftCols).length >= 3, JSON.stringify(shiftCols));
+check("the address keeps the colouring", /fmode=shift/.test(await ev("location.hash")));
+await ev("void __mozambique.map().jumpTo({ center: [35.5, -18.5], zoom: 5.2 })"); await sleep(2500);
+await shot("3b-river-return-period");
 await ev("__mozambique.setFmode('level')"); await sleep(500);
 
 // Here: the cell under Chókwè town
@@ -74,7 +85,26 @@ await shot("4-here");
 await toggle("fc-rflood"); await toggle("fc-rx1day"); await sleep(2500);
 check("rain cells are on the map and coarser", (await ev("__mozambique.visible().includes('fc-rx1day')")) && (await ev("__mozambique.forward().vars.get('crc:rx1day').resolution")) < river.res);
 await shot("5-rain");
-await toggle("fc-rx1day");
+await ev("__mozambique.setFmode('shift')"); await sleep(1500);
+await shot("5b-rain-return-period");
+await ev("__mozambique.setFmode('level')"); await toggle("fc-rx1day");
+await toggle("fc-cflood"); await sleep(2500);
+check("coastal flood cells are on the map", (await ev("__mozambique.visible().includes('fc-cflood')")) && (await ev("__mozambique.map().getSource('fc-cflood').serialize().data.features.length")) > 100);
+await ev("void __mozambique.map().jumpTo({ center: [34.9, -19.8], zoom: 8.3 })"); await sleep(2500);
+await shot("5c-coastal-beira");
+await toggle("fc-cflood");
+
+// the Future tab: the figures of the files
+await ev("__mozambique.setTab('future')"); await sleep(800);
+const fut = JSON.parse(await ev("JSON.stringify((() => { const F = __mozambique.forward(), r = F.vars.get('crc:rx1day').shift_summary, f = F.vars.get('crc:rflood').shift_summary; return { rain: r.median, river: f.median, loss: F.LOSS ? [F.LOSS.country[0].loss_cost_pct, F.LOSS.country.at(-1).loss_cost_pct] : null, limits: F.STORY ? F.STORY.limits.length : 0, provinces: F.LOSS ? F.LOSS.provinces.length : 0 }; })())"));
+const futText = await ev("document.getElementById('insp-body').textContent");
+check("Future tab: the median return periods of rain and river flood are those of country.json", (await ev("document.querySelector('[data-fig=future-rain-shift]').textContent")) === `1 in ${fut.rain}` && (await ev("document.querySelector('[data-fig=future-river-shift]').textContent")) === `1 in ${fut.river}`, [fut.rain, fut.river]);
+if (fut.loss) check("Future tab: the country's loss, every province, the Chókwè figures and the limits", futText.includes(`${fut.loss[0].toFixed(1)}% → ${fut.loss[1].toFixed(1)}%`) && futText.includes("[P]") && !!(await ev("!!document.querySelector('[data-fig=future-chokwe]')"))
+  && (await ev("document.querySelectorAll('[data-fig=future-limits] li').length")) === fut.limits && fut.limits > 0, futText.slice(0, 200));
+await ev("document.querySelector('#insp-body [data-act=fshow][data-mode=shift]').click()"); await sleep(1500);
+check("Future tab: Show on the map switches the dataset on, coloured by return period, at the last period", (await ev("__mozambique.state.fmode")) === "shift" && (await ev("__mozambique.visible().some((k) => k.startsWith('fc-'))")));
+await shot("5d-future-tab");
+await ev("__mozambique.setFmode('level')");
 
 if (await ev("!!__mozambique.forward().LOSS")) {
   await toggle("fc-loss"); await sleep(2500);
@@ -89,6 +119,9 @@ if (await ev("!!__mozambique.forward().LOSS")) {
 } else console.log("note: no country_loss.json, the loss checks are skipped");
 
 check("the address keeps the period", /fy=\d{4}/.test(await ev("location.hash")), await ev("location.hash.slice(0, 120)"));
+// the old address of the trial's page forwards here
+await send("Page.navigate", { url: new URL("forward/", url).href }); await sleep(4000);
+check("the old address mozambique/forward/ forwards to the Risk Explorer, on the Future tab", (await ev("location.pathname.endsWith('/mozambique/')")) && /tab=future/.test(await ev("location.hash")), await ev("location.href"));
 check("no page errors", errors.length === 0, errors.join(" | "));
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 done(failed ? 1 : 0);

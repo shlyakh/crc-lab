@@ -68,7 +68,7 @@ const noSideways = () => ev("document.documentElement.scrollWidth - document.doc
 
 await size(1440, 900); await open();
 check("page loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique river flood and this page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood"
+check("the shared header marks Mozambique Floods and this page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods"
   && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/')")));
 check("the page does not link the story's stylesheet", !(await ev("[...document.styleSheets].some((s) => (s.href || '').includes('/story/'))")));
 check("one screen: html and body do not scroll", await ev("document.documentElement.scrollHeight <= innerHeight + 1 && getComputedStyle(document.body).overflow === 'hidden'"));

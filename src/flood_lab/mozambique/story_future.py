@@ -37,10 +37,14 @@ from flood_lab import paths
 DATA = Path("site/mozambique/forward/data")
 OUT = DATA / "story_future.json"
 IMAGE = "story_rain_change.png"
+SHIFT_IMAGE = "story_rain_shift.png"
 PROVINCES = Path("site/mozambique/data/provinces.geojson")
 
 RAIN = "crc:rx1day"
 FLOOD = "crc:rflood"
+SEA = "crc:cflood"
+SEA_TOKENS = ("--sea-1", "--sea-2", "--sea-3", "--sea-4", "--sea-5")
+COASTAL = Path("site/mozambique/coastal/coastal.json")
 GRID_DEG = 0.02
 SMOOTH_DEG = 0.1
 DRAWING_TOLERANCE = 0.002
@@ -55,6 +59,9 @@ RAIN_CLASSES = (
     ("--c2", "30 to 60 mm more"),
     ("--c3", "over 60 mm more"),
 )
+# the return period, in years, at which today's once-in-100-years level comes back: lower edges
+# from forward_country.SHIFT_BREAKS; below 100 the level comes more often (warm), else pale blue
+SHIFT_TOKENS = ("--people-3", "--people-2", "--people-1", "--people-0", "--c0")
 # river flood depth in m, as on the trial's page (page_forward): edges 1, 2, 4, 6
 DEPTH_TOKENS = ("--c0", "--c1", "--c2", "--c3", "--c4")
 # change of a province's average-year loss, points of insured value; this study's choice [P]
@@ -157,6 +164,36 @@ def rain_block(country: dict[str, Any], tokens_path: Path | None = None) -> dict
     png = _image(index, repeats, palette)
     rounded = [round(b, 6) for b in bounds]
 
+    # how often today's level returns in the last period: the same drawing, interpolated on the
+    # logarithm of the return period
+    breaks = [float(b) for b in v["shift_breaks"]]
+    shift_cells = np.array([row[-1] for row in cells["shift"]], float)
+    has = ~np.isnan(shift_cells) & (shift_cells > 0)
+    all_centres = np.array([h3.cell_to_latlng(c.split(":")[-1]) for c in cells["ids"]])[has]
+    sgrid, _, _ = surface(all_centres[:, 1], all_centres[:, 0], np.log(shift_cells[has]), bounds)
+    sindex = np.where(inside, classify(np.exp(sgrid), tuple(breaks)), 0).astype(np.uint8)
+    scolours = token_colours((tokens_path or TOKENS).read_text(encoding="utf-8"), SHIFT_TOKENS)
+    spalette = [(0, 0, 0, 0)] + [(*rgb(scolours[t]), 255) for t in SHIFT_TOKENS]
+    shift_png = _image(sindex, repeats, spalette)
+    labels = (
+        [f"more often than once in {breaks[0]:g} years"]
+        + [f"once in {lo:g} to {hi:g} years" for lo, hi in zip(breaks, breaks[1:], strict=False)]
+        + [f"once in {breaks[-1]:g} years or more rarely"]
+    )
+    q = v["shift_summary"]
+
+    image = {
+        "file": IMAGE,
+        "bounds": rounded,
+        "coordinates": _corners(rounded),
+        "grid": {
+            "rows": index.shape[0],
+            "cols": index.shape[1],
+            "row_deg": GRID_DEG,
+            "col_deg": GRID_DEG,
+            "row_repeats": "".join(str(r) for r in repeats),
+        },
+    }
     periods = v["periods"]
     means = {p["name"]: p["mean"] for p in v["provinces"]}
     return {
@@ -193,18 +230,7 @@ def rain_block(country: dict[str, Any], tokens_path: Path | None = None) -> dict
             }
             for name, m in sorted(means.items(), key=lambda kv: kv[1][0] - kv[1][-1])
         ],
-        "image": {
-            "file": IMAGE,
-            "bounds": rounded,
-            "coordinates": _corners(rounded),
-            "grid": {
-                "rows": index.shape[0],
-                "cols": index.shape[1],
-                "row_deg": GRID_DEG,
-                "col_deg": GRID_DEG,
-                "row_repeats": "".join(str(r) for r in repeats),
-            },
-        },
+        "image": image,
         "how": (
             f"CRC Open stores this quantity on H3 resolution {v['resolution']} cells of about "
             f"{round(v['cell_area_km2'])} km². The map is a drawing of those values: the change at "
@@ -212,12 +238,42 @@ def rain_block(country: dict[str, Any], tokens_path: Path | None = None) -> dict
             "and cut to the country. Every figure in the text is computed from the cell values, "
             "not from the drawing."
         ),
+        "shift": {
+            "median": q["median"],
+            "p5": q["p5"],
+            "p95": q["p95"],
+            "cells": q["cells_with_a_shift"],
+            "cells_more_often": q["cells_more_often"],
+            "cells_less_often": q["cells_less_often"],
+            "classes": [
+                {"index": k + 1, "token": t, "label": label}
+                for k, (t, label) in enumerate(zip(SHIFT_TOKENS, labels, strict=True))
+            ],
+            "reference": f"once in {country['return_period']} years: as in {periods[0]['label']}",
+            "share_of_land_by_class": [
+                round(float((sindex == k + 1).sum() / inside.sum()), 4)
+                for k in range(len(SHIFT_TOKENS))
+            ],
+            "image": {**image, "file": SHIFT_IMAGE},
+            "how": (
+                f"For each cell, the level that comes once in {country['return_period']} years in "
+                f"{periods[0]['label']} is looked up on the curve of {periods[-1]['label']}: the "
+                "return period it has there is the figure. The source has no historical baseline, "
+                "so its first period stands for today."
+            ),
+        },
         "_png": png,
+        "_shift_png": shift_png,
     }
 
 
-def chokwe_block(forward: dict[str, Any]) -> dict[str, Any]:
+def chokwe_block(forward: dict[str, Any], country: dict[str, Any]) -> dict[str, Any]:
     v = _variable(forward, FLOOD)
+    cv = _variable(country, FLOOD)
+    shift_at = dict(zip(cv["cells"]["ids"], (row[-1] for row in cv["cells"]["shift"]), strict=True))
+    sbreaks = [float(b) for b in cv["shift_breaks"]]
+    shifted = [shift_at.get(c["id"]) for c in v["cells"]]
+    known = sorted(x for x in shifted if x)
     edges = tuple(float(b) for b in v["breaks"])
     k0, k1 = v["stops"][0], v["stops"][-1]
     features = []
@@ -235,12 +291,22 @@ def chokwe_block(forward: dict[str, Any]) -> dict[str, Any]:
             0 if d is None or d <= 0 else int(1 + np.searchsorted(edges, d, side="right"))
             for d in (a, b)
         ]
+        sft = shift_at.get(cell["id"])
+        ks = 0 if not sft else int(1 + np.searchsorted(sbreaks, sft, side="right"))
         if not any(cls):
             continue
         features.append(
             {
                 "type": "Feature",
-                "properties": {"id": cell["id"], "k0": cls[0], "k1": cls[1], "d0": a, "d1": b},
+                "properties": {
+                    "id": cell["id"],
+                    "k0": cls[0],
+                    "k1": cls[1],
+                    "ks": ks,
+                    "d0": a,
+                    "d1": b,
+                    "shift": sft,
+                },
                 "geometry": {"type": "Polygon", "coordinates": [cell["ring"]]},
             }
         )
@@ -268,10 +334,95 @@ def chokwe_block(forward: dict[str, Any]) -> dict[str, Any]:
         "town_depth_first": ref["first"],
         "town_depth_last": ref["last"],
         "publisher_label": v["label"],
+        "country_cells": cv["cell_count"],
+        "shift": {
+            "town": shift_at.get(ref["cell"]),
+            "low": cv["shift_low"],
+            "high": cv["shift_high"],
+            "cells": len(known),
+            "median": known[len(known) // 2] if known else None,
+            "cells_more_often": sum(1 for x in known if x < country["return_period"]),
+            "cells_dry_today": sum(1 for x in shifted if x == 0),
+            "classes": [{"index": k + 1, "token": t} for k, t in enumerate(SHIFT_TOKENS)],
+        },
         "classes": [
             {"index": k + 1, "token": t, "label": label}
             for k, (t, label) in enumerate(zip(DEPTH_TOKENS, labels, strict=True))
         ],
+        "cells_geojson": {"type": "FeatureCollection", "features": features},
+    }
+
+
+def sea_block(country: dict[str, Any], coastal: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Coastal flood depth from the same source (``crc:cflood``): the country's figures and the
+    cells of the Beira box of the coastal screening (``coastal.json``), first and last year."""
+    import h3
+
+    v = next((x for x in country["variables"] if x["id"] == SEA), None)
+    if v is None or coastal is None:
+        return None
+    edges = tuple(float(b) for b in v["breaks"])
+    cells = v["cells"]
+    both = [(r[0], r[-1]) for r in cells["values"] if r[0] is not None and r[-1] is not None]
+    first, last = np.array([a for a, _ in both]), np.array([b for _, b in both])
+    west, south, east, north = coastal["beira"]["box"]
+    features = []
+    for cid, ring, row in zip(cells["ids"], cells["rings"], cells["values"], strict=True):
+        lat, lon = h3.cell_to_latlng(cid.split(":")[-1])
+        if not (west <= lon <= east and south <= lat <= north):
+            continue
+        cls = [
+            0 if d is None or d <= 0 else int(1 + np.searchsorted(edges, d, side="right"))
+            for d in (row[0], row[-1])
+        ]
+        if not any(cls):
+            continue
+        corners = [[ring[i], ring[i + 1]] for i in range(0, len(ring), 2)]
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {"id": cid, "k0": cls[0], "k1": cls[1], "d0": row[0], "d1": row[-1]},
+                "geometry": {"type": "Polygon", "coordinates": [[*corners, corners[0]]]},
+            }
+        )
+    labels = (
+        [f"under {edges[0]:g} m"]
+        + [f"{lo:g} to {hi:g} m" for lo, hi in zip(edges, edges[1:], strict=False)]
+        + [f"{edges[-1]:g} m and over"]
+    )
+    q = v["shift_summary"]
+    return {
+        "variable": SEA,
+        "first": v["periods"][0]["label"],
+        "last": v["periods"][-1]["label"],
+        "resolution": v["resolution"],
+        "cell_km2": v["cell_area_km2"],
+        "cells": v["cell_count"],
+        "cells_with_both_years": len(both),
+        "cells_without_a_value": v["cells_without_value"],
+        "cells_deeper": int((last > first).sum()),
+        "cells_shallower": int((last < first).sum()),
+        "median_first": round(float(np.median(first)), 2),
+        "median_last": round(float(np.median(last)), 2),
+        "publisher_label": v["label"],
+        "provinces": sorted(
+            ({"name": p["name"], "cells": p["cells"]} for p in v["provinces"]),
+            key=lambda p: -p["cells"],
+        ),
+        "shift": {
+            "low": v["shift_low"],
+            "cells": q["cells_with_a_shift"],
+            "cells_more_often": q["cells_more_often"],
+            "cells_at_the_low_end": q["cells_at_the_low_end"],
+            "median": q["median"],
+        },
+        "box": coastal["beira"]["box"],
+        "box_cells": len(features),
+        "classes": [
+            {"index": k + 1, "token": t, "label": label}
+            for k, (t, label) in enumerate(zip(SEA_TOKENS, labels, strict=True))
+        ],
+        "classes_are_placeholders": True,
         "cells_geojson": {"type": "FeatureCollection", "features": features},
     }
 
@@ -334,11 +485,13 @@ def loss_block(loss: dict[str, Any], country_loss: dict[str, Any]) -> dict[str, 
     }
 
 
-def build(tokens_path: Path | None = None) -> tuple[dict[str, Any], bytes]:
+def build(tokens_path: Path | None = None) -> tuple[dict[str, Any], dict[str, bytes]]:
     country, forward = _load("country.json"), _load("forward.json")
     loss, country_loss = _load("loss.json"), _load("country_loss.json")
+    coastal_file = paths.ROOT / COASTAL
+    coastal = json.loads(coastal_file.read_text("utf-8")) if coastal_file.is_file() else None
     rain = rain_block(country, tokens_path)
-    png = rain.pop("_png")
+    png = {IMAGE: rain.pop("_png"), SHIFT_IMAGE: rain.pop("_shift_png")}
     release = country["crc_open"]
     data = {
         "page": "mozambique-story-future",
@@ -355,11 +508,14 @@ def build(tokens_path: Path | None = None) -> tuple[dict[str, Any], bytes]:
             "attribution": release["attribution"],
         },
         "rain": rain,
-        "chokwe": chokwe_block(forward),
+        "chokwe": chokwe_block(forward, country),
         "loss": loss_block(loss, country_loss),
+        "sea": sea_block(country, coastal),
         "limits": list(LIMITS),
         "explorer": "../#rp=100&on=water,provlines,fc-rflood&fy=2100",
-        "trial_page": "../forward/",
+        "explorer_chokwe": (
+            "../#rp=100&on=water,provlines,chokwe90,fc-rflood&tab=here&fy=2100&map=8.20/-24.6000/33.0000"
+        ),
     }
     return data, png
 
@@ -372,26 +528,30 @@ def _atomic(path: Path, payload: bytes) -> None:
 
 def faults(root: Path = paths.ROOT) -> list[str]:
     """The committed files are what the generator writes now. The build time is left out, and the
-    drawing is compared with a tolerance (``DRAWING_TOLERANCE`` of its pixels, and of the share of
-    land per class): interpolation and smoothing may round differently on another machine, and the
-    drawing carries no figure of the text."""
+    drawings are compared with a tolerance (``DRAWING_TOLERANCE`` of their pixels, and of the share
+    of land per class): interpolation and smoothing may round differently on another machine, and
+    a drawing carries no figure of the text."""
     from flood_lab.page_mozambique import png_read
 
-    out, image = root / OUT, root / DATA / IMAGE
+    out = root / OUT
     again = "run python -m flood_lab.mozambique.story_future"
-    if not out.is_file() or not image.is_file():
-        return [f"missing: {OUT} or {DATA / IMAGE}; {again}"]
-    data, png = build()
+    if not out.is_file() or not all((root / DATA / n).is_file() for n in (IMAGE, SHIFT_IMAGE)):
+        return [f"missing: {OUT} or its images; {again}"]
+    data, pngs = build()
     have, now = json.loads(out.read_text(encoding="utf-8")), json.loads(json.dumps(data))
-    shares = [d["rain"].pop("share_of_land_by_class") for d in (have, now)]
+    shares = [
+        d["rain"].pop("share_of_land_by_class") + d["rain"]["shift"].pop("share_of_land_by_class")
+        for d in (have, now)
+    ]
     found = []
     if {**have, "built_at": ""} != {**now, "built_at": ""}:
         found.append(f"{OUT}: not current; {again}")
     elif max(abs(a - b) for a, b in zip(*shares, strict=True)) > DRAWING_TOLERANCE:
-        found.append(f"{OUT}: the rain map's classes are not current; {again}")
-    old, new = png_read(image.read_bytes()), png_read(png)
-    if old.shape != new.shape or float((old != new).mean()) > DRAWING_TOLERANCE:
-        found.append(f"{DATA / IMAGE}: not current; {again}")
+        found.append(f"{OUT}: the rain maps' classes are not current; {again}")
+    for name, png in pngs.items():
+        old, new = png_read((root / DATA / name).read_bytes()), png_read(png)
+        if old.shape != new.shape or float((old != new).mean()) > DRAWING_TOLERANCE:
+            found.append(f"{DATA / name}: not current; {again}")
     return found
 
 
@@ -405,21 +565,23 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         print("story_future: " + ("not current" if found else "current"))
         return 1 if found else 0
-    data, png = build()
+    data, pngs = build()
     out = paths.ROOT / OUT
     old = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None
     if old and {**old, "built_at": ""} == {**json.loads(json.dumps(data)), "built_at": ""}:
         data["built_at"] = old["built_at"]  # nothing changed: keep the file as it is
-    _atomic(paths.ROOT / DATA / IMAGE, png)
+    for name, png in pngs.items():
+        _atomic(paths.ROOT / DATA / name, png)
     _atomic(out, (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-    r, c, lo = data["rain"], data["chokwe"], data["loss"]
+    r, c, lo, sea = data["rain"], data["chokwe"], data["loss"], data["sea"]
     print(
-        f"story_future: {OUT} ({out.stat().st_size / 1e3:.0f} kB), {IMAGE} "
-        f"({len(png) / 1e3:.0f} kB): "
-        f"wettest day {r['first']} to {r['last']} median {r['median_change']:+} mm "
-        f"({r['median_change_pct']:+}%), {r['cells_lower']} of {r['cells']} cells lower; Chókwè "
-        f"{c['town_depth_first']} m to {c['town_depth_last']} m; country loss "
-        f"{lo['country']['first']}% to {lo['country']['last']}%"
+        f"story_future: {OUT} ({out.stat().st_size / 1e3:.0f} kB): wettest day {r['first']} to "
+        f"{r['last']} median {r['median_change']:+} mm ({r['median_change_pct']:+}%), today's "
+        f"1 in {data['return_period']} returns once in {r['shift']['median']} years (median); "
+        f"Chókwè {c['town_depth_first']} m to {c['town_depth_last']} m, returns once in "
+        f"{c['shift']['town']}; country loss {lo['country']['first']}% to "
+        f"{lo['country']['last']}%; "
+        f"sea flood {sea['cells']} cells, median {sea['median_first']} m to {sea['median_last']} m"
     )
     return 0
 

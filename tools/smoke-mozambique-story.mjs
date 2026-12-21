@@ -75,10 +75,10 @@ const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown
 const chapter = () => ev("document.body.dataset.chapter");
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique river flood and Story, offers every project, the Explorer, the Report and the trial",
-  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+check("the shared header marks Mozambique Floods and Story, offers every project, the Risk Explorer and the Report",
+  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
   && (await ev("document.querySelectorAll('.site-header .proj').length")) >= 5
-  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Explorer", "Report", "Future climate (trial)"]));
+  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
 check("the header is the deep bar of the design, with the map switch in it", (await ev("getComputedStyle(document.querySelector('.site-header')).backgroundColor")) === "rgb(11, 79, 125)"
   && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);
@@ -143,11 +143,11 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
   sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
-  "future-rain": ["future-rain"], "future-flood-first": ["future-cells-first"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"] };
+  "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea-cells"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"] };
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
   "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5",
-  "future-1": "future-1", "future-2": "future-2", "future-3": "future-3", "future-4": "future-4" };
+  "future-1": "future-1", "future-1b": "future-1b", "future-sea": "future-sea", "future-3": "future-3", "future-4": "future-4" };
 // the key's swatches, as colours, against the colours the map draws (its painted images and its vector layers)
 const KEYCOLOURS = `[...document.querySelectorAll('#legend .sw')].filter((e) => !e.matches('.ring, .edge, .box')).map((e) => { const t = (e.getAttribute('style') || '').match(/var\\((--[\\w-]+)\\)/)[1]; const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return [t, c]; })`;
 // A single swatch must be drawn; a ramp shows the whole class scheme, so most of its classes must be drawn (a place may
@@ -394,8 +394,11 @@ await open(`${URL}#future`);
   check("future 1: the median change, the periods and the pathway equal story_future.json", t1.includes(`${Math.round(R.median_change)} mm`) && t1.includes(p1(R.median_change_pct)) && t1.includes(R.first) && t1.includes(R.last) && t1.includes(FUT.scenario) && t1.includes(R.how), t1.slice(0, 300));
   const rows = await J("[...document.querySelectorAll('#future-rain-table tbody tr')].map((r) => r.cells[0].textContent)");
   check("future 1: one row per province, largest rise first", JSON.stringify(rows) === JSON.stringify(R.provinces.map((p) => p.name)), rows);
-  const t2 = await text("future-2"), t3 = await text("future-3");
-  check("future 2 and 3: the town cell's depth in the first and the last year, and the cells deeper", t2.includes(`${K.town_depth_first.toFixed(1)} m`) && t2.includes(K.first) && t3.includes(`${K.town_depth_last.toFixed(1)} m`) && t3.includes(K.last) && t3.includes(String(K.cells_deeper)) && t3.includes(K.publisher_label), [t2.slice(0, 200), t3.slice(0, 200)]);
+  const t3 = await text("future-3"), t1b = await text("future-1b"), tsea = await text("future-sea");
+  check("future 1b: the median return period and its range equal story_future.json", t1b.includes(`once in ${R.shift.median} years`) && t1b.includes(String(R.shift.p5)) && t1b.includes(String(R.shift.p95)) && t1b.includes(R.shift.how), t1b.slice(0, 200));
+  check("future sea: the median depths, the cells deeper and the publisher's description", tsea.includes(`${FUT.sea.median_first.toFixed(1)} m`) && tsea.includes(`${FUT.sea.median_last.toFixed(1)} m`) && tsea.includes(String(FUT.sea.cells_deeper)) && tsea.includes(FUT.sea.publisher_label), tsea.slice(0, 200));
+  check("future 3: the card says the cells are not special to Chókwè, with the country's count", t3.includes(K.country_cells.toLocaleString("en-GB")) && /Nothing here is special/.test(t3));
+  check("future 3: the town cell's depth in the first and the last year, and the cells deeper", t3.includes(`${K.town_depth_first.toFixed(1)} m`) && t3.includes(K.first) && t3.includes(`${K.town_depth_last.toFixed(1)} m`) && t3.includes(K.last) && t3.includes(String(K.cells_deeper)) && t3.includes(K.publisher_label), t3.slice(0, 300));
   const t4 = await text("future-4");
   check("future 4: the country's and Chókwè's loss, the leading province, and the word placeholder", t4.includes(p1(Lo.country.first)) && t4.includes(p1(Lo.country.last)) && t4.includes(p1(Lo.chokwe.first)) && t4.includes(p1(Lo.chokwe.last)) && t4.includes(Lo.provinces[0].name) && /placeholder/i.test(t4), t4.slice(0, 300));
   check("future 4: every limit from story_future.json", JSON.stringify(await J("[...document.querySelectorAll('#future-limits li')].map((l) => l.textContent)")) === JSON.stringify(FUT.limits));
