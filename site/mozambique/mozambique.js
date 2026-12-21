@@ -900,8 +900,9 @@
     if (!map || !FWD || !map.getSource("depth-country")) return;
     for (const key of Object.keys(FKEYS)) {
       if (!fvar(key) || map.getSource(key)) continue;
-      map.addSource(key, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: key, type: "fill", source: key, layout: { visibility: "none" }, paint: { "fill-color": ["get", "colour"], "fill-opacity": 0, "fill-outline-color": "rgba(60,60,60,0.45)" } }, BEFORE);
+      // tolerance 0: at country zoom a cell is a pixel or two, and simplifying would drop it; below zoom 7.5 the outline takes the cell's own colour
+      map.addSource(key, { type: "geojson", tolerance: 0, data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: key, type: "fill", source: key, layout: { visibility: "none" }, paint: { "fill-color": ["get", "colour"], "fill-opacity": 0, "fill-outline-color": ["step", ["zoom"], ["get", "colour"], 7.5, "rgba(60,60,60,0.45)"] } }, BEFORE);
       managed(key, "fill", 0.8);
       map.setPaintProperty(key, "fill-opacity-transition", { duration: reducedMotion.matches ? 0 : FADE_MS, delay: 0 });
     }
