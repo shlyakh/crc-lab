@@ -76,8 +76,8 @@ const story = (js) => ev(`window.__mozambiqueStory.${js}`);
 const settle = () => sleep(1700);
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique river flood and Story, and offers the Explorer", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
-  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer", "Future climate (trial)"]));
+check("the shared header marks Mozambique river flood and Story, and offers the Explorer and the Report", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique river flood" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+  && JSON.stringify(JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))"))) === JSON.stringify(["Story", "Explorer", "Report", "Future climate (trial)"]));
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);
 // 2. figures and the cover
 const empty = await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length");

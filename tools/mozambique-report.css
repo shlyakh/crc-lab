@@ -1,0 +1,130 @@
+/* Mozambique river flood, the report (site/mozambique/report/report.css, copied there by tools/mozambique-report.mjs;
+   edit this file, not the copy). Tokens: ../../shared/tokens.css. On screen a reading column; in print A4 with a running
+   head and page numbers (@page margin boxes), a page break before each chapter and the annex, figures never split. */
+* { box-sizing: border-box; }
+body { margin: 0; font: var(--t-m)/1.55 var(--font-ui); color: var(--ink); background: var(--page); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+.report { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; }
+h1, h2, h3, h4 { text-wrap: balance; break-after: avoid; }
+h2 { font-size: var(--t-xl); line-height: 1.2; margin: 0 0 16px; }
+h3 { font-size: var(--t-l); line-height: 1.3; margin: 28px 0 8px; }
+h4 { font-size: var(--t-m); margin: 18px 0 6px; }
+p { margin: 0 0 10px; }
+code { font: .92em var(--font-mono); }
+
+/* title page */
+.title-page { padding-bottom: 24px; }
+.eyebrow { font-size: var(--t-s); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.eyebrow .draft { color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--radius); padding: 1px 6px; }
+.title-page h1 { font-size: 44px; line-height: 1.05; letter-spacing: -.03em; margin: 0 0 12px; }
+.standfirst { font-size: var(--t-l); color: var(--ink-2); }
+.hero { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--rule); padding-top: 12px; margin: 16px 0; }
+.hero .big { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent); letter-spacing: -.02em; }
+.hero .what { color: var(--ink-2); }
+.about { font-weight: 600; }
+.disclaimer { font-size: var(--t-s); color: var(--mute); }
+.screen-only { margin-top: 16px; }
+.pdf { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 18px; border-radius: 999px; background: var(--ink); color: var(--page); font-weight: 600; margin-right: 12px; }
+.pdf:hover { text-decoration: none; background: var(--c4); }
+.toc { border-top: 1px solid var(--rule); padding-top: 16px; }
+.toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 32px; }
+.toc li { padding: 2px 0; break-inside: avoid; }
+
+/* chapters and their items */
+.chapter, .annex { border-top: 2px solid var(--ink); padding-top: 20px; margin-top: 40px; }
+.chapter > h2 .num { display: block; font-size: var(--t-s); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.item { margin: 0 0 24px; }
+.item > h3 { margin-top: 20px; }
+.lede { font-size: var(--t-l); line-height: 1.45; color: var(--ink-2); }
+.lede b { color: var(--ink); }
+.more > * + * { margin-top: 8px; }
+.fine, .note { font-size: var(--t-s); color: var(--mute); }
+.figref { font-size: var(--t-s); color: var(--mute); }
+ol.stages, ol.place-list { margin: 0 0 10px; padding-left: 22px; }
+ul.limits, ul.srcs { padding-left: 20px; font-size: var(--t-s); color: var(--ink-2); }
+ul.limits li, ul.srcs li { margin-bottom: 4px; }
+ul.srcs ul { padding-left: 18px; margin: 4px 0; }
+.credits { font-size: var(--t-s); color: var(--ink-2); }
+.crc-close { font-weight: 600; }
+pre.code { margin: 8px 0 12px; padding: 12px 14px; background: #10151f; color: #e6edf7; border-radius: 8px; font: 12.5px/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+.p { color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--radius); padding: 0 4px; font-weight: 600; }
+
+/* figures: the map, its title, key, notes and credit */
+figure.map { margin: 14px 0 18px; break-inside: avoid; }
+figure.map img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--hover); }
+figure.map figcaption { margin-top: 6px; font-size: var(--t-s); color: var(--ink-2); }
+figure.map figcaption p { margin: 0 0 4px; }
+.ftitle { color: var(--ink); }
+.credit { font-size: var(--t-xs); color: var(--mute); }
+.cap { border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 6px; }
+.cap p { font-size: var(--t-s); }
+
+/* keys and swatches, as the story draws them */
+ul.key { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--t-s); color: var(--ink-2); }
+.key li { display: flex; align-items: center; gap: 0; }
+.key li > span:last-child { margin-left: 6px; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 2px; flex: none; background: var(--sw); vertical-align: -2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.key li .sw + .sw, .minikey .sw + .sw { margin-left: 0; border-radius: 0; }
+.sw.faint { opacity: .35; }
+.sw.obs { background: color-mix(in srgb, var(--obs) 27%, transparent); box-shadow: inset 0 0 0 1.5px var(--obs); }
+.sw.edge { background: none; border-top: 2px dashed var(--coverage-edge); height: 0; width: 18px; }
+.sw.ring { background: none; border: 2px solid var(--ink); border-radius: 50%; }
+.sw.square { box-shadow: 0 0 0 1px #fff inset; opacity: .78; }
+.sw.inline { width: 10px; height: 10px; margin: 0 4px 0 2px; vertical-align: baseline; }
+.minikey { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--mute); }
+.minikey .sw { width: 10px; height: 10px; }
+ul.tiles { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; break-inside: avoid; }
+.tiles li { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; background: var(--surface); }
+.tiles .n { font-size: var(--t-l); font-weight: 800; }
+.tiles .k { font-size: var(--t-s); color: var(--mute); }
+
+/* tables */
+.tscroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: top; }
+thead th { font-weight: 600; color: var(--ink); vertical-align: bottom; border-bottom: 1.5px solid var(--ink-2); }
+th:first-child { text-align: left; }
+tr { break-inside: avoid; }
+.values { margin: 8px 0; max-width: 420px; }
+.tbl { margin: 10px 0 18px; }
+.tbl h4 { margin-top: 10px; }
+#t-how td, #t-how th { text-align: left; }
+#t-events td { text-align: left; }
+
+@media (max-width: 600px) {
+  .report { padding: 20px 14px 48px; }
+  .title-page h1 { font-size: 32px; }
+  .toc ol { columns: 1; }
+  ul.tiles { grid-template-columns: minmax(0, 1fr); }
+  /* the story's own tables (not the annex's, which have a scrolling wrapper) scroll inside themselves */
+  .report table:not([data-table]) { display: block; max-width: 100%; overflow-x: auto; }
+}
+
+/* print: A4, a running head and page numbers, a page per chapter */
+@page { size: A4; margin: 18mm 16mm 18mm 16mm;
+  @top-left { font: 8pt var(--font-ui); color: #6f6d68; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt var(--font-ui); color: #6f6d68; }
+  @bottom-left { content: "Draft screening study"; font: 8pt var(--font-ui); color: #6f6d68; } }
+@page :first { @top-left { content: none; } }
+@media print {
+  html, body { background: #fff; font-size: 10pt; }
+  header.top, .site-header, .screen-only { display: none !important; }
+  .report { max-width: none; padding: 0; }
+  body { font-size: 10pt; line-height: 1.45; }
+  h2 { font-size: 18pt; } h3 { font-size: 12.5pt; } h4 { font-size: 10.5pt; }
+  .lede { font-size: 11pt; }
+  .title-page h1 { font-size: 34pt; }
+  .title-page figure.map img { max-height: 120mm; width: auto; max-width: 100%; }
+  .toc { break-before: page; }
+  .chapter, .annex { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
+  .item { break-inside: auto; }
+  figure.map img { max-height: 118mm; width: auto; max-width: 100%; margin: 0 auto; }
+  .values { break-inside: avoid; }
+  figure.map.close img { max-height: 92mm; }
+  ul.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  table { font-size: 8.5pt; }
+  th, td { padding: 2px 5px; }
+  a { color: inherit; }
+  .credit { font-size: 7pt; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
