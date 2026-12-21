@@ -16,8 +16,17 @@
 // nothing (no nearest period is substituted). The sea and river maps are compared, never added. Computed here from
 // coastal.json: areas rounded to whole km², shares, the class under a clicked point (as for the river maps), CSV text.
 //
-// Basemaps: OpenFreeMap Positron (OpenStreetMap via OpenMapTiles) and EOX Sentinel-2 cloudless 2016 (CC BY 4.0, checked
-// 20 Dec 2026: tiles answer 200 with CORS). The population circles (people-cells) are not drawn (owner).
+// Basemaps: the blue relief of the Story (the default: OpenFreeMap Positron restyled, with the land's relief from Mapzen
+// Terrain Tiles, design.js), OpenFreeMap Positron (OpenStreetMap via OpenMapTiles) and EOX Sentinel-2 cloudless 2016
+// (CC BY 4.0, checked 20 Dec 2026: tiles answer 200 with CORS). The population circles (people-cells) are not drawn (owner).
+//
+// Design: Sandy Tayts (https://sandy.tayts.com; design/mozambique-story/), shared with the Story through design.css and
+// design.js: ?theme=classic|crazy picks the design (remembered, for both pages; it sits beside this page's #address),
+// and the map images, which carry the colours of ../shared/tokens.css (on :root), are repainted in the browser in the
+// design's (on body), as the Story does, so a dataset has the same colours on both pages and its key shows the colours
+// drawn. The page reads the file colours (rootCss) only to tell a pixel's class; everything drawn uses the design's (css).
+// The Summary says the land under water by comparison with a US place, from story/areas.json, by the Story's own rule
+// (MozStoryText.util.sizeOf, story/story-text.js); the ratio is computed here from the two areas in km².
 "use strict";
 (async () => {
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
@@ -32,7 +41,9 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const int = (v) => Number(v).toLocaleString("en-GB");
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // the design's colours (design.css, on body) for what is drawn; the colours of the files (tokens.css, on :root) to read them
+  const css = MozDesign.css, rootCss = MozDesign.rootCss;
+  const PT = MozDesign.painter();
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (iso) => { const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const list = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
@@ -41,7 +52,9 @@
   const narrow = () => matchMedia("(max-width: 900px)").matches;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
-  const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
+  // a swatch in the colour drawn: permanent water (--mute in the files) is drawn in the colour of the sea
+  const drawn = (token) => (token === "--mute" ? "--sea" : token);
+  const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(drawn(token))})"></span>`;
   const ramp = (tokens) => tokens.map((t) => sw(t)).join("");
   // 2 significant figures, for class breaks computed by the page
   const sig2 = (v) => { if (v <= 0) return 0; const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
@@ -57,6 +70,8 @@
 
   // the coastal screening (stage M15a); the page works without it
   const C = await fetch("coastal/coastal.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // the reference areas of the Story (US places, each checked at its source); without them the Summary has no comparison
+  const AREAS = await fetch("story/areas.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const COAST = "coastal/";
 
   // ---------- the data, by name ----------
@@ -71,6 +86,15 @@
   const peopleAt = (rp) => S.people.by_period[String(rp)];
   const DEPTH = layer("depth-country").legend, WATER = layer("water-country").legend, POP = S.population.legend;
   const recordUrl = (file) => `../${String(file).replace(/^site\//, "")}`;
+  // an area said by comparison with a US place of about its size (story/areas.json, entries checked "S"), by the Story's
+  // rule and in its words (story-text.js, sizeOf: the closest in size, a multiple preferred to a fraction, nothing under a
+  // fifth); the ratio is computed from the two areas in km². Without areas.json, no comparison
+  const areaSaid = (km2) => {
+    if (!AREAS || !window.MozStoryText || !(km2 > 0)) return null;
+    const refs = AREAS.filter((x) => x.checked === "S" && x.audience === "US"), fit = MozStoryText.util.sizeOf(km2, refs);
+    const ref = fit && refs.find((x) => x.id === fit.id);
+    return ref ? { id: ref.id, say: `${fit.how} the size of ${ref.name}`.trim(), url: ref.url, source: ref.source } : null;
+  };
   $("disclaimer").textContent = M.disclaimer;
 
   // the 20 km grid: size and origin from the hot-spot squares (row, column and bounds in meta.json)
@@ -84,7 +108,7 @@
 
   // ---------- state ----------
   const DEFAULT_ON = ["depth", "water", "chokwe90", "provlines", "osm-roads", "osm-places", "osm-buildings"];
-  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "streets", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods", seaRp: null, fy: null, fmode: "level" };
+  const state = { rp: L.default_period, on: new Set(DEFAULT_ON), op: {}, tab: "summary", base: "relief", province: null, at: null, sort: { key: "people", dir: -1 }, table: "periods", seaRp: null, fy: null, fmode: "level" };
 
   // ---------- the sea (coastal.json) ----------
   const SEA_RPS = C ? C.return_periods : [];
@@ -289,6 +313,9 @@
       get res() { const v = fvar(key); return v ? `H3 resolution ${v.resolution}, cells of about ${farea(v)} km²` : ""; } })),
   ];
   const DSK = new Map(DS.map((d) => [d.key, d]));
+  // headings in Title Case (design.js), the catalogue's groups once
+  const titled = (text) => { const e = document.createElement("span"); e.textContent = text; MozDesign.titleCase(e); return e.textContent; };
+  const TITLES = new Map(GROUPS.map(([, t]) => [t, titled(t)]));
   const CRC_OPEN = () => ({ title: FWD ? `CRC Open, release ${FWD.C.crc_open.release}` : "CRC Open (Climate Risk Commons)", provider: "RiskThinking", licence: FWD ? `${FWD.C.crc_open.licence} (non-commercial), attribution ${FWD.C.crc_open.attribution}` : "CC BY-NC 4.0 (non-commercial)",
     caveats: ["Draft, forward trial: one climate pathway from one source.", "One value per cell: regional screening."] });
   const srcOf = (d) => (d.src === "crc-open" ? CRC_OPEN() : d.src === "osm" ? { title: OSM.short, provider: "OpenStreetMap contributors", licence: OSM.licence, caveats: [] }
@@ -310,7 +337,7 @@
     $("cat-body").innerHTML = GROUPS.map(([g, title]) => {
       const rows = DS.filter((d) => d.group === g && (!d.need || d.need()) && (!q || `${d.name} ${srcOf(d).title}`.toLowerCase().includes(q)));
       if (!rows.length) return "";
-      return `<section class="cat-group"><h3>${title}</h3><ul>${rows.map((d) => {
+      return `<section class="cat-group"><h3>${esc(TITLES.get(title))}</h3><ul>${rows.map((d) => {
         const on = state.on.has(d.key), s = srcOf(d), k = d.key_();
         return `<li class="ds${on ? " on" : ""}" data-key="${d.key}">
           <div class="ds-row"><label><input type="checkbox" data-act="toggle" data-key="${d.key}"${on ? " checked" : ""}><span class="ds-name">${esc(d.name)}</span>${d.rp ? `<span class="ds-rp" title="Changes with the return period">${state.rp}y</span>` : ""}${d.sea ? `<span class="ds-rp sea" title="The sea map's return period">${seaRp() == null ? "none" : `${seaRp()}y`}</span>` : ""}${d.fy && on && fvar(d.key) ? `<span class="ds-rp" data-fy="${d.key}" title="Changes with the climate period">${esc(fvar(d.key).periods[fIndex(fvar(d.key))].label)}</span>` : ""}</label>
@@ -350,7 +377,7 @@
 
   // ---------- the toolbar ----------
   function toolbar() {
-    $("rp-seg").innerHTML = PERIODS.map((rp) => `<button type="button" data-rp="${rp}" aria-pressed="${state.rp === rp}" aria-label="Once in ${rp} years">${rp}</button>`).join("");
+    $("rp-seg").innerHTML = PERIODS.map((rp) => `<button type="button" data-rp="${rp}"${rp <= state.rp ? ' class="on"' : ""} aria-pressed="${state.rp === rp}" aria-label="Once in ${rp} years">${rp}</button>`).join("");
     $("rp-down").disabled = state.rp === PERIODS[0]; $("rp-up").disabled = state.rp === PERIODS.at(-1);
   }
   $("rp-seg").onclick = (e) => { const b = e.target.closest("button"); if (b) setRp(Number(b.dataset.rp)); };
@@ -362,7 +389,7 @@
     + `<optgroup label="Places">${HOT.map((p) => `<option value="hot:${p.rank}">${p.rank} · ${esc(p.name)}</option>`).join("")}</optgroup>`
     + `<optgroup label="Provinces">${[...M.provinces.names].sort((a, b) => a.localeCompare(b)).map((n) => `<option value="prov:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;
   $("goto").onchange = (e) => { const [kind, v] = e.target.value.split(/:(.*)/); e.target.value = ""; if (kind === "view") flyBox(v === "beira" ? C.beira.box : L.views[v].bounds); else if (kind === "hot") pickPlace(v); else if (kind === "prov") pickProvince(v, true); };
-  const BASES = [["streets", "Streets"], ["satellite", "Sentinel-2 satellite, 2016"], ["plain", "Plain"]];
+  const BASES = [["relief", "Blue relief"], ["streets", "Streets"], ["satellite", "Sentinel-2 satellite, 2016"], ["plain", "Plain"]];
   const baseLabel = (t) => `Basemap: ${t}`;
   $("basemap").innerHTML = BASES.map(([v, t]) => `<option value="${v}">${esc(baseLabel(t))}</option>`).join("");
   $("basemap").onchange = (e) => { state.base = e.target.value; basemap(); saveHash(); status(); };
@@ -371,6 +398,9 @@
   const side = (which, open) => { document.body.classList.toggle(`${which}-open`, open); $(which === "cat" ? "toggle-cat" : "toggle-insp").setAttribute("aria-expanded", String(open));
     if (open && narrow()) side(which === "cat" ? "insp" : "cat", false); setTimeout(() => map && map.resize(), 220); };
   $("toggle-cat").onclick = () => side("cat", !document.body.classList.contains("cat-open"));
+  // a drawer's own Close, and Escape, close it where the sides lie over the map
+  for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => { side(b.dataset.close, false); $(b.dataset.close === "cat" ? "toggle-cat" : "toggle-insp").focus(); };
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || !narrow()) return; for (const w of ["cat", "insp"]) if (document.body.classList.contains(`${w}-open`)) side(w, false); });
   $("toggle-insp").onclick = () => side("insp", !document.body.classList.contains("insp-open"));
 
   // ---------- the inspector ----------
@@ -444,12 +474,12 @@
 
   const SEC = {
     summary() {
-      const p = per(state.rp), A = M.reference_area, ppl = item("people"), bld = item("buildings"), crop = item("cropland");
+      const p = per(state.rp), cmp = areaSaid(p.land_km2), ppl = item("people"), bld = item("buildings"), crop = item("cropland");
       return `<h2>Once in ${state.rp} years</h2><p class="muted">A flood with a 1 in ${state.rp} chance of being reached or exceeded in any year. Click a bar to change the period.</p>
         ${tiles([[int(p.land_km2), "km² of land under water", ` data-fig="land"`], [int(peopleAt(state.rp).total), "people on flooded land", ` data-fig="people"`],
           ...(bld ? [[int(bld.values[String(state.rp)]), "buildings on flooded land"]] : []), ...(crop ? [[int(crop.values[String(state.rp)]), "ha of cropland on flooded land", ` data-fig="crop"`]] : []),
           [int(p.chokwe_land_km2), `km² of land under water in the ${esc(CHOKWE)} box`], [int(p.wet_cells_1km), "squares of about 1 km with water"]])}
-        ${A && p.reference_ratio != null ? `<p data-fig="compare">About <b>${esc(p.reference_ratio)}</b> times the area of ${esc(A.name)} (${ext(A.source_url, esc(A.source_title))}).</p>` : ""}
+        ${cmp ? `<p data-fig="compare" data-area="${esc(cmp.id)}">The land under water is about ${esc(cmp.say)} (${ext(cmp.url, esc(cmp.source))}).</p>` : ""}
         <div class="minis">${mini("Land under water, km²", (rp) => per(rp).land_km2)}${mini("People on flooded land", (rp) => ppl.values[String(rp)])}
           ${bld ? mini("Buildings on flooded land", (rp) => bld.values[String(rp)]) : ""}${crop ? mini("Cropland on flooded land, ha", (rp) => crop.values[String(rp)]) : ""}</div>
         <p class="muted">Bars start at zero. ${M.exposure.items.filter((x) => !x.values).map((x) => `${esc(x.label)}: ${esc(x.note || x.status)}`).join(" ")}</p>
@@ -564,18 +594,22 @@
         <h3>Sources</h3>
         <ul class="srcs">${L.sources.map((s) => `<li><b>${esc(s.title)}</b>, ${esc(s.provider)}. Licence: ${esc(s.licence)}. Data added ${esc(day(s.added))}${s.updated !== s.added ? `, updated ${esc(day(s.updated))}` : ""}.${s.status === "draft" ? ` <span class="badge">Draft</span>` : ""}${(s.caveats || []).length ? `<ul class="bul">${s.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</li>`).join("")}
           <li><b>${esc(OSM.short)}</b>: background map, rivers, roads, places, buildings. ${esc(OSM.licence)}.</li>
-          <li><b>Sentinel-2 cloudless 2016</b>, EOX IT Services GmbH: the satellite basemap. CC BY 4.0.</li></ul>
+          <li><b>Sentinel-2 cloudless 2016</b>, EOX IT Services GmbH: the satellite basemap. CC BY 4.0.</li>
+          <li><b>Mapzen Terrain Tiles</b> (AWS open data): the heights of the blue relief basemap, a background from which no figure is read. ${ext("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Attribution")}</li></ul>
         <h3>Limits</h3><ul class="bul" data-fig="limits">${M.limitations.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
         <h3>Records and reports</h3>
         <ul class="bul"><li>${ext(M.how_computed, "How computed")}: the flood maps, record ${esc(M.record.id.toUpperCase())} of ${esc(day(created ? created.value : M.built_at))} (${ext(recordUrl(M.record.file), "record")})</li>
           <li>${ext(M.exposure.report, "People and cropland")}: record ${esc(M.exposure.record.id.toUpperCase())} (${ext(recordUrl(M.exposure.record.file), "record")})</li>
           <li>${ext(SAT.report, "The satellite check")}: record ${esc(SAT.record.id.toUpperCase())} (${ext(recordUrl(SAT.record.file), "record")})</li>
-          <li>${ext(M.generator, "The page generator")} · <a href="../flood/tests/">Test gallery</a> · <a href="story/">The story</a></li></ul>`;
+          <li>${ext(M.generator, "The page generator")} · <a href="../flood/tests/">Test gallery</a> · <a href="story/">The story</a></li></ul>
+        <p class="credit" data-fig="credit">Design: <a href="https://sandy.tayts.com" target="_blank" rel="noopener">Sandy Tayts</a>.</p>`;
     },
   };
   function inspector() {
     for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
     $("insp-body").innerHTML = SEC[state.tab]();
+    $("insp-body").dataset.tab = state.tab;
+    for (const h of $("insp-body").querySelectorAll("h2, h3")) MozDesign.titleCase(h);
     $("insp-body").scrollTop = 0;
     if (state.tab === "here" && state.at) here();
   }
@@ -622,7 +656,7 @@
   }
   const hex = (h) => { const m = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); };
   const classOf = (px, classes) => { if (!px || px[3] === 0) return null; let best = null, bd = Infinity;
-    for (const c of classes) { const [r, g, b] = hex(css(c.token)); const d = (px[0] - r) ** 2 + (px[1] - g) ** 2 + (px[2] - b) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
+    for (const c of classes) { const [r, g, b] = hex(rootCss(c.token)); const d = (px[0] - r) ** 2 + (px[1] - g) ** 2 + (px[2] - b) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
   function inspect(lng, lat) {
     state.at = [Number(lng.toFixed(4)), Number(lat.toFixed(4))];
     const c = cellOf(...state.at);
@@ -671,7 +705,7 @@
         ${prov ? `<h3>Province: ${esc(prov)}</h3><p><b data-here="prov">${int(pr.people)}</b> people on land that floods once in ${PV.period} years, ${rank} of ${PV.ranked.length} provinces. <button type="button" class="btn-s" data-act="prov" data-name="${esc(prov)}">Outline it</button></p>` : ""}
         ${place ? `<h3>Place ${place.rank} of ${HOT.length}: ${esc(place.name)}</h3><p>In its ${H.parameters.cell_km} km square: ${int(place.people)} people and ${int(place.cropland_ha)} ha of cropland on flooded land (${HP} years).</p>` : ""}
         ${in90 ? `<h3>${esc(H.chokwe.name)}</h3><p>${int(H.chokwe.people)} people and ${int(H.chokwe.cropland_ha)} ha of cropland on flooded land in the box (${HP} years); ${esc(H.chokwe.why)}.</p>` : ""}`;
-      if (state.tab === "here" && $("here-body")) $("here-body").innerHTML = body + fHere(lng, lat);
+      if (state.tab === "here" && $("here-body")) { $("here-body").innerHTML = body + fHere(lng, lat); for (const h of $("here-body").querySelectorAll("h2, h3")) MozDesign.titleCase(h); }
     } catch (err) {
       if ($("here-body")) $("here-body").innerHTML = `<p class="muted">The map images could not be read here (${esc(err.message || err)}).</p>`;
     }
@@ -710,18 +744,33 @@
     if (!map || !map.getSource("sea-country") || rp == null || seaShown === rp) return;
     seaShown = rp;
     const img = seaImg("country", "aqueduct_1km", rp);
-    map.getSource("sea-country").updateImage({ url: COAST + img.file });
+    IMG["sea-country"] = COAST + img.file;
+    if (state.visible.includes("sea-country")) syncImage("sea-country");
     if (!seaDotsCache.has(rp)) seaDotsCache.set(rp, seaDots(img).catch(() => ({ type: "FeatureCollection", features: [] })));
     const fc = await seaDotsCache.get(rp);
     if (seaShown === rp) map.getSource("sea-country-dots").setData(fc);
   }
+  // The image layers, in the design's colours (design.js): each holds the file it should show (IMG); a layer's file is
+  // repainted and handed to the map when the layer is drawn, so the colours drawn are the key's. Until then it holds an
+  // empty picture.
+  const BLANK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==";
+  const IMG = {}, shownFile = {}, asked = {};
+  function syncImage(id) {
+    const file = IMG[id];
+    if (!file || shownFile[id] === file || asked[id] === file) return;
+    asked[id] = file;
+    PT.repaint(file).then((url) => { if (IMG[id] !== file || !map.getSource(id)) return; map.getSource(id).updateImage({ url }); shownFile[id] = file; })
+      .catch(() => { if (asked[id] === file) asked[id] = null; });
+  }
   const addImage = (id, url, coordinates, opacity, before) => {
-    map.addSource(id, { type: "image", url, coordinates });
+    IMG[id] = url;
+    map.addSource(id, { type: "image", url: BLANK, coordinates });
     map.addLayer({ id, type: "raster", source: id, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": 0 } }, before);
     OPACITY[id] = opacity; KIND[id] = "raster";
   };
   const managed = (id, kind, opacity) => { OPACITY[id] = opacity; KIND[id] = kind; };
-  let ORIGINAL_RIVER = null;
+  let ORIGINAL_RIVER = null, ORIGINAL_BASE = null;
+  const RELIEF = ["relief-height", "relief-shade", "mask", "islands"];
   async function makeMap(view) {
     const link = document.createElement("link"); link.rel = "stylesheet"; link.href = LIB_CSS;
     const cssReady = new Promise((res) => { link.onload = res; link.onerror = res; setTimeout(res, 5000); });
@@ -745,6 +794,22 @@
     map.addLayer({ id: "eox", type: "raster", source: "eox", layout: { visibility: "none" } }, firstAfterBg && firstAfterBg.id);
     const wl = map.getLayer("waterway") ? "waterway" : null;
     if (wl) ORIGINAL_RIVER = { color: map.getPaintProperty(wl, "line-color"), width: map.getPaintProperty(wl, "line-width") };
+    // the blue relief (the Story's atlas plate): the country in relief, its neighbours without light, a clean sea, names in
+    // the design's colours. Built once, under the basemap's water; basemap() shows it or the basemap's own colours
+    const paintOf = (id, prop) => (map.getLayer(id) ? map.getPaintProperty(id, prop) : undefined);
+    ORIGINAL_BASE = { background: paintOf("background", "background-color"), water: paintOf("water", "fill-color"), boundary: paintOf("boundary_2", "line-color"),
+      names: BASE.filter((l) => l.type === "symbol").map((l) => [l.id, paintOf(l.id, "text-color"), paintOf(l.id, "text-halo-color")]),
+      roads: BASE.filter((l) => l.type === "line" && ["transportation", "aeroway"].includes(l.sl)).map((l) => [l.id, paintOf(l.id, "line-color")]) };
+    const under = map.getLayer("water") ? "water" : firstAfterBg && firstAfterBg.id;
+    if (PROV) {
+      const holes = MozDesign.countryRings(PROV);
+      map.addSource("mask", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], holes[0]] } } });
+      map.addSource("islands", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: holes.slice(1).map((r) => [r]) } } });
+      map.addLayer({ id: "mask", type: "fill", source: "mask", layout: { visibility: "none" }, paint: { "fill-color": css("--neighbour"), "fill-antialias": false } }, under);
+      map.addLayer({ id: "islands", type: "fill", source: "islands", layout: { visibility: "none" }, paint: { "fill-color": css("--land"), "fill-antialias": false } }, under);
+    }
+    MozDesign.addRelief(map, map.getLayer("mask") ? "mask" : under, css);
+    for (const id of ["relief-height", "relief-shade"]) map.setLayoutProperty(id, "visibility", "none");
     const before = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
     BEFORE = before;
     for (const [id, frame] of [["depth-country"], ["water-country"], ["depth-frame", "depth-country"], ["water-frame", "water-country"], ["depth-chokwe"], ["water-chokwe"]]) {
@@ -778,12 +843,12 @@
       const fill = ["match", ["get", "name"]]; for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class])); fill.push("rgba(0,0,0,0)");
       map.addLayer({ id: "provinces-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" }, paint: { "fill-color": fill, "fill-opacity": 0 } }, before);
       managed("provinces-fill", "fill", 0.8);
-      map.addLayer({ id: "provinces", type: "line", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" }, paint: { "line-color": css("--ink-2"), "line-width": 1, "line-opacity": 0 } });
+      map.addLayer({ id: "provinces", type: "line", source: "provinces", filter: ["==", ["get", "kind"], "outline"], layout: { visibility: "none" }, paint: { "line-color": css("--name-province"), "line-width": 1, "line-opacity": 0 } });
       managed("provinces", "line", 0.7);
       map.addLayer({ id: "province-pick", type: "line", source: "provinces", filter: ["==", ["get", "name"], ""], layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 3, "line-opacity": 0 } });
       managed("province-pick", "line", 1);
       map.addLayer({ id: "province-names", type: "symbol", source: "provinces", filter: ["==", ["get", "kind"], "label"], layout: { visibility: "none", "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12 },
-        paint: { "text-color": css("--ink"), "text-halo-color": "#ffffff", "text-halo-width": 1.5, "text-opacity": 0 } });
+        paint: { "text-color": css("--ink"), "text-halo-color": css("--halo"), "text-halo-width": 1.5, "text-opacity": 0 } });
       managed("province-names", "text", 1);
     }
     // the 20 km grids
@@ -808,7 +873,7 @@
     map.addSource("rings", { type: "geojson", data: { type: "FeatureCollection", features: [...ring({ name: CHOKWE }, L.views.chokwe.bounds), ...HOT.flatMap((p) => ring({ name: `${p.rank} · ${p.district}` }, p.window))] } });
     map.addLayer({ id: "rings", type: "line", source: "rings", filter: ["!", ["has", "label"]], layout: { visibility: "none" }, paint: { "line-color": css("--ink"), "line-width": 2, "line-opacity": 0 } });
     map.addLayer({ id: "rings-label", type: "symbol", source: "rings", filter: ["has", "label"], layout: { visibility: "none", "text-field": ["get", "name"], "text-font": font, "text-size": 13, "text-anchor": "bottom", "text-allow-overlap": true },
-      paint: { "text-color": css("--ink"), "text-halo-color": "#ffffff", "text-halo-width": 2, "text-opacity": 0 } });
+      paint: { "text-color": css("--ink"), "text-halo-color": css("--halo"), "text-halo-width": 2, "text-opacity": 0 } });
     managed("rings", "line", 1); managed("rings-label", "text", 1);
     for (const id of Object.keys(OPACITY)) for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, `${p}-transition`, { duration: reducedMotion.matches ? 0 : FADE_MS, delay: 0 });
     // inspect, hover, the view in the address, the cursor position
@@ -888,8 +953,8 @@
       if (F_SHOWN[key] !== sig) { map.getSource(key).setData(fFeatures(v)); F_SHOWN[key] = sig; }
     }
     if (shownRp !== state.rp) {
-      for (const id of ["depth-country", "depth-chokwe", "extent"]) map.getSource(id).updateImage({ url: imageUrl(id) });
-      map.getSource("depth-frame").updateImage({ url: frameUrl("depth-country") });
+      for (const id of ["depth-country", "depth-chokwe", "extent"]) IMG[id] = imageUrl(id);
+      IMG["depth-frame"] = frameUrl("depth-country");
       if (map.getLayer("grid-people")) {
         const k = `p${state.rp}`, t = ["--people-0", "--people-1", "--people-2", "--people-3", "--people-4"].map(css);
         map.setFilter("grid-people", ["has", k]);
@@ -903,6 +968,7 @@
       if (!map.getLayer(id)) continue;
       const shown = map.getLayoutProperty(id, "visibility") === "visible";
       if (vis.has(id)) {
+        if (KIND[id] === "raster") syncImage(id);
         clearTimeout(fading[id]);
         if (!shown) map.setLayoutProperty(id, "visibility", "visible");
         for (const p of PROPS[KIND[id]]) map.setPaintProperty(id, p, OPACITY[id] * opOf(vis.get(id)));
@@ -918,9 +984,18 @@
   function basemap() {
     $("basemap").value = state.base;
     if (!map || !BASE.length) return;
+    const relief = state.base === "relief", set = (id, p, v) => { if (map.getLayer(id) && v !== undefined) map.setPaintProperty(id, p, v); };
     const fills = BASE.filter((l) => (l.type === "fill" && l.sl !== "building") || l.type === "background" || l.type === "raster");
-    for (const l of fills) if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", state.base === "streets" || (l.type === "background" && state.base === "plain") ? "visible" : "none");
+    for (const l of fills) if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", state.base === "streets" || (l.type === "background" && state.base !== "satellite") || (relief && l.id === "water") ? "visible" : "none");
     map.setLayoutProperty("eox", "visibility", state.base === "satellite" ? "visible" : "none");
+    for (const id of RELIEF) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", relief ? "visible" : "none");
+    const O = ORIGINAL_BASE;
+    set("background", "background-color", relief ? css("--land") : O.background);
+    set("water", "fill-color", relief ? css("--sea") : O.water);
+    set("boundary_2", "line-color", relief ? css("--border") : O.boundary);
+    for (const [id, text, halo] of O.names) { set(id, "text-color", relief ? css("--name") : text); set(id, "text-halo-color", relief ? css("--halo") : halo); }
+    // roads and railways, when shown, stay quiet on the relief: thin lines in the panel's line colour
+    for (const [id, colour] of O.roads) set(id, "line-color", relief ? css("--line") : colour);
     osm();
   }
   function osm() {
@@ -932,9 +1007,9 @@
     set((l) => l.sl === "boundary", state.base !== "plain");
     if (map.getLayer("waterway") && ORIGINAL_RIVER) {
       const em = state.on.has("osm-rivers");
-      map.setPaintProperty("waterway", "line-color", em ? css("--c4") : ORIGINAL_RIVER.color);
+      map.setPaintProperty("waterway", "line-color", em ? css("--c4") : state.base === "relief" ? css("--river") : ORIGINAL_RIVER.color);
       map.setPaintProperty("waterway", "line-width", em ? ["interpolate", ["linear"], ["zoom"], 4, 0.8, 8, 1.6, 12, 3] : ORIGINAL_RIVER.width);
-      set((l) => l.sl === "waterway", state.base === "streets" || em);
+      set((l) => l.sl === "waterway", state.base === "streets" || state.base === "relief" || em);
     }
   }
 
@@ -955,12 +1030,14 @@
       const ops = Object.entries(state.op).filter(([k, v]) => v !== 100 && state.on.has(k)); if (ops.length) p.set("op", ops.map(([k, v]) => `${k}:${v}`).join(","));
       p.set("tab", state.tab); if (state.tab === "tables") p.set("table", state.table);
       if (state.seaRp != null) p.set("sea", state.seaRp);
-      if (state.base !== "streets") p.set("base", state.base);
+      if (state.base !== "relief") p.set("base", state.base);
       if (state.province) p.set("prov", state.province);
       if (state.at) p.set("at", state.at.join(","));
       if (state.fy != null && [...state.on].some((k) => FKEYS[k])) { p.set("fy", state.fy); if (state.fmode !== "level") p.set("fmode", state.fmode); }
       if (map) { const c = map.getCenter(); p.set("map", `${map.getZoom().toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`); }
+      // only the #part: the address's ?theme= stays, and the switch in the header keeps the view
       history.replaceState(null, "", `#${p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%2F/g, "/")}`);
+      MozDesign.themeLinks();
     }, 150);
   }
   function loadHash() {
@@ -992,6 +1069,28 @@
     return n;
   }
 
+  // ---------- for the smoke test: the colours a layer draws and the colours of a dataset's key ----------
+  const rgbText = (c) => { const e = document.createElement("i"); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
+  async function drawnColours(id) {
+    const out = new Set();
+    if (KIND[id] === "raster") {
+      if (!IMG[id]) return [];
+      const img = await PT.picture(await PT.repaint(IMG[id]));
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) out.add(`rgb(${d[i]}, ${d[i + 1]}, ${d[i + 2]})`);
+    } else if (id === "sea-country-dots" && map && map.getSource(id)) {
+      // the dots: the colour of each class that has a dot
+      const used = new Set(map.getSource(id).serialize().data.features.map((f) => f.properties.k));
+      for (const c of C.legend.classes) if (used.has(c.index)) out.add(rgbText(css(c.token)));
+    } else if (map && map.getLayer(id)) {
+      const p = map.getPaintProperty(id, KIND[id] === "circle" ? "circle-color" : "fill-color");
+      for (const v of JSON.stringify(p).match(/#[0-9a-f]{6}/gi) || []) out.add(rgbText(v));
+    }
+    return [...out];
+  }
+  const keyColours = (key) => [...document.querySelectorAll(`.ds[data-key="${key}"] .ds-key .sw`)].filter((e) => !/\b(edge|line|ring|obs)\b/.test(e.className)).map((e) => getComputedStyle(e).backgroundColor);
+
   // ---------- start ----------
   const view = loadHash();
   if (narrow()) { document.body.classList.remove("cat-open", "insp-open"); $("toggle-cat").setAttribute("aria-expanded", "false"); $("toggle-insp").setAttribute("aria-expanded", "false"); }
@@ -1003,6 +1102,7 @@
   if (state.at && map && map.getLayer("grid-pick")) { const c = cellOf(...state.at); map.setFilter("grid-pick", ["==", ["get", "id"], cellId(c.row, c.col)]); }
 
   window.__mozambique = { forward: () => FWD, loadForward, setFy: (y) => { state.fy = y; update(); }, setFmode: (m) => { state.fmode = m; update(); }, state, setRp, coast: C, seaRp, setTab, inspect, pickProvince, pickPlace, update, visible: () => [...visible().keys()], layers: L, meta: M, map: () => map, countWet, csv, tables: TABLES, grid: G, cellOf,
-    imageUrl: () => (map && map.getSource("depth-country") ? map.getSource("depth-country").url : imageUrl("depth-country")), opacityOf: (id) => (map && map.getLayer(id) ? map.getPaintProperty(id, PROPS[KIND[id]][0]) : null) };
+    imageUrl: () => IMG["depth-country"] || imageUrl("depth-country"), shownFile: (id) => shownFile[id] || null, theme: MozDesign.theme, drawnColours, keyColours,
+    opacityOf: (id) => (map && map.getLayer(id) ? map.getPaintProperty(id, PROPS[KIND[id]][0]) : null) };
   document.body.dataset.ready = "1";
 })();
