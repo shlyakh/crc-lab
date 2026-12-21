@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; }
 .cover-screen > * { pointer-events: auto; }
 body[data-map] .cover-screen { background: none; transition: background-color .6s; }
 body.started .cover-screen { display: none; }
-body:not(.started) :is(.chapters, .panel, .maplibregl-control-container, .reset) { visibility: hidden; }
+body:not(.started) :is(.chapters, .panel, .maplibregl-control-container, .reset, .turn) { visibility: hidden; }
 /* under the cover the map shows the country maps of the story in turn. The key is one quiet line on the sea: the map's
    name and its colours. It changes as softly as the map */
 body:not(.started) .legend { --ink-2: var(--ink); top: auto; bottom: 48px; width: auto; padding: 0; background: none; border: 0; font-size: var(--f-s); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--s1) var(--s3); transition: opacity calc(var(--cover-fade) / 2) ease; }
@@ -124,6 +124,11 @@ body.crazy .cover-screen::before { background: linear-gradient(to right, rgb(0 0
 .stage-msg:empty { display: none; }
 /* the reader moved the map: the way back to the step's view, beside the zoom buttons */
 .reset { position: absolute; z-index: 3; right: calc(var(--s4) + 44px); bottom: calc(var(--sheet, 0px) + var(--s4) + 24px); min-height: 32px; padding: 0 var(--s3); font-size: var(--f-m); background: var(--panel); box-shadow: var(--shadow); }
+/* thin arrows at the sides of the map: one step back, one step on; they stay where they are while the words change height */
+.turn { position: absolute; z-index: 3; top: 50%; right: var(--s3); width: 32px; height: 64px; margin-top: -32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
+.turn.back { right: auto; left: calc(var(--panel-w) + var(--s4) + var(--s3)); }
+.turn svg { width: 12px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.turn:hover { background: var(--panel); }
 .maplibregl-ctrl-bottom-right { margin-bottom: var(--sheet, 0px); }
 .maplibregl-ctrl-group { background: var(--panel) !important; box-shadow: var(--shadow) !important; }
 body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
@@ -274,7 +279,7 @@ ul.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template
 .src-unchecked { outline: 2px solid var(--warn); }
 
 /* ?capture: the map alone, for the figures of the report (tools/mozambique-report.mjs) */
-body.capture :is(.cover-screen, .panel, .legend, .stage-msg, .reset, .maplibregl-control-container) { display: none !important; }
+body.capture :is(.cover-screen, .panel, .legend, .stage-msg, .reset, .turn, .maplibregl-control-container) { display: none !important; }
 body.capture .chapters { visibility: hidden; }
 
 /* the compact shared header, up to 1240px and up to 1000px: ../design.css */
@@ -301,6 +306,9 @@ body.capture .chapters { visibility: hidden; }
   .legend .title { font-size: var(--f-m); }
   .maplibregl-ctrl-bottom-right { right: auto !important; left: 0; }
   .reset { right: auto; left: calc(var(--s3) + 44px); bottom: calc(var(--sheet, 0px) + var(--s3)); }
+  /* the arrows sit just above the tallest the sheet gets, so a longer or shorter step does not move them */
+  .turn { top: auto; bottom: calc(52vh + var(--s2)); right: var(--s2); width: 32px; height: 48px; margin-top: 0; }
+  .turn.back { left: var(--s2); }
   .hbars button { grid-template-columns: 7.4em minmax(0, 1fr) 4.6em; }
 
   /* the cover's words: a strip of deep sea under the map, white, the disclaimer last */
