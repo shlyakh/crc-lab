@@ -187,6 +187,24 @@ goes on the engineering display (the Explorer), not on a page of its own.
   two smoke tests, copied to `docs/flood/figures/forward-trial/`. Not done: B2 (CDT Express), and a data card for
   CRC Open in the flood lab's format.
 
+## The story's chapter "The future" (owner, 21 Dec 2026)
+
+Asked for after the country files: a chapter in the Mozambique story from what the trial found. Decisions: hazard and
+loss; a rain surface for the country and flood cells at Chókwè; content only, with the story's existing design
+components.
+
+- `python -m flood_lab.mozambique.story_future` (`just flood-mozambique-story-future`, in `just regen`) reads the
+  committed trial files and writes `site/mozambique/forward/data/story_future.json` and `story_rain_change.png`.
+- Four steps, between "The check" and "Limits": the change in the once-in-100-years wettest day, 2081 to 2090 against
+  2021 to 2030, as one surface clipped to the country on a two-sided scale about zero (design guide 5b; the surface is
+  a drawing of the H3 resolution 5 cell values, and the step says how it is made); river flood depth on the source's
+  cells round Chókwè in the climate of 2025, then of 2100; the provinces shaded by the rise of the average year's loss
+  on the placeholder book. The limits are listed in the last step, the publisher's own description of the river flood
+  curves in the third.
+- River flood is not drawn as a surface: it has values only along rivers. For the whole country it stays on cells in
+  the Explorer.
+- Without `story_future.json` the story drops the chapter. The report is regenerated from the story.
+
 ## Part B: after the demo (each needs the owner's go)
 
 - **B1 (draft's stage 3), paired loss change with `LossRun`**, only where a variable changes between windows. The test
