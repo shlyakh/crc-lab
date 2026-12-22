@@ -56,6 +56,15 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
   `site/shared/tokens.css`; the story repaints them in its own in the browser.
 - Live: https://shlyakh.github.io/crc-lab/mozambique/story/
 
+### Changes after the port (owner, 21 Dec 2026)
+
+- **Chapter name in the panel.** Each step shows its chapter's name above the headline, in the heading face and the
+  accent colour (`.item::before`), so the panel says which chapter the reader is in.
+- **Current tab.** The current chapter's tab has a lit field under its name (`--here`), besides its lit marks.
+- **River against sea.** On the one map that sets the river flood beside the sea's flood (The Coast, step 2), the
+  river extent is drawn in the full blue `--c2`, not the faint `--c0`, which is close to the colour of the sea. The
+  key names the two: "Land the sea floods, by depth" and "Land the rivers flood".
+
 ## The Explorer (workbench)
 
 The Explorer (`site/mozambique/`) is the other Mozambique page: a workbench where the reader turns datasets on and off,

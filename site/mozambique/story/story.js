@@ -270,6 +270,9 @@
   // grey in the files, in the colour of the sea
   // (../design.js: the colours each file colour becomes, PAINT and PALE, and the repainting itself)
   const { PAINT, PALE, repaint, picture, rgb } = MozDesign.painter();
+  // RIVER: the river flood extent in a full blue (--c2), for the one map that sets it against the sea's flood: the
+  // usual faint blue (--c0 at 75%) is close to the colour of the sea itself
+  const RIVER = new Map([...PAINT, [rgb(rootCss("--c0")).join(), rgb(css("--c2"))]]);
   // The images load in turn, not all at once: the cover's first map before the map shows, then the next map of the cover,
   // and so on; a step that needs an image not yet there moves it to the front. Until then a layer holds an empty picture.
   const BLANK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==";
@@ -277,7 +280,7 @@
   let loading = false;
   // the file of a raster layer for the flood shown now: [file, colours]
   const fileOf = (id) => ({ "depth-country": [imageUrl("country", "depth"), PAINT], "depth-chokwe": [imageUrl("chokwe", "depth"), PAINT], "depth-frame": [frameUrl("depth"), PALE],
-    extent: [DATA + layer("extent").files[String(state.rp)], PAINT] }[id] || FILES[id]);
+    extent: [DATA + layer("extent").files[String(state.rp)], PAINT], "extent-river": [DATA + layer("extent").files[String(state.rp)], RIVER] }[id] || FILES[id]);
   const rastersOf = (ids) => ids.filter((id) => fileOf(id) && !loaded.has(id));
   const setImage = async (id, file, colours) => { const url = await repaint(file, colours); const src = map.getSource(id); if (src) { src.updateImage({ url }); shownFile[id] = file; } };
   function want(ids, first = true) {
@@ -450,6 +453,7 @@
     }
     await add2("population", layer("population").coordinates, 1);
     await add2("extent", layer("extent").coordinates, 0.75);
+    await add2("extent-river", layer("extent").coordinates, 0.9);
     for (const view of ["country", "frame", "chokwe"]) await add2(`water-${view}`, layerOf("water", view === "frame" ? "country" : view).coordinates, 1);
     for (const id of ["rice-screen-country", "rice-screen-chokwe", "hotspot-chokwe", "observed-2026"]) await add2(id, layer(id).coordinates, id === "observed-2026" ? 1 : 0.95);
     for (const p of HOT) {
@@ -589,7 +593,7 @@
     "screen-observed": () => ["rice-screen-chokwe", "observed-2026", "coverage-2026"],
     satellite: () => ["satellite", "water-chokwe", "chokwe-box"],
     sea: () => ["sea-country", "sea-country-dots"],
-    "sea-river": () => ["extent", "sea-country", "sea-country-dots"],
+    "sea-river": () => ["extent-river", "sea-country", "sea-country-dots"],
     "sea-beira": () => ["sea-beira-aqueduct", "beira-box"],
     "sea-beira-deltares": () => ["sea-beira-deltares90", "beira-box"],
     "future-rain": () => ["future-rain"],
@@ -618,7 +622,7 @@
     "screen-observed": () => ["Rice screen and observed water", where()],
     satellite: () => [`Model once in ${SAT.period} years against ${day(SAT.acquired)}`, where()],
     sea: () => ["Sea flood depth", "screening", `once in ${K.rp} years`, where(), "about 1 km"],
-    "sea-river": () => ["Sea over river flood extent", "screening", `once in ${K.sr.rp} years`, where()],
+    "sea-river": () => ["Where the sea floods and where rivers flood", "screening", `once in ${K.sr.rp} years`, where()],
     "sea-beira": () => [`Sea flood depth, ${K.beira.a_title}`, "screening", `once in ${K.beira.rp} years`, where()],
     "sea-beira-deltares": () => [`Sea flood depth, ${K.beira.d90_title}`, "screening", `once in ${K.beira.rp} years`, where()],
     "future-rain-shift": () => [`How often today's 1 in ${FV.rp} wettest day returns`, `${FV.rain.last}`, FV.scenario],
@@ -636,14 +640,15 @@
   const ramp = (tokens, from, to, name = "") => `<li class="ramp">${name ? `<span>${esc(name)}</span>` : ""}<span class="swatches">${tokens.map((t) => sw(t)).join("")}</span><span class="ends"><span>${from}</span><span>${to}</span></span></li>`;
   const rampOf = (classes, name) => ramp(classes.map((c) => c.token), esc(classes[0].label), esc(classes[classes.length - 1].label), name);
   const FLOOD = () => row(sw("--c0", "faint"), `Land the flood reaches, ${esc(once())}`);
+  const RIVERS = () => row(sw("--c2", "river"), "Land the rivers flood");
   const WATER = () => row(sw("--sea"), "Permanent water");
   const RING = (label) => row(`<span class="sw ring"></span>`, esc(label));
   const BOX = (label) => row(`<span class="sw box"></span>`, esc(label));
   const OBS = () => row(sw("--obs", "obs"), `Water seen by the satellite${E26 ? `, ${esc(day(E26.date))}` : ""}`);
   const EDGE = () => row(`<span class="sw edge"></span>`, "Edge of the satellite image");
   const P_SEA = `<span class="p" title="Placeholder: these depth classes are this study's choice, not from a source">[P]</span>`;
-  const seaRamp = (k) => { const cls = C.legend.classes.slice(0, k), n = C.depth_classes.labels.length;
-    return ramp(cls.map((c) => c.token), esc(k === n ? C.depth_classes.labels[0] : cls[0].label), `${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)}${P_SEA}`, "Sea flood depth"); };
+  const seaRamp = (k, name = "Sea flood depth") => { const cls = C.legend.classes.slice(0, k), n = C.depth_classes.labels.length;
+    return ramp(cls.map((c) => c.token), esc(k === n ? C.depth_classes.labels[0] : cls[0].label), `${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)}${P_SEA}`, name); };
   const ROWS = {
     project: () => RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
     "project-extent": () => FLOOD() + RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
@@ -660,7 +665,7 @@
     "screen-observed": () => rampOf(layer("rice-screen-chokwe").legend.classes, "Cropland under deep water (the screen)") + OBS() + EDGE(),
     satellite: () => SAT.image.legend.map((x) => row(sw(x.token), esc(x.label))).join("") + WATER(),
     sea: () => seaRamp(C.depth_classes.labels.length),
-    "sea-river": () => seaRamp(C.depth_classes.labels.length) + FLOOD(),
+    "sea-river": () => seaRamp(C.depth_classes.labels.length, "Land the sea floods, by depth") + RIVERS(),
     "sea-beira": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
     "sea-beira-deltares": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
     "future-rain-shift": () => ramp(F.rain.shift.classes.map((c) => c.token), "more often", "as today or rarer", `Years between such days; ${F.rain.shift.reference}`),
@@ -690,7 +695,7 @@
     showKey(`<div class="key-head" id="stage-chip"><p class="title">${esc(title)}</p>${sub.length ? `<p class="sub"><span class="sep"> · </span>${esc(sub.join(" · "))}</p>` : ""}</div><ul>${ROWS[kind]()}</ul>`, cover && document.body.dataset.map && !reduced.matches);
     state.visible = SHOW[kind]();
     if (!map || !map.getSource("rings")) return;
-    if (started()) for (const id of ["depth-country", "depth-chokwe", "depth-frame", "extent"]) if (loaded.has(id) && shownFile[id] !== fileOf(id)[0]) setImage(id, ...fileOf(id));
+    if (started()) for (const id of ["depth-country", "depth-chokwe", "depth-frame", "extent", "extent-river"]) if (loaded.has(id) && shownFile[id] !== fileOf(id)[0]) setImage(id, ...fileOf(id));
     want(state.visible);
     map.setFilter("province-pick", ["==", ["get", "name"], state.province || ""]);
     // a map that names its own places makes room: the names it repeats step aside
@@ -732,6 +737,8 @@
   // ---------- chapters: tabs along the top (a slideshow where they do not fit), steps in the panel ----------
   const TABS = CHAPTERS.slice(1);
   const tabName = (ch) => { const s = document.createElement("span"); s.textContent = ch.dataset.title; titleCase(s); return s.textContent; };
+  // each step carries its chapter's name above its headline (story.css, .item::before), so the panel says where the reader is
+  for (const ch of CHAPTERS.slice(1)) for (const x of ch.querySelectorAll(".item")) x.dataset.chapterName = tabName(ch);
   $("tabs").innerHTML = TABS.map((ch, k) => `<button type="button" data-i="${k + 1}"><span class="name">${esc(tabName(ch))}</span><span class="marks" aria-hidden="true">${"<i></i>".repeat(itemsOf(ch).length)}</span></button>`).join("");
   $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { openMenu(false); go(Number(b.dataset.i)); } };
   for (const [id, by] of [["chapter-prev", -1], ["chapter-next", 1]]) $(id).onclick = () => { openMenu(false); go(Math.max(1, state.chapter + by)); };

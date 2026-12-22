@@ -37,9 +37,10 @@
   function painter() {
     const PAINT = new Map([...PAINTED_TOKENS.map((t) => [t, t]), ["--mute", "--sea"]].map(([from, to]) => [rgb(rootCss(from)).join(), rgb(css(to))]));
     const PALE = new Map([...PAINT, ...[0, 1, 2, 3, 4].map((i) => [rgb(rootCss(`--c${i}`)).join(), rgb(css(`--pale-${i}`))])]);
-    const painted = new Map();
+    const painted = new Map(), kinds = new Map(); // a set of colours is told apart by which Map it is
     function repaint(url, colours = PAINT) {
-      const key = `${url}|${colours === PALE}`;
+      if (!kinds.has(colours)) kinds.set(colours, kinds.size);
+      const key = `${url}|${kinds.get(colours)}`;
       if (!painted.has(key)) painted.set(key, paintOver(url, colours));
       return painted.get(key);
     }
