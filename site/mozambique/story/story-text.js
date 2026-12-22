@@ -112,7 +112,7 @@
       aq: { title: AQ.title, provider: AQ.provider, licence: AQ.licence, cite: AQ.cite },
       dl: { title: DL.title, provider: DL.provider, licence: DL.licence, cite: DL.cite },
       sr: { rp: String(srKey.match(/\d+$/)[0]), both_share: pct(N.both.area_km2 / (N.both.area_km2 + N.sea_only.area_km2)),
-        both_land: km(N.both.area_km2), sea_land: km(N.sea_only.area_km2), river_land: km(N.river_only.area_km2),
+        both_land: km(N.both.area_km2), sea_land: km(N.sea_only.area_km2), sea_total: km(N.both.area_km2 + N.sea_only.area_km2), river_land: km(N.river_only.area_km2),
         both_people: int(N.both.people), sea_people: int(N.sea_only.people), river_people: int(N.river_only.people), how: SR.how },
       beira: { rp: String(B.return_period), a_short: short(A), d_short: short(D90), a_title: title(A), d1_title: title(D1), d90_title: title(D90),
         a_land: km(A.wet_land_km2), d1_land: km(D1.wet_land_km2), d90_land: km(D90.wet_land_km2), times: timesAsMuch(D90.wet_land_km2 / A.wet_land_km2),
@@ -301,7 +301,7 @@
     const seaKey = (k) => [cls.slice(0, k).map((c) => sw(c.token)).join(""), `Sea flood depth: ${esc(k === n ? C.depth_classes.labels[0] : cls[0].label)} to ${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)} ${P_}`];
     const box = [`<span class="sw box"></span>`, "The Beira box"];
     key("coast1-key", [seaKey(n)]);
-    key("coast2-key", [[sw("--c0", "faint"), `River flood extent, once in ${esc(K.sr.rp)} years`], seaKey(n)]);
+    key("coast2-key", [seaKey(n), [sw("--c2"), `Land the rivers flood, once in ${esc(K.sr.rp)} years`]]);
     key("coast3-key", [seaKey(cls.length), box]);
     key("coast4-key", [seaKey(cls.length), box]);
     const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>`

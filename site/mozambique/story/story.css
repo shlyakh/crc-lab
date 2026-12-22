@@ -146,6 +146,8 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 .chapters button { border: 0; background: none; font-size: var(--f-l); line-height: var(--lh-head); text-align: left; color: var(--mute); cursor: pointer; white-space: nowrap; }
 .tabs button { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); padding: 0 0 var(--s3); }
 .chapters button:hover, .chapters button[aria-current] { color: var(--ink); }
+/* the current chapter's tab stands out: a lit field under its name, as wide as the tab */
+.tabs button[aria-current] { background: linear-gradient(to top, color-mix(in srgb, var(--here) 22%, transparent), transparent 70%); }
 .chapters button:focus-visible { outline-offset: -4px; }
 .marks { display: flex; gap: 3px; }
 .marks i { flex: 1; height: var(--s1); background: var(--line); }
@@ -204,6 +206,8 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 .item > .try b { font-weight: 400; }
 /* a serif tells: the words of a step; a sans shows the data */
 .item :is(p, ol.stages, ol.place-list):not(.fine, .try, .credits, .crc-close, .cap p) { font-family: var(--font-text); }
+/* the chapter's name above each step's headline */
+.item[data-chapter-name]::before { content: attr(data-chapter-name); display: block; margin: 0 0 var(--s2); font: 600 var(--f-m)/var(--lh-head) var(--font-head); letter-spacing: .02em; color: var(--accent); }
 .item h2 { margin: 0; font: 600 var(--f-head)/var(--lh-head) var(--font-head); letter-spacing: -0.01em; text-wrap: balance; color: var(--ink); }
 .item h3 { margin: var(--s1) 0 0; font: 600 var(--f-l)/var(--lh-head) var(--font-head); color: var(--ink); }
 .item :is(.fine, .credits, .crc-close) { font-size: var(--f-m); line-height: var(--lh-note); }

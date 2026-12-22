@@ -142,7 +142,7 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
   places: ["population", "extent", "ring-place", "ring-place-label"], observed: ["observed-2026", "coverage-2026"], population: ["population"], depth: ["depth-country", "water-country"], people: ["population", "extent"],
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
-  sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
+  sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent-river", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
   "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea-cells"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"],
   "decade-depth": ["decade-depth"], "decade-joins": ["decade-joins"] };
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
@@ -233,6 +233,8 @@ check("the last step offers to start again", (await ev("document.getElementById(
   const SR = COASTAL.sea_vs_river_rp100.national, t2 = await text("coast-2");
   const share = `${Math.round((100 * SR.both.area_km2) / (SR.both.area_km2 + SR.sea_only.area_km2))}%`;
   check(`coast 2: sea only, both and river only at 100 years equal coastal.json, and the share in both (${share}) is computed`, [km(SR.both.area_km2), km(SR.sea_only.area_km2), km(SR.river_only.area_km2), n(SR.both.people), n(SR.sea_only.people), share].every((v) => t2.includes(v)), t2.slice(0, 400));
+  check("coast 2: the headline names the sea's land, the lede gives its total, and the old wording is gone", /of the land the sea floods is also flooded by rivers/i.test(t2) && t2.includes(km(SR.both.area_km2 + SR.sea_only.area_km2)) && !/of that land/i.test(t2), t2.slice(0, 300));
+  check("every step carries its chapter's name above its headline", await ev("[...document.querySelectorAll('#steps .item')].every((x) => x.dataset.chapterName && getComputedStyle(x, '::before').content.includes(x.dataset.chapterName))") && (await ev("document.getElementById('coast-2').dataset.chapterName")) === "The Coast");
   const Bm = Object.fromEntries(COASTAL.beira.maps.map((m) => [m.id, m])), csi = (a, b) => COASTAL.beira.csi.find((x) => x.pair[0] === a && x.pair[1] === b).csi.toFixed(2);
   const t3 = await text("coast-3"), t4 = await text("coast-4");
   check("coast 3: wet land in the Beira box on Aqueduct's map equals coastal.json", t3.includes(km(Bm.aqueduct_1km.wet_land_km2)) && t3.includes(Bm.aqueduct_1km.depth_m.median.toFixed(2)), t3.slice(0, 300));
