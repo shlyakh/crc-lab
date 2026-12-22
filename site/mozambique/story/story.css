@@ -60,8 +60,8 @@ button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
 /* ---------- buttons: one filled, the others outlined ---------- */
-.start, .pager button, .btn, .reset { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--mute); border-radius: var(--radius); background: none; color: var(--ink); font-size: var(--f-l); text-decoration: none; cursor: pointer; }
-.pager button:hover, .btn:hover, .reset:hover { background: var(--hover); }
+.start, .pager button, .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--mute); border-radius: var(--radius); background: none; color: var(--ink); font-size: var(--f-l); text-decoration: none; cursor: pointer; }
+.pager button:hover, .btn:hover { background: var(--hover); }
 .start, .pager .primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .start:hover, .pager .primary:hover { background: var(--c3); }
 .start:focus-visible, .pager .primary:focus-visible { outline-color: var(--ink); }
@@ -128,7 +128,10 @@ body.crazy .cover-screen::before { background: linear-gradient(to right, rgb(0 0
 .stage-msg { position: absolute; top: var(--s4); right: var(--s4); margin: 0; max-width: var(--panel-w); background: var(--panel); padding: var(--s2) var(--s3); font-size: var(--f-m); z-index: 3; }
 .stage-msg:empty { display: none; }
 /* the reader moved the map: the way back to the step's view, beside the zoom buttons */
-.reset { position: absolute; z-index: 3; right: calc(var(--s4) + 44px); bottom: calc(var(--sheet, 0px) + var(--s4) + 24px); min-height: 32px; padding: 0 var(--s3); font-size: var(--f-m); background: var(--panel); box-shadow: var(--shadow); }
+/* Reset the map: the third button of the map's controls, under + and −, the same size; shown once the reader has moved the map */
+.maplibregl-ctrl-group .reset { display: grid; place-items: center; color: var(--ink); }
+.maplibregl-ctrl-group .reset[hidden] { display: none; }
+.maplibregl-ctrl-group .reset svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .maplibregl-ctrl-bottom-right { margin-bottom: var(--sheet, 0px); }
 .maplibregl-ctrl-group { background: var(--panel) !important; box-shadow: var(--shadow) !important; }
 body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
@@ -155,28 +158,25 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 [aria-current] .marks i.on, .now .marks i.on { background: var(--here); }
 .slides { display: none; }
 /* the slideshow (story.js sets .fold up to 1000px, and wherever the tabs do not fit): "4 of 10" and the chapter's name,
-   one mark per chapter; the arrows flip the chapters, a tap on the name opens the list of all */
+   one mark per chapter; the arrows flip the chapters, a tap on a chapter's mark opens it; the name is plain text */
 .chapters.fold .slides { flex: 1; min-width: 0; display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); height: 100%; }
 .chapters.fold .now { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); padding: 0 0 var(--s2); color: var(--ink); }
 .chapters.fold .line { display: flex; justify-content: center; align-items: baseline; gap: var(--s2); min-width: 0; }
 #menu-name { overflow: hidden; text-overflow: ellipsis; }
 #menu-count { color: var(--mute); font-size: var(--f-m); }
 /* chevrons: beside the name one that turns when the list is open, at the sides the two that flip the chapters */
-.chapters.fold .line::after, .chapters.fold .flip::before { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; }
-.chapters.fold .line::after { align-self: center; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
-.chapters.fold.open .line::after { transform: translateY(2px) rotate(225deg); }
+.chapters.fold .flip::before { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; }
+/* the strip under the name: one mark per chapter, each a button that opens its chapter; taller than it looks, to be hit */
+.now .marks button { flex: 1; display: flex; align-items: flex-end; height: 16px; margin-top: -12px; padding: 0; border: 0; background: none; cursor: pointer; }
+.now .marks button i { flex: 1; }
+.now .marks button:hover i:not(.on) { background: var(--on-deep-2); }
+.now .marks button:focus-visible { outline: 2px solid var(--here); outline-offset: 1px; }
 .chapters.fold .flip { display: grid; place-items: center; padding: 0; color: var(--ink); }
 .chapters.fold .flip::before { width: 10px; height: 10px; transform: translateX(-2px) rotate(-45deg); }
 .chapters.fold .flip.back::before { transform: translateX(2px) rotate(135deg); }
 .chapters.fold .flip:disabled { color: var(--line); cursor: default; }
-.chapters.fold .tabs .marks { flex: none; width: 88px; margin-left: auto; }
-.chapters.fold .tabs { position: absolute; left: 0; right: 0; top: 100%; height: auto; max-height: calc(100dvh - var(--bar)); overflow-y: auto; flex-direction: column; gap: 0; padding: 0 0 var(--s2); background: var(--deep); border-top: 1px solid var(--line);
-  visibility: hidden; opacity: 0; transform: translateY(calc(-1 * var(--s2))); transition: opacity .2s, transform .2s, visibility .2s; }
-.chapters.fold.open .tabs { visibility: visible; opacity: 1; transform: none; }
-.chapters.fold .tabs button { flex: none; flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s4); }
-.chapters.fold .tabs button:hover { background: var(--hover-deep); }
-@media (prefers-reduced-motion: reduce) { .chapters .tabs, .chapters .line::after { transition: none !important; } }
-.chapters.measure .tabs, .chapters.measure .line::after { transition: none !important; }
+/* in the slideshow the tabs are not shown at all: no list of chapters */
+.chapters.fold .tabs { display: none; }
 
 /* ---------- the map's key: an overlay at the upper right, on a plate of the panel's colour ---------- */
 .legend { position: absolute; right: var(--s4); top: var(--s4); z-index: 2; width: var(--key-w); background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
@@ -198,6 +198,7 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 /* ---------- the panel: one step at a time, Back and Next right under it ---------- */
 .panel { grid-area: 2 / 1; position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-start; gap: 0; min-height: 0; padding: var(--s4) 0 var(--s4) var(--s4); pointer-events: none; }
 .panel > * { pointer-events: auto; background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); }
+.handle { display: none; }
 .steps { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s2); outline: 0; }
 .item { display: flex; flex-direction: column; gap: var(--s3); padding-bottom: var(--s2); }
 .item:has(> .see:last-child) { padding-bottom: 0; }
@@ -321,7 +322,7 @@ body.capture .chapters { visibility: hidden; }
   body.crazy { --panel-w: 340px; --key-w: 220px; }
 }
 /* on a tablet the slideshow and its list are a column beside home */
-@media (max-width: 1000px) and (min-width: 761px) { .chapters.fold .slides { flex: 0 1 400px; } .chapters.fold .tabs { left: var(--bar); right: auto; width: 400px; } }
+@media (max-width: 1000px) and (min-width: 761px) { .chapters.fold .slides { flex: 0 1 400px; } }
 
 /* ---------- up to 760px: the map fills the width; the words are a sheet under it, up to about half the screen ---------- */
 @media (max-width: 760px) {
@@ -332,12 +333,23 @@ body.capture .chapters { visibility: hidden; }
   .viewer { grid-template-columns: minmax(0, 1fr); }
   .panel { grid-area: 2 / 1; align-self: end; max-height: 52vh; padding: 0; gap: 0; background: var(--panel); pointer-events: auto; box-shadow: var(--shadow); }
   .panel > * { border-radius: 0; box-shadow: none; }
+  /* the sheet is a drawer: a handle at its top pulls it up over most of the map; up, the key and the map's buttons step aside */
+  .panel > .handle { display: grid; place-items: center; flex: none; width: 100%; height: 24px; padding: 0; border: 0; background: var(--panel); cursor: grab; touch-action: none; }
+  .handle i { width: 40px; height: 4px; border-radius: 2px; background: var(--line); }
+  .handle:hover i { background: var(--mute); }
+  .panel > .handle + .steps { padding-top: var(--s1); }
+  .panel > .handle + .steps .item > .try { margin-top: calc(-1 * var(--s1)); }
+  body.drawer-up .panel { max-height: calc(100dvh - var(--bar) - var(--s4)); height: calc(100dvh - var(--bar) - var(--s4)); }
+  .panel.dragging { max-height: none; transition: none; }
+  :is(body.drawer-up .panel, .panel.dragging) > .steps { flex: 1 1 auto; }
+  body.drawer-up :is(.legend, .maplibregl-control-container) { visibility: hidden; }
+  /* up, the drawer starts with Try this: the chapter's name steps aside (the bar above already says it) */
+  body.drawer-up .item[data-chapter-name]::before { display: none; }
   .bars { --bars-h: 72px; }
   .pager { padding: var(--s1) var(--s4) max(var(--s2), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .legend { right: var(--s3); top: var(--s3); padding: var(--s1) var(--s2); font-size: var(--f-s); }
   .legend .title { font-size: var(--f-m); }
   .maplibregl-ctrl-bottom-right { right: auto !important; left: 0; }
-  .reset { right: auto; left: calc(var(--s3) + 44px); bottom: calc(var(--sheet, 0px) + var(--s3)); }
   .hbars button { grid-template-columns: 7.4em minmax(0, 1fr) 4.6em; }
 
   /* the cover's words: a strip of deep sea under the map, white, the disclaimer last */

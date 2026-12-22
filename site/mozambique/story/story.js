@@ -84,9 +84,13 @@
     // Try this goes to the top of the step; it shows with the part it came from
     const tip = item.querySelector(".try");
     const words = [...item.children].filter((el) => el !== h && el !== more && el !== tip && !el.matches("ul.key"));
-    // a step with no words of its own opens its fold at once
+    // a step with no words of its own shows the first part of its fold, and the rest under See more, as every other step
+    // does (Sandy Tayts, 22 Dec 2026); a fold of one part opens at once
     const parts = { 1: words, 2: more ? [more] : [] };
-    if (!words.length && more) { parts[1] = [more]; parts[2] = []; }
+    if (!words.length && more) {
+      const kids = [...more.children].filter((el) => el !== more.querySelector(".try"));
+      if (kids.length > 1) { parts[1] = [kids[0]]; parts[2] = kids.slice(1); } else { parts[1] = [more]; parts[2] = []; }
+    }
     const tipLevel = tip ? (parts[2].some((x) => x.contains(tip)) ? 2 : 1) : 0;
     if (tip) item.prepend(tip);
     const btn = document.createElement("button");
@@ -427,6 +431,8 @@
       attributionControl: { compact: true, customAttribution: `Flood depth: JRC / Copernicus EMS global river flood maps ${M.versions.jrc_maps} · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union)${C ? ` · Sea flood: ${C.sources.filter((x) => x.provider && /aqueduct|deltares/.test(x.id)).map((x) => esc(x.provider)).join(", ")}` : ""}` } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    // Reset the map is the third button of the map's own controls, under + and − (Sandy Tayts, 22 Dec 2026)
+    document.querySelector(".maplibregl-ctrl-bottom-right .maplibregl-ctrl-group")?.append($("reset"));
     const ok = await new Promise((res) => { map.on("load", () => res(true)); map.on("error", () => {}); setTimeout(() => res(map.loaded()), 15000); });
     if (!ok) return false;
     document.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
@@ -605,76 +611,82 @@
     "decade-joins": () => ["decade-joins"],
   };
   // the key's head: what the map shows (its title) and when and where; it is also the title of the report's figure
+  // the key is short and says each thing once (Sandy Tayts, 22 Dec 2026): what is drawn, and when; the place only where
+  // the map is not the whole country; resolution, "screening" and the scenario are said in the step's words instead
   const once = () => `once in ${state.rp} years`;
+  const at = () => (state.place === "country" ? "" : where());
   const HEAD = {
-    project: () => ["Mozambique", `${L.views.chokwe.title} circled`],
-    "project-extent": () => ["Model flood extent", once(), where()],
-    places: () => ["People and flooded land", once(), where()],
-    observed: () => ["Observed water", E26 ? day(E26.date) : "[P]", where()],
-    population: () => ["People per km²", where(), "about 1 km"],
-    depth: () => ["Flood depth", once(), where()],
-    people: () => ["People and flooded land", once(), where()],
+    project: () => ["Mozambique"],
+    "project-extent": () => ["Model flood extent", once()],
+    places: () => ["People and flooded land", once(), at()],
+    observed: () => ["Observed water", E26 ? day(E26.date) : "[P]", at()],
+    population: () => ["People per km²"],
+    depth: () => ["Flood depth", once(), at()],
+    people: () => ["People and flooded land", once()],
     provinces: () => ["People on flooded land by province", `once in ${PV.period} years`],
-    hotspot: () => [where(), "people and depth", "90 m inside, about 1 km outside"],
-    crop: () => ["Cropland on flooded land", `once in ${CROP.period} years`, where()],
-    screen: () => ["Rice screen", `once in ${CROP.period} years`, where()],
-    "screen-chokwe": () => ["Rice screen", where(), "90 m"],
-    "screen-observed": () => ["Rice screen and observed water", where()],
-    satellite: () => [`Model once in ${SAT.period} years against ${day(SAT.acquired)}`, where()],
-    sea: () => ["Sea flood depth", "screening", `once in ${K.rp} years`, where(), "about 1 km"],
-    "sea-river": () => ["Where the sea floods and where rivers flood", "screening", `once in ${K.sr.rp} years`, where()],
-    "sea-beira": () => [`Sea flood depth, ${K.beira.a_title}`, "screening", `once in ${K.beira.rp} years`, where()],
-    "sea-beira-deltares": () => [`Sea flood depth, ${K.beira.d90_title}`, "screening", `once in ${K.beira.rp} years`, where()],
-    "future-rain-shift": () => [`How often today's 1 in ${FV.rp} wettest day returns`, `${FV.rain.last}`, FV.scenario],
-    "future-sea": () => ["Coastal flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.sea.last}`, FV.scenario, where()],
-    "future-rain": () => ["Change in the wettest day", `once in ${FV.rp} years`, `${FV.rain.last} against ${FV.rain.first}`, FV.scenario],
-    "future-flood-last": () => ["River flood depth, future climate", `once in ${FV.rp} years`, `climate of ${FV.chokwe.last}`, FV.scenario, where()],
-    "future-loss": () => ["Rise of the average year's loss", "placeholder book", `${FV.loss.y1} against ${FV.loss.y0}`, FV.scenario],
-    "decade-depth": () => ["River flood depth, future climate", `once in ${state.frp} years`, `climate of ${D.periods[state.fk].label}`, FV.scenario],
-    "decade-joins": () => [`Where ${D.footprint_m} m of water spreads`, `once in ${state.frp} years`, state.fk ? `${D.periods[0].label} to ${D.periods[state.fk].label}` : `climate of ${D.periods[0].label}`, FV.scenario],
+    hotspot: () => ["People and flood depth"],
+    crop: () => ["Cropland on flooded land", `once in ${CROP.period} years`],
+    screen: () => ["Rice screen", `once in ${CROP.period} years`],
+    "screen-chokwe": () => ["Rice screen", at()],
+    "screen-observed": () => ["Rice screen and observed water", at()],
+    satellite: () => ["Map and satellite", `map once in ${SAT.period} years`, `satellite ${day(SAT.acquired)}`],
+    sea: () => ["Sea flood depth", `once in ${K.rp} years`],
+    "sea-river": () => ["Sea and river floods", `once in ${K.sr.rp} years`, at()],
+    "sea-beira": () => [`Sea flood depth, ${K.beira.a_title.split(",")[0]}`, `once in ${K.beira.rp} years`, at()],
+    "sea-beira-deltares": () => [`Sea flood depth, ${K.beira.d90_title.split(",")[0]}`, `once in ${K.beira.rp} years`, at()],
+    "future-rain-shift": () => [`How often today's 1 in ${FV.rp} wettest day comes`, `${FV.rain.last}`],
+    "future-sea": () => ["Coastal flood depth", `once in ${FV.rp} years`, `climate of ${FV.sea.last}`, at()],
+    "future-rain": () => ["Change in the wettest day", `once in ${FV.rp} years`, `${FV.rain.last} against ${FV.rain.first}`],
+    "future-flood-last": () => ["River flood depth", `once in ${FV.rp} years`, `climate of ${FV.chokwe.last}`, at()],
+    "future-loss": () => ["Rise of the average year's loss", "placeholder book", `${FV.loss.y1} against ${FV.loss.y0}`],
+    "decade-depth": () => ["River flood depth", `once in ${state.frp} years`, `climate of ${D.periods[state.fk].label}`],
+    "decade-joins": () => [`Where ${D.footprint_m} m of water spreads`, `once in ${state.frp} years`],
   };
   // the key's rows, from the same legends (and the same tokens) the images and layers are drawn in; the data first, as
   // the cover's key shows only the first row
   const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
   const row = (swatch, label) => `<li>${swatch}<span>${label}</span></li>`;
   const ramp = (tokens, from, to, name = "") => `<li class="ramp">${name ? `<span>${esc(name)}</span>` : ""}<span class="swatches">${tokens.map((t) => sw(t)).join("")}</span><span class="ends"><span>${from}</span><span>${to}</span></span></li>`;
+  const SAT_SHORT = { hit: "Map flooded, satellite flooded", miss: "Map dry, satellite flooded", false_alarm: "Map flooded, satellite dry" };
   const rampOf = (classes, name) => ramp(classes.map((c) => c.token), esc(classes[0].label), esc(classes[classes.length - 1].label), name);
-  const FLOOD = () => row(sw("--c0", "faint"), `Land the flood reaches, ${esc(once())}`);
-  const RIVERS = () => row(sw("--c2", "river"), "Land the rivers flood");
+  const FLOOD = () => row(sw("--c0", "faint"), "Land the flood reaches");
+  const RIVERS = () => row(sw("--c2", "river"), "River flood");
   const WATER = () => row(sw("--sea"), "Permanent water");
   const RING = (label) => row(`<span class="sw ring"></span>`, esc(label));
   const BOX = (label) => row(`<span class="sw box"></span>`, esc(label));
-  const OBS = () => row(sw("--obs", "obs"), `Water seen by the satellite${E26 ? `, ${esc(day(E26.date))}` : ""}`);
-  const EDGE = () => row(`<span class="sw edge"></span>`, "Edge of the satellite image");
-  const P_SEA = `<span class="p" title="Placeholder: these depth classes are this study's choice, not from a source">[P]</span>`;
-  const seaRamp = (k, name = "Sea flood depth") => { const cls = C.legend.classes.slice(0, k), n = C.depth_classes.labels.length;
-    return ramp(cls.map((c) => c.token), esc(k === n ? C.depth_classes.labels[0] : cls[0].label), `${esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label)}${P_SEA}`, name); };
+  const OBS = () => row(sw("--obs", "obs"), `Satellite water${E26 ? `, ${esc(day(E26.date))}` : ""}`);
+  const EDGE = () => row(`<span class="sw edge"></span>`, "Image edge");
+  const SHARE = "Share under deep water";
+  // the placeholder mark [P] of the depth classes is in the step's words (See more), not in the key
+  const seaRamp = (k, name = "") => { const cls = C.legend.classes.slice(0, k), n = C.depth_classes.labels.length;
+    return ramp(cls.map((c) => c.token), esc(k === n ? C.depth_classes.labels[0] : cls[0].label), esc(k === n ? C.depth_classes.labels[n - 1] : cls[k - 1].label), name); };
   const ROWS = {
-    project: () => RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
-    "project-extent": () => FLOOD() + RING(`${S.hotspots.chokwe.name}: the area of the detailed model`),
-    places: () => rampOf(S.population.legend.classes, "People per km², in squares of about 1 km") + FLOOD() + RING("The three places"),
+    project: () => RING("Area of the detailed model"),
+    "project-extent": () => FLOOD() + RING("Area of the detailed model"),
+    places: () => rampOf(S.population.legend.classes, "People per km²") + FLOOD() + RING("The three places"),
     observed: () => OBS() + EDGE(),
-    population: () => rampOf(S.population.legend.classes, S.population.legend.title),
-    depth: () => rampOf(layerOf("depth", "country").legend.classes, "Model flood depth") + WATER(),
-    people: () => rampOf(S.population.legend.classes, "People per km², in squares of about 1 km") + FLOOD(),
-    provinces: () => ramp(PV.tokens, esc(PV.labels[0]), esc(PV.labels[PV.labels.length - 1]), "People on flooded land in each province"),
-    hotspot: () => rampOf(S.hotspots.legend.people, "People per km² on flooded land") + rampOf(S.hotspots.legend.depth, "Flood depth where few people live") + WATER(),
-    crop: () => row(sw(CROP.colour, "square"), "Cropland on flooded land, per square; larger is more") + FLOOD(),
-    screen: () => rampOf(layer("rice-screen-country").legend.classes, layer("rice-screen-country").legend.title) + FLOOD(),
-    "screen-chokwe": () => rampOf(layer("rice-screen-chokwe").legend.classes, "Cropland under deep water (the screen)") + BOX(`The ${L.views.chokwe.title} box`),
-    "screen-observed": () => rampOf(layer("rice-screen-chokwe").legend.classes, "Cropland under deep water (the screen)") + OBS() + EDGE(),
-    satellite: () => SAT.image.legend.map((x) => row(sw(x.token), esc(x.label))).join("") + WATER(),
+    population: () => rampOf(S.population.legend.classes, ""),
+    depth: () => rampOf(layerOf("depth", "country").legend.classes, "") + WATER(),
+    people: () => rampOf(S.population.legend.classes, "People per km²") + FLOOD(),
+    provinces: () => ramp(PV.tokens, esc(PV.labels[0]), esc(PV.labels[PV.labels.length - 1])),
+    hotspot: () => rampOf(S.hotspots.legend.people, "People per km²") + rampOf(S.hotspots.legend.depth, "Depth where few people live") + WATER(),
+    crop: () => row(sw(CROP.colour, "square"), "Larger square, more cropland") + FLOOD(),
+    screen: () => rampOf(layer("rice-screen-country").legend.classes, "Cropland under deep water") + FLOOD(),
+    "screen-chokwe": () => rampOf(layer("rice-screen-chokwe").legend.classes, SHARE) + BOX("The box"),
+    "screen-observed": () => rampOf(layer("rice-screen-chokwe").legend.classes, SHARE) + OBS() + EDGE(),
+    // the key's words are short: map, then satellite (Sandy Tayts, 22 Dec 2026); the long labels stay in meta.json
+    satellite: () => SAT.image.legend.map((x) => row(sw(x.token), esc(SAT_SHORT[x.id] || x.label))).join("") + WATER(),
     sea: () => seaRamp(C.depth_classes.labels.length),
-    "sea-river": () => seaRamp(C.depth_classes.labels.length, "Land the sea floods, by depth") + RIVERS(),
-    "sea-beira": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
-    "sea-beira-deltares": () => seaRamp(C.legend.classes.length) + BOX("The Beira box"),
-    "future-rain-shift": () => ramp(F.rain.shift.classes.map((c) => c.token), "more often", "as today or rarer", `Years between such days; ${F.rain.shift.reference}`),
-    "future-sea": () => ramp(F.sea.classes.map((c) => c.token), esc(F.sea.classes[0].label), `${esc(F.sea.classes[F.sea.classes.length - 1].label)}${P_SEA}`, `Coastal flood depth in each cell of about ${FV.sea.km2} km²`),
-    "future-rain": () => ramp(F.rain.classes.map((c) => c.token), esc(F.rain.classes[0].label), esc(F.rain.classes[F.rain.classes.length - 1].label), `Rain on the wettest day; ${F.rain.reference}`),
-    "future-flood-last": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
-    "decade-depth": () => rampOf(F.chokwe.classes, `Flood depth in each cell of about ${FV.chokwe.km2} km²`),
-    "decade-joins": () => row(sw("--c1"), `${D.footprint_m} m or deeper in ${esc(D.periods[0].label)}`) + ramp(JOIN, `by ${esc(D.periods[Math.min(2, D.periods.length - 1)].label)}`, `by ${esc(D.periods[D.periods.length - 1].label)}`, `Reaches ${D.footprint_m} m later`),
-    "future-loss": () => ramp(F.loss.classes.map((c) => c.token), esc(F.loss.classes[0].label), `${esc(F.loss.classes[F.loss.classes.length - 1].label)}${P_SEA.replace("these depth classes are", "these classes are")}`, "Rise in points of insured value, by province"),
+    "sea-river": () => seaRamp(C.depth_classes.labels.length, "Sea flood") + RIVERS(),
+    "sea-beira": () => seaRamp(C.legend.classes.length) + BOX("The box"),
+    "sea-beira-deltares": () => seaRamp(C.legend.classes.length) + BOX("The box"),
+    "future-rain-shift": () => ramp(F.rain.shift.classes.map((c) => c.token), "more often", "as today or rarer"),
+    "future-sea": () => ramp(F.sea.classes.map((c) => c.token), esc(F.sea.classes[0].label), esc(F.sea.classes[F.sea.classes.length - 1].label)),
+    "future-rain": () => ramp(F.rain.classes.map((c) => c.token), esc(F.rain.classes[0].label), esc(F.rain.classes[F.rain.classes.length - 1].label)),
+    "future-flood-last": () => rampOf(F.chokwe.classes, ""),
+    "decade-depth": () => rampOf(F.chokwe.classes, ""),
+    "decade-joins": () => row(sw("--c1"), `In ${esc(D.periods[0].label)}`) + ramp(JOIN, `by ${esc(D.periods[Math.min(2, D.periods.length - 1)].label)}`, `by ${esc(D.periods[D.periods.length - 1].label)}`, "Later"),
+    "future-loss": () => ramp(F.loss.classes.map((c) => c.token), esc(F.loss.classes[0].label), esc(F.loss.classes[F.loss.classes.length - 1].label), "Points of insured value"),
   };
   // the cover is alive: it shows the country maps of the story in turn, each melting slowly into the next; those of
   // Chókwè alone wait for their step
@@ -691,7 +703,7 @@
   function paint() {
     const cover = !started();
     const kind = cover ? COVER[coverAt] : SHOW[state.layer] ? state.layer : "depth";
-    const [title, ...sub] = HEAD[kind]();
+    const [title, ...rest] = HEAD[kind](), sub = rest.filter(Boolean);
     showKey(`<div class="key-head" id="stage-chip"><p class="title">${esc(title)}</p>${sub.length ? `<p class="sub"><span class="sep"> · </span>${esc(sub.join(" · "))}</p>` : ""}</div><ul>${ROWS[kind]()}</ul>`, cover && document.body.dataset.map && !reduced.matches);
     state.visible = SHOW[kind]();
     if (!map || !map.getSource("rings")) return;
@@ -743,20 +755,17 @@
   // each step carries its chapter's name above its headline (story.css, .item::before), so the panel says where the reader is
   for (const ch of CHAPTERS.slice(1)) for (const x of ch.querySelectorAll(".item")) x.dataset.chapterName = tabName(ch);
   $("tabs").innerHTML = TABS.map((ch, k) => `<button type="button" data-i="${k + 1}"><span class="name">${esc(tabName(ch))}</span><span class="marks" aria-hidden="true">${"<i></i>".repeat(itemsOf(ch).length)}</span></button>`).join("");
-  $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { openMenu(false); go(Number(b.dataset.i)); } };
-  for (const [id, by] of [["chapter-prev", -1], ["chapter-next", 1]]) $(id).onclick = () => { openMenu(false); go(Math.max(1, state.chapter + by)); };
-  const openMenu = (on) => { $("chapters").classList.toggle("open", on); $("menu").setAttribute("aria-expanded", String(on)); };
-  $("menu").onclick = () => openMenu($("menu").getAttribute("aria-expanded") !== "true");
-  addEventListener("pointerdown", (e) => { if (!e.target.closest?.("#chapters")) openMenu(false); });
+  $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(Number(b.dataset.i)); };
+  // the slideshow: the arrows flip the chapters, and a tap on a chapter's mark in the strip opens it; there is no list
+  // of chapters (Sandy Tayts, 22 Dec 2026)
+  for (const [id, by] of [["chapter-prev", -1], ["chapter-next", 1]]) $(id).onclick = () => go(Math.max(1, state.chapter + by));
+  $("menu-marks").onclick = (e) => { const b = e.target.closest("button"); if (b) go(Number(b.dataset.i)); };
   // tabs where all of them fit on one line, above 1000px; the slideshow otherwise
   const WIDE = matchMedia("(min-width: 1001px)");
-  // the measure is taken with the transitions off: the list must not fade in and out while the window is resized
   function fold() {
-    const nav = $("chapters"); nav.classList.add("measure"); nav.classList.remove("fold");
+    const nav = $("chapters"); nav.classList.remove("fold");
     const fits = WIDE.matches && $("tabs").scrollWidth <= $("tabs").clientWidth + 1;
     nav.classList.toggle("fold", !fits);
-    void nav.offsetWidth; nav.classList.remove("measure");
-    if (fits) openMenu(false);
   }
   // on phones the panel is a sheet as tall as its words, up to half the screen; the key and the map stay above it
   const fitSheet = () => { for (const [name, id] of [["--sheet", "panel"], ["--cover-strip", "hero-text"]]) document.body.style.setProperty(name, `${narrow() && started() || id === "hero-text" && narrow() ? $(id).offsetHeight : 0}px`); };
@@ -772,8 +781,26 @@
     $("steps").scrollTop = 0;
   }
   // pick(item): the step shown, and the map it sets
+  // on a phone the sheet is a drawer: its handle pulls it up over most of the map, or a tap does; up, the map's key and
+  // its buttons step aside; a new step lowers it again (Sandy Tayts, 22 Dec 2026)
+  const drawer = (on) => {
+    document.body.classList.toggle("drawer-up", on); $("handle").setAttribute("aria-expanded", String(on));
+    $("panel").style.removeProperty("height"); $("panel").classList.remove("dragging"); fitSheet();
+    // up, the whole step is open and reads from the top: Try this first
+    if (on) { if (state.item) open(state.item, true); $("steps").scrollTop = 0; }
+  };
+  {
+    let y0 = null, h0 = 0, dy = 0;
+    $("handle").addEventListener("pointerdown", (e) => { if (!narrow()) return; y0 = e.clientY; h0 = $("panel").offsetHeight; dy = 0; $("handle").setPointerCapture(e.pointerId); $("panel").classList.add("dragging"); });
+    $("handle").addEventListener("pointermove", (e) => { if (y0 == null) return; dy = e.clientY - y0; $("panel").style.height = `${Math.max(80, Math.min(innerHeight - $("chapters").offsetHeight - 16, h0 - dy))}px`; });
+    const end = () => { if (y0 == null) return; y0 = null; const up = document.body.classList.contains("drawer-up"); drawer(Math.abs(dy) < 8 ? !up : dy < 0); };
+    $("handle").addEventListener("pointerup", end); $("handle").addEventListener("pointercancel", end);
+    $("handle").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawer(!document.body.classList.contains("drawer-up")); } });
+    NARROW.addEventListener("change", () => drawer(false));
+  }
   function pick(item, o = {}) {
     if (!item) return;
+    drawer(false);
     const moved = item.dataset.place !== state.place || o.chapter;
     if (state.chapter >= 1) show(item);
     state.item = item;
@@ -795,14 +822,13 @@
     document.body.classList.toggle("started", on);
     $("viewer").inert = !on;
     $("legend").setAttribute("aria-live", on ? "polite" : "off");
-    openMenu(false);
     CHAPTERS.forEach((ch, k) => { ch.hidden = k > 0 && k !== i; });
     const ch = CHAPTERS[i];
     for (const item of itemsOf(ch)) open(item, false);
     for (const b of $("tabs").children) if (Number(b.dataset.i) === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     if (on) {
       $("menu-name").textContent = tabName(ch); $("menu-count").textContent = `${i} of ${TABS.length}`;
-      $("menu-marks").innerHTML = TABS.map((_, j) => `<i${j < i ? ' class="on"' : ""}></i>`).join("");
+      $("menu-marks").innerHTML = TABS.map((c, j) => `<button type="button" data-i="${j + 1}" aria-label="${esc(tabName(c))}"${j + 1 === i ? ' aria-current="step"' : ""}><i${j < i ? ' class="on"' : ""}></i></button>`).join("");
       $("chapter-prev").disabled = i === 1; $("chapter-next").disabled = i === CHAPTERS.length - 1;
     } else state.rp = RP.default;
     document.body.dataset.chapter = ch.dataset.chapter;
@@ -824,11 +850,9 @@
   $("home").onclick = () => go(0);
   $("prev").onclick = () => step(-1);
   $("next").onclick = () => step(1);
-  // the thin arrows at the sides of the map do the same and, unlike the pager under the words, never change place
   addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;
-    if (e.key === "Escape" && $("menu").getAttribute("aria-expanded") === "true") { openMenu(false); $("menu").focus(); return; }
     if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(state.chapter + 1); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(state.chapter - 1); }
     else if (started() && (e.key === "ArrowDown" || e.key === "ArrowUp")) {

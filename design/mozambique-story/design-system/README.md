@@ -40,11 +40,13 @@ People who work on climate risk and sustainability at the World Bank, the World 
 ## The map
 
 - The map fills the screen and the whole country fits with space round it. The panel and the key lie on it.
-- Each step flies to its own place and shows only the layers that step talks about. The reader can zoom and drag the map (the owner's choice; this differs from the first version of this design, where the map could not be moved); once it is moved, "Reset the map" appears beside the zoom buttons and returns to the step's view. The map does not rotate. The farthest it zooms out is the whole of Mozambique beside the panel (Sandy Tayts, 22 Dec 2026).
+- Each step flies to its own place and shows only the layers that step talks about. The reader can zoom and drag the map (the owner's choice; this differs from the first version of this design, where the map could not be moved); once it is moved, "Reset the map" appears as a third button under + and −, the same size, and returns to the step's view (Sandy Tayts, 22 Dec 2026). The map does not rotate. The farthest it zooms out is the whole of Mozambique beside the panel (Sandy Tayts, 22 Dec 2026).
 - When the page opens, See the maps has no focus ring: the keyboard lands on it only when the reader returns to the cover.
 - The sea's flood at the whole-country view is drawn as dots, one per wet square of about 1 km, larger than the square so the coast can be seen; from zoom 8 the squares themselves.
 - A layer fades in 0.4 s and a flight takes 1.4 s. With reduced motion the map jumps. Nothing flashes.
 - The key lies on the map at the upper right, on a plate of the panel's colour with a thin `line` border (so it reads whatever map lies under it), always in the same place, on every screen and every step. It is an overlay: it takes no room in the layout, and the map never moves or shrinks for it.
+- The key is short and says each thing once (Sandy Tayts, 22 Dec 2026): a title (what is drawn), one line of when (the return period, the climate) and, only where the map is not the whole country, where; then the rows. A row never repeats the title. Resolution, "screening", the scenario and the placeholder mark [P] are said in the step's words or under See more, not in the key. Rows are a few words: "Map flooded, satellite dry", not a sentence.
+- Raised on a phone, the drawer opens the whole step and starts with Try this; the chapter's name above the heading steps aside, as the bar says it. Each Try this names what to do and what the reader will see.
 - Names are few and small: main towns, long rivers, the neighbours and the ocean. Where the story frames a place, only that place is named.
 - People are a map of 1 km squares, not circles.
 
@@ -52,7 +54,7 @@ People who work on climate risk and sustainability at the World Bank, the World 
 
 - One step at a time lies in the panel: one item of a chapter in `story-text.html`. Order: Try this, the heading, the words or the chart, then one See more.
 - Try this shows with the part of the step it was written in: at once when it belongs to the words, after See more when it belongs to what is folded.
-- A step with no words of its own beside its fold opens the fold at once on a wider screen.
+- A step with no words of its own beside its fold shows the fold's first paragraph and puts the rest under See more, as every other step does; a fold of one paragraph opens at once (Sandy Tayts, 22 Dec 2026).
 - A step has one control for what is folded: one link under the words that says what it will do. No plus or minus, and the folds have no headers of their own.
 - On a wider screen the words are open; the link reads See more and opens what is secondary, then reads See less.
 - On a phone (up to 760 px) a step shows its heading alone, so the map keeps the room. The link reads See more (the words, with Try this above them), then See even more (what is secondary), then See less, which folds the step back to its heading.
@@ -64,7 +66,7 @@ People who work on climate risk and sustainability at the World Bank, the World 
 ## Moving through the story
 
 - Home, the first button of the bar, returns to the cover from any chapter on every screen.
-- Above 1000 px the chapters are tabs, where all ten fit on one line; where they do not, and up to 1000 px, they are a small slideshow: "4 of 10", the name, arrows, and a list of all chapters under the name. Nothing slides sideways.
+- Above 1000 px the chapters are tabs, where all ten fit on one line; where they do not, and up to 1000 px, they are a small slideshow: "4 of 10", the name, arrows, and a strip with one mark per chapter. The arrows flip the chapters, and a tap on a chapter's mark opens that chapter; the name is plain text and there is no list of chapters (Sandy Tayts, 22 Dec 2026). Nothing slides sideways.
 - Back and Next move through the steps and never change place; Next on the last step of a chapter opens the next chapter, and the last step of the story offers Start again.
 - Back and Next carry a chevron inside the button (‹ Back, Next ›); Start again on the last step has none. The two arrows at the sides of the map (21 Dec 2026) were removed on 22 Dec 2026 (Sandy Tayts): the chevrons in the buttons take their place.
 - Keys: ← and → (and Page Up, Page Down) move a chapter, ↑ and ↓ a step. A sideways swipe on the panel moves a chapter. Each chapter has an address (`#coast`); no address is the cover.
@@ -73,7 +75,7 @@ People who work on climate risk and sustainability at the World Bank, the World 
 
 - Above 1000 px: tabs, the panel at the side, the key at the upper right.
 - 761 to 1000 px: the slideshow, a narrower panel. Where the shared header does not fit on one line (up to 1240 px) it shows only the current project, as on a phone; up to 1000 px the project's pages move to a second row.
-- Up to 760 px: the map on top with the key at its upper right, and the words in a sheet under it, up to about half the screen. While the reader is in the story the site's header steps aside; Home leads back to the cover, where it is.
+- Up to 760 px: the map on top with the key at its upper right, and the words in a sheet under it, up to about half the screen. The sheet is a drawer: a handle at its top pulls it up over most of the map (a tap does the same); while it is up the key and the map's buttons are hidden; the next step lowers it (Sandy Tayts, 22 Dec 2026). While the reader is in the story the site's header steps aside; Home leads back to the cover, where it is.
 
 ## Words
 
@@ -84,4 +86,4 @@ People who work on climate risk and sustainability at the World Bank, the World 
 
 ## Icons
 
-There are two: a house for home and a chevron for the previous and next chapter and the list. Both are lines 1.75 px thick with round ends, 24 px, in the colour of the text beside them. Other buttons carry words; See more has no plus or minus. The map's zoom buttons (MapLibre's own) carry a plus and a minus. There is no logo; the project name is set in plain type.
+There are two: a house for home and a chevron for the previous and next chapter. Reset the map is a third icon: four corners round a dot, in the map's own button group. Both are lines 1.75 px thick with round ends, 24 px, in the colour of the text beside them. Other buttons carry words; See more has no plus or minus. The map's zoom buttons (MapLibre's own) carry a plus and a minus. There is no logo; the project name is set in plain type.

@@ -242,7 +242,9 @@ check("no arrows at the sides of the map; Back carries a chevron", (await ev("do
   const WL = COASTAL.water_level_check;
   check("coast 4: the water-level note, with the two marks stated as levels", t4.includes(WL.note) && t4.includes(`${WL.idai_marks_m_amsl.estuary.toFixed(1)} m`) && t4.includes(`${WL.idai_marks_m_amsl.open_coast.toFixed(1)} m`) && t4.includes("levels"));
   check("coast 5: every limit from coastal.json", JSON.stringify(await J("[...document.querySelectorAll('#coast-limits li')].map((l) => l.textContent)")) === JSON.stringify(COASTAL.limits));
-  check("coast: the depth classes are marked as placeholders, in the words' keys and on the map's key", (await ev("document.querySelectorAll('#coast1-key .p, #coast4-key .p').length")) >= 2 && (await ev("document.querySelectorAll('#legend .p').length")) >= 1);
+  // since 22 Dec 2026 the map's key is short and carries no [P]; the mark is in the step's words (Sandy Tayts)
+  check("coast: the depth classes are marked as placeholders, in the words' keys and in the words, not on the map's key", (await ev("document.querySelectorAll('#coast1-key .p, #coast4-key .p').length")) >= 2
+    && (await ev("document.getElementById('coast-1').textContent.includes('[P]')")) && (await ev("document.querySelectorAll('#legend .p').length")) === 0);
   const tokenColours = (theme) => J(`${JSON.stringify(COASTAL.legend.classes.map((c) => c.token))}.map((t) => { const e = document.createElement('i'); e.style.background = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })`);
   const tokens = await tokenColours();
   const sws = await J("[...document.querySelectorAll('#coast4-key .sw')].map((e) => getComputedStyle(e).backgroundColor)");
@@ -320,11 +322,11 @@ for (const [w, h] of [[820, 1180], [390, 844], [320, 780]]) {
   check(`at ${w} px the map switch is on the screen`, await ev("(() => { const r = document.querySelector('.themes').getBoundingClientRect(); return r.right <= innerWidth && r.width > 0; })()"));
   if (w === 820 || w === 390) await shot(`story-cover-${w}`);
   await ev("document.getElementById('start').click()"); await settle();
-  check(`at ${w} px the chapters are a slideshow: "1 of 10", the name, arrows; the list opens from the name`, (await ev("document.getElementById('chapters').classList.contains('fold')"))
-    && (await ev("document.getElementById('menu-count').textContent")) === `1 of ${CH.length - 1}` && (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "hidden"
-    && (await ev("(() => { document.getElementById('menu').click(); return true; })()")) && (await sleep(400), (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "visible"));
-  await ev("document.querySelector('#tabs button[data-i=\"3\"]').click()"); await settle();
-  check(`at ${w} px a chapter of the list opens and the list closes`, (await chapter()) === CH[3].id && (await ev("getComputedStyle(document.getElementById('tabs')).visibility")) === "hidden");
+  check(`at ${w} px the chapters are a slideshow: "1 of 10", the name as plain text, arrows, one mark per chapter; no list of chapters`, (await ev("document.getElementById('chapters').classList.contains('fold')"))
+    && (await ev("document.getElementById('menu-count').textContent")) === `1 of ${CH.length - 1}` && (await ev("getComputedStyle(document.getElementById('tabs')).display")) === "none"
+    && (await ev("document.getElementById('menu').tagName")) === "DIV" && (await ev("document.querySelectorAll('#menu-marks button').length")) === CH.length - 1);
+  await ev("document.querySelector('#menu-marks button[data-i=\"3\"]').click()"); await settle();
+  check(`at ${w} px a chapter's mark in the strip opens it`, (await chapter()) === CH[3].id && (await ev("document.getElementById('menu-count').textContent")) === `3 of ${CH.length - 1}`);
   if (w === 820) { await shot("story-flood-820"); await story(`go(${COAST_I})`); await settle(); await shot("story-coast-820"); }
   if (w <= 390) {
     const tall = [];
