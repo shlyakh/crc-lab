@@ -763,6 +763,7 @@
     const g = ITEMS.indexOf(item);
     for (const [j, m] of [...$("tabs").querySelectorAll("i")].entries()) m.classList.toggle("on", j <= g);
     $("next").textContent = g === ITEMS.length - 1 ? "Start again" : "Next";
+    $("next").classList.toggle("again", g === ITEMS.length - 1);
     $("steps").scrollTop = 0;
   }
   // pick(item): the step shown, and the map it sets
@@ -818,8 +819,6 @@
   $("prev").onclick = () => step(-1);
   $("next").onclick = () => step(1);
   // the thin arrows at the sides of the map do the same and, unlike the pager under the words, never change place
-  $("turn-prev").onclick = () => step(-1);
-  $("turn-next").onclick = () => step(1);
   addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;

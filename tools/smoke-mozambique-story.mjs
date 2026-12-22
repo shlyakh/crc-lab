@@ -208,14 +208,10 @@ for (let c = 1; c < CH.length; c++) {
     if (it.id === "beat-7" && META.satellite) check("the check states the M3 score from meta.json", (await ev("document.getElementById('sat-text').textContent")).includes(META.satellite.scores.csi.toFixed(2)));
   }
 }
-{ // the thin arrows at the sides of the map: the same steps as Back and Next, and they keep their place
-  const at = () => J("(() => { const r = (i) => { const b = document.getElementById(i).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }; return { id: [...document.querySelectorAll('.steps .is-active')].find((x) => x.offsetParent).id, prev: r('turn-prev'), next: r('turn-next') }; })()");
-  const a = await at(); await ev("void document.getElementById('turn-prev').click()"); await settle();
-  const b = await at(); await ev("void document.getElementById('turn-next').click()"); await settle();
-  const c = await at();
-  check("the arrows at the sides of the map step back and on, and stay where they are", a.id === c.id && b.id !== a.id && String(a.prev) === String(b.prev) && String(a.next) === String(b.next), { a, b, c });
-}
-check("the last step offers to start again", (await ev("document.getElementById('next').textContent")) === "Start again");
+check("the last step offers to start again, with no chevron", (await ev("document.getElementById('next').textContent")) === "Start again"
+  && (await ev("getComputedStyle(document.getElementById('next'), '::after').content")) === "none");
+check("no arrows at the sides of the map; Back carries a chevron", (await ev("document.querySelectorAll('.turn').length")) === 0
+  && (await ev("getComputedStyle(document.getElementById('prev'), '::before').content")) === '""');
 // 4b. the chapter "The coast": every figure equals coastal.json; the images load; the key's colours are the tokens
 {
   const COASTAL = JSON.parse(readFileSync(here("site/mozambique/coastal/coastal.json")));
@@ -437,7 +433,7 @@ await open(`${URL}#future`);
   await ev("(() => { const i = document.querySelector('#decades-1 .fpick input'); i.value = '3'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()"); await sleep(600);
   const s2 = await st(), read = await ev("document.querySelector('#decades-1 [data-fread]').textContent");
   check("By decade: a return period and a climate picked in the step set the map, its key and the figure read out", s2.rp === 20 && s2.k === 3 && s2.title.includes("once in 20 years") && s2.title.includes(D.periods[3].label) && read.includes(int(r20.km2_deep[3])) && read.includes(int(r20.km2_deep[0])), { s2, read });
-  await ev("void document.getElementById('turn-next').click()"); await settle();
+  await ev("void document.getElementById('next').click()"); await settle();
   const s3 = await st(), read3 = await ev("document.querySelector('#decades-2 [data-fread]').textContent");
   check("By decade: the second step keeps the return period, opens on the last climate and counts the cells that joined", s3.rp === 20 && s3.k === n && String(s3.vis) === "decade-joins" && read3.includes(int(r20.joined_by_period[n])) && read3.includes(int(r20.cells_deep[0])), { s3, read3 });
   check("By decade: its heading names the return period that is as large in the last climate", r100.same_size_in_the_last == null || (await text("decades-2")).includes(`once in ${r100.same_size_in_the_last} years`.replace("once", "Once")) || (await ev("document.querySelector('#decades-2 h2').textContent.toLowerCase()")).includes(`once in ${r100.same_size_in_the_last} years`));
