@@ -176,6 +176,7 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 .chapters.fold .tabs button { flex: none; flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s4); }
 .chapters.fold .tabs button:hover { background: var(--hover-deep); }
 @media (prefers-reduced-motion: reduce) { .chapters .tabs, .chapters .line::after { transition: none !important; } }
+.chapters.measure .tabs, .chapters.measure .line::after { transition: none !important; }
 
 /* ---------- the map's key: an overlay at the upper right, on a plate of the panel's colour ---------- */
 .legend { position: absolute; right: var(--s4); top: var(--s4); z-index: 2; width: var(--key-w); background: var(--panel); border: 1px solid var(--line); border-radius: 4px;

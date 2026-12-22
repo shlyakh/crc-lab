@@ -40,7 +40,8 @@ People who work on climate risk and sustainability at the World Bank, the World 
 ## The map
 
 - The map fills the screen and the whole country fits with space round it. The panel and the key lie on it.
-- Each step flies to its own place and shows only the layers that step talks about. The reader can zoom and drag the map (the owner's choice; this differs from the first version of this design, where the map could not be moved); once it is moved, "Reset the map" appears beside the zoom buttons and returns to the step's view. The map does not rotate.
+- Each step flies to its own place and shows only the layers that step talks about. The reader can zoom and drag the map (the owner's choice; this differs from the first version of this design, where the map could not be moved); once it is moved, "Reset the map" appears beside the zoom buttons and returns to the step's view. The map does not rotate. The farthest it zooms out is the whole of Mozambique beside the panel (Sandy Tayts, 22 Dec 2026).
+- When the page opens, See the maps has no focus ring: the keyboard lands on it only when the reader returns to the cover.
 - The sea's flood at the whole-country view is drawn as dots, one per wet square of about 1 km, larger than the square so the coast can be seen; from zoom 8 the squares themselves.
 - A layer fades in 0.4 s and a flight takes 1.4 s. With reduced motion the map jumps. Nothing flashes.
 - The key lies on the map at the upper right, on a plate of the panel's colour with a thin `line` border (so it reads whatever map lies under it), always in the same place, on every screen and every step. It is an overlay: it takes no room in the layout, and the map never moves or shrinks for it.

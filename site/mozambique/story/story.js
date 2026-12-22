@@ -724,10 +724,13 @@
     }
   }
   // the camera travels to the step's place; with reduced motion, or under the cover, it is simply there
+  // the farthest the reader can zoom out is the whole of Mozambique, beside the panel (Sandy Tayts, 22 Dec 2026)
+  const floor = (cam) => { const z = map && map.cameraForBounds(PLACES.country, { padding: pad() })?.zoom; if (z != null) map.setMinZoom(Math.min(z, cam ? cam.zoom : z)); };
   function moveTo(place, travel = false) {
     if (!started()) place = "country";
     const cam = map && PLACES[place] && map.cameraForBounds(PLACES[place], { padding: pad() });
     if (!cam) return;
+    floor(cam);
     if (travel && !reduced.matches) map.flyTo({ ...cam, duration: num("--fly"), essential: false });
     else map.jumpTo(cam);
     userMoved = false; $("reset").hidden = true;
@@ -747,10 +750,12 @@
   addEventListener("pointerdown", (e) => { if (!e.target.closest?.("#chapters")) openMenu(false); });
   // tabs where all of them fit on one line, above 1000px; the slideshow otherwise
   const WIDE = matchMedia("(min-width: 1001px)");
+  // the measure is taken with the transitions off: the list must not fade in and out while the window is resized
   function fold() {
-    const nav = $("chapters"); nav.classList.remove("fold");
+    const nav = $("chapters"); nav.classList.add("measure"); nav.classList.remove("fold");
     const fits = WIDE.matches && $("tabs").scrollWidth <= $("tabs").clientWidth + 1;
     nav.classList.toggle("fold", !fits);
+    void nav.offsetWidth; nav.classList.remove("measure");
     if (fits) openMenu(false);
   }
   // on phones the panel is a sheet as tall as its words, up to half the screen; the key and the map stay above it
@@ -805,7 +810,8 @@
     pick(o.last ? items[items.length - 1] : items[0], { chapter: true, jump: o.jump });
     if (!o.quiet) history.replaceState(null, "", on ? `#${ch.dataset.chapter}` : location.pathname + location.search);
     themeLinks();
-    if (on) fold(); else $("start").focus({ preventScroll: true });
+    // back on the cover the keyboard lands on See the maps; not when the page opens, where the focus ring would be a frame
+    if (on) fold(); else if (!o.jump) $("start").focus({ preventScroll: true });
   }
   const step = (by) => {
     const items = itemsOf(CHAPTERS[state.chapter]), k = items.indexOf(state.item) + by;
@@ -866,7 +872,7 @@
     }, num("--cover-hold"));
   });
   reduced.addEventListener?.("change", () => { coverAt = 0; paint(); });
-  addEventListener("resize", () => { fitSheet(); if (started()) fold(); if (!ok) return; map.resize(); map.getSource("town-names")?.setData(towns()); paint(); if (!userMoved) moveTo(state.place); });
+  addEventListener("resize", () => { fitSheet(); if (started()) fold(); if (!ok) return; map.resize(); map.getSource("town-names")?.setData(towns()); paint(); if (!userMoved) moveTo(state.place); else floor(); });
   fitSheet();
 
   // the colours the map draws now: of the raster layers shown (read from their painted images) and of the vector layers;
