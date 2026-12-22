@@ -30,7 +30,7 @@
   <img src="fig/fig-01-cover.jpg" width="2160" height="1194" alt="Map: Flood depth · once in 100 years · whole country">
   <figcaption><p class="ftitle">Flood depth · once in 100 years · whole country</p><ul class="key" id="cover-key"><li><span class="sw " style="--sw: var(--c1); background: rgb(35, 128, 187); opacity: 1;"></span><span class="sw " style="--sw: var(--c2); background: rgb(11, 99, 159); opacity: 1;"></span><span class="sw " style="--sw: var(--c3); background: rgb(8, 74, 126); opacity: 1;"></span><span class="sw " style="--sw: var(--c4); background: rgb(6, 44, 85); opacity: 1;"></span><span>Model flood depth: under 1 m to over 10 m</span></li><li><span class="sw " style="--sw: var(--sea); background: rgb(98, 182, 231); opacity: 1;"></span><span>Permanent water</span></li></ul><p class="credit">Relief: Mapzen Terrain Tiles | OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Flood depth: JRC / Copernicus EMS global river flood maps 2.1.2 · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union) · Sea flood: World Resources Institute, Deltares (Microsoft Planetary Computer)</p></figcaption>
 </figure>
-  <p class="about">A draft screening study. This report is generated from the story and the data files: its words and figures are the story's, and its annex is read from the data files built on 20 Dec 2026.</p>
+  <p class="about">A draft screening study. This report is generated from the story and the data files: its words and figures are the story's, and its annex is read from the data files built on 22 Dec 2026.</p>
   <p class="disclaimer">Independent screening study using public data. Not an official flood hazard map and not endorsed by any Mozambican authority.</p>
 </section>
 <nav class="toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#ch-project">Chapter 1 · The project</a></li><li><a href="#ch-people">Chapter 2 · Who lives where</a></li><li><a href="#ch-flood">Chapter 3 · Where rivers flood</a></li><li><a href="#ch-exposed">Chapter 4 · People at risk</a></li><li><a href="#ch-places">Chapter 5 · Places</a></li><li><a href="#ch-fields">Chapter 6 · The fields</a></li><li><a href="#ch-coast">Chapter 7 · The coast</a></li><li><a href="#ch-check">Chapter 8 · The check</a></li><li><a href="#ch-future">Chapter 9 · The future</a></li><li><a href="#ch-decades">Chapter 10 · By decade</a></li><li><a href="#ch-limits">Chapter 11 · Limits</a></li><li><a href="#ch-built">Chapter 12 · Built with CRC</a></li><li><a href="#annex">Analysis annex</a></li></ol></nav>
@@ -531,8 +531,8 @@
 result = plan.read()</code></pre>
     <div class="more">
       <p>A second, independent reader of the published files returned the same depths. Reading the whole country through the call is slow, so the maps here are drawn by that reader.</p>
-      <ul class="tiles" id="crc-tiles"><li><span class="n">1</span><span class="k">call to crc-sdk</span></li><li><span class="n">1.2.0</span><span class="k">crc-sdk version</span></li><li><span class="n">110,392</span><span class="k">pixels matched</span></li><li><span class="n">15 Dec 2026</span><span class="k">checked on</span></li></ul>
-      <p class="fine">The call as it ran, written by the page generator. With crc-sdk <span data-v="crc.sdk">1.2.0</span> installed, it reads these maps for a box you choose.</p>
+      <ul class="tiles" id="crc-tiles"><li><span class="n">1</span><span class="k">call to crc-sdk</span></li><li><span class="n">1.3.0</span><span class="k">crc-sdk version</span></li><li><span class="n">110,392</span><span class="k">pixels matched</span></li><li><span class="n">22 Dec 2026</span><span class="k">checked on</span></li></ul>
+      <p class="fine">The call as it ran, written by the page generator. With crc-sdk <span data-v="crc.sdk">1.3.0</span> installed, it reads these maps for a box you choose.</p>
       <p class="crc-close">Built on Climate Risk Commons: <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk on GitHub ↗</a></p>
       
     </div>
@@ -615,12 +615,12 @@ result = plan.read()</code></pre>
 <tr><th scope="row">Share of screen on fao rice</th><td>0.487</td></tr>
 <tr><th scope="row">Share of fao rice on cropland</th><td>0.784</td></tr></tbody></table></div><p class="note">FAO's 10 m rice pixels and the screen's hectares on the same 90 m pixels inside the scheme; a pixel is screened when it is flooded at 100 years with 1.0 m or more of water and holds cropland</p></div>
 <h3 id="a-method">Method</h3>
-<p>Every flood depth comes from the JRC flood maps (European Commission Joint Research Centre, Copernicus Emergency Management Service (GloFAS)). crc-sdk 1.2.0 reads them with this call (<code>src/flood_lab/sources/jrc_mozambique.py</code>, <code>read_piece</code>, lines 111–114):</p>
+<p>Every flood depth comes from the JRC flood maps (European Commission Joint Research Centre, Copernicus Emergency Management Service (GloFAS)). crc-sdk 1.3.0 reads them with this call (<code>src/flood_lab/sources/jrc_mozambique.py</code>, <code>read_piece</code>, lines 111–114):</p>
 <pre class="code"><code>plan = JRC(product=JRC.Product.GLOFAS).select(
     area=Bounds(west=west, south=south, east=east, north=north)
 )
 result = plan.read()</code></pre>
-<p>Checked on 15 Dec 2026: the 110,392 pixels it returned in the test box (32.85, -24.7, 33.15, -24.35) were compared with the lab's independent reader of the publisher's files. Reading the whole country through the call is slow, so the maps and counts are drawn from the same published files by that reader.</p>
+<p>Checked on 22 Dec 2026: the 110,392 pixels it returned in the test box (32.85, -24.7, 33.15, -24.35) were compared with the lab's independent reader of the publisher's files. Reading the whole country through the call is slow, so the maps and counts are drawn from the same published files by that reader.</p>
 <p>People, buildings and cropland on flooded land are from stage M2 (variant <code>spurious_masked</code>; publisher's spurious-depth areas: applied: pixels in the publisher's spurious-depth mask are left out (the M2 record gives counts with and without it); permanent water excluded). <a href="https://github.com/shlyakh/crc-lab/blob/main/docs/flood/reports/MZ2-exposure.md">How the counts were made</a> · <a href="https://github.com/shlyakh/crc-lab/blob/main/docs/flood/reports/MZ1-jrc-hazard.md">How the flood maps were read</a> · <a href="https://github.com/shlyakh/crc-lab/blob/main/src/flood_lab/page_mozambique.py">The page generator</a></p>
 <div class="tbl" id="t-how"><h4>How each figure was computed</h4><div class="tscroll"><table data-table="how"><thead><tr><th scope="col">Figure</th><th scope="col">How</th></tr></thead><tbody>
 <tr><th scope="row">wet_pixels</th><td>pixels with a depth whose centre is inside ADM0; equals the M1 record (checked at build)</td></tr>
@@ -634,8 +634,8 @@ result = plan.read()</code></pre>
 <div class="tbl" id="t-versions"><h4>Versions</h4><div class="tscroll"><table data-table="versions"><thead><tr><th scope="col">What</th><th scope="col">Version</th></tr></thead><tbody>
 <tr><th scope="row">jrc_maps</th><td>2.1.2</td></tr>
 <tr><th scope="row">glofas</th><td>4.0</td></tr>
-<tr><th scope="row">crc-sdk (M1)</th><td>1.2.0</td></tr>
-<tr><th scope="row">crc-framework (M1)</th><td>1.2.0</td></tr></tbody></table></div></div>
+<tr><th scope="row">crc-sdk (M1)</th><td>1.3.0</td></tr>
+<tr><th scope="row">crc-framework (M1)</th><td>1.3.0</td></tr></tbody></table></div></div>
 <h3 id="a-limits">Limitations</h3>
 <ul class="limits"><li>The published maps assume no flood protection: dikes and levees are not in them.</li><li>They cover rivers draining 500 km² or more; flooding from smaller streams and from rain falling on the spot is not shown.</li><li>The JRC maps are built on the GloFAS v4.0 river-flow reanalysis; later stages of this study use v5.0, so their flows will differ from those behind this map.</li><li>The JRC's README gives the licence as the Open Database License 1.0; its copyright statement gives CC BY 4.0. The two differ; both ask for credit.</li><li>Country images show the deepest of about 120 pixels in each 1 km cell, so they overstate the wet area at that scale; the Chókwè and Guijá view shows every 90 m pixel.</li><li>Counts are per map pixel of about 90 m: everything in a pixel counts as in water when the map gives it a depth. Permanent lakes and rivers are left out.</li><li>Buildings in Cabo Delgado are undercounted: the building footprints used (Google Open Buildings v3) are largely missing there.</li><li>Cropland is all cropland, rice not separated: no open map of rice fields was found.</li></ul>
 <h3 id="a-sources">Sources and licences</h3>
