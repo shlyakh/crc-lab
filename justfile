@@ -399,8 +399,9 @@ flood-mozambique-forward-findings *args:
 flood-mozambique-page *args:
     uv run --extra flood python -m flood_lab.page_mozambique {{args}}
 
-# Copy linter and both smoke tests (1440, 390 and 320 px); url is a served site root (`just serve`) or the live site.
-# Mozambique river flood: release checks of the Explorer page and the story; screenshots go to `out`
+# Mozambique Floods: release checks of the Risk Explorer, the Story, the report and the Explorer's future-climate
+# datasets: the copy linter and the four smoke tests (1440, 390 and 320 px); url is a served site root (`just serve`)
+# or the live site; screenshots go to `out`
 mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     #!/usr/bin/env bash
     set -u
@@ -410,16 +411,17 @@ mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/" || fail=1
     node tools/smoke-mozambique-story.mjs "{{out}}/smoke-story" "${root}mozambique/story/" || fail=1
     node tools/smoke-mozambique-report.mjs "{{out}}/smoke-report" "${root}" || fail=1
+    node tools/smoke-mozambique-future.mjs "{{out}}/smoke-future" "${root}mozambique/" || fail=1
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi
     echo "mozambique-checks: all passed; read the screenshots in {{out}}"
 
-# Mozambique river flood: the report (site/mozambique/report/: index.html, report.css, fig/, the PDF) generated from the
+# Mozambique Floods: the report (site/mozambique/report/: index.html, report.css, fig/, the PDF) generated from the
 # story and the data files; url is a served site root (`just serve`)
 mozambique-report url="http://127.0.0.1:8000/":
     node tools/mozambique-report.mjs --url "{{url}}"
 
-# Copy linter, scroll QA at 1440, 390 and 320 px and both smoke tests; url is a served site root (`just serve`) or the live site.
-# Texas hail and wind risk: checks of the results page and the story; screenshots go to `out`
+# Texas hail and wind risk: checks of the results page and the story: copy linter, scroll QA at 1440, 390 and 320 px
+# and both smoke tests; url is a served site root (`just serve`) or the live site; screenshots go to `out`
 solar-checks url="http://127.0.0.1:8000/" out="/tmp/solar-checks":
     #!/usr/bin/env bash
     set -u

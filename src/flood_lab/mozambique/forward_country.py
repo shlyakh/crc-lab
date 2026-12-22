@@ -375,12 +375,17 @@ def decades(
 
 
 def decades_faults(folder: Path = OUT.parent) -> list[str]:
-    """The two files of the chapter "By decade" agree: the summary counts the cells' classes."""
+    """The two files of the chapter "By decade" are there and agree: the summary counts the cells'
+    classes. Both are committed and read by the Story and the Risk Explorer, so a missing one is a
+    fault (it was a pass before the review of 22 Dec 2026)."""
     summary_file, cells_file = folder / "decades.json", folder / "decades_cells.json"
-    if not summary_file.is_file() and not cells_file.is_file():
-        return []
-    if not (summary_file.is_file() and cells_file.is_file()):
-        return ["site/mozambique/forward/data: decades.json and decades_cells.json go together"]
+    missing = [
+        f"missing: site/mozambique/forward/data/{f.name}"
+        for f in (summary_file, cells_file)
+        if not f.is_file()
+    ]
+    if missing:
+        return missing
     summary, cells = json.loads(summary_file.read_text()), json.loads(cells_file.read_text())
     found = []
     m = len(summary["periods"])

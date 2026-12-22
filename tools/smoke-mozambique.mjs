@@ -27,14 +27,21 @@ ws.onmessage = (ev) => { const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === "Runtime.consoleAPICalled" && !["debug", "warning"].includes(m.params.type)) messages.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300)}`);
   if (m.method === "Runtime.exceptionThrown") messages.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 300));
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap|eox\.at|elevation-tiles-prod|404/.test(m.params.entry.text + m.params.entry.url)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
+  // outside hosts only, by address; a 404 from our own site is a missing file and is reported (review of 22 Dec 2026)
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap\.org|eox\.at|elevation-tiles-prod/.test(m.params.entry.url || m.params.entry.text)) messages.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`); };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
+// A thrown or rejected expression (review of 22 Dec 2026): ev() keeps the page's error and returns undefined, and the
+// next check fails with that error shown, whatever its own condition says; one left at the end fails the run.
+const evErrors = [];
+const evError = (e, msg) => { evErrors.push(`${String(msg).split("\n")[0]} (in: ${e.replace(/\s+/g, " ").slice(0, 120)})`); return undefined; };
+const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); const x = r.result?.exceptionDetails;
+  return x ? evError(e, x.exception?.description || x.text) : r.error ? evError(e, r.error.message) : r.result?.result?.value; };
 await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
 const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); };
-const open = async (url = URL) => { await send("Page.navigate", { url }); await sleep(300); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body.dataset.ready || document.body.dataset.error || ''")) break; } await sleep(2500); };
-const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` — got ${JSON.stringify(got)}`}`); if (!ok) failures.push(name); };
+const open = async (url = URL) => { await send("Page.navigate", { url }); await sleep(300); for (let i = 0; i < 150; i++) { await sleep(200); if (await ev("document.body && (document.body.dataset.ready || document.body.dataset.error) || ''")) break; } await sleep(2500); };
+const failures = []; const check = (name, ok, got) => { const errs = evErrors.splice(0), pass = !!ok && !errs.length;
+  console.log(`${pass ? "ok  " : "FAIL"} ${name}${pass ? "" : errs.length ? ` — an expression threw or could not be returned: ${errs.join(" | ")}` : ` — got ${JSON.stringify(got)}`}`); if (!pass) failures.push(name); };
 
 const COAST_LAST = JSON.parse(readFileSync(new globalThis.URL("../site/mozambique/coastal/coastal.json", import.meta.url))).return_periods.at(-1);
 const read = (f) => JSON.parse(readFileSync(new globalThis.URL(`../site/mozambique/data/${f}`, import.meta.url)));
@@ -146,7 +153,7 @@ const want = Object.fromEntries(LAYERS.periods.map((rp) => [rp, (read(META.story
 const wantHa = (read(META.story.cropland.file).features.find((f) => f.properties.id === cellId) || { properties: {} }).properties.ha;
 const [lng, lat] = [(place.cell.bounds[0] + place.cell.bounds[2]) / 2, (place.cell.bounds[1] + place.cell.bounds[3]) / 2];
 if (mapOk) {
-  await ev(`${X}.map().jumpTo({ center: [${lng}, ${lat}], zoom: 8 })`); await sleep(1200);
+  await ev(`void ${X}.map().jumpTo({ center: [${lng}, ${lat}], zoom: 8 })`); await sleep(1200);
   const pt = JSON.parse(await ev(`(() => { const p = ${X}.map().project([${lng}, ${lat}]), r = document.getElementById('map').getBoundingClientRect(); return JSON.stringify({ x: p.x + r.left, y: p.y + r.top }); })()`));
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
@@ -364,4 +371,5 @@ const after2 = messages.slice(n0).filter((m) => !/coastal\.json|ERR_BLOCKED/.tes
 check("coastal.json blocked: no console messages or script errors other than the blocked file", after2.length === 0, after2);
 await send("Network.setBlockedURLs", { urls: [] });
 ws.close(); chrome.kill();
+if (evErrors.length) check("no expression threw after the last check", true);
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }

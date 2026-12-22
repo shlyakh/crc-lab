@@ -384,22 +384,61 @@ def forward_faults(root: Path = paths.ROOT) -> list[str]:
         site / "data" / "country.json",
         site / "data" / "country_loss.json",
     )
-    if not country_file.is_file():
-        return [*found, "missing: site/mozambique/forward/data/country.json"]
-    if country_loss_file.is_file():
-        cells = json.loads(country_file.read_text())["variables"][0]["cells"]["ids"]
-        if json.loads(country_loss_file.read_text())["layer"]["ids"] != cells:
-            found.append(
-                "site/mozambique/forward/data/country_loss.json: cells differ from country.json"
-            )
-        # the story's chapter "The future" is drawn from these files: its data file is current
-        from flood_lab.mozambique import story_future
+    # all committed and read by the pages, so each is required (a missing one passed before the
+    # review of 22 Dec 2026)
+    missing = [
+        f"missing: site/mozambique/forward/data/{f.name}"
+        for f in (country_file, country_loss_file)
+        if not f.is_file()
+    ]
+    if missing:
+        return [*found, *missing]
+    cells = json.loads(country_file.read_text())["variables"][0]["cells"]["ids"]
+    if json.loads(country_loss_file.read_text())["layer"]["ids"] != cells:
+        found.append(
+            "site/mozambique/forward/data/country_loss.json: cells differ from country.json"
+        )
+    # the story's chapter "The future" is drawn from these files: its data file is current
+    from flood_lab.mozambique import story_future
 
-        found += story_future.faults(root)
-        # the story's chapter "By decade": its summary agrees with its cells
-        from flood_lab.mozambique import forward_country
+    found += story_future.faults(root)
+    # the story's chapter "By decade": both files there, and the summary agrees with its cells
+    from flood_lab.mozambique import forward_country
 
-        found += forward_country.decades_faults(site / "data")
+    found += forward_country.decades_faults(site / "data")
+    return found
+
+
+COASTAL_RECORD = "site/flood/tests/records/m15a.json"
+
+
+def coastal_mozambique_faults(root: Path = paths.ROOT) -> list[str]:
+    """The present-day coastal screening (stage M15a): ``site/mozambique/coastal/coastal.json``
+    equals what ``m15a_coastal.page_data`` makes of the record, and every image it lists is there.
+    Both are offline: the record is committed, and the images need the cache, so they are only
+    looked for, not rebuilt."""
+    site = root / "site" / "mozambique" / "coastal"
+    record_file, page_file = root / COASTAL_RECORD, site / "coastal.json"
+    found = [f"missing: {f.relative_to(root)}" for f in (record_file, page_file) if not f.is_file()]
+    if found:
+        return found
+    from flood_lab.checks import m15a_coastal
+
+    page = json.loads(page_file.read_text())
+    # through JSON, as the writer does, so tuples and lists compare equal
+    want = json.loads(json.dumps(m15a_coastal.page_data(json.loads(record_file.read_text()))))
+    if page != want:
+        differ = sorted(k for k in set(page) | set(want) if page.get(k) != want.get(k))
+        found.append(
+            "site/mozambique/coastal/coastal.json differs from what m15a_coastal.page_data makes "
+            f"of {COASTAL_RECORD} (keys: {', '.join(differ)}); run "
+            "`python -m flood_lab.checks.m15a_coastal --page-only`"
+        )
+    found += [
+        f"missing: site/mozambique/coastal/{i['file']} (listed in coastal.json)"
+        for i in page.get("images", [])
+        if not (site / i["file"]).is_file()
+    ]
     return found
 
 
@@ -413,6 +452,7 @@ def main(root: Path = paths.ROOT) -> int:
     found += citywide_faults(root) if not found else []
     found += mozambique_faults(root) if not found else []
     found += forward_faults(root) if not found else []
+    found += coastal_mozambique_faults(root) if not found else []
     for line in found:
         print(line)
     if found:
@@ -432,6 +472,8 @@ def main(root: Path = paths.ROOT) -> int:
     print("Flood lab: About page data and diagrams current (site/flood/about/)")
     print("Flood lab: citywide map data complete and adds up (site/citywide/data/)")
     print("Flood lab: Mozambique map data complete and agrees with the M1 record")
+    print("Flood lab: Mozambique forward trial files present and agree (country, loss, decades)")
+    print("Flood lab: Mozambique coastal page data equals its M15a record")
     return 0
 
 

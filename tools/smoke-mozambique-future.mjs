@@ -18,21 +18,33 @@ let targets;
 for (let i = 0; i < 50 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); } }
 const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
-let id = 0; const waiting = new Map(); const errors = [];
+let id = 0; const waiting = new Map(); const errors = []; const requests = new Map();
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
   if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  // console errors and failed requests too (review of 22 Dec 2026): a missing data file is a 404 from our own site. Outside
+  // hosts are left out by address only (as tools/lib-cdp.mjs OUTSIDE_HOSTS)
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(`console: ${m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300)}`);
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon|openfreemap\.org|eox\.at|elevation-tiles-prod/.test(m.params.entry.url || m.params.entry.text)) errors.push(`${m.params.entry.source}: ${m.params.entry.text} ${m.params.entry.url || ""}`);
+  if (m.method === "Network.loadingFailed" && !m.params.canceled && !/favicon|openfreemap\.org|eox\.at|elevation-tiles-prod/.test(requests.get(m.params.requestId) || "")) errors.push(`request failed: ${m.params.errorText} ${requests.get(m.params.requestId) || ""}`);
+  if (m.method === "Network.requestWillBeSent") requests.set(m.params.requestId, m.params.request.url);
 };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
+// A thrown or rejected expression (review of 22 Dec 2026; a rejection used to come back as {}): ev() keeps the page's error
+// and returns undefined, and the next check fails with that error shown; one left at the end fails the run.
+const evErrors = [];
+const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }), x = r.result?.exceptionDetails;
+  if (x || r.error) { evErrors.push(`${String(x ? x.exception?.description || x.text : r.error.message).split("\n")[0]} (in: ${e.replace(/\s+/g, " ").slice(0, 120)})`); return undefined; }
+  return r.result?.result?.value; };
 const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${out}/${name}.png`, Buffer.from(s.result.data, "base64")); };
 let failed = 0;
-const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? `: ${detail}` : ""}`); if (!ok) failed++; };
-const ready = async () => { for (let i = 0; i < 120; i++) { await sleep(300); if ((await ev("document.body.dataset.ready")) === "1") return true; } return false; };
+const check = (name, ok, detail = "") => { const errs = evErrors.splice(0), pass = !!ok && !errs.length;
+  console.log(`${pass ? "ok  " : "FAIL"} ${name}${errs.length ? ` — an expression threw or could not be returned: ${errs.join(" | ")}` : detail ? `: ${detail}` : ""}`); if (!pass) failed++; };
+const ready = async () => { for (let i = 0; i < 120; i++) { await sleep(300); if ((await ev("document.body && document.body.dataset.ready")) === "1") return true; } return false; };
 const toggle = (key) => ev(`(() => { const b = document.querySelector('.ds[data-key="${key}"] input[data-act=toggle]'); b.click(); })()`);
 
-await send("Page.enable"); await send("Runtime.enable");
+await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url });
 check("page ready", await ready());
@@ -43,7 +55,7 @@ check("the header names the project Mozambique Floods and the page Risk Explorer
 check("nothing loaded before a dataset is switched on", (await ev("__mozambique.forward()")) == null);
 
 await toggle("fc-rflood");
-let loaded = false; for (let i = 0; i < 100 && !loaded; i++) { await sleep(300); loaded = await ev("!!__mozambique.forward()"); }
+let loaded = false; for (let i = 0; i < 100 && !loaded; i++) { await sleep(300); loaded = await ev("!!(window.__mozambique && __mozambique.forward())"); }
 check("the cells load when a dataset is switched on", loaded);
 await sleep(2500);
 const river = JSON.parse(await ev("JSON.stringify((() => { const v = __mozambique.forward().vars.get('crc:rflood'); return { cells: v.cell_count, res: v.resolution, periods: v.periods.map((p) => p.start) }; })())"));
@@ -174,6 +186,7 @@ check("the address keeps the period", /fy=\d{4}/.test(await ev("location.hash"))
 // the old address of the trial's page forwards here
 await send("Page.navigate", { url: new URL("forward/", url).href }); await sleep(4000);
 check("the old address mozambique/forward/ forwards to the Risk Explorer, on the Future tab", (await ev("location.pathname.endsWith('/mozambique/')")) && /tab=future/.test(await ev("location.hash")), await ev("location.href"));
-check("no page errors", errors.length === 0, errors.join(" | "));
+if (evErrors.length) check("no expression threw after the last check", true);
+check("no page errors, console errors or failed requests", errors.length === 0, errors.join(" | "));
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 done(failed ? 1 : 0);

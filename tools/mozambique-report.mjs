@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, existsSync,
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launch, sleep } from "./lib-cdp.mjs";
+import { launch, sleep, OUTSIDE_HOSTS } from "./lib-cdp.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
@@ -47,7 +47,8 @@ const ext = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
 const profile = mkdtempSync(path.join(tmpdir(), "moz-report-cdp-"));
 // the relief tiles (Mapzen terrain on S3) are an outside host like the base map: a dropped request leaves a tile of
 // relief out, not a figure wrong
-const B = await launch({ port: PORT, profile, ignore: /favicon|openfreemap|elevation-tiles-prod|404/ }).catch((e) => die(e.message));
+// (by address, never by status: a 404 from our own site is a missing data file, and the figure would be published empty)
+const B = await launch({ port: PORT, profile, ignore: OUTSIDE_HOSTS }).catch((e) => die(e.message));
 const fail = (msg) => { B.close(); die(msg); };
 await B.send("Emulation.setDeviceMetricsOverride", { width: VIEW.width, height: VIEW.height, deviceScaleFactor: VIEW.scale, mobile: false });
 // reduced motion: the story jumps the camera and switches layers without a fade, so each capture is of a settled map

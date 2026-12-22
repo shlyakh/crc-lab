@@ -9,7 +9,7 @@
 // The chapter "The coast" (20 Dec 2026) is checked against site/mozambique/coastal/coastal.json, and the page is opened once
 // more with that file blocked: the chapter must go and the rest must work.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { launch, sleep } from "./lib-cdp.mjs";
+import { launch, sleep, OUTSIDE_HOSTS } from "./lib-cdp.mjs";
 
 const [S, URL0 = "http://127.0.0.1:8000/mozambique/story/"] = process.argv.slice(2);
 if (!S) { console.error("usage: node tools/smoke-mozambique-story.mjs <out dir> [url]"); process.exit(2); }
@@ -17,13 +17,19 @@ const URL = URL0.replace(/[?#].*$/, "");
 mkdirSync(S, { recursive: true });
 const B = await launch({ port: Number(process.env.CDP_PORT) || 9348, profile: `${S}/cdp-profile-mozambique-story`,
   // outside tile hosts (the base map and the relief) may drop a request; the story is checked, not their servers
-  ignore: /favicon|openfreemap|elevation-tiles-prod|404/ });
+  // (by address, never by status: a 404 from our own site is a missing file; lib-cdp.mjs OUTSIDE_HOSTS)
+  ignore: OUTSIDE_HOSTS });
 const { send, messages } = B;
-const ev = async (e) => { try { return await B.ev(e); } catch (err) { return `ERROR ${err.message}`; } };
+// A thrown or rejected expression (review of 22 Dec 2026): ev() keeps the page's error and returns undefined, and the
+// next check fails with that error shown, whatever its own condition says; one left at the end fails the run.
+const evErrors = [];
+const evError = (e, msg) => { evErrors.push(`${String(msg).split("\n")[0]} (in: ${e.replace(/\s+/g, " ").slice(0, 120)})`); return undefined; };
+const ev = async (e) => { try { return await B.ev(e); } catch (err) { return evError(e, err.message); } };
 const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${S}/${name}.png`, Buffer.from(s.result.data, "base64")); };
 const open = async (url = `${URL}?theme=classic`) => { await B.open(url, "document.body && (document.body.dataset.ready || document.body.dataset.error) || ''"); await sleep(2500); };
-const failures = []; const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` — got ${JSON.stringify(got)}`}`); if (!ok) failures.push(name); };
+const failures = []; const check = (name, ok, got) => { const errs = evErrors.splice(0), pass = !!ok && !errs.length;
+  console.log(`${pass ? "ok  " : "FAIL"} ${name}${pass ? "" : errs.length ? ` — an expression threw or could not be returned: ${errs.join(" | ")}` : ` — got ${JSON.stringify(got)}`}`); if (!pass) failures.push(name); };
 const J = async (e) => JSON.parse(await ev(`JSON.stringify(${e})`));
 
 const here = (p) => new globalThis.URL(`../${p}`, import.meta.url);
@@ -363,7 +369,7 @@ if (mapOk) {
 }
 await story("go(2)"); await settle();
 await ev("document.querySelector('.themes .theme[data-theme=classic]').click()"); await sleep(500);
-for (let i = 0; i < 60 && (await ev("document.body.dataset.ready || ''")) !== "1"; i++) await sleep(200);
+for (let i = 0; i < 60 && (await ev("document.body && document.body.dataset.ready || ''")) !== "1"; i++) await sleep(200);
 await sleep(2000);
 check("the switch goes back to the Classic map, keeps the chapter, and is remembered", !(await ev("document.body.classList.contains('crazy')")) && (await chapter()) === CH[2].id && (await ev("localStorage.getItem('moz-theme')")) === "classic");
 // 11. reduced motion: the camera jumps, layers switch without a fade, the cover holds its first map
@@ -455,5 +461,6 @@ check("story_future.json blocked: the story loads with no chapter The future; #f
 check("story_future.json blocked: every figure is filled", (await ev("[...document.querySelectorAll('[data-n], [data-v]')].filter((e) => !e.textContent.trim()).length")) === 0);
 await send("Network.setBlockedURLs", { urls: [] });
 B.close();
+if (evErrors.length) check("no expression threw after the last check", true);
 if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1); }
 process.exit(0);
