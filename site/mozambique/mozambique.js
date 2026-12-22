@@ -159,17 +159,37 @@
   const F_LEVEL = ["--c0", "--c1", "--c2", "--c3", "--c4"], F_UP = ["--c1", "--c3", "--c4"], F_DOWN = ["--people-1", "--people-2", "--people-3"];
   // how often today's level returns: more often is warmer and darker; "as today or rarer" is the pale blue
   const F_SHIFT = ["--people-3", "--people-2", "--people-1", "--people-0", "--c0"];
-  const fmodeOf = (v) => (state.fmode === "shift" && !v.cells.shift ? "level" : state.fmode);
+  // River flood by return period and decade: forward/data/decades_cells.json holds, for the same cells in the same
+  // order, the depth class for each of its return periods and climates, and decades.json the areas. With them the river
+  // flood dataset follows the toolbar's return period; without them it stays at the trial's one return period.
+  const F_JOIN = (window.MozStoryText && MozStoryText.DECADE_JOIN_TOKENS) || ["--people-0", "--people-1", "--people-2", "--people-3"];
+  const fJoinToken = (k) => F_JOIN[Math.min(F_JOIN.length - 1, Math.floor((k - 1) / 2))];
+  const fDec = (v) => (v.id === "crc:rflood" && FWD.DEC ? FWD.DEC : null);
+  const fRp = (v) => (fDec(v) && FWD.DEC.return_periods.includes(state.rp) ? state.rp : FWD.C.return_period);
+  const fBase = (v) => fRp(v) === FWD.C.return_period; // the return period country.json holds values for
+  // a cell's depth class in the decade file: "-" no value, "0" dry, "1"… a class of the breaks; deep: at the footprint's depth or deeper
+  const fClass = (v, i, k, rp = fRp(v)) => { const D = fDec(v); return D.classes[i][D.return_periods.indexOf(rp) * D.periods.length + k]; };
+  const fDeep = (c) => c !== "-" && Number(c) >= 2;
+  const fClassText = (v, c) => { const b = v.breaks, n = Number(c), u = ` ${v.unit}`; return c === "-" ? "no value" : c === "0" ? "no flood" : n === 1 ? `under ${b[0]}${u}` : n > b.length ? `${b[n - 2]}${u} and over` : `${b[n - 2]} to ${b[n - 1]}${u}`; };
+  // where the footprint's depth spreads: how a cell stands in climate k against the first climate
+  const fSpread = (v, i, k) => { const a = fClass(v, i, 0), now = fClass(v, i, k); if (a === "-" || now === "-") return "none";
+    if (fDeep(now)) return fDeep(a) ? "both" : Number(FWD.DEC.joins[i][FWD.DEC.return_periods.indexOf(fRp(v))]) || k;
+    for (let j = 0; j < k; j++) if (fDeep(fClass(v, i, j))) return "left";
+    return ""; };
+  const fmodeOf = (v) => (state.fmode === "spread" ? (fDec(v) ? "spread" : "level") : state.fmode === "shift" && !v.cells.shift ? "level" : state.fmode !== "level" && !fBase(v) ? "level" : state.fmode);
   const fshiftText = (s, v) => (s == null ? "no value" : s === 0 ? "no flood today" : s <= v.shift_low ? `once in ${v.shift_low} years or more often` : s >= v.shift_high ? `once in ${v.shift_high} years or more rarely` : `once in ${s} years`);
   let FWD = null, FWD_LOADING = null, FWD_ERR = null, BEFORE;
+  const F_MODES = ["change", "shift", "spread"];
   const F_SHOWN = {};
   const fvar = (key) => (FWD ? FWD.vars.get(FKEYS[key]) : null);
   const fIndex = (v) => v.periods.reduce((best, p, i) => (Math.abs(p.start - state.fy) < Math.abs(v.periods[best].start - state.fy) ? i : best), 0);
   const fnum = (x, v) => Number(x).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits }) + (v.unit === "%" ? "%" : ` ${v.unit}`);
   const fdiff = (d, v) => `${d > 0 ? "+" : d < 0 ? "−" : ""}${Number(Math.abs(d)).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits })} ${v.unit === "%" ? "points" : v.unit}`;
-  const fwhat = (v) => (v.id === "loss" ? "of a building's value lost in an average year" : `${v.title.toLowerCase()}, once in ${FWD.C.return_period} years`);
+  const fwhat = (v, rp = fRp(v)) => (v.id === "loss" ? "of a building's value lost in an average year" : `${v.title.toLowerCase()}, once in ${rp} years`);
   const farea = (v) => (v.cell_area_km2 >= 100 ? int(Math.round(v.cell_area_km2)) : String(v.cell_area_km2));
   function fColour(v, i, k) {
+    if (fmodeOf(v) === "spread") { const w = fSpread(v, i, k); return w === "none" ? css("--nodata") : w === "both" ? css("--c1") : w === "left" ? css("--mute") : w ? css(fJoinToken(w)) : ""; }
+    if (!fBase(v)) { const c = fClass(v, i, k); return c === "-" ? css("--nodata") : c === "0" ? "" : css(F_LEVEL[Number(c) - 1]); }
     const now = v.cells.values[i][k];
     if (now == null) return css("--nodata");
     if (fmodeOf(v) === "shift") {
@@ -213,8 +233,12 @@
             cells: { ids: Y.ids, values: Y.values }, geom: Y.ids.map((id) => river.geom[at.get(id)]) });
         }
         const opt = (f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        const [CHOKWE, STORY] = await Promise.all([opt("forward/data/loss.json"), opt("forward/data/story_future.json")]);
-        FWD = { C, LOSS, vars, CHOKWE, STORY };
+        const [CHOKWE, STORY, DSUM, DCELLS] = await Promise.all([opt("forward/data/loss.json"), opt("forward/data/story_future.json"), opt("forward/data/decades.json"), opt("forward/data/decades_cells.json")]);
+        // the decade files are used only when they describe the river flood cells of country.json: same cells, order, climates and classes
+        const rv = vars.get("crc:rflood"), same = (a, b) => a.length === b.length && a.every((x, j) => x === b[j]);
+        const DEC = rv && DSUM && DCELLS && DCELLS.variable === rv.id && same(DCELLS.ids, rv.cells.ids) && same(DCELLS.periods.map((q) => q.start), rv.periods.map((q) => q.start)) && same(DCELLS.breaks, rv.breaks) && DCELLS.return_periods.includes(C.return_period)
+          ? { return_periods: DCELLS.return_periods, periods: DCELLS.periods, footprint_m: DCELLS.footprint_m, classes: DCELLS.classes, joins: DCELLS.joins, rows: DSUM.by_return_period } : null;
+        FWD = { C, LOSS, vars, CHOKWE, STORY, DEC };
         if (state.fy == null) state.fy = C.variables[0].periods[0].start;
         addForward();
       } catch (e) { FWD_ERR = e.message || String(e); }
@@ -227,7 +251,14 @@
     if (!v) return [["", FWD_ERR ? `Could not be loaded (${esc(FWD_ERR)}).` : FWD && !v ? "Not in the files." : "Loading…"]];
     const u = v.unit === "%" ? "%" : ` ${v.unit}`, n = (x) => String(Number(Number(x).toFixed(2)));
     const mode = fmodeOf(v);
-    const rows = [["", `<b>${esc(upper(fwhat(v)))}${mode === "change" ? `: change since ${esc(v.periods[0].label)}` : mode === "shift" ? `: how often the level of ${esc(v.periods[0].label)} returns` : ""}</b>`]];
+    const rows = [["", `<b>${esc(upper(fwhat(v)))}${mode === "change" ? `: change since ${esc(v.periods[0].label)}` : mode === "shift" ? `: how often the level of ${esc(v.periods[0].label)} returns` : mode === "spread" ? `: where ${FWD.DEC.footprint_m} m or deeper spreads` : ""}</b>`]];
+    if (mode === "spread") {
+      const P = v.periods, m = FWD.DEC.footprint_m, now = P[fIndex(v)].label;
+      rows.push([sw("--c1"), `${m} m or deeper in ${esc(P[0].label)} and in ${esc(now)}`]);
+      for (let k = 1; k < P.length; k += 2) rows.push([sw(fJoinToken(k)), `first at ${m} m in ${esc(P[k].label)}${P[k + 1] ? ` or ${esc(P[k + 1].label)}` : ""}`]);
+      rows.push([sw("--mute"), `${m} m or deeper in an earlier climate, shallower in ${esc(now)}`], [sw("--nodata"), "no value"]);
+      return rows;
+    }
     if (mode === "shift") {
       const b = v.shift_breaks;
       F_SHIFT.forEach((t, k) => rows.push([sw(t), k === 0 ? `more often than once in ${b[0]} years` : k === b.length ? `once in ${b[k - 1]} years (as in ${esc(v.periods[0].label)}) or more rarely` : `once in ${b[k - 1]} to ${b[k]} years`]));
@@ -259,12 +290,18 @@
       + (v.label ? `CRC Open describes the variable as: “${esc(v.label)}” ` : "") + `Regional screening, not a forecast for a place. ${close}.`;
   }
   const fControls = (key) => {
-    const v = fvar(key), k = fIndex(v);
-    return `<label class="ds-op">Period <input type="range" min="0" max="${v.periods.length - 1}" step="1" value="${k}" data-act="fy" data-key="${key}" aria-label="Climate period of ${esc(F_NAMES[key])}"></label>
-      <label class="ds-op">Colour by <select data-act="fmode" aria-label="Colour the cells of ${esc(F_NAMES[key])} by"><option value="level"${state.fmode === "level" ? " selected" : ""}>level</option><option value="change"${state.fmode === "change" ? " selected" : ""}>change since ${esc(v.periods[0].label)}</option>${v.cells.shift ? `<option value="shift"${state.fmode === "shift" ? " selected" : ""}>how often today's 1 in ${FWD.C.return_period} returns</option>` : ""}</select></label>`;
+    const v = fvar(key), k = fIndex(v), D = fDec(v), base = FWD.C.return_period, only = D && !fBase(v) ? ` (once in ${base} years only)` : "", off = only ? " disabled" : "";
+    return `${D ? `<label class="ds-op">Flood once in <select data-act="frp" aria-label="Return period of ${esc(F_NAMES[key])}">${D.return_periods.map((t) => `<option value="${t}"${t === fRp(v) ? " selected" : ""}>${t}</option>`).join("")}</select> years</label>` : ""}
+      <label class="ds-op">Period <input type="range" min="0" max="${v.periods.length - 1}" step="1" value="${k}" data-act="fy" data-key="${key}" aria-label="Climate period of ${esc(F_NAMES[key])}"></label>
+      <label class="ds-op">Colour by <select data-act="fmode" aria-label="Colour the cells of ${esc(F_NAMES[key])} by"><option value="level"${fmodeOf(v) === "level" ? " selected" : ""}>level</option><option value="change"${fmodeOf(v) === "change" ? " selected" : ""}${off}>change since ${esc(v.periods[0].label)}${only}</option>${v.cells.shift ? `<option value="shift"${fmodeOf(v) === "shift" ? " selected" : ""}${off}>how often today's 1 in ${base} returns${only}</option>` : ""}${D ? `<option value="spread"${fmodeOf(v) === "spread" ? " selected" : ""}>where ${D.footprint_m} m or deeper spreads</option>` : ""}</select></label>`;
   };
   function fTip(key, i) {
     const v = fvar(key), k = fIndex(v), now = v.cells.values[i][k], first = v.cells.values[i][0];
+    if (fDec(v) && (!fBase(v) || fmodeOf(v) === "spread")) { // by class: the decade file holds classes, not depths
+      const w = fmodeOf(v) === "spread" ? fSpread(v, i, k) : null, m = FWD.DEC.footprint_m, P = v.periods;
+      return `<b>${esc(fClassText(v, fClass(v, i, k)))}</b> ${esc(fwhat(v))}, ${esc(P[k].label)}${k ? `<br>${esc(P[0].label)}: ${esc(fClassText(v, fClass(v, i, 0)))}` : ""}`
+        + (w === "both" ? `<br>${m} m or deeper in both` : w === "left" ? `<br>${m} m or deeper in an earlier climate` : typeof w === "number" ? `<br>first at ${m} m in ${esc(P[w].label)}` : "") + `<br>${esc(v.cells.ids[i])}`;
+    }
     return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}${v.cells.shift && k && v.cells.shift[i][k] ? `<br>the level of ${esc(v.periods[0].label)} returns ${esc(fshiftText(v.cells.shift[i][k], v))}` : ""}<br>${esc(v.cells.ids[i])}`;
   }
   // a small chart of how often the first period's level returns, by period, on a log axis: pts[j] = { y, lo, hi } or
@@ -280,7 +317,7 @@
     if (run.length) runs.push(run);
     const band = has.every((j) => pts[j].lo && pts[j].hi) ? `<polygon class="band" points="${[...has.map((j) => `${f(x(j))},${f(y(pts[j].hi))}`), ...[...has].reverse().map((j) => `${f(x(j))},${f(y(pts[j].lo))}`)].join(" ")}"/>` : "";
     const ticks = [2, 5, 10, 20, 50, 100, 200, 500].filter((t) => t >= lo && t <= hi);
-    return `<figure class="fchart" data-chart="${esc(name)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(upper(fwhat(v)))}: how often the level that comes once in ${rp} years in ${esc(v.periods[0].label)} returns, by period; ${esc(fshiftText(pts[end].y, v))} in ${esc(v.periods[end].label)}">
+    return `<figure class="fchart" data-chart="${esc(name)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(upper(fwhat(v, rp)))}: how often the level that comes once in ${rp} years in ${esc(v.periods[0].label)} returns, by period; ${esc(fshiftText(pts[end].y, v))} in ${esc(v.periods[end].label)}">
       ${ticks.map((t) => `<line class="${t === rp ? "ref" : "grid"}" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tick" x="${L - 5}" y="${f(y(t) + 3.5)}" text-anchor="end">${t}</text>`).join("")}
       <text class="tick" x="${W - R + 5}" y="${f(y(rp) - 4)}">as in ${esc(String(v.periods[0].start))}</text>
       ${band}${runs.map((r) => `<polyline class="line" points="${r.map((j) => `${f(x(j))},${f(y(pts[j].y))}`).join(" ")}"/>`).join("")}
@@ -288,6 +325,15 @@
       <text class="end" x="${f(x(end) + 7)}" y="${f(y(pts[end].y) + 4)}">1 in ${pts[end].y <= lo ? `${lo} or less` : pts[end].y >= hi ? `${hi}+` : pts[end].y}</text>
       <text class="tick" x="${L}" y="${H - 6}">${esc(v.periods[0].label)}</text><text class="tick" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(v.periods[n - 1].label)}</text>
     </svg></figure>`;
+  }
+  // one cell's depth class for every return period (rows) and climate (columns) of the decade file; the box is the
+  // return period and the climate the map shows
+  function fGrid(v, i, k) {
+    const D = fDec(v), tok = (c) => (c === "-" ? "--nodata" : c === "0" ? "" : F_LEVEL[Number(c) - 1]);
+    return `<h3>River flood depth by return period and climate</h3><p class="fchart-cap">This cell's depth class; the box is what the map shows.</p>
+      <div class="tscroll"><table class="fgrid" data-here="fc-grid"><thead><tr><th scope="col">Once in</th>${D.periods.map((q) => `<th scope="col">${esc(q.label)}</th>`).join("")}</tr></thead><tbody>${D.return_periods.map((rp) => `<tr><th scope="row">${rp} years</th>${D.periods.map((q, j) => { const c = fClass(v, i, j, rp), t = tok(c);
+        return `<td${rp === fRp(v) && j === k ? ' class="at"' : ""}${t ? ` style="--sw:var(${t})"` : ""} title="Once in ${rp} years, ${esc(q.label)}: ${esc(fClassText(v, c))}"><span class="vh">${esc(fClassText(v, c))}</span></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+      <ul class="fgrid-key">${F_LEVEL.map((t, c) => `<li>${sw(t)}<span>${esc(fClassText(v, String(c + 1)))}</span></li>`).join("")}<li><span class="sw none"></span><span>no flood</span></li></ul>`;
   }
   // the Here tab: the CRC Open cell of each variable that holds the clicked point, with every period
   function fHere(lng, lat) {
@@ -299,10 +345,11 @@
       if (!pick || state.on.has(key)) pick = pick && !state.on.has(key) ? pick : v.geom[i];
       const vals = v.cells.values[i], k = fIndex(v);
       const graph = v.cells.shift ? fShiftChart(v, v.cells.shift[i].map((y) => (y ? { y } : null)), key) : "";
-      parts.push(`<h3>${esc(upper(fwhat(v)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
+      parts.push(`<h3>${esc(upper(fwhat(v, FWD.C.return_period)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
         + (graph ? `<p class="fchart-cap">Years between returns of the level that comes once in ${FWD.C.return_period} years in ${esc(v.periods[0].label)}, in this cell (log scale; lower is more often).</p>${graph}` : "")
         + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`, ...(v.cells.shift ? [`The level of ${esc(v.periods[0].label)} returns`] : [])], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : "",
-          ...(v.cells.shift ? [esc(fshiftText(v.cells.shift[i][j], v))] : [])]), { mark: (j) => j === k }));
+          ...(v.cells.shift ? [esc(fshiftText(v.cells.shift[i][j], v))] : [])]), { mark: (j) => j === k })
+        + (fDec(v) ? fGrid(v, i, k) : ""));
     }
     if (map && map.getSource("fc-pick")) map.getSource("fc-pick").setData(pick ? { type: "Feature", properties: {}, geometry: pick } : { type: "FeatureCollection", features: [] });
     const prov = provinceAt(lng, lat), pl = FWD.LOSS && prov && FWD.LOSS.provinces.find((x) => x.name === prov);
@@ -354,7 +401,7 @@
         key_: () => [...seaKey(true), [`<span class="sw edge ink"></span>`, "Edge of the Beira box"]],
         about: () => seaAbout(id.startsWith("aqueduct") ? "wri-aqueduct-floods-coastal" : "deltares-global-flood-maps", `${km(BEIRA[id].wet_land_km2)} km² of wet land in the box; ${pct1(BEIRA[id].share_over_5m)} of it deeper than 5 m, a depth not plausible for a storm surge. `) })),
     ] : []),
-    ...Object.keys(FKEYS).map((key) => ({ key, group: "future", fy: true, src: "crc-open", name: F_NAMES[key], need: () => !FWD || fvar(key), key_: () => fKey(key), about: () => fAbout(key),
+    ...Object.keys(FKEYS).map((key) => ({ key, group: "future", fy: true, get rp() { const v = fvar(key); return !!(v && fDec(v)); }, src: "crc-open", name: F_NAMES[key], need: () => !FWD || fvar(key), key_: () => fKey(key), about: () => fAbout(key),
       get res() { const v = fvar(key); return v ? `H3 resolution ${v.resolution}, cells of about ${farea(v)} km²` : ""; } })),
   ];
   const DSK = new Map(DS.map((d) => [d.key, d]));
@@ -405,7 +452,8 @@
     if (t.dataset.act === "toggle") { if (t.checked) state.on.add(k); else state.on.delete(k); if (t.checked && FKEYS[k]) loadForward(); update(); }
     if (t.dataset.act === "sea-rp") { state.seaRp = t.value === "" ? null : Number(t.value); update(); }
     if (t.dataset.act === "fy") update();
-    if (t.dataset.act === "fmode") { state.fmode = ["change", "shift"].includes(t.value) ? t.value : "level"; update(); }
+    if (t.dataset.act === "fmode") { state.fmode = F_MODES.includes(t.value) ? t.value : "level"; update(); }
+    if (t.dataset.act === "frp") setRp(Number(t.value));
   });
   $("cat-body").addEventListener("input", (e) => {
     const t = e.target;
@@ -673,6 +721,11 @@
       <div class="fcharts" data-fig="future-shift-charts">${vs.filter((v) => v.shift_by_period).map((v) => { const g = fShiftChart(v, v.shift_by_period.map((q) => (q.median ? { y: q.median, lo: q.p5, hi: q.p95 } : null)), keyOf(v.id)); return g ? `<div><h4>${esc(v.title)}</h4>${g}</div>` : ""; }).join("")}</div>
       <p class="muted">The graphs: years between returns of today's 1 in ${rp} level, by period, on a log scale; lower is more often. Line: the median cell; band: the 5th to 95th percentile of the cells; dashed: once in ${rp} years, as today. On the map: switch a Future climate dataset on, choose “how often today's 1 in ${rp} returns” under Colour by and move Period; click a cell and open Here for that cell's graph.</p>
       <p class="muted">Read from each curve at a set of return periods between ${vs[0].shift_low} and ${vs[0].shift_high} years and interpolated; nothing is fitted or extrapolated, so a figure cannot fall below ${vs[0].shift_low} or rise above ${vs[0].shift_high}. A cell with no flood today has no level to follow.</p>
+      ${FWD.DEC && river ? `<h3>River flood by return period and decade</h3>
+      <p>For each return period and climate, the area of the source's cells where the river flood is ${FWD.DEC.footprint_m} m or deeper [P], in km². On the map: switch “${esc(F_NAMES["fc-rflood"])}” on, pick the return period in the toolbar or in its row, and move Period; “where ${FWD.DEC.footprint_m} m or deeper spreads” under Colour by marks the cells by the climate in which they first reach that depth. Click a cell and open Here for its depth class at every return period and climate.</p>
+      ${htable(["Once in … years", ...river.periods.map((q) => esc(q.label)), "Cells that join", "Cells that leave", ""], FWD.DEC.rows.map((r) => [String(r.return_period), ...r.km2_deep.map(int), int(r.joined), int(r.left_by_last),
+        `<button type="button" class="linkish nw" data-act="fshow" data-key="fc-rflood" data-mode="spread" data-rp="${r.return_period}" aria-label="Show once in ${r.return_period} years on the map">Show</button>`]), { mark: (j) => FWD.DEC.rows[j].return_period === fRp(river) })}
+      <p class="muted" data-fig="future-decades">Join: under ${FWD.DEC.footprint_m} m in ${esc(river.periods[0].label)} and at ${FWD.DEC.footprint_m} m or deeper in a later climate. Leave: at ${FWD.DEC.footprint_m} m or deeper in ${esc(river.periods[0].label)} and under it in ${esc(last(river))}. A cell is about ${farea(river)} km² and holds one depth, so this is regional screening, not an outline of a flood.</p>` : ""}
       ${Lz ? `<h3>Loss on a placeholder book</h3>
       <p>One identical residential building [P] at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}; ${int(Lz.book.cells_left_out)} cells could not be run. The level is not a loss estimate; the change between climates is the result. ${show(FWD.vars.get("loss"), "change", "Show the change on the map")}</p>
       ${htable(["Climate of", "Average year, share of value", `Since ${a.year}, points`], Lz.country.map((r, i) => [String(r.year), p1(r.loss_cost_pct), i ? fdiff(r.change_pct_points, { digits: 1, unit: "%" }).replace(" points", "") : ""]))}
@@ -699,7 +752,8 @@
     else if (a === "prov") pickProvince(b.dataset.name, true);
     else if (a === "sort") { const k = b.dataset.key; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : k === "name" ? 1 : -1 }; inspector(); }
     else if (a === "place") pickPlace(b.dataset.k);
-    else if (a === "fshow") { const v = fvar(b.dataset.key); state.on.add(b.dataset.key); state.fmode = b.dataset.mode; if (v) state.fy = v.periods[v.periods.length - 1].start; update(); }
+    else if (a === "fshow") { const v = fvar(b.dataset.key); state.on.add(b.dataset.key); state.fmode = b.dataset.mode; if (v) state.fy = v.periods[v.periods.length - 1].start;
+      if (b.dataset.rp) setRp(Number(b.dataset.rp)); else if (b.dataset.mode !== "spread" && v && !fBase(v)) setRp(FWD.C.return_period); else update(); }
     else if (a === "show-check") {
       // the check alone, over the background and the reference layers: everything that would cover it is switched off
       state.on = new Set([...[...state.on].filter((k) => DSK.get(k).group === "ref"), "water", "chokwe90", "satellite", "coverage"]);
@@ -1030,7 +1084,7 @@
     if (!map || !map.getSource("depth-country")) return;
     if (FWD) for (const key of Object.keys(FKEYS)) {
       const v = fvar(key); if (!v || !vis.has(key) || !map.getSource(key)) continue;
-      const sig = `${fIndex(v)}/${state.fmode}`;
+      const sig = `${fIndex(v)}/${fmodeOf(v)}/${fRp(v)}`;
       if (F_SHOWN[key] !== sig) { map.getSource(key).setData(fFeatures(v)); F_SHOWN[key] = sig; }
     }
     if (shownRp !== state.rp) {
@@ -1133,7 +1187,7 @@
     if (PV.ranked.some((r) => r.name === p.get("prov"))) state.province = p.get("prov");
     if (p.has("at")) { const a = p.get("at").split(",").map(Number); if (a.length === 2 && a.every(Number.isFinite)) state.at = a; }
     if (p.has("fy") && Number.isFinite(Number(p.get("fy")))) state.fy = Number(p.get("fy"));
-    if (["change", "shift"].includes(p.get("fmode"))) state.fmode = p.get("fmode");
+    if (F_MODES.includes(p.get("fmode"))) state.fmode = p.get("fmode");
     if (p.has("map")) { const v = p.get("map").split("/").map(Number); if (v.length === 3 && v.every(Number.isFinite)) return v; }
     return null;
   }
