@@ -12,9 +12,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -42,7 +42,7 @@
      "ID38_N30_W100"
     ]
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -55,8 +55,8 @@
     "counts": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -65,9 +65,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -133,7 +133,7 @@
     "rows_repeated": 0,
     "skipped_reference": 3990
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -148,8 +148,8 @@
     "pixels": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -158,9 +158,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -186,7 +186,7 @@
     "values_compared": 1922648,
     "values_differing": 0
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -202,8 +202,8 @@
     "probabilities": "within 1e-12"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -212,9 +212,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -237,7 +237,7 @@
     "rows_checked": 604,
     "rows_repeated": 0
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -251,8 +251,8 @@
     "cells": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -261,9 +261,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -302,7 +302,7 @@
      "jrc:glofas:flood_depth"
     ]
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -316,8 +316,8 @@
     "labels": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -326,9 +326,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -351,7 +351,7 @@
     "only_crc_sdk": [],
     "only_reference": []
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -364,8 +364,8 @@
     "addresses": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -374,9 +374,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -407,7 +407,7 @@
     "whole_files_compared": 2,
     "whole_files_differing": 0
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -420,8 +420,8 @@
     "checksums": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -430,9 +430,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -457,7 +457,7 @@
     ],
     "readme_version": "2.1.2"
    },
-   "run_at": "2026-12-12T15:00:46Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -470,8 +470,8 @@
     "version": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -480,9 +480,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -506,7 +506,7 @@
     ],
     "readme": "Open Data Commons Open Database License v1.0"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -519,8 +519,8 @@
     "licence": "the licence the README names"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -529,9 +529,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -559,7 +559,7 @@
      "ID38_N30_W100"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -572,8 +572,8 @@
     "counts": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -582,9 +582,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -650,7 +650,7 @@
     "rows_repeated": 0,
     "skipped_reference": 140
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -665,8 +665,8 @@
     "pixels": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -675,9 +675,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -703,7 +703,7 @@
     "values_compared": 177478,
     "values_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -719,8 +719,8 @@
     "probabilities": "within 1e-12"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -729,9 +729,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -754,7 +754,7 @@
     "rows_checked": 649,
     "rows_repeated": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -768,8 +768,8 @@
     "cells": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -778,9 +778,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -819,7 +819,7 @@
      "jrc:glofas:flood_depth"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -833,8 +833,8 @@
     "labels": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -843,9 +843,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -868,7 +868,7 @@
     "only_crc_sdk": [],
     "only_reference": []
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -881,8 +881,8 @@
     "addresses": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -891,9 +891,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -924,7 +924,7 @@
     "whole_files_compared": 2,
     "whole_files_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -937,8 +937,8 @@
     "checksums": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -947,9 +947,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -974,7 +974,7 @@
     ],
     "readme_version": "2.1.2"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -987,8 +987,8 @@
     "version": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -997,9 +997,9 @@
    "inputs": [
     {
      "bytes": 469531701,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 14,
-     "retrieved_at": "2026-12-10T22:28:07Z",
+     "retrieved_at": "2026-11-17T05:21:16Z",
      "reused_copies": 14,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1023,7 +1023,7 @@
     ],
     "readme": "Open Data Commons Open Database License v1.0"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:21:58Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1036,8 +1036,8 @@
     "licence": "the licence the README names"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1046,10 +1046,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1075,7 +1075,7 @@
      "ID18_N40_W130"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1088,8 +1088,8 @@
     "counts": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1098,10 +1098,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1166,7 +1166,7 @@
     "rows_repeated": 0,
     "skipped_reference": 775
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1181,8 +1181,8 @@
     "pixels": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1191,10 +1191,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1219,7 +1219,7 @@
     "values_compared": 68796,
     "values_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1235,8 +1235,8 @@
     "probabilities": "within 1e-12"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1245,10 +1245,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1270,7 +1270,7 @@
     "rows_checked": 201,
     "rows_repeated": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1284,8 +1284,8 @@
     "cells": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1294,10 +1294,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1335,7 +1335,7 @@
      "jrc:glofas:flood_depth"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1349,8 +1349,8 @@
     "labels": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1359,10 +1359,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1384,7 +1384,7 @@
     "only_crc_sdk": [],
     "only_reference": []
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1397,8 +1397,8 @@
     "addresses": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1407,10 +1407,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1440,7 +1440,7 @@
     "whole_files_compared": 2,
     "whole_files_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1453,8 +1453,8 @@
     "checksums": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1463,10 +1463,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1490,7 +1490,7 @@
     ],
     "readme_version": "2.1.2"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1503,8 +1503,8 @@
     "version": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1513,10 +1513,10 @@
    "inputs": [
     {
      "bytes": 27676062,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 7,
-     "retrieved_at": "2026-12-10T22:29:55Z",
-     "reused_copies": 7,
+     "retrieved_at": "2026-12-22T06:22:24Z",
+     "reused_copies": 6,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
      "sha256": "b38896d0338179c206d853c43a927129ae5d2c6f9353458efaa10eac6f947314",
@@ -1539,7 +1539,7 @@
     ],
     "readme": "Open Data Commons Open Database License v1.0"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:24Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1552,8 +1552,8 @@
     "licence": "the licence the README names"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1562,9 +1562,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1591,7 +1591,7 @@
      "continental"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1604,8 +1604,8 @@
     "counts": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1614,9 +1614,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1682,7 +1682,7 @@
     "rows_repeated": 0,
     "skipped_reference": 730
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1697,8 +1697,8 @@
     "pixels": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1707,9 +1707,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1735,7 +1735,7 @@
     "values_compared": 1450512,
     "values_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1751,8 +1751,8 @@
     "probabilities": "within 1e-12"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1761,9 +1761,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1786,7 +1786,7 @@
     "rows_checked": 603,
     "rows_repeated": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1800,8 +1800,8 @@
     "cells": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1810,9 +1810,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1851,7 +1851,7 @@
      "jrc:efas:flood_depth"
     ]
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1865,8 +1865,8 @@
     "labels": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1875,9 +1875,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1900,7 +1900,7 @@
     "only_crc_sdk": [],
     "only_reference": []
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1913,8 +1913,8 @@
     "addresses": "the same set"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1923,9 +1923,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -1956,7 +1956,7 @@
     "whole_files_compared": 1,
     "whole_files_differing": 0
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -1969,8 +1969,8 @@
     "checksums": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -1979,9 +1979,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -2006,7 +2006,7 @@
     ],
     "readme_version": "3.1.1"
    },
-   "run_at": "2026-12-12T15:00:47Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -2019,8 +2019,8 @@
     "version": "identical text"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -2029,9 +2029,9 @@
    "inputs": [
     {
      "bytes": 2804642262,
-     "checked_unchanged_at": "2026-12-12T14:58:56Z",
+     "checked_unchanged_at": "2026-12-22T06:19:27Z",
      "files": 9,
-     "retrieved_at": "2026-12-12T05:11:24Z",
+     "retrieved_at": "2026-11-17T05:46:18Z",
      "reused_copies": 9,
      "reused_why": "held from an earlier run; the publisher's ETag, Last-Modified and length unchanged at the time given; the bytes checked by SHA-256",
      "role": "publisher's files",
@@ -2049,13 +2049,13 @@
    "note": "",
    "outcome": "confirmed",
    "result": {
-    "copyright_txt": "Copyright notice\n------------------\n\n(c) European Union, 1995-2026\n\nThe Commission's reuse policy is implemented by the Commission Decision of 12 December 2011 \non the reuse of Commission documents [1]. Any copyright and/or sui generis right on the dataset \nis licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence [2]. \nReuse is allowed provided appropriate credit is",
+    "copyright_txt": "Copyright notice\n------------------\n\n(c) European Union, 1995-2026\n\nThe Commission's reuse policy is implemented by the Commission Decision of 12 December 2011 on the reuse of Commission documents [1]. Any copyright and/or sui generis database right on the dataset is licensed under the Open Data Commons Open Database License v1.0 (ODbL 1.0) [2].\n\nReuse is permitted under the terms of the ODbL 1.0,",
     "crc_sdk": [
      "ODbL-1.0"
     ],
     "readme": "Open Data Commons Open Database License v1.0"
    },
-   "run_at": "2026-12-12T15:00:49Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -2068,8 +2068,8 @@
     "licence": "the licence the README names"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -2093,7 +2093,7 @@
     "rows_only_in_the_whole_box": 0,
     "rows_west": 7517
    },
-   "run_at": "2026-12-12T15:02:00Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -2106,8 +2106,8 @@
     "rows": "identical"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -2144,7 +2144,7 @@
     "reported_valid": true,
     "rows": 0
    },
-   "run_at": "2026-12-12T15:02:25Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -2157,8 +2157,8 @@
     "behaviour": "no rows, no error, the warning"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   },
   {
@@ -2176,7 +2176,7 @@
    "result": {
     "read_from_a_local_copy": []
    },
-   "run_at": "2026-12-12T15:02:25Z",
+   "run_at": "2026-12-22T06:22:25Z",
    "sample": {},
    "schema": "data_source_check/0.1",
    "source": "jrc-flood",
@@ -2189,8 +2189,8 @@
     "values": "exact equality"
    },
    "versions": {
-    "crc-framework": "1.2.0",
-    "crc-sdk": "1.2.0"
+    "crc-framework": "1.3.0",
+    "crc-sdk": "1.3.0"
    }
   }
  ],
@@ -2544,37 +2544,37 @@
     "area": "glofas-houston",
     "error": "",
     "error_type": "",
-    "peak_memory_mb": 1135.6,
+    "peak_memory_mb": 1061.4,
     "read_from": "the publisher",
     "rows": 274664,
-    "seconds": 113.84
+    "seconds": 111.92
    },
    {
     "area": "glofas-austin",
     "error": "",
     "error_type": "",
-    "peak_memory_mb": 315.9,
+    "peak_memory_mb": 279.0,
     "read_from": "the publisher",
     "rows": 25354,
-    "seconds": 37.36
+    "seconds": 59.97
    },
    {
     "area": "glofas-fremont",
     "error": "",
     "error_type": "",
-    "peak_memory_mb": 233.5,
+    "peak_memory_mb": 233.9,
     "read_from": "the publisher",
     "rows": 9828,
-    "seconds": 18.25
+    "seconds": 22.5
    },
    {
     "area": "efas-rhine",
     "error": "",
     "error_type": "",
-    "peak_memory_mb": 911.3,
+    "peak_memory_mb": 765.8,
     "read_from": "the publisher",
     "rows": 161168,
-    "seconds": 133.4
+    "seconds": 305.56
    }
   ]
  },
@@ -2583,7 +2583,7 @@
    "bytes": 5073,
    "etag": "\"13d1-65e575fdc3a41\"",
    "last_modified": "Wed, 21 Oct 2026 10:40:23 GMT",
-   "retrieved_at": "2026-12-12T15:00:01Z",
+   "retrieved_at": "2026-12-22T06:19:49Z",
    "sha256": "5082d406ba1e0460374670e3216c816db927116731ee64310dd383eff668cc21",
    "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/README.txt"
@@ -2592,196 +2592,196 @@
    "bytes": 3507009,
    "etag": "\"358341-646380c324d40\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:17 GMT",
-   "retrieved_at": "2026-12-10T22:29:13Z",
+   "retrieved_at": "2026-11-17T05:19:58Z",
    "sha256": "23edeba4fe82bfd988c12ebafbb7f101b01c55c6457dfacddb706daf1cf18a38",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP10/ID18_N40_W130_RP10_depth.tif"
   },
   {
    "bytes": 43965852,
    "etag": "\"29edd9c-646381ce2c340\"",
    "last_modified": "Thu, 18 Dec 2025 11:17:57 GMT",
-   "retrieved_at": "2026-12-10T22:19:56Z",
+   "retrieved_at": "2026-11-17T05:20:05Z",
    "sha256": "512a3136136d921581603367b9314aae2bb0bd13c113a1a3a40b757a76b5966e",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP10/ID37_N40_W100_RP10_depth.tif"
   },
   {
    "bytes": 14367458,
    "etag": "\"db3ae2-646381dd6e740\"",
    "last_modified": "Thu, 18 Dec 2025 11:18:13 GMT",
-   "retrieved_at": "2026-12-10T22:26:19Z",
+   "retrieved_at": "2026-11-17T05:20:07Z",
    "sha256": "54acc6f4b18ebd2382b607bc18fee3ed9df29c133d2f146259744a09194122ad",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP10/ID38_N30_W100_RP10_depth.tif"
   },
   {
    "bytes": 4045315,
    "etag": "\"3dba03-646380c418f80\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:18 GMT",
-   "retrieved_at": "2026-12-10T22:29:32Z",
+   "retrieved_at": "2026-11-17T05:20:42Z",
    "sha256": "035960c9c21e24ae7a4a45064a061744a3a67be2b8d07a4a8f6b0016b66624a2",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID18_N40_W130_RP100_depth.tif"
   },
   {
    "bytes": 52248867,
    "etag": "\"31d4123-64638224f5000\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:28 GMT",
-   "retrieved_at": "2026-12-10T22:24:13Z",
+   "retrieved_at": "2026-11-17T05:20:49Z",
    "sha256": "e3e2ef05169dd67de41781146b6386a699c55518766054f79c911f5d4bc4046d",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID37_N40_W100_RP100_depth.tif"
   },
   {
    "bytes": 16923565,
    "etag": "\"1023bad-6463823713ac0\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:47 GMT",
-   "retrieved_at": "2026-12-10T22:27:31Z",
+   "retrieved_at": "2026-11-17T05:20:52Z",
    "sha256": "f6afbefe3530e961779e8e3b1989b9c9cb2241a15922c907d252a2ea7d2a9a31",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID38_N30_W100_RP100_depth.tif"
   },
   {
    "bytes": 3733264,
    "etag": "\"38f710-646380c324d40\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:17 GMT",
-   "retrieved_at": "2026-12-10T22:29:16Z",
+   "retrieved_at": "2026-11-17T05:20:08Z",
    "sha256": "05e29ae45a74eed8eba65e7c92a7057a67772c8f8da80baa3e62c6b0f6536275",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP20/ID18_N40_W130_RP20_depth.tif"
   },
   {
    "bytes": 47629190,
    "etag": "\"2d6c386-646381e7ec000\"",
    "last_modified": "Thu, 18 Dec 2025 11:18:24 GMT",
-   "retrieved_at": "2026-12-10T22:21:23Z",
+   "retrieved_at": "2026-11-17T05:20:15Z",
    "sha256": "e88f9ca0a0fdd89a26821018a3ae2c34145b6c4a621e29c11cad0c99392b2049",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP20/ID37_N40_W100_RP20_depth.tif"
   },
   {
    "bytes": 15497002,
    "etag": "\"ec772a-646381f72e400\"",
    "last_modified": "Thu, 18 Dec 2025 11:18:40 GMT",
-   "retrieved_at": "2026-12-10T22:26:36Z",
+   "retrieved_at": "2026-11-17T05:20:17Z",
    "sha256": "bb164d54285426d1f83da83007e5df7c327e458be4a1227a23c6549155757c99",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP20/ID38_N30_W100_RP20_depth.tif"
   },
   {
    "bytes": 4158107,
    "etag": "\"3f729b-646380eb32bc0\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:59 GMT",
-   "retrieved_at": "2026-12-10T22:29:38Z",
+   "retrieved_at": "2026-11-17T05:20:53Z",
    "sha256": "ec44407d713353f59274e5cd16b26e5783279208b875249a0ee777324a3f64f2",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP200/ID18_N40_W130_RP200_depth.tif"
   },
   {
    "bytes": 53546340,
    "etag": "\"3310d64-6463822218940\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:25 GMT",
-   "retrieved_at": "2026-12-10T22:25:11Z",
+   "retrieved_at": "2026-11-17T05:21:02Z",
    "sha256": "ae08b8304b0ed664f195ab2a6908ed2012003416da680c9b1f3c14d91a0d5f6c",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP200/ID37_N40_W100_RP200_depth.tif"
   },
   {
    "bytes": 17292151,
    "etag": "\"107db77-64638233431c0\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:43 GMT",
-   "retrieved_at": "2026-12-10T22:27:51Z",
+   "retrieved_at": "2026-11-17T05:21:04Z",
    "sha256": "f5cc9591161270306c58f389c2e8b2c5e8fedc7e0c0b4a373d021fc744c1c0a1",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP200/ID38_N30_W100_RP200_depth.tif"
   },
   {
    "bytes": 3947736,
    "etag": "\"3c3cd8-646380c418f80\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:18 GMT",
-   "retrieved_at": "2026-12-10T22:29:20Z",
+   "retrieved_at": "2026-12-22T06:22:24Z",
    "sha256": "c62769b94341b4c1fdb45524c60c6813e0870b1a7dbbfa0af92f259ade17bdf2",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP50/ID18_N40_W130_RP50_depth.tif"
   },
   {
    "bytes": 50562568,
    "etag": "\"3038608-64638212d6540\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:09 GMT",
-   "retrieved_at": "2026-12-10T22:22:24Z",
+   "retrieved_at": "2026-11-17T05:20:26Z",
    "sha256": "7996b26040b13d664046384c7a5949a5bd880c4873f23a76445c9fa07837e426",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP50/ID37_N40_W100_RP50_depth.tif"
   },
   {
    "bytes": 16441524,
    "etag": "\"fae0b4-646382230cb80\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:26 GMT",
-   "retrieved_at": "2026-12-10T22:26:53Z",
+   "retrieved_at": "2026-11-17T05:20:28Z",
    "sha256": "a3c372799a56ba3ea6325ffdbadbda85748b67bfe4714296cd81a4089536a97d",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP50/ID38_N30_W100_RP50_depth.tif"
   },
   {
    "bytes": 4290710,
    "etag": "\"417896-646261a86b000\"",
    "last_modified": "Wed, 17 Dec 2025 13:48:48 GMT",
-   "retrieved_at": "2026-12-10T22:29:55Z",
+   "retrieved_at": "2026-11-17T05:21:06Z",
    "sha256": "5d3e977ef53340509799a5a52fff22f6bdc058f3b47b511eee19404da0195680",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP500/ID18_N40_W130_RP500_depth.tif"
   },
   {
    "bytes": 55012621,
    "etag": "\"3476d0d-6462646281f00\"",
    "last_modified": "Wed, 17 Dec 2025 14:01:00 GMT",
-   "retrieved_at": "2026-12-10T22:26:06Z",
+   "retrieved_at": "2026-11-17T05:21:13Z",
    "sha256": "757bf40b6b31d247c954eec5d0d2f68538fce2f81cb3d8e5260bf4e493781da9",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP500/ID37_N40_W100_RP500_depth.tif"
   },
   {
    "bytes": 17768163,
    "etag": "\"10f1ee3-6462648a8fd80\"",
    "last_modified": "Wed, 17 Dec 2025 14:01:42 GMT",
-   "retrieved_at": "2026-12-10T22:28:07Z",
+   "retrieved_at": "2026-11-17T05:21:16Z",
    "sha256": "f783fd79571c4a1442be11207f3901a6c4115e69b314dd26344c7adf85e51f2a",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP500/ID38_N30_W100_RP500_depth.tif"
   },
   {
    "bytes": 3993921,
    "etag": "\"3cf141-646380d72bc80\"",
    "last_modified": "Thu, 18 Dec 2025 11:13:38 GMT",
-   "retrieved_at": "2026-12-10T22:29:28Z",
+   "retrieved_at": "2026-11-17T05:20:29Z",
    "sha256": "5afd57bc89ec5cfaf1efa9cad3e59087742a81b16d1e038bc6d30dece4cc3b82",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP75/ID18_N40_W130_RP75_depth.tif"
   },
   {
    "bytes": 51564654,
    "etag": "\"312d06e-64638224f5000\"",
    "last_modified": "Thu, 18 Dec 2025 11:19:28 GMT",
-   "retrieved_at": "2026-12-10T22:23:29Z",
+   "retrieved_at": "2026-11-17T05:20:38Z",
    "sha256": "dcdfdf8d2f47ea3eb19f4ddb12d029218eebcbc01cfef57c711b0f181c4fb94d",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP75/ID37_N40_W100_RP75_depth.tif"
   },
   {
    "bytes": 16711746,
    "etag": "\"ff0042-6463824655ec0\"",
    "last_modified": "Thu, 18 Dec 2025 11:20:03 GMT",
-   "retrieved_at": "2026-12-10T22:27:15Z",
+   "retrieved_at": "2026-11-17T05:20:40Z",
    "sha256": "14728a5256a840a3add73c683bcb88211d58bdcc9f160e9e8ef59f2a227e01e1",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP75/ID38_N30_W100_RP75_depth.tif"
   },
   {
    "bytes": 540,
    "etag": "\"21c-64c460d3bfd35\"",
    "last_modified": "Thu, 05 Mar 2026 12:26:53 GMT",
-   "retrieved_at": "2026-12-12T15:00:47Z",
+   "retrieved_at": "2026-12-22T06:21:58Z",
    "sha256": "f20723519a580fb35b3499870f0b1baea54f483195105416e547f0014f1610d2",
    "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/copyright.txt"
@@ -2790,7 +2790,7 @@
    "bytes": 90514,
    "etag": "\"16192-646285e89f6c0\"",
    "last_modified": "Wed, 17 Dec 2025 16:30:59 GMT",
-   "retrieved_at": "2026-12-12T15:00:46Z",
+   "retrieved_at": "2026-12-22T06:21:57Z",
    "sha256": "24509d4fee4623b3c3b78030bdf6c3b75352cd2a3feb559492a12c45648946de",
    "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/tile_extents.geojson"
@@ -2801,16 +2801,16 @@
    "last_modified": "Thu, 05 Mar 2026 09:29:28 GMT",
    "retrieved_at": "2026-11-17T05:25:26Z",
    "sha256": "6b7c80b9bda981abb54038455032efd1cf5ec49c8bbed4b1b066cc5c18ed5aa1",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP100_filled_depth.tif"
   },
   {
    "bytes": 272286610,
    "etag": "\"103ac392-64c2096d835b9\"",
    "last_modified": "Tue, 03 Mar 2026 15:45:13 GMT",
-   "retrieved_at": "2026-12-10T22:37:14Z",
+   "retrieved_at": "2026-11-17T05:23:32Z",
    "sha256": "15f86b86c228a065250b05488548d7386ac8e33cec4cba6da93f712f7500f45b",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP10_filled_depth.tif"
   },
   {
@@ -2819,16 +2819,16 @@
    "last_modified": "Thu, 05 Mar 2026 09:54:32 GMT",
    "retrieved_at": "2026-11-17T05:25:52Z",
    "sha256": "d32827006bc0ad6620a4c98ecbfab4342e423c58355c6122837ff679fea596f1",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP200_filled_depth.tif"
   },
   {
    "bytes": 293735892,
    "etag": "\"11820dd4-64c20c868d4e3\"",
    "last_modified": "Tue, 03 Mar 2026 15:59:05 GMT",
-   "retrieved_at": "2026-12-12T05:11:24Z",
+   "retrieved_at": "2026-11-17T05:23:48Z",
    "sha256": "1a8f08e93aa1688d2d3d8126ff14921d0037028a4473f107aa5973025f225027",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP20_filled_depth.tif"
   },
   {
@@ -2837,7 +2837,7 @@
    "last_modified": "Tue, 03 Mar 2026 16:10:10 GMT",
    "retrieved_at": "2026-11-17T05:24:05Z",
    "sha256": "41edfdf1f5422581ff756e7937221574ba09411ffe2c10bcfa951e71ced16367",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP30_filled_depth.tif"
   },
   {
@@ -2846,7 +2846,7 @@
    "last_modified": "Tue, 03 Mar 2026 16:24:50 GMT",
    "retrieved_at": "2026-11-17T05:24:20Z",
    "sha256": "215971e2853344c28e0fb20e5da2ef0076480420477e33f36b5f86304a795bbb",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP40_filled_depth.tif"
   },
   {
@@ -2855,7 +2855,7 @@
    "last_modified": "Thu, 05 Mar 2026 10:06:04 GMT",
    "retrieved_at": "2026-11-17T05:46:18Z",
    "sha256": "1d69bffd1d0f89dc8316a7a2a33d1df3dc75e247cd89d5444f351609dcbbeda2",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP500_filled_depth.tif"
   },
   {
@@ -2864,7 +2864,7 @@
    "last_modified": "Tue, 03 Mar 2026 16:44:55 GMT",
    "retrieved_at": "2026-11-17T05:24:43Z",
    "sha256": "2c6b5b6bc24cc996b450d0ce2fb5a577a44c8f64ae7fa2b49d29b35a713d12c4",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP50_filled_depth.tif"
   },
   {
@@ -2873,24 +2873,24 @@
    "last_modified": "Thu, 05 Mar 2026 09:19:49 GMT",
    "retrieved_at": "2026-11-17T05:25:03Z",
    "sha256": "54902ede6d507fab220d088604350db86908adaef17feec7d285247a8c2b8375",
-   "unchanged_per_head_at": "2026-12-12T14:58:56Z",
+   "unchanged_per_head_at": "2026-12-22T06:19:27Z",
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/Europe_RP75_filled_depth.tif"
   },
   {
    "bytes": 4453,
    "etag": "\"1165-65e575c6a9e88\"",
    "last_modified": "Wed, 21 Oct 2026 10:39:25 GMT",
-   "retrieved_at": "2026-12-12T15:00:43Z",
+   "retrieved_at": "2026-12-22T06:20:03Z",
    "sha256": "626aa167f2300a38dc368d9f3426e77bf214c75488f5594a997d6cf54329bd53",
    "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/README.txt"
   },
   {
-   "bytes": 540,
-   "etag": "\"21c-64c460d3bfd35\"",
-   "last_modified": "Thu, 05 Mar 2026 12:26:53 GMT",
-   "retrieved_at": "2026-12-12T15:00:49Z",
-   "sha256": "f20723519a580fb35b3499870f0b1baea54f483195105416e547f0014f1610d2",
+   "bytes": 592,
+   "etag": "\"250-662af15fc4e28\"",
+   "last_modified": "Tue, 15 Dec 2026 16:59:47 GMT",
+   "retrieved_at": "2026-12-22T06:22:25Z",
+   "sha256": "58c6e01d9203f35ea0c3174c38eacd4f53721b02d26c1a83f23080539c40b4dd",
    "unchanged_per_head_at": null,
    "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/copyright.txt"
   }
@@ -2930,7 +2930,7 @@
  },
  "profile": "full",
  "profile_covers": "a regression run of Houston, Austin, Fremont, California, Rhine, Bonn to Mainz; the Texas box is read only by an extended run (--profile extended)",
- "run_at": "2026-12-12T15:02:25Z",
+ "run_at": "2026-12-22T06:22:25Z",
  "schema": "data_source_check/0.1",
  "seed": 20261124,
  "source": "jrc-flood",
@@ -3011,32 +3011,32 @@
      "Houston",
      "the publisher",
      "274,664",
-     "113.84",
-     "1135.6",
+     "111.92",
+     "1061.4",
      ""
     ],
     [
      "Austin",
      "the publisher",
      "25,354",
-     "37.36",
-     "315.9",
+     "59.97",
+     "279.0",
      ""
     ],
     [
      "Fremont, California",
      "the publisher",
      "9,828",
-     "18.25",
-     "233.5",
+     "22.5",
+     "233.9",
      ""
     ],
     [
      "Rhine, Bonn to Mainz",
      "the publisher",
      "161,168",
-     "133.4",
-     "911.3",
+     "305.56",
+     "765.8",
      ""
     ]
    ],
@@ -3064,7 +3064,7 @@
   }
  ],
  "versions": {
-  "crc-framework": "1.2.0",
-  "crc-sdk": "1.2.0"
+  "crc-framework": "1.3.0",
+  "crc-sdk": "1.3.0"
  }
 }

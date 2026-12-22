@@ -81,10 +81,32 @@ re-run. None is fixed in 1.3.0 and none is touched: CRC-002, 004, 005, 006, 007,
 format, no longer reproducing since 1.2.0, left open) is outside the fitting change, which is
 skew-normal only. No new finding.
 
+### JRC flood re-run on 1.3.0 (2026-12-22)
+
+A full staged re-run (`just validation-monitor-rerun --only jrc-flood --profile full --again`) with the
+JRC server answering: 39 of 39 checks confirmed, the same 39 checks as the accepted 1.2.0 record and the
+same results. Two earlier attempts failed on the connection (the server timed out or closed it on the
+Houston and Austin boxes); the failed reads were deleted from the staging cache before the run that
+counts, as the note above asks. One result differs in content and not in outcome: the publisher rewrote
+`copyright.txt` for the EFAS maps on 2026-12-15, and it now names the Open Database License 1.0 where it
+named CC BY 4.0 (`licence[efas-rhine]`). Accepted by Yuri on 2026-12-22 (`just validation-accept
+jrc-flood`); the assessment is a draft until he signs it again. The Texas box was not read (extended
+profile). Mozambique M1 was run again on 1.3.0 the same day (pull request #27): 11 of 11 checks, the 54
+pieces with the counts of the 1.2.0 record.
+
+Two hours after the run that was accepted (06:22 UTC), at 08:38 UTC, the publisher rewrote the
+`copyright.txt` of the GloFAS maps as well, with the same wording: "licensed under the Open Data Commons
+Open Database License v1.0 (ODbL 1.0)", "including the requirements for attribution, share-alike and
+keeping the database open". The accepted record holds the earlier copy (CC BY 4.0, last modified 5 March
+2026), so the monitor lists JRC flood as stale again. The next re-run records the new file; no data file
+changed.
+
 ## Left for Yuri
 
-- Signing the GHCNh assessment again (re-run accepted on 2026-12-20). IBTrACS, NEX and JRC flood stay
-  "assessed on 1.2.0" (`revalidate.toml` lists no release): unchanged in what is assessed; JRC flood
-  passed the quick profile.
+- Signing the GHCNh and JRC flood assessments again (re-runs accepted on 2026-12-20 and 2026-12-22).
+  IBTrACS and NEX stay "assessed on 1.2.0" (`revalidate.toml` lists no release): unchanged in what is
+  assessed.
+- The licence change of the JRC flood maps, EFAS on 15 December and GloFAS on 22 December (CC BY 4.0 to ODbL 1.0 in the publisher's `copyright.txt`): whether the data
+  cards and attribution lines that name the JRC maps' licence need a change.
 - Branches of other sessions (wt-m7, wt-m8, wt-gpd and others)
   still pin 1.2.0 until they merge main.
