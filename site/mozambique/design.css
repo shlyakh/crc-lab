@@ -20,7 +20,7 @@ body { --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-t
   --hover: #dceef8; --here: #5ccaff; --tip: #ffffff;
   /* data on the pale land: more is darker. River water blue (pale round a detailed box), the sea's flood violet, people
      red, fields green, what a satellite saw magenta */
-  --c0: #459fcf; --c1: #2380bb; --c2: #0b639f; --c3: #084a7e; --c4: #062c55;
+  --c0: #6d8fa8; --c1: #2380bb; --c2: #0b639f; --c3: #084a7e; --c4: #062c55;
   --pale-0: #c9e6f6; --pale-1: #bbe0f4; --pale-2: #add9f1; --pale-3: #9fd2ef; --pale-4: #91cbec;
   --sea-1: #cdb6ea; --sea-2: #a783d9; --sea-3: #8257c2; --sea-4: #5d33a0; --sea-5: #3a1470;
   --people-0: #e8774f; --people-1: #d14f33; --people-2: #b02a1c; --people-3: #82110e; --people-4: #530000;

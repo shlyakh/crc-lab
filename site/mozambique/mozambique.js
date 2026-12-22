@@ -55,6 +55,9 @@
   // a swatch in the colour drawn: permanent water (--mute in the files) is drawn in the colour of the sea
   const drawn = (token) => (token === "--mute" ? "--sea" : token);
   const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(drawn(token))})"></span>`;
+  // a swatch of a colour the page draws itself (not a file colour repainted), so drawn() does not apply: the future
+  // cells "deeper in an earlier climate" are drawn in --mute itself (fColour)
+  const swSelf = (token) => `<span class="sw" style="--sw:var(${esc(token)})"></span>`;
   const ramp = (tokens) => tokens.map((t) => sw(t)).join("");
   // 2 significant figures, for class breaks computed by the page
   const sig2 = (v) => { if (v <= 0) return 0; const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
@@ -186,6 +189,12 @@
   const fnum = (x, v) => Number(x).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits }) + (v.unit === "%" ? "%" : ` ${v.unit}`);
   const fdiff = (d, v) => `${d > 0 ? "+" : d < 0 ? "−" : ""}${Number(Math.abs(d)).toLocaleString("en-GB", { minimumFractionDigits: v.digits, maximumFractionDigits: v.digits })} ${v.unit === "%" ? "points" : v.unit}`;
   const fwhat = (v, rp = fRp(v)) => (v.id === "loss" ? "of a building's value lost in an average year" : `${v.title.toLowerCase()}, once in ${rp} years`);
+  // the loss is on a placeholder book: wherever it is shown as a figure, it carries [P] (design guide 1)
+  const P_BOOK = `<span class="p" title="Placeholder: one identical building in each cell, this study's choice, not a count of real buildings">[P]</span>`;
+  // owner, 22 Dec 2026: the loss figures stay until the run is repeated, with this line beside them (review of 22 Dec,
+  // docs/flood/reports/review-2026-12-22/code-forward.md F1)
+  const LOSS_BIAS = "These loss figures come from a run on ten probability ranks, which biases them upward: by about a tenth round Chókwè, against a finer grid, and the country's figures carry the same kind of bias. The run is being repeated.";
+  const fwhatHtml = (v, rp, up = false) => { const t = fwhat(v, rp); return esc(up ? upper(t) : t) + (v.id === "loss" ? ` ${P_BOOK}` : ""); };
   const farea = (v) => (v.cell_area_km2 >= 100 ? int(Math.round(v.cell_area_km2)) : String(v.cell_area_km2));
   function fColour(v, i, k) {
     if (fmodeOf(v) === "spread") { const w = fSpread(v, i, k); return w === "none" ? css("--nodata") : w === "both" ? css("--c1") : w === "left" ? css("--mute") : w ? css(fJoinToken(w)) : ""; }
@@ -251,12 +260,12 @@
     if (!v) return [["", FWD_ERR ? `Could not be loaded (${esc(FWD_ERR)}).` : FWD && !v ? "Not in the files." : "Loading…"]];
     const u = v.unit === "%" ? "%" : ` ${v.unit}`, n = (x) => String(Number(Number(x).toFixed(2)));
     const mode = fmodeOf(v);
-    const rows = [["", `<b>${esc(upper(fwhat(v)))}${mode === "change" ? `: change since ${esc(v.periods[0].label)}` : mode === "shift" ? `: how often the level of ${esc(v.periods[0].label)} returns` : mode === "spread" ? `: where ${FWD.DEC.footprint_m} m or deeper spreads` : ""}</b>`]];
+    const rows = [["", `<b>${fwhatHtml(v, undefined, true)}${mode === "change" ? `: change since ${esc(v.periods[0].label)}` : mode === "shift" ? `: how often the level of ${esc(v.periods[0].label)} returns` : mode === "spread" ? `: where ${FWD.DEC.footprint_m} m or deeper spreads` : ""}</b>`]];
     if (mode === "spread") {
       const P = v.periods, m = FWD.DEC.footprint_m, now = P[fIndex(v)].label;
       rows.push([sw("--c1"), `${m} m or deeper in ${esc(P[0].label)} and in ${esc(now)}`]);
       for (let k = 1; k < P.length; k += 2) rows.push([sw(fJoinToken(k)), `first at ${m} m in ${esc(P[k].label)}${P[k + 1] ? ` or ${esc(P[k + 1].label)}` : ""}`]);
-      rows.push([sw("--mute"), `${m} m or deeper in an earlier climate, shallower in ${esc(now)}`], [sw("--nodata"), "no value"]);
+      rows.push([swSelf("--mute"), `${m} m or deeper in an earlier climate, shallower in ${esc(now)}`], [sw("--nodata"), "no value"]);
       return rows;
     }
     if (mode === "shift") {
@@ -282,7 +291,7 @@
     const C = FWD.C, Lz = FWD.LOSS, close = `<button type="button" class="linkish" data-act="ftab">The Future tab has the figures and the limits</button>`;
     if (v.id === "loss") {
       const a = Lz.country[0], z = Lz.country[Lz.country.length - 1];
-      return `A placeholder book [P]: one residential building at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}, no deductible; ${int(Lz.book.cells_left_out)} cells are left out. `
+      return `A placeholder book [P]: one residential building at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}, no deductible; ${int(Lz.book.cells_left_out)} cells are left out. ${LOSS_BIAS} `
         + `Climate Risk Commons simulates the yearly loss for each climate year with the same random draws, province by province. Across the country the book loses ${a.loss_cost_pct.toFixed(1)}% of its value in an average year in the ${a.year} climate and ${z.loss_cost_pct.toFixed(1)}% in ${z.year}. `
         + `The change is the result; the level is not a loss estimate: every building gets the one depth of its cell, with no dikes. ${close}.`;
     }
@@ -299,10 +308,10 @@
     const v = fvar(key), k = fIndex(v), now = v.cells.values[i][k], first = v.cells.values[i][0];
     if (fDec(v) && (!fBase(v) || fmodeOf(v) === "spread")) { // by class: the decade file holds classes, not depths
       const w = fmodeOf(v) === "spread" ? fSpread(v, i, k) : null, m = FWD.DEC.footprint_m, P = v.periods;
-      return `<b>${esc(fClassText(v, fClass(v, i, k)))}</b> ${esc(fwhat(v))}, ${esc(P[k].label)}${k ? `<br>${esc(P[0].label)}: ${esc(fClassText(v, fClass(v, i, 0)))}` : ""}`
+      return `<b>${esc(fClassText(v, fClass(v, i, k)))}</b> ${fwhatHtml(v)}, ${esc(P[k].label)}${k ? `<br>${esc(P[0].label)}: ${esc(fClassText(v, fClass(v, i, 0)))}` : ""}`
         + (w === "both" ? `<br>${m} m or deeper in both` : w === "left" ? `<br>${m} m or deeper in an earlier climate` : typeof w === "number" ? `<br>first at ${m} m in ${esc(P[w].label)}` : "") + `<br>${esc(v.cells.ids[i])}`;
     }
-    return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${esc(fwhat(v))}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}${v.cells.shift && k && v.cells.shift[i][k] ? `<br>the level of ${esc(v.periods[0].label)} returns ${esc(fshiftText(v.cells.shift[i][k], v))}` : ""}<br>${esc(v.cells.ids[i])}`;
+    return `<b>${now == null ? "no value" : fnum(now, v)}</b> ${fwhatHtml(v)}, ${esc(v.periods[k].label)}${now != null && first != null && k ? `<br>${fdiff(now - first, v)} since ${esc(v.periods[0].label)}` : ""}${v.cells.shift && k && v.cells.shift[i][k] ? `<br>the level of ${esc(v.periods[0].label)} returns ${esc(fshiftText(v.cells.shift[i][k], v))}` : ""}<br>${esc(v.cells.ids[i])}`;
   }
   // a small chart of how often the first period's level returns, by period, on a log axis: pts[j] = { y, lo, hi } or
   // null; lo and hi draw a band. The first period's return period is the dashed line every series starts from
@@ -345,7 +354,7 @@
       if (!pick || state.on.has(key)) pick = pick && !state.on.has(key) ? pick : v.geom[i];
       const vals = v.cells.values[i], k = fIndex(v);
       const graph = v.cells.shift ? fShiftChart(v, v.cells.shift[i].map((y) => (y ? { y } : null)), key) : "";
-      parts.push(`<h3>${esc(upper(fwhat(v, FWD.C.return_period)))}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
+      parts.push(`<h3>${fwhatHtml(v, FWD.C.return_period, true)}</h3><p class="muted" data-here="${key}">Cell ${esc(v.cells.ids[i])} · H3 resolution ${v.resolution} · about ${farea(v)} km²</p>`
         + (graph ? `<p class="fchart-cap">Years between returns of the level that comes once in ${FWD.C.return_period} years in ${esc(v.periods[0].label)}, in this cell (log scale; lower is more often).</p>${graph}` : "")
         + htable(["Climate of", esc(v.unit === "%" ? "% of value" : v.unit), `Since ${esc(v.periods[0].label)}`, ...(v.cells.shift ? [`The level of ${esc(v.periods[0].label)} returns`] : [])], v.periods.map((p, j) => [esc(p.label), vals[j] == null ? "no value" : fnum(vals[j], v).replace(/ [a-z]+$|%$/, ""), j && vals[j] != null && vals[0] != null ? fdiff(vals[j] - vals[0], v).replace(/ [a-z]+$/, "") : "",
           ...(v.cells.shift ? [esc(fshiftText(v.cells.shift[i][j], v))] : [])]), { mark: (j) => j === k })
@@ -354,7 +363,7 @@
     if (map && map.getSource("fc-pick")) map.getSource("fc-pick").setData(pick ? { type: "Feature", properties: {}, geometry: pick } : { type: "FeatureCollection", features: [] });
     const prov = provinceAt(lng, lat), pl = FWD.LOSS && prov && FWD.LOSS.provinces.find((x) => x.name === prov);
     if (pl) { const a = pl.years[0], z = pl.years[pl.years.length - 1];
-      parts.push(`<p data-here="fc-prov">In ${esc(prov)}, the placeholder book of ${int(pl.buildings)} buildings loses <b>${a.loss_cost_pct.toFixed(1)}%</b> of its value in an average year in the ${a.year} climate and <b>${z.loss_cost_pct.toFixed(1)}%</b> in ${z.year}${a.return_period_loss_pct ? `; once in 100 years, ${a.return_period_loss_pct["100"].toFixed(1)}% and ${z.return_period_loss_pct["100"].toFixed(1)}%` : ` (run in ${pl.pieces} pieces, so no once-in-100-years figure)`}.</p>`); }
+      parts.push(`<p data-here="fc-prov">In ${esc(prov)}, the placeholder book ${P_BOOK} of ${int(pl.buildings)} buildings loses <b>${a.loss_cost_pct.toFixed(1)}%</b> of its value in an average year in the ${a.year} climate and <b>${z.loss_cost_pct.toFixed(1)}%</b> in ${z.year}${a.return_period_loss_pct ? `; once in 100 years, ${a.return_period_loss_pct["100"].toFixed(1)}% and ${z.return_period_loss_pct["100"].toFixed(1)}%` : ` (run in ${pl.pieces} pieces, so no once-in-100-years figure)`}.</p>`); }
     return `<h2 class="here-fc">Future climate (CRC Open, ${esc(FWD.C.scenario)}, trial)</h2>` + (parts.length ? parts.join("") : `<p class="muted" data-here="fc-none">No CRC Open cell here.</p>`);
   }
 
@@ -691,6 +700,7 @@
           <li><b>Sentinel-2 cloudless 2016</b>, EOX IT Services GmbH: the satellite basemap. CC BY 4.0.</li>
           <li><b>Mapzen Terrain Tiles</b> (AWS open data): the heights of the blue relief basemap, a background from which no figure is read. ${ext("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Attribution")}</li></ul>
         <h3>Limits</h3><ul class="bul" data-fig="limits">${M.limitations.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+        <p data-fig="method-loss-bias">Future climate, loss on the placeholder book ${P_BOOK}: ${LOSS_BIAS}</p>
         <h3>Records and reports</h3>
         <ul class="bul"><li>${ext(M.how_computed, "How computed")}: the flood maps, record ${esc(M.record.id.toUpperCase())} of ${esc(day(created ? created.value : M.built_at))} (${ext(recordUrl(M.record.file), "record")})</li>
           <li>${ext(M.exposure.report, "People and cropland")}: record ${esc(M.exposure.record.id.toUpperCase())} (${ext(recordUrl(M.exposure.record.file), "record")})</li>
@@ -714,7 +724,7 @@
       <p class="muted">One source, one pathway: CRC Open release <code>${esc(Cf.crc_open.release)}</code> (${esc(Cf.crc_open.attribution)}, ${esc(Cf.crc_open.licence)}, non-commercial), ${esc(Cf.scenario)}, read through crc-sdk ${esc(Cf.versions["crc-sdk"])}. Draft. Each figure is for the source's own cells; the datasets are under “Future climate (trial)” in the catalogue.</p>
       ${tiles([...(rain ? [[`1 in ${rain.shift_summary.median}`, `years: how often today's 1 in ${rp} wettest day returns in ${esc(last(rain))} (median cell)`, ` data-fig="future-rain-shift"`]] : []),
         ...(river ? [[`1 in ${river.shift_summary.median}`, `years: the same for river flood depth in ${esc(last(river))} (median of the cells with a flood today)`, ` data-fig="future-river-shift"`]] : []),
-        ...(Lz ? [[`${p1(a.loss_cost_pct)} → ${p1(z.loss_cost_pct)}`, `of value lost in an average year, placeholder book, ${a.year} → ${z.year}`, ` data-fig="future-loss"`]] : [])])}
+        ...(Lz ? [[`${p1(a.loss_cost_pct)} → ${p1(z.loss_cost_pct)}`, `of value lost in an average year, placeholder book ${P_BOOK}, ${a.year} → ${z.year}`, ` data-fig="future-loss"`]] : [])])}
       <h3>How often today's 1 in ${rp} returns</h3>
       <p>“Today” is the first period the source holds (it has no historical baseline). For each cell, the level that comes once in ${rp} years in that period is looked up on the curve of the last period: the return period it has there is the figure. Below ${rp}, the level comes more often.</p>
       ${htable(["Quantity", "Periods", "Cells", "Median, years", "5th to 95th percentile", "Cells more often", "Cells less often", "No flood today", "No value"], vs.map(shiftRow))}
@@ -728,6 +738,7 @@
       <p class="muted" data-fig="future-decades">Join: under ${FWD.DEC.footprint_m} m in ${esc(river.periods[0].label)} and at ${FWD.DEC.footprint_m} m or deeper in a later climate. Leave: at ${FWD.DEC.footprint_m} m or deeper in ${esc(river.periods[0].label)} and under it in ${esc(last(river))}. A cell is about ${farea(river)} km² and holds one depth, so this is regional screening, not an outline of a flood.</p>` : ""}
       ${Lz ? `<h3>Loss on a placeholder book</h3>
       <p>One identical residential building [P] at the centre of each of ${int(Lz.book.buildings)} river flood cells, each insured for ${esc(Lz.book.currency)} ${int(Lz.book.value_each)}; ${int(Lz.book.cells_left_out)} cells could not be run. The level is not a loss estimate; the change between climates is the result. ${show(FWD.vars.get("loss"), "change", "Show the change on the map")}</p>
+      <p data-fig="future-loss-bias">${LOSS_BIAS}</p>
       ${htable(["Climate of", "Average year, share of value", `Since ${a.year}, points`], Lz.country.map((r, i) => [String(r.year), p1(r.loss_cost_pct), i ? fdiff(r.change_pct_points, { digits: 1, unit: "%" }).replace(" points", "") : ""]))}
       ${htable(["Province", "Buildings", String(a.year), String(z.year), "Change, points", `Once in ${rp} years, ${a.year} → ${z.year}`], [...Lz.provinces].sort((x, y) => y.years[y.years.length - 1].change_pct_points - x.years[x.years.length - 1].change_pct_points).map((p) => { const f = p.years[0], l = p.years[p.years.length - 1];
         return [esc(p.name), int(p.buildings), p1(f.loss_cost_pct), p1(l.loss_cost_pct), fdiff(l.change_pct_points, { digits: 1, unit: "%" }).replace(" points", ""), f.return_period_loss_pct ? `${p1(f.return_period_loss_pct[String(rp)])} → ${p1(l.return_period_loss_pct[String(rp)])}` : `run in ${p.pieces} pieces`]; }))}

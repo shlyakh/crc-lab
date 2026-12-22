@@ -60,7 +60,9 @@
   const SMALL = new Set("a an the and but or nor for so yet as at by in of off on per to up via vs".split(" "));
   const titleCase = (root) => {
     const nodes = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode);
-    const words = nodes.flatMap((n) => [...n.textContent.matchAll(/[A-Za-zÀ-ÿ][\wÀ-ÿ'’-]*/g)].map((m) => ({ n, m })));
+    // numbers count as words, so a small word followed only by a number ("7.9 m in 2100") is not the last word; they
+    // are themselves left as they are (below)
+    const words = nodes.flatMap((n) => [...n.textContent.matchAll(/[A-Za-zÀ-ÿ\d][\wÀ-ÿ'’-]*/g)].map((m) => ({ n, m })));
     let k = 0;
     const out = new Map(nodes.map((n) => [n, n.textContent]));
     const lead = (n, i) => nodes.slice(0, nodes.indexOf(n)).map((x) => x.textContent).join("") + n.textContent.slice(0, i);
