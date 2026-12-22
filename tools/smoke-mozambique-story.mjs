@@ -403,7 +403,8 @@ await open(`${URL}#future`);
   check("the address #future opens The future", (await chapter()) === "future");
   const R = FUT.rain, K = FUT.chokwe, Lo = FUT.loss, p1 = (x) => `${x.toFixed(1)}%`;
   const t0 = await text("future-0"), parts = await J("[...document.querySelectorAll('#future-reference dt')].map((d) => d.textContent)");
-  check("future 0: the dataset's reference names source, version, scenario, statistic, variable, horizon and baseline", JSON.stringify(parts) === JSON.stringify(["Source", "Dataset version", "Scenario", "Member or statistic", "Variable", "Horizon", "Baseline"]), parts);
+  check("future 0: the card says source, scenario, what a figure means, what is measured, when and against what; the full reference is under See more", JSON.stringify(parts) === JSON.stringify(["Source", "Scenario", "What a figure means", "What is measured", "When", "Compared with"])
+    && JSON.stringify(await J("[...document.querySelectorAll('#future-reference-full dt')].map((d) => d.textContent)")) === JSON.stringify(["Source and model", "Dataset version", "Scenario", "Member or statistic", "Variable", "Horizon", "Baseline", "How to cite"]), parts);
   check("future 0: release, pathway, variables, periods and crc-sdk version equal story_future.json, and nothing is left unfilled", [FUT.source.title, FUT.source.provider, FUT.source.release, FUT.source.licence, FUT.scenario, FUT.versions["crc-sdk"], FUT.rain.variable, FUT.chokwe.variable, FUT.rain.first, FUT.rain.last, String(FUT.chokwe.first), String(FUT.chokwe.last)].every((v) => t0.includes(v))
     && (await ev("[...document.querySelectorAll('#future-0 [data-v]')].every((e) => e.textContent.trim())")), t0.slice(0, 300));
   const t1 = await text("future-1");

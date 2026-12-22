@@ -381,32 +381,48 @@
 <h2><span class="num">Chapter 9</span> The future</h2>
 <article class="item" id="future-0" data-place="country" data-layer="future-rain" data-rp="default" data-chapter-name="The Future">
     <h3>What This Projection Is</h3>
-    <p class="lede">Every future figure in this story comes from one published dataset:</p><figure class="map " id="fig-21">
+    <p class="lede">The future figures in this story come from <span data-v="future.source">CRC Open</span>, a model by <span data-v="future.provider">RiskThinking</span>. For each place and each period it says how often rain and floods of a given size are expected.</p><figure class="map " id="fig-21">
   <img src="fig/fig-21-future-0.jpg" width="2160" height="1194" alt="Map: Change in the wettest day · once in 100 years · 2081 to 2090 against 2021 to 2030 · SSP5-8.5">
   <figcaption><p class="ftitle"><b>Figure 21.</b> Change in the wettest day · once in 100 years · 2081 to 2090 against 2021 to 2030 · SSP5-8.5</p><p class="credit">Relief: Mapzen Terrain Tiles | OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Flood depth: JRC / Copernicus EMS global river flood maps 2.1.2 · Population: GHSL · Cropland: ESA WorldCover · Boundaries: OCHA COD-AB · Satellite outline: Copernicus EMS (© European Union) · Sea flood: World Resources Institute, Deltares (Microsoft Planetary Computer)</p></figcaption>
 </figure>
     <dl class="reference" id="future-reference">
       <dt>Source</dt>
-      <dd><span data-v="future.source">CRC Open</span> by <span data-v="future.provider">RiskThinking</span>, read with crc-sdk <span data-v="future.sdk">1.3.0</span>. It names no climate model.</dd>
-      <dt>Dataset version</dt>
-      <dd><span data-v="future.release">ssp585-global-2026-11-30-dataset2-v1</span> (<span data-v="future.licence">CC-BY-NC-4.0</span>, non-commercial).</dd>
+      <dd><span data-v="future.source">CRC Open</span>, a model by <span data-v="future.provider">RiskThinking</span>. One model: another would give other figures.</dd>
       <dt>Scenario</dt>
-      <dd><span data-v="future.scenario">SSP5-8.5</span>, high emissions: the only pathway in the release.</dd>
-      <dt>Member or statistic</dt>
-      <dd>One frequency curve per cell and period. The release does not say which models or members are behind it, or whether it is their average. The story reads the level that comes once in <span data-v="future.rp">100</span> years: a rare event, not an average year and not a worst case.</dd>
-      <dt>Variable</dt>
-      <dd><span data-v="future.rain.title">Wettest day of the year</span> (<span data-v="future.rain.variable">crc:rx1day</span>), cells of about <span data-v="future.rain.km2">294</span> km². River<span data-if="future.sea"> and coastal</span> flood depth (<span data-v="future.chokwe.variable">crc:rflood</span><span data-if="future.sea">, <span data-v="future.sea.variable">crc:cflood</span></span>), cells of about <span data-v="future.chokwe.km2">6</span> km².</dd>
-      <dt>Horizon</dt>
-      <dd>Rain: ten-year periods, <span data-v="future.rain.last">2081 to 2090</span> shown. Floods: single years, <span data-v="future.chokwe.first">2025</span> to <span data-v="future.chokwe.last">2100</span>.</dd>
-      <dt>Baseline</dt>
-      <dd>No historical period in the release. A change is measured against its first period, which stands for today: <span data-v="future.rain.first">2021 to 2030</span> for rain, <span data-v="future.chokwe.first">2025</span> for floods.</dd>
+      <dd><span data-v="future.scenario">SSP5-8.5</span>: a future in which emissions stay high. It is one possible future, not a forecast, and the only one this dataset holds.</dd>
+      <dt>What a figure means</dt>
+      <dd>The rain or the flood that comes once in <span data-v="future.rp">100</span> years. That is a rare event: not an average year, and not the worst case.</dd>
+      <dt>What is measured</dt>
+      <dd>The rain on the wettest day of the year, and how deep river and coastal floods are.</dd>
+      <dt>When</dt>
+      <dd>Rain in <span data-v="future.rain.last">2081 to 2090</span>. Floods in the climate of each fifth year from <span data-v="future.chokwe.first">2025</span> to <span data-v="future.chokwe.last">2100</span>.</dd>
+      <dt>Compared with</dt>
+      <dd>The model's own first period, which stands for today: <span data-v="future.rain.first">2021 to 2030</span> for rain, <span data-v="future.chokwe.first">2025</span> for floods. It holds no record of the past.</dd>
     </dl>
     <div class="more">
-      <p><b>In one line:</b> <span data-v="future.source">CRC Open</span> (<span data-v="future.provider">RiskThinking</span>) release <span data-v="future.release">ssp585-global-2026-11-30-dataset2-v1</span>, models and statistic not stated, <span data-v="future.scenario">SSP5-8.5</span>, <span data-v="future.rain.title">Wettest day of the year</span> (<span data-v="future.rain.variable">crc:rx1day</span>), the level that comes once in <span data-v="future.rp">100</span> years, <span data-v="future.rain.last">2081 to 2090</span> relative to <span data-v="future.rain.first">2021 to 2030</span>.</p>
+      <h4>The full reference</h4>
+      <dl class="reference" id="future-reference-full">
+        <dt>Source and model</dt>
+        <dd><span data-v="future.source">CRC Open</span>, a model by <span data-v="future.provider">RiskThinking</span>, read with crc-sdk <span data-v="future.sdk">1.3.0</span>. More about the model will be added here.</dd>
+        <dt>Dataset version</dt>
+        <dd><span data-v="future.release">ssp585-global-2026-11-30-dataset2-v1</span> (<span data-v="future.licence">CC-BY-NC-4.0</span>, non-commercial). A new version may change the values, so each figure belongs to this one.</dd>
+        <dt>Scenario</dt>
+        <dd><span data-v="future.scenario">SSP5-8.5</span>, the only pathway in this version.</dd>
+        <dt>Member or statistic</dt>
+        <dd>One frequency curve per cell and period. This version does not say which climate models or members are behind a curve, or whether it is their average. The story reads from each curve the level that comes once in <span data-v="future.rp">100</span> years.</dd>
+        <dt>Variable</dt>
+        <dd><span data-v="future.rain.title">Wettest day of the year</span> (<span data-v="future.rain.variable">crc:rx1day</span>), cells of about <span data-v="future.rain.km2">294</span> km². River<span data-if="future.sea"> and coastal</span> flood depth (<span data-v="future.chokwe.variable">crc:rflood</span><span data-if="future.sea">, <span data-v="future.sea.variable">crc:cflood</span></span>), cells of about <span data-v="future.chokwe.km2">6</span> km².</dd>
+        <dt>Horizon</dt>
+        <dd>Rain: ten-year periods, <span data-v="future.rain.last">2081 to 2090</span> shown. Floods: single years, <span data-v="future.chokwe.first">2025</span> to <span data-v="future.chokwe.last">2100</span>.</dd>
+        <dt>Baseline</dt>
+        <dd>No historical period. A change is measured against the first period: <span data-v="future.rain.first">2021 to 2030</span> for rain, <span data-v="future.chokwe.first">2025</span> for floods.</dd>
+        <dt>How to cite</dt>
+        <dd><span data-v="future.source">CRC Open</span>, version <span data-v="future.release">ssp585-global-2026-11-30-dataset2-v1</span>. <span data-v="future.provider">RiskThinking</span>. Licence <span data-v="future.licence">CC-BY-NC-4.0</span>. Read with <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk</a> <span data-v="future.sdk">1.3.0</span>. This is the attribution crc-sdk records with the data; the publisher gives no other citation.</dd>
+      </dl>
+      <p><b>In one line:</b> <span data-v="future.source">CRC Open</span> (<span data-v="future.provider">RiskThinking</span>) version <span data-v="future.release">ssp585-global-2026-11-30-dataset2-v1</span>, <span data-v="future.scenario">SSP5-8.5</span>, <span data-v="future.rain.title">Wettest day of the year</span> (<span data-v="future.rain.variable">crc:rx1day</span>), the level that comes once in <span data-v="future.rp">100</span> years, <span data-v="future.rain.last">2081 to 2090</span> relative to <span data-v="future.rain.first">2021 to 2030</span>.</p>
       <p><b>One figure for the country</b> is the median cell: half the cells are above it and half below. Where a range is given, nine cells in ten fall inside it.</p>
       <p><b>The loss figures</b> at the end of this chapter are different: the loss of an average year, on placeholder buildings.</p>
       <p><b>The publisher on its flood curves:</b> “<span data-v="future.chokwe.label">River flood depth; depth capped at zero before fitting and on evaluation. Curves connect WRI return-period depths across models, so their quantiles are annual return levels. Scenario-compatible SSP585-labelled curves; not independently fitted SSP585 projections.</span>”</p>
-      <p>A methods change between releases changes the values, so a figure is tied to the dataset version above.</p>
     </div>
   </article>
 <article class="item" id="future-1" data-place="country" data-layer="future-rain" data-rp="default" data-chapter-name="The Future">

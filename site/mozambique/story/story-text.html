@@ -336,29 +336,45 @@
 <section class="chapter" data-chapter="future" data-title="The future">
   <article class="item" id="future-0" data-place="country" data-layer="future-rain" data-rp="default">
     <h2>What this projection is</h2>
-    <p class="lede">Every future figure in this story comes from one published dataset:</p>
+    <p class="lede">The future figures in this story come from <span data-v="future.source"></span>, a model by <span data-v="future.provider"></span>. For each place and each period it says how often rain and floods of a given size are expected.</p>
     <dl class="reference" id="future-reference">
       <dt>Source</dt>
-      <dd><span data-v="future.source"></span> by <span data-v="future.provider"></span>, read with crc-sdk <span data-v="future.sdk"></span>. It names no climate model.</dd>
-      <dt>Dataset version</dt>
-      <dd><span data-v="future.release"></span> (<span data-v="future.licence"></span>, non-commercial).</dd>
+      <dd><span data-v="future.source"></span>, a model by <span data-v="future.provider"></span>. One model: another would give other figures.</dd>
       <dt>Scenario</dt>
-      <dd><span data-v="future.scenario"></span>, high emissions: the only pathway in the release.</dd>
-      <dt>Member or statistic</dt>
-      <dd>One frequency curve per cell and period. The release does not say which models or members are behind it, or whether it is their average. The story reads the level that comes once in <span data-v="future.rp"></span> years: a rare event, not an average year and not a worst case.</dd>
-      <dt>Variable</dt>
-      <dd><span data-v="future.rain.title"></span> (<span data-v="future.rain.variable"></span>), cells of about <span data-v="future.rain.km2"></span> km². River<span data-if="future.sea"> and coastal</span> flood depth (<span data-v="future.chokwe.variable"></span><span data-if="future.sea">, <span data-v="future.sea.variable"></span></span>), cells of about <span data-v="future.chokwe.km2"></span> km².</dd>
-      <dt>Horizon</dt>
-      <dd>Rain: ten-year periods, <span data-v="future.rain.last"></span> shown. Floods: single years, <span data-v="future.chokwe.first"></span> to <span data-v="future.chokwe.last"></span>.</dd>
-      <dt>Baseline</dt>
-      <dd>No historical period in the release. A change is measured against its first period, which stands for today: <span data-v="future.rain.first"></span> for rain, <span data-v="future.chokwe.first"></span> for floods.</dd>
+      <dd><span data-v="future.scenario"></span>: a future in which emissions stay high. It is one possible future, not a forecast, and the only one this dataset holds.</dd>
+      <dt>What a figure means</dt>
+      <dd>The rain or the flood that comes once in <span data-v="future.rp"></span> years. That is a rare event: not an average year, and not the worst case.</dd>
+      <dt>What is measured</dt>
+      <dd>The rain on the wettest day of the year, and how deep river and coastal floods are.</dd>
+      <dt>When</dt>
+      <dd>Rain in <span data-v="future.rain.last"></span>. Floods in the climate of each fifth year from <span data-v="future.chokwe.first"></span> to <span data-v="future.chokwe.last"></span>.</dd>
+      <dt>Compared with</dt>
+      <dd>The model's own first period, which stands for today: <span data-v="future.rain.first"></span> for rain, <span data-v="future.chokwe.first"></span> for floods. It holds no record of the past.</dd>
     </dl>
     <div class="more">
-      <p><b>In one line:</b> <span data-v="future.source"></span> (<span data-v="future.provider"></span>) release <span data-v="future.release"></span>, models and statistic not stated, <span data-v="future.scenario"></span>, <span data-v="future.rain.title"></span> (<span data-v="future.rain.variable"></span>), the level that comes once in <span data-v="future.rp"></span> years, <span data-v="future.rain.last"></span> relative to <span data-v="future.rain.first"></span>.</p>
+      <h3>The full reference</h3>
+      <dl class="reference" id="future-reference-full">
+        <dt>Source and model</dt>
+        <dd><span data-v="future.source"></span>, a model by <span data-v="future.provider"></span>, read with crc-sdk <span data-v="future.sdk"></span>. More about the model will be added here.</dd>
+        <dt>Dataset version</dt>
+        <dd><span data-v="future.release"></span> (<span data-v="future.licence"></span>, non-commercial). A new version may change the values, so each figure belongs to this one.</dd>
+        <dt>Scenario</dt>
+        <dd><span data-v="future.scenario"></span>, the only pathway in this version.</dd>
+        <dt>Member or statistic</dt>
+        <dd>One frequency curve per cell and period. This version does not say which climate models or members are behind a curve, or whether it is their average. The story reads from each curve the level that comes once in <span data-v="future.rp"></span> years.</dd>
+        <dt>Variable</dt>
+        <dd><span data-v="future.rain.title"></span> (<span data-v="future.rain.variable"></span>), cells of about <span data-v="future.rain.km2"></span> km². River<span data-if="future.sea"> and coastal</span> flood depth (<span data-v="future.chokwe.variable"></span><span data-if="future.sea">, <span data-v="future.sea.variable"></span></span>), cells of about <span data-v="future.chokwe.km2"></span> km².</dd>
+        <dt>Horizon</dt>
+        <dd>Rain: ten-year periods, <span data-v="future.rain.last"></span> shown. Floods: single years, <span data-v="future.chokwe.first"></span> to <span data-v="future.chokwe.last"></span>.</dd>
+        <dt>Baseline</dt>
+        <dd>No historical period. A change is measured against the first period: <span data-v="future.rain.first"></span> for rain, <span data-v="future.chokwe.first"></span> for floods.</dd>
+        <dt>How to cite</dt>
+        <dd><span data-v="future.source"></span>, version <span data-v="future.release"></span>. <span data-v="future.provider"></span>. Licence <span data-v="future.licence"></span>. Read with <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk</a> <span data-v="future.sdk"></span>. This is the attribution crc-sdk records with the data; the publisher gives no other citation.</dd>
+      </dl>
+      <p><b>In one line:</b> <span data-v="future.source"></span> (<span data-v="future.provider"></span>) version <span data-v="future.release"></span>, <span data-v="future.scenario"></span>, <span data-v="future.rain.title"></span> (<span data-v="future.rain.variable"></span>), the level that comes once in <span data-v="future.rp"></span> years, <span data-v="future.rain.last"></span> relative to <span data-v="future.rain.first"></span>.</p>
       <p><b>One figure for the country</b> is the median cell: half the cells are above it and half below. Where a range is given, nine cells in ten fall inside it.</p>
       <p><b>The loss figures</b> at the end of this chapter are different: the loss of an average year, on placeholder buildings.</p>
       <p><b>The publisher on its flood curves:</b> “<span data-v="future.chokwe.label"></span>”</p>
-      <p>A methods change between releases changes the values, so a figure is tied to the dataset version above.</p>
     </div>
   </article>
   <article class="item" id="future-1" data-place="country" data-layer="future-rain" data-rp="default">
