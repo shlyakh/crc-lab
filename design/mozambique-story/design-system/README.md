@@ -14,12 +14,12 @@ People who work on climate risk and sustainability at the World Bank, the World 
 - The map images are written by the generator in the colours of `site/shared/tokens.css`; the story repaints them in the browser in these tokens, and its key uses the same tokens, so the key's colours are the colours drawn. A word in the story that names a colour of the map ("violet", "darker") is set for each map (`data-colour`).
 - More is always darker, in every ramp.
 - Never put the red and the green ramps on one map. Some colour-blind readers cannot tell them apart.
-- `here`, a bright clear blue, marks the chapter the reader is on. Try this lies on white (`tip`). Nothing is yellow.
+- `here`, a bright clear blue, marks the chapter the reader is on. Try this lies on a quiet light grey (`tip`, #eceff1; crazy map #222b3e), in `ink-2`, with no rule under it, so it does not pull the eye from the words (Sandy Tayts, 22 Dec 2026). Nothing is yellow.
 
 ## Type
 
 - Headings and words are set in different faces, as typography asks. Archivo (600) sets the title, every heading and the cover's figure; Archivo 400 sets the line under the figure, in sentence case. Source Serif 4 tells the story: the paragraphs.
-- Title Case for the title, every heading, the chapter names in the tabs and the page title (AP style: short words such as the, of, in, on, at, to, and stay lower case unless first). A chapter's heading is `f-head`, 24 px.
+- Title Case for the title, every heading, the chapter names in the tabs and the page title (AP style: short words such as the, of, in, on, at, to, and stay lower case unless first). A chapter's heading is `f-head`, 24 px (crazy map 34 px); on a phone 19 px (crazy map 21 px), nearer the chapter's name in the bar (Sandy Tayts, 22 Dec 2026).
 - Source Sans 3 shows the data: tabs, buttons, keys, numbers and every name on the map.
 - Text is 15 px and headings are 20 px, on every screen. Notes and keys are 13 px, small print is 12 px.
 - The cover is the one place set large, so it reads as a cover and not as a chapter: its title `f-cover` (60 to 112 px with the screen, 60 to 96 px on an upright tablet, line height `lh-cover` 0.98), its figure `f-cover-figure` (34 to 52 px) and the line under the figure `f-cover-lede` (17 to 20 px). On a phone the title is 44 px and the figure 30 px.

@@ -204,7 +204,7 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 .item:has(> .see:last-child) { padding-bottom: 0; }
 .item p { margin: 0; color: var(--ink-2); text-wrap: pretty; }
 /* Try this: a note across the top of the panel, before the heading */
-.item > .try { margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s1); padding: var(--s2) var(--s4); background: var(--tip); border-bottom: 1px solid var(--line); color: var(--ink); font-size: var(--f-m); line-height: var(--lh-note); }
+.item > .try { margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s1); padding: var(--s2) var(--s4); background: var(--tip); color: var(--ink-2); font-size: var(--f-m); line-height: var(--lh-note); }
 .item > .try b { font-weight: 400; }
 /* a serif tells: the words of a step; a sans shows the data */
 .item :is(p, ol.stages, ol.place-list):not(.fine, .try, .credits, .crc-close, .cap p) { font-family: var(--font-text); }
@@ -326,8 +326,9 @@ body.capture .chapters { visibility: hidden; }
 
 /* ---------- up to 760px: the map fills the width; the words are a sheet under it, up to about half the screen ---------- */
 @media (max-width: 760px) {
-  body { --key-w: 160px; }
-  body.crazy { --key-w: 180px; --panel-w: 100%; --f-head: 26px; }
+  /* a step's heading is smaller on a phone, nearer the chapter's name in the bar (Sandy Tayts, 22 Dec 2026) */
+  body { --key-w: 160px; --f-head: 19px; }
+  body.crazy { --key-w: 180px; --panel-w: 100%; --f-head: 21px; }
   body.started .site-header { visibility: hidden; } /* not display: none: site-header.js measures its height, also when the phone is turned */
   body.started .viewer { inset: 0; }
   .viewer { grid-template-columns: minmax(0, 1fr); }
