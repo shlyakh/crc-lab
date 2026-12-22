@@ -216,6 +216,10 @@ body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(
 .more > p:not(.fine, .try) { font-size: var(--f-l); }
 ol.stages, ol.place-list, ul.limits { margin: 0; padding-left: var(--s4); display: flex; flex-direction: column; gap: var(--s1); color: var(--ink-2); }
 ul.limits { font-size: var(--f-m); }
+/* a dataset's reference: what each figure rests on, one line per part (source, version, scenario, statistic, variable, horizon, baseline) */
+dl.reference { margin: var(--s2) 0 0; display: grid; grid-template-columns: 1fr; gap: var(--s1) 0; font-size: var(--f-m); }
+dl.reference dt { margin-top: var(--s1); font: 600 var(--f-s)/var(--lh-head) var(--font-head); letter-spacing: .02em; color: var(--accent); }
+dl.reference dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
 .cap { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
 .cap p { font-size: var(--f-m); line-height: var(--lh-note); }
 /* "By decade": the picker of a return period and a climate, and the chart of the footprint's area */

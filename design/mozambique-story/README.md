@@ -65,6 +65,10 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
   river extent is drawn in the full blue `--c2`, not the faint `--c0`, which is close to the colour of the sea. The
   key names the two: "Land the sea floods, by depth" and "Land the rivers flood".
 
+- **A dataset's reference** (22 Dec 2026). The chapter The Future opens with a step that states what its figures rest
+  on, as a list (`dl.reference`): source, dataset version, scenario, member or statistic, variable, horizon, baseline.
+  A chapter may now have six steps, where five was the most.
+
 ## The Explorer (workbench)
 
 The Explorer (`site/mozambique/`) is the other Mozambique page: a workbench where the reader turns datasets on and off,

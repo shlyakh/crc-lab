@@ -118,7 +118,8 @@ check("at 1440 px the chapters are tabs, each named in Title Case, with one mark
   && JSON.stringify(await J("[...document.querySelectorAll('#tabs .name')].map((b) => b.textContent)")) === JSON.stringify(CH.slice(1).map((c) => title(c.title)))
   && JSON.stringify(await J("[...document.querySelectorAll('#tabs button')].map((b) => b.querySelectorAll('i').length)")) === JSON.stringify(CH.slice(1).map((c) => c.items.length))
   && (await ev("document.getElementById('tabs').scrollWidth <= document.getElementById('tabs').clientWidth + 1")));
-check("no chapter has more than five steps", CH.every((c) => c.items.length <= 5), CH.map((c) => c.items.length));
+// six since 22 Dec 2026: The Future opens with the reference of its dataset (owner), beside its five steps
+check("no chapter has more than six steps", CH.every((c) => c.items.length <= 6), CH.map((c) => c.items.length));
 await key("ArrowRight");
 check("the right key steps a chapter on", (await chapter()) === CH[2].id);
 await key("PageDown");
@@ -148,7 +149,7 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
   "coast-1": "coast-1", "coast-2": "coast-2", "coast-3": "coast-3", "coast-4": "coast-4", "coast-5": "coast-5",
-  "future-1": "future-1", "future-1b": "future-1b", "future-sea": "future-sea", "future-3": "future-3", "future-4": "future-4" };
+  "future-0": "future-0", "future-1": "future-1", "future-1b": "future-1b", "future-sea": "future-sea", "future-3": "future-3", "future-4": "future-4" };
 // the key's swatches, as colours, against the colours the map draws (its painted images and its vector layers)
 const KEYCOLOURS = `[...document.querySelectorAll('#legend .sw')].filter((e) => !e.matches('.ring, .edge, .box')).map((e) => { const t = (e.getAttribute('style') || '').match(/var\\((--[\\w-]+)\\)/)[1]; const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return [t, c]; })`;
 // A single swatch must be drawn; a ramp shows the whole class scheme, so most of its classes must be drawn (a place may
@@ -401,6 +402,11 @@ await open(`${URL}#future`);
   const text = (id) => ev(`document.getElementById('${id}').textContent`);
   check("the address #future opens The future", (await chapter()) === "future");
   const R = FUT.rain, K = FUT.chokwe, Lo = FUT.loss, p1 = (x) => `${x.toFixed(1)}%`;
+  const t0 = await text("future-0"), parts = await J("[...document.querySelectorAll('#future-reference dt')].map((d) => d.textContent)");
+  check("future 0: the card says source, scenario, what a figure means, what is measured, when and against what; the full reference is under See more", JSON.stringify(parts) === JSON.stringify(["Source", "Scenario", "What a figure means", "What is measured", "When", "Compared with"])
+    && JSON.stringify(await J("[...document.querySelectorAll('#future-reference-full dt')].map((d) => d.textContent)")) === JSON.stringify(["Source and model", "Dataset version", "Scenario", "Member or statistic", "Variable", "Horizon", "Baseline", "How to cite"]), parts);
+  check("future 0: release, pathway, variables, periods and crc-sdk version equal story_future.json, and nothing is left unfilled", [FUT.source.title, FUT.source.provider, FUT.source.release, FUT.source.licence, FUT.scenario, FUT.versions["crc-sdk"], FUT.rain.variable, FUT.chokwe.variable, FUT.rain.first, FUT.rain.last, String(FUT.chokwe.first), String(FUT.chokwe.last)].every((v) => t0.includes(v))
+    && (await ev("[...document.querySelectorAll('#future-0 [data-v]')].every((e) => e.textContent.trim())")), t0.slice(0, 300));
   const t1 = await text("future-1");
   check("future 1: the median change, the periods and the pathway equal story_future.json", t1.includes(`${Math.round(R.median_change)} mm`) && t1.includes(p1(R.median_change_pct)) && t1.includes(R.first) && t1.includes(R.last) && t1.includes(FUT.scenario) && t1.includes(R.how), t1.slice(0, 300));
   const rows = await J("[...document.querySelectorAll('#future-rain-table tbody tr')].map((r) => r.cells[0].textContent)");

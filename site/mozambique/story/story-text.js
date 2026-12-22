@@ -131,16 +131,16 @@
   function futureValues(F) {
     const R = F.rain, K = F.chokwe, Lo = F.loss, p1 = (x) => `${x.toFixed(1)}%`, top = Lo.provinces[0], wet = R.provinces[0];
     return {
-      scenario: F.scenario, rp: String(F.return_period), source: F.source.title, provider: F.source.provider, release: F.source.release, licence: F.source.licence,
+      scenario: F.scenario, rp: String(F.return_period), source: F.source.title, provider: F.source.provider, release: F.source.release, licence: F.source.licence, sdk: F.versions["crc-sdk"],
       explorer: F.explorer, chokwe_link: F.explorer_chokwe,
-      rain: { first: R.first, last: R.last, cells: int(R.cells), higher: int(R.cells_higher), lower: int(R.cells_lower), share: pct(R.cells_higher / R.cells),
+      rain: { variable: R.variable, title: R.title, first: R.first, last: R.last, cells: int(R.cells), higher: int(R.cells_higher), lower: int(R.cells_lower), share: pct(R.cells_higher / R.cells),
         change: String(Math.round(R.median_change)), change_pct: p1(R.median_change_pct), rise: String(Math.round(R.largest_rise)), fall: String(Math.round(-R.largest_fall)),
         res: String(R.resolution), km2: int(Math.round(R.cell_km2)), how: R.how, reference: R.reference, wettest: wet.name, wettest_change: String(Math.round(wet.change)),
         shift: String(R.shift.median), shift_low: String(R.shift.p5), shift_high: String(R.shift.p95), shift_more: int(R.shift.cells_more_often), shift_less: int(R.shift.cells_less_often), shift_how: R.shift.how, shift_reference: R.shift.reference },
-      chokwe: { first: K.first, last: K.last, d0: K.town_depth_first.toFixed(1), d1: K.town_depth_last.toFixed(1), cells: int(K.cells), wet0: int(K.cells_wet_first), wet1: int(K.cells_wet_last),
+      chokwe: { variable: K.variable, first: K.first, last: K.last, d0: K.town_depth_first.toFixed(1), d1: K.town_depth_last.toFixed(1), cells: int(K.cells), wet0: int(K.cells_wet_first), wet1: int(K.cells_wet_last),
         deeper: int(K.cells_deeper), shallower: int(K.cells_shallower), none: int(K.cells_without_a_value), res: String(K.resolution), km2: String(Math.round(K.cell_km2)), label: K.publisher_label, town: K.town.name,
         country_cells: int(K.country_cells), shift: K.shift.town == null ? "" : K.shift.town <= K.shift.low ? `${K.shift.low} years or less` : `${Math.round(K.shift.town)} years`, shift_cells: int(K.shift.cells), shift_more: int(K.shift.cells_more_often) },
-      sea: F.sea ? { first: F.sea.first, last: F.sea.last, d0: F.sea.median_first.toFixed(1), d1: F.sea.median_last.toFixed(1), cells: int(F.sea.cells), both: int(F.sea.cells_with_both_years), none: int(F.sea.cells_without_a_value),
+      sea: F.sea ? { variable: F.sea.variable, first: F.sea.first, last: F.sea.last, d0: F.sea.median_first.toFixed(1), d1: F.sea.median_last.toFixed(1), cells: int(F.sea.cells), both: int(F.sea.cells_with_both_years), none: int(F.sea.cells_without_a_value),
         deeper: int(F.sea.cells_deeper), shallower: int(F.sea.cells_shallower), km2: String(Math.round(F.sea.cell_km2)), label: F.sea.publisher_label, box_cells: int(F.sea.box_cells), lead: F.sea.provinces.slice(0, 2).map((p) => p.name).join(" and "),
         shift_low: String(F.sea.shift.low), shift_at_low: int(F.sea.shift.cells_at_the_low_end), shift_cells: int(F.sea.shift.cells) } : null,
       loss: { y0: String(Lo.first_year), y1: String(Lo.last_year), first: p1(Lo.country.first), last: p1(Lo.country.last), change: signed(Lo.country.change), buildings: int(Lo.country.buildings),

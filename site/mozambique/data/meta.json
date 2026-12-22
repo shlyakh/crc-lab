@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-22T11:00:39Z",
+ "built_at": "2026-12-22T14:37:35Z",
  "record": {
   "id": "m1",
   "file": "site/flood/tests/records/m1.json"
@@ -1039,5 +1039,5 @@
   "story_hero_country_rp500.png": 68480,
   "story_hero_country_rp75.png": 67439
  },
- "seconds": 64.9
+ "seconds": 66.8
 }
