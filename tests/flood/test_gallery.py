@@ -97,7 +97,8 @@ def test_no_absolute_paths_no_markup_from_data_no_verified(layout: gallery.Layou
     assert str(layout.root) not in page and str(gallery.paths.ROOT) not in page
     assert not re.search(r'(src|href)="/', page)
     assert "verified" not in page.lower()
-    # the only scripts are the shared site header and the place design's Title Case; nothing from the data becomes a script
+    # the only scripts are the shared site header and the place design's Title Case;
+    # nothing from the data becomes a script
     header = '<script src="../../shared/site-header.js"></script>'
     place = '<script src="../../shared/place/place.js"></script>'
     assert page.count(header) == 1 and page.count(place) == 1
