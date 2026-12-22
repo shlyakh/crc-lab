@@ -87,3 +87,13 @@ People who work on climate risk and sustainability at the World Bank, the World 
 ## Icons
 
 There are two: a house for home and a chevron for the previous and next chapter. Reset the map is a third icon: four corners round a dot, in the map's own button group. Both are lines 1.75 px thick with round ends, 24 px, in the colour of the text beside them. Other buttons carry words; See more has no plus or minus. The map's zoom buttons (MapLibre's own) carry a plus and a minus. There is no logo; the project name is set in plain type.
+
+## Place themes
+
+The same system dresses the other crc-lab projects, each in a colour of its own place (Sandy Tayts, 22 Dec 2026). The rules stay the same: Archivo for headings in Title Case, Source Sans 3 for the interface, Source Serif 4 for running prose in a story, only headings bold, nothing in capitals, the shared header on the place's `deep` bar, the Draft badge as plain words. Only the colours change. The token sets are in `themes/themes.json`.
+
+- Texas hail and wind risk, Storm sky: the plains under a hailstorm. A slate-blue storm bar (`deep` #23364a), a clear pale sky for the page, links in storm teal, hail and loss in a cool ramp from pale sky to deep storm blue. Storm reports stay sunset orange (`report`).
+- Brooklyn flood, Harbour: the waterfront on the East River. A deep harbour-green bar (#0f4149), a pale water-grey page, links in harbour teal, water depth and loss in a teal ramp.
+- NYC citywide flood, City at night: the five boroughs after dark. A deep indigo bar (#232a4d), a cool pale page, links in subway blue, exposure and loss in an indigo ramp.
+
+Each place's ramp keeps the rule of this system: more is always darker. The themes are built into `site/shared/place/` (`texas.css`, `brooklyn.css`, `nyc.css` on `:root`, so maps and charts take the same colours; `place.css` the shared rules; `place.js` Title Case). A change is made here first, then there.
