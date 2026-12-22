@@ -12,7 +12,7 @@ const port = Number(process.env.CDP_PORT) || 9467;
 const chrome = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--use-angle=swiftshader",
   "--enable-unsafe-swiftshader", `--remote-debugging-port=${port}`, "--window-size=1440,900", `--user-data-dir=${out}/chrome`, "about:blank"]);
 const done = (code) => { chrome.kill(); process.exit(code); };
-setTimeout(() => { console.log("FAIL: timed out"); done(2); }, 150000);
+setTimeout(() => { console.log("FAIL: timed out"); done(2); }, 240000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 50 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); } }
@@ -74,6 +74,53 @@ check("the address keeps the colouring", /fmode=shift/.test(await ev("location.h
 await ev("void __mozambique.map().jumpTo({ center: [35.5, -18.5], zoom: 5.2 })"); await sleep(2500);
 await shot("3b-river-return-period");
 await ev("__mozambique.setFmode('level')"); await sleep(500);
+
+// the return period and decade picker: river flood follows the toolbar's return period, from the decade files
+{
+  const D = JSON.parse(await ev("JSON.stringify((() => { const d = __mozambique.forward().DEC; return d ? { rps: d.return_periods, m: d.footprint_m, rows: d.rows.map((r) => ({ rp: r.return_period, deep: r.cells_deep, km2: r.km2_deep })) } : null; })())"));
+  check("the decade files are loaded and their return periods are the toolbar's", !!D && JSON.stringify(D.rps) === (await ev("JSON.stringify(__mozambique.layers.periods)")), D ? D.rps.join() : "no decade files");
+  check("the river flood row has its own return period picker and the toolbar's badge", (await ev("document.querySelectorAll('.ds[data-key=fc-rflood] [data-act=frp] option').length")) === D.rps.length && (await ev("!!document.querySelector('.ds[data-key=fc-rflood] .ds-rp:not([data-fy])')")));
+  const tok = (t) => ev(`MozDesign.css('${t}')`);
+  const last = river.periods.length - 1, rp = D.rps[1], row = D.rows.find((r) => r.rp === rp);
+  await ev(`__mozambique.setFy(${river.periods[last]})`); await sleep(800);
+  const at100 = await colours("fc-rflood");
+  await ev("(() => { const s = document.querySelector('.ds[data-key=fc-rflood] [data-act=frp]'); s.value = '" + rp + "'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); await sleep(1500);
+  const atRp = JSON.parse(await colours("fc-rflood")), c0 = await tok("--c0"), left = await tok("--mute"), nodata = await tok("--nodata");
+  const deep = Object.entries(atRp).filter(([c]) => c !== c0 && c !== nodata).reduce((n, [, x]) => n + x, 0);
+  check(`picking once in ${rp} years moves the toolbar and recolours the cells; the cells at ${D.m} m or deeper are those of decades.json`, (await ev("__mozambique.state.rp")) === rp && JSON.stringify(atRp) !== at100 && deep === row.deep[last], `${deep} drawn, ${row.deep[last]} in the file`);
+  const key = await ev("document.querySelector('.ds[data-key=fc-rflood] .ds-key').textContent");
+  check("the legend and the status line name the return period, and the colourings held for one return period are switched off", key.includes(`once in ${rp} years`) && (await ev("document.getElementById('status').textContent")).includes(`(${rp} years)`)
+    && (await ev("[...document.querySelectorAll('.ds[data-key=fc-rflood] [data-act=fmode] option')].filter((o) => o.disabled).map((o) => o.value).join()")) === "change,shift", key.slice(0, 80));
+  await ev("__mozambique.setFmode('spread')"); await sleep(1500);
+  const spread = JSON.parse(await colours("fc-rflood")), key2 = await ev("document.querySelector('.ds[data-key=fc-rflood] .ds-key').textContent");
+  const inNow = Object.entries(spread).filter(([c]) => c !== left && c !== nodata).reduce((n, [, x]) => n + x, 0);
+  // a cell with no value in the first climate cannot be placed against it: it is drawn as "no value"
+  const unplaced = await ev(`(() => { const d = __mozambique.forward().DEC, m = d.periods.length, r = d.return_periods.indexOf(${rp}) * m; return d.classes.filter((c) => c[r] === "-" && c[r + m - 1] !== "-" && Number(c[r + m - 1]) >= 2).length; })()`);
+  check("colour by where the depth spreads: the legend says so, the cells take the first climate's colour and the later ones, and add up to the file's count", /spreads/.test(key2) && /first at/.test(key2) && Object.keys(spread).length >= 4 && inNow === row.deep[last] - unplaced, `${inNow} drawn, ${row.deep[last]} in the file, ${unplaced} with no value in the first climate`);
+  await ev(`__mozambique.setFy(${river.periods[0]})`); await sleep(1200);
+  const first = JSON.parse(await colours("fc-rflood"));
+  check("in the first climate only the cells already that deep are drawn", Object.keys(first).filter((c) => c !== nodata).length === 1 && Object.entries(first).filter(([c]) => c !== nodata)[0][1] === row.deep[0], JSON.stringify(first));
+  await ev(`__mozambique.setFy(${river.periods[last]})`); await sleep(800);
+  check("the address keeps the colouring and the return period", /fmode=spread/.test(await ev("location.hash")) && new RegExp(`rp=${rp}\\b`).test(await ev("location.hash")));
+  await ev("void __mozambique.map().jumpTo({ center: [33.0, -24.6], zoom: 7.4 })"); await sleep(2500);
+  await shot("3c-river-spread-gaza");
+  await ev("__mozambique.inspect(33.01, -24.53)"); await sleep(2500);
+  check("Here: the cell's depth class for every return period and climate, with the map's choice boxed", (await ev("document.querySelectorAll('[data-here=fc-grid] tbody tr').length")) === D.rps.length
+    && (await ev("document.querySelectorAll('[data-here=fc-grid] tbody td').length")) === D.rps.length * river.periods.length && (await ev("document.querySelectorAll('[data-here=fc-grid] td.at').length")) === 1);
+  await ev("document.querySelector('[data-here=fc-grid]').scrollIntoView({ block: 'center' })"); await sleep(300);
+  await shot("3d-here-grid");
+  await ev("__mozambique.setFmode('level')"); await sleep(1000);
+  await ev("void __mozambique.map().jumpTo({ center: [35.5, -18.5], zoom: 5.2 })"); await sleep(2000);
+  await shot("3e-river-level-other-return-period");
+  await ev("__mozambique.setTab('future')"); await sleep(800);
+  const dtext = await ev("document.getElementById('insp-body').textContent"), int = (x) => x.toLocaleString("en-GB");
+  check("Future tab: the area by return period and climate is that of decades.json", D.rows.every((r) => dtext.includes(int(r.km2[0])) && dtext.includes(int(r.km2[last]))) && (await ev("!!document.querySelector('[data-fig=future-decades]')")));
+  await ev(`document.querySelector('#insp-body [data-act=fshow][data-rp="${D.rps[2]}"]').click()`); await sleep(1200);
+  check("Future tab: Show on the map picks the row's return period and the spread colouring", (await ev("__mozambique.state.rp")) === D.rps[2] && (await ev("__mozambique.state.fmode")) === "spread");
+  await ev("document.querySelector('[data-fig=future-decades]').scrollIntoView({ block: 'end' })"); await sleep(300);
+  await shot("3f-future-decades");
+  await ev("__mozambique.setFmode('level')"); await ev("__mozambique.setRp(100)"); await ev("__mozambique.setTab('here')"); await sleep(800);
+}
 
 // Here: the cell under Chókwè town
 await ev("__mozambique.inspect(33.01, -24.53)"); await sleep(2500);

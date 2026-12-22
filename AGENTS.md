@@ -233,6 +233,10 @@ none of them).
   The story's chapter "By decade" (21 Dec 2026) reads `data/decades.json` and, once the map is made,
   `data/decades_cells.json` (both from `forward_country`, which needs the cache): river flood depth class per cell for
   seven return periods and nine climates, and where the cells at 1 m or deeper [P] spread
+  The Risk Explorer reads the same two files (21 Dec 2026): its river flood dataset follows the toolbar's return period,
+  with the colouring "where 1 m or deeper spreads", a grid of one cell's depth classes in Here and the areas in the
+  Future tab. The project's link in the header opens the Story (owner, 21 Dec 2026); the Risk Explorer stays at
+  `site/mozambique/`
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,
