@@ -11,7 +11,7 @@
     const lead = (n, i) => nodes.slice(0, nodes.indexOf(n)).map((x) => x.textContent).join("") + n.textContent.slice(0, i);
     const tail = (n, i) => n.textContent.slice(i) + nodes.slice(nodes.indexOf(n) + 1).map((x) => x.textContent).join("");
     for (const { n, m } of words) {
-      const word = m[0], first = !lead(n, m.index).trim(), last = !/[\wÀ-ÿ]/.test(tail(n, m.index + word.length));
+      const word = m[0], first = !/[A-Za-zÀ-ÿ]/.test(lead(n, m.index)), // "1 · The storm": the first word after a number is first last = !/[\wÀ-ÿ]/.test(tail(n, m.index + word.length));
       const after = n.textContent.slice(0, m.index).trimEnd().endsWith(":");
       // numbers, units and words with capitals inside (NOAA, iPhone, U-Net) stay as they are
       if (/\d/.test(word) || /^(km|ha|m|mm|cm|ft|kV|kW|MW|yr)$/.test(word) || /[A-Z]/.test(word.slice(1))) continue;
