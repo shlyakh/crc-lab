@@ -40,14 +40,16 @@
 <!-- 1. The project: what the study does, the hazard and what the global maps already show -->
 <section class="chapter" data-chapter="project" data-title="The project">
   <article class="item" id="beat-0" data-place="country" data-layer="project" data-rp="default">
-    <h2>A study of river floods in Mozambique, in three stages</h2>
-    <p class="lede">The study asks where Mozambique's rivers flood, who lives and farms on that land, and what a flood costs.</p>
+    <h2>A study of floods in Mozambique, in stages</h2>
+    <p class="lede">The study asks where Mozambique's rivers and the sea flood, who lives and farms on that land, how a hotter climate may change it, and what a flood costs.</p>
     <div class="more">
-      <p>It has three stages:</p>
+      <p>It is built in stages:</p>
       <ol class="stages">
         <li><b>Built:</b> check the published global river flood maps for the whole country and count the people and cropland on that land (this story).</li>
+        <li data-if="coast"><b>Built:</b> a first look at the sea's reach on the coast, from published global maps (the chapter “The coast”).</li>
+        <li data-if="future"><b>Built, as a trial:</b> one projection of rain and river flood in a hotter climate, from <span data-v="future.source"></span>, with the loss on a placeholder book (the chapters “The future” and “By decade”).</li>
         <li><b>Coming:</b> the study's own detailed model of the Limpopo at Chókwè (circled), tested against the floods of <span data-v="events.years"></span>.</li>
-        <li><b>Coming later:</b> the damage a flood does to homes, crops and roads.</li>
+        <li><b>Coming later:</b> the damage a flood does to homes, crops and roads, and a detailed model of Beira and the sea.</li>
       </ol>
     </div>
   </article>
@@ -269,7 +271,7 @@
     <p class="lede"><span data-colour="sea">Violet</span> is the land the sea floods once in <span data-v="coast.sr.rp"></span> years, blue the land the rivers flood. Of the <span data-v="coast.sr.sea_total"></span> km² the sea floods, rivers also flood <b><span data-v="coast.sr.both_land"></span> km²</b>; the sea alone floods the other <b><span data-v="coast.sr.sea_land"></span> km²</b>.</p>
     <ul class="key" id="coast2-key"></ul>
     <div class="more">
-      <p>Across the country the rivers flood another <span data-v="coast.sr.river_land"></span> km² that the sea does not reach. Where both flood, violet is drawn over the blue.</p>
+      <p>Across the country the rivers flood another <span data-v="coast.sr.river_land"></span> km² that the sea does not reach. Where both flood, <span data-colour="sea">violet</span> is drawn over the blue.</p>
       <p><span data-v="coast.sr.both_people"></span> people live on the land flooded in both maps, and <span data-v="coast.sr.sea_people"></span> on the land the sea floods alone.</p>
       <details class="values"><summary>Land and people by what floods them</summary><div id="coast-sr-table"></div></details>
       <div class="cap">
@@ -293,7 +295,7 @@
     <p class="lede"><span data-v="coast.beira.d_short"></span>'s map, at 90 m, puts <b><span data-v="coast.beira.d90_land"></span> km²</b> of land in the box under water once in <span data-v="coast.beira.rp"></span> years, against <span data-v="coast.beira.a_land"></span> km² on <span data-v="coast.beira.a_short"></span>'s. Agreement is <b><span data-v="coast.beira.csi_a_d90"></span></b> on a scale where 1 is perfect.</p>
     <ul class="key" id="coast4-key"></ul>
     <div class="more">
-      <p>Agreement (critical success index) is the land flooded on both maps, <span data-v="coast.beira.both_a_d90"></span> km², as a share of the land flooded on either. <span data-v="coast.beira.over5_d90"></span> of the second map's wet land is deeper than 5 m, <span data-colour="sea-most">the darkest violet</span>: depths the study marks as not plausible for a storm surge.</p>
+      <p>Agreement (critical success index) is the land flooded on both maps, <span data-v="coast.beira.both_a_d90"></span> km², as a share of the land flooded on either. <span data-v="coast.beira.over5_d90"></span> of the second map's wet land is deeper than 5 m, <span data-colour="sea-most">the darkest violet</span>: depths the study marks as not plausible for a storm surge <span class="p" title="Placeholder: this threshold is this study's choice, not from a source">[P]</span>.</p>
       <p>The same publisher's 1 km map floods <span data-v="coast.beira.d1_land"></span> km² in the box (<span data-v="coast.beira.over5_d1"></span> deeper than 5 m). Its agreement is <span data-v="coast.beira.csi_a_d1"></span> with <span data-v="coast.beira.a_short"></span>'s and <span data-v="coast.beira.csi_d1_d90"></span> with its own 90 m map.</p>
       <details class="values"><summary>Depths on the three maps in the box</summary><div id="coast-depths-table"></div></details>
       <h3>Depth is not water level</h3>
@@ -434,10 +436,11 @@
     </div>
   </article>
   <article class="item" id="future-4" data-place="country" data-layer="future-loss" data-rp="default">
-    <h2>The same house in every cell loses <span data-v="future.loss.first"></span> of its value in an average year in the climate of <span data-v="future.loss.y0"></span>, and <span data-v="future.loss.last"></span> in <span data-v="future.loss.y1"></span></h2>
+    <h2>The same house in every cell loses <span data-v="future.loss.first"></span> of its value in an average year in the climate of <span data-v="future.loss.y0"></span>, and <span data-v="future.loss.last"></span> in <span data-v="future.loss.y1"></span> <span class="p" title="Placeholder: one identical house in each cell, this study's choice, not a count of real buildings">[P]</span></h2>
     <p class="lede">A placeholder book, not a count of real buildings: one identical house in each of <span data-v="future.loss.buildings"></span> river flood cells. The level is not a loss estimate; the change is the result. It is largest in <b><span data-v="future.loss.top"></span></b>, from <span data-v="future.loss.top_first"></span> to <span data-v="future.loss.top_last"></span>.</p>
     <ul class="key" id="future4-key"></ul>
     <div class="more">
+      <p id="future-loss-bias">These loss figures come from a run on ten probability ranks, which biases them upward: by about a tenth round Chókwè, against a finer grid, and the country's figures carry the same kind of bias. The run is being repeated.</p>
       <details class="values"><summary>Average year's loss by province</summary><div id="future-loss-table"></div></details>
       <details class="values"><summary>The country, every ten years</summary><div id="future-loss-years"></div></details>
       <p>Round <span data-v="future.chokwe.town"></span>, the <span data-v="future.loss.ck_buildings"></span> houses lose <span data-v="future.loss.ck_first"></span> of their value in an average year in <span data-v="future.loss.y0"></span> and <span data-v="future.loss.ck_last"></span> in <span data-v="future.loss.y1"></span>; in the year that comes once in <span data-v="future.rp"></span> years, <span data-v="future.loss.ck_rp_first"></span> and <span data-v="future.loss.ck_rp_last"></span>.</p>
@@ -507,11 +510,13 @@
 <!-- 10. How it was built: the crc-sdk call, then the credits -->
 <section class="chapter" data-chapter="built" data-title="Built with CRC">
   <article class="item" id="beat-9" data-place="country" data-layer="project-extent" data-rp="default">
-    <h2>Built with one call to Climate Risk Commons</h2>
-    <p class="lede" id="crc-text">Every flood depth in this story comes from the <span data-v="jrc.short"></span> (<span data-v="jrc.provider"></span>). Climate Risk Commons reads them with the single call below.</p>
+    <h2>Built with Climate Risk Commons</h2>
+    <p class="lede" id="crc-text">The river flood depths of today in this story come from the <span data-v="jrc.short"></span> (<span data-v="jrc.provider"></span>). Climate Risk Commons reads them with the single call below.</p>
     <pre class="code" id="crc-code"><code data-v="crc.call"></code></pre>
     <div class="more">
       <p>A second, independent reader of the published files returned the same depths. Reading the whole country through the call is slow, so the maps here are drawn by that reader.</p>
+      <p data-if="coast">The sea's depths in the chapter “The coast” come from two other published maps, the <span data-v="coast.aq.title"></span> (<span data-v="coast.aq.provider"></span>) and the <span data-v="coast.dl.title"></span> (<span data-v="coast.dl.provider"></span>).</p>
+      <p data-if="future">The future climate in the chapters “The future” and “By decade” comes from <span data-v="future.source"></span> (<span data-v="future.provider"></span>), also read through crc-sdk.</p>
       <ul class="tiles" id="crc-tiles"></ul>
       <p class="fine">The call as it ran, written by the page generator. With crc-sdk <span data-v="crc.sdk"></span> installed, it reads these maps for a box you choose.</p>
       <p class="crc-close">Built on Climate Risk Commons: <a href="https://github.com/RiskThinking/crc-sdk" target="_blank" rel="noopener">crc-sdk on GitHub ↗</a></p>

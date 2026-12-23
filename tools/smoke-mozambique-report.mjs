@@ -13,7 +13,7 @@ const PORT = Number(process.env.CDP_PORT) || 9401;
 const here = (p) => new URL(`../${p}`, import.meta.url);
 const META = JSON.parse(readFileSync(here("site/mozambique/data/meta.json")));
 const LAYERS = JSON.parse(readFileSync(here("site/mozambique/data/layers.json")));
-const PDF = here("site/mozambique/report/mozambique-river-flood-report.pdf");
+const PDF = here("site/mozambique/report/mozambique-floods-report.pdf");
 const int = (v) => Number(v).toLocaleString("en-GB");
 const norm = (s) => String(s).replace(/\s+/g, " ").trim();
 const failures = [];

@@ -9,21 +9,21 @@
 // interactive parts are dropped or replaced by their static table. An analysis annex is built here from
 // site/mozambique/data/meta.json and layers.json (the Explorer's table definitions, re-derived). No number is typed:
 // every figure comes from the story's filled DOM or the data files. Writes <out>/index.html, report.css, fig/*.jpg and
-// mozambique-river-flood-report.pdf (Page.printToPDF, A4) into a temporary folder, then swaps it in.
+// mozambique-floods-report.pdf (Page.printToPDF, A4) into a temporary folder, then swaps it in.
 // Exits 1 with a message if the story or its map did not load, a figure is blank, or a [P] placeholder or an empty
 // figure span remains. Deterministic apart from the basemap tiles (and the PDF's own creation date).
 import { mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, existsSync, statSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launch, sleep } from "./lib-cdp.mjs";
+import { launch, sleep, OUTSIDE_HOSTS } from "./lib-cdp.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
 const ROOT = arg("url", "http://127.0.0.1:8000/").replace(/\/?$/, "/");
 const OUT = path.resolve(REPO, arg("out", "site/mozambique/report"));
 const PORT = Number(process.env.CDP_PORT) || 9401;
-const PDF_NAME = "mozambique-river-flood-report.pdf";
+const PDF_NAME = "mozambique-floods-report.pdf";
 // the capture: a fixed screen, so the figures are reproducible; JPEG keeps the set small
 const VIEW = { width: 1440, height: 900, scale: 1.5 }, JPEG_Q = 72;
 
@@ -47,7 +47,8 @@ const ext = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
 const profile = mkdtempSync(path.join(tmpdir(), "moz-report-cdp-"));
 // the relief tiles (Mapzen terrain on S3) are an outside host like the base map: a dropped request leaves a tile of
 // relief out, not a figure wrong
-const B = await launch({ port: PORT, profile, ignore: /favicon|openfreemap|elevation-tiles-prod|404/ }).catch((e) => die(e.message));
+// (by address, never by status: a 404 from our own site is a missing data file, and the figure would be published empty)
+const B = await launch({ port: PORT, profile, ignore: OUTSIDE_HOSTS }).catch((e) => die(e.message));
 const fail = (msg) => { B.close(); die(msg); };
 await B.send("Emulation.setDeviceMetricsOverride", { width: VIEW.width, height: VIEW.height, deviceScaleFactor: VIEW.scale, mobile: false });
 // reduced motion: the story jumps the camera and switches layers without a fade, so each capture is of a settled map
@@ -195,7 +196,7 @@ const s = SAT.scores, iv = SAT.intervals;
 const annex = `
 <section class="annex" id="annex">
 <h2>Analysis annex</h2>
-<p>The tables below are read from the data files of the story and the Explorer (<code>site/mozambique/data/meta.json</code>, <code>layers.json</code>), written by <code>python -m flood_lab.page_mozambique</code>. They are the Explorer's tables, with the same columns.</p>
+<p>The tables below are read from the data files of the story and the Risk Explorer (<code>site/mozambique/data/meta.json</code>, <code>layers.json</code>), written by <code>python -m flood_lab.page_mozambique</code>. They are the Risk Explorer's tables, with the same columns.</p>
 <h3 id="a-periods">By return period</h3>
 ${table("periods-land", "Return periods: land and water", ["Once in … years", "Land under water, km²", "With permanent water, km²", "Permanent water given a depth, km²", "Squares of about 1 km with water", "Wet 90 m pixels", `Land under water in the ${CHOKWE} box, km²`],
   PERIODS.map((rp) => [rp, per(rp).land_km2, per(rp).area_km2, per(rp).area_in_permanent_water_km2, per(rp).wet_cells_1km, per(rp).wet_pixels, per(rp).chokwe_land_km2]))}
@@ -215,7 +216,7 @@ ${table("events", `Floods at ${CHOKWE}`, ["Flood", "State", "Date", "Observed wa
   S.events.map((e) => [`${e.month} ${e.year}`, e.note || e.state, e.date || "", e.observed_km2 ?? "", e.share_of_box ?? "", e.source || ""]))}
 ${RC ? table("rice", `Rice screen checked against FAO's rice map at ${CHOKWE}`, ["Figure", "Value"], Object.entries(RC).filter(([, v]) => typeof v === "number").map(([k, v]) => [words(k), v]), RC.how) : ""}
 <h3 id="a-method">Method</h3>
-<p>Every flood depth comes from the ${esc(JRC.short)} (${esc(JRC.provider)}). crc-sdk ${esc(M.crc.sdk_version)} reads them with this call (<code>${esc(M.crc.file)}</code>, <code>${esc(M.crc.function)}</code>, lines ${esc(M.crc.lines.join("–"))}):</p>
+<p>The river flood depths of today come from the ${esc(JRC.short)} (${esc(JRC.provider)}). crc-sdk ${esc(M.crc.sdk_version)} reads them with this call (<code>${esc(M.crc.file)}</code>, <code>${esc(M.crc.function)}</code>, lines ${esc(M.crc.lines.join("–"))}):</p>
 <pre class="code"><code>${esc(M.crc.call)}</code></pre>
 <p>Checked on ${esc(day(M.crc.checked_on))}: the ${int(M.crc.matched_pixels)} pixels it returned in the test box (${esc(M.crc.box.join(", "))}) were compared with ${esc(M.crc.compared_with)}. Reading the whole country through the call is slow, so the maps and counts are drawn from the same published files by that reader.</p>
 <p>People, buildings and cropland on flooded land are from stage ${esc(M.exposure.stage)} (variant <code>${esc(M.exposure.variant)}</code>; publisher's spurious-depth areas: ${esc(M.exposure.spurious_depth_mask)}; permanent water ${esc(M.exposure.permanent_water)}). ${ext(M.exposure.report, "How the counts were made")} · ${ext(M.how_computed, "How the flood maps were read")} · ${ext(M.generator, "The page generator")}</p>
@@ -238,8 +239,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(cover.title)}: Mozambique river floods (draft report)</title>
-<meta name="description" content="Draft. A report generated from the Mozambique river flood story and its data files.">
+<title>${esc(cover.title)}: Mozambique Floods (draft report)</title>
+<meta name="description" content="Draft. A report generated from the Mozambique Floods story and its data files: river and sea floods, people and cropland on flooded land, and a trial of a future climate.">
 <meta name="generator" content="tools/mozambique-report.mjs">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="${shared}/tokens.css">

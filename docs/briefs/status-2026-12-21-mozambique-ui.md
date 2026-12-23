@@ -145,5 +145,7 @@ for the Elefantes inflow, not on more work.
 ## 7. Checks before a merge
 
 `just regen`, commit what changed, then `just ci`. For the pages, against `just serve`: `just mozambique-checks`
-(copy check and the smoke tests), plus `tools/smoke-mozambique-report.mjs`, `tools/smoke-mozambique-forward.mjs` and
-`tools/smoke-mozambique-future.mjs`.
+(the copy check and the four smoke tests: `tools/smoke-mozambique.mjs`, `smoke-mozambique-story.mjs`,
+`smoke-mozambique-report.mjs` and, since 22 Dec 2026, `smoke-mozambique-future.mjs`). There is no
+`smoke-mozambique-forward.mjs`: the old forward page only forwards to the Risk Explorer, and the future smoke test
+checks that.

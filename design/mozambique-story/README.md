@@ -64,6 +64,11 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 - **River against sea.** On the one map that sets the river flood beside the sea's flood (The Coast, step 2), the
   river extent is drawn in the full blue `--c2`, not the faint `--c0`, which is close to the colour of the sea. The
   key names the two: "Land the sea floods, by depth" and "Land the rivers flood".
+- **`c0` greyer (review of 22 Dec 2026).** In the Classic map `c0` was #459fcf, which could not be told from the
+  `sea` (#62b6e7, the colour of permanent water) on the satellite check: "Flooded on the map, seen dry by the
+  satellite" against "Permanent water", contrast 1.32 to 1. `c0` is now the grey-blue #6d8fa8 (contrast 1.52 to 1 and
+  CIE76 ΔE 21 against the sea, about what `c1` has; ΔE 22 against `c1`, was 14). Only that token changed; the Crazy
+  map's `c0` (#00e5ff on the navy sea) had no such clash.
 
 - **A dataset's reference** (22 Dec 2026). The chapter The Future opens with a step that states what its figures rest
   on, as a list (`dl.reference`): source, dataset version, scenario, member or statistic, variable, horizon, baseline.
