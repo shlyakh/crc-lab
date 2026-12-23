@@ -136,7 +136,8 @@ check("the words lie on the map in one panel at the left, the key at the upper r
   const r = (id) => document.getElementById(id).getBoundingClientRect(), p = r('panel'), s = r('steps'), m = r('map'), k = r('legend'), bar = r('chapters');
   return s.left >= m.left && s.right < innerWidth / 2 && s.top >= bar.bottom && k.right <= innerWidth && k.right > innerWidth - 40 && k.top >= bar.bottom && k.top < bar.bottom + 40 && k.left > s.right && m.width === innerWidth; })()`));
 check("Back, the count and Next sit right under the words", await ev("(() => { const s = document.getElementById('steps').getBoundingClientRect(), g = document.querySelector('.pager').getBoundingClientRect(); return Math.abs(g.top - s.bottom) < 1 && document.getElementById('count').textContent === '1 of ' + window.__mozambiqueStory.state.item.parentElement.querySelectorAll(':scope > .item').length; })()"));
-check("one step shows at a time", (await ev("[...document.querySelectorAll('#steps .item')].filter((i) => i.offsetParent).length")) === 1);
+check("the round map arrows sit at the foot of the map, beside the words, not in its middle", await ev("(() => { const t = document.querySelector('.turns').getBoundingClientRect(), s = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(); return t.left > s.right && t.bottom > m.bottom - 40 && t.width > 60 && t.width < 120; })()"));
+check("one step shows at a time",(await ev("[...document.querySelectorAll('#steps .item')].filter((i) => i.offsetParent).length")) === 1);
 // 4. every step: its layers, place and period; its key; See more; Next walks the story
 check("seven return-period bars of people", (await ev("document.querySelectorAll('#bars button').length")) === RPS.length && RPS.length === 7);
 const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": ["extent", "ring-chokwe", "ring-chokwe-label"],
@@ -210,7 +211,9 @@ for (let c = 1; c < CH.length; c++) {
 }
 check("the last step offers to start again, with no chevron", (await ev("document.getElementById('next').textContent")) === "Start again"
   && (await ev("getComputedStyle(document.getElementById('next'), '::after').content")) === "none");
-check("no arrows at the sides of the map; Back carries a chevron", (await ev("document.querySelectorAll('.turn').length")) === 0
+// the round map arrows came back at the foot of the map on 23 Dec 2026 (Sandy Tayts): two of them, none at the middle of the sides
+check("two round map arrows, none at the middle of the sides; Back carries a chevron", (await ev("document.querySelectorAll('.turn').length")) === 2
+  && (await ev("[...document.querySelectorAll('.turn')].every((b) => { const r = b.getBoundingClientRect(); return !r.height || r.top > innerHeight * 0.6; })"))
   && (await ev("getComputedStyle(document.getElementById('prev'), '::before').content")) === '""');
 // 4b. the chapter "The coast": every figure equals coastal.json; the images load; the key's colours are the tokens
 {

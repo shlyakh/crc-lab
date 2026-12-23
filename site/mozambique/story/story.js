@@ -848,6 +848,9 @@
   const fromHash = () => Math.max(0, CHAPTERS.findIndex((ch) => ch.dataset.chapter === location.hash.slice(1)));
   $("start").onclick = () => { go(1); $("steps").focus({ preventScroll: true }); };
   $("home").onclick = () => go(0);
+  // the round arrows at the foot of the map step the same way as Back and Next
+  $("turn-prev").onclick = () => step(-1);
+  $("turn-next").onclick = () => step(1);
   $("prev").onclick = () => step(-1);
   $("next").onclick = () => step(1);
   addEventListener("hashchange", () => go(fromHash(), { quiet: true }));

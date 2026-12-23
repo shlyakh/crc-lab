@@ -133,6 +133,16 @@ body.crazy .cover-screen::before { background: linear-gradient(to right, rgb(0 0
 .maplibregl-ctrl-group .reset[hidden] { display: none; }
 .maplibregl-ctrl-group .reset svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .maplibregl-ctrl-bottom-right { margin-bottom: var(--sheet, 0px); }
+/* the previous and the next map: a pair of round buttons at the foot of the map, by its left edge beside the words, out of
+   the way of the map's middle (Sandy Tayts, 23 Dec 2026); on a phone by the right edge, above the sheet */
+.turns { position: absolute; z-index: 3; left: calc(var(--panel-w) + 2 * var(--s4)); bottom: var(--s4); display: flex; gap: var(--s2); }
+.turn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--ink); box-shadow: var(--shadow); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease; }
+.turn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.turn:hover { background: var(--panel); color: var(--accent); }
+.turn:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
+body:not(.started) .turns { visibility: hidden; }
 .maplibregl-ctrl-group { background: var(--panel) !important; box-shadow: var(--shadow) !important; }
 body.crazy .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
 .maplibregl-ctrl-attrib { color: var(--ink-2) !important; background: var(--panel) !important; }
@@ -312,7 +322,7 @@ ul.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template
 .src-unchecked { outline: 2px solid var(--warn); }
 
 /* ?capture: the map alone, for the figures of the report (tools/mozambique-report.mjs) */
-body.capture :is(.cover-screen, .panel, .legend, .stage-msg, .reset, .maplibregl-control-container) { display: none !important; }
+body.capture :is(.cover-screen, .panel, .legend, .stage-msg, .reset, .turns, .maplibregl-control-container) { display: none !important; }
 body.capture .chapters { visibility: hidden; }
 
 /* the compact shared header, up to 1240px and up to 1000px: ../design.css */
@@ -343,7 +353,8 @@ body.capture .chapters { visibility: hidden; }
   body.drawer-up .panel { max-height: calc(100dvh - var(--bar) - var(--s4)); height: calc(100dvh - var(--bar) - var(--s4)); }
   .panel.dragging { max-height: none; transition: none; }
   :is(body.drawer-up .panel, .panel.dragging) > .steps { flex: 1 1 auto; }
-  body.drawer-up :is(.legend, .maplibregl-control-container) { visibility: hidden; }
+  body.drawer-up :is(.legend, .maplibregl-control-container, .turns) { visibility: hidden; }
+  .turns { left: auto; right: var(--s3); bottom: calc(var(--sheet, 0px) + var(--s3)); }
   /* up, the drawer starts with Try this: the chapter's name steps aside (the bar above already says it) */
   body.drawer-up .item[data-chapter-name]::before { display: none; }
   .bars { --bars-h: 72px; }
