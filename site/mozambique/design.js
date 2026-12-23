@@ -61,11 +61,12 @@
   const titleCase = (root) => {
     const nodes = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode);
     const words = nodes.flatMap((n) => [...n.textContent.matchAll(/[A-Za-zÀ-ÿ][\wÀ-ÿ'’-]*/g)].map((m) => ({ n, m })));
-    let k = 0;
     const out = new Map(nodes.map((n) => [n, n.textContent]));
     const lead = (n, i) => nodes.slice(0, nodes.indexOf(n)).map((x) => x.textContent).join("") + n.textContent.slice(0, i);
+    // the last word is the one only punctuation follows: in "1.0 m in 2100" the number is last, so "in" stays small
+    const tail = (n, i) => n.textContent.slice(i) + nodes.slice(nodes.indexOf(n) + 1).map((x) => x.textContent).join("");
     for (const { n, m } of words) {
-      const word = m[0], first = !lead(n, m.index).trim(), last = k === words.length - 1; k++;
+      const word = m[0], first = !lead(n, m.index).trim(), last = !/[\wÀ-ÿ]/.test(tail(n, m.index + word.length));
       const after = n.textContent.slice(0, m.index).trimEnd().endsWith(":");
       if (/\d/.test(word) || /^(km|ha|m)$/.test(word) || /[A-Z]/.test(word.slice(1))) continue;
       const lower = SMALL.has(word.toLowerCase()) && !first && !last && !after;

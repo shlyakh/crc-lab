@@ -64,7 +64,7 @@
     <button type="button" class="home" id="home" aria-label="Back to the cover" title="Back to the cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 9.5v10h11v-10"/></svg></button>
     <div class="slides">
       <button type="button" class="flip back" id="chapter-prev" aria-label="Previous chapter"></button>
-      <button type="button" class="now" id="menu" aria-expanded="false" aria-controls="tabs"><span class="line"><span id="menu-count"></span><span id="menu-name"></span></span><span class="marks" id="menu-marks" aria-hidden="true"></span></button>
+      <div class="now" id="menu"><span class="line"><span id="menu-count"></span><span id="menu-name"></span></span><span class="marks" id="menu-marks" role="group" aria-label="Chapters"></span></div>
       <button type="button" class="flip" id="chapter-next" aria-label="Next chapter"></button>
     </div>
     <div class="tabs" id="tabs"></div>
@@ -73,11 +73,14 @@
     <div id="map" role="group" aria-label="Map of Mozambique; it changes with the story"></div>
     <div class="legend" id="legend" aria-live="off"><div class="key-head" id="stage-chip"></div></div>
     <p class="stage-msg" id="stage-msg" role="status"></p>
-    <button type="button" class="reset" id="reset" hidden>Reset the map</button>
-    <button type="button" class="turn back" id="turn-prev" aria-label="Previous step" title="Back"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M9.5 3 2.5 12l7 9"/></svg></button>
-    <button type="button" class="turn" id="turn-next" aria-label="Next step" title="Next"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M2.5 3l7 9-7 9"/></svg></button>
+    <div class="turns" role="group" aria-label="Maps">
+      <button type="button" class="turn" id="turn-prev" aria-label="Previous map" title="Previous map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <button type="button" class="turn" id="turn-next" aria-label="Next map" title="Next map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <button type="button" class="reset" id="reset" aria-label="Reset the map" title="Reset the map" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button>
   </div>
   <aside class="panel" id="panel" aria-label="The story">
+    <button type="button" class="handle" id="handle" aria-expanded="false" aria-controls="steps" aria-label="Pull the words up over the map"><i></i></button>
     <div class="steps" id="steps" tabindex="-1"></div>
     <div class="pager">
       <button type="button" id="prev">Back</button>

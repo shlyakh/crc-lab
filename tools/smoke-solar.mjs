@@ -43,7 +43,8 @@ check("the shared header marks the project and Results", (await ev("document.que
 check("the header's Methods link keeps its fragment", /hail\/#tab=methods$/.test(await ev("[...document.querySelectorAll('.pages a')].find((a) => a.textContent === 'Methods').getAttribute('href')")));
 check("the header lists Results, Story, Map and evidence, Methods", (await ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent).join()")) === "Results,Story,Map and evidence,Methods");
 check("a link to the story near the top", (await ev("document.getElementById('cta-story').getAttribute('href')")) === "story/");
-check("the question heads the page", (await ev("document.querySelector('h1').textContent")) === D.question);
+// the page sets headings in Title Case (site/shared/place/place.js), so the words are compared, not their case
+check("the question heads the page", (await ev("document.querySelector('h1').textContent")).toLowerCase() === D.question.toLowerCase());
 check("three lead figures", (await ev("document.querySelectorAll('#figs .fig-tile').length")) === 3);
 check(`the reference figure is shown: ${ref.what} ${refText}`, (await ev("window.__solar.shown()")) === refText && (await ev("window.__solar.reference.value")) === ref.value, await ev("window.__solar.shown()"));
 check("each lead figure has its range and a 'How computed' link", await ev("[...document.querySelectorAll('#figs .fig-tile')].every((t) => t.querySelectorAll('.rng li').length >= 2 && t.querySelector('a.how'))"));

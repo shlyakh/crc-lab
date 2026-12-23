@@ -1,0 +1,15 @@
+/* NYC citywide flood: "City at night", the place theme of design/mozambique-story/design-system (themes/nyc.json).
+   Set on :root over ../tokens.css, so the maps and charts, which read :root, take the same colours.
+   The five boroughs after dark: a deep indigo bar, a cool pale page, links in subway blue, exposure and loss in an
+   indigo ramp from pale to deep (more is darker). */
+:root {
+  --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-text: "Source Serif 4", Georgia, serif;
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ink: #171b33; --ink-2: #3b4060; --mute: #5d6283;
+  --rule: #dcdfee; --rule-2: #bcc1dc;
+  --page: #f5f6fb; --surface: #fcfcfe; --panel: #f5f6fb; --hover: #eaecf8; --sel: #e0e4f8; --tip: #ecedf3;
+  --accent: #3346b8; --accent-soft: #e3e7fa;
+  --c0: #a9b6f0; --c1: #7b8de0; --c2: #5163c8; --c3: #33409f; --c4: #1c2366;
+  --hero-bg: #12152b;
+  --deep: #232a4d; --on-deep: #ffffff; --on-deep-2: #c0c5e3; --line-deep: #414a76; --hover-deep: #313a63;
+}

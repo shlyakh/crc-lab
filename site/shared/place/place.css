@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
+/* Sandy Tayts's design (https://sandy.tayts.com; design/mozambique-story/design-system, "Place themes") on the crc-lab
+   projects other than Mozambique: Texas hail and wind risk, Brooklyn flood, NYC citywide flood. The rules are the
+   Mozambique story's; the colours are each place's own, set on :root by ./texas.css, ./brooklyn.css or ./nyc.css.
+   A change is made in the design system first, then here.
+   Load order on a page: ../shared/tokens.css, the place's theme (./texas.css …), the page's own stylesheet, this file,
+   ../shared/site-header.css; ./place.js last in the body (Title Case for headings).
+   What it sets: the faces (Archivo for headings, Source Sans 3 for the interface, Source Serif 4 for running prose in a
+   story), only headings bold, the shared header on the place's deep bar, the Draft badge as plain words. */
+body { font-family: var(--font-ui); }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; }
+h4, h5, h6 { font-family: var(--font-head); font-weight: 400; }
+/* only headings are bold: key figures stand out by size and by ink against ink-2, never by weight */
+b, strong { font-weight: 400; color: var(--ink); }
+body *:not(h1, h2, h3, :is(h1, h2, h3) *, svg *) { font-weight: 400 !important; }
+/* nothing is set in capitals: labels keep the case they are written in */
+body *:not(svg *) { text-transform: none !important; }
+body main *:not(svg *, h1, h2, h3) { letter-spacing: normal; }
+
+/* ---------- the shared header, on the place's deep bar ---------- */
+body .site-header { background: var(--deep); border-bottom-color: var(--line-deep); }
+body .site-header * { font-weight: 400 !important; }
+body .site-header .home, body .site-header .projects a, body .site-header .pages a { color: var(--on-deep-2); }
+body .site-header .home:hover, body .site-header nav a:hover, body .site-header .projects a[aria-current="page"],
+body .site-header .pages a[aria-current="page"] { color: var(--on-deep); }
+body .site-header .projects a[aria-current="page"] { border-bottom-color: var(--on-deep); }
+body .site-header .pages { border-left-color: var(--line-deep); }
+body .site-header .top-right, body .site-header .top-right a { color: var(--on-deep-2); }
+body .site-header .top-right button { color: var(--on-deep); background: transparent; border: 1px solid var(--line-deep); border-radius: var(--radius); }
+body .site-header .top-right button:hover { background: var(--hover-deep); }
+body .site-header .draft-badge { background: none; padding: 0; color: var(--on-deep-2); font-size: var(--f-m); letter-spacing: 0; text-transform: none; }
+/* the compact header, as on the Mozambique pages: where it does not fit on one line (up to 1240px) it shows only the
+   current project (the others are reached through crc-lab); up to 1000px the project's pages move to a second row */
+@media (max-width: 1240px) and (min-width: 761px) {
+  body .site-header:has(.proj[aria-current]) .projects a:not([aria-current]) { display: none; }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  body .site-header { height: auto; min-height: 44px; flex-wrap: wrap; gap: 0 var(--s4); overflow: visible; }
+  body .site-header .home, body .site-header .projects { height: 44px; align-self: auto; }
+  body .site-header .projects { flex: 1 1 0; min-width: 0; }
+  body .site-header .top-right { order: 2; }
+  body .site-header .pages { order: 3; flex: 0 0 calc(100% + 2 * var(--s4)); margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); height: 36px; border-left: 0; border-top: 1px solid var(--line-deep); }
+}
+@media (max-width: 760px) {
+  body .site-header .pages { border-top-color: var(--line-deep); }
+}

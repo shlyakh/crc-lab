@@ -1,7 +1,6 @@
 """Monitoring: stale assessments are found, a re-run is compared, nothing is published."""
 
 import json
-from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,16 +31,13 @@ RECORDS = {
 
 @pytest.fixture
 def as_assessed(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
-    """The installed versions reported as those most committed records were assessed at, so
-    that these tests say the same thing whichever version is pinned. Records may differ: a
-    source re-validated alone on a later release (GHCNh on crc-sdk 1.3.0) is then reported as
-    assessed on another version, which is not stale."""
+    """The installed versions reported as those the IBTrACS record was assessed at, so that these
+    tests say the same thing whichever version is pinned (they assert IBTrACS's state). Records
+    may differ: a source re-validated alone on a later release (GHCNh and JRC flood on crc-sdk
+    1.3.0) is then reported as assessed on another version, which is not stale. Until 22 Dec 2026
+    this took the versions most records share; two against two has no most."""
     offered = monitor.crc.offered()
-    found = [
-        json.dumps(build.load_records(path.stem)["versions"], sort_keys=True)
-        for path in sorted((build.PAGE_DATA / "records").glob("*.json"))
-    ]
-    versions = json.loads(Counter(found).most_common(1)[0][0])
+    versions = dict(build.load_records("ibtracs")["versions"])
     monkeypatch.setattr(monitor.crc, "offered", lambda: offered | {"versions": versions})
     return versions
 
@@ -341,7 +337,11 @@ def test_only_reruns_the_named_source_and_a_staged_rerun_is_not_repeated(
 
     def fake_assess(source_id: str, *, live: bool, page_data: Path, cache: Path) -> dict:
         calls.append(source_id)
-        fresh = build.load_records(source_id) | {"run_at": "2999-01-01T00:00:00Z"}
+        # a re-run is made with the installed versions, whichever the published record states
+        fresh = build.load_records(source_id) | {
+            "run_at": "2999-01-01T00:00:00Z",
+            "versions": as_assessed,
+        }
         fresh = {k: v for k, v in fresh.items() if not k.startswith("profile")}  # a full run
         (page_data / "records").mkdir(parents=True, exist_ok=True)
         (page_data / "records" / f"{source_id}.json").write_text(json.dumps(fresh))

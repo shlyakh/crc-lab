@@ -1,0 +1,15 @@
+/* Brooklyn flood: "Harbour", the place theme of design/mozambique-story/design-system (themes/brooklyn.json).
+   Set on :root over ../tokens.css, so the maps and charts, which read :root, take the same colours.
+   The Brooklyn waterfront on the East River: a deep harbour-green bar, a pale water-grey page, links in harbour teal,
+   water depth and loss in a teal ramp from pale to deep (more is darker). */
+:root {
+  --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-text: "Source Serif 4", Georgia, serif;
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ink: #142c30; --ink-2: #355156; --mute: #557277;
+  --rule: #d5e4e5; --rule-2: #b3cccf;
+  --page: #f3f8f8; --surface: #fbfdfd; --panel: #f3f8f8; --hover: #e4f0f0; --sel: #d6ebeb; --tip: #e9eff0;
+  --accent: #0b7077; --accent-soft: #dcefef;
+  --c0: #9bd6d3; --c1: #58b6b4; --c2: #25928f; --c3: #136f6e; --c4: #07484a;
+  --hero-bg: #0b2a2f;
+  --deep: #0f4149; --on-deep: #ffffff; --on-deep-2: #b5d6d8; --line-deep: #2c5f66; --hover-deep: #1a535b;
+}
