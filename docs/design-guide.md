@@ -104,6 +104,10 @@ When a page shows the impact of future projections, it shows it on the map.
 
 - **At country or regional scale: a coloured map.** One continuous shaded surface clipped to the country, as in a
   published climate map. Not hexagons, squares with gaps or dots, and not a table or bars in place of the map.
+- **Exception: river flood stays on the source's cells (owner, 22 Dec 2026).** River flood has values only along
+  rivers, so a surface would paint land between them that the source says nothing about. It is drawn on the source's
+  H3 cells at country scale too, with cells that have no value left empty. Rain and loss, which have a value
+  everywhere, are surfaces at country scale.
 - **Hexagonal (H3) cells are for detail.** They show the values a source is stored on when the reader has zoomed to a
   place, especially for flood. They are not the country view. A page may change from the surface to the cells as the
   reader zooms in. Every figure still comes from the cell values; the surface is a drawing of them, and the page says
@@ -122,8 +126,10 @@ for 2070 to 2099 beside it as a smooth yellow to dark red field under county out
 China's average monthly rainfall, a smooth field on a brown to blue ramp centred on the national average, which is
 marked on the legend. The pictures are not in the repository.
 
-Applies to new and updated pages of every project. The forward trial's page and the Explorer's group "Future climate
-(trial)" draw H3 cells for the whole country today; they change at their next update.
+Applies to new and updated pages of every project. State on 22 Dec 2026 for Mozambique Floods: the forward trial's
+page now only forwards to the Risk Explorer. The Risk Explorer's group "Future climate (trial)" still draws H3 cells
+for the whole country for rain and loss; those change to surfaces at its next update. Its river flood, and the Story's
+chapter "By decade", stay on cells under the exception above.
 
 ## 6. Checks before a design change is done
 

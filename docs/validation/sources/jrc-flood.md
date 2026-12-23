@@ -1,6 +1,6 @@
 # JRC flood hazard maps (GloFAS, EFAS): assessment
 
-Generated from the records of the run of 2026-12-12T15:02:25Z against crc-framework 1.2.0, crc-sdk 1.2.0. **Draft: not yet reviewed.**
+Generated from the records of the run of 2026-12-22T06:22:25Z against crc-framework 1.3.0, crc-sdk 1.3.0. **Draft: not yet reviewed.**
 Do not edit: change the source file or re-run the assessment and rebuild.
 
 - **What the framework adds:** From crc-sdk 1.0 nothing is added to the depths: each pixel of JRC's maps comes back with the depths the publisher gives at its return periods, placed at probabilities 1 - 1/T, with an identifier built from the pixel's position, the H3 cell of its centre and its outline. A pixel with fewer than two depths, or with a depth lower than one at a shorter return period, is left out and counted. Up to 0.11 crc-sdk fitted a Gumbel curve per pixel; that assessment is kept as the previous version.
@@ -30,10 +30,10 @@ Each read ran in a process of its own.
 
 | Area | Read from | Rows | Seconds | Peak memory, MB | Error |
 | --- | --- | --- | --- | --- | --- |
-| Houston | the publisher | 274,664 | 113.84 | 1135.6 |  |
-| Austin | the publisher | 25,354 | 37.36 | 315.9 |  |
-| Fremont, California | the publisher | 9,828 | 18.25 | 233.5 |  |
-| Rhine, Bonn to Mainz | the publisher | 161,168 | 133.4 | 911.3 |  |
+| Houston | the publisher | 274,664 | 111.92 | 1061.4 |  |
+| Austin | the publisher | 25,354 | 59.97 | 279.0 |  |
+| Fremont, California | the publisher | 9,828 | 22.5 | 233.9 |  |
+| Rhine, Bonn to Mainz | the publisher | 161,168 | 305.56 | 765.8 |  |
 
 ### Outside the coverage
 
@@ -43,7 +43,7 @@ What a read returns for a box the product does not cover.
 | --- | --- | --- | --- | --- |
 | Fremont, California (outside EFAS) | 0 | 1 | True |  |
 
-Assessed at crc-sdk 1.0.0 on the default path, where nothing is fitted. Re-run on crc-sdk 1.2.0 on 2026-12-12 as a regression test of four small boxes (Houston, Austin, Fremont, Rhine; report V10), accepted on 2026-12-13; the Texas box is read only by an extended run and was last read on crc-sdk 1.0.0, whose records are kept as the previous version. The explicit fit, `fit(QuantileFit(...))`, is not assessed yet. The review maps and the comparisons with FEMA zones, USGS gauges and Harvey marks were made from crc-sdk 0.11 output and are shown with the previous version. On 2026-11-24 the publisher's server did not answer, so crc-sdk read the copy of the publisher's files held from 2026-11-17 and 2026-11-23; its own downloads were not exercised.
+Assessed at crc-sdk 1.0.0 on the default path, where nothing is fitted. Re-run on crc-sdk 1.2.0 on 2026-12-12 as a regression test of four small boxes (Houston, Austin, Fremont, Rhine; report V10), accepted on 2026-12-13, and again on crc-sdk 1.3.0 on 2026-12-22 with the publisher's server answering (39 of 39 checks confirmed, no value changed; the publisher's `copyright.txt` for the EFAS maps, rewritten on 2026-12-15, now names ODbL 1.0 where it named CC BY 4.0), accepted the same day. The publisher rewrote the `copyright.txt` of the GloFAS maps the same way on 2026-12-22 at 08:38 UTC, after that run, so the monitor lists the assessment as stale until the next re-run; the Texas box is read only by an extended run and was last read on crc-sdk 1.0.0, whose records are kept as the previous version. The explicit fit, `fit(QuantileFit(...))`, is not assessed yet. The review maps and the comparisons with FEMA zones, USGS gauges and Harvey marks were made from crc-sdk 0.11 output and are shown with the previous version. On 2026-11-24 the publisher's server did not answer, so crc-sdk read the copy of the publisher's files held from 2026-11-17 and 2026-11-23; its own downloads were not exercised.
 
 ## What the framework does (transformation statement)
 
@@ -195,9 +195,9 @@ crc-sdk read from the publisher's server; the values it returned are compared in
 
 | Role | File | SHA-256 | Retrieved |
 | --- | --- | --- | --- |
-| publisher's files | flood_hazard | f18fdee5375f9819e55eac5acb129d564247c1156a34b587a4331fe0f73ebed4 | 2026-12-10T22:28:07Z |
+| publisher's files | flood_hazard | f18fdee5375f9819e55eac5acb129d564247c1156a34b587a4331fe0f73ebed4 | 2026-11-17T05:21:16Z |
 | crc-sdk read | flood_hazard |  |  |
-| publisher's files | flood_hazard | 0ff55fa48a4650a522f16460dccafc1027952c4a561460a1b97ae34e33ad4c8e | 2026-12-12T05:11:24Z |
+| publisher's files | flood_hazard | 0ff55fa48a4650a522f16460dccafc1027952c4a561460a1b97ae34e33ad4c8e | 2026-11-17T05:46:18Z |
 | crc-sdk read | flood_hazard |  |  |
 | crc-sdk reads | flood_hazard |  |  |
 | crc-sdk read | flood_hazard |  |  |
@@ -223,6 +223,6 @@ Details are in [the inventory](../inventory.md#findings).
 
 ## What this does not cover
 
-- A `confirmed` outcome holds for these files, these options and crc-framework 1.2.0, crc-sdk 1.2.0.
+- A `confirmed` outcome holds for these files, these options and crc-framework 1.3.0, crc-sdk 1.3.0.
 - Verification says nothing about whether the publisher's values are right.
 - Validation (fitness for a stated use) is not assessed.

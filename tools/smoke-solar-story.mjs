@@ -46,7 +46,8 @@ const mapOk = (await ev("document.body.dataset.map")) === "ok";
 console.log("info map: " + (mapOk ? "loaded" : "did not load (network); map checks not run"));
 check("the shared header marks the project and Story", (await ev("document.querySelector('.proj[aria-current]').textContent")) === D.title && (await ev("document.querySelector('.pages a[aria-current]')?.textContent")) === "Story");
 check("the header lists Results, Story, Map and evidence, Methods", (await ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent).join()")) === "Results,Story,Map and evidence,Methods");
-check("the question heads the title card", (await ev("document.querySelector('h1').textContent")) === D.question);
+// the page sets headings in Title Case (site/shared/place/place.js), so the words are compared, not their case
+check("the question heads the title card", (await ev("document.querySelector('h1').textContent")).toLowerCase() === D.question.toLowerCase());
 check("the headline figure is story.json's: " + headline, (await ev("document.querySelector('.hero-figure .big').textContent")).replace(/\s/g, " ") === headline, await ev("document.querySelector('.hero-figure .big').textContent"));
 check("one dot per plant on the title card", (await ev("document.querySelectorAll('#hero-dots circle').length")) === D.plants.rows.length);
 const nFilled = await ev("[...document.querySelectorAll('[data-n]')].filter((e) => e.textContent.trim() && !e.querySelector('.p')).length");

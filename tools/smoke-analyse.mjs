@@ -53,7 +53,7 @@ await set("#in-life", "10");
 const own = JSON.parse(await ev("JSON.stringify((() => { const a = window.__analyse, s = a.state.sel; return { be: a.decision().breakEven, eal: s.families[a.state.fam].eal * a.values.get(s.id) / s.value }; })())"));
 check("your own measure: 50% of the loss at 0% over 10 years is 5 years of loss", close(own.be, 5 * own.eal, 1e-9), own);
 await ev("document.querySelector('#rank button[data-id^=B]').click()");
-check("a building opens with a plain occupancy and a depth chart", /^B-/.test(await ev("window.__analyse.state.sel.id")) && Object.values(A.occupancy).includes(await ev("document.querySelector('#detail h2').textContent")) && (await ev("!!document.querySelector('#detail .depth svg rect')")));
+check("a building opens with a plain occupancy and a depth chart", /^B-/.test(await ev("window.__analyse.state.sel.id")) && Object.values(A.occupancy).map((o) => o.toLowerCase()).includes((await ev("document.querySelector('#detail h2').textContent")).toLowerCase()) /* headings are in Title Case (site/shared/place/place.js) */ && (await ev("!!document.querySelector('#detail .depth svg rect')")));
 await ev("document.querySelector('#filter button[data-k=SUB]').click()");
 const listed = await ev("[...document.querySelectorAll('#rank button')].map((b) => b.dataset.id)");
 check("the Substations filter lists the four substations only", listed.length === 4 && listed.every((i) => i.startsWith("S-")), listed);

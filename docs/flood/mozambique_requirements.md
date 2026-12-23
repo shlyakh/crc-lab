@@ -1,11 +1,12 @@
-# Mozambique flood lab: requirements
+# Mozambique Floods: requirements
 
-**Status:** accepted for planning, 14 Dec 2026. Added to the repo 15 Dec 2026. Questions Q3 to Q9 in section 12 are open and run on their build defaults.\
+**Status:** revision of 22 Dec 2026, a draft that waits for the owner's approval. It follows the review of that day (`docs/flood/reports/MZ-review-2026-12-22.md`) and the decisions the owner made in it (section 12). The version before it was accepted for planning on 14 Dec 2026 and added to the repo on 15 Dec 2026. The state of each question is in section 12 and of each requirement in section 5.\
+**Names:** the project is "Mozambique Floods" and its map page the "Risk Explorer" (owner, 21 Dec 2026). "The flood lab" is the package `flood_lab` and the Brooklyn work it started with.\
 **Path:** `docs/flood/mozambique_requirements.md`\
 **Companion:** `docs/flood/mozambique_implementation_plan.md`.\
 **Stage prefix:** M (Mozambique), alongside the existing F and C stages. Stage M0 checks naming against `docs/flood`; the repo wins.\
-**Revised:** 15 Dec 2026 after review (branch `docs/mozambique-review`): Massingir release cases from `docs/research/mozambique-massingir-releases-checked.md`; GloFAS versions; terrain in Scope A.\
-**Terms:** "stage" means a work stage (M0 to M14). The height of the river at a gauge is the *water level* (in hydrology, the gauge stage), in metres above the gauge zero; other terms follow `docs/flood/terminology.md`.
+**Revised:** 15 Dec 2026 after review (branch `docs/mozambique-review`): Massingir release cases from `docs/research/mozambique-massingir-releases-checked.md`; GloFAS versions; terrain in Scope A. 22 Dec 2026 (this revision): scope with the coast screening and the forward trial; the rule on non-commercial data; the Story, the Risk Explorer and the report as requirements; Q14; CRC 1.3.0.\
+**Terms:** "stage" means a work stage (M0 to M15, with M1b, M15a and the forward trial beside them). The height of the river at a gauge is the *water level* (in hydrology, the gauge stage), in metres above the gauge zero; other terms follow `docs/flood/terminology.md`.
 
 **Disclaimer, to print on every output:** Independent screening study using public data. Not an official flood hazard map and not endorsed by any Mozambican authority.
 
@@ -22,14 +23,19 @@ It answers four questions:
 
 The main aim is verification. Every result carries a verdict, and poor scores are published as found.
 
+Two screening additions were built on 20 and 21 Dec 2026 at the owner's request and are now in scope (section 3). They are not part of the verification and carry no pass or fail:
+
+5. Along the coast: how much land, and how many people, buildings and hectares of cropland, sit inside published maps of present-day coastal flooding?
+6. What does CRC Open say about how river flood, heavy rain and coastal flood change through the century, countrywide and at Chókwè? This is a trial of the source, not a projection by this study.
+
 ## 2. Decisions already made
 
 - Audience: the CRC team first, then a wide public audience. Algorithms and data must be checkable; figures and walkthroughs must be publication quality.
 - CRC stays the engine (section 4). Hazard enters as CRC datasets, damage through CRC impact functions.
 - Fluvial hazard is staged: published return-period maps for the country, then an own 2D model for Chókwè only.
 - Exposure covers buildings, cropland, population and infrastructure.
-- Open, redistributable data only in the shipped pipeline. Non-commercial or on-request data is benchmark-only and kept apart.
-- Present-day hazard only. Climate change is a later stage.
+- Open, redistributable data in the shipped pipeline. Data under a non-commercial licence may be published on this site, which is non-commercial, with attribution and a licence line beside it; it stays out of anything commercial (owner, 22 Dec 2026). CRC Open (CC BY-NC 4.0) is published on that basis. Data obtained on request, or whose licence does not allow redistribution, is benchmark-only and kept apart. Section 6 gives the rule in full.
+- The verified model and its damage are for the present-day climate. Future climate enters only as the forward trial on CRC Open (built 20 and 21 Dec 2026, labelled a trial); climate storylines on the lab's own model are a later stage (M14).
 - Tune on 2013; use 2000 as a water-level check only; hold out 2026.
 - Budget: about 16.5 hours for Scope A and about 115 hours for Scope B. Hours are estimates.
 
@@ -39,12 +45,13 @@ The main aim is verification. Every result carries a verdict, and poor scores ar
 | --- | --- |
 | **In, Scope A (about 16.5 h)** | Stages M0 to M4. JRC river flood maps for Mozambique through crc-sdk; exposed people, buildings and cropland by province; first Chókwè score of the JRC map against the 2026 satellite extent, with uncertainty intervals; one page and gallery entries. |
 | **In, Scope B (about 115 h)** | Stages M5 to M11. Chókwè SFINCS model with dikes; multi-source truth set with depth; flow forcing with a three-source envelope and five Massingir release cases; tuning on 2013 with 2000 as a water-level check; held-out 2026 run; sensitivity and dike breach replay; damage for four exposure classes; event-loss table; walkthroughs. |
-| **Later, each needs its own go-ahead** | M12 machine-learning transfer benchmark. M13 multi-site event set and clustering. M14 climate storylines. See section 13. |
-| **Out** | Coastal and cyclone-surge flooding; pluvial flooding in Maputo and Beira; own hydrological model of the Limpopo; dam-operation modelling beyond release cases; prediction of dike failure; forecasting; parametric triggers. |
+| **In, built as screening (not sized beforehand)** | M15a: present-day coastal flooding from two published maps, with the same exposure counts as Scope A (FR-33). The forward trial: CRC Open river flood, heavy rain and coastal flood by period, countrywide and at Chókwè, with a paired loss run on a placeholder book (FR-34, FR-35). The Story, the Risk Explorer and the report that show all of the above (FR-28, FR-30 to FR-32, FR-36). |
+| **Later, each needs its own go-ahead** | M12 machine-learning transfer benchmark. M13 multi-site event set and clustering. M14 climate storylines on the lab's own model. M15 a coastal model with damage at Beira. CDT Express in the forward trial (waits for a key). See section 13. |
+| **Out** | A model of cyclone surge or coastal flooding outside M15; pluvial flooding in Maputo and Beira; own hydrological model of the Limpopo; dam-operation modelling beyond release cases; prediction of dike failure; forecasting; parametric triggers. |
 
 ## 4. Use of the CRC framework
 
-CRC 1.2.0 (crc-sdk and crc-framework) holds the hazard curves, assets, damage functions and loss distributions. Hydraulics, scoring and event losses are lab code around it. Entries marked "repo" were read from `docs/flood/crc-1.0-mapping.md`, `AGENTS.md` and the source-validation files on 14 Dec 2026; entries marked "M0" must be confirmed in stage M0.
+CRC 1.3.0 (crc-sdk and crc-framework, the pins since 20 Dec 2026) holds the hazard curves, assets, damage functions and loss distributions. Hydraulics, scoring and event losses are lab code around it. Entries marked "repo" were read from `docs/flood/crc-1.0-mapping.md`, `AGENTS.md` and the source-validation files on 14 Dec 2026; entries marked "M0" must be confirmed in stage M0. The records of M1 to M6 state 1.2.0, the version they ran on; the forward trial and M15a ran on 1.3.0. M1 has not been run again on 1.3.0.
 
 **4.1 Data that already passes through crc-sdk**
 
@@ -53,7 +60,8 @@ CRC 1.2.0 (crc-sdk and crc-framework) holds the hazard curves, assets, damage fu
 | JRC river flood hazard maps | `JRC(product=JRC.Product.GLOFAS).select(area=Bounds(...)).read()` | Verified pixel by pixel in five areas (Texas, Houston, Austin, Fremont, Rhine); regression test on four boxes at 1.2.0; validation tier "not assessed" (repo) | First read over an African country; first comparison of this source with an observed flood, which is validation-tier evidence for the source project. Check 0 (15 Dec 2026): a Chókwè and Guijá box read through crc-sdk 1.2.0 matches the lab's independent reader in all 110,392 pixels; maps 2.1.2, built on the GloFAS v4.0 reanalysis |
 | CHIRPS monthly rainfall | `CHIRPS` | Tier 3, not used; could not run on the build Mac (repo) | Optional context for event rainfall; not required |
 | ERA5 extremes | `ERA5` | Draft at crc-sdk 0.11; port to 1.x pending; do not run (repo) | Not used |
-| IBTrACS cyclone tracks | `IBTrACS` | Assessed (repo) | Context only; cyclone flooding is out of scope |
+| IBTrACS cyclone tracks | `IBTrACS` | Assessed (repo) | Context only; not used |
+| CRC Open hazard curves by period (`crc:rflood`, `crc:rx1day`, `crc:rx5day`, `crc:cflood`) | `CRCOpen` (calls in `flood_lab/sources/crc_forward.py`) | Not assessed by the source-validation project | The forward trial (FR-34, FR-35): first read for Mozambique; findings and questions in `docs/flood/mozambique_forward_trial_findings.md` |
 
 Known behaviour of the JRC provider that this work must handle (repo findings register):
 
@@ -118,7 +126,7 @@ Known behaviour of the JRC provider that this work must handle (repo findings re
 | FR-10 | M5 | Detect embankments automatically from the DEM and reconcile with the hand-traced structures. | Table of structures found by both, by one only, and the decision for each. |
 | FR-11 | M6 | Inventory every satellite acquisition over the domain for the three flood windows (radar, optical and altimetry; section 6), with acquisition times plotted against the hydrograph. Build the truth set for 2000, 2013 and 2026 from all usable ones, with sources kept separate: EMSR857, Copernicus Sentinel-1 flood monitoring, NISAR and SWOT where they cover Chókwè, and historical extents. | An acquisition table per event with sensor, time, coverage and usability; at least one extent per event in the domain, else that event is "not judged" for extent; each source has a data card. |
 | FR-12 | M6 | Depth raster from each extent (FLEXTH) and a published permanent-water mask. | Depth raster per event that has an extent; the DEM used is recorded. |
-| FR-13 | M7 | Flow hydrographs for 2000 and 2013 from the GloFAS v5.0 reanalysis (1980 to 2025). For January 2026 the Limpopo flow comes from GloFAS v4.0 or v5.0; both are considered and the choice is deferred (Q13). An Elefantes branch carries three Massingir release cases for 2026, peaking on 15 to 16 January at 10,000, 14,000 (central) and 17,000 m³/s, tagged "inferred from official statements", with 15,000 m³/s as an optional sensitivity run. Each case follows the reported points: about 8,000 m³/s on 14 Jan, 5,000 on 18 Jan, 6,500 on 19 Jan, about 3,000 on 21 Jan. No case is held at its peak for days. | Peaks and dates tabulated beside reported values; the case used by each run, and the GloFAS version of each hydrograph, are in provenance. |
+| FR-13 | M7 | Flow hydrographs for 2000 and 2013 from the GloFAS v5.0 reanalysis (1980 to 2025). For January 2026 the Limpopo flow comes from GloFAS v4.0 or v5.0; both are considered and the choice is deferred (Q13). The Elefantes below Massingir is forced by the rule of Q14 (owner, 19 Dec 2026): GloFAS v5.0 where it lies within a factor of 2 of the checked figure for that event, otherwise published release figures. For 2026 that is GloFAS v5.0. The three Massingir release cases for 2026, peaking on 15 to 16 January at 10,000, 14,000 and 17,000 m³/s, tagged "inferred from official statements", with 15,000 m³/s as an optional fourth, are the sensitivity runs and no longer the default. Each case follows the reported points: about 8,000 m³/s on 14 Jan, 5,000 on 18 Jan, 6,500 on 19 Jan, about 3,000 on 21 Jan. No case is held at its peak for days. | Peaks and dates tabulated beside reported values; the case used by each run, and the GloFAS version of each hydrograph, are in provenance. Added 22 Dec 2026: for 2026 the Q14 test covers every checked figure and the date of the peak, not one day (section 12, R2). |
 | FR-14 | M7 | Flow envelope at Combomune from GloFAS, Google GRRR and GEOGLOWS, with return-period flows. | Annual maxima and return levels per source with intervals; record length and distribution stated; GloFAS's published v5.0 thresholds, which are adjusted for discharge trends, shown beside the lab's fit on unadjusted maxima; an unobtainable source is "not judged". |
 | FR-15 | M8 | SFINCS model built by script, with a timed run. | One event run takes under 20 minutes on the owner's laptop; build reproduces from a clean clone. |
 | FR-16 | M8 | Tuning on 2013 only: roughness, channel depth, dike crest offset. The 2000 flood is run once with the tuned set as a water-level and extent check, and is not tuned on. | Tuned values and ranges logged; a test proves no 2026 file is read. |
@@ -133,12 +141,76 @@ Known behaviour of the JRC provider that this work must handle (repo findings re
 | FR-25 | M10 | People affected by depth band. | Counts by district for each event. |
 | FR-26 | M10 | Impact check against every reported source for 2026 (INGD, IFRC, FAO, government), each with its definition. | Modelled-to-reported ratio and verdict per row; conflicting figures shown side by side. |
 | FR-27 | M10 | Event-loss table for the three events in the `crc_event_loss` format. | Totals equal the FR-22 to FR-24 sums. |
-| FR-28 | M11 | Four explainer pages (data, model, verification, damage) and an animated 2026 inundation with its hydrograph. | Every figure carries source and verdict; a fresh-eyes review note is filed per page. |
+| FR-28 | M4, M11 | Replaced on 22 Dec 2026 (owner): the four explainer pages are not built. In their place stand the Story (this row), the Risk Explorer (FR-30) and the report (FR-31). The Story, `site/mozambique/story/`: chapters with one panel over a zoomable map, telling what the study found in plain words. Its figures come from the project's data files. Its outside context comes only from checked entries of its ledger `sources.json`. The animated 2026 inundation with its hydrograph stays owed, as a Story chapter in M11. | `tools/smoke-mozambique-story.mjs` passes against a served site; the copy check of `just mozambique-checks` passes; every sentence of outside context names a checked ledger entry; the disclaimer and the limitations are printed; no sentence says more than the data behind it. |
 | FR-29 | M11 | A "how it was checked" page: models used, intended use, known limits, independent checks. | One entry per protocol rule in section 8, linked to evidence. |
+
+**Pages and screening stages (added 22 Dec 2026 for what was built without a requirement)**
+
+| ID | Stage | Requirement | Acceptance criterion |
+| --- | --- | --- | --- |
+| FR-30 | M4 and after | The Risk Explorer, `site/mozambique/`: a map workbench with a catalogue of datasets, the map, and an Analysis panel; the address holds the view. It shows figures the generators wrote and computes none of its own. | `tools/smoke-mozambique.mjs` passes against a served site; `python -m flood_lab.check_site` reports no fault for the page; every dataset switched on has a key whose colours are the colours drawn; a failed load shows a message, not an empty or old panel. |
+| FR-31 | M4 and after | The report, `site/mozambique/report/`: HTML and PDF generated from the Story and the data files by `just mozambique-report`, never typed. It is regenerated after every change to the Story. | `tools/smoke-mozambique-report.mjs` passes; the committed report has the Story's chapters, headlines and figures as they stand; no figure is blank. |
+| FR-32 | after M4 | Two themes, Classic and Crazy, for the Story and the Risk Explorer, from the design system in `design/mozambique-story/`. A design change is made there first. | Every data layer has its colours in the tokens of both themes; the smoke tests' key checks pass in both themes; no two rows of one key share a colour that cannot be told apart; text meets WCAG AA contrast in both. |
+| FR-33 | M15a | Coast today, a screening: present-day coastal flooding from published maps (section 13), as the Story chapter "The coast", the Risk Explorer's group "Sea flood (screening)" and its tab Coast. The sea map is compared with the river map and never added to it. | The checks of record `m15a.json` pass or are "not judged" with a reason; a site check finds `site/mozambique/coastal/coastal.json` equal to what the record gives; each map has a data card; every figure is labelled screening and the depth classes placeholders. |
+| FR-34 | forward trial | Future climate, a trial: the Risk Explorer's datasets "Future climate (trial)" and its tab Future, from CRC Open by period, countrywide and at Chókwè, with a paired loss run on a placeholder book. Plan: `docs/flood/mozambique_forward_crcopen_cdt_plan.md`. | `tools/smoke-mozambique-future.mjs` passes and is part of `just mozambique-checks`; `flood_lab.check_site` reports no fault for the trial's files and fails when one is missing; every output file states the release, the licence (CC BY-NC 4.0) and the attribution; every loss figure is labelled placeholder [P] wherever it is shown; the loss run uses a probability grid fine enough that a finer one moves the figures by less than their stated error (section 12, R6). |
+| FR-35 | forward trial | The Story's chapters "The future" and "By decade", from the committed files of the trial (`python -m flood_lab.mozambique.story_future`, in `just regen`). Maps follow design guide 5b: rain and loss as a surface at country scale; river flood on the source's H3 cells, the exception written there. | `tests/flood/test_mozambique_story_future.py` passes; the site check of the chapter's files passes; each key of a change marks its reference; a colour has one meaning within the chapter. |
+| FR-36 | after M4 | A card for Mozambique Floods on the site's landing page `site/index.html`, marked draft, opening the Story (owner, 22 Dec 2026). | The card is on the page and its link opens the Story; the landing-page check of `tools/smoke.mjs` covers it. |
+
+**State of each requirement on 22 Dec 2026**
+
+From the review of 22 Dec 2026 (`docs/flood/reports/review-2026-12-22/requirements.md`, which gives the evidence for each row). "In a pull request" means the work is not on `main`.
+
+| ID | State | What is missing |
+| --- | --- | --- |
+| FR-1 | Met | Whether the drafted requests were sent is not recorded |
+| FR-2 | Met, by the plan's fallback | The country was read with the independent reader, the provider on Gaza and a sample |
+| FR-3 | Met | |
+| FR-4 | Partly met | Licence "not checked" or "differs" on several cards; no card for CRC Open or the damage model (section 6) |
+| FR-5 | Partly met | The rice screen runs on all cropland; no open rice map was found |
+| FR-6 | Not started | Cut for time in M2 |
+| FR-7 | Met | |
+| FR-8 | Partly met | No gallery entry for M0 or M4; maps are images, not PMTiles |
+| FR-9 | Partly met | No dike traced; channel too deep at the owner's review of 16 Dec |
+| FR-10 | Met | The 295 ridges found only in the terrain are not reviewed against imagery |
+| FR-11 | Partly met | Acquisition times are plotted against reported peak dates, not hydrographs |
+| FR-12 | Met | |
+| FR-13, FR-14 | Partly met, in pull request #16 | Not merged; see section 12, R1 and R2 |
+| FR-15, FR-17 | Partly met, in pull request #17 | Not merged; grid, timing of the real windows, the hand-checked cell |
+| FR-16 | Partly met | The hold-out guard is on `main`; no tuning yet |
+| FR-18 to FR-27 | Not started | |
+| FR-28 | Partly met | The Story is built and its test passes. One outside fact has no ledger entry (the Idai high-water marks); the sentence "Every flood depth in this story comes from the JRC flood maps" is no longer true; the animation is not built |
+| FR-29 | Not started | |
+| FR-30 | Partly met | Built and its test passes. One key shows a colour the map does not draw; failed loads show no message |
+| FR-31 | Partly met | Built, current and its test passes. The test compares chapter names and headlines only |
+| FR-32 | Partly met | Both themes built. Two Classic key colours cannot be told apart; the Crazy accent is below AA for text; the Story's key check runs in Classic only |
+| FR-33 | Partly met | Built; the record's checks pass except the water level, not judged. No site check reads `coastal.json` |
+| FR-34 | Partly met | Built and its test passes. The test is not in `just mozambique-checks`; the loss files do not state release, licence or attribution; some loss figures lack [P]; the probability grid is coarse (R6) |
+| FR-35 | Partly met | Built and its tests pass. The rain-change key does not mark its reference; red has two meanings |
+| FR-36 | Not started | |
 
 ## 6. Data requirements
 
-Shipped sources must be open and redistributable. A source ships only after its data card shows the licence confirmed from the primary page. Benchmark-only sources sit in a separate folder that is never committed or published.
+Shipped sources must allow redistribution. Three classes (rule of 22 Dec 2026, owner):
+
+- **Open** (for example CC BY 4.0, ODbL): shipped, with attribution.
+- **Non-commercial** (for example CC BY-NC 4.0): may be shipped on this site, which is non-commercial, with attribution and a licence line wherever the data is shown and in every file derived from it. It stays out of anything commercial. CRC Open is published on this basis. A share-alike or no-derivatives clause is read on its own terms first.
+- **Benchmark-only**: data obtained on request, and data whose licence does not allow redistribution. It sits in a separate folder that is never committed or published.
+
+The licence gate is unchanged: a source ships only after its data card shows the licence confirmed from the primary page.
+
+**The gate is not passed today by these shipped sources** (review of 22 Dec 2026; open work, section 12 R8):
+
+| Source | Licence on its data card | What is owed |
+| --- | --- | --- |
+| JRC river flood maps | differs (CC BY 4.0 against ODbL) | Ask JRC; whether JRC was asked is not recorded |
+| GHSL population 2025 | differs | Settle it (Q4 said: before anything ships); the Story's credit line gives CC BY 4.0 with no caveat |
+| FAO WaPOR rice 2025 (the rice check only) | differs (CC BY 4.0 against CC BY-NC-SA 4.0) | Read it under the rule above, or drop the check |
+| Google Open Buildings v3 | not checked | Read the primary page |
+| ESA WorldCover | not checked in M2 | Read the primary page |
+| WRI Aqueduct Floods, coastal | not checked | Read the primary page; state the version |
+| Copernicus GFM | not checked | Read the primary page |
+| CRC Open | no data card | Write the card: CC BY-NC 4.0, attribution, release id |
+| crc-framework inundation damage model (the loss run) | no data card | Write the card |
 
 | Source | Use | Licence position | Stage |
 | --- | --- | --- | --- |
@@ -146,7 +218,7 @@ Shipped sources must be open and redistributable. A source ships only after its 
 | [Copernicus EMS EMSR857](https://data.europa.eu/data/datasets/f3b5a55c-c935-5a99-a567-35cf076290bc?locale=en) | 2026 extent | Free with attribution; confirm | M3, M6 |
 | Copernicus Sentinel-1 flood monitoring archive | Extents since 2015 | Expected open; confirm | M6 |
 | NISAR, SWOT river products (NASA) | 2026 extent under vegetation; water levels | Open; check coverage of Chókwè in January 2026 | M6 |
-| Global Flood Database, 2014 NHESS Radarsat extent, NASA ASTER 2013 | 2000 and 2013 extents | Check each; digitising may be needed | M6 |
+| Global Flood Database, 2014 NHESS Radarsat extent, NASA ASTER 2013 | 2000 and 2013 extents | Check each; digitising may be needed. The Global Flood Database is CC BY-NC 4.0 and was kept benchmark-only in M6 under the earlier rule. Under the rule of 22 Dec 2026 it could be shipped with attribution; it is not shipped today, and doing so is a separate decision | M6 |
 | [FLEXTH code (JRC)](https://nhess.copernicus.org/articles/24/2817/2024/nhess-24-2817-2024-assets.html) | Depth from extents | Open code; confirm licence | M6 |
 | Google Inundation History or JRC Global Surface Water | Permanent-water mask | Confirm | M6 |
 | Google Open Buildings v3 | Buildings | CC BY 4.0 or ODbL at the user's choice; take CC BY 4.0; check coverage | M2 |
@@ -163,7 +235,9 @@ Shipped sources must be open and redistributable. A source ships only after its 
 | [Rice damage models, NHESS 26:925](https://nhess.copernicus.org/articles/26/925/2026/) | Crop loss | Open-access paper | M10 |
 | [Nirandjan et al. 2024 curve database](https://nhess.copernicus.org/articles/24/4341/2024/) | Infrastructure curves | Check the Zenodo licence field | M10 |
 | [IFRC update citing INGD](https://reliefweb.int/report/mozambique/mozambique-flood-2026-dref-operation-update-1-mdrmz027), [FAO recovery plan](https://openknowledge.fao.org/items/27e5110c-df4b-4650-b604-295e0c9c94c1), government assessment | Reported 2026 impacts | Public reports; cite, do not redistribute tables | M10 |
-| [Fathom Global 3.0](https://datacatalog.worldbank.org/search/dataset/0065654/fathom-3-0-free-of-charge-non-commercial-use-high-resolution-country-flood-maps-including-climate-scenarios), FABDEM, FathomDEM, MERIT-Hydro, Google Flood Forecasting API | Comparators | Non-commercial or on request: **benchmark-only** | Optional |
+| [Fathom Global 3.0](https://datacatalog.worldbank.org/search/dataset/0065654/fathom-3-0-free-of-charge-non-commercial-use-high-resolution-country-flood-maps-including-climate-scenarios), FABDEM, FathomDEM, MERIT-Hydro, Google Flood Forecasting API | Comparators | **Benchmark-only** today. Those obtained on request stay so. For one under a non-commercial licence, the rule of 22 Dec 2026 allows shipping only after its licence is read at the primary page and allows redistribution of what would be shipped; none has been read for that | Optional |
+| CRC Open (RiskThinking), release recorded in each output | Future river flood, heavy rain and coastal flood by period (forward trial) | CC BY-NC 4.0: shipped under the non-commercial class, with attribution and a licence line. No data card yet | forward trial |
+| WRI Aqueduct Floods (coastal) and Deltares Global Flood Maps | Present-day coastal flooding (M15a) | Each has a data card; the Aqueduct licence is "not checked" | M15a |
 
 **Satellite sources to explore for the truth set (FR-11)**
 
@@ -196,12 +270,12 @@ Rules:
 | --- | --- | --- |
 | Solver | SFINCS with HydroMT-SFINCS, sub-grid mode | LISFLOOD-FP only if SFINCS fails its timing box |
 | Domain | Combomune and the Massingir tailwater to below Chókwè and Guijá | Extend to Xai-Xai if one run stays inside the box |
-| Grid | 50 to 100 m with sub-grid tables from 30 m terrain | Coarser if timing fails |
+| Grid | 50 to 100 m with sub-grid tables from 30 m terrain. Pull request #17 builds at 200 m. Decided 22 Dec 2026 (owner): time the real 2000 and 2013 windows on the 200 m grid first, then decide grid and time limit with measured figures; this row stands until then | Coarser if timing fails |
 | Channel | Rectangular; width from satellite river-width data; depth from a 2-year bankfull flow | Tuned depth within a logged range |
-| Dikes | Line weirs at crest levels estimated from DEM ridges | Surveyed levels if obtained |
+| Dikes | Line weirs at crest levels estimated from DEM ridges. Decided 22 Dec 2026 (owner): the Chókwè town dike is traced before tuning starts, from `docs/research/mozambique-dikes-checked.md` | Surveyed levels if obtained |
 | Downstream boundary | Normal depth | Fixed level if the domain reaches the coast |
 | Upstream flow | GloFAS v5.0 at Combomune | GRRR and GEOGLOWS as the envelope |
-| Elefantes branch | Three release cases; central 14,000 m³/s (DNGRH, 21 Jan 2026) | ARA-Sul's Massingir operating log (levels and gate openings) if obtained |
+| Elefantes branch | By the rule of Q14: GloFAS v5.0 where it lies within a factor of 2 of the checked figure for the event, otherwise published release figures. 2026: v5.0, with the three release cases (10,000, 14,000 and 17,000 m³/s) as sensitivity runs | ARA-Sul's Massingir operating log (levels and gate openings) if obtained |
 | Tuning | Manual, at most 12 runs | Bayesian calibration on flood extents if manual tuning does not converge |
 | Local rain | Not modelled | Rain on grid for 2026 as a sensitivity run |
 | Building curves | Three families side by side | Regional curves if found |
@@ -232,7 +306,7 @@ Rules:
 9. **Losses.** Modelled values are compared with each reported source in a table that states each definition. A ratio outside 0.5 to 2 is explained, not tuned away.
 10. **Return periods.** Each estimate states record length, distribution and an interval. Anything beyond twice the record length is labelled extrapolated.
 11. **Sensitivity.** One-at-a-time ranges for roughness, channel depth, dike breach on or off, and Massingir release, for extent score and loss.
-12. **Reproducibility.** One command rebuilds every figure from open inputs. Benchmark-only data is listed separately and kept out.
+12. **Reproducibility.** One command rebuilds every figure from shipped inputs (open, or non-commercial under the rule of section 6). Benchmark-only data is listed separately and kept out. The forward trial's files are rebuilt from its cache by commands outside `just regen`; that is stated where they are described.
 13. **Disclosure.** The final page lists models used, intended use, known limits and independent checks done.
 
 **Verdict rules** (decided 14 Dec 2026; see Q1 and Q2)
@@ -265,14 +339,18 @@ Rules:
 
 ## 10. Non-functional requirements
 
-- Reproducible from a clean clone; random steps seeded; downloads cached with checksums.
-- Hazard and impact objects are CRC 1.2.0 objects; no extrapolation beyond the 500-year map or the largest modelled flow.
-- Package boundaries in `tests/test_projects.py` stay intact; existing regressions unchanged.
-- Benchmark-only data never enters `site/` or a committed file; a test checks this.
-- Every figure carries its source and a verdict.
-- No company is named as an audience or customer in any document or page.
-- Each stage writes its tests first and ends with a gallery entry.
-- SFINCS runs are capped at 40 in Scope B. The cap counts runs whose output is used; a run repeated after a code fix replaces the one it fixes.
+Numbered on 22 Dec 2026, in the order they stood.
+
+- **NFR-1.** Reproducible from a clean clone; random steps seeded; downloads cached with checksums.
+- **NFR-2.** Hazard and impact objects are CRC objects of the pinned version (1.3.0); no extrapolation beyond the 500-year map or the largest modelled flow.
+- **NFR-3.** Package boundaries in `tests/test_projects.py` stay intact; existing regressions unchanged.
+- **NFR-4.** Benchmark-only data never enters `site/` or a committed file; a test checks this. Non-commercial data that is shipped under section 6 carries its attribution and licence line in every file and on every page that shows it.
+- **NFR-5.** Every figure carries its source and a verdict.
+- **NFR-6.** No company is named as an audience or customer in any document or page. Kept on 22 Dec 2026 (owner). Naming the publisher of a source, or a party a question is put to, is not naming an audience.
+- **NFR-7.** Each stage writes its tests first and ends with a gallery entry.
+- **NFR-8.** SFINCS runs are capped at 40 in Scope B. The cap counts runs whose output is used; a run repeated after a code fix replaces the one it fixes.
+
+State on 22 Dec 2026 (review): NFR-3 met; NFR-1, 2, 4, 5 and 7 partly met; NFR-6 not met until the forward plan and its notebook are reworded; NFR-8 cannot be told, since no count of used runs exists yet.
 
 ## 11. Limitations to print
 
@@ -284,12 +362,20 @@ Rules:
 - Replacement values, crop calendar and prices are placeholders.
 
 - The 2000 and 2013 floods are simulated on today's terrain, dikes and exposure. Their losses are "as if the flood happened today", not reconstructions. The GloFAS v5.0 reanalysis also holds every reservoir at its early-2026 state for the whole record, so the 2000 and 2013 hydrographs do not reproduce the dam conditions of those years.
-- Two GloFAS versions are in play. The JRC maps are built on the v4.0 reanalysis; the 2000 and 2013 model runs and the return-period flows use v5.0; the version for the 2026 run is open (Q13). Return-period flows of the model therefore differ from those behind the JRC map.
+- Two GloFAS versions are in play. The JRC maps are built on the v4.0 reanalysis; the 2000 and 2013 model runs and the return-period flows use v5.0; for the 2026 run the Elefantes uses v5.0 (Q14) and the version for the Limpopo is open (Q13). Return-period flows of the model therefore differ from those behind the JRC map.
 - The Massingir release cases rest on statements in the press, attributed to officials; no gauged outflow series has been published.
 - Return-period hazard at Chókwè assumes the Limpopo and Elefantes peak together.
 - The developer has seen the 2026 satellite extent before tuning; the hold-out is enforced in code, not by blindness.
 
+Added 22 Dec 2026, for the screening stages:
+
+- The coastal figures are a screening from two published maps that disagree widely at Beira. Neither gives a water level. Land the river map counts as permanent water is not counted as sea-flooded.
+- The future figures are a trial of one source, CRC Open, under one scenario. The loss figures are for a placeholder book of equal buildings, not for real buildings.
+- Until the loss run is repeated on a finer probability grid (section 12, R6), the loss figures are biased upward, and the pages and the findings note say so.
+
 ## 12. Open questions for the owner (with build defaults)
+
+State on 22 Dec 2026: Q1, Q2, Q4, Q5, Q10, Q11 and Q14 are decided. Q3, Q8 and Q9 run on their build defaults and were never formally decided. Q6, Q7, Q12 and Q13 are open. For Q7 and Q11, whether the requests were sent and whether anything came back is not recorded.
 
 | # | Question | Build default |
 | --- | --- | --- |
@@ -310,7 +396,27 @@ Rules:
 
 | Q12 | Can JRC flood maps built on GloFAS v5.0 be used? None was found on 15 Dec 2026; the owner is checking. | Maps 2.1.2 (on v4.0) through crc-sdk. If a v5.0-based release appears, M1 records it and stops to ask: crc-sdk 1.2.0 refuses any release other than 2.1.2. Flows are not compared between GloFAS versions for now (decided 15 Dec 2026 as "not right now", not as a rule); the comparison is proposed as M1b in the implementation plan |
 
-| Q13 | Which GloFAS version drives the January 2026 run, v4.0 or v5.0? v5.0 has much more data for Mozambique (more gauges in its calibration and more reservoirs modelled); whether its reanalysis covers January 2026 is to be confirmed on the Early Warning Data Store. | Decision deferred (15 Dec 2026); both are considered. Must be decided before the M8 parameter freeze |
+| Q13 | Which GloFAS version drives the January 2026 run, v4.0 or v5.0? v5.0 has much more data for Mozambique (more gauges in its calibration and more reservoirs modelled); whether its reanalysis covers January 2026 is to be confirmed on the Early Warning Data Store. | Decision deferred (15 Dec 2026); both are considered. Must be decided before the M8 parameter freeze. Q14 settles the Elefantes for 2026 (v5.0); the Limpopo stays open |
+
+| Q14 | How is the Elefantes below Massingir forced for each event? GloFAS puts the 2000 Elefantes peak far below the 15,800 m³/s measured at the dam (v5.0 2,060, v4.0 3,845). | Decided (owner, 19 Dec 2026): GloFAS v5.0 is used for an event where it lies within a factor of 2 of the checked figure for that event; otherwise the event uses published release figures. So far: 2026 v5.0 (8,238 against the checked 8,000 m³/s on 14 Jan), with the FR-13 release cases kept as the sensitivity runs; 2000 release figures (v5.0 about an eighth of the measured inflow; no outflow is published, so the inflow is labelled as such); 2013 release figures (v5.0 4,420 and 3,250 m³/s against DNA bulletin 038's 1,200 and 1,270 on 22 and 23 Jan, ratios 3.68 and 2.56; applied 20 Dec 2026, report MZ7). Wording from pull request #16, which is not merged; the figures in this row are that pull request's and rest in part on a research note that is not yet in the repository (R1). Rider of 22 Dec 2026: R2 |
+
+**Decisions of 22 Dec 2026 (owner, in the review of that day)**
+
+| # | Subject | Decision |
+| --- | --- | --- |
+| R1 | The research note behind Q14 | `docs/research/mozambique-m7-research-checked.md` is cited by pull request #16 and is on no branch on GitHub. It is on the projections computer; its branch is to be pushed. Pull request #16 is not merged before the note is in the repository |
+| R2 | Q14 for 2026 | Q14 stands for now. Before pull request #16 merges it must test every checked 2026 figure and the date of the peak (the review found the v5.0 Elefantes peak 3 to 4 days before the reported one). The owner decides again with that result |
+| R3 | Grid of the Chókwè model | Time the real 2000 and 2013 windows on the 200 m grid of pull request #17 first; then decide grid and time limit. Section 7 keeps 50 to 100 m until then |
+| R4 | The town dike | Traced before tuning starts. FR-16 keeps its dike crest offset |
+| R5 | Non-commercial data | May be published on this non-commercial site with attribution and a licence line; stays out of anything commercial; on-request data stays benchmark-only (sections 2 and 6) |
+| R6 | The forward loss run | To be run again on a finer probability grid, on the projections computer, where the cache is. Until then every place that shows the loss figures carries a line that they are biased upward |
+| R7 | "By decade" and design guide 5b | River flood stays on the source's H3 cells at country scale, as a stated exception: it has values only along rivers. Rain and loss are surfaces at country scale |
+| R8 | The licence gate | Proposed by this draft, not yet decided by the owner: the gate stays, and the sources that do not pass it are listed in section 6 as open work |
+| R9 | FR-28 | Replaced by the Story, the Risk Explorer and the report, each with an acceptance test (FR-28, FR-30, FR-31) |
+| R10 | NFR-6 | Kept. The company named as audience comes out of the forward plan and its notebook |
+| R11 | Landing page | A card for Mozambique Floods is added (FR-36) |
+
+Still open after 22 Dec 2026, beside Q6, Q7, Q12 and Q13: what replaces the unusable Elefantes return levels for the FR-21 pairs; the outflow boundary and the channel widths of pull request #17; the letters on licences (JRC, GHSL) and the FAO WaPOR check; the record of the Scope A sign-off and the gallery entries for M0 and M4; M1b; the route for M14 and the sizing of M15.
 
 ## 13. Deferred and later items
 
@@ -322,7 +428,8 @@ Rules:
 | Scan-statistics test for a flood-rich period at Chókwè | M10 | 3 | Could |
 | ML transfer: pretrained satellite segmentation on 2026 scenes; thresholding inundation baseline; emulator trained on M8 runs, graph-network first | M12 | 50 to 55 | Later |
 | Multi-site event set by conditional exceedance on reanalysis flow; pooled reforecasts for the tail; AEP and OEP curves; optional Oasis-format export | M13 | 60 to 70 | Later |
-| Climate storylines with stated disagreement between projections | M14 | 15 to 25 | Later; steps in the plan, not started |
+| Climate storylines with stated disagreement between projections | M14 | 15 to 25 | Later; steps in the plan, not started. The forward trial's finding is that CRC Open alone does not replace it |
+| CDT Express in the forward trial (part B2 of its plan) | forward trial | not sized | Later; waits for a key |
 | Coastal flooding and its damage at Beira and the Púnguè and Búzi mouths, then Quelimane (research checked 18 Dec 2026: smaller than river floods nationally, the largest flood risk around Beira) | M15 | not sized | Later; steps in the plan, after M10 |
 | Probabilistic dike breach with fragility functions | after M9 | not sized | Later; needs geotechnical data |
 
@@ -331,7 +438,7 @@ counterpart of FR-2 to FR-5. Main map WRI Aqueduct Floods (coastal, historical, 
 Deltares Global Flood Maps as a second opinion at Beira; land inside COD-AB ADM0 without JRC permanent water; people,
 buildings and cropland counted as in FR-5; the sea map compared with the JRC river map at 100 years and never added to
 it into one probability; sea depth classes of 0.5, 1 and 2 m are placeholders; each map has a data card; results are
-labelled screening. It does not replace M15 (the Beira model with damage), which keeps its row in section 13. Spec
+labelled screening. It does not replace M15 (the Beira model with damage), which keeps its row in section 13. Its requirement is FR-33. Spec
 `docs/flood/work-items/mozambique-coastal-screening.md`, report `docs/flood/reports/MZ15a-coastal-screening.md`.
 
 ## 14. Evidence used to set these requirements
@@ -358,7 +465,7 @@ District figures for Chókwè are an M10 lookup. The paper list behind this docu
 | --- | --- | --- |
 | Area | Pafuri to Xai-Xai, with Massingir and Changane inflows | Combomune and Massingir tailwater to below Chókwè |
 | Hydraulics | HEC-RAS 2D, 500 m mesh on a 12.5 m ALOS-PALSAR DEM; no dikes described | SFINCS at 50 to 100 m with sub-grid terrain and dikes as structures |
-| Period | Late century (2065 to 2099) under RCP 4.5 and 8.5 only | Present day; climate is a later stage |
+| Period | Late century (2065 to 2099) under RCP 4.5 and 8.5 only | Present day for the model; future climate only as a trial of CRC Open |
 | Flows | HYPE driven by regional climate models; 100-year flows from 5,178 to 128,630 m³/s across models | Reanalysis flow from three sources, with intervals |
 | Checked against | Gauge hydrographs for two events (results name 1972 and 1981, R² 0.86 and 0.77; the methods section names 2006 and 2007) | Satellite extents and depth for 2000, 2013 and 2026, with 2026 held out |
 | Impact | Hectares of land cover per hazard class | Damage in money for buildings, crops and infrastructure; people affected; checked against reported losses |

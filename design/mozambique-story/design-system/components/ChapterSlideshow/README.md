@@ -1,3 +1,3 @@
-One chapter at a time: where you are, its name and two arrows. A tap on the name opens the list of all chapters.
+One chapter at a time: where you are, its name, two arrows and a strip with one mark per chapter. The arrows flip the chapters; a tap on a chapter's mark opens that chapter. The name is plain text: there is no list of chapters (Sandy Tayts, 22 Dec 2026).
 
-It replaces the tabs up to 1000 px. Every target is at least 44 px. The list closes on a choice, on Escape and on a tap outside.
+It replaces the tabs up to 1000 px. The arrows are 44 px wide; each mark is a button taller than it looks (16 px), lit up to the current chapter.

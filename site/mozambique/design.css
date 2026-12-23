@@ -17,7 +17,7 @@ body { --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-t
   --ink: #15303f; --ink-2: #304a59; --mute: #526a77; --accent: #0b639f; --on-accent: #ffffff; --warn-soft: #f7ddd2; --warn-ink: #82110e;
   --name: #1d4560; --halo: #f3f9fd; --name-sea: #0d3550; --halo-sea: #62b6e7; --name-river: #0b63a0; --name-water: #0d4a72;
   --name-province: #3c6480; --name-country: #23506f; --border: #ffffff; --border-province: #a9cbe0; --river: #6db3dd; --cell-line: #eaf5fb;
-  --hover: #dceef8; --here: #5ccaff; --tip: #ffffff;
+  --hover: #dceef8; --here: #5ccaff; --tip: #eceff1;
   /* data on the pale land: more is darker. River water blue (pale round a detailed box), the sea's flood violet, people
      red, fields green, what a satellite saw magenta */
   --c0: #6d8fa8; --c1: #2380bb; --c2: #0b639f; --c3: #084a7e; --c4: #062c55;
@@ -41,7 +41,7 @@ body.crazy {
   --ink: #f2f6ff; --ink-2: #c3cfe8; --mute: #8fa0c4; --accent: #2f7bff; --on-accent: #ffffff; --warn-soft: #2a0a1c; --warn-ink: #ff6fae;
   --name: #e6eeff; --halo: #000000; --name-sea: #7fb2ff; --halo-sea: #001b4d; --name-river: #34d8ff; --name-water: #7fb2ff;
   --name-province: #9fb3dc; --name-country: #c9d8ff; --border: #2f7bff; --border-province: #1f3768; --river: #1f6fff; --cell-line: #0b0e14;
-  --hover: #0f1a33; --here: #00e5ff; --tip: #0a1226;
+  --hover: #0f1a33; --here: #00e5ff; --tip: #222b3e;
   --c0: #00e5ff; --c1: #00a8ff; --c2: #2f6bff; --c3: #6a3dff; --c4: #c21bff;
   --pale-0: #0a2a4a; --pale-1: #0c3157; --pale-2: #0e3864; --pale-3: #103f71; --pale-4: #12467e;
   /* the sea's flood in gold, apart from the cyan-to-violet river water; more is brighter */

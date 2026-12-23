@@ -1,0 +1,67 @@
+{
+ "name": "Place themes",
+ "about": "Colour variants of this design system for the crc-lab projects other than Mozambique. Each place keeps the system's rules (faces, only headings bold, Title Case, the header on a deep bar, nothing in capitals) and has its own token set. Built into site/shared/place/<id>.css (set on :root over site/shared/tokens.css, so maps and charts take the same colours) and site/shared/place/place.css (the shared rules). Decision: Sandy Tayts, 22 Dec 2026.",
+ "roles": {
+  "deep": "The deep bar: the shared header.",
+  "on-deep": "Words on the deep bar, current item.",
+  "on-deep-2": "Words on the deep bar, the rest.",
+  "line-deep": "Lines on the deep bar.",
+  "hover-deep": "Hover on the deep bar.",
+  "page": "Ground of the page.",
+  "surface": "Cards and tiles.",
+  "panel": "Side panes of a map page.",
+  "tip": "Ground of a quiet note.",
+  "ink": "Text and key figures.",
+  "ink-2": "Secondary text.",
+  "mute": "Labels and small print.",
+  "rule": "Thin lines.",
+  "rule-2": "Stronger lines, frames.",
+  "hover": "Hover on the page.",
+  "sel": "Selected row.",
+  "accent": "Links, selection, the current page.",
+  "accent-soft": "Ground of a selected chip.",
+  "c0..c4": "The place's data ramp: five ordinal classes, more is darker.",
+  "report": "Storm reports (Texas only).",
+  "hero-bg": "Dark ground of a story's title card."
+ },
+ "faces": {
+  "head": "Archivo 600 (headings, Title Case)",
+  "ui": "Source Sans 3 400 (interface, labels, figures)",
+  "text": "Source Serif 4 400 (running prose in a story)"
+ },
+ "themes": [
+  {
+   "id": "texas",
+   "name": "Storm sky",
+   "project": "Texas hail and wind risk",
+   "pages": ["solar/", "solar/story/", "hail/"],
+   "idea": "The plains under a hailstorm: a slate-blue storm bar, a clear pale sky for the page, links in storm teal, hail and loss in a cool ramp from pale sky to deep storm blue; the storm reports stay sunset orange.",
+   "tokens": {"deep": "#23364a", "on-deep": "#ffffff", "on-deep-2": "#bfcddb", "line-deep": "#3e536a", "hover-deep": "#2f465d",
+    "page": "#f5f7fa", "surface": "#fbfcfd", "panel": "#f5f7fa", "tip": "#eceff2", "ink": "#172431", "ink-2": "#3a4a5a", "mute": "#5a6a7a",
+    "rule": "#dbe2e9", "rule-2": "#bcc8d4", "hover": "#e9eff4", "sel": "#dde8f1", "accent": "#1d6488", "accent-soft": "#e2eef5",
+    "c0": "#9cc9dc", "c1": "#5fa6c4", "c2": "#2f84a8", "c3": "#1b6085", "c4": "#0d3a57", "report": "#e0662c", "hero-bg": "#142231"}
+  },
+  {
+   "id": "brooklyn",
+   "name": "Harbour",
+   "project": "Brooklyn flood",
+   "pages": ["flood/", "flood/analyse/", "flood/triggers/", "flood/tests/", "flood/about/"],
+   "idea": "The Brooklyn waterfront on the East River: a deep harbour-green bar, a pale water-grey page, links in harbour teal, water depth and loss in a teal ramp from pale to deep.",
+   "tokens": {"deep": "#0f4149", "on-deep": "#ffffff", "on-deep-2": "#b5d6d8", "line-deep": "#2c5f66", "hover-deep": "#1a535b",
+    "page": "#f3f8f8", "surface": "#fbfdfd", "panel": "#f3f8f8", "tip": "#e9eff0", "ink": "#142c30", "ink-2": "#355156", "mute": "#557277",
+    "rule": "#d5e4e5", "rule-2": "#b3cccf", "hover": "#e4f0f0", "sel": "#d6ebeb", "accent": "#0b7077", "accent-soft": "#dcefef",
+    "c0": "#9bd6d3", "c1": "#58b6b4", "c2": "#25928f", "c3": "#136f6e", "c4": "#07484a", "hero-bg": "#0b2a2f"}
+  },
+  {
+   "id": "nyc",
+   "name": "City at night",
+   "project": "NYC citywide flood",
+   "pages": ["citywide/", "flood/mine/"],
+   "idea": "The five boroughs after dark: a deep indigo bar, a cool pale page, links in subway blue, exposure and loss in an indigo ramp from pale to deep.",
+   "tokens": {"deep": "#232a4d", "on-deep": "#ffffff", "on-deep-2": "#c0c5e3", "line-deep": "#414a76", "hover-deep": "#313a63",
+    "page": "#f5f6fb", "surface": "#fcfcfe", "panel": "#f5f6fb", "tip": "#ecedf3", "ink": "#171b33", "ink-2": "#3b4060", "mute": "#5d6283",
+    "rule": "#dcdfee", "rule-2": "#bcc1dc", "hover": "#eaecf8", "sel": "#e0e4f8", "accent": "#3346b8", "accent-soft": "#e3e7fa",
+    "c0": "#a9b6f0", "c1": "#7b8de0", "c2": "#5163c8", "c3": "#33409f", "c4": "#1c2366", "hero-bg": "#12152b"}
+  }
+ ]
+}

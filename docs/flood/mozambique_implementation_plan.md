@@ -1,9 +1,9 @@
-# Mozambique flood lab: implementation plan
+# Mozambique Floods: implementation plan
 
-**Status:** ready for implementation, 15 Dec 2026. Start with Scope A (M0 to M4) and stop for owner review.\
+**Status:** revision of 22 Dec 2026, a draft that waits for the owner's approval, with the state of each stage as the review of that day found it (`docs/flood/reports/MZ-review-2026-12-22.md`). First issued ready for implementation on 15 Dec 2026.\
 **Path:** `docs/flood/mozambique_implementation_plan.md`\
 **Read first:** `docs/flood/mozambique_requirements.md`. Requirement IDs (FR-n) and section numbers (§n) refer to it.\
-**Revised:** 15 Dec 2026 after review (branch `docs/mozambique-review`).
+**Revised:** 15 Dec 2026 after review (branch `docs/mozambique-review`). 22 Dec 2026: stage states; the decisions of that day (requirements section 12, R1 to R11); M15a and the forward trial as done stages; the schools figure taken out of M15.
 
 ## Ground rules
 
@@ -14,7 +14,7 @@
 - Scope B starts only after the owner has reviewed the Scope A result.
 - Tune on 2013 only. The 2026 run happens once, after the parameter hash is committed. Tuning code cannot read 2026 truth; a test enforces it.
 - Every parameter is tagged sourced, inferred, placeholder or verified. Every run records versions and input hashes (§8, rule 1).
-- Benchmark-only data stays in its own folder and never reaches `site/` or a commit.
+- Benchmark-only data stays in its own folder and never reaches `site/` or a commit. Since 22 Dec 2026 data under a non-commercial licence is not benchmark-only for that reason alone: it may be shipped with attribution and a licence line (requirements section 6).
 
 ## Schedule
 
@@ -36,6 +36,27 @@
 |  | **Scope B total** |  | **115:00** |
 
 Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:00 conditional), described at the end of this plan.
+
+**State of each stage on 22 Dec 2026** (from the review; verdicts are those of the records)
+
+| Stage | State | Waits on |
+| --- | --- | --- |
+| M0 | Done 15 Dec. No gallery entry | |
+| M1 | Pass, 15 Dec, on crc-sdk 1.2.0 | A run on 1.3.0, which needs the JRC cache |
+| M2 | Not judged, 15 Dec. FR-6 cut | A rice map; the Nirandjan cross-check; a WorldPop retry |
+| M3 | Pass, 16 Dec | |
+| M4 | Done 16 Dec. No gallery entry | The owner's sign-off of Scope A, which this plan asks for before Scope B, is not recorded |
+| M5 | Not judged, merged 16 Dec. No dike traced; channel too deep at the owner's review | The dike line and channel depth from the checked research notes, applied in M8 |
+| M6 | Pass, merged 17 Dec | |
+| M7 | In pull request #16, not merged. Verdict not judged | R1 (the research note) and R2 (every checked 2026 figure and the peak date); the FR-21 pairs are undefined |
+| M8 | Steps 1 to 3 in pull request #17, not merged, stacked on #16. Tuning and freeze not started | #16 first; R3 (timing of the real windows) and R4 (the town dike); Q6, Q13; then the owner's go for step 4 |
+| M9, M10, M11 | Not started | M8 |
+| M1b | Proposal, not approved | Q12 |
+| M12, M13 | Named in requirements section 13 only. They have no plan yet: the requirements give one line each, not enough to write steps and a test | The owner's go, then a plan |
+| M14 | Later, not started | M10; the route (research prompt, CDT Express, or answers to the trial's questions) is undecided |
+| M15a | Built 20 Dec, not judged. Report `docs/flood/reports/MZ15a-coastal-screening.md` | |
+| M15 | Later, not started; research checked and merged | M10; sizing with the owner |
+| Forward trial | Parts A, B1 and B3 done 20 and 21 Dec; B2 (CDT Express) not done. Findings `docs/flood/mozambique_forward_trial_findings.md` | R6 (the loss run again on a finer grid); a key for B2 |
 
 **Run order:** M0 → M1 → M2 → M3 → M4 → owner review → M5 → M6 → M7 → M8 → parameter freeze → M9 → M10 → M11. M6 and M7 do not depend on each other and may be swapped.
 
@@ -165,7 +186,7 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 
 1. Extract GloFAS v5.0 daily flow at Combomune and on the Elefantes below Massingir for the 2000 and 2013 windows; note whether Massingir is in the v5 reservoir list. Record the GloFAS version on every hydrograph.
 2. Extract the January 2026 Limpopo flow from both GloFAS v4.0 and v5.0 where each covers it (M0 step 5); the version used is decided under Q13 before the M8 parameter freeze.
-3. Build the 2026 Elefantes branch as three cases peaking on 15 to 16 January at 10,000, 14,000 (central) and 17,000 m³/s, and optionally 15,000 m³/s. Shape each from the reported points: about 1,000 m³/s on 12 Jan, 8,000 on 14 Jan, the peak, 5,000 on 18 Jan, 6,500 on 19 Jan, about 3,000 on 21 Jan, then 1,000 to 3,000 to month-end. Do not hold a peak for days. Tag each "inferred from official statements" (requirements §6).
+3. Build the 2026 Elefantes branch as three cases peaking on 15 to 16 January at 10,000, 14,000 and 17,000 m³/s, and optionally 15,000 m³/s. Since Q14 (owner, 19 Dec 2026) these are the sensitivity runs; the 2026 run itself is forced by GloFAS v5.0 on the Elefantes. Before that is relied on, test v5.0 against every checked 2026 figure and against the reported date of the peak (R2, 22 Dec 2026). Shape each from the reported points: about 1,000 m³/s on 12 Jan, 8,000 on 14 Jan, the peak, 5,000 on 18 Jan, 6,500 on 19 Jan, about 3,000 on 21 Jan, then 1,000 to 3,000 to month-end. Do not hold a peak for days. Tag each "inferred from official statements" (requirements §6).
 4. Extract Google GRRR and GEOGLOWS flow at the same points, if reachable and licensed; pin version and date.
 5. Fit return levels per source with intervals; state record length and distribution; label extrapolations. Show GloFAS's published trend-adjusted v5.0 thresholds beside the lab's fit.
 6. Tabulate peaks and dates beside reported values for each event; flag disagreements. For 2026, compare the Combomune flow plus each release case with the combined-flow checks of §6 (11,000 to 22,000 m³/s below the confluence on 15 to 16 Jan).
@@ -191,7 +212,7 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 2. Time one run; fix the grid so one event run takes under 20 minutes on the owner's laptop.
 3. Write depth, duration above 0.1, 0.5 and 1.0 m, and maximum velocity for every run.
 4. Run 2013 with defaults; score against each 2013 truth source.
-5. Tune channel depth, floodplain roughness and dike crest offset within logged ranges, at most 12 runs.
+5. Tune channel depth, floodplain roughness and dike crest offset within logged ranges, at most 12 runs. Before this step (owner, 22 Dec 2026): the Chókwè town dike is traced from `docs/research/mozambique-dikes-checked.md` (R4), and the real 2000 and 2013 windows are timed on the grid as built, so that grid and time limit are decided on measured figures (R3).
 6. If manual tuning does not converge, consider Bayesian calibration on binary flood extents (Balbi and Lallemant 2023) within the same run cap.
 7. Run 2000 once with the tuned set; report level and extent as a check. Compare levels at Chókwè with the reported values in M7 step 9 (the 10 m gauge ceiling, 9.8 m on 23 January 2013).
    Dikes, from the checked note: the Xai-Xai dike ruptured in 2026. In the Chókwè irrigation scheme breaches were reported (district administrator, INIR, O País), but none is placed in the river dike that protects the town. The breach replay (M9 step 7) uses these reports as leads to locate breaches in the scheme; Xai-Xai is revisited with Q6.
@@ -207,7 +228,7 @@ Proposed, not scheduled: M1b, a GloFAS v5.0 check of the JRC maps (3:00, plus 4:
 **Steps**
 
 1. Rank the 2026 truth sources by the written criteria in §8 and commit the ranking table.
-2. Run January 2026 once with the frozen set and the central release case.
+2. Run January 2026 once with the frozen set and the Elefantes forcing of Q14 (GloFAS v5.0, subject to R2).
 3. Score against each truth source with the M3 toolkit; score the JRC and terrain-fill baselines on the same footprint; compare by paired bootstrap.
 4. Report depth error against the FLEXTH rasters and level error against any SWOT or gauge levels.
 5. Apply the §8 verdict rules and record the result as found.
@@ -246,7 +267,7 @@ Work in this order; the cut line removes from the end.
 
 **Steps**
 
-1. Four explainer pages: data, model, verification, damage.
+1. The four explainer pages are replaced (owner, 22 Dec 2026) by the Story, the Risk Explorer and the report, which exist (FR-28, FR-30, FR-31). What M11 adds to them: chapters on the model, the verification and the damage, once M8 to M10 give results.
 2. Three-flood comparison maps; animated 2026 inundation with hydrograph and satellite acquisition times; loss breakdown with curve-family spread.
 3. The "how it was checked" page: one entry per §8 protocol rule, linked to evidence; the comparison with Mathe and Persson 2026.
 4. Fresh-eyes review of each page; file the note and fix what it finds.
@@ -277,7 +298,25 @@ Added 17 Dec 2026 at the owner's request; not to be worked on until the owner st
 **Cut:** the page chapter; then the second scenario.
 
 
+## Forward trial (done 20 and 21 Dec 2026, a trial): future climate from CRC Open
+
+A stage of its own beside the M stages, with its own plan: `docs/flood/mozambique_forward_crcopen_cdt_plan.md`.
+Requirements FR-34 and FR-35. Done: part A (the notebook `docs/flood/notebooks/MZ-forward-crcopen-chokwe.ipynb`), B1
+(the paired loss run on a placeholder book, Chókwè and country) and B3 (the findings note
+`docs/flood/mozambique_forward_trial_findings.md`), then the country files, the Story chapters "The future" and "By
+decade" and the Risk Explorer's Future tab. Not done: B2, CDT Express, which waits for a key. The trial has no gallery
+entry. Its generators need the cache `data/cache/flood/mozambique/forward/` and are outside `just regen`, except
+`story_future`.
+
+Open after the review of 22 Dec 2026: the loss run is repeated on a finer probability grid on the projections
+computer, and until then the loss figures carry a line that they are biased upward (R6); the loss files are to state
+release, licence and attribution; the findings note's question on refused cells is to be reworded, because the
+refusal comes from this run's settings.
+
 ## M15a (built 20 Dec 2026, screening): Coastal flooding today, from published maps
+
+State: built, verdict not judged, requirement FR-33. Open points are in the report: land the river map counts as
+permanent water is not counted; the two maps disagree widely at Beira; no water level could be derived.
 
 A screening stage beside M15, not part of it; M15 below stays as written. It reads two published coastal maps instead
 of building a model: WRI Aqueduct Floods (coastal, historical baseline, no subsidence, about 1 km, nine return periods)
@@ -300,7 +339,8 @@ the research came back: the owner asked to plan coastal damage work beside the r
 a year of surge damage to buildings against about US$500 million for river floods (V1, V2; different hazard models,
 so an order of magnitude only). Locally it is not: around Beira and the Púnguè and Búzi estuary mouths the sea is the
 largest flood risk (V11, V12); the five worst of 11,845 synthetic cyclones in Benito et al. 2024 all land near Beira
-(V9); and for schools the sea is the larger driver nationally (43% against 37%, V14). Chókwè needs no coastal input
+(V9). An earlier argument from a schools study is taken out (22 Dec 2026): its authors withdrew the coastal damage
+values behind it (`docs/research/mozambique-coastal2-checked.md`, A2 and A3). Chókwè needs no coastal input
 (V18, inference); Xai-Xai is at most a boundary sensitivity (V23).
 
 **Scope.** A coastal module for Beira and the Púnguè and Búzi mouths: hazard and damage, with the tools of M7 to M10
@@ -341,7 +381,8 @@ functions exist.
 
 **Scope A**
 
-- M0 to M4 have gallery entries.
+- M0 to M4 have gallery entries. Open on 22 Dec 2026: M0 and M4 have none.
+- The owner has reviewed the Scope A result (ground rules). Open on 22 Dec 2026: the review is not recorded anywhere.
 - Province table and Chókwè baseline score with intervals are on the page.
 - Data cards exist for every source used.
 - Existing regressions unchanged.

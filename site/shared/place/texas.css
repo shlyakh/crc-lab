@@ -1,0 +1,17 @@
+/* Texas hail and wind risk: "Storm sky", the place theme of design/mozambique-story/design-system (themes/texas.json).
+   Set on :root over ../tokens.css, so the maps and charts, which read :root, take the same colours.
+   The plains under a hailstorm: a slate-blue storm bar, a clear pale sky for the page, links in storm teal, hail and loss
+   in a cool ramp from pale sky to deep storm blue (more is darker); the storm reports stay sunset orange (--report). */
+:root {
+  --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-text: "Source Serif 4", Georgia, serif;
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ink: #172431; --ink-2: #3a4a5a; --mute: #5a6a7a;
+  --rule: #dbe2e9; --rule-2: #bcc8d4;
+  --page: #f5f7fa; --surface: #fbfcfd; --panel: #f5f7fa; --hover: #e9eff4; --sel: #dde8f1; --tip: #eceff2;
+  --accent: #1d6488; --accent-soft: #e2eef5;
+  --c0: #9cc9dc; --c1: #5fa6c4; --c2: #2f84a8; --c3: #1b6085; --c4: #0d3a57;
+  --report: #e0662c;
+  --hero-bg: #142231;
+  /* the deep bar and the words on it */
+  --deep: #23364a; --on-deep: #ffffff; --on-deep-2: #bfcddb; --line-deep: #3e536a; --hover-deep: #2f465d;
+}

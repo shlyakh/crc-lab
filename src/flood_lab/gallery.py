@@ -668,7 +668,9 @@ def render(layout: Layout) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flood lab: visual tests</title>
 <link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="../../shared/place/brooklyn.css">
 <style>{STYLE}</style>
+<link rel="stylesheet" href="../../shared/place/place.css">
 <link rel="stylesheet" href="../../shared/site-header.css">
 </head>
 <body>
@@ -691,6 +693,7 @@ src/flood_lab/facts/; do not edit -->
 </section>
 {sources_section(sources, layout)}
 </main>
+<script src="../../shared/place/place.js"></script>
 </body>
 </html>
 """

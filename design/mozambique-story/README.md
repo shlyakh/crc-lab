@@ -70,6 +70,10 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
   CIE76 ΔE 21 against the sea, about what `c1` has; ΔE 22 against `c1`, was 14). Only that token changed; the Crazy
   map's `c0` (#00e5ff on the navy sea) had no such clash.
 
+- **A dataset's reference** (22 Dec 2026). The chapter The Future opens with a step that states what its figures rest
+  on, as a list (`dl.reference`): source, dataset version, scenario, member or statistic, variable, horizon, baseline.
+  A chapter may now have six steps, where five was the most.
+
 ## The Explorer (workbench)
 
 The Explorer (`site/mozambique/`) is the other Mozambique page: a workbench where the reader turns datasets on and off,
