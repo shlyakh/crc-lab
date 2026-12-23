@@ -11,7 +11,7 @@ future, and how far each can carry the Mozambique work. This is a short trial, n
 It comes before stage M14 of `mozambique_implementation_plan.md` (climate storylines by change factors on the lab's
 own model): the trial's verdict says whether M14's research on other sources is still needed.
 
-**Today (part A, 1 to 2 hours):** a notebook to show RiskThinking and the CRC team what CRC Open gives at Chókwè for
+**Today (part A, 1 to 2 hours):** a notebook that shows what CRC Open gives at Chókwè for
 river flood and heavy rain, beside the JRC present-day maps. **Later (part B):** the paired loss run, CDT Express and
 the findings note.
 
@@ -23,7 +23,7 @@ the findings note.
 | T-b | Scope today | Inventory, metadata, the test of change between windows, return levels at test points, and the JRC present-day comparison |
 | T-c | Variables | `crc:rflood` and `crc:rx1day`. Proposed addition, cheap: `crc:rx5day` (five-day rain is closer to a river flood driver); dropped on the owner's word |
 | T-d | Where | Branch `flood/forward-trial`, pushed to GitHub as a backup; not merged, the site does not change |
-| T-e | Readers | RiskThinking and the CRC team: exact calls, release id and checksum stated; ends with questions for them |
+| T-e | Readers | Written so that a reader can check it: exact calls, release id and checksum stated; ends with questions for RiskThinking, the publisher of CRC Open. No audience is named (requirements NFR-6, kept by the owner on 22 Dec 2026) |
 | T-f | Test points | Picked by the assistant from the repo's data and shown on a map in the notebook for correction |
 | T-g | If river flood does not change between windows | Report it with the numbers and continue with rain |
 | T-h | CDT Express | The owner will add the key; no CDT call today |
