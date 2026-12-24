@@ -43,6 +43,19 @@ CRC_LAB = "https://shlyakh.github.io/crc-lab/"
 OLD_URL = CRC_LAB + "mozambique/"
 PROJECT = "mozambique"
 TEXT = {".html", ".js", ".css", ".json", ".mjs"}
+README = """# Mozambique Floods
+
+The published site: {url}
+
+This repository holds only the built site. It is written, tested and built in
+[crc-lab](https://github.com/shlyakh/crc-lab) (`site/mozambique/`, `tools/build-mozambique-site.py`), and every
+push to crc-lab's `main` replaces what is here. Do not edit these files: a change made here is lost at the next
+build. To contribute, fork crc-lab and open a pull request there.
+
+Draft. Independent screening study using public data. Not an official flood hazard map and not endorsed by any
+Mozambican authority. The future-climate figures use CRC Open data (CC BY-NC 4.0: non-commercial, with
+attribution); every source is credited on the pages.
+"""
 # an address in an attribute or a string: what follows href=", src=", url(, or opens a quoted string
 ADDRESS = re.compile(r"""(?<![-\w])(?:href|src)\s*=\s*["']([^"'#?]+)|url\(\s*["']?([^"')]+)""")
 
@@ -60,6 +73,7 @@ def build_site(out: Path, url: str | None) -> list[str]:
             text = f'window.CRC_SOLO = "{PROJECT}"; // set by tools/build-mozambique-site.py\n' + text
         (out / "shared" / name).write_text(text, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / "README.md").write_text(README.format(url=url or "(not published)"), encoding="utf-8")
 
     changed = []
     for path in sorted(out.rglob("*")):

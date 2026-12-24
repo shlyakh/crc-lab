@@ -65,7 +65,7 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 - `site/mozambique/data/` and `site/mozambique/coastal/`: the map images and figures, from
   `python -m flood_lab.page_mozambique` and the coastal stage. The images carry the colours of
   `site/shared/tokens.css`; the story repaints them in its own in the browser.
-- Live: https://shlyakh.github.io/crc-lab/mozambique/story/
+- Live: https://shlyakh.github.io/mozambique-floods/ (a site of its own since 24 Dec 2026; the Full Story is `story/`)
 
 ### Changes after the port (owner, 21 Dec 2026)
 

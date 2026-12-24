@@ -239,6 +239,15 @@ none of them).
   "Full Story" in the header). The Risk Explorer is at `site/mozambique/explorer/` since 24 Dec 2026 (`index.html`,
   `mozambique.js`, `mozambique.css`; it was the folder's own page until then); `site/mozambique/index.html` forwards to
   the Outlook, or to the Explorer when the address carries an Explorer state (`#rp=…`, an old link).
+  Mozambique Floods is published as a site of its own since 24 Dec 2026 (owner): https://shlyakh.github.io/mozambique-floods/,
+  the Pages site of the repository `shlyakh/mozambique-floods`, which holds only the built site. The pages are still
+  written and tested here, in `site/mozambique/`. `tools/build-mozambique-site.py site <dir>` assembles the site (the
+  folder as the root, `shared/` with the tokens and the header, which runs alone through `window.CRC_SOLO`);
+  `tools/publish-mozambique-site.sh` pushes it, run by the pages workflow on a push to `main` with the secret
+  `MOZAMBIQUE_SITE_DEPLOY_KEY`; `just mozambique-site` builds and checks it locally (`tools/smoke-mozambique-site.mjs`).
+  On the crc-lab site the project is not in the header of the other projects (`site:` in `site-header.js`), its
+  landing card links to the new site, and the workflow publishes forwarding stubs at the old `mozambique/…` addresses
+  (`build-mozambique-site.py stubs`, on a copy of `site/`). Served locally (`just serve`) the pages are as before.
   `site/mozambique/outlook/` — the Outlook, "Future Climate of Mozambique" (24 Dec 2026, draft): a short story that
   moves on by itself, a deck of the Full Story's steps (`<template id="deck">` in its `index.html`; engine, words and
   data are the Full Story's, `story/story.js` in deck mode); smoke test `tools/smoke-mozambique-outlook.mjs`.

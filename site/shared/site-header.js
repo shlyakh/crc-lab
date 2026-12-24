@@ -47,7 +47,8 @@
       ],
     },
     {
-      id: "mozambique", name: "Mozambique Floods", href: "mozambique/outlook/",
+      // a site of its own since 24 Dec 2026 (tools/publish-mozambique-site.sh): not offered among crc-lab's projects
+      id: "mozambique", name: "Mozambique Floods", href: "mozambique/outlook/", site: "https://shlyakh.github.io/mozambique-floods/",
       pages: [{ name: "Outlook", href: "mozambique/outlook/" }, { name: "Full Story", href: "mozambique/story/" }, { name: "Risk Explorer", href: "mozambique/explorer/" }, { name: "Report", href: "mozambique/report/" }],
     },
   ];

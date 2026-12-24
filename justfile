@@ -416,6 +416,19 @@ mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi
     echo "mozambique-checks: all passed; read the screenshots in {{out}}"
 
+# Mozambique Floods as a site of its own: build it into `out`/mozambique-floods, serve it under that path as GitHub
+# Pages does, and run its smoke test; nothing is published (that is tools/publish-mozambique-site.sh, run by the
+# pages workflow on a push to main)
+mozambique-site out="/tmp/mozambique-site" port="8010":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf "{{out}}/pages" && mkdir -p "{{out}}/pages"
+    python3 tools/build-mozambique-site.py site "{{out}}/pages/mozambique-floods" --url https://shlyakh.github.io/mozambique-floods/
+    python3 -m http.server {{port}} --bind 127.0.0.1 --directory "{{out}}/pages" >/dev/null 2>&1 &
+    server=$!; trap 'kill $server' EXIT; sleep 1
+    node tools/smoke-mozambique-site.mjs "{{out}}/smoke" "http://127.0.0.1:{{port}}/mozambique-floods/"
+    echo "mozambique-site: built and checked in {{out}}/pages/mozambique-floods"
+
 # Mozambique Floods: the report (site/mozambique/report/: index.html, report.css, fig/, the PDF) generated from the
 # story and the data files; url is a served site root (`just serve`)
 mozambique-report url="http://127.0.0.1:8000/":
