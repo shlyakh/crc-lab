@@ -1,0 +1,21 @@
+/* Mozambique Floods, the Outlook ("Future Climate of Mozambique"): what the deck adds to the Full Story's stylesheet
+   (../story/story.css, loaded before this file). Design: design/mozambique-story/README.md, "The Outlook". */
+body { --deck-hold: 8000ms; /* how long a slide stays before the next comes */ }
+
+/* the line that fills while a slide stays: across the top of the page, under the header; still when paused */
+.deck-line { position: fixed; z-index: 12; left: 0; right: 0; top: var(--top); height: 3px; pointer-events: none; }
+.deck-line i { display: block; height: 100%; background: var(--here); transform: scaleX(0); transform-origin: left; }
+body:not(.playing) .deck-line { visibility: hidden; }
+
+/* Pause / Play: a round button between the two arrows at the foot of the map, and a plain one on the cover */
+.turn.play .go { fill: currentColor; stroke-width: 1.25; }
+body.playing .turn.play .go, body:not(.playing) .turn.play .pause { display: none; }
+.cover-go { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.cover-go .btn { background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+
+/* the cover: who built it, under the title */
+.cover-text .by { order: -2; margin: calc(-1 * var(--s3)) 0 0; color: var(--ink-2); font: 500 var(--f-cover-lede)/1.3 var(--font-head); }
+/* the rest of a step's first paragraph, under See more, reads as the paragraph it came from */
+.item p.rest { font: inherit; }
+.item p.onward a { font-weight: 600; }
+@media (max-width: 760px) { .cover-text .by { color: var(--on-deep-2); font-size: var(--f-l); } }

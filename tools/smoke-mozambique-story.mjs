@@ -85,10 +85,10 @@ const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown
 const chapter = () => ev("document.body.dataset.chapter");
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique Floods and Story, offers every project, the Risk Explorer and the Report",
-  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+check("the shared header marks Mozambique Floods and Full Story, offers every project, the Risk Explorer and the Report",
+  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Full Story"
   && (await ev("document.querySelectorAll('.site-header .proj').length")) >= 5
-  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
+  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Outlook", "Full Story", "Risk Explorer", "Report"]));
 check("the header is the deep bar of the design, with the map switch in it", (await ev("getComputedStyle(document.querySelector('.site-header')).backgroundColor")) === "rgb(11, 79, 125)"
   && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);

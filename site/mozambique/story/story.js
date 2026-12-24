@@ -21,6 +21,13 @@
 // The chapter "The future" reads ../forward/data/story_future.json (the forward trial, through story-text.js): a rain
 // surface for the country, the source's H3 cells round Chókwè (place "future-chokwe") and the provinces shaded by the
 // rise of a placeholder loss. Without the file the chapter is not shown.
+//
+// A deck (the Outlook, ../outlook/): a page with <template id="deck" data-text="../story/"> shows a shorter story made of
+// this one's steps. The template holds the deck's own cover and chapters; <article data-take="<id>"> stands for the
+// step of that id in story-text.html (its own children are added to the step's words), and <p data-take="<selector>">
+// for a paragraph of it. The steps not taken stay in the page, hidden, so every figure is still filled once. A deck
+// shows each step's headline and first sentence (the rest under See more) and moves on by itself: each slide stays
+// --deck-hold, with a line that fills and a Pause / Play button ([data-play]); see "the deck plays itself" below.
 "use strict";
 (async () => {
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
@@ -49,9 +56,10 @@
   const WORDS = { crazy: { "faint-blue": "faint cyan", depth: "blue to violet", "more-depth": "more violet", more: "brighter", extent: "cyan",
     people: "orange to pink", sea: "gold", "sea-most": "the brightest gold" } };
 
+  const DECK = document.getElementById("deck"); // a deck: a shorter story made of this one's steps (the Outlook)
   let L, M, T;
   try {
-    T = await MozStoryText.load("./");
+    T = await MozStoryText.load(DECK ? DECK.dataset.text : "./");
     ({ L, M } = T);
   } catch (e) {
     document.body.dataset.error = "data";
@@ -59,7 +67,22 @@
     return;
   }
   // the words: the first section is the cover, the others the chapters
-  const CHAPTERS = T.chapters();
+  let CHAPTERS = T.chapters();
+  if (DECK) {
+    // the deck's own chapters, with the steps it takes from the story; the story's cover goes, and what is not taken
+    // stays in the page, hidden, so that every figure and every part an id names is still there
+    const park = document.createElement("div"); park.hidden = true; park.id = "parked";
+    park.append(...CHAPTERS.slice(1)); document.body.append(park);
+    const deck = document.importNode(DECK.content, true);
+    for (const a of deck.querySelectorAll("a[href]")) a.href = new URL(a.getAttribute("href"), location.href).href;
+    for (const el of deck.querySelectorAll("[data-take]")) {
+      const from = el.matches("article") ? park.querySelector(`#${CSS.escape(el.dataset.take)}`) : park.querySelector(el.dataset.take);
+      if (!from) { el.remove(); continue; } // a step whose data is not there (the coast, the future) is not in the story either
+      if (el.matches("article")) { const at = from.querySelector(":scope > .more, :scope > ul.key"); for (const x of [...el.children]) from.insertBefore(x, at); }
+      el.replaceWith(from);
+    }
+    CHAPTERS = [...deck.querySelectorAll("section.chapter")].filter((ch, k) => k === 0 || ch.querySelector(":scope > .item"));
+  }
   $("hero-text").prepend(CHAPTERS[0]);
   $("steps").append(...CHAPTERS.slice(1));
   T.fill(document);
@@ -72,6 +95,22 @@
   // Title Case for the title and every heading (../design.js)
   const titleCase = MozDesign.titleCase;
   for (const h of document.querySelectorAll("#hero-text h1, #steps .item > h2")) titleCase(h);
+
+  // restOf(p): cuts the paragraph after its first sentence and returns the rest as a paragraph of its own, placed after
+  // it (null when it is one sentence). A sentence ends at ". " before a capital, outside a number or an abbreviation
+  function restOf(p) {
+    if (!p) return null;
+    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let text = ""; const nodes = [];
+    while (w.nextNode()) { nodes.push([w.currentNode, text.length]); text += w.currentNode.textContent; }
+    const end = /[.!?][”"’)]?\s+(?=[“"(]?[A-ZÀ-Ý0-9])/.exec(text);
+    if (!end) return null;
+    const cut = end.index + end[0].length, [node, start] = nodes.filter(([, at]) => at <= cut).pop();
+    const r = document.createRange(); r.setStart(node, cut - start); r.setEnd(p, p.childNodes.length);
+    const rest = document.createElement("p"); rest.className = "rest"; rest.append(r.extractContents());
+    if (!rest.textContent.trim()) return null;
+    p.after(rest);
+    return rest;
+  }
 
   // ---------- steps: one item at a time, its words open, the rest under one See more ----------
   const itemsOf = (ch) => [...ch.querySelectorAll(":scope > .item")];
@@ -90,6 +129,12 @@
     if (!words.length && more) {
       const kids = [...more.children].filter((el) => el !== more.querySelector(".try"));
       if (kids.length > 1) { parts[1] = [kids[0]]; parts[2] = kids.slice(1); } else { parts[1] = [more]; parts[2] = []; }
+    }
+    // a deck moves on by itself: a step shows its headline and the first sentence of its words, the rest under See more
+    if (DECK && parts[1].length) {
+      const rest = restOf(parts[1].find((el) => el.matches("p")));
+      parts[2] = [...(rest ? [rest] : []), ...parts[1].filter((el) => !el.matches("p") && !el.querySelector("a")), ...parts[2]];
+      parts[1] = parts[1].filter((el) => !parts[2].includes(el));
     }
     const tipLevel = tip ? (parts[2].some((x) => x.contains(tip)) ? 2 : 1) : 0;
     if (tip) item.prepend(tip);
@@ -574,7 +619,7 @@
       hideTip = () => tip.remove();
     }
     // the reader moved the map: offer the way back to the step's view
-    const moved = () => { if (!started()) return; userMoved = true; $("reset").hidden = false; };
+    const moved = () => { if (!started()) return; userMoved = true; $("reset").hidden = false; play.stop(); };
     for (const t of ["dragstart", "wheel", "dblclick", "touchmove"]) map.on(t, moved);
     for (const b of document.querySelectorAll(".maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out")) b.addEventListener("click", moved);
     return true;
@@ -690,7 +735,9 @@
   };
   // the cover is alive: it shows the country maps of the story in turn, each melting slowly into the next; those of
   // Chókwè alone wait for their step
-  const COVER = ["depth", "people", "provinces", "crop", "population", "places", "screen", "project-extent", ...(C ? ["sea"] : [])];
+  // a deck's cover names its own maps (data-cover on its first chapter), those of them whose data is there
+  const COVER_OWN = (CHAPTERS[0].dataset.cover || "").split(" ").filter((k) => SHOW[k] && (!k.startsWith("future-") || F));
+  const COVER = COVER_OWN.length ? COVER_OWN : ["depth", "people", "provinces", "crop", "population", "places", "screen", "project-extent", ...(C ? ["sea"] : [])];
   let coverAt = 0, coverHeld = false, keyShown = "", keyWait = 0;
   function showKey(html, soft) {
     if (html === keyShown) return;
@@ -798,6 +845,44 @@
     $("handle").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawer(!document.body.classList.contains("drawer-up")); } });
     NARROW.addEventListener("change", () => drawer(false));
   }
+  // ---------- the deck plays itself (a deck only): each slide stays --deck-hold, then the next comes ----------
+  // One animation is the clock: the line #deck-line fills over --deck-hold and its end brings the next slide, so what
+  // the reader sees is what is counted. It waits while the pointer is on the words, while the keyboard is in them and
+  // while the page is hidden; it stops when the reader takes over (See more, a control in the words, a drag of the
+  // map, Pause, the space bar) until Play. It stops on the last slide, and does not start under reduced motion.
+  const play = (() => {
+    if (!DECK) return { restart() {}, stop() {}, sync() {}, toggle() {} };
+    const HOLD = num("--deck-hold"), line = $("deck-line"), buttons = [...document.querySelectorAll("[data-play]")], held = new Set();
+    let on = !reduced.matches, anim = null;
+    const last = () => started() && state.item === ITEMS[ITEMS.length - 1];
+    const draw = () => {
+      document.body.classList.toggle("playing", on);
+      for (const b of buttons) { const say = on ? "Pause" : last() ? "Play again" : "Play"; b.setAttribute("aria-label", say); b.title = say; if (b.dataset.play === "words") b.textContent = say; }
+    };
+    const sync = () => { if (!anim) return; if (on && !held.size && document.body.dataset.map) anim.play(); else anim.pause(); };
+    const clear = () => { if (anim) { anim.onfinish = null; anim.cancel(); anim = null; } };
+    function restart() {
+      clear();
+      if (last()) on = false;
+      draw();
+      if (!on) return;
+      anim = line.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: HOLD, easing: "linear", fill: "forwards" });
+      anim.onfinish = () => { anim = null; if (started()) step(1); else go(1); };
+      sync();
+    }
+    const stop = () => { if (!on) return; on = false; clear(); draw(); };
+    const toggle = () => { if (on) return stop(); on = true; if (last()) go(1); else restart(); };
+    const hold = (why, yes) => { if (yes) held.add(why); else held.delete(why); sync(); };
+    for (const b of buttons) b.onclick = toggle;
+    $("panel").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold("pointer", true); });
+    $("panel").addEventListener("pointerleave", () => hold("pointer", false));
+    $("panel").addEventListener("focusin", (e) => hold("focus", e.target.matches(":focus-visible") && e.target !== $("steps")));
+    $("panel").addEventListener("focusout", () => hold("focus", false));
+    document.addEventListener("visibilitychange", () => hold("hidden", document.hidden));
+    $("steps").addEventListener("click", (e) => { if (e.target.closest("button, summary, input, a")) stop(); });
+    $("steps").addEventListener("input", stop);
+    return { restart, stop, sync, toggle, on: () => on };
+  })();
   function pick(item, o = {}) {
     if (!item) return;
     drawer(false);
@@ -811,6 +896,7 @@
     if (D && item.dataset.decade) { state.fk = item.dataset.decade === "last" ? D.periods.length - 1 : 0; decadeShow(); }
     hideTip(); bars(); provinceBars(); paint(); fitSheet();
     if (moved || narrow() || o.jump) moveTo(state.place, !o.jump && started());
+    play.restart();
   }
   // go(i): chapter i; 0 is the cover
   function go(i, o = {}) {
@@ -856,7 +942,8 @@
   addEventListener("hashchange", () => go(fromHash(), { quiet: true }));
   addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select")) return;
-    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(state.chapter + 1); }
+    if (DECK && e.key === " " && !e.target.closest("button, a, summary, [tabindex='0']")) { e.preventDefault(); play.toggle(); }
+    else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(state.chapter + 1); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(state.chapter - 1); }
     else if (started() && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       // up and down step through the chapter's steps
@@ -887,6 +974,7 @@
     if (revealed) return;
     revealed = true;
     document.body.dataset.map = "1";
+    play.sync();
     for (const id of Object.keys(OPACITY)) if (map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "none") map.setPaintProperty(id, `${KIND[id]}-opacity`, 0);
     // the maps of the cover in their order, then the rest
     want(COVER.flatMap((k) => SHOW[k]()).concat(Object.keys(OPACITY)), false);
@@ -927,7 +1015,7 @@
     return [...out];
   }
 
-  window.__mozambiqueStory = { state, go, pick, open, step, chapters: CHAPTERS, items: ITEMS,
+  window.__mozambiqueStory = { state, go, pick, open, step, chapters: CHAPTERS, items: ITEMS, play,
     setRp: (rp) => { state.rp = rp; bars(); paint(); }, meta: M, layers: L, map: () => map, places: PLACES, managed: () => Object.keys(OPACITY),
     fadeMs: num("--fade"), flyMs: num("--fly"), theme: THEME, shownFile: (id) => shownFile[id], drawnColours,
     decades: D ? { ready: () => decadeReady, set: (rp, k) => { state.frp = rp; state.fk = k; decadeShow(); paint(); } } : null,

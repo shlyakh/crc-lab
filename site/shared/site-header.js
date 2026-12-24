@@ -44,8 +44,8 @@
       ],
     },
     {
-      id: "mozambique", name: "Mozambique Floods", href: "mozambique/story/",
-      pages: [{ name: "Story", href: "mozambique/story/" }, { name: "Risk Explorer", href: "mozambique/" }, { name: "Report", href: "mozambique/report/" }],
+      id: "mozambique", name: "Mozambique Floods", href: "mozambique/outlook/",
+      pages: [{ name: "Outlook", href: "mozambique/outlook/" }, { name: "Full Story", href: "mozambique/story/" }, { name: "Risk Explorer", href: "mozambique/" }, { name: "Report", href: "mozambique/report/" }],
     },
   ];
 
