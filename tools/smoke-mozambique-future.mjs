@@ -51,7 +51,7 @@ check("page ready", await ready());
 await sleep(2500);
 check("five future-climate datasets in the catalogue, coastal flood among them", (await ev("document.querySelectorAll('.ds[data-key^=fc-]').length")) === 5 && (await ev("!!document.querySelector('.ds[data-key=fc-cflood]')")));
 check("the header names the project Mozambique Floods and the page Risk Explorer, with no separate trial page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods"
-  && (await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
+  && (await ev("JSON.stringify([...document.querySelectorAll('.pages a')].map((a) => a.textContent))")) === JSON.stringify(["Outlook", "Full Story", "Risk Explorer", "Report"]));
 check("nothing loaded before a dataset is switched on", (await ev("__mozambique.forward()")) == null);
 
 await toggle("fc-rflood");

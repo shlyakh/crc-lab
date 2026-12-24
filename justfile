@@ -399,17 +399,18 @@ flood-mozambique-forward-findings *args:
 flood-mozambique-page *args:
     uv run --extra flood python -m flood_lab.page_mozambique {{args}}
 
-# Mozambique Floods: release checks of the Risk Explorer, the Story, the report and the Explorer's future-climate
-# datasets: the copy linter and the four smoke tests (1440, 390 and 320 px); url is a served site root (`just serve`)
+# Mozambique Floods: release checks of the Risk Explorer, the Full Story, the Outlook, the report and the Explorer's
+# future-climate datasets: the copy linter and the five smoke tests (1440, 390 and 320 px); url is a served site root (`just serve`)
 # or the live site; screenshots go to `out`
 mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     #!/usr/bin/env bash
     set -u
     root="{{url}}"; root="${root%/}/"
     fail=0
-    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/index.html site/mozambique/mozambique.js tools/mozambique-report.mjs || fail=1
+    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/index.html site/mozambique/mozambique.js site/mozambique/outlook/index.html tools/mozambique-report.mjs || fail=1
     node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/" || fail=1
     node tools/smoke-mozambique-story.mjs "{{out}}/smoke-story" "${root}mozambique/story/" || fail=1
+    node tools/smoke-mozambique-outlook.mjs "{{out}}/smoke-outlook" "${root}mozambique/outlook/" || fail=1
     node tools/smoke-mozambique-report.mjs "{{out}}/smoke-report" "${root}" || fail=1
     node tools/smoke-mozambique-future.mjs "{{out}}/smoke-future" "${root}mozambique/" || fail=1
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi

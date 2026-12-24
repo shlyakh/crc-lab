@@ -18,6 +18,10 @@ differs: layout, motion, the order of a step, See more, the key as an overlay, t
   - Water seen by the satellite: magenta (`obs` #ff2fd0).
   - The sea's flood: gold (`sea-1` #a86b00 to `sea-5` #fff0b3), apart from the cyan-to-violet river water. It
     shares no map with the fields.
+  - Change between two climates: teal for less (`chg-less-1` #14806c to `chg-less-3` #5cffdd, brighter the larger the
+    fall), dim sand for little change (`chg-same` #968b66), pale orange to crimson for more (`chg-more-1` #ffd08a to
+    `chg-more-4` #a8002c). More is redder: this ramp goes by hue and grows darker, the one exception to "more is
+    brighter", so that a reader who cannot tell red from orange still sees four steps.
 - The words that name a colour of the map are those of this map (`words` in `tokens.json`): "Gold is the land",
     "Brighter means more people".
 - Words are white and pale blue; links and buttons are electric blue (`accent` #2f7bff); the chapter the reader is on

@@ -28,7 +28,8 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 
 ## What is where
 
-- Two design systems, picked by the switch in the page's header ("Classic map", "Crazy map"; `?theme=classic` or `?theme=crazy`):
+- Two design systems, picked by the switch in the page's header ("Classic map", "Crazy map"; `?theme=classic` or `?theme=crazy`).
+  A reader who has chosen neither gets the Crazy map (owner, 24 Dec 2026; it was the Classic map); the choice is remembered:
   - `design-system-crazy/`: Crazy map, black with electric blue, loud data colours, larger headings. Its `tokens.json`
     lists only what differs from Classic map; everything else is Classic map's.
 - `design-system/`: Classic map, the design system and brand book. Every design change is made here first, then in the page.
@@ -45,6 +46,15 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
   - `canvas.json`: how the boards lie on the canvas. `pics/`: the pictures on them.
 
 ## The story and its maps
+
+- Two stories (owner, 24 Dec 2026). The **Full Story** is `site/mozambique/story/`. The **Outlook**, "Future Climate
+  of Mozambique", is `site/mozambique/outlook/`: a short story that moves on by itself, and the page the project's link
+  in the header opens. It is a deck of the Full Story: `outlook/index.html` holds a `<template id="deck">` with its own
+  cover and the steps it takes (`<article data-take="<id>">`), and loads the Full Story's `story.js`, `story-text.js`,
+  `story-text.html` and data, so no figure and no sentence is written twice. Its slides: the floods of 2000, 2013 and
+  2026, Chókwè, the 2026 satellite check; the five steps of "The future" after its reference; the two of "By decade";
+  then the reference ("What this projection is") and "Built with CRC" with a link to the Full Story. What the deck adds
+  to the stylesheet is `outlook/outlook.css`; how it plays is in `design-system/README.md`, "Moving through the story".
 
 - `site/mozambique/story/`: the interactive story. `index.html` the page, `story-text.html` the words (filled by
   `story-text.js` from the data files), `story.js` the cover, the map and the steps, `story.css` the story's own sizes and
@@ -114,5 +124,6 @@ pages read as one family; it keeps its own layout and behaviour. A design change
 ## Checks
 
 - `node tools/smoke-mozambique-story.mjs <out dir> <url of the story>`: the story at every screen size, in both maps.
+- `node tools/smoke-mozambique-outlook.mjs <out dir> <url of the Outlook>`: the deck, its play, Pause and its holds.
 - Screens are looked at above 1024, 601 to 1024 and under 600 px before a change is called done.
 - `preview.png` is taken again when the cover changes: the cover in Classic map, 1200 × 630, in headless Chrome.

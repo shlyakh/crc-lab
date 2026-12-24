@@ -74,17 +74,21 @@ for (const rp of RPS) {
 check(`the province table adds up to the national figure (${ST.provinces.variant})`, Math.abs(ST.provinces.ranked.reduce((a, r) => a + r.people, 0) - ST.provinces.province_sum) <= 1);
 check("the story is the spurious_masked variant, clipped to the country", ST.variant === "spurious_masked" && META.exposure.variant === "spurious_masked" && !!ST.clipped_to);
 
-await size(1440, 900); await open();
+await size(1440, 900); await open(URL);
+// a fresh browser gets the Crazy map (owner, 24 Dec 2026); the checks below are of the Classic map, by its address
+check("a fresh browser opens on the Crazy map, marked in the switch", (await ev("document.body.dataset.theme")) === "crazy" && (await ev("document.body.classList.contains('crazy')"))
+  && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "crazy", await ev("document.body.dataset.theme"));
+await open();
 const story = (js) => ev(`window.__mozambiqueStory.${js}`);
 const settle = () => sleep(1900);
 const key = async (k) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k }); await sleep(350); };
 const chapter = () => ev("document.body.dataset.chapter");
 // 1. loaded, header
 check("story loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
-check("the shared header marks Mozambique Floods and Story, offers every project, the Risk Explorer and the Report",
-  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Story"
+check("the shared header marks Mozambique Floods and Full Story, offers every project, the Risk Explorer and the Report",
+  (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods" && (await ev("document.querySelector('.pages a[aria-current]').textContent")) === "Full Story"
   && (await ev("document.querySelectorAll('.site-header .proj').length")) >= 5
-  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
+  && JSON.stringify(await J("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Outlook", "Full Story", "Risk Explorer", "Report"]));
 check("the header is the deep bar of the design, with the map switch in it", (await ev("getComputedStyle(document.querySelector('.site-header')).backgroundColor")) === "rgb(11, 79, 125)"
   && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
 check("the page does not scroll: one screen", (await ev("document.documentElement.scrollHeight - innerHeight")) <= 0 && (await ev("document.documentElement.scrollWidth - innerWidth")) <= 0);

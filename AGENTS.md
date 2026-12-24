@@ -235,8 +235,13 @@ none of them).
   seven return periods and nine climates, and where the cells at 1 m or deeper [P] spread
   The Risk Explorer reads the same two files (21 Dec 2026): its river flood dataset follows the toolbar's return period,
   with the colouring "where 1 m or deeper spreads", a grid of one cell's depth classes in Here and the areas in the
-  Future tab. The project's link in the header opens the Story (owner, 21 Dec 2026); the Risk Explorer stays at
-  `site/mozambique/`
+  Future tab. The project's link in the header opens the Outlook (owner, 24 Dec 2026; it was the Story, now named
+  "Full Story" in the header); the Risk Explorer stays at `site/mozambique/`.
+  `site/mozambique/outlook/` — the Outlook, "Future Climate of Mozambique" (24 Dec 2026, draft): a short story that
+  moves on by itself, a deck of the Full Story's steps (`<template id="deck">` in its `index.html`; engine, words and
+  data are the Full Story's, `story/story.js` in deck mode); smoke test `tools/smoke-mozambique-outlook.mjs`.
+  Both stories and the Risk Explorer open on the Crazy map unless the reader chose the Classic map (24 Dec 2026), and
+  every map of a change between two climates uses the tokens `--chg-*` (teal less, sand little, red more)
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,

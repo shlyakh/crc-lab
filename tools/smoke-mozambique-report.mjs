@@ -25,7 +25,7 @@ const shot = async (name) => { const s = await B.send("Page.captureScreenshot", 
 
 // 1. the live story's chapters and headlines
 await size(1440, 900);
-const sReady = await B.open(`${ROOT}mozambique/story/`, "document.body.dataset.ready || document.body.dataset.error || ''");
+const sReady = await B.open(`${ROOT}mozambique/story/?theme=classic`, "document.body.dataset.ready || document.body.dataset.error || ''");
 check("the live story loaded", sReady === "1", sReady);
 const LIVE = sReady === "1" ? await B.ev("window.__mozambiqueStory.chapters.slice(1).map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, heads: [...c.querySelectorAll(':scope > .item > h2')].map((h) => h.textContent) }))") : [];
 B.messages.length = 0;
@@ -39,7 +39,7 @@ await sleep(300);
 await shot("report-top-1440");
 check("the shared header marks Mozambique Floods and Report", (await B.ev("document.querySelector('.proj[aria-current]')?.textContent")) === "Mozambique Floods"
   && (await B.ev("document.querySelector('.pages a[aria-current]')?.textContent")) === "Report"
-  && JSON.stringify(await B.ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Story", "Risk Explorer", "Report"]));
+  && JSON.stringify(await B.ev("[...document.querySelectorAll('.pages a')].map((a) => a.textContent)")) === JSON.stringify(["Outlook", "Full Story", "Risk Explorer", "Report"]));
 const GOT = await B.ev("[...document.querySelectorAll('section.chapter')].map((s) => ({ id: s.dataset.chapter, title: s.querySelector('h2').textContent, heads: [...s.querySelectorAll(':scope > .item > h3')].map((h) => h.textContent) }))");
 check(`one section per story chapter (${LIVE.length}), in the story's order`, LIVE.length > 0 && JSON.stringify(GOT.map((g) => g.id)) === JSON.stringify(LIVE.map((c) => c.id)), GOT.map((g) => g.id));
 for (const c of LIVE) {

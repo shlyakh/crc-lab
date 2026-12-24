@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Climate of Mozambique: Mozambique Floods</title>
+<meta name="description" content="Draft. A short story told with maps that moves on by itself: the floods of 2000, 2013 and 2026, and how one projection of a hotter climate changes the rain, the rivers and the sea in Mozambique. Built with Climate Risk Commons.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mozambique Floods">
+<meta property="og:title" content="Future Climate of Mozambique">
+<meta property="og:description" content="Draft. A short story told with maps: recent floods in Mozambique and one projection of a hotter climate. Built with Climate Risk Commons.">
+<meta property="og:url" content="https://shlyakh.github.io/crc-lab/mozambique/outlook/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Future Climate of Mozambique">
+<meta name="twitter:description" content="A short story told with maps: recent floods in Mozambique and one projection of a hotter climate.">
+<meta name="theme-color" content="#26324b">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../story/story.css">
+<link rel="stylesheet" href="outlook.css">
+<link rel="stylesheet" href="../../shared/site-header.css">
+</head>
+<body>
+<!-- Mozambique Floods, the Outlook: "Future Climate of Mozambique", a short story that moves on by itself (owner,
+     24 Dec 2026). It is a deck of the Full Story (../story/): the same engine (../story/story.js), the same words
+     (../story/story-text.html, filled by ../story/story-text.js) and the same data files, so no figure is written
+     twice. The template below is the deck: its own cover, and its chapters made of the Full Story's steps
+     (<article data-take="<id of the step>">; the children of such an article are added to the step's words) and of
+     its paragraphs (<p data-take="<selector>">). Each slide shows the step's headline and first sentence, the rest under
+     See more, and stays the time of deck-hold (outlook.css); Pause, a pointer on the words, a drag of the map or See more stop it.
+     No number is typed here. Design: design/mozambique-story/ (the Outlook is described in its README). -->
+<header class="top" data-project="mozambique">
+  <div class="top-right">
+    <div class="themes" role="group" aria-label="Map style">
+      <a class="theme" data-theme="classic" href="?theme=classic">Classic<span class="wide"> map</span></a>
+      <a class="theme" data-theme="crazy" href="?theme=crazy">Crazy<span class="wide"> map</span></a>
+    </div>
+    <span class="draft-badge">Draft</span>
+  </div>
+</header>
+<script src="../../shared/site-header.js"></script>
+
+<!-- the cover: the title over the map, which shows the deck's maps in turn; it moves on to the first slide by itself -->
+<section class="cover-screen" id="cover-screen" aria-labelledby="hero-title">
+  <div class="cover-text" id="hero-text">
+    <noscript><p>This story needs JavaScript.</p></noscript>
+    <div class="cover-go">
+      <button type="button" class="start" id="start">See the maps</button>
+      <button type="button" class="btn" data-play="words">Pause</button>
+    </div>
+  </div>
+</section>
+
+<div class="deck-line" aria-hidden="true"><i id="deck-line"></i></div>
+
+<main class="viewer" id="viewer" aria-label="The story, told over a map">
+  <nav class="chapters" id="chapters" aria-label="Chapters">
+    <button type="button" class="home" id="home" aria-label="Back to the cover" title="Back to the cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 9.5v10h11v-10"/></svg></button>
+    <div class="slides">
+      <button type="button" class="flip back" id="chapter-prev" aria-label="Previous chapter"></button>
+      <div class="now" id="menu"><span class="line"><span id="menu-count"></span><span id="menu-name"></span></span><span class="marks" id="menu-marks" role="group" aria-label="Chapters"></span></div>
+      <button type="button" class="flip" id="chapter-next" aria-label="Next chapter"></button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </nav>
+  <div class="stage">
+    <div id="map" role="group" aria-label="Map of Mozambique; it changes with the story"></div>
+    <div class="legend" id="legend" aria-live="off"><div class="key-head" id="stage-chip"></div></div>
+    <p class="stage-msg" id="stage-msg" role="status"></p>
+    <div class="turns" role="group" aria-label="Maps">
+      <button type="button" class="turn" id="turn-prev" aria-label="Previous map" title="Previous map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <button type="button" class="turn play" data-play="icon" aria-label="Pause" title="Pause"><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg></button>
+      <button type="button" class="turn" id="turn-next" aria-label="Next map" title="Next map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <button type="button" class="reset" id="reset" aria-label="Reset the map" title="Reset the map" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button>
+  </div>
+  <aside class="panel" id="panel" aria-label="The story">
+    <button type="button" class="handle" id="handle" aria-expanded="false" aria-controls="steps" aria-label="Pull the words up over the map"><i></i></button>
+    <div class="steps" id="steps" tabindex="-1"></div>
+    <div class="pager">
+      <button type="button" id="prev">Back</button>
+      <span id="count"></span>
+      <button type="button" id="next" class="primary">Next</button>
+    </div>
+  </aside>
+</main>
+
+
+<!-- the deck: what the Outlook shows, in order. Words of its own are few: the cover, one headline and one link -->
+<template id="deck" data-text="../story/">
+<section class="chapter" data-chapter="start" data-title="Start" data-cover="future-rain future-rain-shift future-loss depth">
+  <article class="item cover" id="cover" data-place="country" data-layer="future-rain" data-rp="default">
+    <p class="eyebrow">Outlook · Mozambique floods</p>
+    <h1 id="hero-title">Future climate of Mozambique</h1>
+    <p class="by">Built with Climate Risk Commons</p>
+    <p class="lede">The floods of 2000, 2013 and 2026, and how one projection of a hotter climate changes the rain, the rivers and the sea.</p>
+    <div class="hero-figure" data-if="future">
+      <span class="big"><span data-v="future.rain.change"></span> mm</span>
+      <span class="what">more rain on the wettest day that comes once in <span data-v="future.rp"></span> years, in <span data-v="future.rain.last"></span> against <span data-v="future.rain.first"></span>: one projection, at the median</span>
+    </div>
+    <p class="try"><b>How to read it:</b> the slides move on by themselves. Pause, or the space bar, stops them; Back and Next step through them. See more opens the rest of a slide.</p>
+    <p class="fine" id="disclaimer"></p>
+  </article>
+</section>
+
+<section class="chapter" data-chapter="floods" data-title="Recent floods">
+  <article class="item" id="outlook-floods" data-place="country" data-layer="project-extent" data-rp="default">
+    <h2>The floods of 2000, 2013 and 2026</h2>
+    <p data-take="#beat-0b .more > h3 + p"></p>
+  </article>
+  <article data-take="beat-5-chokwe"></article>
+  <article data-take="beat-7"></article>
+</section>
+
+<section class="chapter" data-chapter="future" data-title="The future">
+  <article data-take="future-1"></article>
+  <article data-take="future-1b"></article>
+  <article data-take="future-3"></article>
+  <article data-take="future-sea"></article>
+  <article data-take="future-4"></article>
+</section>
+
+<section class="chapter" data-chapter="decades" data-title="By decade">
+  <article data-take="decades-1"></article>
+  <article data-take="decades-2"></article>
+</section>
+
+<section class="chapter" data-chapter="about" data-title="About">
+  <article data-take="future-0"></article>
+  <article data-take="beat-9">
+    <p class="onward"><a href="../story/">Read the full story</a></p>
+  </article>
+</section>
+</template>
+
+<script src="../design.js"></script>
+<script src="../story/story-text.js"></script>
+<script src="../story/story.js"></script>
+</body>
+</html>
