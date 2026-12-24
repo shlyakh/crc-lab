@@ -185,7 +185,7 @@ function itemHtml(it, k, items) {
 const coverFig = figures.get(itemFig.cover);
 const chapters = CH.slice(1);
 
-// the annex: the Explorer's tables (site/mozambique/mozambique.js, tables()), same columns and meanings
+// the annex: the Explorer's tables (site/mozambique/explorer/mozambique.js, tables()), same columns and meanings
 const S = M.story, PV = S.provinces, CROP = S.cropland, R = S.rice_screen, RC = R.check, H = S.hotspots, SAT = M.satellite;
 const HOT = H.places, PERIODS = L.periods, CHOKWE = L.views.chokwe.title, per = (rp) => M.computed.periods[String(rp)];
 const ex = M.exposure.items.filter((x) => x.values);
@@ -260,7 +260,7 @@ const html = `<!doctype html>
   <p class="eyebrow">${esc(cover.eyebrow)} · <span class="draft">Draft</span></p>
   <h1>${esc(cover.title)}</h1>
   <p class="standfirst">${esc(cover.lede)}</p>
-  <p class="screen-only"><a class="pdf" href="${PDF_NAME}" download>Download PDF</a> <a href="../story/">Read the story</a> · <a href="../">Open the Risk Explorer</a></p>
+  <p class="screen-only"><a class="pdf" href="${PDF_NAME}" download>Download PDF</a> <a href="../story/">Read the story</a> · <a href="../explorer/">Open the Risk Explorer</a></p>
   <div class="hero"><span class="big">${esc(cover.big)}</span><span class="what">${esc(cover.what)}</span></div>
   ${fig(coverFig, 0, { cls: "cover", key: cover.key })}
   <p class="about">A draft screening study. This report is generated from the story and the data files: its words and figures are the story's, and its annex is read from the data files built on ${esc(built)}.</p>

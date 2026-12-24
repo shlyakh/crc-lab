@@ -1,4 +1,4 @@
-"""Data of the Mozambique river flood page (site/mozambique/): JRC flood depth as map images.
+"""Data of the Mozambique Risk Explorer (site/mozambique/explorer/): JRC flood depth as map images.
 
     uv run --extra flood python -m flood_lab.page_mozambique
 

@@ -1,4 +1,5 @@
 # Build the data of each project and publish site/ (landing page, hail/, validation/) to GitHub Pages.
+# Mozambique Floods is published to a site of its own from here (shlyakh/mozambique-floods).
 name: pages
 on:
   push:
@@ -28,9 +29,20 @@ jobs:
       # site/data/assets and site/data/hail_compare are built locally (radar pulls, bias model) and committed
       # Keep the D0 explainers at their existing Pages URL (/explainers/...)
       - run: mkdir -p site/explainers && cp docs/explainers/*.html docs/explainers/README.md site/explainers/
+      # Mozambique Floods is a site of its own (tools/publish-mozambique-site.sh): built from site/mozambique/ and
+      # pushed to shlyakh/mozambique-floods with that repository's deploy key. Its old addresses on this site forward
+      # there: the stubs are written into a copy of site/, and the copy is what is published here
+      - name: Mozambique Floods, a site of its own
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.MOZAMBIQUE_SITE_DEPLOY_KEY }}
+        run: bash tools/publish-mozambique-site.sh
+      - run: |
+          cp -R site _site
+          python3 tools/build-mozambique-site.py stubs _site --url https://shlyakh.github.io/mozambique-floods/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest

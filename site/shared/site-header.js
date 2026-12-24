@@ -4,6 +4,9 @@
 // right after it (a classic script, so the header is filled before the page draws). This script adds the home link,
 // the project switcher and the current project's pages in front of anything the page put in the header.
 // Projects and their pages are listed once, here. Paths are from the site root; links are written relative to the page.
+// A project published as a site of its own (Mozambique Floods, 24 Dec 2026; tools/build-mozambique-site.py) gets this
+// same script with window.CRC_SOLO = "<project id>" set before it: the project's folder is then the site's root, and
+// the header shows the project's name and its pages, and no other project.
 (() => {
   const PROJECTS = [
     {
@@ -44,8 +47,9 @@
       ],
     },
     {
-      id: "mozambique", name: "Mozambique Floods", href: "mozambique/outlook/",
-      pages: [{ name: "Outlook", href: "mozambique/outlook/" }, { name: "Full Story", href: "mozambique/story/" }, { name: "Risk Explorer", href: "mozambique/" }, { name: "Report", href: "mozambique/report/" }],
+      // a site of its own since 24 Dec 2026 (tools/publish-mozambique-site.sh): not offered among crc-lab's projects
+      id: "mozambique", name: "Mozambique Floods", href: "mozambique/outlook/", site: "https://shlyakh.github.io/mozambique-floods/",
+      pages: [{ name: "Outlook", href: "mozambique/outlook/" }, { name: "Full Story", href: "mozambique/story/" }, { name: "Risk Explorer", href: "mozambique/explorer/" }, { name: "Report", href: "mozambique/report/" }],
     },
   ];
 
@@ -67,7 +71,10 @@
     return out || "./";
   };
   const herePath = hereSegs.map((s) => s + "/").join("");
-  const project = PROJECTS.find((p) => p.id === header.dataset.project);
+  const SOLO = window.CRC_SOLO || null;
+  const project = PROJECTS.find((p) => p.id === (SOLO || header.dataset.project));
+  // alone, the project's folder is the root: its paths lose the folder's name
+  const at = (href) => (SOLO && href.startsWith(SOLO + "/") ? href.slice(SOLO.length + 1) : href);
   const el = (tag, attrs, text) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
@@ -75,17 +82,22 @@
     return e;
   };
 
-  const home = el("a", { class: "home", href: rel(""), "aria-current": herePath === "" ? "page" : null }, "crc-lab");
+  const home = SOLO && project
+    ? el("a", { class: "home", href: rel(at(project.href)) }, project.name)
+    : el("a", { class: "home", href: rel(""), "aria-current": herePath === "" ? "page" : null }, "crc-lab");
   const projects = el("nav", { class: "projects", "aria-label": "Projects" });
-  for (const p of PROJECTS) {
+  // a project that has a site of its own is not offered among the others; on its own pages it is still marked
+  if (!SOLO) for (const p of PROJECTS) {
+    if (p.site && project !== p) continue;
     projects.append(el("a", { class: "proj", href: rel(p.href), "aria-current": project === p ? "page" : null }, p.name));
   }
-  const parts = [home, projects];
+  const parts = SOLO ? [home] : [home, projects];
+  if (SOLO) header.classList.add("solo");
   if (project && project.pages.length) {
     const pages = el("nav", { class: "pages", "aria-label": project.name + " pages" });
     for (const pg of project.pages) {
       const ext = /^https?:/.test(pg.href);
-      pages.append(el("a", { href: rel(pg.href), "aria-current": !ext && pg.href === herePath ? "page" : null, target: ext ? "_blank" : null, rel: ext ? "noopener" : null }, pg.name + (ext ? " ↗" : "")));
+      pages.append(el("a", { href: rel(at(pg.href)), "aria-current": !ext && at(pg.href) === herePath ? "page" : null, target: ext ? "_blank" : null, rel: ext ? "noopener" : null }, pg.name + (ext ? " ↗" : "")));
     }
     parts.push(pages);
   }

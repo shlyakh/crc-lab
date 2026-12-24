@@ -420,7 +420,9 @@ def test_social_images_are_drawn_from_the_page_images_in_the_tokens() -> None:
         assert png == pm.social_image(panels[page], palettes[page])
 
 
-@pytest.mark.parametrize(("page", "html"), [("map", "index.html"), ("story", "story/index.html")])
+@pytest.mark.parametrize(
+    ("page", "html"), [("map", "explorer/index.html"), ("story", "story/index.html")]
+)
 def test_pages_name_their_social_image(page: str, html: str) -> None:
     text = (paths.ROOT / "site" / "mozambique" / html).read_text(encoding="utf-8")
     tag = lambda attr, name: re.search(rf'<meta {attr}="{re.escape(name)}" content="([^"]*)"', text)  # noqa: E731

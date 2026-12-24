@@ -1,7 +1,8 @@
-// Headless check of the Mozambique river flood Explorer, the map workbench (site/mozambique/; Chrome DevTools protocol,
+// Headless check of the Mozambique river flood Explorer, the map workbench (site/mozambique/explorer/; Chrome DevTools protocol,
 // no npm dependencies).
 //   python3 -m http.server 8000 --bind 127.0.0.1 --directory site   (or just serve, in another shell)
 //   node tools/smoke-mozambique.mjs <out dir> [url]          CDP_PORT=<port> to run beside another Chrome
+// [url] is the Explorer's address (…/mozambique/explorer/ since 24 Dec 2026); the folder above it forwards to the Outlook.
 // Exits 1 on a failed check, a console message or a script error; writes screenshots to <out dir>.
 // The map library and the background maps come from the network; without them the page must still work.
 // The sea flood datasets and the Coast tab (20 Dec 2026) are checked against site/mozambique/coastal/coastal.json, and the
@@ -15,7 +16,8 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const [S, URL = "http://127.0.0.1:8000/mozambique/"] = process.argv.slice(2);
+const [S, URL = "http://127.0.0.1:8000/mozambique/explorer/"] = process.argv.slice(2);
+const MOZ_ROOT = new globalThis.URL("../", URL).href; // site/mozambique/: forwards to the Outlook, or to the Explorer with a state
 const port = Number(process.env.CDP_PORT) || 9347; mkdirSync(S, { recursive: true });
 const chrome = spawn(CHROME, ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox", `--remote-debugging-port=${port}`, `--user-data-dir=${S}/cdp-profile-mozambique`, "about:blank"], { stdio: "ignore" });
 process.on("exit", () => chrome.kill());
@@ -81,7 +83,7 @@ const FRESH_THEME = await ev("document.body.dataset.theme") + (await ev("documen
 await open(`${URL}?theme=classic`);
 check("page loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
 check("the shared header marks Mozambique Floods and this page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods"
-  && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/')")));
+  && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/explorer/')")));
 check("the page does not link the story's stylesheet", !(await ev("[...document.styleSheets].some((s) => (s.href || '').includes('/story/'))")));
 check("one screen: html and body do not scroll", await ev("document.documentElement.scrollHeight <= innerHeight + 1 && getComputedStyle(document.body).overflow === 'hidden'"));
 check("the disclaimer is printed", (await ev("document.getElementById('disclaimer').textContent")) === META.disclaimer);
@@ -274,7 +276,7 @@ await shot("explorer-method-1440");
   check("Coast: the CSV of return periods has the nine periods from coastal.json", cp.length === COASTAL.return_periods.length + 1 && cp[1].split(",")[1] === String(COASTAL.national[0].area_km2), cp.slice(0, 2));
   check("Coast: CSV links for every coast table", (await ev("['coast-periods', 'coast-provinces', 'coast-sea-river', 'coast-beira', 'coast-csi'].every((t) => !!document.querySelector(`a[data-csv=\"${t}\"]`))")));
   // the images load, and their colours are the tokens
-  const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = 'coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
+  const imgs = JSON.parse(await ev(`(async () => { const out = []; for (const f of ${JSON.stringify(COASTAL.images.map((i) => i.file))}) { const im = new Image(); im.src = '../coastal/' + f; try { await im.decode(); } catch { out.push([f, 'no load']); continue; }
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
     for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.add('rgb(' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2] + ')'); out.push([f, [...seen]]); } return JSON.stringify(out); })()`));
   const bad = imgs.filter(([, cs]) => !Array.isArray(cs) || !cs.length || cs.some((c) => !fileTokens.includes(c)));
@@ -286,7 +288,7 @@ await shot("explorer-method-1440");
     check("... and flies to Beira", c.lng > bb[0] && c.lng < bb[2] && c.lat > bb[1] && c.lat < bb[3], c); }
   await shot("explorer-coast-beira-1440");
   // click to inspect: a wet cell of the Deltares 90 m map, found in its own image
-  const wet = JSON.parse(await ev(`(async () => { const img = ${X}.coast.images.find((i) => i.map === 'deltares_90m'); const im = new Image(); im.src = 'coastal/' + img.file; await im.decode();
+  const wet = JSON.parse(await ev(`(async () => { const img = ${X}.coast.images.find((i) => i.map === 'deltares_90m'); const im = new Image(); im.src = '../coastal/' + img.file; await im.decode();
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
     let y = 0; for (let r = 0; r < img.grid.rows; y += Number(img.grid.row_repeats[r]), r++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] && r > 600)
       return JSON.stringify([img.bounds[0] + (x + 0.5) * img.grid.col_deg, img.bounds[3] - (r + 0.5) * img.grid.row_deg]); return 'null'; })()`));
@@ -320,8 +322,15 @@ check("no lab person named", !(await ev("/Yuri|Shlyakht/.test(document.body.inne
   await legendCheck("Crazy map");
   await open(URL);
   check("the choice is remembered: the Explorer opens on the Crazy map without ?theme", await ev("document.body.classList.contains('crazy')"));
-  await open(new globalThis.URL("story/", URL).href);
+  await open(new globalThis.URL("../story/", URL).href);
   check("... and the Story opens on it too (one choice for both pages)", await ev("document.body.classList.contains('crazy')"));
+  // the folder's own address (site/mozambique/, the Explorer's until 24 Dec 2026): bare, it opens the Outlook; with the
+  // Explorer's state in the hash (an old link), the Explorer with that state
+  await open(MOZ_ROOT);
+  check("mozambique/ without a hash opens the Outlook", (await ev("location.pathname")).endsWith("/mozambique/outlook/"), await ev("location.href"));
+  await open(`${MOZ_ROOT}${hash}`);
+  check("mozambique/#rp=… (an old link to the Explorer) opens the Explorer with that state", (await ev("location.pathname")).endsWith("/mozambique/explorer/")
+    && (await ev("document.body.dataset.ready")) === "1" && (await ev(`${X}.state.tab`)) === "coast" && (await ev(`${X}.state.on.has('sea-beira-d90')`)), [await ev("location.href"), hash]);
   await open(`${URL}${hash}`);
   await ev("document.querySelector('.themes .theme[data-theme=classic]').click()"); await sleep(300); await open(await ev("location.href"));
   check("the switch goes back to the Classic map, keeps the view, and is remembered", !(await ev("document.body.classList.contains('crazy')")) && (await ev("localStorage.getItem('moz-theme')")) === "classic" && (await ev(`${X}.state.tab`)) === "coast");

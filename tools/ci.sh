@@ -20,6 +20,10 @@ step uv run python -m crc_lab.page_solar --check
 step uv run python -m crc_data_explorer.check_site
 step uv run python -m data_source_check.check_site
 step uv run python -m flood_lab.check_site
+# Mozambique Floods as a site of its own: the build fails if a page points outside its root or at a missing file
+mz="$(mktemp -d)"
+step python3 tools/build-mozambique-site.py site "$mz/site"
+rm -rf "$mz"
 echo "ci: all checks passed"
 # Remember the tree that passed, so the pre-push hook can skip a second run of the same tree. Only a
 # clean working tree (no changes, no untracked files) is recorded: then the checks ran on exactly that

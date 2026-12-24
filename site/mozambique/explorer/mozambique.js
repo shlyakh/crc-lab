@@ -34,7 +34,7 @@
   const STYLE = "https://tiles.openfreemap.org/styles/positron";
   const EOX = { tiles: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",
     attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener">Sentinel-2 cloudless 2016 by EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016), CC BY 4.0' };
-  const DATA = "data/";
+  const DATA = "../data/";
   const FADE_MS = 200, FLY_MS = 1000;
 
   const $ = (id) => document.getElementById(id);
@@ -72,10 +72,10 @@
   }
 
   // the coastal screening (stage M15a); the page works without it
-  const C = await fetch("coastal/coastal.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const C = await fetch("../coastal/coastal.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // the reference areas of the Story (US places, each checked at its source); without them the Summary has no comparison
-  const AREAS = await fetch("story/areas.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const COAST = "coastal/";
+  const AREAS = await fetch("../story/areas.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const COAST = "../coastal/";
 
   // ---------- the data, by name ----------
   const S = M.story, SAT = M.satellite, PV = S.provinces, CROP = S.cropland, R = S.rice_screen, RC = R.check, H = S.hotspots;
@@ -88,7 +88,10 @@
   const item = (id) => M.exposure.items.find((x) => x.id === id);
   const peopleAt = (rp) => S.people.by_period[String(rp)];
   const DEPTH = layer("depth-country").legend, WATER = layer("water-country").legend, POP = S.population.legend;
-  const recordUrl = (file) => `../${String(file).replace(/^site\//, "")}`;
+  // the crc-lab site's root, where the flood lab's test records and gallery are published; on the site of its own
+  // (tools/build-mozambique-site.py) this line is given crc-lab's full address
+  const LAB = "../../";
+  const recordUrl = (file) => `${LAB}${String(file).replace(/^site\//, "")}`;
   // an area said by comparison with a US place of about its size (story/areas.json, entries checked "S"), by the Story's
   // rule and in its words (story-text.js, sizeOf: the closest in size, a multiple preferred to a fraction, nothing under a
   // fifth); the ratio is computed from the two areas in km². Without areas.json, no comparison
@@ -228,9 +231,9 @@
     if (FWD || FWD_LOADING) return FWD_LOADING;
     FWD_LOADING = (async () => {
       try {
-        const C = await fetch("forward/data/country.json").then((r) => { if (!r.ok) throw new Error("forward/data/country.json"); return r.json(); });
+        const C = await fetch("../forward/data/country.json").then((r) => { if (!r.ok) throw new Error("forward/data/country.json"); return r.json(); });
         let LOSS = null;
-        try { LOSS = await fetch("forward/data/country_loss.json").then((r) => (r.ok ? r.json() : null)); } catch (e) { LOSS = null; }
+        try { LOSS = await fetch("../forward/data/country_loss.json").then((r) => (r.ok ? r.json() : null)); } catch (e) { LOSS = null; }
         const vars = new Map();
         for (const v of C.variables) {
           v.geom = v.cells.rings.map((r) => { const ring = []; for (let j = 0; j < r.length; j += 2) ring.push([r[j], r[j + 1]]); ring.push(ring[0]); return { type: "Polygon", coordinates: [ring] }; });
@@ -243,7 +246,7 @@
             cells: { ids: Y.ids, values: Y.values }, geom: Y.ids.map((id) => river.geom[at.get(id)]) });
         }
         const opt = (f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        const [CHOKWE, STORY, DSUM, DCELLS] = await Promise.all([opt("forward/data/loss.json"), opt("forward/data/story_future.json"), opt("forward/data/decades.json"), opt("forward/data/decades_cells.json")]);
+        const [CHOKWE, STORY, DSUM, DCELLS] = await Promise.all([opt("../forward/data/loss.json"), opt("../forward/data/story_future.json"), opt("../forward/data/decades.json"), opt("../forward/data/decades_cells.json")]);
         // the decade files are used only when they describe the river flood cells of country.json: same cells, order, climates and classes
         const rv = vars.get("crc:rflood"), same = (a, b) => a.length === b.length && a.every((x, j) => x === b[j]);
         const DEC = rv && DSUM && DCELLS && DCELLS.variable === rv.id && same(DCELLS.ids, rv.cells.ids) && same(DCELLS.periods.map((q) => q.start), rv.periods.map((q) => q.start)) && same(DCELLS.breaks, rv.breaks) && DCELLS.return_periods.includes(C.return_period)
@@ -706,7 +709,7 @@
         <ul class="bul"><li>${ext(M.how_computed, "How computed")}: the flood maps, record ${esc(M.record.id.toUpperCase())} of ${esc(day(created ? created.value : M.built_at))} (${ext(recordUrl(M.record.file), "record")})</li>
           <li>${ext(M.exposure.report, "People and cropland")}: record ${esc(M.exposure.record.id.toUpperCase())} (${ext(recordUrl(M.exposure.record.file), "record")})</li>
           <li>${ext(SAT.report, "The satellite check")}: record ${esc(SAT.record.id.toUpperCase())} (${ext(recordUrl(SAT.record.file), "record")})</li>
-          <li>${ext(M.generator, "The page generator")} · <a href="../flood/tests/">Test gallery</a> · <a href="story/">The story</a></li></ul>
+          <li>${ext(M.generator, "The page generator")} · <a href="../../flood/tests/">Test gallery</a> · <a href="../story/">The story</a></li></ul>
         <p class="credit" data-fig="credit">Design: <a href="https://sandy.tayts.com" target="_blank" rel="noopener">Sandy Tayts</a>.</p>`;
     },
   };
@@ -747,7 +750,7 @@
         Damage: ${esc(CK.damage.model)} (${esc(CK.damage.region)}, ${esc(CK.damage.asset_type)}); ${int(CK.simulation.trials)} simulated years for each climate, the same draws in each.</p>` : ""}
       <p class="muted">${esc(upper(Lz.run_by))}: ${Lz.pieces} runs. An average year's loss adds up over runs; a loss that comes once in ${rp} years does not, so it is given only where a province ran as one book.</p>` : ""}
       ${FWD.STORY ? `<h3>Limits</h3><ul class="bul" data-fig="future-limits">${FWD.STORY.limits.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
-      <p><a href="story/#future">The chapter “The future” in the story</a></p>`;
+      <p><a href="../story/#future">The chapter “The future” in the story</a></p>`;
   };
   function inspector() {
     for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));

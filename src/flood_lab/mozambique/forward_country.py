@@ -6,8 +6,8 @@ Reads the CRC Open variables of ``VARIABLES`` (river flood, the two rain variabl
 and coastal flood) over the country's bounding box
 (the ``country`` view of ``site/mozambique/data/layers.json``) through crc-sdk, into the cache
 ``data/cache/flood/mozambique/forward/country/`` (read again only when a file is missing), and
-writes ``site/mozambique/forward/data/country.json``, which the Explorer (``site/mozambique/``)
-loads when one of its "Future climate" datasets is switched on.
+writes ``site/mozambique/forward/data/country.json``, which the Explorer
+(``site/mozambique/explorer/``) loads when one of its "Future climate" datasets is switched on.
 
 Transformation statement. Nothing is fitted. Each curve is evaluated by crc-sdk at the centre of
 its own H3 cell at a return period of ``page_forward.RETURN_PERIOD`` years; the file keeps the
