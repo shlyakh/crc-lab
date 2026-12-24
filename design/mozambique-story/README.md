@@ -59,7 +59,8 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 - `site/mozambique/story/`: the interactive story. `index.html` the page, `story-text.html` the words (filled by
   `story-text.js` from the data files), `story.js` the cover, the map and the steps, `story.css` the story's own sizes and
   layout; the tokens of `design-system/tokens.json` it shares with the Explorer are in `site/mozambique/design.css`. `preview.png` is the picture a link to the story shows.
-- `site/mozambique/`: the Explorer, where the reader turns the layers on and off. `site/mozambique/report/`: the report
+- `site/mozambique/explorer/`: the Explorer, where the reader turns the layers on and off (there since 24 Dec 2026;
+  `site/mozambique/index.html` now forwards to the Outlook, or to the Explorer when the address carries a state). `site/mozambique/report/`: the report
   generated from the story (`tools/mozambique-report.mjs`), with the Classic map's figures.
 - `site/mozambique/data/` and `site/mozambique/coastal/`: the map images and figures, from
   `python -m flood_lab.page_mozambique` and the coastal stage. The images carry the colours of
@@ -86,7 +87,7 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 
 ## The Explorer (workbench)
 
-The Explorer (`site/mozambique/`) is the other Mozambique page: a workbench where the reader turns datasets on and off,
+The Explorer (`site/mozambique/explorer/`: `index.html`, `mozambique.js`, `mozambique.css`, since 24 Dec 2026) is the other Mozambique page: a workbench where the reader turns datasets on and off,
 reads figures and tables and copies them. Since 21 Dec 2026 it is drawn in this design, with the same tokens, so the two
 pages read as one family; it keeps its own layout and behaviour. A design change is made here first, then in both pages.
 

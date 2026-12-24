@@ -407,12 +407,12 @@ mozambique-checks url="http://127.0.0.1:8000/" out="/tmp/mozambique-checks":
     set -u
     root="{{url}}"; root="${root%/}/"
     fail=0
-    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/index.html site/mozambique/mozambique.js site/mozambique/outlook/index.html tools/mozambique-report.mjs || fail=1
-    node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/" || fail=1
+    node .claude/skills/scrolly-data-story/scripts/check-copy.mjs site/mozambique/story/index.html site/mozambique/story/story.js site/mozambique/story/story-text.html site/mozambique/story/story-text.js site/mozambique/explorer/index.html site/mozambique/explorer/mozambique.js site/mozambique/outlook/index.html tools/mozambique-report.mjs || fail=1
+    node tools/smoke-mozambique.mjs "{{out}}/smoke-map" "${root}mozambique/explorer/" || fail=1
     node tools/smoke-mozambique-story.mjs "{{out}}/smoke-story" "${root}mozambique/story/" || fail=1
     node tools/smoke-mozambique-outlook.mjs "{{out}}/smoke-outlook" "${root}mozambique/outlook/" || fail=1
     node tools/smoke-mozambique-report.mjs "{{out}}/smoke-report" "${root}" || fail=1
-    node tools/smoke-mozambique-future.mjs "{{out}}/smoke-future" "${root}mozambique/" || fail=1
+    node tools/smoke-mozambique-future.mjs "{{out}}/smoke-future" "${root}mozambique/explorer/" || fail=1
     if [ "$fail" -ne 0 ]; then echo "mozambique-checks: a check failed (see above)"; exit 1; fi
     echo "mozambique-checks: all passed; read the screenshots in {{out}}"
 

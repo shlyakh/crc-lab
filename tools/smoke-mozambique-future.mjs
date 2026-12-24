@@ -1,4 +1,4 @@
-// Smoke test of the Explorer's "Future climate" datasets (site/mozambique/, forward trial), headless Chrome over CDP.
+// Smoke test of the Explorer's "Future climate" datasets (site/mozambique/explorer/, forward trial), headless Chrome over CDP.
 //   node tools/smoke-mozambique-future.mjs <out dir> [explorer url]
 // Checks: the datasets are in the catalogue and load only when switched on; cells are drawn; the period slider and the
 // colouring change the map; the Here tab names the CRC Open cell under a point with every period; the loss layer and
@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
-const [out = "/tmp/smoke-mozambique-future", url = "http://127.0.0.1:8000/mozambique/"] = process.argv.slice(2);
+const [out = "/tmp/smoke-mozambique-future", url = "http://127.0.0.1:8000/mozambique/explorer/"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true }); rmSync(`${out}/chrome`, { recursive: true, force: true });
 const port = Number(process.env.CDP_PORT) || 9467;
 const chrome = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--use-angle=swiftshader",
@@ -184,8 +184,8 @@ if (await ev("!!__mozambique.forward().LOSS")) {
 
 check("the address keeps the period", /fy=\d{4}/.test(await ev("location.hash")), await ev("location.hash.slice(0, 120)"));
 // the old address of the trial's page forwards here
-await send("Page.navigate", { url: new URL("forward/", url).href }); await sleep(4000);
-check("the old address mozambique/forward/ forwards to the Risk Explorer, on the Future tab", (await ev("location.pathname.endsWith('/mozambique/')")) && /tab=future/.test(await ev("location.hash")), await ev("location.href"));
+await send("Page.navigate", { url: new URL("../forward/", url).href }); await sleep(4000);
+check("the old address mozambique/forward/ forwards to the Risk Explorer, on the Future tab", (await ev("location.pathname.endsWith('/mozambique/explorer/')")) && /tab=future/.test(await ev("location.hash")), await ev("location.href"));
 if (evErrors.length) check("no expression threw after the last check", true);
 check("no page errors, console errors or failed requests", errors.length === 0, errors.join(" | "));
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

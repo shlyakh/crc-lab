@@ -514,9 +514,9 @@ def build(tokens_path: Path | None = None) -> tuple[dict[str, Any], dict[str, by
         "loss": loss_block(loss, country_loss),
         "sea": sea_block(country, coastal),
         "limits": list(LIMITS),
-        "explorer": "../#rp=100&on=water,provlines,fc-rflood&fy=2100",
+        "explorer": "../explorer/#rp=100&on=water,provlines,fc-rflood&fy=2100",
         "explorer_chokwe": (
-            "../#rp=100&on=water,provlines,chokwe90,fc-rflood&tab=here&fy=2100&map=8.20/-24.6000/33.0000"
+            "../explorer/#rp=100&on=water,provlines,chokwe90,fc-rflood&tab=here&fy=2100&map=8.20/-24.6000/33.0000"
         ),
     }
     return data, png
