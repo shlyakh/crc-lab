@@ -159,13 +159,14 @@
   const FKEYS = { "fc-rflood": "crc:rflood", "fc-rx1day": "crc:rx1day", "fc-rx5day": "crc:rx5day", "fc-cflood": "crc:cflood", "fc-loss": "loss" };
   const F_NAMES = { "fc-rflood": "River flood depth, future climate (H3 cells)", "fc-rx1day": "Wettest day, future climate (H3 cells)",
     "fc-rx5day": "Wettest 5 days, future climate (H3 cells)", "fc-cflood": "Coastal flood depth, future climate (H3 cells)", "fc-loss": "Average yearly loss, placeholder book (H3 cells)" };
-  const F_LEVEL = ["--c0", "--c1", "--c2", "--c3", "--c4"], F_UP = ["--c1", "--c3", "--c4"], F_DOWN = ["--people-1", "--people-2", "--people-3"];
-  // how often today's level returns: more often is warmer and darker; "as today or rarer" is the pale blue
-  const F_SHIFT = ["--people-3", "--people-2", "--people-1", "--people-0", "--c0"];
+  const F_LEVEL = ["--c0", "--c1", "--c2", "--c3", "--c4"], F_UP = ["--chg-more-1", "--chg-more-2", "--chg-more-3"], F_DOWN = ["--chg-less-1", "--chg-less-2", "--chg-less-3"];
+  // change between two climates (design.css, --chg-*): more of the variable is redder, less of it teal, whatever it is.
+  // How often today's level returns: more often is redder; "as today or rarer" is the pale teal
+  const F_SHIFT = ["--chg-more-3", "--chg-more-2", "--chg-more-1", "--chg-same", "--chg-less-1"];
   // River flood by return period and decade: forward/data/decades_cells.json holds, for the same cells in the same
   // order, the depth class for each of its return periods and climates, and decades.json the areas. With them the river
   // flood dataset follows the toolbar's return period; without them it stays at the trial's one return period.
-  const F_JOIN = (window.MozStoryText && MozStoryText.DECADE_JOIN_TOKENS) || ["--people-0", "--people-1", "--people-2", "--people-3"];
+  const F_JOIN = (window.MozStoryText && MozStoryText.DECADE_JOIN_TOKENS) || ["--chg-more-1", "--chg-more-2", "--chg-more-3", "--chg-more-4"];
   const fJoinToken = (k) => F_JOIN[Math.min(F_JOIN.length - 1, Math.floor((k - 1) / 2))];
   const fDec = (v) => (v.id === "crc:rflood" && FWD.DEC ? FWD.DEC : null);
   const fRp = (v) => (fDec(v) && FWD.DEC.return_periods.includes(state.rp) ? state.rp : FWD.C.return_period);
@@ -211,7 +212,7 @@
     if (fmodeOf(v) === "change") {
       const first = v.cells.values[i][0]; if (first == null) return css("--nodata");
       const d = now - first, a = Math.abs(d), b = v.change_breaks;
-      return a < b[0] ? css("--rule") : css((d > 0 ? F_UP : F_DOWN)[a >= b[2] ? 2 : a >= b[1] ? 1 : 0]);
+      return a < b[0] ? css("--chg-same") : css((d > 0 ? F_UP : F_DOWN)[a >= b[2] ? 2 : a >= b[1] ? 1 : 0]);
     }
     if (now <= 0) return ""; // a cell with zero depth is not drawn
     let c = 0; while (c < v.breaks.length && now >= v.breaks[c]) c++;
@@ -277,7 +278,7 @@
     if (mode === "change") {
       const b = v.change_breaks, cu = v.unit === "%" ? " points" : u;
       [2, 1, 0].forEach((k) => rows.push([sw(F_UP[k]), k === 2 ? `${n(b[2])}${cu} or more ${v.more}` : `${n(b[k])} to ${n(b[k + 1])}${cu} ${v.more}`]));
-      rows.push([sw("--rule"), `within ${n(b[0])}${cu}`]);
+      rows.push([sw("--chg-same"), `within ${n(b[0])}${cu}`]);
       [0, 1, 2].forEach((k) => rows.push([sw(F_DOWN[k]), k === 2 ? `${n(b[2])}${cu} or more ${v.less}` : `${n(b[k])} to ${n(b[k + 1])}${cu} ${v.less}`]));
     } else {
       const b = v.breaks;

@@ -347,7 +347,7 @@
   }
 
   // the chapter "By decade": the two keys and the table behind its chart, from decades.json
-  const DECADE_JOIN_TOKENS = ["--people-0", "--people-1", "--people-2", "--people-3"];
+  const DECADE_JOIN_TOKENS = ["--chg-more-1", "--chg-more-2", "--chg-more-3", "--chg-more-4"];
   function fillDecades(root, F, D, { key }) {
     const $ = (id) => root.querySelector(`#${id}`), K = F.chokwe.classes, n = D.periods.length - 1;
     key("decades1-key", [[K.map((c) => sw(c.token)).join(""), `River flood depth: ${esc(K[0].label)} to ${esc(K[K.length - 1].label)}`]]);

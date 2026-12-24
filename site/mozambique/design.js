@@ -29,10 +29,11 @@
   themeLinks();
 
   // ---------- the images, in the design's colours ----------
-  // river depth and extent, people, cropland, the sea's depth, what the satellite saw, and permanent water (grey in the
+  // river depth and extent, people, cropland, the sea's depth, change between two climates, what the satellite saw, and permanent water (grey in the
   // files, --mute) in the colour of the sea. PALE: the coarse cells round a detailed box, in clean pale blues that recede
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const PAINTED_TOKENS = [...[0, 1, 2, 3, 4].flatMap((i) => [`--people-${i}`, `--c${i}`]), ...[0, 1, 2, 3].map((i) => `--crop-${i}`), ...[1, 2, 3, 4, 5].map((i) => `--sea-${i}`), "--obs"];
+  const PAINTED_TOKENS = [...[0, 1, 2, 3, 4].flatMap((i) => [`--people-${i}`, `--c${i}`]), ...[0, 1, 2, 3].map((i) => `--crop-${i}`), ...[1, 2, 3, 4, 5].map((i) => `--sea-${i}`),
+    ...[1, 2, 3].map((i) => `--chg-less-${i}`), "--chg-same", ...[1, 2, 3, 4].map((i) => `--chg-more-${i}`), "--obs"];
   const picture = async (url) => { const img = new Image(); img.src = url; await img.decode(); return img; };
   function painter() {
     const PAINT = new Map([...PAINTED_TOKENS.map((t) => [t, t]), ["--mute", "--sea"]].map(([from, to]) => [rgb(rootCss(from)).join(), rgb(css(to))]));

@@ -25,6 +25,8 @@ body { --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; --font-t
   --sea-1: #cdb6ea; --sea-2: #a783d9; --sea-3: #8257c2; --sea-4: #5d33a0; --sea-5: #3a1470;
   --people-0: #e8774f; --people-1: #d14f33; --people-2: #b02a1c; --people-3: #82110e; --people-4: #530000;
   --crop-0: #7aa53c; --crop-1: #588429; --crop-2: #3a651f; --crop-3: #1f4512; --crop-mark: #3a651f;
+  /* change between two climates: less of the variable is teal, little change sand, more of it orange to dark red */
+  --chg-less-3: #0e6450; --chg-less-2: #2f9a80; --chg-less-1: #84c7ae; --chg-same: #dcc893; --chg-more-1: #f0a058; --chg-more-2: #de622f; --chg-more-3: #b3261b; --chg-more-4: #6e0c10;
   --obs: #a3155f; --coverage-edge: #3b6484;
   /* words on the deep bars */
   --on-deep: #ffffff; --on-deep-2: #bcdcf0; --line-deep: #3a7aa8; --hover-deep: #155f92; }
@@ -48,6 +50,9 @@ body.crazy {
   --sea-1: #a86b00; --sea-2: #d98e00; --sea-3: #ffb000; --sea-4: #ffd24d; --sea-5: #fff0b3;
   --people-0: #ff8a3d; --people-1: #ff4f6d; --people-2: #ff2fa8; --people-3: #ff1fe0; --people-4: #ffd1ff;
   --crop-0: #2bff88; --crop-1: #9dff2b; --crop-2: #e9ff1f; --crop-3: #fff9b0; --crop-mark: #2bff88;
+  /* change between two climates: more of the variable is redder, from pale orange to crimson (by hue, not by
+     brightness: the one ramp where more is not brighter); less of it is teal, brighter the larger the fall */
+  --chg-less-3: #5cffdd; --chg-less-2: #1fc7a4; --chg-less-1: #14806c; --chg-same: #968b66; --chg-more-1: #ffd08a; --chg-more-2: #ff8f3a; --chg-more-3: #f23a1f; --chg-more-4: #a8002c;
   --obs: #ff2fd0; --coverage-edge: #7fb2ff;
   --on-deep: #ffffff; --on-deep-2: #b4c2de; --line-deep: #3d4b69; --hover-deep: #313f5d;
   /* headings in a quiet geometric sans of the Futura family: Jost (OFL), Futura where it is installed; the words in Inter */

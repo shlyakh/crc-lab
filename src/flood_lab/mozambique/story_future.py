@@ -49,24 +49,26 @@ GRID_DEG = 0.02
 SMOOTH_DEG = 0.1
 DRAWING_TOLERANCE = 0.002
 
-# change in mm, lower edge of each class but the first; a two-sided scale about 0, the first period
+# change in mm, lower edge of each class but the first; a two-sided scale about 0, the first period.
+# The colours are the change scale of tokens.css: less rain teal, more rain redder
 RAIN_EDGES = (-10.0, 0.0, 10.0, 30.0, 60.0)
 RAIN_CLASSES = (
-    ("--people-2", "over 10 mm less"),
-    ("--people-0", "up to 10 mm less"),
-    ("--c0", "up to 10 mm more"),
-    ("--c1", "10 to 30 mm more"),
-    ("--c2", "30 to 60 mm more"),
-    ("--c3", "over 60 mm more"),
+    ("--chg-less-2", "over 10 mm less"),
+    ("--chg-less-1", "up to 10 mm less"),
+    ("--chg-same", "up to 10 mm more"),
+    ("--chg-more-1", "10 to 30 mm more"),
+    ("--chg-more-2", "30 to 60 mm more"),
+    ("--chg-more-3", "over 60 mm more"),
 )
 # the return period, in years, at which today's once-in-100-years level comes back: lower edges
-# from forward_country.SHIFT_BREAKS; below 100 the level comes more often (warm), else pale blue
-SHIFT_TOKENS = ("--people-3", "--people-2", "--people-1", "--people-0", "--c0")
+# from forward_country.SHIFT_BREAKS; below 100 the level comes more often (redder the more often),
+# else the pale teal of "less"
+SHIFT_TOKENS = ("--chg-more-3", "--chg-more-2", "--chg-more-1", "--chg-same", "--chg-less-1")
 # river flood depth in m, as on the trial's page (page_forward): edges 1, 2, 4, 6
 DEPTH_TOKENS = ("--c0", "--c1", "--c2", "--c3", "--c4")
 # change of a province's average-year loss, points of insured value; this study's choice [P]
 LOSS_EDGES = (3.0, 5.0, 8.0)
-LOSS_TOKENS = ("--people-0", "--people-1", "--people-2", "--people-3")
+LOSS_TOKENS = ("--chg-same", "--chg-more-1", "--chg-more-2", "--chg-more-3")
 
 LIMITS = (
     "One pathway only: SSP5-8.5, the highest of the standard emission pathways. The source has "
