@@ -674,7 +674,7 @@
     screen: () => ["Rice screen", `once in ${CROP.period} years`],
     "screen-chokwe": () => ["Rice screen", at()],
     "screen-observed": () => ["Rice screen and observed water", at()],
-    satellite: () => ["Map and satellite", `map once in ${SAT.period} years`, `satellite ${day(SAT.acquired)}`],
+    satellite: () => ["Model map against satellite image", `model: a flood once in ${SAT.period} years`, `satellite: ${day(SAT.acquired)}`],
     sea: () => ["Sea flood depth", `once in ${K.rp} years`],
     "sea-river": () => ["Sea and river floods", `once in ${K.sr.rp} years`, at()],
     "sea-beira": () => [`Sea flood depth, ${K.beira.a_title.split(",")[0]}`, `once in ${K.beira.rp} years`, at()],
@@ -692,7 +692,7 @@
   const sw = (token, cls = "") => `<span class="sw ${cls}" style="--sw:var(${esc(token)})"></span>`;
   const row = (swatch, label) => `<li>${swatch}<span>${label}</span></li>`;
   const ramp = (tokens, from, to, name = "") => `<li class="ramp">${name ? `<span>${esc(name)}</span>` : ""}<span class="swatches">${tokens.map((t) => sw(t)).join("")}</span><span class="ends"><span>${from}</span><span>${to}</span></span></li>`;
-  const SAT_SHORT = { hit: "Map flooded, satellite flooded", miss: "Map dry, satellite flooded", false_alarm: "Map flooded, satellite dry" };
+  const SAT_SHORT = { hit: "Flooded on both", miss: "Seen flooded, dry on the model map", false_alarm: "Flooded on the model map, seen dry" };
   const rampOf = (classes, name) => ramp(classes.map((c) => c.token), esc(classes[0].label), esc(classes[classes.length - 1].label), name);
   const FLOOD = () => row(sw("--c0", "faint"), "Land the flood reaches");
   const RIVERS = () => row(sw("--c2", "river"), "River flood");
