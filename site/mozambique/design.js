@@ -3,7 +3,7 @@
 // the design at once and leaves one global, MozDesign. No number of the study is in it.
 //
 //   MozDesign.theme              "classic" or "crazy": ?theme=classic|crazy picks one and is remembered (localStorage
-//                                "moz-theme", shared by both pages); without either, Classic map. Sets body.crazy and
+//                                "moz-theme", shared by both pages); without either, Crazy map. Sets body.crazy and
 //                                body[data-theme]. The map reads its colours once, so the switch loads the page again.
 //   MozDesign.themeLinks()       points the switch in the header (.themes .theme) at ?theme=<which> plus the address's
 //                                #part, so the view is kept; call it again whenever the page rewrites its #part
@@ -19,10 +19,10 @@
   const rootCss = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   // ---------- two design systems: ?theme= picks one, the choice is remembered ----------
-  const THEMES = ["classic", "crazy"];
+  const THEMES = ["classic", "crazy"], DEFAULT = "crazy"; // the Crazy map unless the reader chose the other (owner, 24 Dec 2026)
   const asked = new URLSearchParams(location.search).get("theme");
   let THEME = THEMES.includes(asked) ? asked : null;
-  try { if (THEME) localStorage.setItem("moz-theme", THEME); else THEME = THEMES.includes(localStorage.getItem("moz-theme")) ? localStorage.getItem("moz-theme") : "classic"; } catch { THEME ||= "classic"; }
+  try { if (THEME) localStorage.setItem("moz-theme", THEME); else THEME = THEMES.includes(localStorage.getItem("moz-theme")) ? localStorage.getItem("moz-theme") : DEFAULT; } catch { THEME ||= DEFAULT; }
   document.body.classList.toggle("crazy", THEME === "crazy");
   document.body.dataset.theme = THEME;
   const themeLinks = () => { for (const a of document.querySelectorAll(".themes .theme")) { a.setAttribute("aria-current", String(a.dataset.theme === THEME)); a.href = `?theme=${a.dataset.theme}${location.hash}`; } };

@@ -28,7 +28,8 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
 
 ## What is where
 
-- Two design systems, picked by the switch in the page's header ("Classic map", "Crazy map"; `?theme=classic` or `?theme=crazy`):
+- Two design systems, picked by the switch in the page's header ("Classic map", "Crazy map"; `?theme=classic` or `?theme=crazy`).
+  A reader who has chosen neither gets the Crazy map (owner, 24 Dec 2026; it was the Classic map); the choice is remembered:
   - `design-system-crazy/`: Crazy map, black with electric blue, loud data colours, larger headings. Its `tokens.json`
     lists only what differs from Classic map; everything else is Classic map's.
 - `design-system/`: Classic map, the design system and brand book. Every design change is made here first, then in the page.

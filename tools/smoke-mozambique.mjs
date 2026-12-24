@@ -74,6 +74,11 @@ const tapSmall = (sel) => ev(`JSON.stringify([...document.querySelectorAll(${JSO
 const noSideways = () => ev("document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0 && document.body.scrollWidth <= innerWidth");
 
 await size(1440, 900); await open();
+// a fresh browser gets the Crazy map (owner, 24 Dec 2026); the checks below are of the Classic map, chosen by its
+// address and then remembered, as a reader's choice is
+const FRESH_THEME = await ev("document.body.dataset.theme") + (await ev("document.body.classList.contains('crazy')") ? "" : " without body.crazy")
+  + "/" + await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme");
+await open(`${URL}?theme=classic`);
 check("page loaded", (await ev("document.body.dataset.ready")) === "1", await ev("document.body.dataset.error"));
 check("the shared header marks Mozambique Floods and this page", (await ev("document.querySelector('.proj[aria-current]').textContent")) === "Mozambique Floods"
   && (await ev("new URL(document.querySelector('.pages a[aria-current]').href).pathname.endsWith('/mozambique/')")));
@@ -98,8 +103,9 @@ if (cropItem) check("Summary: cropland on flooded land equals meta.json", (await
     && (await ev(`document.querySelector('[data-fig=compare] a').href`)) === ref.url, [await fig("compare"), said]);
   check("... and no Netherlands anywhere on the page", !(await ev("/Netherlands/.test(document.body.innerText)")));
 }
-// the design: Classic map on a fresh browser, the switch in the header, the faces
-check("the design: Classic map by default, marked in the switch in the header", (await ev("document.body.dataset.theme")) === "classic" && !(await ev("document.body.classList.contains('crazy')"))
+// the design: Crazy map on a fresh browser, Classic map once chosen, the switch in the header, the faces
+check("the design: Crazy map by default on a fresh browser, marked in the switch in the header", FRESH_THEME === "crazy/crazy", FRESH_THEME);
+check("the design: Classic map once chosen, marked in the switch in the header", (await ev("document.body.dataset.theme")) === "classic" && !(await ev("document.body.classList.contains('crazy')"))
   && (await ev("document.querySelector('.site-header .themes .theme[aria-current=true]').dataset.theme")) === "classic");
 const face = (sel) => ev(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).fontFamily`);
 check("faces: Archivo for headings, Source Sans 3 for the interface", /Archivo/.test(await face("#insp-body h2")) && /Archivo/.test(await face(".cat-head h2")) && /Source Sans 3/.test(await face("body")) && /Source Sans 3/.test(await face("#tabs button")),

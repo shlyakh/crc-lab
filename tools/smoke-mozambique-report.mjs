@@ -25,7 +25,7 @@ const shot = async (name) => { const s = await B.send("Page.captureScreenshot", 
 
 // 1. the live story's chapters and headlines
 await size(1440, 900);
-const sReady = await B.open(`${ROOT}mozambique/story/`, "document.body.dataset.ready || document.body.dataset.error || ''");
+const sReady = await B.open(`${ROOT}mozambique/story/?theme=classic`, "document.body.dataset.ready || document.body.dataset.error || ''");
 check("the live story loaded", sReady === "1", sReady);
 const LIVE = sReady === "1" ? await B.ev("window.__mozambiqueStory.chapters.slice(1).map((c) => ({ id: c.dataset.chapter, title: c.dataset.title, heads: [...c.querySelectorAll(':scope > .item > h2')].map((h) => h.textContent) }))") : [];
 B.messages.length = 0;
