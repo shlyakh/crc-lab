@@ -89,14 +89,16 @@
 </main>
 
 
-<!-- the deck: what the Outlook shows, in order. Words of its own are few: the cover, one headline and one link -->
+<!-- the deck: what the Outlook shows, in order. Words of its own are few: the cover and one link. The recent floods
+     are one paragraph of the cover, over the map of the land a river flood reaches (owner, 24 Dec 2026) -->
 <template id="deck" data-text="../story/">
-<section class="chapter" data-chapter="start" data-title="Start" data-cover="future-rain future-rain-shift future-loss depth">
-  <article class="item cover" id="cover" data-place="country" data-layer="future-rain" data-rp="default">
+<section class="chapter" data-chapter="start" data-title="Start" data-cover="project-extent future-rain future-rain-shift future-loss">
+  <article class="item cover" id="cover" data-place="country" data-layer="project-extent" data-rp="default">
     <p class="eyebrow">Outlook · Mozambique floods</p>
     <h1 id="hero-title">Future climate of Mozambique</h1>
     <p class="by">Built with Climate Risk Commons</p>
-    <p class="lede">The floods of 2000, 2013 and 2026, and how one projection of a hotter climate changes the rain, the rivers and the sea.</p>
+    <p class="lede">How one projection of a hotter climate changes the rain, the rivers and the sea.</p>
+    <p class="floods" data-take="#beat-0b .more > h3 + p"></p>
     <div class="hero-figure" data-if="future">
       <span class="big"><span data-v="future.rain.change"></span> mm</span>
       <span class="what">more rain on the wettest day that comes once in <span data-v="future.rp"></span> years, in <span data-v="future.rain.last"></span> against <span data-v="future.rain.first"></span>: one projection, at the median</span>
@@ -104,15 +106,6 @@
     <p class="try"><b>How to read it:</b> the slides move on by themselves. Pause, or the space bar, stops them; Back and Next step through them. See more opens the rest of a slide.</p>
     <p class="fine" id="disclaimer"></p>
   </article>
-</section>
-
-<section class="chapter" data-chapter="floods" data-title="Recent floods">
-  <article class="item" id="outlook-floods" data-place="country" data-layer="project-extent" data-rp="default">
-    <h2>The floods of 2000, 2013 and 2026</h2>
-    <p data-take="#beat-0b .more > h3 + p"></p>
-  </article>
-  <article data-take="beat-5-chokwe"></article>
-  <article data-take="beat-7"></article>
 </section>
 
 <section class="chapter" data-chapter="future" data-title="The future">

@@ -414,6 +414,10 @@ def forward_faults(root: Path = paths.ROOT) -> list[str]:
     from flood_lab.mozambique import forward_country
 
     found += forward_country.decades_faults(site / "data")
+    # the stories' smooth maps are drawn from those cells: the images are current
+    from flood_lab.mozambique import story_surfaces
+
+    found += story_surfaces.faults(root)
     return found
 
 

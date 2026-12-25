@@ -166,11 +166,12 @@
     const story = new URL(base, location.href), data = new URL("../data/", story);
     const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u.pathname.split("/").pop()); return u.pathname.endsWith(".html") ? r.text() : r.json(); });
     const textUrl = new URL("story-text.html", story);
-    const [L, M, ledger, html, areas, C, F, D0] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
+    const [L, M, ledger, html, areas, C, F, D0, Z] = await Promise.all([get(new URL("layers.json", data)), get(new URL("meta.json", data)), get(new URL("sources.json", story)), get(textUrl),
       get(new URL("areas.json", story)).catch(() => null), // without the reference areas the story only loses its comparisons
       get(new URL("../coastal/coastal.json", story)).catch(() => null), // without the coastal screening the story loses its chapter "The coast"
       get(new URL("../forward/data/story_future.json", story)).catch(() => null), // without the forward trial's file, its chapter "The future"
-      get(new URL("../forward/data/decades.json", story)).catch(() => null)]); // and without this one, its chapter "By decade"
+      get(new URL("../forward/data/decades.json", story)).catch(() => null), // and without this one, its chapter "By decade"
+      get(new URL("../forward/data/surfaces/surfaces.json", story)).catch(() => null)]); // the smooth maps of the forward trial's flood depths (flood_lab.mozambique.story_surfaces); "By decade" needs them
     const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, "text/html");
     if (!C) for (const s of doc.querySelectorAll('section.chapter[data-chapter="coast"]')) s.remove();
     if (!F) for (const s of doc.querySelectorAll('section.chapter[data-chapter="future"]')) s.remove();
@@ -179,11 +180,12 @@
     const V = values(M, L);
     V.coast = C ? coastValues(C, L, M) : null;
     V.future = F ? futureValues(F) : null;
-    V.decades = F && D0 ? decadesValues(D0, F) : null;
+    if (V.future) V.future.drawing = Z ? Z.how : "";
+    V.decades = F && D0 && Z ? decadesValues(D0, F) : null;
     const D = V.decades ? D0 : null;
     if (!D) for (const s of doc.querySelectorAll('section.chapter[data-chapter="decades"]')) s.remove();
     return {
-      L, M, V, C, F, D, ledger, areas, data: data.href, util, coast: V.coast, future: V.future, decades: V.decades,
+      L, M, V, C, F, D, Z, ledger, areas, data: data.href, util, coast: V.coast, future: V.future, decades: V.decades,
       chapters: () => [...doc.querySelectorAll("section.chapter")].map((s) => document.importNode(s, true)),
       fill: (root) => fill(root, { L, M, V, C, F, D, ledger, areas }),
     };
