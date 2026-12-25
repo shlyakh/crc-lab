@@ -108,6 +108,13 @@ When a page shows the impact of future projections, it shows it on the map.
   rivers, so a surface would paint land between them that the source says nothing about. It is drawn on the source's
   H3 cells at country scale too, with cells that have no value left empty. Rain and loss, which have a value
   everywhere, are surfaces at country scale.
+- **In a story, flood cells are drawn with their edges rounded (owner, 24 Dec 2026).** The Outlook and the Full Story
+  of Mozambique Floods show river and coastal flood as a smooth drawing of the cells that have a value, not as
+  hexagons: each cell's depth class, its edges rounded, cut to the country
+  (`flood_lab.mozambique.story_surfaces`). The reason for the exception above still holds, so the drawing follows the
+  cells and paints no land between rivers; it is a little wider than the cells; the page says so, and the data
+  file records by how much. Every figure still comes from the cell values. The Risk Explorer, the engineering display,
+  keeps the cells.
 - **Hexagonal (H3) cells are for detail.** They show the values a source is stored on when the reader has zoomed to a
   place, especially for flood. They are not the country view. A page may change from the surface to the cells as the
   reader zooms in. Every figure still comes from the cell values; the surface is a drawing of them, and the page says
@@ -128,8 +135,9 @@ marked on the legend. The pictures are not in the repository.
 
 Applies to new and updated pages of every project. State on 22 Dec 2026 for Mozambique Floods: the forward trial's
 page now only forwards to the Risk Explorer. The Risk Explorer's group "Future climate (trial)" still draws H3 cells
-for the whole country for rain and loss; those change to surfaces at its next update. Its river flood, and the Story's
-chapter "By decade", stay on cells under the exception above.
+for the whole country for rain and loss; those change to surfaces at its next update. Its river flood stays on cells
+under the exception above. Since 24 Dec 2026 the stories' river and coastal flood maps (the south, Beira, and the
+chapter "By decade") are rounded drawings of the cells.
 
 ## 6. Checks before a design change is done
 

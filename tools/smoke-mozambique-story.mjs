@@ -155,7 +155,7 @@ const WANT = { project: ["ring-chokwe", "ring-chokwe-label"], "project-extent": 
   provinces: ["provinces-fill"], crop: ["extent", "crop-cells"], screen: ["extent", "rice-screen-country"], "screen-chokwe": ["rice-screen-chokwe", "chokwe-box"],
   "screen-observed": ["rice-screen-chokwe", "observed-2026", "coverage-2026"], satellite: ["satellite", "water-chokwe", "chokwe-box"],
   sea: ["sea-country", "sea-country-dots"], "sea-river": ["extent-river", "sea-country", "sea-country-dots"], "sea-beira": ["sea-beira-aqueduct", "beira-box"], "sea-beira-deltares": ["sea-beira-deltares90", "beira-box"],
-  "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea-cells"], "future-flood-last": ["future-cells-last"], "future-loss": ["future-loss-fill"],
+  "future-rain": ["future-rain"], "future-rain-shift": ["future-rain-shift"], "future-sea": ["future-sea"], "future-flood-last": ["future-flood", "ring-chokwe", "ring-chokwe-label"], "future-loss": ["future-loss-fill"],
   "decade-depth": ["decade-depth"], "decade-joins": ["decade-joins"] };
 const SHOTS = { "beat-0": "project", "beat-0b": "hazard", "beat-2": "people", "beat-3": "flood", "beat-4": "exposed", "beat-4b": "provinces", "beat-5-short": "places", "beat-5": "place1",
   "beat-5-chokwe": "chokwe", "beat-6": "fields", "beat-6-screen": "screen", "beat-6-observed": "fields-observed", "beat-7": "check", "beat-8": "limits", "beat-9": "built",
@@ -443,14 +443,33 @@ await open(`${URL}#future`);
   const st = () => J("({ rp: __mozambiqueStory.state.frp, k: __mozambiqueStory.state.fk, vis: __mozambiqueStory.state.visible, title: document.querySelector('#legend .sub').textContent })");
   const h1 = await text("decades-1");
   check("By decade: the first step opens on the first climate, with the areas of decades.json in its heading", (await chapter()) === "decades" && h1.includes(int(r100.km2_deep[0])) && h1.includes(int(r100.km2_deep[n])) && (await st()).k === 0 && (await st()).rp === 100, h1.slice(0, 160));
-  check("By decade: the map draws the source's cells, coloured by depth class", String((await st()).vis) === "decade-depth" && (await ev("__mozambiqueStory.map().queryRenderedFeatures({ layers: ['decade-depth'] }).length")) > 1000);
+  // the maps are drawings of the source's cells (forward/data/surfaces/, flood_lab.mozambique.story_surfaces): one image
+  // for each return period and climate, and one of where the deep water spreads for each return period
+  const ZS = JSON.parse(readFileSync(here("site/mozambique/forward/data/surfaces/surfaces.json"))).rflood;
+  const shown = (id) => ev(`String(__mozambiqueStory.shownFile('${id}') || '')`);
+  const colourOf = (tokens) => J(`${JSON.stringify(tokens)}.map((t) => { const i = document.createElement('i'); i.style.color = 'var(' + t + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; })`);
+  const depthColours = await colourOf(ZS.classes.map((c) => c.token)), drawn1 = await story("drawnColours()");
+  check("By decade: the map is the smooth drawing for that return period and climate, in the depth colours, with no cell layer", String((await st()).vis) === "decade-depth"
+    && (await shown("decade-depth")).endsWith(`surfaces/${ZS.image.files["100"][0]}`) && drawn1.length > 1 && drawn1.every((c) => depthColours.includes(c))
+    && (await ev("__mozambiqueStory.map().getLayer('decade-depth').type")) === "raster" && !(await ev("!!__mozambiqueStory.map().getSource('decade-cells')")), { shown: await shown("decade-depth"), drawn1 });
   await ev("void document.querySelector('#decades-1 [data-frp=\"20\"]').click()"); await sleep(400);
   await ev("(() => { const i = document.querySelector('#decades-1 .fpick input'); i.value = '3'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()"); await sleep(600);
   const s2 = await st(), read = await ev("document.querySelector('#decades-1 [data-fread]').textContent");
+  check("By decade: the picked return period and climate change the image shown", (await shown("decade-depth")).endsWith(`surfaces/${ZS.image.files["20"][3]}`), await shown("decade-depth"));
   check("By decade: a return period and a climate picked in the step set the map, its key and the figure read out", s2.rp === 20 && s2.k === 3 && s2.title.includes("once in 20 years") && s2.title.includes(D.periods[3].label) && read.includes(int(r20.km2_deep[3])) && read.includes(int(r20.km2_deep[0])), { s2, read });
   await ev("void document.getElementById('next').click()"); await settle();
   const s3 = await st(), read3 = await ev("document.querySelector('#decades-2 [data-fread]').textContent");
   check("By decade: the second step keeps the return period, opens on the last climate and counts the cells that joined", s3.rp === 20 && s3.k === n && String(s3.vis) === "decade-joins" && read3.includes(int(r20.joined_by_period[n])) && read3.includes(int(r20.cells_deep[0])), { s3, read3 });
+  { // where the deep water spreads: blue in the first climate, the change colours for what joins, up to the climate picked
+    const first = (await colourOf(["--c1"]))[0], later = await colourOf(["--chg-more-1", "--chg-more-2", "--chg-more-3", "--chg-more-4"]);
+    const atLast = await story("drawnColours()");
+    await ev("void __mozambiqueStory.decades.set(20, 0)"); await sleep(900);
+    const atFirst = await story("drawnColours()");
+    await ev(`void __mozambiqueStory.decades.set(20, ${n})`); await sleep(900);
+    check("By decade: the spread is the image of that return period: blue and every later colour in the last climate, blue alone in the first",
+      (await shown("decade-joins")).endsWith(`surfaces/${ZS.joins.files["20"]}`) && atLast.includes(first) && later.every((c) => atLast.includes(c)) && atLast.every((c) => c === first || later.includes(c))
+      && JSON.stringify(atFirst) === JSON.stringify([first]), { atLast, atFirst });
+  }
   check("By decade: its heading names the return period that is as large in the last climate", r100.same_size_in_the_last == null || (await text("decades-2")).includes(`once in ${r100.same_size_in_the_last} years`.replace("once", "Once")) || (await ev("document.querySelector('#decades-2 h2').textContent.toLowerCase()")).includes(`once in ${r100.same_size_in_the_last} years`));
   await ev("void __mozambiqueStory.open(__mozambiqueStory.state.item, true)"); await sleep(500);
   const chart = await J("(() => { const c = document.getElementById('decades-chart'); return { lines: c.querySelectorAll('polyline').length, on: c.querySelectorAll('polyline.on').length, dots: c.querySelectorAll('circle').length, end: c.querySelector('.end.on').textContent, rows: document.querySelectorAll('#decades-table tbody tr').length }; })()");

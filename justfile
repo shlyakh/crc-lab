@@ -35,6 +35,7 @@ regen:
     uv run --extra flood python -m flood_lab.page_analyse
     uv run --extra flood python -m flood_lab.page_mozambique
     uv run --extra flood python -m flood_lab.mozambique.story_future
+    uv run --extra flood python -m flood_lab.mozambique.story_surfaces
     uv run python -m crc_lab.page_solar
     uv run python -m data_source_check.build
     uv run python -m data_source_check.validation_tier --report-only
@@ -390,6 +391,10 @@ flood-mozambique-forward-country-loss *args:
 # The story's chapter "The future": its data file and rain map, from the forward trial's committed files (--check compares)
 flood-mozambique-story-future *args:
     uv run --extra flood python -m flood_lab.mozambique.story_future {{args}}
+
+# The stories' smooth maps of the forward trial's flood depths, drawn from the committed cell files (--check compares)
+flood-mozambique-story-surfaces *args:
+    uv run --extra flood python -m flood_lab.mozambique.story_surfaces {{args}}
 
 # Forward trial B3: the findings note (docs/flood/mozambique_forward_trial_findings.md) from the trial's records
 flood-mozambique-forward-findings *args:

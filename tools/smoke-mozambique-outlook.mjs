@@ -35,7 +35,8 @@ const TEMPLATE = PAGE.match(/<template id="deck"[^>]*>([\s\S]*?)<\/template>/)[1
 const DECK = [...TEMPLATE.matchAll(/<section class="chapter" data-chapter="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)].map(([, id, body]) =>
   ({ id, items: [...body.matchAll(/<article\b([^>]*)>/g)].map(([, a]) => (a.match(/\bdata-take="([^"]+)"/) || a.match(/\bid="([^"]+)"/))[1]) }));
 // the Full Story's steps, past its own cover (the chapter "start", which the deck replaces with its own)
-const STEPS = [...readFileSync(here("site/mozambique/story/story-text.html"), "utf8").split(/<section class="chapter" data-chapter="start"[^>]*>[\s\S]*?<\/section>/)[1]
+const STORY_TEXT = readFileSync(here("site/mozambique/story/story-text.html"), "utf8");
+const STEPS = [...STORY_TEXT.split(/<section class="chapter" data-chapter="start"[^>]*>[\s\S]*?<\/section>/)[1]
   .matchAll(/<article class="item[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
 const SLIDES = DECK.slice(1).flatMap((c) => c.items), FIRST = SLIDES[0], LAST = SLIDES[SLIDES.length - 1];
 const story = (js) => ev(`window.__mozambiqueStory.${js}`);
@@ -68,10 +69,18 @@ check("the cover: the title in Title Case and Built with Climate Risk Commons", 
 const coverFig = await ev("document.querySelector('.hero-figure [data-v=\"future.rain.change\"]').textContent"), stepFig = await ev("document.querySelector('#future-1 [data-v=\"future.rain.change\"]').textContent");
 check("the cover's figure is the rain change of story_future.json, as future-1 shows it", !!coverFig && coverFig === stepFig && Math.abs(parseFloat(coverFig) - FUT.rain.median_change) <= 0.5
   && (await ev("!!document.querySelector('.hero-figure').offsetParent")), [coverFig, stepFig, FUT.rain.median_change]);
+// the recent floods are one paragraph of the cover: the Full Story's own sentences with their sources, over the map
+// of the land a river flood reaches; there is no chapter of floods
+const FLOODS = STORY_TEXT.match(/<h3>The floods of 2000, 2013 and 2026<\/h3>\s*<p>([\s\S]*?)<\/p>/)[1];
+const floodSrc = [...FLOODS.matchAll(/data-src="([^"]+)"/g)].map((m) => m[1]);
+const coverFloods = await J("(() => { const p = document.querySelector('#hero-text .floods'); return p && { shown: !!p.offsetParent, src: [...p.querySelectorAll('[data-src]')].map((s) => s.dataset.src), text: p.textContent.replace(/\\s+/g, ' ').trim(), spans: [...p.querySelectorAll(':scope > span')].filter((s) => s.offsetParent).length }; })()");
+check("the cover tells the floods of 2000, 2013 and 2026 in the Full Story's sentences, each with its sources", !!coverFloods && coverFloods.shown && floodSrc.length === 3 && JSON.stringify(coverFloods.src) === JSON.stringify(floodSrc)
+  && ["2000", "2013", "2026"].every((y) => coverFloods.text.includes(y)) && coverFloods.spans === 3, coverFloods);
+check("the cover's first map is the land a river flood reaches", (await J("__mozambiqueStory.cover()"))[0] === "project-extent" && (await J("__mozambiqueStory.state.visible")).includes("extent"), await J("__mozambiqueStory.state.visible"));
 await shot("outlook-cover-1440");
 // 3. the deck against the template; the steps not taken are parked, hidden; no id twice
 const CH = await J("__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, items: [...c.querySelectorAll(':scope > .item')].map((i) => i.id) }))");
-check("the chapters are start, floods, future, decades, about, their items as the template lists them", JSON.stringify(CH.map((c) => c.id)) === JSON.stringify(["start", "floods", "future", "decades", "about"])
+check("the chapters are start, future, decades, about, their items as the template lists them", JSON.stringify(CH.map((c) => c.id)) === JSON.stringify(["start", "future", "decades", "about"])
   && JSON.stringify(CH) === JSON.stringify(DECK) && JSON.stringify(await J("__mozambiqueStory.items.map((i) => i.id)")) === JSON.stringify(SLIDES), { CH, DECK });
 const notTaken = STEPS.filter((s) => !SLIDES.includes(s));
 const parked = await J(`(() => { const p = document.getElementById('parked');
@@ -171,6 +180,8 @@ for (const [w, h] of [[390, 800], [320, 640]]) {
   if (w !== 390) continue;
   await story("play.stop()");
   check("at 390 px the cover's title and both buttons are on the screen", (await ev(inView("#hero-text h1"))) && (await ev(inView("#start"))) && (await ev(inView("[data-play=words]"))));
+  const phoneFloods = await J("(() => { const p = document.querySelector('#hero-text .floods'), k = document.getElementById('map').getBoundingClientRect(), t = document.getElementById('hero-text').getBoundingClientRect(); return { spans: [...p.querySelectorAll(':scope > span')].filter((s) => s.offsetParent).map((s) => s.textContent), colour: getComputedStyle(p).color, ground: getComputedStyle(document.getElementById('hero-text')).backgroundColor, map: Math.round(t.top - k.top) }; })()");
+  check("at 390 px the cover keeps the latest flood only, readable on its ground, and at least 150 px of map above the words", phoneFloods.spans.length === 1 && phoneFloods.spans[0].includes("2026") && phoneFloods.colour !== phoneFloods.ground && phoneFloods.map >= 150, phoneFloods);
   await shot("outlook-cover-390");
   await ev("document.getElementById('start').click()"); await settle();
   check("at 390 px, after See the maps, Pause / Play is visible and on the screen", await ev(inView(".turn.play")));

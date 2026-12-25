@@ -50,7 +50,7 @@
       const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
       const g = c.getContext("2d"); g.drawImage(img, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-      for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const to = colours.get(`${p[i]},${p[i + 1]},${p[i + 2]}`); if (to) [p[i], p[i + 1], p[i + 2]] = to; }
+      for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const to = colours.get(`${p[i]},${p[i + 1]},${p[i + 2]}`); if (to) [p[i], p[i + 1], p[i + 2]] = to; else if (to === null) p[i + 3] = 0; } // a colour mapped to null is not drawn
       g.putImageData(d, 0, 0);
       return URL.createObjectURL(await new Promise((res) => c.toBlob(res)));
     }

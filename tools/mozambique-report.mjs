@@ -71,6 +71,7 @@ await B.ev("document.fonts.ready.then(() => true)");
 // waits until the map has drawn everything it was asked for: idle (no movement, every tile and image loaded)
 const settle = () => B.ev(`(async () => {
   const m = window.__mozambiqueStory.map();
+  if (window.__mozambiqueStory.decades) await window.__mozambiqueStory.decades.ready(); // the image of "By decade" for the climate shown
   for (let k = 0; k < 3; k++) {
     await new Promise((r) => { const t = setTimeout(r, 20000); m.once('idle', () => { clearTimeout(t); r(); }); m.triggerRepaint(); });
     await new Promise((r) => setTimeout(r, 250));

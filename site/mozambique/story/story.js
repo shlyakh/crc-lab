@@ -19,7 +19,8 @@
 // The chapter "The coast" also reads ../coastal/coastal.json (stage M15a, through story-text.js): its sea flood images
 // (place "beira" is that file's Beira box). Without the file the chapter is not shown and the rest works as before.
 // The chapter "The future" reads ../forward/data/story_future.json (the forward trial, through story-text.js): a rain
-// surface for the country, the source's H3 cells round Chókwè (place "future-chokwe") and the provinces shaded by the
+// surface for the country, the source's flood depth in the south (place "future-south": a drawing of its H3 cells,
+// ../forward/data/surfaces/, like the coast's and the maps of "By decade") and the provinces shaded by the
 // rise of a placeholder loss. Without the file the chapter is not shown.
 //
 // A deck (the Outlook, ../outlook/): a page with <template id="deck" data-text="../story/"> shows a shorter story made of
@@ -33,7 +34,7 @@
   const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs";
   const LIB_CSS = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css";
   const STYLE = "https://tiles.openfreemap.org/styles/positron";
-  const DATA = "../data/", COASTAL = "../coastal/", FUTURE = "../forward/data/";
+  const DATA = "../data/", COASTAL = "../coastal/", FUTURE = "../forward/data/", SURFACES = FUTURE + "surfaces/";
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -79,6 +80,7 @@
       const from = el.matches("article") ? park.querySelector(`#${CSS.escape(el.dataset.take)}`) : park.querySelector(el.dataset.take);
       if (!from) { el.remove(); continue; } // a step whose data is not there (the coast, the future) is not in the story either
       if (el.matches("article")) { const at = from.querySelector(":scope > .more, :scope > ul.key"); for (const x of [...el.children]) from.insertBefore(x, at); }
+      else if (el.className) from.className = el.className; // a paragraph taken keeps the name the deck gives it
       el.replaceWith(from);
     }
     CHAPTERS = [...deck.querySelectorAll("section.chapter")].filter((ch, k) => k === 0 || ch.querySelector(":scope > .item"));
@@ -167,6 +169,7 @@
   const C = T.C, K = T.coast;
   const F = T.F, FV = T.future;
   const D = T.D, DV = T.decades; // the chapter "By decade"
+  const Z = T.Z; // the smooth maps of the forward trial's flood depths (../forward/data/surfaces/): drawings of the source's cells
   const RP = { min: L.periods[0], default: L.default_period, max: L.periods[L.periods.length - 1], sat: SAT.period, coastcmp: K ? Number(K.sr.rp) : L.default_period };
   const rpOf = (which) => RP[which] ?? Number(which);
   const layer = (id) => L.layers.find((l) => l.id === id);
@@ -237,15 +240,20 @@
       <text class="tick" x="${Lm}" y="${H - 6}">${esc(D.periods[0].label)}</text><text class="tick" x="${W - Rm}" y="${H - 6}" text-anchor="end">${esc(D.periods[n - 1].label)}</text>
     </svg>`;
   }
-  // the two layers of "By decade" read one character of each cell's text: its depth class for the return period and the
-  // climate, and how it stands to the footprint for the return period (forward_country.decades)
-  let decadeReady = Promise.resolve();
+  // the two maps of "By decade" are images (story_surfaces): the depth for the return period and the climate, and, for
+  // the return period, where the deep water is in the first climate and where it has spread by the climate picked. The
+  // second carries a code colour for each climate, painted in the change colours up to the one picked
+  // resolves when the images of "By decade" on the map are the ones wanted (an image is painted a moment after it is asked for)
+  const decadeReady = async () => { for (let i = 0; i < 200; i++) {
+    if (!map || !Z || ["decade-depth", "decade-joins"].every((id) => { if (!state.visible.includes(id)) return true; const f = fileOf(id); return shownFile[id] === f[0] && shownWith[id] === f[1]; })) return;
+    await new Promise((r) => setTimeout(r, 50)); } };
+  const joinPaints = [];
+  const joinPaint = (k) => (joinPaints[k] ||= new Map([...PAINT, ...Z.rflood.joins.join_codes.map((c, i) => [rgb(c).join(), i + 1 <= k ? rgb(css(joinToken(i + 1))) : null])]));
   function decadePaint() {
-    if (!map || !map.getLayer("decade-depth")) return;
-    const m = D.periods.length, r = D.return_periods.indexOf(state.frp), i = r * m + state.fk, none = "rgba(0,0,0,0)";
-    map.setPaintProperty("decade-depth", "fill-color", ["match", ["slice", ["get", "c"], i, i + 1], ...F.chokwe.classes.flatMap((c) => [String(c.index), css(c.token)]), none]);
-    const joins = []; for (let k = 1; k < m; k++) joins.push(String(k), k <= state.fk ? css(joinToken(k)) : none);
-    map.setPaintProperty("decade-joins", "fill-color", ["match", ["slice", ["get", "j"], r, r + 1], ["a", "x"], css("--c1"), ...joins, none]);
+    if (!map || !Z) return;
+    for (const id of ["decade-depth", "decade-joins"]) { if (!loaded.has(id)) continue; const f = fileOf(id); if (shownFile[id] !== f[0] || shownWith[id] !== f[1]) setImage(id, ...f); }
+    // the other climates of this return period, so that the year moves without a wait
+    if (state.layer === "decade-depth") for (const f of Z.rflood.image.files[String(state.frp)]) repaint(SURFACES + f, PAINT);
   }
   if (D) {
     decadePick();
@@ -283,6 +291,7 @@
   const PLACES = { country: box(L.views.country.bounds), chokwe: box(L.views.chokwe.bounds) };
   if (T.F) PLACES["future-chokwe"] = box(T.F.chokwe.box);
   if (T.F && T.F.sea) PLACES["future-beira"] = box(T.F.sea.box);
+  if (T.Z) PLACES["future-south"] = box(T.Z.rflood.south.box);
   if (C) PLACES.beira = box(C.beira.box);
   for (const p of HOT) PLACES[`hotspot-${p.rank}`] = box(p.cell.bounds.map((v, i) => v + [-1, -1, 1, 1][i] * 0.6 * (p.cell.bounds[2] - p.cell.bounds[0])));
   // the three places together: their windows, with three more windows of margin
@@ -325,13 +334,16 @@
   // The images load in turn, not all at once: the cover's first map before the map shows, then the next map of the cover,
   // and so on; a step that needs an image not yet there moves it to the front. Until then a layer holds an empty picture.
   const BLANK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==";
-  const FILES = {}, loaded = new Set(), queue = [], shownFile = {};
+  const FILES = {}, loaded = new Set(), queue = [], shownFile = {}, shownWith = {};
   let loading = false;
   // the file of a raster layer for the flood shown now: [file, colours]
   const fileOf = (id) => ({ "depth-country": [imageUrl("country", "depth"), PAINT], "depth-chokwe": [imageUrl("chokwe", "depth"), PAINT], "depth-frame": [frameUrl("depth"), PALE],
-    extent: [DATA + layer("extent").files[String(state.rp)], PAINT], "extent-river": [DATA + layer("extent").files[String(state.rp)], RIVER] }[id] || FILES[id]);
+    extent: [DATA + layer("extent").files[String(state.rp)], PAINT], "extent-river": [DATA + layer("extent").files[String(state.rp)], RIVER],
+    ...(Z && D ? { "decade-depth": [SURFACES + Z.rflood.image.files[String(state.frp)][state.fk], PAINT], "decade-joins": [SURFACES + Z.rflood.joins.files[String(state.frp)], joinPaint(state.fk)] } : {}) }[id] || FILES[id]);
   const rastersOf = (ids) => ids.filter((id) => fileOf(id) && !loaded.has(id));
-  const setImage = async (id, file, colours) => { const url = await repaint(file, colours); const src = map.getSource(id); if (src) { src.updateImage({ url }); shownFile[id] = file; } };
+  // (a picture that is no longer the one wanted when it is ready is not shown: the reader moved on meanwhile)
+  const setImage = async (id, file, colours) => { const url = await repaint(file, colours); const now = fileOf(id), src = map.getSource(id);
+    if (src && now && now[0] === file && now[1] === colours) { src.updateImage({ url }); shownFile[id] = file; shownWith[id] = colours; } };
   function want(ids, first = true) {
     const ids2 = rastersOf(ids).filter((id) => !queue.includes(id) || first);
     for (const id of ids2) { const at = queue.indexOf(id); if (at >= 0) queue.splice(at, 1); }
@@ -346,7 +358,7 @@
       if (loaded.has(id)) continue;
       const file = fileOf(id);
       await setImage(id, ...file).catch(() => {});
-      if (fileOf(id)[0] !== file[0]) { queue.unshift(id); continue; } // the flood changed meanwhile
+      if (fileOf(id)[0] !== file[0] || fileOf(id)[1] !== file[1]) { queue.unshift(id); continue; } // the flood changed meanwhile
       loaded.add(id);
     }
     loading = false;
@@ -494,9 +506,10 @@
     for (const p of HOT) URLS[`hotspot-${p.rank}-frame`] = DATA + layer(`hotspot-${p.rank}`).frame_file;
     for (const [k, img] of Object.entries(SEA)) if (img) URLS[`sea-${k}`] = COASTAL + img.file;
     if (F) { URLS["future-rain"] = FUTURE + F.rain.image.file; URLS["future-rain-shift"] = FUTURE + F.rain.shift.image.file; }
+    if (F && Z) { URLS["future-flood"] = SURFACES + Z.rflood.south.image.file; if (Z.beira && F.sea) URLS["future-sea"] = SURFACES + Z.beira.image.file; }
     for (const id of Object.keys(URLS)) FILES[id] = [URLS[id], /^hotspot.*frame$/.test(id) ? PALE : PAINT];
     const now = SHOW[COVER[0]]();
-    const first = async (id) => { if (!now.includes(id) || !fileOf(id)) return BLANK; const [f, c] = fileOf(id); loaded.add(id); shownFile[id] = f; return repaint(f, c); };
+    const first = async (id) => { if (!now.includes(id) || !fileOf(id)) return BLANK; const [f, c] = fileOf(id); loaded.add(id); shownFile[id] = f; shownWith[id] = c; return repaint(f, c); };
     const add2 = async (id, coordinates, opacity) => addImage(id, await first(id), coordinates, opacity, before);
     // model depth and permanent water: country, the country less the Chókwè box (frame), Chókwè at 90 m
     for (const view of ["country", "frame", "chokwe"]) {
@@ -541,28 +554,19 @@
     // provinces: shading, outlines (always), the province picked
     map.addSource("provinces", { type: "geojson", data: geo });
     if (F) {
-      // the future: the rain surface; the source's own cells round Chókwè, in the first and in the last year (two layers
-      // of one source, so that a step fades into the next); the provinces by the rise of the placeholder loss
+      // the future: the rain surfaces; the provinces by the rise of the placeholder loss
       await add2("future-rain", F.rain.image.coordinates, 0.9);
       await add2("future-rain-shift", F.rain.shift.image.coordinates, 0.9);
-      if (F.sea) {
-        map.addSource("future-sea-cells", { type: "geojson", tolerance: 0, data: F.sea.cells_geojson });
-        add({ id: "future-sea-cells", type: "fill", source: "future-sea-cells", filter: [">", ["get", "k1"], 0],
-          paint: { "fill-color": ["match", ["get", "k1"], ...F.sea.classes.flatMap((c) => [c.index, css(c.token)]), "rgba(0,0,0,0)"], "fill-opacity": 0, "fill-outline-color": css("--border-province") } }, "fill", 0.85, before);
+      // the source's flood depths as smooth drawings of its cells: the south, the coast round Beira, and the country for
+      // "By decade" (one image for each return period and climate, shown as it is picked)
+      const smooth = async (id, coordinates, opacity) => { await add2(id, coordinates, opacity); map.setPaintProperty(id, "raster-resampling", "linear"); };
+      if (Z) {
+        await smooth("future-flood", Z.rflood.south.image.coordinates, 0.9);
+        if (URLS["future-sea"]) await smooth("future-sea", Z.beira.image.coordinates, 0.9);
+        if (D) for (const id of ["decade-depth", "decade-joins"]) await smooth(id, Z.rflood.image.coordinates, 0.92);
       }
-      map.addSource("future-cells", { type: "geojson", tolerance: 0, data: F.chokwe.cells_geojson });
-      for (const [id, k] of [["future-cells-last", "k1"]]) add({ id, type: "fill", source: "future-cells", filter: [">", ["get", k], 0],
-        paint: { "fill-color": ["match", ["get", k], ...F.chokwe.classes.flatMap((c) => [c.index, css(c.token)]), "rgba(0,0,0,0)"], "fill-opacity": 0, "fill-outline-color": css("--border-province") } }, "fill", 0.85, before);
       const rise = ["match", ["get", "name"], ...F.loss.provinces.flatMap((r) => [r.name, css(F.loss.classes[r.class].token)]), "rgba(0,0,0,0)"];
       add({ id: "future-loss-fill", type: "fill", source: "provinces", filter: ["==", ["get", "kind"], "outline"], paint: { "fill-color": rise, "fill-opacity": 0 } }, "fill", 1, before);
-      // "By decade": every cell of the source, loaded while the reader is in the earlier chapters; the story does not wait for it
-      if (D) decadeReady = fetch(FUTURE + "decades_cells.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("decades_cells.json")))).then((Z) => {
-        const features = Z.ids.map((id, i) => { const r = Z.rings[i], ring = []; for (let j = 0; j < r.length; j += 2) ring.push([r[j], r[j + 1]]); ring.push(ring[0]);
-          return { type: "Feature", properties: { c: Z.classes[i], j: Z.joins[i] }, geometry: { type: "Polygon", coordinates: [ring] } }; });
-        map.addSource("decade-cells", { type: "geojson", tolerance: 0, data: { type: "FeatureCollection", features } });
-        for (const id of ["decade-depth", "decade-joins"]) add({ id, type: "fill", source: "decade-cells", paint: { "fill-color": "rgba(0,0,0,0)", "fill-opacity": 0 } }, "fill", 0.92, before);
-        decadePaint(); paint();
-      }).catch(() => { $("stage-msg").textContent = "The cells of this chapter did not load."; });
     }
     const fill = ["match", ["get", "name"]];
     for (const r of PV.ranked) fill.push(r.name, css(PV.tokens[r.class]));
@@ -627,7 +631,7 @@
 
   // ---------- what each data-layer shows, and its key ----------
   const hotOf = (k) => HOT.find((p) => String(p.rank) === String(k));
-  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : state.place === "future-chokwe" ? `round ${F.chokwe.town.name}` : state.place === "future-beira" ? "round Beira" : (hotOf(state.place.split("-")[1]) || {}).name);
+  const where = () => (state.place === "country" ? "whole country" : state.place === "chokwe" ? L.views.chokwe.title : state.place === "places" ? "three places" : state.place === "beira" ? "Beira" : state.place === "coast-centre" ? "central coast" : state.place === "future-chokwe" ? `round ${F.chokwe.town.name}` : state.place === "future-beira" ? "round Beira" : state.place === "future-south" ? "the south" : (hotOf(state.place.split("-")[1]) || {}).name);
   const SHOW = {
     project: () => ["ring-chokwe", "ring-chokwe-label"],
     "project-extent": () => ["extent", "ring-chokwe", "ring-chokwe-label"],
@@ -649,8 +653,8 @@
     "sea-beira-deltares": () => ["sea-beira-deltares90", "beira-box"],
     "future-rain": () => ["future-rain"],
     "future-rain-shift": () => ["future-rain-shift"],
-    "future-sea": () => ["future-sea-cells"],
-    "future-flood-last": () => ["future-cells-last"],
+    "future-sea": () => ["future-sea"],
+    "future-flood-last": () => ["future-flood", "ring-chokwe", "ring-chokwe-label"],
     "future-loss": () => ["future-loss-fill"],
     "decade-depth": () => ["decade-depth"],
     "decade-joins": () => ["decade-joins"],
@@ -728,7 +732,7 @@
     "future-rain-shift": () => ramp(F.rain.shift.classes.map((c) => c.token), "more often", "as today or rarer"),
     "future-sea": () => ramp(F.sea.classes.map((c) => c.token), esc(F.sea.classes[0].label), esc(F.sea.classes[F.sea.classes.length - 1].label)),
     "future-rain": () => ramp(F.rain.classes.map((c) => c.token), esc(F.rain.classes[0].label), esc(F.rain.classes[F.rain.classes.length - 1].label)),
-    "future-flood-last": () => rampOf(F.chokwe.classes, ""),
+    "future-flood-last": () => rampOf(F.chokwe.classes, "") + RING("Area of the detailed model"),
     "decade-depth": () => rampOf(F.chokwe.classes, ""),
     "decade-joins": () => row(sw("--c1"), `In ${esc(D.periods[0].label)}`) + ramp(JOIN, `by ${esc(D.periods[Math.min(2, D.periods.length - 1)].label)}`, `by ${esc(D.periods[D.periods.length - 1].label)}`, "Later"),
     "future-loss": () => ramp(F.loss.classes.map((c) => c.token), esc(F.loss.classes[0].label), esc(F.loss.classes[F.loss.classes.length - 1].label), "Points of insured value"),
@@ -1006,11 +1010,6 @@
       else if (id === "crop-cells") out.add(hex(css(CROP.colour)));
       else if (id === "provinces-fill") for (const t of PV.tokens) out.add(hex(css(t)));
       else if (id === "future-loss-fill") for (const r of F.loss.provinces) out.add(hex(css(F.loss.classes[r.class].token)));
-      else if (id === "future-sea-cells") { const ks = new Set(F.sea.cells_geojson.features.map((f) => f.properties.k1)); for (const c of F.sea.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
-      else if (id === "decade-depth") for (const c of F.chokwe.classes) out.add(hex(css(c.token)));
-      else if (id === "decade-joins") { out.add(hex(css("--c1"))); for (let k = 1; k <= state.fk; k++) out.add(hex(css(joinToken(k)))); }
-      else if (id.startsWith("future-cells-")) { const k = "k1", ks = new Set(F.chokwe.cells_geojson.features.map((f) => f.properties[k]));
-        for (const c of F.chokwe.classes) if (ks.has(c.index)) out.add(hex(css(c.token))); }
     }
     return [...out];
   }
@@ -1018,7 +1017,7 @@
   window.__mozambiqueStory = { state, go, pick, open, step, chapters: CHAPTERS, items: ITEMS, play,
     setRp: (rp) => { state.rp = rp; bars(); paint(); }, meta: M, layers: L, map: () => map, places: PLACES, managed: () => Object.keys(OPACITY),
     fadeMs: num("--fade"), flyMs: num("--fly"), theme: THEME, shownFile: (id) => shownFile[id], drawnColours,
-    decades: D ? { ready: () => decadeReady, set: (rp, k) => { state.frp = rp; state.fk = k; decadeShow(); paint(); } } : null,
+    decades: D ? { ready: () => decadeReady(), set: (rp, k) => { state.frp = rp; state.fk = k; decadeShow(); paint(); } } : null,
     cover: (k) => { if (k != null) { coverHeld = true; coverAt = k % COVER.length; paint(); } return COVER.slice(); },
     // the report's figures: the map alone, framed with even margins
     capture: (on) => { document.body.classList.toggle("capture", on); if (map) { map.resize(); moveTo(state.place); } } };
