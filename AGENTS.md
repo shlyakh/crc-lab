@@ -257,8 +257,8 @@ none of them).
   hexagons (owner, 24 Dec 2026; design guide 5b): the images and `surfaces.json` under `site/mozambique/forward/data/surfaces/`,
   written by `python -m flood_lab.mozambique.story_surfaces` from the committed `decades_cells.json` and `country.json`
   (in `just regen`; checked by `flood_lab.check_site`). The south for "The future", the coast round Beira, and one image
-  for each return period and climate of "By decade". The Risk Explorer keeps the cells. The Outlook has no chapter of
-  recent floods: they are one paragraph of its cover (same day)
+  for each return period and climate of "By decade". The Risk Explorer keeps the cells. The Outlook tells the recent
+  floods in one paragraph of its cover (same day) and one slide, the 2026 flood at Chókwè as a satellite saw it (25 Dec 2026)
 - `site/solar/` — "Texas hail and wind risk", the results page of the Texas hail and wind study (lead figures, loss by
   band, measures with break-even, stages, inputs, next steps); data from `python -m crc_lab.page_solar`, smoke test
   `tools/smoke-solar.mjs`; `site/solar/story/` the project's story (`index.html`, `story-text.html` the words,

@@ -52,8 +52,8 @@ What was adapted here, after her copy was taken (18 Dec 2026, before the story w
   in the header opens. It is a deck of the Full Story: `outlook/index.html` holds a `<template id="deck">` with its own
   cover and the steps it takes (`<article data-take="<id>">`), and loads the Full Story's `story.js`, `story-text.js`,
   `story-text.html` and data, so no figure and no sentence is written twice. Its cover tells the floods of 2000, 2013
-  and 2026 in one paragraph over the map of flooded land (the latest flood only on a phone); its slides: the five steps
-  of "The future" after its reference; the two of "By decade";
+  and 2026 in one paragraph over the map of flooded land (the latest flood only on a phone); its slides: the 2026 flood
+  at Chókwè as a satellite saw it (one slide of "Recent floods", owner, 25 Dec 2026); the five steps of "The future" after its reference; the two of "By decade";
   then the reference ("What this projection is") and "Built with CRC" with a link to the Full Story. What the deck adds
   to the stylesheet is `outlook/outlook.css`; how it plays is in `design-system/README.md`, "Moving through the story".
 
