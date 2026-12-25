@@ -70,7 +70,7 @@ const coverFig = await ev("document.querySelector('.hero-figure [data-v=\"future
 check("the cover's figure is the rain change of story_future.json, as future-1 shows it", !!coverFig && coverFig === stepFig && Math.abs(parseFloat(coverFig) - FUT.rain.median_change) <= 0.5
   && (await ev("!!document.querySelector('.hero-figure').offsetParent")), [coverFig, stepFig, FUT.rain.median_change]);
 // the recent floods are one paragraph of the cover: the Full Story's own sentences with their sources, over the map
-// of the land a river flood reaches; there is no chapter of floods
+// of the land a river flood reaches; one slide of Recent floods follows
 const FLOODS = STORY_TEXT.match(/<h3>The floods of 2000, 2013 and 2026<\/h3>\s*<p>([\s\S]*?)<\/p>/)[1];
 const floodSrc = [...FLOODS.matchAll(/data-src="([^"]+)"/g)].map((m) => m[1]);
 const coverFloods = await J("(() => { const p = document.querySelector('#hero-text .floods'); return p && { shown: !!p.offsetParent, src: [...p.querySelectorAll('[data-src]')].map((s) => s.dataset.src), text: p.textContent.replace(/\\s+/g, ' ').trim(), spans: [...p.querySelectorAll(':scope > span')].filter((s) => s.offsetParent).length }; })()");
@@ -80,7 +80,8 @@ check("the cover's first map is the land a river flood reaches", (await J("__moz
 await shot("outlook-cover-1440");
 // 3. the deck against the template; the steps not taken are parked, hidden; no id twice
 const CH = await J("__mozambiqueStory.chapters.map((c) => ({ id: c.dataset.chapter, items: [...c.querySelectorAll(':scope > .item')].map((i) => i.id) }))");
-check("the chapters are start, future, decades, about, their items as the template lists them", JSON.stringify(CH.map((c) => c.id)) === JSON.stringify(["start", "future", "decades", "about"])
+check("the chapters are start, floods, future, decades, about, their items as the template lists them; Recent floods is one slide, the 2026 flood at Chókwè", JSON.stringify(CH.map((c) => c.id)) === JSON.stringify(["start", "floods", "future", "decades", "about"])
+  && JSON.stringify(CH[1].items) === JSON.stringify(["beat-7"])
   && JSON.stringify(CH) === JSON.stringify(DECK) && JSON.stringify(await J("__mozambiqueStory.items.map((i) => i.id)")) === JSON.stringify(SLIDES), { CH, DECK });
 const notTaken = STEPS.filter((s) => !SLIDES.includes(s));
 const parked = await J(`(() => { const p = document.getElementById('parked');
